@@ -13,7 +13,12 @@
  * runs a leak audit over every derivable output.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { normalizeSupportToken, SUPPORT_CATALOG, supportKeyForToken } from "@aivo/pedagogy";
+import {
+  normalizeSupportToken,
+  SUPPORT_CATALOG,
+  supportKeyForToken,
+  type LearnerSupportProfile,
+} from "@aivo/pedagogy";
 import { umbrellaSubjectKeys } from "@aivo/scoring";
 import { TUTOR_SHELLS } from "./registry.js";
 import type { DifficultyBand, RenderProfile, TutorAdaptationProfile } from "./types.js";
@@ -44,10 +49,88 @@ export interface DeriveAdaptationInput {
   baseline?: BaselineProfileLike | null;
   gradeLevel?: string | null;
   informantAssessments?: string[];
+  /**
+   * The stored support profile (`learners.support_profile`, CC5). Its
+   * explicit access, communication, sensory and regulation needs add
+   * accommodations (mirror of brain-svc `support_profile_accommodations`).
+   */
+  supportProfile?: LearnerSupportProfile | null;
 }
 
-const SUPPORTED_LEVELS = new Set(["SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
-const HEAVY_SUPPORT_LEVELS = new Set(["LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
+/**
+ * Accommodation decisions whose only source is a seed. A functioning-level
+ * template or a support-profile seed is not evidence that the learner needs
+ * the support (D1, CX1); the token stays only if another source also chose it.
+ */
+const SEED_ACCOMMODATION_SOURCES = new Set(["functioning_level_template", "learner_support_profile"]);
+
+function asDict(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+function asList(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/** Mirror of brain-svc `_evidenced_accommodations`. */
+export function evidencedAccommodations(brain: BrainSnapshotLike | null | undefined): string[] {
+  const decisions = asList(asDict(brain?.xai_explanation).accommodation_decisions);
+  const seed = new Set<string>();
+  const evidenced = new Set<string>();
+  for (const decision of decisions) {
+    if (!decision || typeof decision !== "object") continue;
+    const d = decision as { accommodation?: unknown; source?: unknown };
+    const [token] = normalizeAccommodations([d.accommodation]);
+    if (!token) continue;
+    if (typeof d.source === "string" && SEED_ACCOMMODATION_SOURCES.has(d.source)) seed.add(token);
+    else evidenced.add(token);
+  }
+  return normalizeAccommodations(asList(brain?.active_accommodations)).filter(
+    (token) => !(seed.has(token) && !evidenced.has(token)),
+  );
+}
+
+/**
+ * Mirror of brain-svc `support_profile_accommodations`: the access and
+ * communication supports a profile states explicitly. Nothing here lowers
+ * demand; choice and reading load come from the access plan (CC5).
+ */
+export function supportProfileAccommodations(profile: unknown): string[] {
+  const p = asDict(profile);
+  const modes = asList(asDict(p.communication).expressive);
+  const inputs = asList(asDict(p.access).inputs);
+  const sensory = asDict(p.sensory);
+  const regulation = asList(asDict(p.regulation).supports);
+  const pairs: Array<[string, boolean]> = [
+    ["switch_scanning", inputs.includes("switch_1") || inputs.includes("switch_2")],
+    ["eye_gaze", inputs.includes("eye_gaze")],
+    ["head_pointer", inputs.includes("head_pointer")],
+    ["partner_assisted", inputs.includes("partner_assisted")],
+    ["aac_integration", modes.includes("aac_symbols") || modes.includes("aac_text")],
+    ["sign_language", modes.includes("sign")],
+    ["reduced_motion", sensory.photosensitive === true || sensory.lowStimulation === true],
+    ["movement_breaks", regulation.includes("movement_break")],
+  ];
+  return pairs.filter(([, requested]) => requested).map(([name]) => name);
+}
 
 type RenderFlag = keyof Omit<RenderProfile, "supports" | "brainLine">;
 
@@ -181,8 +264,12 @@ export function bandFromMastery(mastery: number | null, theta?: number | null): 
 
 export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdaptationProfile {
   const shell = TUTOR_SHELLS[input.tutorSlug];
-  const level = String(input.brain?.functioning_level_profile?.level ?? "STANDARD").toUpperCase();
-  const accommodations = normalizeAccommodations(input.brain?.active_accommodations);
+  // CX1 / CC5 parity with brain-svc: the legacy functioning level sets no
+  // flag. Supports come from evidenced accommodations and the profile's
+  // explicit access and communication needs.
+  const accommodations = Array.from(
+    new Set([...evidencedAccommodations(input.brain), ...supportProfileAccommodations(input.supportProfile)]),
+  );
 
   const flags: Omit<RenderProfile, "supports" | "brainLine"> = {
     readAloudAuto: false,
@@ -202,20 +289,6 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
   for (const acc of accommodations) {
     const flag = renderFlagForAccommodation(acc);
     if (flag) (flags as Record<string, boolean>)[flag] = true;
-  }
-  // Functioning-level floor: supported profiles always get the core supports
-  // even when accommodations were never itemized.
-  if (SUPPORTED_LEVELS.has(level)) {
-    flags.chunking = true;
-    flags.visualsFirst = true;
-    flags.breakReminders = true;
-  }
-  if (HEAVY_SUPPORT_LEVELS.has(level)) {
-    flags.readAloudAuto = true;
-    flags.reducedChoices = true;
-    flags.largeText = true;
-    flags.simplifiedCopy = true;
-    flags.confidenceGoal = true;
   }
   // Baseline signals refine pacing supports.
   if (input.baseline?.frustrationTolerance === "low") {
@@ -247,7 +320,7 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
     .slice(0, 5);
 
   const pacing: TutorAdaptationProfile["pacing"] =
-    HEAVY_SUPPORT_LEVELS.has(level) || input.baseline?.frustrationTolerance === "low"
+    input.baseline?.frustrationTolerance === "low"
       ? "slow"
       : band === "above_grade"
         ? "fast"

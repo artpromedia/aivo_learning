@@ -1,5 +1,5 @@
 /** Nova Grades 9–12. Four high-school lessons for curriculum-owner review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const GROWTH = "ccss-math.HSF.LE.A.1";
@@ -496,7 +496,7 @@ const draft: Omit<ContentPack, "review"> = {
   activities,
 };
 
-export const math912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

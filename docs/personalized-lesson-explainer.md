@@ -1,13 +1,14 @@
 # Personalized Lesson Explainer
 
-Status: implemented (storyboard baseline) · dark-launched (`AIVO_FEATURE_LESSON_EXPLAINERS: "false"`)
+Status: storyboard and deterministic video implemented. Production rollout pending.
 ADR: [0017 — Personalized Lesson Explainer](adr/0017-personalized-lesson-explainer.md)
 Design authority: `design_handoff_lesson_explainer/` (Explainer Spec v1, §1–§30)
 
-An optional, always-skippable ~90-second tutor-voiced preview between
-"lesson ready" and the first lesson step. Personalized to access needs
-(pace, modality, density, captions) — never to the curriculum target.
-One behavioural contract on web, phone, tablet and AIVO Pad.
+The welcome step can offer a 180–300 s overview and a 75–110 s short
+preview. The server chooses the first offer from rendition readiness,
+presentation preferences and required pacing support. Learners can start
+the lesson at any time. Composition uses the served lesson cell's delivery
+level and reading demand, along with the supported presentation flags.
 
 ## Architecture (storyboard-first, video-second)
 
@@ -24,15 +25,13 @@ validated Lesson ──► deriveExplainerProfile ──► composeExplainerScri
      └─ timed storyboard player · TTS narration · captions=cues · transcript
 ```
 
-- **No model call, no provider, no media file in v1.** The storyboard
-  compiles deterministically from validated `Lesson` fields only (title,
-  objective, `already[]`, `byEnd`, teach chunks/visuals, the guided step,
-  `hints[0]`, `nextUp`). No new facts can enter at composition time, so the
-  explainer inherits the lesson script's provenance and scorecard seal.
-- **The encoded-video pipeline is a later, additive rendition** on the same
-  descriptor (`media[]`, statuses `queued…rendering…quality_check` are
-  contract-reserved). ADR 0017 records why a single synchronous 90-second
-  text-to-video request is structurally excluded.
+- The preview compiles deterministically from the validated lesson. The
+  longer overview can also use a reviewed authored extension or a verified
+  generated extension. The generator runs ahead of time and the composer
+  reads the stored result.
+- The same descriptor carries storyboard playback, captions and optional
+  encoded renditions. An independent worker renders queued assets and
+  publishes QC-passing output to private storage.
 - **The client renders; the server owns.** Script, status, ledger and cache
   identity are server state. The client owns playhead, caption size and
   sheet state only, and never mutates the descriptor.
@@ -61,11 +60,13 @@ settled (completed/skipped) ledger collapses to the quiet
 
 - `PrepareLessonResponse.explainer?: LessonExplainerDescriptor` (additive;
   absent = feature off = the ready stage renders byte-identical to before).
+  The preview remains at the top level. Clients use `overview`,
+  `firstOffer`, `firstOfferReason` and `presentationPace` when present.
 - Shared package: `packages/lesson-media` (`@aivo/lesson-media`) — schema
   version `lesson-explainer/1`, strict Zod schemas (unknown keys rejected),
   the deterministic composer, safe-profile derivation, cache identity,
   caption/VTT utilities, fallback ladder, playback-ledger transitions and
-  the learner-safety audits. Leaf package: depends on zod only.
+  the learner-safety audits. The package uses the shared grade-band contract.
 - `@aivo/lesson-shell` re-exports the descriptor types so clients keep one
   lesson-runtime import surface.
 
@@ -149,10 +150,12 @@ scoped) exactly like every other lesson-shell route.
 - `AIVO_KILL_LESSON_EXPLAINERS` — kill switch; wins over everything;
   blocks new descriptors instantly; never strands a lesson.
 - `AIVO_LESSON_EXPLAINER_MODE` = `off | storyboard_only |
-  deterministic_video | deterministic_plus_generated_clips`. Implemented:
-  `off`, `storyboard_only`. The video modes serve the storyboard and never
-  fabricate a rendition (`media[]` stays absent until the render pipeline
-  exists).
+  deterministic_video | deterministic_plus_generated_clips`. Storyboard
+  and deterministic video work without a video model. Generated clips
+  require model qualification, gated artifacts and release approval.
+- `AIVO_GENERATED_OVERVIEW_EXTENSIONS` defaults off. Verified or reviewed
+  extensions can fill the overview's duration window. Rejected and
+  unverified generated extensions remain ineligible.
 - Flag off / kill on ⇒ descriptor absent ⇒ ready stage byte-identical.
 - **Tenant policy**: districts can narrow availability through the
   canonical per-tenant override store
@@ -327,32 +330,26 @@ setup-degrade), so dev/e2e exercise the full feature without learning-svc.
   other session wants; the idle-tick retention sweep purges bytes and stamps
   `purged_at` (0336).
 
-- **Multi-language owned TTS + timeout storyboard fallback (WS7)** — When
-  owned multi-language TTS is configured (`AIVO_OWNED_TTS_URL` or
-  `AIVO_OWNED_TTS_ENABLED=true` with `AIVO_MODEL_GATEWAY_URL`/`AI_SVC_URL`),
-  `requestExplainerRender` admits every language in
-  `PLATFORM_NARRATION_LANGUAGES` (including English `en`, Spanish `es`, and
-  world-language `lingua` tutors) and `resolveDefaultNarrationProvider` routes
-  synthesis to `OwnedTtsNarrationProvider`; without owned TTS it falls back to
-  English-only local `libflite` (`RENDER_LANGUAGES = ["en"]`). In-flight
-  renders that exceed `EXPLAINER_RENDER_JOB_TIMEOUT_MS` (default 300 000 ms) or
-  dead-letter after `EXPLAINER_RENDER_MAX_ATTEMPTS` clear `render.pending` to
-  `false` and return `fallbackReason: "render_timeout" | "render_dead_lettered"`
-  with `playbackMode: "storyboard_client_tts"` on both quick and expanded
-  descriptors so `"pending"` never lasts forever. Staging Helm values
-  (`values-staging-learning-svc.yaml` and
-  `values-staging-explainer-render-worker.yaml`) configure owned TTS + timeouts
-  without altering any production flag values.
+- **Narration and deadlines.** The renderer uses local libflite for English
+  and local espeak-ng for other supported languages when owned speech is
+  held or unavailable. An availability failure restarts the entire
+  narration pass locally and records the provider and fallback reason in
+  QC. Each attempt gets at least three times the storyboard duration or
+  `EXPLAINER_RENDER_JOB_TIMEOUT_MS` (default 300,000 ms), bounded by
+  `EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS` (default 1,200,000 ms). A timeout
+  retries once. The learner receives storyboard playback if rendering fails
+  or passes the pending window.
 
 ## Deliberately deferred (recorded, not silently dropped)
 
 - HLS packaging and a CDN in front of the private media route; production
   rollout flag enablement (staging Helm values are wired in
   `values-staging-explainer-render-worker.yaml`).
-- ai-svc `LESSON_EXPLAINER_STORYBOARD` generative narration (must consume
-  the same whitelisted input and pass the same gates + a sealed scorecard).
-- Generative clips (`optional_generated_clip` is contract-reserved,
-  nonessential by schema, default off).
+- The production hosted lesson bridge needs identity-free consent
+  authorization before it can write or verify an overview extension. Owned
+  speech needs a reviewed offline Ming adapter and verified bundle.
+- Generated clips remain gated on signed evidence and production rollout
+  approval. Follow the [coordination board](release/lesson-video-fix/COORDINATION.md).
 - Visual uniqueness for `session_unique` (arrives with generative
   composition; the strategy's retention isolation is live).
 - Ops asset-detail view with retire/regenerate actions (retirement is live

@@ -44,15 +44,23 @@ test("builds a renderable plan that passes the validator", () => {
   assert.equal(result.valid, true, JSON.stringify(result.issues));
 });
 
-test("shortens narration and records accommodations for reduced profiles", () => {
+test("shortens narration and records accommodations for an early-stage learner, not for a communication mode", () => {
   const long = "This is a long sentence about numbers. ".repeat(20);
-  const plan = buildStagePlan(long, { subject: "math", functioningLevel: "NON_VERBAL" });
+  // CC5: a legacy PRE_SYMBOLIC row is read as an unplaced early stage.
+  const plan = buildStagePlan(long, { subject: "math", functioningLevel: "PRE_SYMBOLIC" });
   for (const beat of plan.beats) {
-    assert.ok(beat.narration.length <= 240, "narration capped for low-verbal");
+    assert.ok(beat.narration.length <= 240, "narration capped for an early stage");
   }
   assert.ok(plan.accommodationsApplied.includes("shortened_narration"));
-  const result = validateStagePlan(plan, { functioningLevel: "NON_VERBAL" });
+  const result = validateStagePlan(plan, { functioningLevel: "PRE_SYMBOLIC" });
   assert.equal(result.valid, true, JSON.stringify(result.issues));
+
+  // NON_VERBAL names how the learner communicates, not what they can learn:
+  // the narration and its accommodations match a standard learner's.
+  const aac = buildStagePlan(long, { subject: "math", functioningLevel: "NON_VERBAL" });
+  const standard = buildStagePlan(long, { subject: "math" });
+  assert.deepEqual(aac.beats.map((b) => b.narration), standard.beats.map((b) => b.narration));
+  assert.equal(aac.accommodationsApplied.includes("shortened_narration"), false);
 });
 
 test("always yields at least one teach beat, even from empty content", () => {
@@ -109,9 +117,15 @@ test("grading contract (F05): thin content and reduced profiles yield an honestl
   assert.deepEqual(thin.grading, { rubricVersion: null, gradableBeatIds: [] });
   assert.equal(thin.beats.filter((b) => servedItemHasAnswerKey(b as never)).length, 0);
 
-  const reduced = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens", functioningLevel: "NON_VERBAL" });
-  assert.deepEqual(reduced.grading, { rubricVersion: null, gradableBeatIds: [] });
-  assert.equal(reduced.beats.some((b) => b.id.startsWith("recall-")), false, "no text-recognition items for reduced profiles");
+  const early = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens", functioningLevel: "PRE_SYMBOLIC" });
+  assert.deepEqual(early.grading, { rubricVersion: null, gradableBeatIds: [] });
+  assert.equal(early.beats.some((b) => b.id.startsWith("recall-")), false, "no text-recognition items for an unplaced early stage");
+
+  // CC5: a non-speaking learner keeps the same server-graded recall checks.
+  const aac = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens", functioningLevel: "NON_VERBAL" });
+  const standard = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens" });
+  assert.deepEqual(aac.grading, standard.grading);
+  assert.ok(aac.grading.gradableBeatIds.length > 0);
 });
 
 test("redactStagePlanForClient strips every key field and leaves the renderable plan intact", () => {

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 6 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -45,8 +44,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-2-tube-column-book", "Stand a book on hollow paper", "STEM and Engineering · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Stand a book on hollow paper: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-instruction", title: "Compare two slopes: watch and learn",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness","steps"],
@@ -54,10 +55,8 @@ const activities: Activity[] = [
   }, [
     "Grade 2 engineers measure how changing one design feature—like ramp steepness—changes the pulling force needed. Build two same-surface ramps leading up to the exact same stack of books: one short, steep ramp and one longer, gentle shallow ramp. Hook a marked rubber band onto the same toy wagon and pull it smoothly up each hill. The rubber band acts as a visual force meter: the steeper slope stretches the band farther because climbing sharply upward takes a harder pull. One step at a time: we look at one example first, then review the key idea together.",
     "Grade 2 engineers measure how changing one design feature—like ramp steepness—changes the pulling force needed. Build two same-surface ramps leading up to the exact same stack of books: one short, steep ramp and one longer, gentle shallow ramp. Hook a marked rubber band onto the same toy wagon and pull it smoothly up each hill. The rubber band acts as a visual force meter: the steeper slope stretches the band farther because climbing sharply upward takes a harder pull. Watch and listen; tap, point, or say one word when ready.",
-    "Grade 2 engineers measure how changing one design feature—like ramp steepness—changes the pulling force needed. Build two same-surface ramps leading up to the exact same stack of books: one short, steep ramp and one longer, gentle shallow ramp. Hook a marked rubber band onto the same toy wagon and pull it smoothly up each hill. The rubber band acts as a visual force meter: the steeper slope stretches the band farther because climbing sharply upward takes a harder pull. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band mirroring the board while reading aloud one step at a time; no response required yet. Say: Grade 2 engineers measure how changing one design feature—like ramp steepness—changes the pulling force needed. Build two same-surface ramps leading up to the exact same stack of books: one short, steep ramp and one longer, gentle shallow ramp. Hook a marked rubber band onto the same toy wagon and pull it smoothly up each hill. The rubber band acts as a visual force meter: the steeper slope stretches the band farther because climbing sharply upward takes a harder pull.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-guided", title: "Compare two slopes: try it together",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness","steps"],
@@ -66,10 +65,8 @@ const activities: Activity[] = [
   }, [
     "You pull the same toy wagon steadily up a steep ramp and then up a shallow ramp reaching the exact same book-stack height. On which slope does the marked rubber band stretch farther? Take your time; one step at a time with read-aloud available.",
     "You pull the same toy wagon steadily up a steep ramp and then up a shallow ramp reaching the exact same book-stack height. On which slope does the marked rubber band stretch farther? Point, tap, or say one word to answer.",
-    "You pull the same toy wagon steadily up a steep ramp and then up a shallow ramp reaching the exact same book-stack height. On which slope does the marked rubber band stretch farther? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, you pull the same toy wagon steadily up a steep ramp and then up a shallow ramp reaching the exact same book-stack height. On which slope does the marked rubber band stretch farther? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-independent", title: "Compare two slopes: your turn",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness"],
@@ -78,10 +75,8 @@ const activities: Activity[] = [
   }, [
     "During a fair ramp test to the same shelf height, the marked rubber band reaches line 3 on the shallow slope and stretches all the way to line 6 on the steep slope. What does line 6 show? Take your time; one step at a time with read-aloud available.",
     "During a fair ramp test to the same shelf height, the marked rubber band reaches line 3 on the shallow slope and stretches all the way to line 6 on the steep slope. What does line 6 show? Point, tap, or say one word to answer.",
-    "During a fair ramp test to the same shelf height, the marked rubber band reaches line 3 on the shallow slope and stretches all the way to line 6 on the steep slope. What does line 6 show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, during a fair ramp test to the same shelf height, the marked rubber band reaches line 3 on the shallow slope and stretches all the way to line 6 on the steep slope. What does line 6 show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-match", title: "Compare two slopes: sort and match",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness"],
@@ -95,10 +90,8 @@ const activities: Activity[] = [
   }, [
     "Match each ramp feature or measurement to whether it describes the steep slope or the gentle shallow slope. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each ramp feature or measurement to whether it describes the steep slope or the gentle shallow slope. Point, tap, or slide each card to its partner.",
-    "Match each ramp feature or measurement to whether it describes the steep slope or the gentle shallow slope. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, match each ramp feature or measurement to whether it describes the steep slope or the gentle shallow slope. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-check", title: "Compare two slopes: quick check",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness","rubric-cards"],
@@ -107,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "A student pulls a heavy metal truck up a smooth steep board, then pulls a tiny foam block up a fuzzy shallow board. Why does this experiment not give a fair comparison of ramp steepness? Take your time; one step at a time with read-aloud available.",
     "A student pulls a heavy metal truck up a smooth steep board, then pulls a tiny foam block up a fuzzy shallow board. Why does this experiment not give a fair comparison of ramp steepness? Point, tap, or say one word to answer.",
-    "A student pulls a heavy metal truck up a smooth steep board, then pulls a tiny foam block up a fuzzy shallow board. Why does this experiment not give a fair comparison of ramp steepness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, a student pulls a heavy metal truck up a smooth steep board, then pulls a tiny foam block up a fuzzy shallow board. Why does this experiment not give a fair comparison of ramp steepness? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-reteach", title: "Compare two slopes: another way in",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness","steps"],
@@ -118,10 +109,8 @@ const activities: Activity[] = [
   }, [
     "Think about pushing a stroller or riding a scooter up two different hills that both reach the same playground. The short, steep driveway makes your legs push hard right away, while the long, gentle walkway spreads that same climb over a longer distance so each push feels lighter. Our marked rubber band makes that hidden force easy to see: a short stretch shows a gentler pull on the shallow ramp, and a long stretch shows a stronger pull on the steep ramp. One step at a time: we look at one example first, then review the key idea together.",
     "Think about pushing a stroller or riding a scooter up two different hills that both reach the same playground. The short, steep driveway makes your legs push hard right away, while the long, gentle walkway spreads that same climb over a longer distance so each push feels lighter. Our marked rubber band makes that hidden force easy to see: a short stretch shows a gentler pull on the shallow ramp, and a long stretch shows a stronger pull on the steep ramp. Watch and listen; tap, point, or say one word when ready.",
-    "Think about pushing a stroller or riding a scooter up two different hills that both reach the same playground. The short, steep driveway makes your legs push hard right away, while the long, gentle walkway spreads that same climb over a longer distance so each push feels lighter. Our marked rubber band makes that hidden force easy to see: a short stretch shows a gentler pull on the shallow ramp, and a long stretch shows a stronger pull on the steep ramp. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band mirroring the board while reading aloud one step at a time; no response required yet. Say: Think about pushing a stroller or riding a scooter up two different hills that both reach the same playground. The short, steep driveway makes your legs push hard right away, while the long, gentle walkway spreads that same climb over a longer distance so each push feels lighter. Our marked rubber band makes that hidden force easy to see: a short stretch shows a gentler pull on the shallow ramp, and a long stretch shows a stronger pull on the steep ramp.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-transfer", title: "Compare two slopes: designing a park access trail",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -131,10 +120,8 @@ const activities: Activity[] = [
   }, [
     "Park designers want to build a path up a low grassy ridge so wheelchairs, strollers, and bicycles can climb smoothly with the least effort. Which ramp design best solves their problem? Take your time; one step at a time with read-aloud available.",
     "Park designers want to build a path up a low grassy ridge so wheelchairs, strollers, and bicycles can climb smoothly with the least effort. Which ramp design best solves their problem? Point, tap, or say one word to answer.",
-    "Park designers want to build a path up a low grassy ridge so wheelchairs, strollers, and bicycles can climb smoothly with the least effort. Which ramp design best solves their problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, park designers want to build a path up a low grassy ridge so wheelchairs, strollers, and bicycles can climb smoothly with the least effort. Which ramp design best solves their problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-compare-ramp-steepness-show", title: "Compare two slopes: show what you know",
     skillId: S_aivoEngineering2CompareRampSteepness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-compare-ramp-steepness","rubric-cards","help-cards"],
@@ -144,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "You pulled one toy cart up two same-surface slopes to the same height using a marked rubber band. Trial A stretched 4 centimeters and Trial B stretched 7 centimeters. Which conclusion matches your measurements? Take your time; one step at a time with read-aloud available.",
     "You pulled one toy cart up two same-surface slopes to the same height using a marked rubber band. Trial A stretched 4 centimeters and Trial B stretched 7 centimeters. Which conclusion matches your measurements? Point, tap, or say one word to answer.",
-    "You pulled one toy cart up two same-surface slopes to the same height using a marked rubber band. Trial A stretched 4 centimeters and Trial B stretched 7 centimeters. Which conclusion matches your measurements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band on the table, you pulled one toy cart up two same-surface slopes to the same height using a marked rubber band. Trial A stretched 4 centimeters and Trial B stretched 7 centimeters. Which conclusion matches your measurements? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-instruction", title: "Move the lever's pivot: watch and learn",
     skillId: S_aivoEngineering2FindBestPivot, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot","steps"],
@@ -155,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "You already know that a lever turns a downward push into an upward lift. Now let's improve our lever design by testing where the pivot belongs! Keep a book resting at the left end of a ruler and keep your pushing scale fixed at the right tip while sliding a pencil pivot to different marked spots underneath. Moving the pivot closer to the heavy book gives your pushing hand a longer arm of the ruler, and the scale shows your hand needs the least downward push right there. One step at a time: we look at one example first, then review the key idea together.",
     "You already know that a lever turns a downward push into an upward lift. Now let's improve our lever design by testing where the pivot belongs! Keep a book resting at the left end of a ruler and keep your pushing scale fixed at the right tip while sliding a pencil pivot to different marked spots underneath. Moving the pivot closer to the heavy book gives your pushing hand a longer arm of the ruler, and the scale shows your hand needs the least downward push right there. Watch and listen; tap, point, or say one word when ready.",
-    "You already know that a lever turns a downward push into an upward lift. Now let's improve our lever design by testing where the pivot belongs! Keep a book resting at the left end of a ruler and keep your pushing scale fixed at the right tip while sliding a pencil pivot to different marked spots underneath. Moving the pivot closer to the heavy book gives your pushing hand a longer arm of the ruler, and the scale shows your hand needs the least downward push right there. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale mirroring the board while reading aloud one step at a time; no response required yet. Say: You already know that a lever turns a downward push into an upward lift. Now let's improve our lever design by testing where the pivot belongs! Keep a book resting at the left end of a ruler and keep your pushing scale fixed at the right tip while sliding a pencil pivot to different marked spots underneath. Moving the pivot closer to the heavy book gives your pushing hand a longer arm of the ruler, and the scale shows your hand needs the least downward push right there.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-guided", title: "Move the lever's pivot: try it together",
     skillId: S_aivoEngineering2FindBestPivot, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot","steps"],
@@ -167,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "Your heavy book stays at the left end of the ruler and your pushing hand stays at the right end. Where should you slide the pencil pivot underneath so lifting the book takes the least push? Take your time; one step at a time with read-aloud available.",
     "Your heavy book stays at the left end of the ruler and your pushing hand stays at the right end. Where should you slide the pencil pivot underneath so lifting the book takes the least push? Point, tap, or say one word to answer.",
-    "Your heavy book stays at the left end of the ruler and your pushing hand stays at the right end. Where should you slide the pencil pivot underneath so lifting the book takes the least push? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, your heavy book stays at the left end of the ruler and your pushing hand stays at the right end. Where should you slide the pencil pivot underneath so lifting the book takes the least push? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-independent", title: "Move the lever's pivot: your turn",
     skillId: S_aivoEngineering2FindBestPivot, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot"],
@@ -179,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "With the book and scale kept in fixed spots, your group tests three pivot marks: Mark A near the book reads 2 units, Mark B in the center reads 5 units, and Mark C near the scale reads 9 units. Which mark gave the easiest lift? Take your time; one step at a time with read-aloud available.",
     "With the book and scale kept in fixed spots, your group tests three pivot marks: Mark A near the book reads 2 units, Mark B in the center reads 5 units, and Mark C near the scale reads 9 units. Which mark gave the easiest lift? Point, tap, or say one word to answer.",
-    "With the book and scale kept in fixed spots, your group tests three pivot marks: Mark A near the book reads 2 units, Mark B in the center reads 5 units, and Mark C near the scale reads 9 units. Which mark gave the easiest lift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, with the book and scale kept in fixed spots, your group tests three pivot marks: Mark A near the book reads 2 units, Mark B in the center reads 5 units, and Mark C near the scale reads 9 units. Which mark gave the easiest lift? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-match", title: "Move the lever's pivot: sort and match",
     skillId: S_aivoEngineering2FindBestPivot, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot"],
@@ -196,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Match each pivot position under a ruler lever to how much pushing force the hand needs. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pivot position under a ruler lever to how much pushing force the hand needs. Point, tap, or slide each card to its partner.",
-    "Match each pivot position under a ruler lever to how much pushing force the hand needs. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, match each pivot position under a ruler lever to how much pushing force the hand needs. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-check", title: "Move the lever's pivot: quick check",
     skillId: S_aivoEngineering2FindBestPivot, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot","rubric-cards"],
@@ -208,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "Before comparing three marked pivot spots on a ruler lever, what must a careful engineer keep fixed in the exact same positions during every trial? Take your time; one step at a time with read-aloud available.",
     "Before comparing three marked pivot spots on a ruler lever, what must a careful engineer keep fixed in the exact same positions during every trial? Point, tap, or say one word to answer.",
-    "Before comparing three marked pivot spots on a ruler lever, what must a careful engineer keep fixed in the exact same positions during every trial? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, before comparing three marked pivot spots on a ruler lever, what must a careful engineer keep fixed in the exact same positions during every trial? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-reteach", title: "Move the lever's pivot: another way in",
     skillId: S_aivoEngineering2FindBestPivot, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot","steps"],
@@ -219,10 +194,8 @@ const activities: Activity[] = [
   }, [
     "Imagine prying up a snug paint-can lid with a sturdy wooden spoon. When the spoon's resting edge sits right next to the lid, you get a long handle to press down on, and the lid pops loose with a calm, light push! If you grip near the tip with the resting point close to your fingers instead, the short handle makes your arm push much harder. Sliding a lever's pivot closer to the load gives your hand a longer arm and cuts down the force needed. One step at a time: we look at one example first, then review the key idea together.",
     "Imagine prying up a snug paint-can lid with a sturdy wooden spoon. When the spoon's resting edge sits right next to the lid, you get a long handle to press down on, and the lid pops loose with a calm, light push! If you grip near the tip with the resting point close to your fingers instead, the short handle makes your arm push much harder. Sliding a lever's pivot closer to the load gives your hand a longer arm and cuts down the force needed. Watch and listen; tap, point, or say one word when ready.",
-    "Imagine prying up a snug paint-can lid with a sturdy wooden spoon. When the spoon's resting edge sits right next to the lid, you get a long handle to press down on, and the lid pops loose with a calm, light push! If you grip near the tip with the resting point close to your fingers instead, the short handle makes your arm push much harder. Sliding a lever's pivot closer to the load gives your hand a longer arm and cuts down the force needed. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine prying up a snug paint-can lid with a sturdy wooden spoon. When the spoon's resting edge sits right next to the lid, you get a long handle to press down on, and the lid pops loose with a calm, light push! If you grip near the tip with the resting point close to your fingers instead, the short handle makes your arm push much harder. Sliding a lever's pivot closer to the load gives your hand a longer arm and cuts down the force needed.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-transfer", title: "Move the lever's pivot: lifting a garden stepping stone",
     skillId: S_aivoEngineering2FindBestPivot, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -232,10 +205,8 @@ const activities: Activity[] = [
   }, [
     "A gardener wants to nudge up the edge of a heavy garden stone using a sturdy pry bar resting over a small pivot rock. Where should the gardener tuck the small pivot rock for the lightest push? Take your time; one step at a time with read-aloud available.",
     "A gardener wants to nudge up the edge of a heavy garden stone using a sturdy pry bar resting over a small pivot rock. Where should the gardener tuck the small pivot rock for the lightest push? Point, tap, or say one word to answer.",
-    "A gardener wants to nudge up the edge of a heavy garden stone using a sturdy pry bar resting over a small pivot rock. Where should the gardener tuck the small pivot rock for the lightest push? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, a gardener wants to nudge up the edge of a heavy garden stone using a sturdy pry bar resting over a small pivot rock. Where should the gardener tuck the small pivot rock for the lightest push? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-find-best-pivot-show", title: "Move the lever's pivot: show what you know",
     skillId: S_aivoEngineering2FindBestPivot, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-find-best-pivot","rubric-cards","help-cards"],
@@ -245,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Keeping a dictionary and a push-scale fixed at opposite ruler ends, you recorded three pivot spots: Spot 1 near the dictionary read 3 units, Spot 2 at center read 6 units, and Spot 3 near the scale read 10 units. What design rule do these readings prove? Take your time; one step at a time with read-aloud available.",
     "Keeping a dictionary and a push-scale fixed at opposite ruler ends, you recorded three pivot spots: Spot 1 near the dictionary read 3 units, Spot 2 at center read 6 units, and Spot 3 near the scale read 10 units. What design rule do these readings prove? Point, tap, or say one word to answer.",
-    "Keeping a dictionary and a push-scale fixed at opposite ruler ends, you recorded three pivot spots: Spot 1 near the dictionary read 3 units, Spot 2 at center read 6 units, and Spot 3 near the scale read 10 units. What design rule do these readings prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale on the table, keeping a dictionary and a push-scale fixed at opposite ruler ends, you recorded three pivot spots: Spot 1 near the dictionary read 3 units, Spot 2 at center read 6 units, and Spot 3 near the scale read 10 units. What design rule do these readings prove? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-instruction", title: "Give a paper deck folds: watch and learn",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge","steps"],
@@ -256,10 +225,8 @@ const activities: Activity[] = [
   }, [
     "Lay one flat sheet of copy paper across a gap between two desks, and just two or three pennies make the deck sag straight down to the table! Does that mean paper is too weak to build a bridge? Engineers prove shape matters just as much as material. When we fold that exact same sheet back and forth into crisp accordion pleats—or fold tall upright rails along both sides—those vertical creases resist bending so the deck can carry ten coins right across the gap. One step at a time: we look at one example first, then review the key idea together.",
     "Lay one flat sheet of copy paper across a gap between two desks, and just two or three pennies make the deck sag straight down to the table! Does that mean paper is too weak to build a bridge? Engineers prove shape matters just as much as material. When we fold that exact same sheet back and forth into crisp accordion pleats—or fold tall upright rails along both sides—those vertical creases resist bending so the deck can carry ten coins right across the gap. Watch and listen; tap, point, or say one word when ready.",
-    "Lay one flat sheet of copy paper across a gap between two desks, and just two or three pennies make the deck sag straight down to the table! Does that mean paper is too weak to build a bridge? Engineers prove shape matters just as much as material. When we fold that exact same sheet back and forth into crisp accordion pleats—or fold tall upright rails along both sides—those vertical creases resist bending so the deck can carry ten coins right across the gap. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real crisp copy paper sheets, two desk support blocks, and ten equal pennies mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay one flat sheet of copy paper across a gap between two desks, and just two or three pennies make the deck sag straight down to the table! Does that mean paper is too weak to build a bridge? Engineers prove shape matters just as much as material. When we fold that exact same sheet back and forth into crisp accordion pleats—or fold tall upright rails along both sides—those vertical creases resist bending so the deck can carry ten coins right across the gap.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-guided", title: "Give a paper deck folds: try it together",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge","steps"],
@@ -268,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "Your flat copy-paper bridge sagged down and touched the table under only three pennies. Using that exact same sheet of paper, what engineering change helps the deck support ten coins? Take your time; one step at a time with read-aloud available.",
     "Your flat copy-paper bridge sagged down and touched the table under only three pennies. Using that exact same sheet of paper, what engineering change helps the deck support ten coins? Point, tap, or say one word to answer.",
-    "Your flat copy-paper bridge sagged down and touched the table under only three pennies. Using that exact same sheet of paper, what engineering change helps the deck support ten coins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, your flat copy-paper bridge sagged down and touched the table under only three pennies. Using that exact same sheet of paper, what engineering change helps the deck support ten coins? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-independent", title: "Give a paper deck folds: your turn",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge"],
@@ -280,10 +245,8 @@ const activities: Activity[] = [
   }, [
     "Two bridge decks span the same desk gap using identical sheets of copy paper: Deck X stays flat, and Deck Y is creased into crisp zigzag folds. You load ten equal pennies one by one. What outcome shows how folding helps? Take your time; one step at a time with read-aloud available.",
     "Two bridge decks span the same desk gap using identical sheets of copy paper: Deck X stays flat, and Deck Y is creased into crisp zigzag folds. You load ten equal pennies one by one. What outcome shows how folding helps? Point, tap, or say one word to answer.",
-    "Two bridge decks span the same desk gap using identical sheets of copy paper: Deck X stays flat, and Deck Y is creased into crisp zigzag folds. You load ten equal pennies one by one. What outcome shows how folding helps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, two bridge decks span the same desk gap using identical sheets of copy paper: Deck X stays flat, and Deck Y is creased into crisp zigzag folds. You load ten equal pennies one by one. What outcome shows how folding helps? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-match", title: "Give a paper deck folds: sort and match",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge"],
@@ -297,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "Sort each paper bridge deck shape by whether it resists sagging under coins or bends down quickly. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each paper bridge deck shape by whether it resists sagging under coins or bends down quickly. Point, tap, or slide each card to its partner.",
-    "Sort each paper bridge deck shape by whether it resists sagging under coins or bends down quickly. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, sort each paper bridge deck shape by whether it resists sagging under coins or bends down quickly. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-check", title: "Give a paper deck folds: quick check",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge","rubric-cards"],
@@ -309,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "During testing, your folded paper bridge holds six pennies cleanly, then starts to dip low in the center on penny seven. What iteration makes the paper deck stiffer? Take your time; one step at a time with read-aloud available.",
     "During testing, your folded paper bridge holds six pennies cleanly, then starts to dip low in the center on penny seven. What iteration makes the paper deck stiffer? Point, tap, or say one word to answer.",
-    "During testing, your folded paper bridge holds six pennies cleanly, then starts to dip low in the center on penny seven. What iteration makes the paper deck stiffer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, during testing, your folded paper bridge holds six pennies cleanly, then starts to dip low in the center on penny seven. What iteration makes the paper deck stiffer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-reteach", title: "Give a paper deck folds: another way in",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge","steps"],
@@ -320,10 +279,8 @@ const activities: Activity[] = [
   }, [
     "Peek at the cut edge of a cardboard shipping box sometime—tucked between the flat outside layers is a wavy zigzag paper rib! Engineers use repeating folds like that because flat paper bends easily whenever weight pushes downward. When you crease crisp accordion folds or raised U-shaped walls into a copy-paper bridge, you create tall standing ribs that lock the deck stiff so all ten pennies ride safely above the table. One step at a time: we look at one example first, then review the key idea together.",
     "Peek at the cut edge of a cardboard shipping box sometime—tucked between the flat outside layers is a wavy zigzag paper rib! Engineers use repeating folds like that because flat paper bends easily whenever weight pushes downward. When you crease crisp accordion folds or raised U-shaped walls into a copy-paper bridge, you create tall standing ribs that lock the deck stiff so all ten pennies ride safely above the table. Watch and listen; tap, point, or say one word when ready.",
-    "Peek at the cut edge of a cardboard shipping box sometime—tucked between the flat outside layers is a wavy zigzag paper rib! Engineers use repeating folds like that because flat paper bends easily whenever weight pushes downward. When you crease crisp accordion folds or raised U-shaped walls into a copy-paper bridge, you create tall standing ribs that lock the deck stiff so all ten pennies ride safely above the table. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real crisp copy paper sheets, two desk support blocks, and ten equal pennies mirroring the board while reading aloud one step at a time; no response required yet. Say: Peek at the cut edge of a cardboard shipping box sometime—tucked between the flat outside layers is a wavy zigzag paper rib! Engineers use repeating folds like that because flat paper bends easily whenever weight pushes downward. When you crease crisp accordion folds or raised U-shaped walls into a copy-paper bridge, you create tall standing ribs that lock the deck stiff so all ten pennies ride safely above the table.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-transfer", title: "Give a paper deck folds: building a bike-shed roof",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -333,10 +290,8 @@ const activities: Activity[] = [
   }, [
     "Carpenters covering a school bike rack with thin lightweight metal panels want panels that will not sag between beams when heavy rain falls. Which panel shape uses the folded-bridge principle? Take your time; one step at a time with read-aloud available.",
     "Carpenters covering a school bike rack with thin lightweight metal panels want panels that will not sag between beams when heavy rain falls. Which panel shape uses the folded-bridge principle? Point, tap, or say one word to answer.",
-    "Carpenters covering a school bike rack with thin lightweight metal panels want panels that will not sag between beams when heavy rain falls. Which panel shape uses the folded-bridge principle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, carpenters covering a school bike rack with thin lightweight metal panels want panels that will not sag between beams when heavy rain falls. Which panel shape uses the folded-bridge principle? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-fold-paper-bridge-show", title: "Give a paper deck folds: show what you know",
     skillId: S_aivoEngineering2FoldPaperBridge, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-fold-paper-bridge","rubric-cards","help-cards"],
@@ -346,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "You spanned one gap with a flat sheet and a folded copy of the same sheet, then placed ten equal pennies one by one. The folded bridge held all ten coins clear of the table while the flat copy touched down on coin two. Why did the folded deck succeed? Take your time; one step at a time with read-aloud available.",
     "You spanned one gap with a flat sheet and a folded copy of the same sheet, then placed ten equal pennies one by one. The folded bridge held all ten coins clear of the table while the flat copy touched down on coin two. Why did the folded deck succeed? Point, tap, or say one word to answer.",
-    "You spanned one gap with a flat sheet and a folded copy of the same sheet, then placed ten equal pennies one by one. The folded bridge held all ten coins clear of the table while the flat copy touched down on coin two. Why did the folded deck succeed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real crisp copy paper sheets, two desk support blocks, and ten equal pennies on the table, you spanned one gap with a flat sheet and a folded copy of the same sheet, then placed ten equal pennies one by one. The folded bridge held all ten coins clear of the table while the flat copy touched down on coin two. Why did the folded deck succeed? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-instruction", title: "Lift a basket by pulling down: watch and learn",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley","steps"],
@@ -357,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Raising a basket up to a high shelf or treehouse is much easier when you can stay safely on the ground instead of reaching overhead. A fixed pulley is a grooved spool mounted firmly above with a smooth cord looped across the top. One end ties to a light basket, and the free end hangs down on the safe side. When you pull gently downward on the free line—or direct a helper with a picture card or AAC while keeping fingers clear of the spool—the basket climbs smoothly up to the marked height. One step at a time: we look at one example first, then review the key idea together.",
     "Raising a basket up to a high shelf or treehouse is much easier when you can stay safely on the ground instead of reaching overhead. A fixed pulley is a grooved spool mounted firmly above with a smooth cord looped across the top. One end ties to a light basket, and the free end hangs down on the safe side. When you pull gently downward on the free line—or direct a helper with a picture card or AAC while keeping fingers clear of the spool—the basket climbs smoothly up to the marked height. Watch and listen; tap, point, or say one word when ready.",
-    "Raising a basket up to a high shelf or treehouse is much easier when you can stay safely on the ground instead of reaching overhead. A fixed pulley is a grooved spool mounted firmly above with a smooth cord looped across the top. One end ties to a light basket, and the free end hangs down on the safe side. When you pull gently downward on the free line—or direct a helper with a picture card or AAC while keeping fingers clear of the spool—the basket climbs smoothly up to the marked height. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Raising a basket up to a high shelf or treehouse is much easier when you can stay safely on the ground instead of reaching overhead. A fixed pulley is a grooved spool mounted firmly above with a smooth cord looped across the top. One end ties to a light basket, and the free end hangs down on the safe side. When you pull gently downward on the free line—or direct a helper with a picture card or AAC while keeping fingers clear of the spool—the basket climbs smoothly up to the marked height.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-guided", title: "Lift a basket by pulling down: try it together",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley","steps"],
@@ -369,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "A light basket hangs from one side of a cord looped over a secured classroom spool pulley. Standing on the safe side with fingers clear of the spool, how do you or your helper make the basket rise? Take your time; one step at a time with read-aloud available.",
     "A light basket hangs from one side of a cord looped over a secured classroom spool pulley. Standing on the safe side with fingers clear of the spool, how do you or your helper make the basket rise? Point, tap, or say one word to answer.",
-    "A light basket hangs from one side of a cord looped over a secured classroom spool pulley. Standing on the safe side with fingers clear of the spool, how do you or your helper make the basket rise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, a light basket hangs from one side of a cord looped over a secured classroom spool pulley. Standing on the safe side with fingers clear of the spool, how do you or your helper make the basket rise? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-independent", title: "Lift a basket by pulling down: your turn",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley"],
@@ -381,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "A learner uses an AAC board to direct a partner operating the classroom pulley to lift a basket of pencils to the green height stripe. Which safety habit keeps both partners safe during the lift? Take your time; one step at a time with read-aloud available.",
     "A learner uses an AAC board to direct a partner operating the classroom pulley to lift a basket of pencils to the green height stripe. Which safety habit keeps both partners safe during the lift? Point, tap, or say one word to answer.",
-    "A learner uses an AAC board to direct a partner operating the classroom pulley to lift a basket of pencils to the green height stripe. Which safety habit keeps both partners safe during the lift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, a learner uses an AAC board to direct a partner operating the classroom pulley to lift a basket of pencils to the green height stripe. Which safety habit keeps both partners safe during the lift? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-match", title: "Lift a basket by pulling down: sort and match",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley"],
@@ -398,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Sort each classroom pulley action into safe helpful pulley operation or unsafe habit to avoid. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each classroom pulley action into safe helpful pulley operation or unsafe habit to avoid. Point, tap, or slide each card to its partner.",
-    "Sort each classroom pulley action into safe helpful pulley operation or unsafe habit to avoid. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, sort each classroom pulley action into safe helpful pulley operation or unsafe habit to avoid. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-check", title: "Lift a basket by pulling down: quick check",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley","rubric-cards"],
@@ -410,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "Once your light basket reaches the red target tape on the wall, you want it to stay paused at that height for a moment without dropping. What should the person holding the free cord do? Take your time; one step at a time with read-aloud available.",
     "Once your light basket reaches the red target tape on the wall, you want it to stay paused at that height for a moment without dropping. What should the person holding the free cord do? Point, tap, or say one word to answer.",
-    "Once your light basket reaches the red target tape on the wall, you want it to stay paused at that height for a moment without dropping. What should the person holding the free cord do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, once your light basket reaches the red target tape on the wall, you want it to stay paused at that height for a moment without dropping. What should the person holding the free cord do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-reteach", title: "Lift a basket by pulling down: another way in",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley","steps"],
@@ -421,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "Picture a school flagpole on a breezy morning. Nobody climbs up to the top of the tall pole to lift the flag! Instead, a smooth rope loops over a small pulley wheel mounted at the top. Standing safely on the ground, a helper pulls downward on the free rope, and the wheel turns that downward pull into an upward lift. Whether you pull the free cord yourself or guide a partner using speech, a gesture, a picture card, or AAC, keep hands well clear of the spool and watch the basket reach the height line. One step at a time: we look at one example first, then review the key idea together.",
     "Picture a school flagpole on a breezy morning. Nobody climbs up to the top of the tall pole to lift the flag! Instead, a smooth rope loops over a small pulley wheel mounted at the top. Standing safely on the ground, a helper pulls downward on the free rope, and the wheel turns that downward pull into an upward lift. Whether you pull the free cord yourself or guide a partner using speech, a gesture, a picture card, or AAC, keep hands well clear of the spool and watch the basket reach the height line. Watch and listen; tap, point, or say one word when ready.",
-    "Picture a school flagpole on a breezy morning. Nobody climbs up to the top of the tall pole to lift the flag! Instead, a smooth rope loops over a small pulley wheel mounted at the top. Standing safely on the ground, a helper pulls downward on the free rope, and the wheel turns that downward pull into an upward lift. Whether you pull the free cord yourself or guide a partner using speech, a gesture, a picture card, or AAC, keep hands well clear of the spool and watch the basket reach the height line. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture a school flagpole on a breezy morning. Nobody climbs up to the top of the tall pole to lift the flag! Instead, a smooth rope loops over a small pulley wheel mounted at the top. Standing safely on the ground, a helper pulls downward on the free rope, and the wheel turns that downward pull into an upward lift. Whether you pull the free cord yourself or guide a partner using speech, a gesture, a picture card, or AAC, keep hands well clear of the spool and watch the basket reach the height line.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-transfer", title: "Lift a basket by pulling down: lifting supplies to a playhouse",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -434,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "Friends want to raise a light basket of art chalk from the grass up to a low wooden playhouse rail using a fixed spool pulley. Why is the fixed pulley such a smart design for this task? Take your time; one step at a time with read-aloud available.",
     "Friends want to raise a light basket of art chalk from the grass up to a low wooden playhouse rail using a fixed spool pulley. Why is the fixed pulley such a smart design for this task? Point, tap, or say one word to answer.",
-    "Friends want to raise a light basket of art chalk from the grass up to a low wooden playhouse rail using a fixed spool pulley. Why is the fixed pulley such a smart design for this task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, friends want to raise a light basket of art chalk from the grass up to a low wooden playhouse rail using a fixed spool pulley. Why is the fixed pulley such a smart design for this task? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-raise-with-pulley-show", title: "Lift a basket by pulling down: show what you know",
     skillId: S_aivoEngineering2RaiseWithPulley, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-raise-with-pulley","rubric-cards","help-cards"],
@@ -447,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "You are asked to raise a light basket of markers to the blue height line using the secured classroom pulley, either directly or by directing a helper. Which step-by-step plan completes the job safely? Take your time; one step at a time with read-aloud available.",
     "You are asked to raise a light basket of markers to the blue height line using the secured classroom pulley, either directly or by directing a helper. Which step-by-step plan completes the job safely? Point, tap, or say one word to answer.",
-    "You are asked to raise a light basket of markers to the blue height line using the secured classroom pulley, either directly or by directing a helper. Which step-by-step plan completes the job safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real secured classroom spool pulley, braided cord, a light supply basket, height tape, and AAC cue cards on the table, you are asked to raise a light basket of markers to the blue height line using the secured classroom pulley, either directly or by directing a helper. Which step-by-step plan completes the job safely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-instruction", title: "Find the harder tower to tip: watch and learn",
     skillId: S_aivoEngineering2TestBaseWidth, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-test-base-width","steps"],
@@ -458,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Have you noticed how traffic cones, table lamps, and tall water towers spread wider right at the bottom? Let's test why using two cardboard towers of the exact same height and material: one with a narrow base and one with wide-spread feet. Place each model on a hinged tilt board, slowly lift one edge, and stick a marker at the board angle where the tower first starts to tip. Spreading the base wider lets the tower stay steady to a much larger tilt angle! One step at a time: we look at one example first, then review the key idea together.",
     "Have you noticed how traffic cones, table lamps, and tall water towers spread wider right at the bottom? Let's test why using two cardboard towers of the exact same height and material: one with a narrow base and one with wide-spread feet. Place each model on a hinged tilt board, slowly lift one edge, and stick a marker at the board angle where the tower first starts to tip. Spreading the base wider lets the tower stay steady to a much larger tilt angle! Watch and listen; tap, point, or say one word when ready.",
-    "Have you noticed how traffic cones, table lamps, and tall water towers spread wider right at the bottom? Let's test why using two cardboard towers of the exact same height and material: one with a narrow base and one with wide-spread feet. Place each model on a hinged tilt board, slowly lift one edge, and stick a marker at the board angle where the tower first starts to tip. Spreading the base wider lets the tower stay steady to a much larger tilt angle! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you noticed how traffic cones, table lamps, and tall water towers spread wider right at the bottom? Let's test why using two cardboard towers of the exact same height and material: one with a narrow base and one with wide-spread feet. Place each model on a hinged tilt board, slowly lift one edge, and stick a marker at the board angle where the tower first starts to tip. Spreading the base wider lets the tower stay steady to a much larger tilt angle!",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-guided", title: "Find the harder tower to tip: try it together",
     skillId: S_aivoEngineering2TestBaseWidth, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-test-base-width","steps"],
@@ -470,10 +405,8 @@ const activities: Activity[] = [
   }, [
     "Two equal-height paper towers sit on a tilt board: Model A has a narrow bottom footprint and Model B has wide flared feet. As you gently tilt the board upward, which model tips first? Take your time; one step at a time with read-aloud available.",
     "Two equal-height paper towers sit on a tilt board: Model A has a narrow bottom footprint and Model B has wide flared feet. As you gently tilt the board upward, which model tips first? Point, tap, or say one word to answer.",
-    "Two equal-height paper towers sit on a tilt board: Model A has a narrow bottom footprint and Model B has wide flared feet. As you gently tilt the board upward, which model tips first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, two equal-height paper towers sit on a tilt board: Model A has a narrow bottom footprint and Model B has wide flared feet. As you gently tilt the board upward, which model tips first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-independent", title: "Find the harder tower to tip: your turn",
     skillId: S_aivoEngineering2TestBaseWidth, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-test-base-width"],
@@ -482,10 +415,8 @@ const activities: Activity[] = [
   }, [
     "Your group tests two same-height models on a tilt board and places stickers at each first tip. The narrow tower tips at sticker 2 (a small angle), while the wide-base tower stays upright until sticker 5 (a larger angle). Which tower is harder to tip? Take your time; one step at a time with read-aloud available.",
     "Your group tests two same-height models on a tilt board and places stickers at each first tip. The narrow tower tips at sticker 2 (a small angle), while the wide-base tower stays upright until sticker 5 (a larger angle). Which tower is harder to tip? Point, tap, or say one word to answer.",
-    "Your group tests two same-height models on a tilt board and places stickers at each first tip. The narrow tower tips at sticker 2 (a small angle), while the wide-base tower stays upright until sticker 5 (a larger angle). Which tower is harder to tip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, your group tests two same-height models on a tilt board and places stickers at each first tip. The narrow tower tips at sticker 2 (a small angle), while the wide-base tower stays upright until sticker 5 (a larger angle). Which tower is harder to tip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-match", title: "Find the harder tower to tip: sort and match",
     skillId: S_aivoEngineering2TestBaseWidth, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-test-base-width"],
@@ -499,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Sort each everyday object by whether it has a wide stable base or a narrow base that tips easily. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each everyday object by whether it has a wide stable base or a narrow base that tips easily. Point, tap, or slide each card to its partner.",
-    "Sort each everyday object by whether it has a wide stable base or a narrow base that tips easily. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, sort each everyday object by whether it has a wide stable base or a narrow base that tips easily. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-check", title: "Find the harder tower to tip: quick check",
     skillId: S_aivoEngineering2TestBaseWidth, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-test-base-width","rubric-cards"],
@@ -511,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "Two engineers want a fair tilt-board test showing how base width changes stability. Which features must match between the two tower models? Take your time; one step at a time with read-aloud available.",
     "Two engineers want a fair tilt-board test showing how base width changes stability. Which features must match between the two tower models? Point, tap, or say one word to answer.",
-    "Two engineers want a fair tilt-board test showing how base width changes stability. Which features must match between the two tower models? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, two engineers want a fair tilt-board test showing how base width changes stability. Which features must match between the two tower models? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-reteach", title: "Find the harder tower to tip: another way in",
     skillId: S_aivoEngineering2TestBaseWidth, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-test-base-width","steps"],
@@ -522,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "Try setting a closed plastic water bottle upright on its wide flat bottom and tapping its side gently—it rocks a tiny bit and settles right back down. Now turn that same bottle upside down onto its skinny screw cap and give the same gentle tap—over it goes right away! A wide base gives the tower's weight a bigger safe footprint to stay balanced inside as the board tilts. That is why engineers widen a model's feet whenever a prototype tips too early. One step at a time: we look at one example first, then review the key idea together.",
     "Try setting a closed plastic water bottle upright on its wide flat bottom and tapping its side gently—it rocks a tiny bit and settles right back down. Now turn that same bottle upside down onto its skinny screw cap and give the same gentle tap—over it goes right away! A wide base gives the tower's weight a bigger safe footprint to stay balanced inside as the board tilts. That is why engineers widen a model's feet whenever a prototype tips too early. Watch and listen; tap, point, or say one word when ready.",
-    "Try setting a closed plastic water bottle upright on its wide flat bottom and tapping its side gently—it rocks a tiny bit and settles right back down. Now turn that same bottle upside down onto its skinny screw cap and give the same gentle tap—over it goes right away! A wide base gives the tower's weight a bigger safe footprint to stay balanced inside as the board tilts. That is why engineers widen a model's feet whenever a prototype tips too early. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers mirroring the board while reading aloud one step at a time; no response required yet. Say: Try setting a closed plastic water bottle upright on its wide flat bottom and tapping its side gently—it rocks a tiny bit and settles right back down. Now turn that same bottle upside down onto its skinny screw cap and give the same gentle tap—over it goes right away! A wide base gives the tower's weight a bigger safe footprint to stay balanced inside as the board tilts. That is why engineers widen a model's feet whenever a prototype tips too early.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-transfer", title: "Find the harder tower to tip: stabilizing a classroom music stand",
     skillId: S_aivoEngineering2TestBaseWidth, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -535,10 +460,8 @@ const activities: Activity[] = [
   }, [
     "A tall classroom music stand tips forward whenever students turn pages in a heavy songbook. Which base change helps the stand resist tipping better? Take your time; one step at a time with read-aloud available.",
     "A tall classroom music stand tips forward whenever students turn pages in a heavy songbook. Which base change helps the stand resist tipping better? Point, tap, or say one word to answer.",
-    "A tall classroom music stand tips forward whenever students turn pages in a heavy songbook. Which base change helps the stand resist tipping better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, a tall classroom music stand tips forward whenever students turn pages in a heavy songbook. Which base change helps the stand resist tipping better? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-test-base-width-show", title: "Find the harder tower to tip: show what you know",
     skillId: S_aivoEngineering2TestBaseWidth, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-test-base-width","rubric-cards","help-cards"],
@@ -548,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "You tested a narrow-base tower and a wide-base tower of identical height and material on a tilt board, marking each model's first tip angle. Which sticker and explanation match your test evidence? Take your time; one step at a time with read-aloud available.",
     "You tested a narrow-base tower and a wide-base tower of identical height and material on a tilt board, marking each model's first tip angle. Which sticker and explanation match your test evidence? Point, tap, or say one word to answer.",
-    "You tested a narrow-base tower and a wide-base tower of identical height and material on a tilt board, marking each model's first tip angle. Which sticker and explanation match your test evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-height wide-base and narrow-base towers, a hinged tilt board, and angle sticker markers on the table, you tested a narrow-base tower and a wide-base tower of identical height and material on a tilt board, marking each model's first tip angle. Which sticker and explanation match your test evidence? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-instruction", title: "Stand a book on hollow paper: watch and learn",
     skillId: S_aivoEngineering2TubeColumnBook, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-tube-column-book","steps"],
@@ -559,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Can hollow paper really support a heavy hardcover book high above the desk? A single flat strip bends right over, yet rolling printer paper into smooth round tubes unlocks surprising structural strength! A closed round cylinder spreads downward weight evenly all the way around its curved wall with no weak flat side to fold easily. When we roll three equal-height paper tubes, tape their seams tight, and band them together into a neat triangle cluster, our hollow column holds a hardcover book steady and level. One step at a time: we look at one example first, then review the key idea together.",
     "Can hollow paper really support a heavy hardcover book high above the desk? A single flat strip bends right over, yet rolling printer paper into smooth round tubes unlocks surprising structural strength! A closed round cylinder spreads downward weight evenly all the way around its curved wall with no weak flat side to fold easily. When we roll three equal-height paper tubes, tape their seams tight, and band them together into a neat triangle cluster, our hollow column holds a hardcover book steady and level. Watch and listen; tap, point, or say one word when ready.",
-    "Can hollow paper really support a heavy hardcover book high above the desk? A single flat strip bends right over, yet rolling printer paper into smooth round tubes unlocks surprising structural strength! A closed round cylinder spreads downward weight evenly all the way around its curved wall with no weak flat side to fold easily. When we roll three equal-height paper tubes, tape their seams tight, and band them together into a neat triangle cluster, our hollow column holds a hardcover book steady and level. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three printer paper sheets, masking tape strips, and a light hardcover book mirroring the board while reading aloud one step at a time; no response required yet. Say: Can hollow paper really support a heavy hardcover book high above the desk? A single flat strip bends right over, yet rolling printer paper into smooth round tubes unlocks surprising structural strength! A closed round cylinder spreads downward weight evenly all the way around its curved wall with no weak flat side to fold easily. When we roll three equal-height paper tubes, tape their seams tight, and band them together into a neat triangle cluster, our hollow column holds a hardcover book steady and level.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-guided", title: "Stand a book on hollow paper: try it together",
     skillId: S_aivoEngineering2TubeColumnBook, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-tube-column-book","steps"],
@@ -571,10 +490,8 @@ const activities: Activity[] = [
   }, [
     "You are rolling three printer paper sheets into hollow tubes to build a column that holds a hardcover storybook above the table. How should you align the three tubes before taping them together? Take your time; one step at a time with read-aloud available.",
     "You are rolling three printer paper sheets into hollow tubes to build a column that holds a hardcover storybook above the table. How should you align the three tubes before taping them together? Point, tap, or say one word to answer.",
-    "You are rolling three printer paper sheets into hollow tubes to build a column that holds a hardcover storybook above the table. How should you align the three tubes before taping them together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, you are rolling three printer paper sheets into hollow tubes to build a column that holds a hardcover storybook above the table. How should you align the three tubes before taping them together? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-independent", title: "Stand a book on hollow paper: your turn",
     skillId: S_aivoEngineering2TubeColumnBook, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-tube-column-book"],
@@ -583,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "Why can a taped set of three hollow paper tubes hold a hardcover book steady when a flat sheet of the same paper folds over right away? Take your time; one step at a time with read-aloud available.",
     "Why can a taped set of three hollow paper tubes hold a hardcover book steady when a flat sheet of the same paper folds over right away? Point, tap, or say one word to answer.",
-    "Why can a taped set of three hollow paper tubes hold a hardcover book steady when a flat sheet of the same paper folds over right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, why can a taped set of three hollow paper tubes hold a hardcover book steady when a flat sheet of the same paper folds over right away? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-match", title: "Stand a book on hollow paper: sort and match",
     skillId: S_aivoEngineering2TubeColumnBook, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-tube-column-book"],
@@ -600,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "Sort each paper-column building detail by whether it builds a sturdy book stand or causes leaning and collapse. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each paper-column building detail by whether it builds a sturdy book stand or causes leaning and collapse. Point, tap, or slide each card to its partner.",
-    "Sort each paper-column building detail by whether it builds a sturdy book stand or causes leaning and collapse. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, sort each paper-column building detail by whether it builds a sturdy book stand or causes leaning and collapse. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-check", title: "Stand a book on hollow paper: quick check",
     skillId: S_aivoEngineering2TubeColumnBook, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-tube-column-book","rubric-cards"],
@@ -612,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "When you test your three-tube column, the hardcover book leans and slides off because one cylinder got bent with a deep side crease. What is the smartest design iteration? Take your time; one step at a time with read-aloud available.",
     "When you test your three-tube column, the hardcover book leans and slides off because one cylinder got bent with a deep side crease. What is the smartest design iteration? Point, tap, or say one word to answer.",
-    "When you test your three-tube column, the hardcover book leans and slides off because one cylinder got bent with a deep side crease. What is the smartest design iteration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, when you test your three-tube column, the hardcover book leans and slides off because one cylinder got bent with a deep side crease. What is the smartest design iteration? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-reteach", title: "Stand a book on hollow paper: another way in",
     skillId: S_aivoEngineering2TubeColumnBook, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-2-tube-column-book","steps"],
@@ -623,10 +534,8 @@ const activities: Activity[] = [
   }, [
     "Stand an empty cardboard paper-towel tube upright on the table and press straight down gently on its circular rim—notice how firm and unbending it feels! Because the wall forms a continuous smooth circle, every little curve carries a share of the book's weight straight down into the table without buckling. Taping three smooth, equal-height cylinders into a tight triangle tripod creates a wide level top where a hardcover book can rest safely above the table. One step at a time: we look at one example first, then review the key idea together.",
     "Stand an empty cardboard paper-towel tube upright on the table and press straight down gently on its circular rim—notice how firm and unbending it feels! Because the wall forms a continuous smooth circle, every little curve carries a share of the book's weight straight down into the table without buckling. Taping three smooth, equal-height cylinders into a tight triangle tripod creates a wide level top where a hardcover book can rest safely above the table. Watch and listen; tap, point, or say one word when ready.",
-    "Stand an empty cardboard paper-towel tube upright on the table and press straight down gently on its circular rim—notice how firm and unbending it feels! Because the wall forms a continuous smooth circle, every little curve carries a share of the book's weight straight down into the table without buckling. Taping three smooth, equal-height cylinders into a tight triangle tripod creates a wide level top where a hardcover book can rest safely above the table. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three printer paper sheets, masking tape strips, and a light hardcover book mirroring the board while reading aloud one step at a time; no response required yet. Say: Stand an empty cardboard paper-towel tube upright on the table and press straight down gently on its circular rim—notice how firm and unbending it feels! Because the wall forms a continuous smooth circle, every little curve carries a share of the book's weight straight down into the table without buckling. Taping three smooth, equal-height cylinders into a tight triangle tripod creates a wide level top where a hardcover book can rest safely above the table.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-transfer", title: "Stand a book on hollow paper: noticing hollow porch pillars",
     skillId: S_aivoEngineering2TubeColumnBook, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g2-transfer","band:1-2"],
@@ -636,10 +545,8 @@ const activities: Activity[] = [
   }, [
     "Architects and builders often use hollow round tubes for porch columns, flagpole shafts, and sturdy mailing cylinders instead of thin flat planks. What is a smart engineering reason to choose hollow cylinders? Take your time; one step at a time with read-aloud available.",
     "Architects and builders often use hollow round tubes for porch columns, flagpole shafts, and sturdy mailing cylinders instead of thin flat planks. What is a smart engineering reason to choose hollow cylinders? Point, tap, or say one word to answer.",
-    "Architects and builders often use hollow round tubes for porch columns, flagpole shafts, and sturdy mailing cylinders instead of thin flat planks. What is a smart engineering reason to choose hollow cylinders? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, architects and builders often use hollow round tubes for porch columns, flagpole shafts, and sturdy mailing cylinders instead of thin flat planks. What is a smart engineering reason to choose hollow cylinders? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
-  remActivity({
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g2-aivo-engineering-2-tube-column-book-show", title: "Stand a book on hollow paper: show what you know",
     skillId: S_aivoEngineering2TubeColumnBook, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-2-tube-column-book","rubric-cards","help-cards"],
@@ -649,9 +556,7 @@ const activities: Activity[] = [
   }, [
     "You rolled and taped three equal-height paper tubes into a tight cluster and placed a light hardcover book across their tops. Which observation confirms your column prototype meets the engineering goal? Take your time; one step at a time with read-aloud available.",
     "You rolled and taped three equal-height paper tubes into a tight cluster and placed a light hardcover book across their tops. Which observation confirms your column prototype meets the engineering goal? Point, tap, or say one word to answer.",
-    "You rolled and taped three equal-height paper tubes into a tight cluster and placed a light hardcover book across their tops. Which observation confirms your column prototype meets the engineering goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three printer paper sheets, masking tape strips, and a light hardcover book on the table, you rolled and taped three equal-height paper tubes into a tight cluster and placed a light hardcover book across their tops. Which observation confirms your column prototype meets the engineering goal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "stem-engineering-g2"),
+  ], "1-2", "stem-engineering-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -671,7 +576,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 2 · Skill Lessons · Fall 2026", "1-2", "short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band; sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale; crisp copy paper sheets, two desk support blocks, and ten equal pennies"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 2 · Skill Lessons · Fall 2026", "1-2", "short and long smooth ramp boards, stacked books, a toy wagon, and a marked rubber band; sturdy wooden rulers, a triangular pencil pivot, spot stickers, a book load, and a spring scale; crisp copy paper sheets, two desk support blocks, and ten equal pennies", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

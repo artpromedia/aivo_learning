@@ -3,7 +3,7 @@
  * and response variants. The pull request records curriculum review.
  */
 import type { Activity, ContentPack, LevelVariant, Rubric } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const FACTS = "ccss-math.3.OA.C.7";
 const FRACTIONS = "ccss-math.3.NF.A.2b";
@@ -598,7 +598,7 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 // This seal binds content for structural validation. Approval is recorded in the PR.
-export const math3Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math3Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

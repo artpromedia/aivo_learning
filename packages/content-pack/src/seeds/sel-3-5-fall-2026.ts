@@ -2,7 +2,7 @@
  * Harmony Grades 3–5. Fictional scenarios elicit observable skills without
  * requiring personal disclosure. Curriculum-owner review is recorded in the PR.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const feelings = "casel.sa.feelings.3";
@@ -460,7 +460,7 @@ Work through the organizer one space at a time. Show Eli's message, then show it
   ],
 };
 
-export const sel35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const sel35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

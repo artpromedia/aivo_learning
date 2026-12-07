@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 18 skill(s) in `coding-k12-depth`, `k12w2-coding-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -69,8 +68,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-csta-depth-3-ap-15", "Test and debug a program", "Coding · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Test and debug a program: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses the meaning of instructions, sequences or program behavior. It has no separately authored observable cause-and-effect routine tied to those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-instruction", title: "Borrow a block sequence for a new idea: worked example",
     skillId: S_csta1bAp12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-12","steps"],
@@ -78,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "Programmers often build new projects by borrowing a working block sequence from a starter library and adapting it to add a new feature. Look at our Pond Starter script: WHEN Space pressed -> change y by 20 -> pause -> change y by -20. Before copying those blocks into a new Space Rover game, trace what they do on their own: pressing Space lifts the sprite up 20 steps and brings it back down in a single hop. Next, insert a new block right after change y by 20—such as play beep sound—so running the rover shows both the borrowed hop and the added sound together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Programmers often build new projects by borrowing a working block sequence from a starter library and adapting it to add a new feature. Look at our Pond Starter script: WHEN Space pressed -> change y by 20 -> pause -> change y by -20. Before copying those blocks into a new Space Rover game, trace what they do on their own: pressing Space lifts the sprite up 20 steps and brings it back down in a single hop. Next, insert a new block right after change y by 20—such as play beep sound—so running the rover shows both the borrowed hop and the added sound together. Listen or read along; use a key word, tap, or card when ready.",
-    "Programmers often build new projects by borrowing a working block sequence from a starter library and adapting it to add a new feature. Look at our Pond Starter script: WHEN Space pressed -> change y by 20 -> pause -> change y by -20. Before copying those blocks into a new Space Rover game, trace what they do on their own: pressing Space lifts the sprite up 20 steps and brings it back down in a single hop. Next, insert a new block right after change y by 20—such as play beep sound—so running the rover shows both the borrowed hop and the added sound together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes mirroring the lesson board while reading aloud; no response is required yet. Say: Programmers often build new projects by borrowing a working block sequence from a starter library and adapting it to add a new feature. Look at our Pond Starter script: WHEN Space pressed -> change y by 20 -> pause -> change y by -20. Before copying those blocks into a new Space Rover game, trace what they do on their own: pressing Space lifts the sprite up 20 steps and brings it back down in a single hop. Next, insert a new block right after change y by 20—such as play beep sound—so running the rover shows both the borrowed hop and the added sound together.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-guided", title: "Borrow a block sequence for a new idea: guided practice",
     skillId: S_csta1bAp12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-12","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "A starter library holds three short scripts: (A) WHEN clicked -> change y by 15 -> pause -> change y by -15; (B) WHEN clicked -> turn right 90; (C) WHEN clicked -> hide sprite. You want to borrow a sequence so a basketball bounces once when tapped. Which sequence fits best, and what will it do first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A starter library holds three short scripts: (A) WHEN clicked -> change y by 15 -> pause -> change y by -15; (B) WHEN clicked -> turn right 90; (C) WHEN clicked -> hide sprite. You want to borrow a sequence so a basketball bounces once when tapped. Which sequence fits best, and what will it do first? Answer with a single key word, number, tap, or card choice.",
-    "A starter library holds three short scripts: (A) WHEN clicked -> change y by 15 -> pause -> change y by -15; (B) WHEN clicked -> turn right 90; (C) WHEN clicked -> hide sprite. You want to borrow a sequence so a basketball bounces once when tapped. Which sequence fits best, and what will it do first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, a starter library holds three short scripts: (A) WHEN clicked -> change y by 15 -> pause -> change y by -15; (B) WHEN clicked -> turn right 90; (C) WHEN clicked -> hide sprite. You want to borrow a sequence so a basketball bounces once when tapped. Which sequence fits best, and what will it do first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-independent", title: "Borrow a block sequence for a new idea: independent check",
     skillId: S_csta1bAp12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-12"],
@@ -102,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "Maya copies WHEN Up Arrow pressed -> REPEAT 3 [change size by 10; change size by -10] from a pulsing heart starter into her Firefly Lantern project. She inserts change brightness by 15 inside the repeat loop right after change size by 10. What happens when she presses Up Arrow now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya copies WHEN Up Arrow pressed -> REPEAT 3 [change size by 10; change size by -10] from a pulsing heart starter into her Firefly Lantern project. She inserts change brightness by 15 inside the repeat loop right after change size by 10. What happens when she presses Up Arrow now? Answer with a single key word, number, tap, or card choice.",
-    "Maya copies WHEN Up Arrow pressed -> REPEAT 3 [change size by 10; change size by -10] from a pulsing heart starter into her Firefly Lantern project. She inserts change brightness by 15 inside the repeat loop right after change size by 10. What happens when she presses Up Arrow now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, maya copies WHEN Up Arrow pressed -> REPEAT 3 [change size by 10; change size by -10] from a pulsing heart starter into her Firefly Lantern project. She inserts change brightness by 15 inside the repeat loop right after change size by 10. What happens when she presses Up Arrow now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-match", title: "Borrow a block sequence for a new idea: sort and match",
     skillId: S_csta1bAp12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-12"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each remixed block change to the visible result it produces when the project runs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each remixed block change to the visible result it produces when the project runs. Tap, slide, or name each matching pair.",
-    "Match each remixed block change to the visible result it produces when the project runs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, match each remixed block change to the visible result it produces when the project runs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-check", title: "Borrow a block sequence for a new idea: formative check",
     skillId: S_csta1bAp12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-12","rubric-cards"],
@@ -131,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "Devon borrows a cloud-drifting loop—REPEAT 4 [move right 25]—to make a storm cloud that both drifts across the sky and flashes lightning. He deletes the repeat loop and keeps only switch costume to lightning. Why does this remix miss the goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon borrows a cloud-drifting loop—REPEAT 4 [move right 25]—to make a storm cloud that both drifts across the sky and flashes lightning. He deletes the repeat loop and keeps only switch costume to lightning. Why does this remix miss the goal? Answer with a single key word, number, tap, or card choice.",
-    "Devon borrows a cloud-drifting loop—REPEAT 4 [move right 25]—to make a storm cloud that both drifts across the sky and flashes lightning. He deletes the repeat loop and keeps only switch costume to lightning. Why does this remix miss the goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, devon borrows a cloud-drifting loop—REPEAT 4 [move right 25]—to make a storm cloud that both drifts across the sky and flashes lightning. He deletes the repeat loop and keeps only switch costume to lightning. Why does this remix miss the goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-reteach", title: "Borrow a block sequence for a new idea: another way in",
     skillId: S_csta1bAp12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-12","steps"],
@@ -142,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Lay two paper block strips on your desk to see how remixing builds on working code. Clip a blue borrowed strip—WHEN clicked -> move right 30 -> move left 30—onto a fresh storyboard and trace the back-and-forth slide with your finger. Now snap a yellow feature strip—say 'Hello!'—right underneath the blue blocks without tearing them off. Tracing from top to bottom confirms the sprite keeps its borrowed wiggle and displays your new greeting. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay two paper block strips on your desk to see how remixing builds on working code. Clip a blue borrowed strip—WHEN clicked -> move right 30 -> move left 30—onto a fresh storyboard and trace the back-and-forth slide with your finger. Now snap a yellow feature strip—say 'Hello!'—right underneath the blue blocks without tearing them off. Tracing from top to bottom confirms the sprite keeps its borrowed wiggle and displays your new greeting. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay two paper block strips on your desk to see how remixing builds on working code. Clip a blue borrowed strip—WHEN clicked -> move right 30 -> move left 30—onto a fresh storyboard and trace the back-and-forth slide with your finger. Now snap a yellow feature strip—say 'Hello!'—right underneath the blue blocks without tearing them off. Tracing from top to bottom confirms the sprite keeps its borrowed wiggle and displays your new greeting. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes mirroring the lesson board while reading aloud; no response is required yet. Say: Lay two paper block strips on your desk to see how remixing builds on working code. Clip a blue borrowed strip—WHEN clicked -> move right 30 -> move left 30—onto a fresh storyboard and trace the back-and-forth slide with your finger. Now snap a yellow feature strip—say 'Hello!'—right underneath the blue blocks without tearing them off. Tracing from top to bottom confirms the sprite keeps its borrowed wiggle and displays your new greeting.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-transfer", title: "Borrow a block sequence for a new idea: remixing a class storybook",
     skillId: S_csta1bAp12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -155,10 +144,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher shares a comic-strip sequence: WHEN Right Arrow pressed -> next backdrop. You borrow it for an interactive butterfly life-cycle book and want each new page to also read its stage label aloud. Which remix keeps the original behavior and adds your new feature? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your teacher shares a comic-strip sequence: WHEN Right Arrow pressed -> next backdrop. You borrow it for an interactive butterfly life-cycle book and want each new page to also read its stage label aloud. Which remix keeps the original behavior and adds your new feature? Answer with a single key word, number, tap, or card choice.",
-    "Your teacher shares a comic-strip sequence: WHEN Right Arrow pressed -> next backdrop. You borrow it for an interactive butterfly life-cycle book and want each new page to also read its stage label aloud. Which remix keeps the original behavior and adds your new feature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, your teacher shares a comic-strip sequence: WHEN Right Arrow pressed -> next backdrop. You borrow it for an interactive butterfly life-cycle book and want each new page to also read its stage label aloud. Which remix keeps the original behavior and adds your new feature? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-12-show", title: "Borrow a block sequence for a new idea: show what you know",
     skillId: S_csta1bAp12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-12","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "A starter Firefly script reads: WHEN Green Flag clicked -> REPEAT 2 [show; pause; hide]. You borrow this script for a Lighthouse project where the beam should blink 4 times and sound a foghorn once after the blinking finishes. Which adapted program accomplishes both goals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A starter Firefly script reads: WHEN Green Flag clicked -> REPEAT 2 [show; pause; hide]. You borrow this script for a Lighthouse project where the beam should blink 4 times and sound a foghorn once after the blinking finishes. Which adapted program accomplishes both goals? Answer with a single key word, number, tap, or card choice.",
-    "A starter Firefly script reads: WHEN Green Flag clicked -> REPEAT 2 [show; pause; hide]. You borrow this script for a Lighthouse project where the beam should blink 4 times and sound a foghorn once after the blinking finishes. Which adapted program accomplishes both goals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful printed block-code strips, a two-column remix storyboard, and colored sticky notes on the desk, a starter Firefly script reads: WHEN Green Flag clicked -> REPEAT 2 [show; pause; hide]. You borrow this script for a Lighthouse project where the beam should blink 4 times and sound a foghorn once after the blinking finishes. Which adapted program accomplishes both goals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-instruction", title: "Let a user change the plan: worked example",
     skillId: S_csta1bAp13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-13","steps"],
@@ -179,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "Strong programmers plan in loops—sketching an idea, testing it with a real user, and revising the plan based on what that person needs. Before snapping blocks for a math-fact card app, write two anchors on your storyboard: the user goal ('help a partner review multiplication facts') and an observable success check ('tapping Flip reveals the answer card'). Next, let a classmate try the draft using spoken words, pointing, or AAC feedback cards. If they mark 'Buttons sit too close together,' update the storyboard plan to widen the spacing, edit the code, and run another trial. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong programmers plan in loops—sketching an idea, testing it with a real user, and revising the plan based on what that person needs. Before snapping blocks for a math-fact card app, write two anchors on your storyboard: the user goal ('help a partner review multiplication facts') and an observable success check ('tapping Flip reveals the answer card'). Next, let a classmate try the draft using spoken words, pointing, or AAC feedback cards. If they mark 'Buttons sit too close together,' update the storyboard plan to widen the spacing, edit the code, and run another trial. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong programmers plan in loops—sketching an idea, testing it with a real user, and revising the plan based on what that person needs. Before snapping blocks for a math-fact card app, write two anchors on your storyboard: the user goal ('help a partner review multiplication facts') and an observable success check ('tapping Flip reveals the answer card'). Next, let a classmate try the draft using spoken words, pointing, or AAC feedback cards. If they mark 'Buttons sit too close together,' update the storyboard plan to widen the spacing, edit the code, and run another trial. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers mirroring the lesson board while reading aloud; no response is required yet. Say: Strong programmers plan in loops—sketching an idea, testing it with a real user, and revising the plan based on what that person needs. Before snapping blocks for a math-fact card app, write two anchors on your storyboard: the user goal ('help a partner review multiplication facts') and an observable success check ('tapping Flip reveals the answer card'). Next, let a classmate try the draft using spoken words, pointing, or AAC feedback cards. If they mark 'Buttons sit too close together,' update the storyboard plan to widen the spacing, edit the code, and run another trial.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-guided", title: "Let a user change the plan: guided practice",
     skillId: S_csta1bAp13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-13","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Before coding a pet-feeding game for third graders, what should your team write on the planning sheet so anyone can verify whether version 1 works? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before coding a pet-feeding game for third graders, what should your team write on the planning sheet so anyone can verify whether version 1 works? Answer with a single key word, number, tap, or card choice.",
-    "Before coding a pet-feeding game for third graders, what should your team write on the planning sheet so anyone can verify whether version 1 works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, before coding a pet-feeding game for third graders, what should your team write on the planning sheet so anyone can verify whether version 1 works? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-independent", title: "Let a user change the plan: independent check",
     skillId: S_csta1bAp13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-13"],
@@ -203,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "During a trial of your quiz storyboard, a peer selects the feedback card 'Directions disappear before I finish reading.' What is the strongest iterative next step before sharing the project? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a trial of your quiz storyboard, a peer selects the feedback card 'Directions disappear before I finish reading.' What is the strongest iterative next step before sharing the project? Answer with a single key word, number, tap, or card choice.",
-    "During a trial of your quiz storyboard, a peer selects the feedback card 'Directions disappear before I finish reading.' What is the strongest iterative next step before sharing the project? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, during a trial of your quiz storyboard, a peer selects the feedback card 'Directions disappear before I finish reading.' What is the strongest iterative next step before sharing the project? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-match", title: "Let a user change the plan: sort and match",
     skillId: S_csta1bAp13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-13"],
@@ -220,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Sort each project action into the matching phase of an iterative user-centered plan. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each project action into the matching phase of an iterative user-centered plan. Tap, slide, or name each matching pair.",
-    "Sort each project action into the matching phase of an iterative user-centered plan. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, sort each project action into the matching phase of an iterative user-centered plan. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-check", title: "Let a user change the plan: formative check",
     skillId: S_csta1bAp13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-13","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Compare two draft plans for a classroom weather-helper app. Plan 1 says: 'Make an awesome weather program.' Plan 2 says: 'User goal: pick clothes for recess; Success check: tapping Rainy displays a raincoat icon and short tip.' Why is Plan 2 more useful during testing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two draft plans for a classroom weather-helper app. Plan 1 says: 'Make an awesome weather program.' Plan 2 says: 'User goal: pick clothes for recess; Success check: tapping Rainy displays a raincoat icon and short tip.' Why is Plan 2 more useful during testing? Answer with a single key word, number, tap, or card choice.",
-    "Compare two draft plans for a classroom weather-helper app. Plan 1 says: 'Make an awesome weather program.' Plan 2 says: 'User goal: pick clothes for recess; Success check: tapping Rainy displays a raincoat icon and short tip.' Why is Plan 2 more useful during testing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, compare two draft plans for a classroom weather-helper app. Plan 1 says: 'Make an awesome weather program.' Plan 2 says: 'User goal: pick clothes for recess; Success check: tapping Rainy displays a raincoat icon and short tip.' Why is Plan 2 more useful during testing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-reteach", title: "Let a user change the plan: another way in",
     skillId: S_csta1bAp13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-13","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Think of planning software like sketching a board game before cutting out the playing cards. Follow four picture stations around a circle: Station 1 names who the game helps and how you will know it worked; Station 2 invites a classmate to try it using pointing, text, or AAC; Station 3 writes down one thing that felt tricky; Station 4 changes the sketch and code before running a fresh try. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of planning software like sketching a board game before cutting out the playing cards. Follow four picture stations around a circle: Station 1 names who the game helps and how you will know it worked; Station 2 invites a classmate to try it using pointing, text, or AAC; Station 3 writes down one thing that felt tricky; Station 4 changes the sketch and code before running a fresh try. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of planning software like sketching a board game before cutting out the playing cards. Follow four picture stations around a circle: Station 1 names who the game helps and how you will know it worked; Station 2 invites a classmate to try it using pointing, text, or AAC; Station 3 writes down one thing that felt tricky; Station 4 changes the sketch and code before running a fresh try. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers mirroring the lesson board while reading aloud; no response is required yet. Say: Think of planning software like sketching a board game before cutting out the playing cards. Follow four picture stations around a circle: Station 1 names who the game helps and how you will know it worked; Station 2 invites a classmate to try it using pointing, text, or AAC; Station 3 writes down one thing that felt tricky; Station 4 changes the sketch and code before running a fresh try.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-transfer", title: "Let a user change the plan: planning a library book finder",
     skillId: S_csta1bAp13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -256,10 +229,8 @@ const activities: Activity[] = [
   }, [
     "Third graders plan a tablet topic-finder to help first-grade buddies locate animal books. During a trial, a first grader points to the text-only buttons ('Mammals', 'Reptiles') and says they cannot read the long words. Which plan update responds directly to that user's need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Third graders plan a tablet topic-finder to help first-grade buddies locate animal books. During a trial, a first grader points to the text-only buttons ('Mammals', 'Reptiles') and says they cannot read the long words. Which plan update responds directly to that user's need? Answer with a single key word, number, tap, or card choice.",
-    "Third graders plan a tablet topic-finder to help first-grade buddies locate animal books. During a trial, a first grader points to the text-only buttons ('Mammals', 'Reptiles') and says they cannot read the long words. Which plan update responds directly to that user's need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, third graders plan a tablet topic-finder to help first-grade buddies locate animal books. During a trial, a first grader points to the text-only buttons ('Mammals', 'Reptiles') and says they cannot read the long words. Which plan update responds directly to that user's need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-13-show", title: "Let a user change the plan: show what you know",
     skillId: S_csta1bAp13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-13","rubric-cards","help-cards"],
@@ -269,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "Your team's trial log for a digital chore checklist reads: 'Tester liked the bright checkmarks, used switch scanning, and got stuck because both Save and Clear showed the same green circle icon.' Which revision updates the plan properly for trial 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your team's trial log for a digital chore checklist reads: 'Tester liked the bright checkmarks, used switch scanning, and got stuck because both Save and Clear showed the same green circle icon.' Which revision updates the plan properly for trial 2? Answer with a single key word, number, tap, or card choice.",
-    "Your team's trial log for a digital chore checklist reads: 'Tester liked the bright checkmarks, used switch scanning, and got stuck because both Save and Clear showed the same green circle icon.' Which revision updates the plan properly for trial 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful storyboard planning sheets, peer-feedback symbol cards, and erasable markers on the desk, your team's trial log for a digital chore checklist reads: 'Tester liked the bright checkmarks, used switch scanning, and got stuck because both Save and Clear showed the same green circle icon.' Which revision updates the plan properly for trial 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-instruction", title: "Attach a useful credit to borrowed work: worked example",
     skillId: S_csta1bAp14, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-14","steps"],
@@ -280,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "When you remix someone else's code, artwork, or sound effects, observing intellectual property rights means checking the reuse conditions first and leaving a clear credit trail. A license card like CC-BY 4.0 permits both reuse and edits as long as you give attribution, whereas CC-BY-ND allows sharing only as-is without changes. Build an accessible Credit Panel on your project's closing screen with four labeled entries: Creator (who made it), Source (where you found it), License (what rules apply), and Changes Made (how you adapted it, such as 'changed jump height from 10 to 25'). Follow the worked example step by step; replay or pause any part before continuing.",
     "When you remix someone else's code, artwork, or sound effects, observing intellectual property rights means checking the reuse conditions first and leaving a clear credit trail. A license card like CC-BY 4.0 permits both reuse and edits as long as you give attribution, whereas CC-BY-ND allows sharing only as-is without changes. Build an accessible Credit Panel on your project's closing screen with four labeled entries: Creator (who made it), Source (where you found it), License (what rules apply), and Changes Made (how you adapted it, such as 'changed jump height from 10 to 25'). Listen or read along; use a key word, tap, or card when ready.",
-    "When you remix someone else's code, artwork, or sound effects, observing intellectual property rights means checking the reuse conditions first and leaving a clear credit trail. A license card like CC-BY 4.0 permits both reuse and edits as long as you give attribution, whereas CC-BY-ND allows sharing only as-is without changes. Build an accessible Credit Panel on your project's closing screen with four labeled entries: Creator (who made it), Source (where you found it), License (what rules apply), and Changes Made (how you adapted it, such as 'changed jump height from 10 to 25'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs mirroring the lesson board while reading aloud; no response is required yet. Say: When you remix someone else's code, artwork, or sound effects, observing intellectual property rights means checking the reuse conditions first and leaving a clear credit trail. A license card like CC-BY 4.0 permits both reuse and edits as long as you give attribution, whereas CC-BY-ND allows sharing only as-is without changes. Build an accessible Credit Panel on your project's closing screen with four labeled entries: Creator (who made it), Source (where you found it), License (what rules apply), and Changes Made (how you adapted it, such as 'changed jump height from 10 to 25').",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-guided", title: "Attach a useful credit to borrowed work: guided practice",
     skillId: S_csta1bAp14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-14","steps"],
@@ -292,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "You remix a frog-hop block sequence tagged 'Creator: Leo Park | Source: ClassCode Library | License: CC-BY 4.0 (credit required; edits allowed)' by adding a splash sound. What belongs in your project's credit panel? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You remix a frog-hop block sequence tagged 'Creator: Leo Park | Source: ClassCode Library | License: CC-BY 4.0 (credit required; edits allowed)' by adding a splash sound. What belongs in your project's credit panel? Answer with a single key word, number, tap, or card choice.",
-    "You remix a frog-hop block sequence tagged 'Creator: Leo Park | Source: ClassCode Library | License: CC-BY 4.0 (credit required; edits allowed)' by adding a splash sound. What belongs in your project's credit panel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, you remix a frog-hop block sequence tagged 'Creator: Leo Park | Source: ClassCode Library | License: CC-BY 4.0 (credit required; edits allowed)' by adding a splash sound. What belongs in your project's credit panel? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-independent", title: "Attach a useful credit to borrowed work: independent check",
     skillId: S_csta1bAp14, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-14"],
@@ -304,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wants to trim the middle section out of a borrowed rainstorm audio track labeled 'CC-BY-ND 4.0 (Attribution required; No Derivatives—do not edit or remix)'. According to the supplied reuse conditions, what should the classmate do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wants to trim the middle section out of a borrowed rainstorm audio track labeled 'CC-BY-ND 4.0 (Attribution required; No Derivatives—do not edit or remix)'. According to the supplied reuse conditions, what should the classmate do? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wants to trim the middle section out of a borrowed rainstorm audio track labeled 'CC-BY-ND 4.0 (Attribution required; No Derivatives—do not edit or remix)'. According to the supplied reuse conditions, what should the classmate do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, a classmate wants to trim the middle section out of a borrowed rainstorm audio track labeled 'CC-BY-ND 4.0 (Attribution required; No Derivatives—do not edit or remix)'. According to the supplied reuse conditions, what should the classmate do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-match", title: "Attach a useful credit to borrowed work: sort and match",
     skillId: S_csta1bAp14, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-14"],
@@ -321,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from a student's remix credit panel to the attribution field it fills. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from a student's remix credit panel to the attribution field it fills. Tap, slide, or name each matching pair.",
-    "Match each detail from a student's remix credit panel to the attribution field it fills. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, match each detail from a student's remix credit panel to the attribution field it fills. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-check", title: "Attach a useful credit to borrowed work: formative check",
     skillId: S_csta1bAp14, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-14","rubric-cards"],
@@ -333,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "A student submits a remixed maze game whose entire credit screen says: 'Thanks to the internet for the cool maze code and music!' What key information is missing from this credit trail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student submits a remixed maze game whose entire credit screen says: 'Thanks to the internet for the cool maze code and music!' What key information is missing from this credit trail? Answer with a single key word, number, tap, or card choice.",
-    "A student submits a remixed maze game whose entire credit screen says: 'Thanks to the internet for the cool maze code and music!' What key information is missing from this credit trail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, a student submits a remixed maze game whose entire credit screen says: 'Thanks to the internet for the cool maze code and music!' What key information is missing from this credit trail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-reteach", title: "Attach a useful credit to borrowed work: another way in",
     skillId: S_csta1bAp14, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-14","steps"],
@@ -344,10 +303,8 @@ const activities: Activity[] = [
   }, [
     "Picture a credit panel like the title page of a library book paired with a builder's sticky note. First check the permission badge to verify your planned edit is allowed—remember ND means no edits. Then fill in four clear boxes so any reader can trace the work back to its owner: Who created it, Where it came from, Which license allows reuse, and What you changed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a credit panel like the title page of a library book paired with a builder's sticky note. First check the permission badge to verify your planned edit is allowed—remember ND means no edits. Then fill in four clear boxes so any reader can trace the work back to its owner: Who created it, Where it came from, Which license allows reuse, and What you changed. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a credit panel like the title page of a library book paired with a builder's sticky note. First check the permission badge to verify your planned edit is allowed—remember ND means no edits. Then fill in four clear boxes so any reader can trace the work back to its owner: Who created it, Where it came from, Which license allows reuse, and What you changed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a credit panel like the title page of a library book paired with a builder's sticky note. First check the permission badge to verify your planned edit is allowed—remember ND means no edits. Then fill in four clear boxes so any reader can trace the work back to its owner: Who created it, Where it came from, Which license allows reuse, and What you changed.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-transfer", title: "Attach a useful credit to borrowed work: crediting a science animation",
     skillId: S_csta1bAp14, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -357,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "You adapt a teacher-shared water-cycle script ('Creator: Ms. Alvarez | Source: Grade 3 STEM Studio | License: CC-BY 4.0') by translating the captions into Spanish and adding an evaporation arrow. How should your final slide attribute the work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You adapt a teacher-shared water-cycle script ('Creator: Ms. Alvarez | Source: Grade 3 STEM Studio | License: CC-BY 4.0') by translating the captions into Spanish and adding an evaporation arrow. How should your final slide attribute the work? Answer with a single key word, number, tap, or card choice.",
-    "You adapt a teacher-shared water-cycle script ('Creator: Ms. Alvarez | Source: Grade 3 STEM Studio | License: CC-BY 4.0') by translating the captions into Spanish and adding an evaporation arrow. How should your final slide attribute the work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, you adapt a teacher-shared water-cycle script ('Creator: Ms. Alvarez | Source: Grade 3 STEM Studio | License: CC-BY 4.0') by translating the captions into Spanish and adding an evaporation arrow. How should your final slide attribute the work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-14-show", title: "Attach a useful credit to borrowed work: show what you know",
     skillId: S_csta1bAp14, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-14","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "You borrowed a tile-sliding script from 'Creator: Samira Patel | Source: OpenKidsCode | License: CC-BY 4.0' and adjusted the step distance from 20 to 40 for a larger grid. Which credit panel provides complete, honest attribution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You borrowed a tile-sliding script from 'Creator: Samira Patel | Source: OpenKidsCode | License: CC-BY 4.0' and adjusted the step distance from 20 to 40 for a larger grid. Which credit panel provides complete, honest attribution? Answer with a single key word, number, tap, or card choice.",
-    "You borrowed a tile-sliding script from 'Creator: Samira Patel | Source: OpenKidsCode | License: CC-BY 4.0' and adjusted the step distance from 20 to 40 for a larger grid. Which credit panel provides complete, honest attribution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reuse-condition reference cards, a four-box credit panel mat, and project remix logs on the desk, you borrowed a tile-sliding script from 'Creator: Samira Patel | Source: OpenKidsCode | License: CC-BY 4.0' and adjusted the step distance from 20 to 40 for a larger grid. Which credit panel provides complete, honest attribution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-instruction", title: "Try a different team job: worked example",
     skillId: S_csta1bAp16, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-16","steps"],
@@ -381,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Building software with classmates works smoothly when everyone tries different team jobs and leaves clean handoffs. With accessible role cards, Round 1 might have one student act as Designer (sketching screens on the shared board), another as Builder (snapping the code blocks), and a third as Checker (testing steps against the plan). When the team rotates roles for Round 2, each outgoing teammate places their completed work in the shared spot and shares a picture, text, or AAC handoff stating two things: what is ready right now and what still needs attention next. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building software with classmates works smoothly when everyone tries different team jobs and leaves clean handoffs. With accessible role cards, Round 1 might have one student act as Designer (sketching screens on the shared board), another as Builder (snapping the code blocks), and a third as Checker (testing steps against the plan). When the team rotates roles for Round 2, each outgoing teammate places their completed work in the shared spot and shares a picture, text, or AAC handoff stating two things: what is ready right now and what still needs attention next. Listen or read along; use a key word, tap, or card when ready.",
-    "Building software with classmates works smoothly when everyone tries different team jobs and leaves clean handoffs. With accessible role cards, Round 1 might have one student act as Designer (sketching screens on the shared board), another as Builder (snapping the code blocks), and a third as Checker (testing steps against the plan). When the team rotates roles for Round 2, each outgoing teammate places their completed work in the shared spot and shares a picture, text, or AAC handoff stating two things: what is ready right now and what still needs attention next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips mirroring the lesson board while reading aloud; no response is required yet. Say: Building software with classmates works smoothly when everyone tries different team jobs and leaves clean handoffs. With accessible role cards, Round 1 might have one student act as Designer (sketching screens on the shared board), another as Builder (snapping the code blocks), and a third as Checker (testing steps against the plan). When the team rotates roles for Round 2, each outgoing teammate places their completed work in the shared spot and shares a picture, text, or AAC handoff stating two things: what is ready right now and what still needs attention next.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-guided", title: "Try a different team job: guided practice",
     skillId: S_csta1bAp16, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-16","steps"],
@@ -393,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "In Round 1, you worked as the Designer and sketched the three scenes of a robot-garden story on the shared storyboard. Before rotating to Checker for Round 2, what should you give the incoming Builder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Round 1, you worked as the Designer and sketched the three scenes of a robot-garden story on the shared storyboard. Before rotating to Checker for Round 2, what should you give the incoming Builder? Answer with a single key word, number, tap, or card choice.",
-    "In Round 1, you worked as the Designer and sketched the three scenes of a robot-garden story on the shared storyboard. Before rotating to Checker for Round 2, what should you give the incoming Builder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, in Round 1, you worked as the Designer and sketched the three scenes of a robot-garden story on the shared storyboard. Before rotating to Checker for Round 2, what should you give the incoming Builder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-independent", title: "Try a different team job: independent check",
     skillId: S_csta1bAp16, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-16"],
@@ -405,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Eli finishes his shift as Checker on a counting app, marks two button bugs on a sticky note, and tucks the note inside his private desk folder before rotating to Builder. Why does this stall the team's next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eli finishes his shift as Checker on a counting app, marks two button bugs on a sticky note, and tucks the note inside his private desk folder before rotating to Builder. Why does this stall the team's next step? Answer with a single key word, number, tap, or card choice.",
-    "Eli finishes his shift as Checker on a counting app, marks two button bugs on a sticky note, and tucks the note inside his private desk folder before rotating to Builder. Why does this stall the team's next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, eli finishes his shift as Checker on a counting app, marks two button bugs on a sticky note, and tucks the note inside his private desk folder before rotating to Builder. Why does this stall the team's next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-match", title: "Try a different team job: sort and match",
     skillId: S_csta1bAp16, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-16"],
@@ -422,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "Match each collaborative coding task to the team role or handoff step that owns it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each collaborative coding task to the team role or handoff step that owns it. Tap, slide, or name each matching pair.",
-    "Match each collaborative coding task to the team role or handoff step that owns it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, match each collaborative coding task to the team role or handoff step that owns it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-check", title: "Try a different team job: formative check",
     skillId: S_csta1bAp16, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-16","rubric-cards"],
@@ -434,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Priya is rotating from Builder to Designer and uses her AAC board to prepare a handoff for the next Builder. Which message gives her teammate the clearest next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya is rotating from Builder to Designer and uses her AAC board to prepare a handoff for the next Builder. Which message gives her teammate the clearest next step? Answer with a single key word, number, tap, or card choice.",
-    "Priya is rotating from Builder to Designer and uses her AAC board to prepare a handoff for the next Builder. Which message gives her teammate the clearest next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, priya is rotating from Builder to Designer and uses her AAC board to prepare a handoff for the next Builder. Which message gives her teammate the clearest next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-reteach", title: "Try a different team job: another way in",
     skillId: S_csta1bAp16, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-16","steps"],
@@ -445,10 +388,8 @@ const activities: Activity[] = [
   }, [
     "Imagine a three-station mural where each artist trades jobs after one round: Sketching, Painting, and Inspecting. Trading roles lets every coder build confidence across planning, coding, and testing. Before stepping away from your station, leave your work on the shared table with a two-line handoff card: 'Ready now:' and 'Needs attention next:' so your teammate can pick up without guessing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine a three-station mural where each artist trades jobs after one round: Sketching, Painting, and Inspecting. Trading roles lets every coder build confidence across planning, coding, and testing. Before stepping away from your station, leave your work on the shared table with a two-line handoff card: 'Ready now:' and 'Needs attention next:' so your teammate can pick up without guessing. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine a three-station mural where each artist trades jobs after one round: Sketching, Painting, and Inspecting. Trading roles lets every coder build confidence across planning, coding, and testing. Before stepping away from your station, leave your work on the shared table with a two-line handoff card: 'Ready now:' and 'Needs attention next:' so your teammate can pick up without guessing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine a three-station mural where each artist trades jobs after one round: Sketching, Painting, and Inspecting. Trading roles lets every coder build confidence across planning, coding, and testing. Before stepping away from your station, leave your work on the shared table with a two-line handoff card: 'Ready now:' and 'Needs attention next:' so your teammate can pick up without guessing.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-transfer", title: "Try a different team job: co-building a class quiz app",
     skillId: S_csta1bAp16, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -458,10 +399,8 @@ const activities: Activity[] = [
   }, [
     "On Monday, Jordan served as Checker and verified that Question 1's answer buttons worked. On Tuesday, the team rotates roles so Jordan becomes Designer for Question 2. Which task fits Jordan's new role? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Monday, Jordan served as Checker and verified that Question 1's answer buttons worked. On Tuesday, the team rotates roles so Jordan becomes Designer for Question 2. Which task fits Jordan's new role? Answer with a single key word, number, tap, or card choice.",
-    "On Monday, Jordan served as Checker and verified that Question 1's answer buttons worked. On Tuesday, the team rotates roles so Jordan becomes Designer for Question 2. Which task fits Jordan's new role? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, on Monday, Jordan served as Checker and verified that Question 1's answer buttons worked. On Tuesday, the team rotates roles so Jordan becomes Designer for Question 2. Which task fits Jordan's new role? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-16-show", title: "Try a different team job: show what you know",
     skillId: S_csta1bAp16, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-16","rubric-cards","help-cards"],
@@ -471,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "A team building a digital recycling sorter is rotating jobs after Round 1. Which handoff card left in the shared folder clearly prepares the next teammate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team building a digital recycling sorter is rotating jobs after Round 1. Which handoff card left in the shared folder clearly prepares the next teammate? Answer with a single key word, number, tap, or card choice.",
-    "A team building a digital recycling sorter is rotating jobs after Round 1. Which handoff card left in the shared folder clearly prepares the next teammate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful accessible team role cards (Designer, Builder, Checker), shared project folder, and two-part handoff slips on the desk, a team building a digital recycling sorter is rotating jobs after Round 1. Which handoff card left in the shared folder clearly prepares the next teammate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-instruction", title: "Show why a piece of code is there: worked example",
     skillId: S_csta1bAp17, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-17","steps"],
@@ -482,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Code tells a computer WHAT to do, while comments and demonstrations tell human readers WHY you made that design choice. Look at a rover script: REPEAT 4 [move 40; turn right 90]. Writing a comment that says 'Repeats 4 times' only copies the block text—anyone can already read that! A strong comment says: 'Repeats 4 turns so the rover traces a closed square fence around the garden.' During a screen demo using speech, annotated pictures, text, or AAC, connect your choice to the intended result and mention one improvement you made after testing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Code tells a computer WHAT to do, while comments and demonstrations tell human readers WHY you made that design choice. Look at a rover script: REPEAT 4 [move 40; turn right 90]. Writing a comment that says 'Repeats 4 times' only copies the block text—anyone can already read that! A strong comment says: 'Repeats 4 turns so the rover traces a closed square fence around the garden.' During a screen demo using speech, annotated pictures, text, or AAC, connect your choice to the intended result and mention one improvement you made after testing. Listen or read along; use a key word, tap, or card when ready.",
-    "Code tells a computer WHAT to do, while comments and demonstrations tell human readers WHY you made that design choice. Look at a rover script: REPEAT 4 [move 40; turn right 90]. Writing a comment that says 'Repeats 4 times' only copies the block text—anyone can already read that! A strong comment says: 'Repeats 4 turns so the rover traces a closed square fence around the garden.' During a screen demo using speech, annotated pictures, text, or AAC, connect your choice to the intended result and mention one improvement you made after testing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Code tells a computer WHAT to do, while comments and demonstrations tell human readers WHY you made that design choice. Look at a rover script: REPEAT 4 [move 40; turn right 90]. Writing a comment that says 'Repeats 4 times' only copies the block text—anyone can already read that! A strong comment says: 'Repeats 4 turns so the rover traces a closed square fence around the garden.' During a screen demo using speech, annotated pictures, text, or AAC, connect your choice to the intended result and mention one improvement you made after testing.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-guided", title: "Show why a piece of code is there: guided practice",
     skillId: S_csta1bAp17, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-17","steps"],
@@ -494,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "In an interactive butterfly story, you attach a comment to the block 'pause 2 counts' right after 'say Watch the chrysalis open!'. Which comment explains the purpose of your choice rather than just repeating the block? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an interactive butterfly story, you attach a comment to the block 'pause 2 counts' right after 'say Watch the chrysalis open!'. Which comment explains the purpose of your choice rather than just repeating the block? Answer with a single key word, number, tap, or card choice.",
-    "In an interactive butterfly story, you attach a comment to the block 'pause 2 counts' right after 'say Watch the chrysalis open!'. Which comment explains the purpose of your choice rather than just repeating the block? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, in an interactive butterfly story, you attach a comment to the block 'pause 2 counts' right after 'say Watch the chrysalis open!'. Which comment explains the purpose of your choice rather than just repeating the block? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-independent", title: "Show why a piece of code is there: independent check",
     skillId: S_csta1bAp17, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-17"],
@@ -506,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "During a class demo of his weather dashboard, Liam points to an annotated screenshot and shares: 'At first the sun icon covered the temperature label, so I moved the sun to the top corner to keep the numbers readable.' What does Liam's explanation connect clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a class demo of his weather dashboard, Liam points to an annotated screenshot and shares: 'At first the sun icon covered the temperature label, so I moved the sun to the top corner to keep the numbers readable.' What does Liam's explanation connect clearly? Answer with a single key word, number, tap, or card choice.",
-    "During a class demo of his weather dashboard, Liam points to an annotated screenshot and shares: 'At first the sun icon covered the temperature label, so I moved the sun to the top corner to keep the numbers readable.' What does Liam's explanation connect clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, during a class demo of his weather dashboard, Liam points to an annotated screenshot and shares: 'At first the sun icon covered the temperature label, so I moved the sun to the top corner to keep the numbers readable.' What does Liam's explanation connect clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-match", title: "Show why a piece of code is there: sort and match",
     skillId: S_csta1bAp17, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-17"],
@@ -523,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "Sort each code comment by whether it explains the programmer's purpose (why) or merely repeats the block text. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each code comment by whether it explains the programmer's purpose (why) or merely repeats the block text. Tap, slide, or name each matching pair.",
-    "Sort each code comment by whether it explains the programmer's purpose (why) or merely repeats the block text. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, sort each code comment by whether it explains the programmer's purpose (why) or merely repeats the block text. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-check", title: "Show why a piece of code is there: formative check",
     skillId: S_csta1bAp17, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-17","rubric-cards"],
@@ -535,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "A student attaches a comment to the conditional block: IF touching river -> go to start tile. Which comment best helps a classmate understand why that block is in the hiking game? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student attaches a comment to the conditional block: IF touching river -> go to start tile. Which comment best helps a classmate understand why that block is in the hiking game? Answer with a single key word, number, tap, or card choice.",
-    "A student attaches a comment to the conditional block: IF touching river -> go to start tile. Which comment best helps a classmate understand why that block is in the hiking game? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, a student attaches a comment to the conditional block: IF touching river -> go to start tile. Which comment best helps a classmate understand why that block is in the hiking game? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-reteach", title: "Show why a piece of code is there: another way in",
     skillId: S_csta1bAp17, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ap-17","steps"],
@@ -546,10 +473,8 @@ const activities: Activity[] = [
   }, [
     "Imagine a family recipe with a pencil note in the margin: 'Chill the dough so it does not stick to the rolling pin.' The recipe line already tells you what to do; the margin note explains why it matters. Whenever you add a code comment or present your screen, skip repeating the block's exact words and instead explain the goal it serves and what testing taught you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine a family recipe with a pencil note in the margin: 'Chill the dough so it does not stick to the rolling pin.' The recipe line already tells you what to do; the margin note explains why it matters. Whenever you add a code comment or present your screen, skip repeating the block's exact words and instead explain the goal it serves and what testing taught you. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine a family recipe with a pencil note in the margin: 'Chill the dough so it does not stick to the rolling pin.' The recipe line already tells you what to do; the margin note explains why it matters. Whenever you add a code comment or present your screen, skip repeating the block's exact words and instead explain the goal it serves and what testing taught you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine a family recipe with a pencil note in the margin: 'Chill the dough so it does not stick to the rolling pin.' The recipe line already tells you what to do; the margin note explains why it matters. Whenever you add a code comment or present your screen, skip repeating the block's exact words and instead explain the goal it serves and what testing taught you.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-transfer", title: "Show why a piece of code is there: sharing at a family coding showcase",
     skillId: S_csta1bAp17, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -559,10 +484,8 @@ const activities: Activity[] = [
   }, [
     "At family showcase night, Ava uses annotated screenshots and her AAC device to walk visitors through her recycling sorter. Which explanation best describes a development choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At family showcase night, Ava uses annotated screenshots and her AAC device to walk visitors through her recycling sorter. Which explanation best describes a development choice? Answer with a single key word, number, tap, or card choice.",
-    "At family showcase night, Ava uses annotated screenshots and her AAC device to walk visitors through her recycling sorter. Which explanation best describes a development choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, at family showcase night, Ava uses annotated screenshots and her AAC device to walk visitors through her recycling sorter. Which explanation best describes a development choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ap-17-show", title: "Show why a piece of code is there: show what you know",
     skillId: S_csta1bAp17, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ap-17","rubric-cards","help-cards"],
@@ -572,10 +495,8 @@ const activities: Activity[] = [
   }, [
     "Look at the block 'set volume to 40%' inside a quiet classroom reading-station app. Which attached comment explains why the programmer chose that setting instead of restating the command? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the block 'set volume to 40%' inside a quiet classroom reading-station app. Which attached comment explains why the programmer chose that setting instead of restating the command? Answer with a single key word, number, tap, or card choice.",
-    "Look at the block 'set volume to 40%' inside a quiet classroom reading-station app. Which attached comment explains why the programmer chose that setting instead of restating the command? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated code-comment cards, screen-demo checklists, and highlighter strips on the desk, look at the block 'set volume to 40%' inside a quiet classroom reading-station app. Which attached comment explains why the programmer chose that setting instead of restating the command? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-instruction", title: "Trace a device from input to output: worked example",
     skillId: S_csta1bCs01, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-01","steps"],
@@ -583,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "A computing device is a team of external parts on the outside and internal parts hidden inside the case. When you type a poem on a laptop and save it, follow the token path step by step: the keyboard (external input) sends key signals inward; the internal processor (CPU) follows instructions to turn those signals into letters; internal storage saves the poem file so it remains intact even when the laptop powers off; and the screen (external output) displays the words. Remember the key internal difference: the processor actively computes right now, while storage keeps saved files for later. Follow the worked example step by step; replay or pause any part before continuing.",
     "A computing device is a team of external parts on the outside and internal parts hidden inside the case. When you type a poem on a laptop and save it, follow the token path step by step: the keyboard (external input) sends key signals inward; the internal processor (CPU) follows instructions to turn those signals into letters; internal storage saves the poem file so it remains intact even when the laptop powers off; and the screen (external output) displays the words. Remember the key internal difference: the processor actively computes right now, while storage keeps saved files for later. Listen or read along; use a key word, tap, or card when ready.",
-    "A computing device is a team of external parts on the outside and internal parts hidden inside the case. When you type a poem on a laptop and save it, follow the token path step by step: the keyboard (external input) sends key signals inward; the internal processor (CPU) follows instructions to turn those signals into letters; internal storage saves the poem file so it remains intact even when the laptop powers off; and the screen (external output) displays the words. Remember the key internal difference: the processor actively computes right now, while storage keeps saved files for later. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens mirroring the lesson board while reading aloud; no response is required yet. Say: A computing device is a team of external parts on the outside and internal parts hidden inside the case. When you type a poem on a laptop and save it, follow the token path step by step: the keyboard (external input) sends key signals inward; the internal processor (CPU) follows instructions to turn those signals into letters; internal storage saves the poem file so it remains intact even when the laptop powers off; and the screen (external output) displays the words. Remember the key internal difference: the processor actively computes right now, while storage keeps saved files for later.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-guided", title: "Trace a device from input to output: guided practice",
     skillId: S_csta1bCs01, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-01","steps"],
@@ -595,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "You tap the camera button on a classroom tablet to snap a photo of a maple leaf so you can include it in tomorrow's science report. Which internal part keeps the photo saved even after the tablet is turned off tonight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You tap the camera button on a classroom tablet to snap a photo of a maple leaf so you can include it in tomorrow's science report. Which internal part keeps the photo saved even after the tablet is turned off tonight? Answer with a single key word, number, tap, or card choice.",
-    "You tap the camera button on a classroom tablet to snap a photo of a maple leaf so you can include it in tomorrow's science report. Which internal part keeps the photo saved even after the tablet is turned off tonight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, you tap the camera button on a classroom tablet to snap a photo of a maple leaf so you can include it in tomorrow's science report. Which internal part keeps the photo saved even after the tablet is turned off tonight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-independent", title: "Trace a device from input to output: independent check",
     skillId: S_csta1bCs01, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-01"],
@@ -607,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "A student speaks a spelling word into a tablet microphone, the spelling app checks the letters, and a green checkmark appears on the display. Which sequence traces the device parts in order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student speaks a spelling word into a tablet microphone, the spelling app checks the letters, and a green checkmark appears on the display. Which sequence traces the device parts in order? Answer with a single key word, number, tap, or card choice.",
-    "A student speaks a spelling word into a tablet microphone, the spelling app checks the letters, and a green checkmark appears on the display. Which sequence traces the device parts in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, a student speaks a spelling word into a tablet microphone, the spelling app checks the letters, and a green checkmark appears on the display. Which sequence traces the device parts in order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-match", title: "Trace a device from input to output: sort and match",
     skillId: S_csta1bCs01, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-01"],
@@ -624,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Match each physical part on the tablet diagram to its role in the computing system. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each physical part on the tablet diagram to its role in the computing system. Tap, slide, or name each matching pair.",
-    "Match each physical part on the tablet diagram to its role in the computing system. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, match each physical part on the tablet diagram to its role in the computing system. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-check", title: "Trace a device from input to output: formative check",
     skillId: S_csta1bCs01, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-01","rubric-cards"],
@@ -636,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "During a diagram activity, a partner says, 'The processor and storage do the exact same job because both sit inside the computer case.' Which response accurately separates their roles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a diagram activity, a partner says, 'The processor and storage do the exact same job because both sit inside the computer case.' Which response accurately separates their roles? Answer with a single key word, number, tap, or card choice.",
-    "During a diagram activity, a partner says, 'The processor and storage do the exact same job because both sit inside the computer case.' Which response accurately separates their roles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, during a diagram activity, a partner says, 'The processor and storage do the exact same job because both sit inside the computer case.' Which response accurately separates their roles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-reteach", title: "Trace a device from input to output: another way in",
     skillId: S_csta1bCs01, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-01","steps"],
@@ -647,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Set four labeled trays across your desk: Input, Processor, Storage, and Output. Move a paper token from tray to tray to watch a message travel through a device. External parts sit at the two ends—Input brings your taps or voice in, and Output shows or plays results back out. Inside the middle, the Processor acts like the active workbench doing calculations, while Storage acts like a filing cabinet keeping saved work safe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Set four labeled trays across your desk: Input, Processor, Storage, and Output. Move a paper token from tray to tray to watch a message travel through a device. External parts sit at the two ends—Input brings your taps or voice in, and Output shows or plays results back out. Inside the middle, the Processor acts like the active workbench doing calculations, while Storage acts like a filing cabinet keeping saved work safe. Listen or read along; use a key word, tap, or card when ready.",
-    "Set four labeled trays across your desk: Input, Processor, Storage, and Output. Move a paper token from tray to tray to watch a message travel through a device. External parts sit at the two ends—Input brings your taps or voice in, and Output shows or plays results back out. Inside the middle, the Processor acts like the active workbench doing calculations, while Storage acts like a filing cabinet keeping saved work safe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Set four labeled trays across your desk: Input, Processor, Storage, and Output. Move a paper token from tray to tray to watch a message travel through a device. External parts sit at the two ends—Input brings your taps or voice in, and Output shows or plays results back out. Inside the middle, the Processor acts like the active workbench doing calculations, while Storage acts like a filing cabinet keeping saved work safe.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-transfer", title: "Trace a device from input to output: using an adaptive switch tablet",
     skillId: S_csta1bCs01, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -660,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "A classmate presses a large external switch plugged into a communication tablet. Inside, the processor matches that switch signal to a stored greeting, and the built-in speaker voices the greeting aloud. Which part acts as the external output in this path? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate presses a large external switch plugged into a communication tablet. Inside, the processor matches that switch signal to a stored greeting, and the built-in speaker voices the greeting aloud. Which part acts as the external output in this path? Answer with a single key word, number, tap, or card choice.",
-    "A classmate presses a large external switch plugged into a communication tablet. Inside, the processor matches that switch signal to a stored greeting, and the built-in speaker voices the greeting aloud. Which part acts as the external output in this path? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, a classmate presses a large external switch plugged into a communication tablet. Inside, the processor matches that switch signal to a stored greeting, and the built-in speaker voices the greeting aloud. Which part acts as the external output in this path? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-01-show", title: "Trace a device from input to output: show what you know",
     skillId: S_csta1bCs01, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-01","rubric-cards","help-cards"],
@@ -673,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "You type '14 + 28' on a laptop keyboard, the calculator displays '42' on screen, and you click Save to keep the note in your math folder. Which trace correctly distinguishes processing from storing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You type '14 + 28' on a laptop keyboard, the calculator displays '42' on screen, and you click Save to keep the note in your math folder. Which trace correctly distinguishes processing from storing? Answer with a single key word, number, tap, or card choice.",
-    "You type '14 + 28' on a laptop keyboard, the calculator displays '42' on screen, and you click Save to keep the note in your math folder. Which trace correctly distinguishes processing from storing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tablet system diagrams, input/processor/storage/output cards, and movable tracing tokens on the desk, you type '14 + 28' on a laptop keyboard, the calculator displays '42' on screen, and you click Save to keep the note in your math folder. Which trace correctly distinguishes processing from storing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-instruction", title: "Connect an app to the hardware it uses: worked example",
     skillId: S_csta1bCs02, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-02","steps"],
@@ -684,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "Hardware and software must work as partners to get any computing job done. Hardware means the physical parts you can touch—microphone, processor chip, storage drive, touchscreen, and speaker. Software means the coded instructions inside an app telling those parts what to do and when. Trace recording a raindrop sound on a tablet: when you tap Record, the Voice App (software) instructs the microphone (hardware input) to capture sound and tells the storage drive (hardware) to save rain.wav; tapping Play directs the speaker (hardware output) to play it back. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hardware and software must work as partners to get any computing job done. Hardware means the physical parts you can touch—microphone, processor chip, storage drive, touchscreen, and speaker. Software means the coded instructions inside an app telling those parts what to do and when. Trace recording a raindrop sound on a tablet: when you tap Record, the Voice App (software) instructs the microphone (hardware input) to capture sound and tells the storage drive (hardware) to save rain.wav; tapping Play directs the speaker (hardware output) to play it back. Listen or read along; use a key word, tap, or card when ready.",
-    "Hardware and software must work as partners to get any computing job done. Hardware means the physical parts you can touch—microphone, processor chip, storage drive, touchscreen, and speaker. Software means the coded instructions inside an app telling those parts what to do and when. Trace recording a raindrop sound on a tablet: when you tap Record, the Voice App (software) instructs the microphone (hardware input) to capture sound and tells the storage drive (hardware) to save rain.wav; tapping Play directs the speaker (hardware output) to play it back. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Hardware and software must work as partners to get any computing job done. Hardware means the physical parts you can touch—microphone, processor chip, storage drive, touchscreen, and speaker. Software means the coded instructions inside an app telling those parts what to do and when. Trace recording a raindrop sound on a tablet: when you tap Record, the Voice App (software) instructs the microphone (hardware input) to capture sound and tells the storage drive (hardware) to save rain.wav; tapping Play directs the speaker (hardware output) to play it back.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-guided", title: "Connect an app to the hardware it uses: guided practice",
     skillId: S_csta1bCs02, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-02","steps"],
@@ -696,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "You drag a stylus across a tablet screen inside a painting app and a curved blue line appears. What part of that task does the painting software control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You drag a stylus across a tablet screen inside a painting app and a curved blue line appears. What part of that task does the painting software control? Answer with a single key word, number, tap, or card choice.",
-    "You drag a stylus across a tablet screen inside a painting app and a curved blue line appears. What part of that task does the painting software control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, you drag a stylus across a tablet screen inside a painting app and a curved blue line appears. What part of that task does the painting software control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-independent", title: "Connect an app to the hardware it uses: independent check",
     skillId: S_csta1bCs02, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-02"],
@@ -708,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "Your two-row model shows a word-processing app sending a 'Print Page 1' instruction across a cable. Which physical hardware component carries out the final output step of putting ink onto paper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your two-row model shows a word-processing app sending a 'Print Page 1' instruction across a cable. Which physical hardware component carries out the final output step of putting ink onto paper? Answer with a single key word, number, tap, or card choice.",
-    "Your two-row model shows a word-processing app sending a 'Print Page 1' instruction across a cable. Which physical hardware component carries out the final output step of putting ink onto paper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, your two-row model shows a word-processing app sending a 'Print Page 1' instruction across a cable. Which physical hardware component carries out the final output step of putting ink onto paper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-match", title: "Connect an app to the hardware it uses: sort and match",
     skillId: S_csta1bCs02, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-02"],
@@ -725,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Sort each card from a voice-memo model by whether it represents physical hardware or software instructions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each card from a voice-memo model by whether it represents physical hardware or software instructions. Tap, slide, or name each matching pair.",
-    "Sort each card from a voice-memo model by whether it represents physical hardware or software instructions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, sort each card from a voice-memo model by whether it represents physical hardware or software instructions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-check", title: "Connect an app to the hardware it uses: formative check",
     skillId: S_csta1bCs02, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-02","rubric-cards"],
@@ -737,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "A student builds a model of a tablet using only hardware cards—microphone, processor, storage, and speaker—and leaves out every software card. Why can the hardware cards alone not record and replay a science note? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds a model of a tablet using only hardware cards—microphone, processor, storage, and speaker—and leaves out every software card. Why can the hardware cards alone not record and replay a science note? Answer with a single key word, number, tap, or card choice.",
-    "A student builds a model of a tablet using only hardware cards—microphone, processor, storage, and speaker—and leaves out every software card. Why can the hardware cards alone not record and replay a science note? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, a student builds a model of a tablet using only hardware cards—microphone, processor, storage, and speaker—and leaves out every software card. Why can the hardware cards alone not record and replay a science note? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-reteach", title: "Connect an app to the hardware it uses: another way in",
     skillId: S_csta1bCs02, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-02","steps"],
@@ -748,10 +643,8 @@ const activities: Activity[] = [
   }, [
     "Think of computer hardware like musical instruments resting on a stage and software like the sheet music telling musicians which notes to play and when. Without instruments, sheet music makes no sound; without sheet music, instruments sit silent. In a camera task, the Camera app (software) directs the physical lens sensor (hardware input) to grab light and commands storage (hardware) to keep the picture file. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of computer hardware like musical instruments resting on a stage and software like the sheet music telling musicians which notes to play and when. Without instruments, sheet music makes no sound; without sheet music, instruments sit silent. In a camera task, the Camera app (software) directs the physical lens sensor (hardware input) to grab light and commands storage (hardware) to keep the picture file. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of computer hardware like musical instruments resting on a stage and software like the sheet music telling musicians which notes to play and when. Without instruments, sheet music makes no sound; without sheet music, instruments sit silent. In a camera task, the Camera app (software) directs the physical lens sensor (hardware input) to grab light and commands storage (hardware) to keep the picture file. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Think of computer hardware like musical instruments resting on a stage and software like the sheet music telling musicians which notes to play and when. Without instruments, sheet music makes no sound; without sheet music, instruments sit silent. In a camera task, the Camera app (software) directs the physical lens sensor (hardware input) to grab light and commands storage (hardware) to keep the picture file.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-transfer", title: "Connect an app to the hardware it uses: scanning a book at the library",
     skillId: S_csta1bCs02, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -761,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "At checkout, a handheld barcode scanner shines light across a book label, and the library program matches the code to display 'Charlotte's Web' on the desk monitor. How are hardware and software teaming up here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At checkout, a handheld barcode scanner shines light across a book label, and the library program matches the code to display 'Charlotte's Web' on the desk monitor. How are hardware and software teaming up here? Answer with a single key word, number, tap, or card choice.",
-    "At checkout, a handheld barcode scanner shines light across a book label, and the library program matches the code to display 'Charlotte's Web' on the desk monitor. How are hardware and software teaming up here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, at checkout, a handheld barcode scanner shines light across a book label, and the library program matches the code to display 'Charlotte's Web' on the desk monitor. How are hardware and software teaming up here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-02-show", title: "Connect an app to the hardware it uses: show what you know",
     skillId: S_csta1bCs02, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-02","rubric-cards","help-cards"],
@@ -774,10 +665,8 @@ const activities: Activity[] = [
   }, [
     "Look at a card model for recording and replaying a spelling reminder: (1) App detects Record tap -> Microphone captures audio; (2) App names file -> Storage keeps audio; (3) App detects Play tap -> Speaker plays audio. Which summary accurately states what hardware supplies versus what software controls? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a card model for recording and replaying a spelling reminder: (1) App detects Record tap -> Microphone captures audio; (2) App names file -> Storage keeps audio; (3) App detects Play tap -> Speaker plays audio. Which summary accurately states what hardware supplies versus what software controls? Answer with a single key word, number, tap, or card choice.",
-    "Look at a card model for recording and replaying a spelling reminder: (1) App detects Record tap -> Microphone captures audio; (2) App names file -> Storage keeps audio; (3) App detects Play tap -> Speaker plays audio. Which summary accurately states what hardware supplies versus what software controls? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-row hardware-and-software system boards, app instruction cards, and physical part tokens on the desk, look at a card model for recording and replaying a spelling reminder: (1) App detects Record tap -> Microphone captures audio; (2) App names file -> Storage keeps audio; (3) App detects Play tap -> Speaker plays audio. Which summary accurately states what hardware supplies versus what software controls? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-instruction", title: "Choose a sensible first check: worked example",
     skillId: S_csta1bCs03, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-03","steps"],
@@ -785,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "When a classroom device or app stops working as expected, calm troubleshooters try one safe, reversible check that matches the symptom—and write down what happened. Suppose a science video plays with no sound. Check 1: look at the volume slider and mute icon, unmute, and test again. Record the result ('Unmuted volume; still silent'). Check 2: check whether headphones are plugged in or the video player itself is muted. Never pry open hardware cases, tug unfamiliar cords, or alter another student's files; when safe checks do not fix it, share your log with a trusted adult. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a classroom device or app stops working as expected, calm troubleshooters try one safe, reversible check that matches the symptom—and write down what happened. Suppose a science video plays with no sound. Check 1: look at the volume slider and mute icon, unmute, and test again. Record the result ('Unmuted volume; still silent'). Check 2: check whether headphones are plugged in or the video player itself is muted. Never pry open hardware cases, tug unfamiliar cords, or alter another student's files; when safe checks do not fix it, share your log with a trusted adult. Listen or read along; use a key word, tap, or card when ready.",
-    "When a classroom device or app stops working as expected, calm troubleshooters try one safe, reversible check that matches the symptom—and write down what happened. Suppose a science video plays with no sound. Check 1: look at the volume slider and mute icon, unmute, and test again. Record the result ('Unmuted volume; still silent'). Check 2: check whether headphones are plugged in or the video player itself is muted. Never pry open hardware cases, tug unfamiliar cords, or alter another student's files; when safe checks do not fix it, share your log with a trusted adult. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs mirroring the lesson board while reading aloud; no response is required yet. Say: When a classroom device or app stops working as expected, calm troubleshooters try one safe, reversible check that matches the symptom—and write down what happened. Suppose a science video plays with no sound. Check 1: look at the volume slider and mute icon, unmute, and test again. Record the result ('Unmuted volume; still silent'). Check 2: check whether headphones are plugged in or the video player itself is muted. Never pry open hardware cases, tug unfamiliar cords, or alter another student's files; when safe checks do not fix it, share your log with a trusted adult.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-guided", title: "Choose a sensible first check: guided practice",
     skillId: S_csta1bCs03, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-03","steps"],
@@ -797,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Your digital storybook app freezes on page 4 and ignores every tap on the Next arrow. Which safe, reversible first check matches this software problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your digital storybook app freezes on page 4 and ignores every tap on the Next arrow. Which safe, reversible first check matches this software problem? Answer with a single key word, number, tap, or card choice.",
-    "Your digital storybook app freezes on page 4 and ignores every tap on the Next arrow. Which safe, reversible first check matches this software problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, your digital storybook app freezes on page 4 and ignores every tap on the Next arrow. Which safe, reversible first check matches this software problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-independent", title: "Choose a sensible first check: independent check",
     skillId: S_csta1bCs03, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-03"],
@@ -809,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "No sound comes out during your math tutorial. You try Check 1: turn the tablet volume up to 50% and verify Mute is off, then log 'Still no sound.' What is a sensible next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "No sound comes out during your math tutorial. You try Check 1: turn the tablet volume up to 50% and verify Mute is off, then log 'Still no sound.' What is a sensible next step? Answer with a single key word, number, tap, or card choice.",
-    "No sound comes out during your math tutorial. You try Check 1: turn the tablet volume up to 50% and verify Mute is off, then log 'Still no sound.' What is a sensible next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, no sound comes out during your math tutorial. You try Check 1: turn the tablet volume up to 50% and verify Mute is off, then log 'Still no sound.' What is a sensible next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-match", title: "Choose a sensible first check: sort and match",
     skillId: S_csta1bCs03, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-03"],
@@ -826,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Sort each troubleshooting choice into whether it is a safe, reversible check or an unsafe action to avoid. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each troubleshooting choice into whether it is a safe, reversible check or an unsafe action to avoid. Tap, slide, or name each matching pair.",
-    "Sort each troubleshooting choice into whether it is a safe, reversible check or an unsafe action to avoid. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, sort each troubleshooting choice into whether it is a safe, reversible check or an unsafe action to avoid. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-check", title: "Choose a sensible first check: formative check",
     skillId: S_csta1bCs03, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-03","rubric-cards"],
@@ -838,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "A classmate hears no audio, so they tap five unrelated settings, unplug a neighbor's mouse, and switch browser tabs all at once without noting anything. Why is testing one relevant check at a time and recording what changed much better? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate hears no audio, so they tap five unrelated settings, unplug a neighbor's mouse, and switch browser tabs all at once without noting anything. Why is testing one relevant check at a time and recording what changed much better? Answer with a single key word, number, tap, or card choice.",
-    "A classmate hears no audio, so they tap five unrelated settings, unplug a neighbor's mouse, and switch browser tabs all at once without noting anything. Why is testing one relevant check at a time and recording what changed much better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, a classmate hears no audio, so they tap five unrelated settings, unplug a neighbor's mouse, and switch browser tabs all at once without noting anything. Why is testing one relevant check at a time and recording what changed much better? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-reteach", title: "Choose a sensible first check: another way in",
     skillId: S_csta1bCs03, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-cs-03","steps"],
@@ -849,10 +728,8 @@ const activities: Activity[] = [
   }, [
     "Troubleshooting works like a careful check-off card with three safety rules: match the symptom, keep it reversible, and change one thing at a time. No audio? Check volume and headphones. Frozen app? Close and reopen that app. Always write down what changed after Check 1. If safe software checks leave the problem unsolved—or if a cord or battery looks damaged—stop and bring your one-line log to a teacher. Follow the worked example step by step; replay or pause any part before continuing.",
     "Troubleshooting works like a careful check-off card with three safety rules: match the symptom, keep it reversible, and change one thing at a time. No audio? Check volume and headphones. Frozen app? Close and reopen that app. Always write down what changed after Check 1. If safe software checks leave the problem unsolved—or if a cord or battery looks damaged—stop and bring your one-line log to a teacher. Listen or read along; use a key word, tap, or card when ready.",
-    "Troubleshooting works like a careful check-off card with three safety rules: match the symptom, keep it reversible, and change one thing at a time. No audio? Check volume and headphones. Frozen app? Close and reopen that app. Always write down what changed after Check 1. If safe software checks leave the problem unsolved—or if a cord or battery looks damaged—stop and bring your one-line log to a teacher. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs mirroring the lesson board while reading aloud; no response is required yet. Say: Troubleshooting works like a careful check-off card with three safety rules: match the symptom, keep it reversible, and change one thing at a time. No audio? Check volume and headphones. Frozen app? Close and reopen that app. Always write down what changed after Check 1. If safe software checks leave the problem unsolved—or if a cord or battery looks damaged—stop and bring your one-line log to a teacher.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-transfer", title: "Choose a sensible first check: checking an unresponsive keyboard",
     skillId: S_csta1bCs03, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -862,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "While writing a report on a shared classroom desktop, your letters stop appearing inside the writing box even though the screen stays bright and active. Which safe first check makes the most sense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While writing a report on a shared classroom desktop, your letters stop appearing inside the writing box even though the screen stays bright and active. Which safe first check makes the most sense? Answer with a single key word, number, tap, or card choice.",
-    "While writing a report on a shared classroom desktop, your letters stop appearing inside the writing box even though the screen stays bright and active. Which safe first check makes the most sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, while writing a report on a shared classroom desktop, your letters stop appearing inside the writing box even though the screen stays bright and active. Which safe first check makes the most sense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-cs-03-show", title: "Choose a sensible first check: show what you know",
     skillId: S_csta1bCs03, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-cs-03","rubric-cards","help-cards"],
@@ -875,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "Read this student troubleshooting log: 'Problem: Fraction practice app freezes on the title screen. Check 1: Closed and reopened the app. Result: Still frozen on the title screen.' Which next action follows safe classroom troubleshooting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student troubleshooting log: 'Problem: Fraction practice app freezes on the title screen. Check 1: Closed and reopened the app. Result: Still frozen on the title screen.' Which next action follows safe classroom troubleshooting? Answer with a single key word, number, tap, or card choice.",
-    "Read this student troubleshooting log: 'Problem: Fraction practice app freezes on the title screen. Check 1: Closed and reopened the app. Result: Still frozen on the title screen.' Which next action follows safe classroom troubleshooting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom troubleshooting checklists, safe-check icon cards, and one-step test logs on the desk, read this student troubleshooting log: 'Problem: Fraction practice app freezes on the title screen. Check 1: Closed and reopened the app. Result: Still frozen on the title screen.' Which next action follows safe classroom troubleshooting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-instruction", title: "Back a chart message with counts: worked example",
     skillId: S_csta1bDa06Claim, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-06-claim","steps"],
@@ -886,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "A clear visual chart turns raw counts into a story anyone can verify with numbers. Suppose our class votes on recess games: Soccer gets 9 votes, Four Square gets 6, Jump Rope gets 4, and Chalk Art gets 3. Build a bar chart that keeps every category name accurate and matches each bar height to its exact tally. Then back your claim by pointing to two specific bars: 'Soccer received 5 more votes than Jump Rope (9 compared to 4).' Stay honest to the table—never claim what another grade prefers or why students voted when those facts were not collected. Follow the worked example step by step; replay or pause any part before continuing.",
     "A clear visual chart turns raw counts into a story anyone can verify with numbers. Suppose our class votes on recess games: Soccer gets 9 votes, Four Square gets 6, Jump Rope gets 4, and Chalk Art gets 3. Build a bar chart that keeps every category name accurate and matches each bar height to its exact tally. Then back your claim by pointing to two specific bars: 'Soccer received 5 more votes than Jump Rope (9 compared to 4).' Stay honest to the table—never claim what another grade prefers or why students voted when those facts were not collected. Listen or read along; use a key word, tap, or card when ready.",
-    "A clear visual chart turns raw counts into a story anyone can verify with numbers. Suppose our class votes on recess games: Soccer gets 9 votes, Four Square gets 6, Jump Rope gets 4, and Chalk Art gets 3. Build a bar chart that keeps every category name accurate and matches each bar height to its exact tally. Then back your claim by pointing to two specific bars: 'Soccer received 5 more votes than Jump Rope (9 compared to 4).' Stay honest to the table—never claim what another grade prefers or why students voted when those facts were not collected. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames mirroring the lesson board while reading aloud; no response is required yet. Say: A clear visual chart turns raw counts into a story anyone can verify with numbers. Suppose our class votes on recess games: Soccer gets 9 votes, Four Square gets 6, Jump Rope gets 4, and Chalk Art gets 3. Build a bar chart that keeps every category name accurate and matches each bar height to its exact tally. Then back your claim by pointing to two specific bars: 'Soccer received 5 more votes than Jump Rope (9 compared to 4).' Stay honest to the table—never claim what another grade prefers or why students voted when those facts were not collected.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-guided", title: "Back a chart message with counts: guided practice",
     skillId: S_csta1bDa06Claim, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-06-claim","steps"],
@@ -898,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "A Grade 3 October reading bar chart shows: Mysteries = 11 books, Comics = 8 books, Animal Facts = 5 books, Poetry = 4 books. Which claim is directly backed by two exact counts on this chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Grade 3 October reading bar chart shows: Mysteries = 11 books, Comics = 8 books, Animal Facts = 5 books, Poetry = 4 books. Which claim is directly backed by two exact counts on this chart? Answer with a single key word, number, tap, or card choice.",
-    "A Grade 3 October reading bar chart shows: Mysteries = 11 books, Comics = 8 books, Animal Facts = 5 books, Poetry = 4 books. Which claim is directly backed by two exact counts on this chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, a Grade 3 October reading bar chart shows: Mysteries = 11 books, Comics = 8 books, Animal Facts = 5 books, Poetry = 4 books. Which claim is directly backed by two exact counts on this chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-independent", title: "Back a chart message with counts: independent check",
     skillId: S_csta1bDa06Claim, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-da-06-claim"],
@@ -910,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "A science group tallies playground birds seen over one week: Sparrows = 12, Robins = 7, Crows = 5. Which visual display best preserves category labels and highlights the comparison among these three counts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science group tallies playground birds seen over one week: Sparrows = 12, Robins = 7, Crows = 5. Which visual display best preserves category labels and highlights the comparison among these three counts? Answer with a single key word, number, tap, or card choice.",
-    "A science group tallies playground birds seen over one week: Sparrows = 12, Robins = 7, Crows = 5. Which visual display best preserves category labels and highlights the comparison among these three counts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, a science group tallies playground birds seen over one week: Sparrows = 12, Robins = 7, Crows = 5. Which visual display best preserves category labels and highlights the comparison among these three counts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-match", title: "Back a chart message with counts: sort and match",
     skillId: S_csta1bDa06Claim, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-da-06-claim"],
@@ -927,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "Using the playground bird chart (Sparrows: 12, Robins: 7, Crows: 5), sort each statement by whether the chart counts support it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using the playground bird chart (Sparrows: 12, Robins: 7, Crows: 5), sort each statement by whether the chart counts support it. Tap, slide, or name each matching pair.",
-    "Using the playground bird chart (Sparrows: 12, Robins: 7, Crows: 5), sort each statement by whether the chart counts support it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, using the playground bird chart (Sparrows: 12, Robins: 7, Crows: 5), sort each statement by whether the chart counts support it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-check", title: "Back a chart message with counts: formative check",
     skillId: S_csta1bDa06Claim, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-da-06-claim","rubric-cards"],
@@ -939,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "A snack survey table records: Apples = 10, Pretzels = 7, Carrots = 4. A student draws the bar chart with Apples at 10, Pretzels at 7, and Carrots at 7, then claims 'Pretzels and Carrots tied.' What mistake broke the claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A snack survey table records: Apples = 10, Pretzels = 7, Carrots = 4. A student draws the bar chart with Apples at 10, Pretzels at 7, and Carrots at 7, then claims 'Pretzels and Carrots tied.' What mistake broke the claim? Answer with a single key word, number, tap, or card choice.",
-    "A snack survey table records: Apples = 10, Pretzels = 7, Carrots = 4. A student draws the bar chart with Apples at 10, Pretzels at 7, and Carrots at 7, then claims 'Pretzels and Carrots tied.' What mistake broke the claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, a snack survey table records: Apples = 10, Pretzels = 7, Carrots = 4. A student draws the bar chart with Apples at 10, Pretzels at 7, and Carrots at 7, then claims 'Pretzels and Carrots tied.' What mistake broke the claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-reteach", title: "Back a chart message with counts: another way in",
     skillId: S_csta1bDa06Claim, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-06-claim","steps"],
@@ -950,10 +813,8 @@ const activities: Activity[] = [
   }, [
     "Build every chart claim like a sturdy bridge resting on two pillars. Pillar 1 is checking that every label and bar height matches the original tally table with zero slips. Pillar 2 is marking the exact two bars you are comparing—say, 11 and 5—and stating only what those numbers prove, leaving out guesses about unseen reasons or unmeasured classes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build every chart claim like a sturdy bridge resting on two pillars. Pillar 1 is checking that every label and bar height matches the original tally table with zero slips. Pillar 2 is marking the exact two bars you are comparing—say, 11 and 5—and stating only what those numbers prove, leaving out guesses about unseen reasons or unmeasured classes. Listen or read along; use a key word, tap, or card when ready.",
-    "Build every chart claim like a sturdy bridge resting on two pillars. Pillar 1 is checking that every label and bar height matches the original tally table with zero slips. Pillar 2 is marking the exact two bars you are comparing—say, 11 and 5—and stating only what those numbers prove, leaving out guesses about unseen reasons or unmeasured classes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames mirroring the lesson board while reading aloud; no response is required yet. Say: Build every chart claim like a sturdy bridge resting on two pillars. Pillar 1 is checking that every label and bar height matches the original tally table with zero slips. Pillar 2 is marking the exact two bars you are comparing—say, 11 and 5—and stating only what those numbers prove, leaving out guesses about unseen reasons or unmeasured classes.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-transfer", title: "Back a chart message with counts: reporting lunchroom bottle counts",
     skillId: S_csta1bDa06Claim, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -963,10 +824,8 @@ const activities: Activity[] = [
   }, [
     "Eco Club counts reusable water bottles at three lunch tables: Table A = 14, Table B = 9, Table C = 11. Which poster statement accurately backs a comparison with two chart values? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eco Club counts reusable water bottles at three lunch tables: Table A = 14, Table B = 9, Table C = 11. Which poster statement accurately backs a comparison with two chart values? Answer with a single key word, number, tap, or card choice.",
-    "Eco Club counts reusable water bottles at three lunch tables: Table A = 14, Table B = 9, Table C = 11. Which poster statement accurately backs a comparison with two chart values? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, eco Club counts reusable water bottles at three lunch tables: Table A = 14, Table B = 9, Table C = 11. Which poster statement accurately backs a comparison with two chart values? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-06-claim-show", title: "Back a chart message with counts: show what you know",
     skillId: S_csta1bDa06Claim, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-da-06-claim","rubric-cards","help-cards"],
@@ -976,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "Coding Club voted on their next starter project: Maze Game = 13, Music Maker = 8, Story Comic = 6. Which claim cites two exact chart values without claiming information missing from the survey? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coding Club voted on their next starter project: Maze Game = 13, Music Maker = 8, Story Comic = 6. Which claim cites two exact chart values without claiming information missing from the survey? Answer with a single key word, number, tap, or card choice.",
-    "Coding Club voted on their next starter project: Maze Game = 13, Music Maker = 8, Story Comic = 6. Which claim cites two exact chart values without claiming information missing from the survey? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tally-to-bar-chart grids, colored data strips, and two-value claim frames on the desk, coding Club voted on their next starter project: Maze Game = 13, Music Maker = 8, Story Comic = 6. Which claim cites two exact chart values without claiming information missing from the survey? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-instruction", title: "Use results to predict a next trial: worked example",
     skillId: S_csta1bDa07, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-07","steps"],
@@ -987,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Data tables help us do two careful jobs: predict a next controlled trial, and ask honest cause-and-effect questions. First, inspect a fair marble-ramp table where only ramp height changes: 1 book -> 20 cm, 2 books -> 40 cm, 3 books -> 60 cm. Because each extra book added 20 cm, we can predict 4 books -> about 80 cm using the values 20, 40, and 60. Second, in an observational log—such as noticing more soup sold on days with more coats on hooks—we should propose a possible cause-and-effect question (like cold weather) and name what missing check we still need, rather than calling an observation a proven cause. Follow the worked example step by step; replay or pause any part before continuing.",
     "Data tables help us do two careful jobs: predict a next controlled trial, and ask honest cause-and-effect questions. First, inspect a fair marble-ramp table where only ramp height changes: 1 book -> 20 cm, 2 books -> 40 cm, 3 books -> 60 cm. Because each extra book added 20 cm, we can predict 4 books -> about 80 cm using the values 20, 40, and 60. Second, in an observational log—such as noticing more soup sold on days with more coats on hooks—we should propose a possible cause-and-effect question (like cold weather) and name what missing check we still need, rather than calling an observation a proven cause. Listen or read along; use a key word, tap, or card when ready.",
-    "Data tables help us do two careful jobs: predict a next controlled trial, and ask honest cause-and-effect questions. First, inspect a fair marble-ramp table where only ramp height changes: 1 book -> 20 cm, 2 books -> 40 cm, 3 books -> 60 cm. Because each extra book added 20 cm, we can predict 4 books -> about 80 cm using the values 20, 40, and 60. Second, in an observational log—such as noticing more soup sold on days with more coats on hooks—we should propose a possible cause-and-effect question (like cold weather) and name what missing check we still need, rather than calling an observation a proven cause. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Data tables help us do two careful jobs: predict a next controlled trial, and ask honest cause-and-effect questions. First, inspect a fair marble-ramp table where only ramp height changes: 1 book -> 20 cm, 2 books -> 40 cm, 3 books -> 60 cm. Because each extra book added 20 cm, we can predict 4 books -> about 80 cm using the values 20, 40, and 60. Second, in an observational log—such as noticing more soup sold on days with more coats on hooks—we should propose a possible cause-and-effect question (like cold weather) and name what missing check we still need, rather than calling an observation a proven cause.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-guided", title: "Use results to predict a next trial: guided practice",
     skillId: S_csta1bDa07, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-07","steps"],
@@ -999,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "In a controlled robot-car experiment, setting motor power to Level 1 moves 15 cm, Level 2 moves 30 cm, and Level 3 moves 45 cm. Using those trial counts, what is the best prediction for Level 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a controlled robot-car experiment, setting motor power to Level 1 moves 15 cm, Level 2 moves 30 cm, and Level 3 moves 45 cm. Using those trial counts, what is the best prediction for Level 4? Answer with a single key word, number, tap, or card choice.",
-    "In a controlled robot-car experiment, setting motor power to Level 1 moves 15 cm, Level 2 moves 30 cm, and Level 3 moves 45 cm. Using those trial counts, what is the best prediction for Level 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, in a controlled robot-car experiment, setting motor power to Level 1 moves 15 cm, Level 2 moves 30 cm, and Level 3 moves 45 cm. Using those trial counts, what is the best prediction for Level 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-independent", title: "Use results to predict a next trial: independent check",
     skillId: S_csta1bDa07, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-da-07"],
@@ -1011,10 +864,8 @@ const activities: Activity[] = [
   }, [
     "An observational class log shows that days with higher hot-soup sales in the cafeteria also had more raincoats hanging in the hallway. Which statement handles this observation accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An observational class log shows that days with higher hot-soup sales in the cafeteria also had more raincoats hanging in the hallway. Which statement handles this observation accurately? Answer with a single key word, number, tap, or card choice.",
-    "An observational class log shows that days with higher hot-soup sales in the cafeteria also had more raincoats hanging in the hallway. Which statement handles this observation accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, an observational class log shows that days with higher hot-soup sales in the cafeteria also had more raincoats hanging in the hallway. Which statement handles this observation accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-match", title: "Use results to predict a next trial: sort and match",
     skillId: S_csta1bDa07, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-da-07"],
@@ -1028,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "Sort each data statement by whether it describes a pattern from controlled trials or an observational question still needing a check. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each data statement by whether it describes a pattern from controlled trials or an observational question still needing a check. Tap, slide, or name each matching pair.",
-    "Sort each data statement by whether it describes a pattern from controlled trials or an observational question still needing a check. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, sort each data statement by whether it describes a pattern from controlled trials or an observational question still needing a check. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-check", title: "Use results to predict a next trial: formative check",
     skillId: S_csta1bDa07, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-da-07","rubric-cards"],
@@ -1040,10 +889,8 @@ const activities: Activity[] = [
   }, [
     "A controlled sprite-bounce test records: Gravity 1 -> 12 bounces, Gravity 2 -> 9 bounces, Gravity 3 -> 6 bounces. A classmate predicts Gravity 4 will give 20 bounces. Why does the table contradict that prediction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A controlled sprite-bounce test records: Gravity 1 -> 12 bounces, Gravity 2 -> 9 bounces, Gravity 3 -> 6 bounces. A classmate predicts Gravity 4 will give 20 bounces. Why does the table contradict that prediction? Answer with a single key word, number, tap, or card choice.",
-    "A controlled sprite-bounce test records: Gravity 1 -> 12 bounces, Gravity 2 -> 9 bounces, Gravity 3 -> 6 bounces. A classmate predicts Gravity 4 will give 20 bounces. Why does the table contradict that prediction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, a controlled sprite-bounce test records: Gravity 1 -> 12 bounces, Gravity 2 -> 9 bounces, Gravity 3 -> 6 bounces. A classmate predicts Gravity 4 will give 20 bounces. Why does the table contradict that prediction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-reteach", title: "Use results to predict a next trial: another way in",
     skillId: S_csta1bDa07, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-da-07","steps"],
@@ -1051,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Keep two different lenses handy when reading a table. Lens 1 (Fair Test): when only one setting changes step by step, measure the jump between rows—like +15 cm each time—to predict the very next trial and point to the numbers you used. Lens 2 (Real-World Observation): when two events simply happen together, call your idea a 'possible explanation to test' and write down the missing measurement you still need to check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep two different lenses handy when reading a table. Lens 1 (Fair Test): when only one setting changes step by step, measure the jump between rows—like +15 cm each time—to predict the very next trial and point to the numbers you used. Lens 2 (Real-World Observation): when two events simply happen together, call your idea a 'possible explanation to test' and write down the missing measurement you still need to check. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep two different lenses handy when reading a table. Lens 1 (Fair Test): when only one setting changes step by step, measure the jump between rows—like +15 cm each time—to predict the very next trial and point to the numbers you used. Lens 2 (Real-World Observation): when two events simply happen together, call your idea a 'possible explanation to test' and write down the missing measurement you still need to check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep two different lenses handy when reading a table. Lens 1 (Fair Test): when only one setting changes step by step, measure the jump between rows—like +15 cm each time—to predict the very next trial and point to the numbers you used. Lens 2 (Real-World Observation): when two events simply happen together, call your idea a 'possible explanation to test' and write down the missing measurement you still need to check.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-transfer", title: "Use results to predict a next trial: testing folded paper bridges",
     skillId: S_csta1bDa07, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1064,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "In a controlled bridge trial using identical paper strips, 1 strip held 4 washers, 2 strips held 8 washers, and 3 strips held 12 washers. Which prediction and data reason fits a 4-strip bridge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a controlled bridge trial using identical paper strips, 1 strip held 4 washers, 2 strips held 8 washers, and 3 strips held 12 washers. Which prediction and data reason fits a 4-strip bridge? Answer with a single key word, number, tap, or card choice.",
-    "In a controlled bridge trial using identical paper strips, 1 strip held 4 washers, 2 strips held 8 washers, and 3 strips held 12 washers. Which prediction and data reason fits a 4-strip bridge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, in a controlled bridge trial using identical paper strips, 1 strip held 4 washers, 2 strips held 8 washers, and 3 strips held 12 washers. Which prediction and data reason fits a 4-strip bridge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-da-07-show", title: "Use results to predict a next trial: show what you know",
     skillId: S_csta1bDa07, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-da-07","rubric-cards","help-cards"],
@@ -1077,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "During one afternoon walk, a class counts 11 pill bugs under a shady wooden bench and 2 pill bugs on dry sunny pavement. Which response proposes a testable cause-and-effect question and identifies a missing check without claiming a proven cause? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During one afternoon walk, a class counts 11 pill bugs under a shady wooden bench and 2 pill bugs on dry sunny pavement. Which response proposes a testable cause-and-effect question and identifies a missing check without claiming a proven cause? Answer with a single key word, number, tap, or card choice.",
-    "During one afternoon walk, a class counts 11 pill bugs under a shady wooden bench and 2 pill bugs on dry sunny pavement. Which response proposes a testable cause-and-effect question and identifies a missing check without claiming a proven cause? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful controlled trial data tables, pattern arrow strips, and cause-vs-clue sorting cards on the desk, during one afternoon walk, a class counts 11 pill bugs under a shady wooden bench and 2 pill bugs on dry sunny pavement. Which response proposes a testable cause-and-effect question and identifies a missing check without claiming a proven cause? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-instruction", title: "Connect a community practice and a tool: worked example",
     skillId: S_csta1bIc18, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-18","steps"],
@@ -1088,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Computing tools do not appear out of nowhere—real community practices shape how tools are built, and those tools then change shared activities in helpful and sometimes limited ways. Consider the Oakridge School Messaging App case: neighborhood families already shared school news across four home languages through phone trees and volunteer flyers. That community practice inspired designers to add one-tap translation and voice read-aloud. Before the app, families waited days for translated notes; after the app, reminders arrive the same afternoon. Still, the case notes two real limits: automatic translation can miss local idioms, and families without smartphones continue relying on printed sheets. Follow the worked example step by step; replay or pause any part before continuing.",
     "Computing tools do not appear out of nowhere—real community practices shape how tools are built, and those tools then change shared activities in helpful and sometimes limited ways. Consider the Oakridge School Messaging App case: neighborhood families already shared school news across four home languages through phone trees and volunteer flyers. That community practice inspired designers to add one-tap translation and voice read-aloud. Before the app, families waited days for translated notes; after the app, reminders arrive the same afternoon. Still, the case notes two real limits: automatic translation can miss local idioms, and families without smartphones continue relying on printed sheets. Listen or read along; use a key word, tap, or card when ready.",
-    "Computing tools do not appear out of nowhere—real community practices shape how tools are built, and those tools then change shared activities in helpful and sometimes limited ways. Consider the Oakridge School Messaging App case: neighborhood families already shared school news across four home languages through phone trees and volunteer flyers. That community practice inspired designers to add one-tap translation and voice read-aloud. Before the app, families waited days for translated notes; after the app, reminders arrive the same afternoon. Still, the case notes two real limits: automatic translation can miss local idioms, and families without smartphones continue relying on printed sheets. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed community-technology case cards and before-and-after activity mats mirroring the lesson board while reading aloud; no response is required yet. Say: Computing tools do not appear out of nowhere—real community practices shape how tools are built, and those tools then change shared activities in helpful and sometimes limited ways. Consider the Oakridge School Messaging App case: neighborhood families already shared school news across four home languages through phone trees and volunteer flyers. That community practice inspired designers to add one-tap translation and voice read-aloud. Before the app, families waited days for translated notes; after the app, reminders arrive the same afternoon. Still, the case notes two real limits: automatic translation can miss local idioms, and families without smartphones continue relying on printed sheets.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-guided", title: "Connect a community practice and a tool: guided practice",
     skillId: S_csta1bIc18, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-18","steps"],
@@ -1100,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "In the Oakridge School Messaging case, neighborhood families already passed reminders in four languages through spoken phone calls. How did that community practice influence the app's design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Oakridge School Messaging case, neighborhood families already passed reminders in four languages through spoken phone calls. How did that community practice influence the app's design? Answer with a single key word, number, tap, or card choice.",
-    "In the Oakridge School Messaging case, neighborhood families already passed reminders in four languages through spoken phone calls. How did that community practice influence the app's design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, in the Oakridge School Messaging case, neighborhood families already passed reminders in four languages through spoken phone calls. How did that community practice influence the app's design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-independent", title: "Connect a community practice and a tool: independent check",
     skillId: S_csta1bIc18, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-18"],
@@ -1112,10 +949,8 @@ const activities: Activity[] = [
   }, [
     "A town library added a digital audiobook app inspired by families' long tradition of sharing folktales aloud in the evening. The case notes that bus riders enjoy listening on the go, while several older patrons prefer turning physical pages and find small app icons hard to see. What should an accurate before-and-after diagram keep? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town library added a digital audiobook app inspired by families' long tradition of sharing folktales aloud in the evening. The case notes that bus riders enjoy listening on the go, while several older patrons prefer turning physical pages and find small app icons hard to see. What should an accurate before-and-after diagram keep? Answer with a single key word, number, tap, or card choice.",
-    "A town library added a digital audiobook app inspired by families' long tradition of sharing folktales aloud in the evening. The case notes that bus riders enjoy listening on the go, while several older patrons prefer turning physical pages and find small app icons hard to see. What should an accurate before-and-after diagram keep? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, a town library added a digital audiobook app inspired by families' long tradition of sharing folktales aloud in the evening. The case notes that bus riders enjoy listening on the go, while several older patrons prefer turning physical pages and find small app icons hard to see. What should an accurate before-and-after diagram keep? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-match", title: "Connect a community practice and a tool: sort and match",
     skillId: S_csta1bIc18, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-18"],
@@ -1129,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from a family video-call case to its place on the community-and-tool diagram. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from a family video-call case to its place on the community-and-tool diagram. Tap, slide, or name each matching pair.",
-    "Match each detail from a family video-call case to its place on the community-and-tool diagram. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, match each detail from a family video-call case to its place on the community-and-tool diagram. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-check", title: "Connect a community practice and a tool: formative check",
     skillId: S_csta1bIc18, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-18","rubric-cards"],
@@ -1141,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "After reading the Oakridge translation app case, a student writes: 'Translation apps solve every communication challenge for every family without any issues.' Why does this summary fall short of the case evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reading the Oakridge translation app case, a student writes: 'Translation apps solve every communication challenge for every family without any issues.' Why does this summary fall short of the case evidence? Answer with a single key word, number, tap, or card choice.",
-    "After reading the Oakridge translation app case, a student writes: 'Translation apps solve every communication challenge for every family without any issues.' Why does this summary fall short of the case evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, after reading the Oakridge translation app case, a student writes: 'Translation apps solve every communication challenge for every family without any issues.' Why does this summary fall short of the case evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-reteach", title: "Connect a community practice and a tool: another way in",
     skillId: S_csta1bIc18, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-18","steps"],
@@ -1152,10 +983,8 @@ const activities: Activity[] = [
   }, [
     "Picture a two-way street between community life and technology. Street 1 runs from people to tools: a real shared habit—like trading recipes or telling stories in multiple languages—gives inventors ideas for features like photo steps and voice translation. Street 2 runs from tools back to people: the activity changes, creating new possibilities alongside honest limits or different preferences that belong on your before-and-after board. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a two-way street between community life and technology. Street 1 runs from people to tools: a real shared habit—like trading recipes or telling stories in multiple languages—gives inventors ideas for features like photo steps and voice translation. Street 2 runs from tools back to people: the activity changes, creating new possibilities alongside honest limits or different preferences that belong on your before-and-after board. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a two-way street between community life and technology. Street 1 runs from people to tools: a real shared habit—like trading recipes or telling stories in multiple languages—gives inventors ideas for features like photo steps and voice translation. Street 2 runs from tools back to people: the activity changes, creating new possibilities alongside honest limits or different preferences that belong on your before-and-after board. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed community-technology case cards and before-and-after activity mats mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a two-way street between community life and technology. Street 1 runs from people to tools: a real shared habit—like trading recipes or telling stories in multiple languages—gives inventors ideas for features like photo steps and voice translation. Street 2 runs from tools back to people: the activity changes, creating new possibilities alongside honest limits or different preferences that belong on your before-and-after board.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-transfer", title: "Connect a community practice and a tool: mapping a neighborhood farmers market",
     skillId: S_csta1bIc18, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1165,10 +994,8 @@ const activities: Activity[] = [
   }, [
     "Shoppers at a weekend market traditionally checked a chalkboard for ripe fruit updates. Local volunteers built a shared market-map app showing fresh produce alerts, though the case notes vendors with weak signal at outdoor stalls sometimes cannot update sold-out items live. Which statement faithfully connects the practice, change, and limit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Shoppers at a weekend market traditionally checked a chalkboard for ripe fruit updates. Local volunteers built a shared market-map app showing fresh produce alerts, though the case notes vendors with weak signal at outdoor stalls sometimes cannot update sold-out items live. Which statement faithfully connects the practice, change, and limit? Answer with a single key word, number, tap, or card choice.",
-    "Shoppers at a weekend market traditionally checked a chalkboard for ripe fruit updates. Local volunteers built a shared market-map app showing fresh produce alerts, though the case notes vendors with weak signal at outdoor stalls sometimes cannot update sold-out items live. Which statement faithfully connects the practice, change, and limit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, shoppers at a weekend market traditionally checked a chalkboard for ripe fruit updates. Local volunteers built a shared market-map app showing fresh produce alerts, though the case notes vendors with weak signal at outdoor stalls sometimes cannot update sold-out items live. Which statement faithfully connects the practice, change, and limit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-18-show", title: "Connect a community practice and a tool: show what you know",
     skillId: S_csta1bIc18, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-18","rubric-cards","help-cards"],
@@ -1178,10 +1005,8 @@ const activities: Activity[] = [
   }, [
     "Read the case card: 'Deaf community members have long communicated visually using sign language in person. Video-calling tools added wide front cameras and captions so signers can converse across cities, though dim lighting or choppy connections can blur handshapes.' Which summary accurately reflects this case? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the case card: 'Deaf community members have long communicated visually using sign language in person. Video-calling tools added wide front cameras and captions so signers can converse across cities, though dim lighting or choppy connections can blur handshapes.' Which summary accurately reflects this case? Answer with a single key word, number, tap, or card choice.",
-    "Read the case card: 'Deaf community members have long communicated visually using sign language in person. Video-calling tools added wide front cameras and captions so signers can converse across cities, though dim lighting or choppy connections can blur handshapes.' Which summary accurately reflects this case? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed community-technology case cards and before-and-after activity mats on the desk, read the case card: 'Deaf community members have long communicated visually using sign language in person. Video-calling tools added wide front cameras and captions so signers can converse across cities, though dim lighting or choppy connections can blur handshapes.' Which summary accurately reflects this case? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-instruction", title: "Offer more than one way to use a tool: worked example",
     skillId: S_csta1bIc19, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-19","steps"],
@@ -1189,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Diverse users interact with screens, sounds, and controls in different ways, so inclusive tools offer more than one way to see, hear, choose, or control a program. Start by spotting a single-channel barrier from user preferences: for instance, spoken-only directions block a learner in a noisy room or a Deaf user, while tiny closely packed buttons frustrate someone with shaky hands. Sketch two matching access options—such as toggleable captions with picture icons AND a large-button or keyboard/switch-scan mode—always letting each person pick the settings that work best for them. Follow the worked example step by step; replay or pause any part before continuing.",
     "Diverse users interact with screens, sounds, and controls in different ways, so inclusive tools offer more than one way to see, hear, choose, or control a program. Start by spotting a single-channel barrier from user preferences: for instance, spoken-only directions block a learner in a noisy room or a Deaf user, while tiny closely packed buttons frustrate someone with shaky hands. Sketch two matching access options—such as toggleable captions with picture icons AND a large-button or keyboard/switch-scan mode—always letting each person pick the settings that work best for them. Listen or read along; use a key word, tap, or card when ready.",
-    "Diverse users interact with screens, sounds, and controls in different ways, so inclusive tools offer more than one way to see, hear, choose, or control a program. Start by spotting a single-channel barrier from user preferences: for instance, spoken-only directions block a learner in a noisy room or a Deaf user, while tiny closely packed buttons frustrate someone with shaky hands. Sketch two matching access options—such as toggleable captions with picture icons AND a large-button or keyboard/switch-scan mode—always letting each person pick the settings that work best for them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Diverse users interact with screens, sounds, and controls in different ways, so inclusive tools offer more than one way to see, hear, choose, or control a program. Start by spotting a single-channel barrier from user preferences: for instance, spoken-only directions block a learner in a noisy room or a Deaf user, while tiny closely packed buttons frustrate someone with shaky hands. Sketch two matching access options—such as toggleable captions with picture icons AND a large-button or keyboard/switch-scan mode—always letting each person pick the settings that work best for them.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-guided", title: "Offer more than one way to use a tool: guided practice",
     skillId: S_csta1bIc19, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-19","steps"],
@@ -1201,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "A map quiz plays its clues solely through a quiet voice clip with zero words or symbols displayed on screen. What concrete barrier exists, and what change gives users another pathway? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A map quiz plays its clues solely through a quiet voice clip with zero words or symbols displayed on screen. What concrete barrier exists, and what change gives users another pathway? Answer with a single key word, number, tap, or card choice.",
-    "A map quiz plays its clues solely through a quiet voice clip with zero words or symbols displayed on screen. What concrete barrier exists, and what change gives users another pathway? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, a map quiz plays its clues solely through a quiet voice clip with zero words or symbols displayed on screen. What concrete barrier exists, and what change gives users another pathway? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-independent", title: "Offer more than one way to use a tool: independent check",
     skillId: S_csta1bIc19, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-19"],
@@ -1213,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Two classmates test a music-composition app. User A prefers extra-large high-contrast buttons that are easier to tap accurately, while User B prefers compact buttons so eight musical measures stay visible at once. Which design respects both users? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two classmates test a music-composition app. User A prefers extra-large high-contrast buttons that are easier to tap accurately, while User B prefers compact buttons so eight musical measures stay visible at once. Which design respects both users? Answer with a single key word, number, tap, or card choice.",
-    "Two classmates test a music-composition app. User A prefers extra-large high-contrast buttons that are easier to tap accurately, while User B prefers compact buttons so eight musical measures stay visible at once. Which design respects both users? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, two classmates test a music-composition app. User A prefers extra-large high-contrast buttons that are easier to tap accurately, while User B prefers compact buttons so eight musical measures stay visible at once. Which design respects both users? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-match", title: "Offer more than one way to use a tool: sort and match",
     skillId: S_csta1bIc19, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-19"],
@@ -1230,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Match each user-interface barrier to an accessibility improvement that addresses that specific need. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each user-interface barrier to an accessibility improvement that addresses that specific need. Tap, slide, or name each matching pair.",
-    "Match each user-interface barrier to an accessibility improvement that addresses that specific need. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, match each user-interface barrier to an accessibility improvement that addresses that specific need. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-check", title: "Offer more than one way to use a tool: formative check",
     skillId: S_csta1bIc19, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-19","rubric-cards"],
@@ -1242,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "A maze app marks safe doorways only in green and hazard traps only in red, using identical squares with no icons or text. Why is this a barrier, and how can designers improve it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A maze app marks safe doorways only in green and hazard traps only in red, using identical squares with no icons or text. Why is this a barrier, and how can designers improve it? Answer with a single key word, number, tap, or card choice.",
-    "A maze app marks safe doorways only in green and hazard traps only in red, using identical squares with no icons or text. Why is this a barrier, and how can designers improve it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, a maze app marks safe doorways only in green and hazard traps only in red, using identical squares with no icons or text. Why is this a barrier, and how can designers improve it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-reteach", title: "Offer more than one way to use a tool: another way in",
     skillId: S_csta1bIc19, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-19","steps"],
@@ -1253,10 +1068,8 @@ const activities: Activity[] = [
   }, [
     "Think of a public library with both stairs and a smooth ramp, plus printed signs and audio guides—everyone reaches the same books using the path that fits them. Check an app through four windows: Can someone understand it without sound? Without relying only on color? Without tiny mouse drags? Sketching flexible options—never forcing one rigid setting—opens the tool to more people. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a public library with both stairs and a smooth ramp, plus printed signs and audio guides—everyone reaches the same books using the path that fits them. Check an app through four windows: Can someone understand it without sound? Without relying only on color? Without tiny mouse drags? Sketching flexible options—never forcing one rigid setting—opens the tool to more people. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a public library with both stairs and a smooth ramp, plus printed signs and audio guides—everyone reaches the same books using the path that fits them. Check an app through four windows: Can someone understand it without sound? Without relying only on color? Without tiny mouse drags? Sketching flexible options—never forcing one rigid setting—opens the tool to more people. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a public library with both stairs and a smooth ramp, plus printed signs and audio guides—everyone reaches the same books using the path that fits them. Check an app through four windows: Can someone understand it without sound? Without relying only on color? Without tiny mouse drags? Sketching flexible options—never forcing one rigid setting—opens the tool to more people.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-transfer", title: "Offer more than one way to use a tool: redesigning a school lunch menu screen",
     skillId: S_csta1bIc19, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1266,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "A hallway lunch-menu tablet shows tiny scrolling text and requires dragging a narrow slider bar to see Friday's choices. Which pair of changes directly addresses both stated barriers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hallway lunch-menu tablet shows tiny scrolling text and requires dragging a narrow slider bar to see Friday's choices. Which pair of changes directly addresses both stated barriers? Answer with a single key word, number, tap, or card choice.",
-    "A hallway lunch-menu tablet shows tiny scrolling text and requires dragging a narrow slider bar to see Friday's choices. Which pair of changes directly addresses both stated barriers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, a hallway lunch-menu tablet shows tiny scrolling text and requires dragging a narrow slider bar to see Friday's choices. Which pair of changes directly addresses both stated barriers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-19-show", title: "Offer more than one way to use a tool: show what you know",
     skillId: S_csta1bIc19, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-19","rubric-cards","help-cards"],
@@ -1279,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "A word-builder game currently forces players to drag small tiles with a trackpad and gives feedback only through a soft chime or buzz. Which two-part accessibility redesign offers flexible ways to perceive and control the game? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A word-builder game currently forces players to drag small tiles with a trackpad and gives feedback only through a soft chime or buzz. Which two-part accessibility redesign offers flexible ways to perceive and control the game? Answer with a single key word, number, tap, or card choice.",
-    "A word-builder game currently forces players to drag small tiles with a trackpad and gives feedback only through a soft chime or buzz. Which two-part accessibility redesign offers flexible ways to perceive and control the game? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful user-preference profile cards, interface sketch templates, and accessibility option tiles on the desk, a word-builder game currently forces players to drag small tiles with a trackpad and gives feedback only through a soft chime or buzz. Which two-part accessibility redesign offers flexible ways to perceive and control the game? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-instruction", title: "Invite a view the team has not heard: worked example",
     skillId: S_csta1bIc20, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-20","steps"],
@@ -1290,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "When only the people who built a project test it, blind spots stay hidden because the creators already know every rule. Seeking diverse perspectives starts with checking your Feedback Roster to see whose voice is missing—for example, a school club finder tested only by third-grade coders has not yet heard from first graders or bilingual families. Next, craft a specific, accessible question about one feature ('Point to which icon clearly means Chess Club'). Finally, revise one feature using consented feedback and annotate the exact link between the user's need and your update. Follow the worked example step by step; replay or pause any part before continuing.",
     "When only the people who built a project test it, blind spots stay hidden because the creators already know every rule. Seeking diverse perspectives starts with checking your Feedback Roster to see whose voice is missing—for example, a school club finder tested only by third-grade coders has not yet heard from first graders or bilingual families. Next, craft a specific, accessible question about one feature ('Point to which icon clearly means Chess Club'). Finally, revise one feature using consented feedback and annotate the exact link between the user's need and your update. Listen or read along; use a key word, tap, or card when ready.",
-    "When only the people who built a project test it, blind spots stay hidden because the creators already know every rule. Seeking diverse perspectives starts with checking your Feedback Roster to see whose voice is missing—for example, a school club finder tested only by third-grade coders has not yet heard from first graders or bilingual families. Next, craft a specific, accessible question about one feature ('Point to which icon clearly means Chess Club'). Finally, revise one feature using consented feedback and annotate the exact link between the user's need and your update. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips mirroring the lesson board while reading aloud; no response is required yet. Say: When only the people who built a project test it, blind spots stay hidden because the creators already know every rule. Seeking diverse perspectives starts with checking your Feedback Roster to see whose voice is missing—for example, a school club finder tested only by third-grade coders has not yet heard from first graders or bilingual families. Next, craft a specific, accessible question about one feature ('Point to which icon clearly means Chess Club'). Finally, revise one feature using consented feedback and annotate the exact link between the user's need and your update.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-guided", title: "Invite a view the team has not heard: guided practice",
     skillId: S_csta1bIc20, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-20","steps"],
@@ -1302,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "Four third-grade soccer teammates design a school recess-activity picker and test it only with their own soccer squad. Whose perspective is missing from their feedback so far? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four third-grade soccer teammates design a school recess-activity picker and test it only with their own soccer squad. Whose perspective is missing from their feedback so far? Answer with a single key word, number, tap, or card choice.",
-    "Four third-grade soccer teammates design a school recess-activity picker and test it only with their own soccer squad. Whose perspective is missing from their feedback so far? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, four third-grade soccer teammates design a school recess-activity picker and test it only with their own soccer squad. Whose perspective is missing from their feedback so far? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-independent", title: "Invite a view the team has not heard: independent check",
     skillId: S_csta1bIc20, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-20"],
@@ -1314,10 +1119,8 @@ const activities: Activity[] = [
   }, [
     "You want feedback from a classmate who uses an AAC device on whether your game's instructions screen makes sense. Which question is focused on a specific feature and easy to answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want feedback from a classmate who uses an AAC device on whether your game's instructions screen makes sense. Which question is focused on a specific feature and easy to answer? Answer with a single key word, number, tap, or card choice.",
-    "You want feedback from a classmate who uses an AAC device on whether your game's instructions screen makes sense. Which question is focused on a specific feature and easy to answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, you want feedback from a classmate who uses an AAC device on whether your game's instructions screen makes sense. Which question is focused on a specific feature and easy to answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-match", title: "Invite a view the team has not heard: sort and match",
     skillId: S_csta1bIc20, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-20"],
@@ -1331,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "Match each project team's current testing limit to the missing user perspective they should invite next. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each project team's current testing limit to the missing user perspective they should invite next. Tap, slide, or name each matching pair.",
-    "Match each project team's current testing limit to the missing user perspective they should invite next. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, match each project team's current testing limit to the missing user perspective they should invite next. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-check", title: "Invite a view the team has not heard: formative check",
     skillId: S_csta1bIc20, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-20","rubric-cards"],
@@ -1343,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "A team invites a new tester and asks only: 'Do you like our project—yes or no?' Why is a targeted feature question far more useful for revising a computational artifact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team invites a new tester and asks only: 'Do you like our project—yes or no?' Why is a targeted feature question far more useful for revising a computational artifact? Answer with a single key word, number, tap, or card choice.",
-    "A team invites a new tester and asks only: 'Do you like our project—yes or no?' Why is a targeted feature question far more useful for revising a computational artifact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, a team invites a new tester and asks only: 'Do you like our project—yes or no?' Why is a targeted feature question far more useful for revising a computational artifact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-reteach", title: "Invite a view the team has not heard: another way in",
     skillId: S_csta1bIc20, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-20","steps"],
@@ -1354,10 +1153,8 @@ const activities: Activity[] = [
   }, [
     "Picture planning a neighborhood picnic where only peanut-butter fans picked the menu—you would miss anyone allergic to nuts or craving fruit! Look at your Feedback Roster and circle one group who will use your project whose view you have not heard yet. Ask them one concrete, accessible question about a real part of your app, then draw a clear arrow from their answer to the feature you changed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture planning a neighborhood picnic where only peanut-butter fans picked the menu—you would miss anyone allergic to nuts or craving fruit! Look at your Feedback Roster and circle one group who will use your project whose view you have not heard yet. Ask them one concrete, accessible question about a real part of your app, then draw a clear arrow from their answer to the feature you changed. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture planning a neighborhood picnic where only peanut-butter fans picked the menu—you would miss anyone allergic to nuts or craving fruit! Look at your Feedback Roster and circle one group who will use your project whose view you have not heard yet. Ask them one concrete, accessible question about a real part of your app, then draw a clear arrow from their answer to the feature you changed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips mirroring the lesson board while reading aloud; no response is required yet. Say: Picture planning a neighborhood picnic where only peanut-butter fans picked the menu—you would miss anyone allergic to nuts or craving fruit! Look at your Feedback Roster and circle one group who will use your project whose view you have not heard yet. Ask them one concrete, accessible question about a real part of your app, then draw a clear arrow from their answer to the feature you changed.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-transfer", title: "Invite a view the team has not heard: reviewing a museum trip guide",
     skillId: S_csta1bIc20, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1367,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "Third graders building a class museum-trip checklist app gathered feedback only from students in their own reading group. Whose perspective should they invite next, and what specific question fits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Third graders building a class museum-trip checklist app gathered feedback only from students in their own reading group. Whose perspective should they invite next, and what specific question fits? Answer with a single key word, number, tap, or card choice.",
-    "Third graders building a class museum-trip checklist app gathered feedback only from students in their own reading group. Whose perspective should they invite next, and what specific question fits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, third graders building a class museum-trip checklist app gathered feedback only from students in their own reading group. Whose perspective should they invite next, and what specific question fits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-20-show", title: "Invite a view the team has not heard: show what you know",
     skillId: S_csta1bIc20, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-20","rubric-cards","help-cards"],
@@ -1380,10 +1175,8 @@ const activities: Activity[] = [
   }, [
     "Consented feedback from a first-grade buddy reads: 'I could not tell which button starts the animal story over from page 1.' The team replaces a plain curved arrow with a button showing a house icon labeled 'Start Over.' Which annotated note clearly links the revision to the feedback? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consented feedback from a first-grade buddy reads: 'I could not tell which button starts the animal story over from page 1.' The team replaces a plain curved arrow with a button showing a house icon labeled 'Start Over.' Which annotated note clearly links the revision to the feedback? Answer with a single key word, number, tap, or card choice.",
-    "Consented feedback from a first-grade buddy reads: 'I could not tell which button starts the animal story over from page 1.' The team replaces a plain curved arrow with a button showing a house icon labeled 'Start Over.' Which annotated note clearly links the revision to the feedback? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful team feedback rosters, accessible feature-question cards, and revision-link strips on the desk, consented feedback from a first-grade buddy reads: 'I could not tell which button starts the animal story over from page 1.' The team replaces a plain curved arrow with a button showing a house icon labeled 'Start Over.' Which annotated note clearly links the revision to the feedback? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-instruction", title: "Check permission before adding a picture: worked example",
     skillId: S_csta1bIc21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-21","steps"],
@@ -1391,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Before adding any photo, clip art, or sound into a coding project, inspect its permission card to be certain copying is allowed. Public Domain (CC0) media is free for anyone to reuse and adapt without requiring credit, and Creative Commons licenses like CC-BY allow classroom reuse when you follow the stated rule—such as crediting the creator. By contrast, items marked 'All Rights Reserved' or web images with NO permission information at all must NOT be copied; reject them, pick a clearly permitted replacement, follow its license conditions, and log why you swapped the original. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before adding any photo, clip art, or sound into a coding project, inspect its permission card to be certain copying is allowed. Public Domain (CC0) media is free for anyone to reuse and adapt without requiring credit, and Creative Commons licenses like CC-BY allow classroom reuse when you follow the stated rule—such as crediting the creator. By contrast, items marked 'All Rights Reserved' or web images with NO permission information at all must NOT be copied; reject them, pick a clearly permitted replacement, follow its license conditions, and log why you swapped the original. Listen or read along; use a key word, tap, or card when ready.",
-    "Before adding any photo, clip art, or sound into a coding project, inspect its permission card to be certain copying is allowed. Public Domain (CC0) media is free for anyone to reuse and adapt without requiring credit, and Creative Commons licenses like CC-BY allow classroom reuse when you follow the stated rule—such as crediting the creator. By contrast, items marked 'All Rights Reserved' or web images with NO permission information at all must NOT be copied; reject them, pick a clearly permitted replacement, follow its license conditions, and log why you swapped the original. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs mirroring the lesson board while reading aloud; no response is required yet. Say: Before adding any photo, clip art, or sound into a coding project, inspect its permission card to be certain copying is allowed. Public Domain (CC0) media is free for anyone to reuse and adapt without requiring credit, and Creative Commons licenses like CC-BY allow classroom reuse when you follow the stated rule—such as crediting the creator. By contrast, items marked 'All Rights Reserved' or web images with NO permission information at all must NOT be copied; reject them, pick a clearly permitted replacement, follow its license conditions, and log why you swapped the original.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-guided", title: "Check permission before adding a picture: guided practice",
     skillId: S_csta1bIc21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-21","steps"],
@@ -1403,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "You need a sea-turtle photograph for your ocean-habitat coding project. Which media card permits you to add the image safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need a sea-turtle photograph for your ocean-habitat coding project. Which media card permits you to add the image safely? Answer with a single key word, number, tap, or card choice.",
-    "You need a sea-turtle photograph for your ocean-habitat coding project. Which media card permits you to add the image safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, you need a sea-turtle photograph for your ocean-habitat coding project. Which media card permits you to add the image safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-independent", title: "Check permission before adding a picture: independent check",
     skillId: S_csta1bIc21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-21"],
@@ -1415,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "You choose a forest-wind sound effect from the school media bank tagged 'Creative Commons Attribution (CC-BY) — Creator: Jordan Lee.' What condition must you follow to use this file properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You choose a forest-wind sound effect from the school media bank tagged 'Creative Commons Attribution (CC-BY) — Creator: Jordan Lee.' What condition must you follow to use this file properly? Answer with a single key word, number, tap, or card choice.",
-    "You choose a forest-wind sound effect from the school media bank tagged 'Creative Commons Attribution (CC-BY) — Creator: Jordan Lee.' What condition must you follow to use this file properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, you choose a forest-wind sound effect from the school media bank tagged 'Creative Commons Attribution (CC-BY) — Creator: Jordan Lee.' What condition must you follow to use this file properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-match", title: "Check permission before adding a picture: sort and match",
     skillId: S_csta1bIc21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-21"],
@@ -1432,10 +1219,8 @@ const activities: Activity[] = [
   }, [
     "Sort each media permission card into whether you are permitted to reuse the asset or must reject and replace it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each media permission card into whether you are permitted to reuse the asset or must reject and replace it. Tap, slide, or name each matching pair.",
-    "Sort each media permission card into whether you are permitted to reuse the asset or must reject and replace it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, sort each media permission card into whether you are permitted to reuse the asset or must reject and replace it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-check", title: "Check permission before adding a picture: formative check",
     skillId: S_csta1bIc21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-21","rubric-cards"],
@@ -1444,10 +1229,8 @@ const activities: Activity[] = [
   }, [
     "A classmate finds a neat dinosaur graphic on a random website with no license or author note anywhere on the page and says, 'It does not say forbidden, so we can copy it!' Why should the team replace that graphic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate finds a neat dinosaur graphic on a random website with no license or author note anywhere on the page and says, 'It does not say forbidden, so we can copy it!' Why should the team replace that graphic? Answer with a single key word, number, tap, or card choice.",
-    "A classmate finds a neat dinosaur graphic on a random website with no license or author note anywhere on the page and says, 'It does not say forbidden, so we can copy it!' Why should the team replace that graphic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, a classmate finds a neat dinosaur graphic on a random website with no license or author note anywhere on the page and says, 'It does not say forbidden, so we can copy it!' Why should the team replace that graphic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-reteach", title: "Check permission before adding a picture: another way in",
     skillId: S_csta1bIc21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ic-21","steps"],
@@ -1455,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Treat digital pictures and sounds like borrowing gear from a community shed—every item carries a tag telling you the rules. Green-tag items say Public Domain (CC0) or Creative Commons (follow the stated credit or edit rule). Red-tag items say All Rights Reserved or have NO tag at all. Whenever you spot a red-tag file, swap it for a green-tag file and jot one line in your log explaining why you replaced it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat digital pictures and sounds like borrowing gear from a community shed—every item carries a tag telling you the rules. Green-tag items say Public Domain (CC0) or Creative Commons (follow the stated credit or edit rule). Red-tag items say All Rights Reserved or have NO tag at all. Whenever you spot a red-tag file, swap it for a green-tag file and jot one line in your log explaining why you replaced it. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat digital pictures and sounds like borrowing gear from a community shed—every item carries a tag telling you the rules. Green-tag items say Public Domain (CC0) or Creative Commons (follow the stated credit or edit rule). Red-tag items say All Rights Reserved or have NO tag at all. Whenever you spot a red-tag file, swap it for a green-tag file and jot one line in your log explaining why you replaced it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs mirroring the lesson board while reading aloud; no response is required yet. Say: Treat digital pictures and sounds like borrowing gear from a community shed—every item carries a tag telling you the rules. Green-tag items say Public Domain (CC0) or Creative Commons (follow the stated credit or edit rule). Red-tag items say All Rights Reserved or have NO tag at all. Whenever you spot a red-tag file, swap it for a green-tag file and jot one line in your log explaining why you replaced it.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-transfer", title: "Check permission before adding a picture: creating a weather-safety slideshow",
     skillId: S_csta1bIc21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1468,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "For a digital lightning-safety poster, you spot that a draft includes a news photo marked '© Daily Sky News, no copying.' You swap it for a 'CC-BY' cloud photo by photographer Kai Tan. What belongs in your media log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a digital lightning-safety poster, you spot that a draft includes a news photo marked '© Daily Sky News, no copying.' You swap it for a 'CC-BY' cloud photo by photographer Kai Tan. What belongs in your media log? Answer with a single key word, number, tap, or card choice.",
-    "For a digital lightning-safety poster, you spot that a draft includes a news photo marked '© Daily Sky News, no copying.' You swap it for a 'CC-BY' cloud photo by photographer Kai Tan. What belongs in your media log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, for a digital lightning-safety poster, you spot that a draft includes a news photo marked '© Daily Sky News, no copying.' You swap it for a 'CC-BY' cloud photo by photographer Kai Tan. What belongs in your media log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ic-21-show", title: "Check permission before adding a picture: show what you know",
     skillId: S_csta1bIc21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ic-21","rubric-cards","help-cards"],
@@ -1481,10 +1260,8 @@ const activities: Activity[] = [
   }, [
     "Your space-quiz draft contains an unlabeled planet icon pulled from an unknown website. Which action fulfills permission rules, follows license conditions, and documents the replacement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your space-quiz draft contains an unlabeled planet icon pulled from an unknown website. Which action fulfills permission rules, follows license conditions, and documents the replacement? Answer with a single key word, number, tap, or card choice.",
-    "Your space-quiz draft contains an unlabeled planet icon pulled from an unknown website. Which action fulfills permission rules, follows license conditions, and documents the replacement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful public-domain and Creative Commons media cards, classroom media-check charts, and replacement logs on the desk, your space-quiz draft contains an unlabeled planet icon pulled from an unknown website. Which action fulfills permission rules, follows license conditions, and documents the replacement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-instruction", title: "Send a message in small pieces: worked example",
     skillId: S_csta1bNi04, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-04","steps"],
@@ -1492,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "When you send a message or photo across the Internet, your device breaks the information into small numbered pieces called packets instead of shoving one giant chunk down a single wire. Each packet carries three essentials: a destination label ('To: Station 4'), a sequence number ('2 of 4'), and a small slice of data ('THE'). Connected devices called routers forward packets along available paths—so Packet 3 might arrive before Packet 2! At the destination, the receiving device uses the sequence numbers to reassemble the message in order, and if a number is missing, it knows the message is incomplete until that packet arrives. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you send a message or photo across the Internet, your device breaks the information into small numbered pieces called packets instead of shoving one giant chunk down a single wire. Each packet carries three essentials: a destination label ('To: Station 4'), a sequence number ('2 of 4'), and a small slice of data ('THE'). Connected devices called routers forward packets along available paths—so Packet 3 might arrive before Packet 2! At the destination, the receiving device uses the sequence numbers to reassemble the message in order, and if a number is missing, it knows the message is incomplete until that packet arrives. Listen or read along; use a key word, tap, or card when ready.",
-    "When you send a message or photo across the Internet, your device breaks the information into small numbered pieces called packets instead of shoving one giant chunk down a single wire. Each packet carries three essentials: a destination label ('To: Station 4'), a sequence number ('2 of 4'), and a small slice of data ('THE'). Connected devices called routers forward packets along available paths—so Packet 3 might arrive before Packet 2! At the destination, the receiving device uses the sequence numbers to reassemble the message in order, and if a number is missing, it knows the message is incomplete until that packet arrives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards mirroring the lesson board while reading aloud; no response is required yet. Say: When you send a message or photo across the Internet, your device breaks the information into small numbered pieces called packets instead of shoving one giant chunk down a single wire. Each packet carries three essentials: a destination label ('To: Station 4'), a sequence number ('2 of 4'), and a small slice of data ('THE'). Connected devices called routers forward packets along available paths—so Packet 3 might arrive before Packet 2! At the destination, the receiving device uses the sequence numbers to reassemble the message in order, and if a number is missing, it knows the message is incomplete until that packet arrives.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-guided", title: "Send a message in small pieces: guided practice",
     skillId: S_csta1bNi04, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-04","steps"],
@@ -1504,10 +1279,8 @@ const activities: Activity[] = [
   }, [
     "Four packets labeled 'To: Tablet B' arrive out of order: [3/4: 'PLANT'], [1/4: 'WATER'], [4/4: 'NOW'], [2/4: 'THE']. When Tablet B puts them in sequence order 1 through 4, what is the complete message? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four packets labeled 'To: Tablet B' arrive out of order: [3/4: 'PLANT'], [1/4: 'WATER'], [4/4: 'NOW'], [2/4: 'THE']. When Tablet B puts them in sequence order 1 through 4, what is the complete message? Answer with a single key word, number, tap, or card choice.",
-    "Four packets labeled 'To: Tablet B' arrive out of order: [3/4: 'PLANT'], [1/4: 'WATER'], [4/4: 'NOW'], [2/4: 'THE']. When Tablet B puts them in sequence order 1 through 4, what is the complete message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, four packets labeled 'To: Tablet B' arrive out of order: [3/4: 'PLANT'], [1/4: 'WATER'], [4/4: 'NOW'], [2/4: 'THE']. When Tablet B puts them in sequence order 1 through 4, what is the complete message? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-independent", title: "Send a message in small pieces: independent check",
     skillId: S_csta1bNi04, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-04"],
@@ -1516,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "Tablet C receives these packets addressed 'To: Tablet C': [1/4: 'BRING'], [2/4: 'YOUR'], [4/4: 'BOOK']. What does Tablet C determine after checking the packet sequence labels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tablet C receives these packets addressed 'To: Tablet C': [1/4: 'BRING'], [2/4: 'YOUR'], [4/4: 'BOOK']. What does Tablet C determine after checking the packet sequence labels? Answer with a single key word, number, tap, or card choice.",
-    "Tablet C receives these packets addressed 'To: Tablet C': [1/4: 'BRING'], [2/4: 'YOUR'], [4/4: 'BOOK']. What does Tablet C determine after checking the packet sequence labels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, tablet C receives these packets addressed 'To: Tablet C': [1/4: 'BRING'], [2/4: 'YOUR'], [4/4: 'BOOK']. What does Tablet C determine after checking the packet sequence labels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-match", title: "Send a message in small pieces: sort and match",
     skillId: S_csta1bNi04, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-04"],
@@ -1533,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of our classroom network packet model to the job it performs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of our classroom network packet model to the job it performs. Tap, slide, or name each matching pair.",
-    "Match each part of our classroom network packet model to the job it performs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, match each part of our classroom network packet model to the job it performs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-check", title: "Send a message in small pieces: formative check",
     skillId: S_csta1bNi04, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-04","rubric-cards"],
@@ -1545,10 +1314,8 @@ const activities: Activity[] = [
   }, [
     "On a multi-router map, Packet 1 travels through Router A while Packet 2 takes an alternate path through Router B because Router A is busy. Why can the destination tablet still rebuild the exact original message? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a multi-router map, Packet 1 travels through Router A while Packet 2 takes an alternate path through Router B because Router A is busy. Why can the destination tablet still rebuild the exact original message? Answer with a single key word, number, tap, or card choice.",
-    "On a multi-router map, Packet 1 travels through Router A while Packet 2 takes an alternate path through Router B because Router A is busy. Why can the destination tablet still rebuild the exact original message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, on a multi-router map, Packet 1 travels through Router A while Packet 2 takes an alternate path through Router B because Router A is busy. Why can the destination tablet still rebuild the exact original message? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-reteach", title: "Send a message in small pieces: another way in",
     skillId: S_csta1bNi04, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-04","steps"],
@@ -1556,10 +1323,8 @@ const activities: Activity[] = [
   }, [
     "Imagine mailing a four-panel comic strip inside four separate numbered envelopes so each piece travels easily through busy mail sorting stations. Even if Envelope 3 reaches your friend's mailbox before Envelope 2, the corner numbers—1/4, 2/4, 3/4, 4/4—let your friend line up the panels in perfect order. And if Envelope 2 has not arrived yet, the gap between 1/4 and 3/4 immediately tells your friend which panel is still missing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine mailing a four-panel comic strip inside four separate numbered envelopes so each piece travels easily through busy mail sorting stations. Even if Envelope 3 reaches your friend's mailbox before Envelope 2, the corner numbers—1/4, 2/4, 3/4, 4/4—let your friend line up the panels in perfect order. And if Envelope 2 has not arrived yet, the gap between 1/4 and 3/4 immediately tells your friend which panel is still missing. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine mailing a four-panel comic strip inside four separate numbered envelopes so each piece travels easily through busy mail sorting stations. Even if Envelope 3 reaches your friend's mailbox before Envelope 2, the corner numbers—1/4, 2/4, 3/4, 4/4—let your friend line up the panels in perfect order. And if Envelope 2 has not arrived yet, the gap between 1/4 and 3/4 immediately tells your friend which panel is still missing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine mailing a four-panel comic strip inside four separate numbered envelopes so each piece travels easily through busy mail sorting stations. Even if Envelope 3 reaches your friend's mailbox before Envelope 2, the corner numbers—1/4, 2/4, 3/4, 4/4—let your friend line up the panels in perfect order. And if Envelope 2 has not arrived yet, the gap between 1/4 and 3/4 immediately tells your friend which panel is still missing.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-transfer", title: "Send a message in small pieces: loading a science photo over Wi-Fi",
     skillId: S_csta1bNi04, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1569,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "A butterfly photograph is split into 5 numbered image packets across the school network. Packets 1, 2, 4, and 5 reach your tablet first, leaving a blank horizontal stripe across the middle of the picture. Why is that stripe missing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A butterfly photograph is split into 5 numbered image packets across the school network. Packets 1, 2, 4, and 5 reach your tablet first, leaving a blank horizontal stripe across the middle of the picture. Why is that stripe missing? Answer with a single key word, number, tap, or card choice.",
-    "A butterfly photograph is split into 5 numbered image packets across the school network. Packets 1, 2, 4, and 5 reach your tablet first, leaving a blank horizontal stripe across the middle of the picture. Why is that stripe missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, a butterfly photograph is split into 5 numbered image packets across the school network. Packets 1, 2, 4, and 5 reach your tablet first, leaving a blank horizontal stripe across the middle of the picture. Why is that stripe missing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-04-show", title: "Send a message in small pieces: show what you know",
     skillId: S_csta1bNi04, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-04","rubric-cards","help-cards"],
@@ -1582,10 +1345,8 @@ const activities: Activity[] = [
   }, [
     "You want to send the three-word message 'RUN CODE TEST' from Desk 1 to Station 5 through two connected routers. Which packet set contains all needed labels so Station 5 can reassemble the message and detect any missing piece? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to send the three-word message 'RUN CODE TEST' from Desk 1 to Station 5 through two connected routers. Which packet set contains all needed labels so Station 5 can reassemble the message and detect any missing piece? Answer with a single key word, number, tap, or card choice.",
-    "You want to send the three-word message 'RUN CODE TEST' from Desk 1 to Station 5 through two connected routers. Which packet set contains all needed labels so Station 5 can reassemble the message and detect any missing piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered packet envelopes, a multi-router classroom network map, and message-word cards on the desk, you want to send the three-word message 'RUN CODE TEST' from Desk 1 to Station 5 through two connected routers. Which packet set contains all needed labels so Station 5 can reassemble the message and detect any missing piece? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-instruction", title: "Protect information in a digital situation: worked example",
     skillId: S_csta1bNi05, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-05","steps"],
@@ -1593,10 +1354,8 @@ const activities: Activity[] = [
   }, [
     "Cybersecurity means keeping private personal information—like passwords, home addresses, phone numbers, and school logins—protected in everyday digital situations. Imagine a fictional game chat popping up: 'Hi! I am the site helper. Send your school password and home street address to unlock a gold trophy!' Spot the two details at risk (password and address). Real helpers never ask for passwords in chat. The safe protection is keeping private info unshared and verifying the message with a trusted adult. Everyday habits like signing out on shared tablets and avoiding unknown links protect your accounts too. Follow the worked example step by step; replay or pause any part before continuing.",
     "Cybersecurity means keeping private personal information—like passwords, home addresses, phone numbers, and school logins—protected in everyday digital situations. Imagine a fictional game chat popping up: 'Hi! I am the site helper. Send your school password and home street address to unlock a gold trophy!' Spot the two details at risk (password and address). Real helpers never ask for passwords in chat. The safe protection is keeping private info unshared and verifying the message with a trusted adult. Everyday habits like signing out on shared tablets and avoiding unknown links protect your accounts too. Listen or read along; use a key word, tap, or card when ready.",
-    "Cybersecurity means keeping private personal information—like passwords, home addresses, phone numbers, and school logins—protected in everyday digital situations. Imagine a fictional game chat popping up: 'Hi! I am the site helper. Send your school password and home street address to unlock a gold trophy!' Spot the two details at risk (password and address). Real helpers never ask for passwords in chat. The safe protection is keeping private info unshared and verifying the message with a trusted adult. Everyday habits like signing out on shared tablets and avoiding unknown links protect your accounts too. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons mirroring the lesson board while reading aloud; no response is required yet. Say: Cybersecurity means keeping private personal information—like passwords, home addresses, phone numbers, and school logins—protected in everyday digital situations. Imagine a fictional game chat popping up: 'Hi! I am the site helper. Send your school password and home street address to unlock a gold trophy!' Spot the two details at risk (password and address). Real helpers never ask for passwords in chat. The safe protection is keeping private info unshared and verifying the message with a trusted adult. Everyday habits like signing out on shared tablets and avoiding unknown links protect your accounts too.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-guided", title: "Protect information in a digital situation: guided practice",
     skillId: S_csta1bNi05, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-05","steps"],
@@ -1605,10 +1364,8 @@ const activities: Activity[] = [
   }, [
     "A fictional pop-up message reads: 'Your tablet account will stop unless you reply right now with your password and home phone number.' What information is at risk, and what is the safest response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fictional pop-up message reads: 'Your tablet account will stop unless you reply right now with your password and home phone number.' What information is at risk, and what is the safest response? Answer with a single key word, number, tap, or card choice.",
-    "A fictional pop-up message reads: 'Your tablet account will stop unless you reply right now with your password and home phone number.' What information is at risk, and what is the safest response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, a fictional pop-up message reads: 'Your tablet account will stop unless you reply right now with your password and home phone number.' What information is at risk, and what is the safest response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-independent", title: "Protect information in a digital situation: independent check",
     skillId: S_csta1bNi05, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-05"],
@@ -1617,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "You finish your coding project on a shared classroom laptop right as your teacher calls the line for music class. Which cybersecurity habit protects your account and saved projects on the shared device? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You finish your coding project on a shared classroom laptop right as your teacher calls the line for music class. Which cybersecurity habit protects your account and saved projects on the shared device? Answer with a single key word, number, tap, or card choice.",
-    "You finish your coding project on a shared classroom laptop right as your teacher calls the line for music class. Which cybersecurity habit protects your account and saved projects on the shared device? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, you finish your coding project on a shared classroom laptop right as your teacher calls the line for music class. Which cybersecurity habit protects your account and saved projects on the shared device? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-match", title: "Protect information in a digital situation: sort and match",
     skillId: S_csta1bNi05, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-05"],
@@ -1634,10 +1389,8 @@ const activities: Activity[] = [
   }, [
     "Match each digital safety risk to the protection that directly guards against it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each digital safety risk to the protection that directly guards against it. Tap, slide, or name each matching pair.",
-    "Match each digital safety risk to the protection that directly guards against it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, match each digital safety risk to the protection that directly guards against it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-check", title: "Protect information in a digital situation: formative check",
     skillId: S_csta1bNi05, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-05","rubric-cards"],
@@ -1646,10 +1399,8 @@ const activities: Activity[] = [
   }, [
     "A classmate spots a bright flashing banner reading 'Free stickers—tap this mystery link!' and wants to click just to peek. Why is tapping unknown links risky, and what protection applies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate spots a bright flashing banner reading 'Free stickers—tap this mystery link!' and wants to click just to peek. Why is tapping unknown links risky, and what protection applies? Answer with a single key word, number, tap, or card choice.",
-    "A classmate spots a bright flashing banner reading 'Free stickers—tap this mystery link!' and wants to click just to peek. Why is tapping unknown links risky, and what protection applies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, a classmate spots a bright flashing banner reading 'Free stickers—tap this mystery link!' and wants to click just to peek. Why is tapping unknown links risky, and what protection applies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-reteach", title: "Protect information in a digital situation: another way in",
     skillId: S_csta1bNi05, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-1b-ni-05","steps"],
@@ -1657,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "Think of private details—passwords, home addresses, and phone numbers—like front-door keys you never hand to a stranger who knocks with a fancy prize box. Whenever a screen message asks for private information or pushes a mystery link, pause, share nothing, and verify with a teacher or caregiver. On shared devices, signing out works just like clicking the door latch closed behind you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of private details—passwords, home addresses, and phone numbers—like front-door keys you never hand to a stranger who knocks with a fancy prize box. Whenever a screen message asks for private information or pushes a mystery link, pause, share nothing, and verify with a teacher or caregiver. On shared devices, signing out works just like clicking the door latch closed behind you. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of private details—passwords, home addresses, and phone numbers—like front-door keys you never hand to a stranger who knocks with a fancy prize box. Whenever a screen message asks for private information or pushes a mystery link, pause, share nothing, and verify with a teacher or caregiver. On shared devices, signing out works just like clicking the door latch closed behind you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons mirroring the lesson board while reading aloud; no response is required yet. Say: Think of private details—passwords, home addresses, and phone numbers—like front-door keys you never hand to a stranger who knocks with a fancy prize box. Whenever a screen message asks for private information or pushes a mystery link, pause, share nothing, and verify with a teacher or caregiver. On shared devices, signing out works just like clicking the door latch closed behind you.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-transfer", title: "Protect information in a digital situation: finishing work at a public library",
     skillId: S_csta1bNi05, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1670,10 +1419,8 @@ const activities: Activity[] = [
   }, [
     "After researching solar eclipses on a public library computer, you notice your personal reading-club website is still signed in on an open tab. What should you do before leaving the library table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After researching solar eclipses on a public library computer, you notice your personal reading-club website is still signed in on an open tab. What should you do before leaving the library table? Answer with a single key word, number, tap, or card choice.",
-    "After researching solar eclipses on a public library computer, you notice your personal reading-club website is still signed in on an open tab. What should you do before leaving the library table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, after researching solar eclipses on a public library computer, you notice your personal reading-club website is still signed in on an open tab. What should you do before leaving the library table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-1b-ni-05-show", title: "Protect information in a digital situation: show what you know",
     skillId: S_csta1bNi05, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-1b-ni-05","rubric-cards","help-cards"],
@@ -1683,10 +1430,8 @@ const activities: Activity[] = [
   }, [
     "Inspect this fictional game notice: 'Winner alert! Enter your full real name, home street address, and school login password below to claim your badge.' Which response best protects personal information? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect this fictional game notice: 'Winner alert! Enter your full real name, home street address, and school login password below to claim your badge.' Which response best protects personal information? Answer with a single key word, number, tap, or card choice.",
-    "Inspect this fictional game notice: 'Winner alert! Enter your full real name, home street address, and school login password below to claim your badge.' Which response best protects personal information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional message inspection cards, risk-to-protection matching mats, and adult-check icons on the desk, inspect this fictional game notice: 'Winner alert! Enter your full real name, home street address, and school login password below to claim your badge.' Which response best protects personal information? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-instruction", title: "Use variables to store and change data: worked example",
     skillId: S_cstaDepth3Ap09, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-09","steps"],
@@ -1694,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "A variable is a named storage slot in a program that holds a value and lets that value change while the program runs. Imagine a whiteboard box labeled 'stars'. At startup, we initialize it with a starting value: WHEN Green Flag clicked -> set stars to 0 (the box holds 0). Whenever an event occurs—WHEN Space pressed -> change stars by 3—the program adds 3 to whatever is currently stored: press once and the box updates from 0 to 3; press a second time and it updates from 3 to 6. Calling 'say stars' always outputs the single current value sitting inside the box right now: 6. Follow the worked example step by step; replay or pause any part before continuing.",
     "A variable is a named storage slot in a program that holds a value and lets that value change while the program runs. Imagine a whiteboard box labeled 'stars'. At startup, we initialize it with a starting value: WHEN Green Flag clicked -> set stars to 0 (the box holds 0). Whenever an event occurs—WHEN Space pressed -> change stars by 3—the program adds 3 to whatever is currently stored: press once and the box updates from 0 to 3; press a second time and it updates from 3 to 6. Calling 'say stars' always outputs the single current value sitting inside the box right now: 6. Listen or read along; use a key word, tap, or card when ready.",
-    "A variable is a named storage slot in a program that holds a value and lets that value change while the program runs. Imagine a whiteboard box labeled 'stars'. At startup, we initialize it with a starting value: WHEN Green Flag clicked -> set stars to 0 (the box holds 0). Whenever an event occurs—WHEN Space pressed -> change stars by 3—the program adds 3 to whatever is currently stored: press once and the box updates from 0 to 3; press a second time and it updates from 3 to 6. Calling 'say stars' always outputs the single current value sitting inside the box right now: 6. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables mirroring the lesson board while reading aloud; no response is required yet. Say: A variable is a named storage slot in a program that holds a value and lets that value change while the program runs. Imagine a whiteboard box labeled 'stars'. At startup, we initialize it with a starting value: WHEN Green Flag clicked -> set stars to 0 (the box holds 0). Whenever an event occurs—WHEN Space pressed -> change stars by 3—the program adds 3 to whatever is currently stored: press once and the box updates from 0 to 3; press a second time and it updates from 3 to 6. Calling 'say stars' always outputs the single current value sitting inside the box right now: 6.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-guided", title: "Use variables to store and change data: guided practice",
     skillId: S_cstaDepth3Ap09, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-09","steps"],
@@ -1706,10 +1449,8 @@ const activities: Activity[] = [
   }, [
     "Trace this short program using a value box: start with 'set coins to 5'. On Tap 1, run 'change coins by 2'. On Tap 2, run 'change coins by 2'. What value is stored in coins after Tap 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace this short program using a value box: start with 'set coins to 5'. On Tap 1, run 'change coins by 2'. On Tap 2, run 'change coins by 2'. What value is stored in coins after Tap 2? Answer with a single key word, number, tap, or card choice.",
-    "Trace this short program using a value box: start with 'set coins to 5'. On Tap 1, run 'change coins by 2'. On Tap 2, run 'change coins by 2'. What value is stored in coins after Tap 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, trace this short program using a value box: start with 'set coins to 5'. On Tap 1, run 'change coins by 2'. On Tap 2, run 'change coins by 2'. What value is stored in coins after Tap 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-independent", title: "Use variables to store and change data: independent check",
     skillId: S_cstaDepth3Ap09, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-09"],
@@ -1718,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "A garden-watering program initializes 'set water to 10'. Each time the Sun button is pressed, the script runs 'change water by -3'. After pressing the Sun button two times in a row, what number does 'say water' display? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A garden-watering program initializes 'set water to 10'. Each time the Sun button is pressed, the script runs 'change water by -3'. After pressing the Sun button two times in a row, what number does 'say water' display? Answer with a single key word, number, tap, or card choice.",
-    "A garden-watering program initializes 'set water to 10'. Each time the Sun button is pressed, the script runs 'change water by -3'. After pressing the Sun button two times in a row, what number does 'say water' display? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, a garden-watering program initializes 'set water to 10'. Each time the Sun button is pressed, the script runs 'change water by -3'. After pressing the Sun button two times in a row, what number does 'say water' display? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-match", title: "Use variables to store and change data: sort and match",
     skillId: S_cstaDepth3Ap09, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-09"],
@@ -1735,10 +1474,8 @@ const activities: Activity[] = [
   }, [
     "Match each variable block instruction to what it does to the labeled value box. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each variable block instruction to what it does to the labeled value box. Tap, slide, or name each matching pair.",
-    "Match each variable block instruction to what it does to the labeled value box. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, match each variable block instruction to what it does to the labeled value box. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-check", title: "Use variables to store and change data: formative check",
     skillId: S_cstaDepth3Ap09, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-09","rubric-cards"],
@@ -1747,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "At the end of Round 1 in Maya's catching game, the variable 'points' holds 12. When she clicks Green Flag to begin Round 2, catching her very first apple makes 'points' jump to 13 instead of starting at 1. Which block did Maya forget at the start of her script? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the end of Round 1 in Maya's catching game, the variable 'points' holds 12. When she clicks Green Flag to begin Round 2, catching her very first apple makes 'points' jump to 13 instead of starting at 1. Which block did Maya forget at the start of her script? Answer with a single key word, number, tap, or card choice.",
-    "At the end of Round 1 in Maya's catching game, the variable 'points' holds 12. When she clicks Green Flag to begin Round 2, catching her very first apple makes 'points' jump to 13 instead of starting at 1. Which block did Maya forget at the start of her script? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, at the end of Round 1 in Maya's catching game, the variable 'points' holds 12. When she clicks Green Flag to begin Round 2, catching her very first apple makes 'points' jump to 13 instead of starting at 1. Which block did Maya forget at the start of her script? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-reteach", title: "Use variables to store and change data: another way in",
     skillId: S_cstaDepth3Ap09, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-09","steps"],
@@ -1758,10 +1493,8 @@ const activities: Activity[] = [
   }, [
     "Grab one sticky note labeled 'apples' and a pencil so you can feel how a variable box updates. Initializing ('set apples to 4') writes 4 inside the box. Updating ('change apples by 2') erases 4 and writes 6; running that update a second time erases 6 and writes 8. A variable never keeps a stack of old numbers—it holds only the single latest value written in its box. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grab one sticky note labeled 'apples' and a pencil so you can feel how a variable box updates. Initializing ('set apples to 4') writes 4 inside the box. Updating ('change apples by 2') erases 4 and writes 6; running that update a second time erases 6 and writes 8. A variable never keeps a stack of old numbers—it holds only the single latest value written in its box. Listen or read along; use a key word, tap, or card when ready.",
-    "Grab one sticky note labeled 'apples' and a pencil so you can feel how a variable box updates. Initializing ('set apples to 4') writes 4 inside the box. Updating ('change apples by 2') erases 4 and writes 6; running that update a second time erases 6 and writes 8. A variable never keeps a stack of old numbers—it holds only the single latest value written in its box. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables mirroring the lesson board while reading aloud; no response is required yet. Say: Grab one sticky note labeled 'apples' and a pencil so you can feel how a variable box updates. Initializing ('set apples to 4') writes 4 inside the box. Updating ('change apples by 2') erases 4 and writes 6; running that update a second time erases 6 and writes 8. A variable never keeps a stack of old numbers—it holds only the single latest value written in its box.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-transfer", title: "Use variables to store and change data: tracking class reading pages",
     skillId: S_cstaDepth3Ap09, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1771,10 +1504,8 @@ const activities: Activity[] = [
   }, [
     "A classroom book-tracker starts with 'set pages to 12'. On Monday, tapping Add Chapter runs 'change pages by 8'. On Tuesday, tapping Add Chapter runs 'change pages by 8' again. What value sits inside pages after Tuesday? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom book-tracker starts with 'set pages to 12'. On Monday, tapping Add Chapter runs 'change pages by 8'. On Tuesday, tapping Add Chapter runs 'change pages by 8' again. What value sits inside pages after Tuesday? Answer with a single key word, number, tap, or card choice.",
-    "A classroom book-tracker starts with 'set pages to 12'. On Monday, tapping Add Chapter runs 'change pages by 8'. On Tuesday, tapping Add Chapter runs 'change pages by 8' again. What value sits inside pages after Tuesday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, a classroom book-tracker starts with 'set pages to 12'. On Monday, tapping Add Chapter runs 'change pages by 8'. On Tuesday, tapping Add Chapter runs 'change pages by 8' again. What value sits inside pages after Tuesday? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-09-show", title: "Use variables to store and change data: show what you know",
     skillId: S_cstaDepth3Ap09, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-09","rubric-cards","help-cards"],
@@ -1784,10 +1515,8 @@ const activities: Activity[] = [
   }, [
     "Trace a rover battery program across two successive actions: Start with 'set battery to 20'. Action 1 (Climb hill) runs 'change battery by -6'. Action 2 (Solar panel) runs 'change battery by +4'. What value does 'say battery' output after Action 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace a rover battery program across two successive actions: Start with 'set battery to 20'. Action 1 (Climb hill) runs 'change battery by -6'. Action 2 (Solar panel) runs 'change battery by +4'. What value does 'say battery' output after Action 2? Answer with a single key word, number, tap, or card choice.",
-    "Trace a rover battery program across two successive actions: Start with 'set battery to 20'. Action 1 (Climb hill) runs 'change battery by -6'. Action 2 (Solar panel) runs 'change battery by +4'. What value does 'say battery' output after Action 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled variable value-boxes, dry-erase number tiles, and two-step variable trace tables on the desk, trace a rover battery program across two successive actions: Start with 'set battery to 20'. Action 1 (Climb hill) runs 'change battery by -6'. Action 2 (Solar panel) runs 'change battery by +4'. What value does 'say battery' output after Action 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-instruction", title: "Test and debug a program: worked example",
     skillId: S_cstaDepth3Ap15, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-15","steps"],
@@ -1795,10 +1524,8 @@ const activities: Activity[] = [
   }, [
     "Testing and debugging means checking a program against what you EXPECTED it to do, marking the exact step where OBSERVED behavior splits away, editing the faulty instruction, and rerunning the same case. Trace a rover aiming to travel from tile A1 to A4 (3 steps East) and say 'Arrived!'. Its script reads: REPEAT 2 [move East 1 tile]; say 'Arrived!'. Step 1 lands on A2, Step 2 lands on A3, and the rover stops early! The bug sits in REPEAT 2. Change REPEAT 2 to REPEAT 3, rerun from A1 -> A2 -> A3 -> A4, and verify 'Arrived!' now fires on tile A4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Testing and debugging means checking a program against what you EXPECTED it to do, marking the exact step where OBSERVED behavior splits away, editing the faulty instruction, and rerunning the same case. Trace a rover aiming to travel from tile A1 to A4 (3 steps East) and say 'Arrived!'. Its script reads: REPEAT 2 [move East 1 tile]; say 'Arrived!'. Step 1 lands on A2, Step 2 lands on A3, and the rover stops early! The bug sits in REPEAT 2. Change REPEAT 2 to REPEAT 3, rerun from A1 -> A2 -> A3 -> A4, and verify 'Arrived!' now fires on tile A4. Listen or read along; use a key word, tap, or card when ready.",
-    "Testing and debugging means checking a program against what you EXPECTED it to do, marking the exact step where OBSERVED behavior splits away, editing the faulty instruction, and rerunning the same case. Trace a rover aiming to travel from tile A1 to A4 (3 steps East) and say 'Arrived!'. Its script reads: REPEAT 2 [move East 1 tile]; say 'Arrived!'. Step 1 lands on A2, Step 2 lands on A3, and the rover stops early! The bug sits in REPEAT 2. Change REPEAT 2 to REPEAT 3, rerun from A1 -> A2 -> A3 -> A4, and verify 'Arrived!' now fires on tile A4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards mirroring the lesson board while reading aloud; no response is required yet. Say: Testing and debugging means checking a program against what you EXPECTED it to do, marking the exact step where OBSERVED behavior splits away, editing the faulty instruction, and rerunning the same case. Trace a rover aiming to travel from tile A1 to A4 (3 steps East) and say 'Arrived!'. Its script reads: REPEAT 2 [move East 1 tile]; say 'Arrived!'. Step 1 lands on A2, Step 2 lands on A3, and the rover stops early! The bug sits in REPEAT 2. Change REPEAT 2 to REPEAT 3, rerun from A1 -> A2 -> A3 -> A4, and verify 'Arrived!' now fires on tile A4.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-guided", title: "Test and debug a program: guided practice",
     skillId: S_cstaDepth3Ap15, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-15","steps"],
@@ -1807,10 +1534,8 @@ const activities: Activity[] = [
   }, [
     "A turtle sprite starts at column 1 and should walk to column 5 (4 steps right) before ringing a bell. The program reads: REPEAT 3 [move right 1]; play bell—so the turtle stops at column 4 and rings early. Which edit fixes this bug? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A turtle sprite starts at column 1 and should walk to column 5 (4 steps right) before ringing a bell. The program reads: REPEAT 3 [move right 1]; play bell—so the turtle stops at column 4 and rings early. Which edit fixes this bug? Answer with a single key word, number, tap, or card choice.",
-    "A turtle sprite starts at column 1 and should walk to column 5 (4 steps right) before ringing a bell. The program reads: REPEAT 3 [move right 1]; play bell—so the turtle stops at column 4 and rings early. Which edit fixes this bug? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, a turtle sprite starts at column 1 and should walk to column 5 (4 steps right) before ringing a bell. The program reads: REPEAT 3 [move right 1]; play bell—so the turtle stops at column 4 and rings early. Which edit fixes this bug? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-independent", title: "Test and debug a program: independent check",
     skillId: S_cstaDepth3Ap15, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-15"],
@@ -1819,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Expected outcome: clicking the Desk Lamp turns it yellow and displays 'Light on!'. Observed outcome: clicking the Desk Lamp displays 'Light on!' while the bulb stays gray, because the script reads: WHEN Lamp clicked -> say 'Light on!'; switch costume to gray_bulb. Which fix resolves the mismatch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expected outcome: clicking the Desk Lamp turns it yellow and displays 'Light on!'. Observed outcome: clicking the Desk Lamp displays 'Light on!' while the bulb stays gray, because the script reads: WHEN Lamp clicked -> say 'Light on!'; switch costume to gray_bulb. Which fix resolves the mismatch? Answer with a single key word, number, tap, or card choice.",
-    "Expected outcome: clicking the Desk Lamp turns it yellow and displays 'Light on!'. Observed outcome: clicking the Desk Lamp displays 'Light on!' while the bulb stays gray, because the script reads: WHEN Lamp clicked -> say 'Light on!'; switch costume to gray_bulb. Which fix resolves the mismatch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, expected outcome: clicking the Desk Lamp turns it yellow and displays 'Light on!'. Observed outcome: clicking the Desk Lamp displays 'Light on!' while the bulb stays gray, because the script reads: WHEN Lamp clicked -> say 'Light on!'; switch costume to gray_bulb. Which fix resolves the mismatch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-match", title: "Test and debug a program: sort and match",
     skillId: S_cstaDepth3Ap15, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-15"],
@@ -1836,10 +1559,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of systematic debugging to its purpose during a program check. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step of systematic debugging to its purpose during a program check. Tap, slide, or name each matching pair.",
-    "Match each step of systematic debugging to its purpose during a program check. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, match each step of systematic debugging to its purpose during a program check. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-check", title: "Test and debug a program: formative check",
     skillId: S_cstaDepth3Ap15, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-15","rubric-cards"],
@@ -1848,10 +1569,8 @@ const activities: Activity[] = [
   }, [
     "A maze rover bumped into the north wall at step 3, so you edited 'turn left 90' to 'turn right 90'. What must you do immediately after making that edit to be sure the bug is resolved? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A maze rover bumped into the north wall at step 3, so you edited 'turn left 90' to 'turn right 90'. What must you do immediately after making that edit to be sure the bug is resolved? Answer with a single key word, number, tap, or card choice.",
-    "A maze rover bumped into the north wall at step 3, so you edited 'turn left 90' to 'turn right 90'. What must you do immediately after making that edit to be sure the bug is resolved? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, a maze rover bumped into the north wall at step 3, so you edited 'turn left 90' to 'turn right 90'. What must you do immediately after making that edit to be sure the bug is resolved? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-reteach", title: "Test and debug a program: another way in",
     skillId: S_cstaDepth3Ap15, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-csta-depth-3-ap-15","steps"],
@@ -1859,10 +1578,8 @@ const activities: Activity[] = [
   }, [
     "Walk through debugging with a four-step flashlight check on your trace board. Step 1: write the expected end tile or message before pressing Play. Step 2: run the blocks and circle the first spot where the screen does something different. Step 3: repair just that responsible block instead of scrambling blocks that already worked. Step 4: rerun the identical test case from the beginning to prove the fix works. Follow the worked example step by step; replay or pause any part before continuing.",
     "Walk through debugging with a four-step flashlight check on your trace board. Step 1: write the expected end tile or message before pressing Play. Step 2: run the blocks and circle the first spot where the screen does something different. Step 3: repair just that responsible block instead of scrambling blocks that already worked. Step 4: rerun the identical test case from the beginning to prove the fix works. Listen or read along; use a key word, tap, or card when ready.",
-    "Walk through debugging with a four-step flashlight check on your trace board. Step 1: write the expected end tile or message before pressing Play. Step 2: run the blocks and circle the first spot where the screen does something different. Step 3: repair just that responsible block instead of scrambling blocks that already worked. Step 4: rerun the identical test case from the beginning to prove the fix works. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards mirroring the lesson board while reading aloud; no response is required yet. Say: Walk through debugging with a four-step flashlight check on your trace board. Step 1: write the expected end tile or message before pressing Play. Step 2: run the blocks and circle the first spot where the screen does something different. Step 3: repair just that responsible block instead of scrambling blocks that already worked. Step 4: rerun the identical test case from the beginning to prove the fix works.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-transfer", title: "Test and debug a program: fixing a winter coat alert script",
     skillId: S_cstaDepth3Ap15, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:coding-g3-transfer","band:3-5"],
@@ -1872,10 +1589,8 @@ const activities: Activity[] = [
   }, [
     "Expected behavior: when temperature is below 32 degrees, display 'Pack a warm coat.' Observed behavior: testing temperature = 25 shows nothing because the script says: IF temperature > 32 THEN say 'Pack a warm coat.' Which edit fixes the alert? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expected behavior: when temperature is below 32 degrees, display 'Pack a warm coat.' Observed behavior: testing temperature = 25 shows nothing because the script says: IF temperature > 32 THEN say 'Pack a warm coat.' Which edit fixes the alert? Answer with a single key word, number, tap, or card choice.",
-    "Expected behavior: when temperature is below 32 degrees, display 'Pack a warm coat.' Observed behavior: testing temperature = 25 shows nothing because the script says: IF temperature > 32 THEN say 'Pack a warm coat.' Which edit fixes the alert? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, expected behavior: when temperature is below 32 degrees, display 'Pack a warm coat.' Observed behavior: testing temperature = 25 shows nothing because the script says: IF temperature > 32 THEN say 'Pack a warm coat.' Which edit fixes the alert? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
-  remActivity({
+  ], "3-5", "coding-g3", unclaimedLevels),
+  remWaveActivity({
     id: "coding-g3-csta-depth-3-ap-15-show", title: "Test and debug a program: show what you know",
     skillId: S_cstaDepth3Ap15, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-csta-depth-3-ap-15","rubric-cards","help-cards"],
@@ -1885,9 +1600,7 @@ const activities: Activity[] = [
   }, [
     "A garden bot starts on tile 0 and must water tiles 2, 4, and 6 by moving ahead 2 tiles before each mist. Its script reads: REPEAT 3 [mist plant; step ahead 2], so it mists tiles 0, 2, and 4 instead. Which revision corrects the bot's behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A garden bot starts on tile 0 and must water tiles 2, 4, and 6 by moving ahead 2 tiles before each mist. Its script reads: REPEAT 3 [mist plant; step ahead 2], so it mists tiles 0, 2, and 4 instead. Which revision corrects the bot's behavior? Answer with a single key word, number, tap, or card choice.",
-    "A garden bot starts on tile 0 and must water tiles 2, 4, and 6 by moving ahead 2 tiles before each mist. Its script reads: REPEAT 3 [mist plant; step ahead 2], so it mists tiles 0, 2, and 4 instead. Which revision corrects the bot's behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful expected-vs-observed trace boards, numbered grid paths, and bug-fix pencil cards on the desk, a garden bot starts on tile 0 and must water tiles 2, 4, and 6 by moving ahead 2 tiles before each mist. Its script reads: REPEAT 3 [mist plant; step ahead 2], so it mists tiles 0, 2, and 4 instead. Which revision corrects the bot's behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "coding-g3"),
+  ], "3-5", "coding-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1907,7 +1620,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Coding · Grade 3 · Skill Lessons · Fall 2026", "3-5", "printed block-code strips, a two-column remix storyboard, and colored sticky notes; storyboard planning sheets, peer-feedback symbol cards, and erasable markers; reuse-condition reference cards, a four-box credit panel mat, and project remix logs"),
+  levelAdaptations: remWaveLevelAdaptations("Coding · Grade 3 · Skill Lessons · Fall 2026", "3-5", "printed block-code strips, a two-column remix storyboard, and colored sticky notes; storyboard planning sheets, peer-feedback symbol cards, and erasable markers; reuse-condition reference cards, a four-box credit panel mat, and project remix logs", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

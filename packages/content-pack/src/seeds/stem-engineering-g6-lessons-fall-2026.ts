@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 11 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -55,8 +54,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-ms-ets1-4-data-model", "Build a model that can answer a test question", "STEM and Engineering · Grade 6 · Skill Lessons · Fall 2026 · Grade 6", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Build a model that can answer a test question: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-instruction", title: "Hold a tip load past the edge: worked example",
     skillId: S_aivoEngineering6BuildCantilever, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-build-cantilever","steps"],
@@ -65,10 +66,8 @@ const activities: Activity[] = [
   }, [
     "A cantilever is a structural beam anchored at only one end so its free tip extends past an edge with no support underneath. Hanging a 2.0 N weight 20 cm past the desk edge creates a turning effort, or bending moment, of 0.40 N·m right at the desk edge—the highest-stress zone along the entire beam. Under that downward tip load, the top surface of the beam stretches in tension while the bottom surface squeezes in compression, and the anchored backspan tries to pry upward off the table. Folding the material into a taller vertical channel or deep tapered truss near the clamp increases bending stiffness, while using a longer backspan held by two spaced clamps keeps the anchor from peeling loose. Follow the worked example step by step; replay or pause any part before continuing.",
     "A cantilever is a structural beam anchored at only one end so its free tip extends past an edge with no support underneath. Hanging a 2.0 N weight 20 cm past the desk edge creates a turning effort, or bending moment, of 0.40 N·m right at the desk edge—the highest-stress zone along the entire beam. Under that downward tip load, the top surface of the beam stretches in tension while the bottom surface squeezes in compression, and the anchored backspan tries to pry upward off the table. Folding the material into a taller vertical channel or deep tapered truss near the clamp increases bending stiffness, while using a longer backspan held by two spaced clamps keeps the anchor from peeling loose. Listen or read along; use a key word, tap, or card when ready.",
-    "A cantilever is a structural beam anchored at only one end so its free tip extends past an edge with no support underneath. Hanging a 2.0 N weight 20 cm past the desk edge creates a turning effort, or bending moment, of 0.40 N·m right at the desk edge—the highest-stress zone along the entire beam. Under that downward tip load, the top surface of the beam stretches in tension while the bottom surface squeezes in compression, and the anchored backspan tries to pry upward off the table. Folding the material into a taller vertical channel or deep tapered truss near the clamp increases bending stiffness, while using a longer backspan held by two spaced clamps keeps the anchor from peeling loose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log mirroring the lesson board while reading aloud; no response is required yet. Say: A cantilever is a structural beam anchored at only one end so its free tip extends past an edge with no support underneath. Hanging a 2.0 N weight 20 cm past the desk edge creates a turning effort, or bending moment, of 0.40 N·m right at the desk edge—the highest-stress zone along the entire beam. Under that downward tip load, the top surface of the beam stretches in tension while the bottom surface squeezes in compression, and the anchored backspan tries to pry upward off the table. Folding the material into a taller vertical channel or deep tapered truss near the clamp increases bending stiffness, while using a longer backspan held by two spaced clamps keeps the anchor from peeling loose.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-guided", title: "Hold a tip load past the edge: guided practice",
     skillId: S_aivoEngineering6BuildCantilever, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-build-cantilever","steps"],
@@ -78,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Review the Cantilever Bench Test Spec & Trial Table. Why did Prototype B carry 200 g with only 1.2 cm of bend while Prototype A slipped at 100 g? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Cantilever Bench Test Spec & Trial Table. Why did Prototype B carry 200 g with only 1.2 cm of bend while Prototype A slipped at 100 g? Answer with a single key word, number, tap, or card choice.",
-    "Review the Cantilever Bench Test Spec & Trial Table. Why did Prototype B carry 200 g with only 1.2 cm of bend while Prototype A slipped at 100 g? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, review the Cantilever Bench Test Spec & Trial Table. Why did Prototype B carry 200 g with only 1.2 cm of bend while Prototype A slipped at 100 g? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-independent", title: "Hold a tip load past the edge: independent check",
     skillId: S_aivoEngineering6BuildCantilever, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-build-cantilever"],
@@ -91,10 +88,8 @@ const activities: Activity[] = [
   }, [
     "Using the Cantilever Bench Test Spec & Trial Table, why must an engineer reject Prototype C even though it held the full 200 g load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Cantilever Bench Test Spec & Trial Table, why must an engineer reject Prototype C even though it held the full 200 g load? Answer with a single key word, number, tap, or card choice.",
-    "Using the Cantilever Bench Test Spec & Trial Table, why must an engineer reject Prototype C even though it held the full 200 g load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, using the Cantilever Bench Test Spec & Trial Table, why must an engineer reject Prototype C even though it held the full 200 g load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-match", title: "Hold a tip load past the edge: sort and match",
     skillId: S_aivoEngineering6BuildCantilever, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-build-cantilever"],
@@ -109,10 +104,8 @@ const activities: Activity[] = [
   }, [
     "Match each cantilever design adjustment to the structural effect it produces during a 20 cm tip-load test. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cantilever design adjustment to the structural effect it produces during a 20 cm tip-load test. Tap, slide, or name each matching pair.",
-    "Match each cantilever design adjustment to the structural effect it produces during a 20 cm tip-load test. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, match each cantilever design adjustment to the structural effect it produces during a 20 cm tip-load test. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-check", title: "Hold a tip load past the edge: formative check",
     skillId: S_aivoEngineering6BuildCantilever, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-build-cantilever","rubric-cards"],
@@ -122,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "A team mounts a stiff wooden boom 20 cm past the desk edge, and a 2.0 N tip load causes the boom to pivot upward at its rear end rather than snap in the middle. Which revision fixes that exact mode of failure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team mounts a stiff wooden boom 20 cm past the desk edge, and a 2.0 N tip load causes the boom to pivot upward at its rear end rather than snap in the middle. Which revision fixes that exact mode of failure? Answer with a single key word, number, tap, or card choice.",
-    "A team mounts a stiff wooden boom 20 cm past the desk edge, and a 2.0 N tip load causes the boom to pivot upward at its rear end rather than snap in the middle. Which revision fixes that exact mode of failure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, a team mounts a stiff wooden boom 20 cm past the desk edge, and a 2.0 N tip load causes the boom to pivot upward at its rear end rather than snap in the middle. Which revision fixes that exact mode of failure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-reteach", title: "Hold a tip load past the edge: another way in",
     skillId: S_aivoEngineering6BuildCantilever, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-build-cantilever","steps"],
@@ -134,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Picture a diving board bolted to a concrete deck. When a diver stands on the far tip, the board does not break near the diver's toes—it bends hardest right over the front edge of the concrete, and the rear bolts pull upward against the deck. Therefore, a strong cantilever puts its deepest reinforcement over the desk edge and locks its tail down with a wide anchor spacing. Any prop placed beneath the projecting overhang turns a cantilever into an ordinary bridge and no longer meets a cantilever brief. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a diving board bolted to a concrete deck. When a diver stands on the far tip, the board does not break near the diver's toes—it bends hardest right over the front edge of the concrete, and the rear bolts pull upward against the deck. Therefore, a strong cantilever puts its deepest reinforcement over the desk edge and locks its tail down with a wide anchor spacing. Any prop placed beneath the projecting overhang turns a cantilever into an ordinary bridge and no longer meets a cantilever brief. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a diving board bolted to a concrete deck. When a diver stands on the far tip, the board does not break near the diver's toes—it bends hardest right over the front edge of the concrete, and the rear bolts pull upward against the deck. Therefore, a strong cantilever puts its deepest reinforcement over the desk edge and locks its tail down with a wide anchor spacing. Any prop placed beneath the projecting overhang turns a cantilever into an ordinary bridge and no longer meets a cantilever brief. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a diving board bolted to a concrete deck. When a diver stands on the far tip, the board does not break near the diver's toes—it bends hardest right over the front edge of the concrete, and the rear bolts pull upward against the deck. Therefore, a strong cantilever puts its deepest reinforcement over the desk edge and locks its tail down with a wide anchor spacing. Any prop placed beneath the projecting overhang turns a cantilever into an ordinary bridge and no longer meets a cantilever brief.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-transfer", title: "Hold a tip load past the edge: bus-stop shelter canopy",
     skillId: S_aivoEngineering6BuildCantilever, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -148,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Transit engineers design a glass-and-steel bus shelter roof that projects 2.0 m outward from rear support posts with no front columns blocking wheelchairs. Where should the roof ribs be deepest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Transit engineers design a glass-and-steel bus shelter roof that projects 2.0 m outward from rear support posts with no front columns blocking wheelchairs. Where should the roof ribs be deepest? Answer with a single key word, number, tap, or card choice.",
-    "Transit engineers design a glass-and-steel bus shelter roof that projects 2.0 m outward from rear support posts with no front columns blocking wheelchairs. Where should the roof ribs be deepest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, transit engineers design a glass-and-steel bus shelter roof that projects 2.0 m outward from rear support posts with no front columns blocking wheelchairs. Where should the roof ribs be deepest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-build-cantilever-show", title: "Hold a tip load past the edge: show what you know",
     skillId: S_aivoEngineering6BuildCantilever, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-build-cantilever","rubric-cards","help-cards"],
@@ -162,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "A student has one spare wooden splint to strengthen a 20 cm cantilever beam that currently sags sharply right at the desk edge under 200 g. Where should the student glue the splint for the greatest gain in tip-load capacity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student has one spare wooden splint to strengthen a 20 cm cantilever beam that currently sags sharply right at the desk edge under 200 g. Where should the student glue the splint for the greatest gain in tip-load capacity? Answer with a single key word, number, tap, or card choice.",
-    "A student has one spare wooden splint to strengthen a 20 cm cantilever beam that currently sags sharply right at the desk edge under 200 g. Where should the student glue the splint for the greatest gain in tip-load capacity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log on the desk, a student has one spare wooden splint to strengthen a 20 cm cantilever beam that currently sags sharply right at the desk edge under 200 g. Where should the student glue the splint for the greatest gain in tip-load capacity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-instruction", title: "Separate ideal and measured leverage: worked example",
     skillId: S_aivoEngineering6CompareIdealActual, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual","steps"],
@@ -174,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Engineers separate ideal mechanical advantage (IMA) from actual mechanical advantage (AMA) to see how much force a machine loses to real-world friction. Ideal mechanical advantage comes strictly from geometry—for a lever, divide effort-arm length by load-arm length; for a pulley, count the rope strands lifting the movable load block. Actual mechanical advantage comes from force readings—divide the output load weight by the measured input effort force. Because pivot friction, pulley-axle drag, and the pulley block's own weight always absorb some of your pull, AMA is lower than IMA in every real machine. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers separate ideal mechanical advantage (IMA) from actual mechanical advantage (AMA) to see how much force a machine loses to real-world friction. Ideal mechanical advantage comes strictly from geometry—for a lever, divide effort-arm length by load-arm length; for a pulley, count the rope strands lifting the movable load block. Actual mechanical advantage comes from force readings—divide the output load weight by the measured input effort force. Because pivot friction, pulley-axle drag, and the pulley block's own weight always absorb some of your pull, AMA is lower than IMA in every real machine. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers separate ideal mechanical advantage (IMA) from actual mechanical advantage (AMA) to see how much force a machine loses to real-world friction. Ideal mechanical advantage comes strictly from geometry—for a lever, divide effort-arm length by load-arm length; for a pulley, count the rope strands lifting the movable load block. Actual mechanical advantage comes from force readings—divide the output load weight by the measured input effort force. Because pivot friction, pulley-axle drag, and the pulley block's own weight always absorb some of your pull, AMA is lower than IMA in every real machine. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers separate ideal mechanical advantage (IMA) from actual mechanical advantage (AMA) to see how much force a machine loses to real-world friction. Ideal mechanical advantage comes strictly from geometry—for a lever, divide effort-arm length by load-arm length; for a pulley, count the rope strands lifting the movable load block. Actual mechanical advantage comes from force readings—divide the output load weight by the measured input effort force. Because pivot friction, pulley-axle drag, and the pulley block's own weight always absorb some of your pull, AMA is lower than IMA in every real machine.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-guided", title: "Separate ideal and measured leverage: guided practice",
     skillId: S_aivoEngineering6CompareIdealActual, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual","steps"],
@@ -187,10 +170,8 @@ const activities: Activity[] = [
   }, [
     "Use the Lever & Pulley Mechanical Advantage Lab Sheet to compare the class-1 lever's predicted geometry with its bench test. What are its IMA and AMA? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Lever & Pulley Mechanical Advantage Lab Sheet to compare the class-1 lever's predicted geometry with its bench test. What are its IMA and AMA? Answer with a single key word, number, tap, or card choice.",
-    "Use the Lever & Pulley Mechanical Advantage Lab Sheet to compare the class-1 lever's predicted geometry with its bench test. What are its IMA and AMA? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, use the Lever & Pulley Mechanical Advantage Lab Sheet to compare the class-1 lever's predicted geometry with its bench test. What are its IMA and AMA? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-independent", title: "Separate ideal and measured leverage: independent check",
     skillId: S_aivoEngineering6CompareIdealActual, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual"],
@@ -200,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "On the Lever & Pulley Mechanical Advantage Lab Sheet, the movable pulley rig predicts an IMA of 3.0 yet delivers an AMA of 2.4. What accounts for that 0.6 gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the Lever & Pulley Mechanical Advantage Lab Sheet, the movable pulley rig predicts an IMA of 3.0 yet delivers an AMA of 2.4. What accounts for that 0.6 gap? Answer with a single key word, number, tap, or card choice.",
-    "On the Lever & Pulley Mechanical Advantage Lab Sheet, the movable pulley rig predicts an IMA of 3.0 yet delivers an AMA of 2.4. What accounts for that 0.6 gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, on the Lever & Pulley Mechanical Advantage Lab Sheet, the movable pulley rig predicts an IMA of 3.0 yet delivers an AMA of 2.4. What accounts for that 0.6 gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-match", title: "Separate ideal and measured leverage: sort and match",
     skillId: S_aivoEngineering6CompareIdealActual, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual"],
@@ -218,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "Sort each lab quantity into whether it belongs to Ideal Mechanical Advantage (geometry) or Actual Mechanical Advantage (measured forces). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each lab quantity into whether it belongs to Ideal Mechanical Advantage (geometry) or Actual Mechanical Advantage (measured forces). Tap, slide, or name each matching pair.",
-    "Sort each lab quantity into whether it belongs to Ideal Mechanical Advantage (geometry) or Actual Mechanical Advantage (measured forces). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, sort each lab quantity into whether it belongs to Ideal Mechanical Advantage (geometry) or Actual Mechanical Advantage (measured forces). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-check", title: "Separate ideal and measured leverage: formative check",
     skillId: S_aivoEngineering6CompareIdealActual, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual","rubric-cards"],
@@ -231,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "A second lever has a 40 cm effort arm and a 10 cm load arm. During testing, it lifts a 28 N weight using an 8 N spring-scale pull. Which statement reports its IMA and AMA accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A second lever has a 40 cm effort arm and a 10 cm load arm. During testing, it lifts a 28 N weight using an 8 N spring-scale pull. Which statement reports its IMA and AMA accurately? Answer with a single key word, number, tap, or card choice.",
-    "A second lever has a 40 cm effort arm and a 10 cm load arm. During testing, it lifts a 28 N weight using an 8 N spring-scale pull. Which statement reports its IMA and AMA accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, a second lever has a 40 cm effort arm and a 10 cm load arm. During testing, it lifts a 28 N weight using an 8 N spring-scale pull. Which statement reports its IMA and AMA accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-reteach", title: "Separate ideal and measured leverage: another way in",
     skillId: S_aivoEngineering6CompareIdealActual, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Keep two simple formulas side by side on your lab card: IMA = distances or rope strands (what the blueprint promises without friction), and AMA = load force divided by pull force (what the spring scale actually shows). Notice that if a lever has IMA = 4, a frictionless 28 N load would need only 7 N of pull (28 / 4 = 7). Measuring 8 N instead of 7 N immediately tells you 1 N went into overcoming friction, lowering AMA from 4.0 down to 3.5. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep two simple formulas side by side on your lab card: IMA = distances or rope strands (what the blueprint promises without friction), and AMA = load force divided by pull force (what the spring scale actually shows). Notice that if a lever has IMA = 4, a frictionless 28 N load would need only 7 N of pull (28 / 4 = 7). Measuring 8 N instead of 7 N immediately tells you 1 N went into overcoming friction, lowering AMA from 4.0 down to 3.5. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep two simple formulas side by side on your lab card: IMA = distances or rope strands (what the blueprint promises without friction), and AMA = load force divided by pull force (what the spring scale actually shows). Notice that if a lever has IMA = 4, a frictionless 28 N load would need only 7 N of pull (28 / 4 = 7). Measuring 8 N instead of 7 N immediately tells you 1 N went into overcoming friction, lowering AMA from 4.0 down to 3.5. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Keep two simple formulas side by side on your lab card: IMA = distances or rope strands (what the blueprint promises without friction), and AMA = load force divided by pull force (what the spring scale actually shows). Notice that if a lever has IMA = 4, a frictionless 28 N load would need only 7 N of pull (28 / 4 = 7). Measuring 8 N instead of 7 N immediately tells you 1 N went into overcoming friction, lowering AMA from 4.0 down to 3.5.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-transfer", title: "Separate ideal and measured leverage: school theater stage fly-rig",
     skillId: S_aivoEngineering6CompareIdealActual, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -257,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "A stagehand uses a 4-supporting-strand pulley rig (IMA = 4.0) to raise a 160 N painted backdrop and measures a steady 50 N pull on the rope. What is the rig's actual mechanical advantage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A stagehand uses a 4-supporting-strand pulley rig (IMA = 4.0) to raise a 160 N painted backdrop and measures a steady 50 N pull on the rope. What is the rig's actual mechanical advantage? Answer with a single key word, number, tap, or card choice.",
-    "A stagehand uses a 4-supporting-strand pulley rig (IMA = 4.0) to raise a 160 N painted backdrop and measures a steady 50 N pull on the rope. What is the rig's actual mechanical advantage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, a stagehand uses a 4-supporting-strand pulley rig (IMA = 4.0) to raise a 160 N painted backdrop and measures a steady 50 N pull on the rope. What is the rig's actual mechanical advantage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compare-ideal-actual-show", title: "Separate ideal and measured leverage: show what you know",
     skillId: S_aivoEngineering6CompareIdealActual, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compare-ideal-actual","rubric-cards","help-cards"],
@@ -271,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "Two student rigs are tested: Rig X (lever: 30 cm effort arm, 6 cm load arm; lifts 45 N with 10 N) and Rig Y (4-strand pulley; lifts 40 N with 12.5 N). Which comparison matches the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two student rigs are tested: Rig X (lever: 30 cm effort arm, 6 cm load arm; lifts 45 N with 10 N) and Rig Y (4-strand pulley; lifts 40 N with 12.5 N). Which comparison matches the data? Answer with a single key word, number, tap, or card choice.",
-    "Two student rigs are tested: Rig X (lever: 30 cm effort arm, 6 cm load arm; lifts 45 N with 10 N) and Rig Y (4-strand pulley; lifts 40 N with 12.5 N). Which comparison matches the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet on the desk, two student rigs are tested: Rig X (lever: 30 cm effort arm, 6 cm load arm; lifts 45 N with 10 N) and Rig Y (4-strand pulley; lifts 40 N with 12.5 N). Which comparison matches the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-instruction", title: "Find how much pull becomes lift: worked example",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency","steps"],
@@ -283,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "An inclined plane lets you lift a heavy crate with less force, yet friction between the load and the ramp steals part of your work as heat. Useful work output equals the crate's weight multiplied by the vertical height lifted: W_out = F_load × h. Total work input equals your steady pull force multiplied by the full distance traveled along the ramp: W_in = F_pull × d. Dividing W_out by W_in and multiplying by 100% yields ramp efficiency. In Trial 1, lifting 30 N up 0.6 m takes 18 J of useful lift while pulling 12 N along 2.0 m costs 24 J of work input, giving 18 / 24 = 75% efficiency with 6 J dissipated by sliding friction. Follow the worked example step by step; replay or pause any part before continuing.",
     "An inclined plane lets you lift a heavy crate with less force, yet friction between the load and the ramp steals part of your work as heat. Useful work output equals the crate's weight multiplied by the vertical height lifted: W_out = F_load × h. Total work input equals your steady pull force multiplied by the full distance traveled along the ramp: W_in = F_pull × d. Dividing W_out by W_in and multiplying by 100% yields ramp efficiency. In Trial 1, lifting 30 N up 0.6 m takes 18 J of useful lift while pulling 12 N along 2.0 m costs 24 J of work input, giving 18 / 24 = 75% efficiency with 6 J dissipated by sliding friction. Listen or read along; use a key word, tap, or card when ready.",
-    "An inclined plane lets you lift a heavy crate with less force, yet friction between the load and the ramp steals part of your work as heat. Useful work output equals the crate's weight multiplied by the vertical height lifted: W_out = F_load × h. Total work input equals your steady pull force multiplied by the full distance traveled along the ramp: W_in = F_pull × d. Dividing W_out by W_in and multiplying by 100% yields ramp efficiency. In Trial 1, lifting 30 N up 0.6 m takes 18 J of useful lift while pulling 12 N along 2.0 m costs 24 J of work input, giving 18 / 24 = 75% efficiency with 6 J dissipated by sliding friction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick mirroring the lesson board while reading aloud; no response is required yet. Say: An inclined plane lets you lift a heavy crate with less force, yet friction between the load and the ramp steals part of your work as heat. Useful work output equals the crate's weight multiplied by the vertical height lifted: W_out = F_load × h. Total work input equals your steady pull force multiplied by the full distance traveled along the ramp: W_in = F_pull × d. Dividing W_out by W_in and multiplying by 100% yields ramp efficiency. In Trial 1, lifting 30 N up 0.6 m takes 18 J of useful lift while pulling 12 N along 2.0 m costs 24 J of work input, giving 18 / 24 = 75% efficiency with 6 J dissipated by sliding friction.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-guided", title: "Find how much pull becomes lift: guided practice",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency","steps"],
@@ -296,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "According to the Inclined Plane Dynamometer Log, how much work went into useful lift versus friction during Trial 1 on dry plywood? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Inclined Plane Dynamometer Log, how much work went into useful lift versus friction during Trial 1 on dry plywood? Answer with a single key word, number, tap, or card choice.",
-    "According to the Inclined Plane Dynamometer Log, how much work went into useful lift versus friction during Trial 1 on dry plywood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, according to the Inclined Plane Dynamometer Log, how much work went into useful lift versus friction during Trial 1 on dry plywood? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-independent", title: "Find how much pull becomes lift: independent check",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency"],
@@ -309,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "Compare Trial 2 (wheeled dolly) and Trial 3 (coarse grit mat) on the Inclined Plane Dynamometer Log. Why did efficiency jump from 60% to 90%? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Trial 2 (wheeled dolly) and Trial 3 (coarse grit mat) on the Inclined Plane Dynamometer Log. Why did efficiency jump from 60% to 90%? Answer with a single key word, number, tap, or card choice.",
-    "Compare Trial 2 (wheeled dolly) and Trial 3 (coarse grit mat) on the Inclined Plane Dynamometer Log. Why did efficiency jump from 60% to 90%? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, compare Trial 2 (wheeled dolly) and Trial 3 (coarse grit mat) on the Inclined Plane Dynamometer Log. Why did efficiency jump from 60% to 90%? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-match", title: "Find how much pull becomes lift: sort and match",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency"],
@@ -327,10 +290,8 @@ const activities: Activity[] = [
   }, [
     "Match each inclined-plane measurement or calculation to its role in a ramp efficiency analysis. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each inclined-plane measurement or calculation to its role in a ramp efficiency analysis. Tap, slide, or name each matching pair.",
-    "Match each inclined-plane measurement or calculation to its role in a ramp efficiency analysis. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, match each inclined-plane measurement or calculation to its role in a ramp efficiency analysis. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-check", title: "Find how much pull becomes lift: formative check",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency","rubric-cards"],
@@ -340,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "A student pulls a 40 N box steadily up a 2.0 m ramp to reach a 0.5 m platform using a 12.5 N pull along the surface. What are the ramp's efficiency and friction loss? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student pulls a 40 N box steadily up a 2.0 m ramp to reach a 0.5 m platform using a 12.5 N pull along the surface. What are the ramp's efficiency and friction loss? Answer with a single key word, number, tap, or card choice.",
-    "A student pulls a 40 N box steadily up a 2.0 m ramp to reach a 0.5 m platform using a 12.5 N pull along the surface. What are the ramp's efficiency and friction loss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, a student pulls a 40 N box steadily up a 2.0 m ramp to reach a 0.5 m platform using a 12.5 N pull along the surface. What are the ramp's efficiency and friction loss? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-reteach", title: "Find how much pull becomes lift: another way in",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency","steps"],
@@ -352,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "Check your ramp calculations with a two-step sanity guard. Step 1: multiply Weight × Vertical Height for W_out, and Pull Force × Ramp Length for W_in—never mix ramp length with weight. Step 2: verify that W_out is smaller than W_in. Because friction always resists motion and turns some input work into warmth at the contact surface, a passive ramp's efficiency must always fall strictly below 100%. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check your ramp calculations with a two-step sanity guard. Step 1: multiply Weight × Vertical Height for W_out, and Pull Force × Ramp Length for W_in—never mix ramp length with weight. Step 2: verify that W_out is smaller than W_in. Because friction always resists motion and turns some input work into warmth at the contact surface, a passive ramp's efficiency must always fall strictly below 100%. Listen or read along; use a key word, tap, or card when ready.",
-    "Check your ramp calculations with a two-step sanity guard. Step 1: multiply Weight × Vertical Height for W_out, and Pull Force × Ramp Length for W_in—never mix ramp length with weight. Step 2: verify that W_out is smaller than W_in. Because friction always resists motion and turns some input work into warmth at the contact surface, a passive ramp's efficiency must always fall strictly below 100%. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick mirroring the lesson board while reading aloud; no response is required yet. Say: Check your ramp calculations with a two-step sanity guard. Step 1: multiply Weight × Vertical Height for W_out, and Pull Force × Ramp Length for W_in—never mix ramp length with weight. Step 2: verify that W_out is smaller than W_in. Because friction always resists motion and turns some input work into warmth at the contact surface, a passive ramp's efficiency must always fall strictly below 100%.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-transfer", title: "Find how much pull becomes lift: gymnasium equipment loading ramp",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -366,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Custodians roll a 100 N mat cart up a 4.0 m loading ramp onto a 0.8 m stage using a steady 25 N push along the incline. What share of their pushing work actually raised the cart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Custodians roll a 100 N mat cart up a 4.0 m loading ramp onto a 0.8 m stage using a steady 25 N push along the incline. What share of their pushing work actually raised the cart? Answer with a single key word, number, tap, or card choice.",
-    "Custodians roll a 100 N mat cart up a 4.0 m loading ramp onto a 0.8 m stage using a steady 25 N push along the incline. What share of their pushing work actually raised the cart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, custodians roll a 100 N mat cart up a 4.0 m loading ramp onto a 0.8 m stage using a steady 25 N push along the incline. What share of their pushing work actually raised the cart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-compute-ramp-efficiency-show", title: "Find how much pull becomes lift: show what you know",
     skillId: S_aivoEngineering6ComputeRampEfficiency, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-compute-ramp-efficiency","rubric-cards","help-cards"],
@@ -380,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "A lab group records 32.4 J of useful lift from 30.0 J of pull work and reports 108% ramp efficiency. Which diagnosis best explains that impossible result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab group records 32.4 J of useful lift from 30.0 J of pull work and reports 108% ramp efficiency. Which diagnosis best explains that impossible result? Answer with a single key word, number, tap, or card choice.",
-    "A lab group records 32.4 J of useful lift from 30.0 J of pull work and reports 108% ramp efficiency. Which diagnosis best explains that impossible result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick on the desk, a lab group records 32.4 J of useful lift from 30.0 J of pull work and reports 108% ramp efficiency. Which diagnosis best explains that impossible result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-instruction", title: "Find parts that pull or push: worked example",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression","steps"],
@@ -392,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Every bar in a loaded truss experiences either tension (being pulled longer) or compression (being squeezed shorter). You can prove which force acts in each member by swapping stiff straws with flexible string. String resists tension effortlessly by pulling taut, yet goes slack the instant anything pushes its ends inward. A rigid straw carries compression until it bends. In the loaded Warren bridge truss supported at both ends with a downward weight at bottom center M, the top bar A-B and outer end diagonals L-A and B-R are squeezed in compression, whereas the bottom chord L-M-R and inner V-diagonals A-M and M-B stretch in tension. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every bar in a loaded truss experiences either tension (being pulled longer) or compression (being squeezed shorter). You can prove which force acts in each member by swapping stiff straws with flexible string. String resists tension effortlessly by pulling taut, yet goes slack the instant anything pushes its ends inward. A rigid straw carries compression until it bends. In the loaded Warren bridge truss supported at both ends with a downward weight at bottom center M, the top bar A-B and outer end diagonals L-A and B-R are squeezed in compression, whereas the bottom chord L-M-R and inner V-diagonals A-M and M-B stretch in tension. Listen or read along; use a key word, tap, or card when ready.",
-    "Every bar in a loaded truss experiences either tension (being pulled longer) or compression (being squeezed shorter). You can prove which force acts in each member by swapping stiff straws with flexible string. String resists tension effortlessly by pulling taut, yet goes slack the instant anything pushes its ends inward. A rigid straw carries compression until it bends. In the loaded Warren bridge truss supported at both ends with a downward weight at bottom center M, the top bar A-B and outer end diagonals L-A and B-R are squeezed in compression, whereas the bottom chord L-M-R and inner V-diagonals A-M and M-B stretch in tension. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log mirroring the lesson board while reading aloud; no response is required yet. Say: Every bar in a loaded truss experiences either tension (being pulled longer) or compression (being squeezed shorter). You can prove which force acts in each member by swapping stiff straws with flexible string. String resists tension effortlessly by pulling taut, yet goes slack the instant anything pushes its ends inward. A rigid straw carries compression until it bends. In the loaded Warren bridge truss supported at both ends with a downward weight at bottom center M, the top bar A-B and outer end diagonals L-A and B-R are squeezed in compression, whereas the bottom chord L-M-R and inner V-diagonals A-M and M-B stretch in tension.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-guided", title: "Find parts that pull or push: guided practice",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression","steps"],
@@ -405,10 +356,8 @@ const activities: Activity[] = [
   }, [
     "Based on the Warren Bridge Truss Diagnostic Log, what does the taut braided string along bottom chords L-M and M-R prove about the force inside those members? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the Warren Bridge Truss Diagnostic Log, what does the taut braided string along bottom chords L-M and M-R prove about the force inside those members? Answer with a single key word, number, tap, or card choice.",
-    "Based on the Warren Bridge Truss Diagnostic Log, what does the taut braided string along bottom chords L-M and M-R prove about the force inside those members? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, based on the Warren Bridge Truss Diagnostic Log, what does the taut braided string along bottom chords L-M and M-R prove about the force inside those members? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-independent", title: "Find parts that pull or push: independent check",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression"],
@@ -418,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "In the Warren Bridge Truss Diagnostic Log, replacing top horizontal bar A-B with string makes the entire truss fold immediately. Which conclusion does that trial support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Warren Bridge Truss Diagnostic Log, replacing top horizontal bar A-B with string makes the entire truss fold immediately. Which conclusion does that trial support? Answer with a single key word, number, tap, or card choice.",
-    "In the Warren Bridge Truss Diagnostic Log, replacing top horizontal bar A-B with string makes the entire truss fold immediately. Which conclusion does that trial support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, in the Warren Bridge Truss Diagnostic Log, replacing top horizontal bar A-B with string makes the entire truss fold immediately. Which conclusion does that trial support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-match", title: "Find parts that pull or push: sort and match",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression"],
@@ -436,10 +383,8 @@ const activities: Activity[] = [
   }, [
     "Classify each member of the loaded Warren bridge truss by whether it carries tension or compression. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each member of the loaded Warren bridge truss by whether it carries tension or compression. Tap, slide, or name each matching pair.",
-    "Classify each member of the loaded Warren bridge truss by whether it carries tension or compression. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, classify each member of the loaded Warren bridge truss by whether it carries tension or compression. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-check", title: "Find parts that pull or push: formative check",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression","rubric-cards"],
@@ -449,10 +394,8 @@ const activities: Activity[] = [
   }, [
     "A student constructs a wall-mounted triangular sign bracket: a horizontal wooden bar extends straight out from the wall at the bottom, and an angled cable runs from the wall above down to the outer tip holding a heavy sign. Which force labels match both members? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student constructs a wall-mounted triangular sign bracket: a horizontal wooden bar extends straight out from the wall at the bottom, and an angled cable runs from the wall above down to the outer tip holding a heavy sign. Which force labels match both members? Answer with a single key word, number, tap, or card choice.",
-    "A student constructs a wall-mounted triangular sign bracket: a horizontal wooden bar extends straight out from the wall at the bottom, and an angled cable runs from the wall above down to the outer tip holding a heavy sign. Which force labels match both members? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, a student constructs a wall-mounted triangular sign bracket: a horizontal wooden bar extends straight out from the wall at the bottom, and an angled cable runs from the wall above down to the outer tip holding a heavy sign. Which force labels match both members? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-reteach", title: "Find parts that pull or push: another way in",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression","steps"],
@@ -461,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Use the string test mentally whenever you inspect a truss diagram. Ask yourself: if I replace this single bar with a shoelace and hang the load, will the shoelace snap tight like a tug-of-war rope, or will its two ends push toward each other and crumple? Tug-of-war taut means tension; crumpling slack means compression. In a standard bridge truss supported underneath at its ends, the top bends inward (compression) while the bottom stretches outward (tension). Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the string test mentally whenever you inspect a truss diagram. Ask yourself: if I replace this single bar with a shoelace and hang the load, will the shoelace snap tight like a tug-of-war rope, or will its two ends push toward each other and crumple? Tug-of-war taut means tension; crumpling slack means compression. In a standard bridge truss supported underneath at its ends, the top bends inward (compression) while the bottom stretches outward (tension). Listen or read along; use a key word, tap, or card when ready.",
-    "Use the string test mentally whenever you inspect a truss diagram. Ask yourself: if I replace this single bar with a shoelace and hang the load, will the shoelace snap tight like a tug-of-war rope, or will its two ends push toward each other and crumple? Tug-of-war taut means tension; crumpling slack means compression. In a standard bridge truss supported underneath at its ends, the top bends inward (compression) while the bottom stretches outward (tension). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log mirroring the lesson board while reading aloud; no response is required yet. Say: Use the string test mentally whenever you inspect a truss diagram. Ask yourself: if I replace this single bar with a shoelace and hang the load, will the shoelace snap tight like a tug-of-war rope, or will its two ends push toward each other and crumple? Tug-of-war taut means tension; crumpling slack means compression. In a standard bridge truss supported underneath at its ends, the top bends inward (compression) while the bottom stretches outward (tension).",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-transfer", title: "Find parts that pull or push: pedestrian park footbridge",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -475,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Park engineers inspect a steel Warren truss footbridge crossing a creek. Why can they safely use slender high-strength steel rods for the bottom tension chord while building the top compression chord from thicker hollow box beams? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Park engineers inspect a steel Warren truss footbridge crossing a creek. Why can they safely use slender high-strength steel rods for the bottom tension chord while building the top compression chord from thicker hollow box beams? Answer with a single key word, number, tap, or card choice.",
-    "Park engineers inspect a steel Warren truss footbridge crossing a creek. Why can they safely use slender high-strength steel rods for the bottom tension chord while building the top compression chord from thicker hollow box beams? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, park engineers inspect a steel Warren truss footbridge crossing a creek. Why can they safely use slender high-strength steel rods for the bottom tension chord while building the top compression chord from thicker hollow box beams? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-label-tension-compression-show", title: "Find parts that pull or push: show what you know",
     skillId: S_aivoEngineering6LabelTensionCompression, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-label-tension-compression","rubric-cards","help-cards"],
@@ -489,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "During a model test of a 3-triangle truss loaded at its bottom center joint M, a team replaces inner diagonal M-B with string and outer diagonal B-R with string. What will they observe when adding the 500 g mass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a model test of a 3-triangle truss loaded at its bottom center joint M, a team replaces inner diagonal M-B with string and outer diagonal B-R with string. What will they observe when adding the 500 g mass? Answer with a single key word, number, tap, or card choice.",
-    "During a model test of a 3-triangle truss loaded at its bottom center joint M, a team replaces inner diagonal M-B with string and outer diagonal B-R with string. What will they observe when adding the 500 g mass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful drinking straws, braided kite string, paperclip pin joints, binder clips, a 500 g test mass, and a truss test log on the desk, during a model test of a 3-triangle truss loaded at its bottom center joint M, a team replaces inner diagonal M-B with string and outer diagonal B-R with string. What will they observe when adding the 500 g mass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-instruction", title: "Compare lamp output by circuit layout: worked example",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness","steps"],
@@ -501,10 +438,8 @@ const activities: Activity[] = [
   }, [
     "Adding a second identical lamp changes brightness dramatically depending on whether you wire it in series or in parallel. In a series loop, both lamps share one single path, so total resistance doubles, current drops by half, and the 6.0 V battery splits into just 3.0 V per lamp—making both bulbs noticeably dimmer (30 lux instead of 120 lux). In a parallel circuit, each lamp gets its own independent branch directly across the 6.0 V rails, so both lamps glow at full single-bulb brightness (~120 lux) while the battery supplies double the total current (0.50 A). Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding a second identical lamp changes brightness dramatically depending on whether you wire it in series or in parallel. In a series loop, both lamps share one single path, so total resistance doubles, current drops by half, and the 6.0 V battery splits into just 3.0 V per lamp—making both bulbs noticeably dimmer (30 lux instead of 120 lux). In a parallel circuit, each lamp gets its own independent branch directly across the 6.0 V rails, so both lamps glow at full single-bulb brightness (~120 lux) while the battery supplies double the total current (0.50 A). Listen or read along; use a key word, tap, or card when ready.",
-    "Adding a second identical lamp changes brightness dramatically depending on whether you wire it in series or in parallel. In a series loop, both lamps share one single path, so total resistance doubles, current drops by half, and the 6.0 V battery splits into just 3.0 V per lamp—making both bulbs noticeably dimmer (30 lux instead of 120 lux). In a parallel circuit, each lamp gets its own independent branch directly across the 6.0 V rails, so both lamps glow at full single-bulb brightness (~120 lux) while the battery supplies double the total current (0.50 A). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) mirroring the lesson board while reading aloud; no response is required yet. Say: Adding a second identical lamp changes brightness dramatically depending on whether you wire it in series or in parallel. In a series loop, both lamps share one single path, so total resistance doubles, current drops by half, and the 6.0 V battery splits into just 3.0 V per lamp—making both bulbs noticeably dimmer (30 lux instead of 120 lux). In a parallel circuit, each lamp gets its own independent branch directly across the 6.0 V rails, so both lamps glow at full single-bulb brightness (~120 lux) while the battery supplies double the total current (0.50 A).",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-guided", title: "Compare lamp output by circuit layout: guided practice",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness","steps"],
@@ -514,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Photometer Circuit Bench Log. What happens to Bulb 1's brightness when a second identical bulb is added in series (Layout 2) versus in parallel (Layout 3)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Photometer Circuit Bench Log. What happens to Bulb 1's brightness when a second identical bulb is added in series (Layout 2) versus in parallel (Layout 3)? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Photometer Circuit Bench Log. What happens to Bulb 1's brightness when a second identical bulb is added in series (Layout 2) versus in parallel (Layout 3)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, examine the Photometer Circuit Bench Log. What happens to Bulb 1's brightness when a second identical bulb is added in series (Layout 2) versus in parallel (Layout 3)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-independent", title: "Compare lamp output by circuit layout: independent check",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness"],
@@ -527,10 +460,8 @@ const activities: Activity[] = [
   }, [
     "In Layout 3 of the Photometer Circuit Bench Log, both parallel bulbs shine near 120 lux. What trade-off appears in the battery's supply current? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Layout 3 of the Photometer Circuit Bench Log, both parallel bulbs shine near 120 lux. What trade-off appears in the battery's supply current? Answer with a single key word, number, tap, or card choice.",
-    "In Layout 3 of the Photometer Circuit Bench Log, both parallel bulbs shine near 120 lux. What trade-off appears in the battery's supply current? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, in Layout 3 of the Photometer Circuit Bench Log, both parallel bulbs shine near 120 lux. What trade-off appears in the battery's supply current? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-match", title: "Compare lamp output by circuit layout: sort and match",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness"],
@@ -545,10 +476,8 @@ const activities: Activity[] = [
   }, [
     "Sort each observed circuit outcome into whether it matches a Series Lamp Layout or a Parallel Lamp Layout. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each observed circuit outcome into whether it matches a Series Lamp Layout or a Parallel Lamp Layout. Tap, slide, or name each matching pair.",
-    "Sort each observed circuit outcome into whether it matches a Series Lamp Layout or a Parallel Lamp Layout. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, sort each observed circuit outcome into whether it matches a Series Lamp Layout or a Parallel Lamp Layout. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-check", title: "Compare lamp output by circuit layout: formative check",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness","rubric-cards"],
@@ -558,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "A student wires three identical 24 Ω bulbs in parallel across a 6.0 V battery pack, then unscrews the middle bulb from its socket. What will the light sensor aimed at Bulb 1 read? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wires three identical 24 Ω bulbs in parallel across a 6.0 V battery pack, then unscrews the middle bulb from its socket. What will the light sensor aimed at Bulb 1 read? Answer with a single key word, number, tap, or card choice.",
-    "A student wires three identical 24 Ω bulbs in parallel across a 6.0 V battery pack, then unscrews the middle bulb from its socket. What will the light sensor aimed at Bulb 1 read? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, a student wires three identical 24 Ω bulbs in parallel across a 6.0 V battery pack, then unscrews the middle bulb from its socket. What will the light sensor aimed at Bulb 1 read? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-reteach", title: "Compare lamp output by circuit layout: another way in",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness","steps"],
@@ -570,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "Think of a parallel circuit like lanes leaving a highway toll plaza that all start at the same 6-meter hilltop and drop to the same ground level. Adding another lane lets a second stream of cars roll down at full energy without slowing the first lane—though twice as many cars leave the hilltop each minute. A series circuit puts two tollgates back to back on one single road, forcing every car to spend half its height drop at each gate so both lights run dim. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a parallel circuit like lanes leaving a highway toll plaza that all start at the same 6-meter hilltop and drop to the same ground level. Adding another lane lets a second stream of cars roll down at full energy without slowing the first lane—though twice as many cars leave the hilltop each minute. A series circuit puts two tollgates back to back on one single road, forcing every car to spend half its height drop at each gate so both lights run dim. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a parallel circuit like lanes leaving a highway toll plaza that all start at the same 6-meter hilltop and drop to the same ground level. Adding another lane lets a second stream of cars roll down at full energy without slowing the first lane—though twice as many cars leave the hilltop each minute. A series circuit puts two tollgates back to back on one single road, forcing every car to spend half its height drop at each gate so both lights run dim. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a parallel circuit like lanes leaving a highway toll plaza that all start at the same 6-meter hilltop and drop to the same ground level. Adding another lane lets a second stream of cars roll down at full energy without slowing the first lane—though twice as many cars leave the hilltop each minute. A series circuit puts two tollgates back to back on one single road, forcing every car to spend half its height drop at each gate so both lights run dim.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-transfer", title: "Compare lamp output by circuit layout: classroom hallway display case",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -584,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Students wire four identical accent lamps inside a trophy cabinet so all four shine at full brightness and the other three stay lit if one bulb burns out. Which layout meets both goals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students wire four identical accent lamps inside a trophy cabinet so all four shine at full brightness and the other three stay lit if one bulb burns out. Which layout meets both goals? Answer with a single key word, number, tap, or card choice.",
-    "Students wire four identical accent lamps inside a trophy cabinet so all four shine at full brightness and the other three stay lit if one bulb burns out. Which layout meets both goals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, students wire four identical accent lamps inside a trophy cabinet so all four shine at full brightness and the other three stay lit if one bulb burns out. Which layout meets both goals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-bulb-brightness-show", title: "Compare lamp output by circuit layout: show what you know",
     skillId: S_aivoEngineering6PredictBulbBrightness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-bulb-brightness","rubric-cards","help-cards"],
@@ -598,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Before closing a switch on a 6.0 V pack with two identical bulbs, a student predicts: 'Both lamps will measure ~30 lux and unscrewing either one will shut both off.' Which wiring layout matches that prediction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before closing a switch on a 6.0 V pack with two identical bulbs, a student predicts: 'Both lamps will measure ~30 lux and unscrewing either one will shut both off.' Which wiring layout matches that prediction? Answer with a single key word, number, tap, or card choice.",
-    "Before closing a switch on a 6.0 V pack with two identical bulbs, a student predicts: 'Both lamps will measure ~30 lux and unscrewing either one will shut both off.' Which wiring layout matches that prediction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 6.0 V battery pack, three identical 24 Ω mini-lamps in sockets, insulated leads, an ammeter, and a digital light sensor (lux meter) on the desk, before closing a switch on a 6.0 V pack with two identical bulbs, a student predicts: 'Both lamps will measure ~30 lux and unscrewing either one will shut both off.' Which wiring layout matches that prediction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-instruction", title: "Track direction and rate through gears: worked example",
     skillId: S_aivoEngineering6PredictGearTrain, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train","steps"],
@@ -610,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Every time two spur gears mesh tooth to tooth, the driven gear turns in the opposite direction from its driver. To predict the relative rotation rate of a driven gear, divide the driver's tooth count by the driven gear's tooth count: Turns_driven = Turns_driver × (Teeth_driver / Teeth_driven). A small gear driving a large gear lowers rotation rate while raising turning force; a large gear driving a small gear raises rotation rate. In a simple chain like Train B, the middle idler gear reverses direction once more so the output turns the same way as the driver, while its tooth count cancels out of the overall ratio (24/16 × 16/12 = 24/12 = 2.0). Follow the worked example step by step; replay or pause any part before continuing.",
     "Every time two spur gears mesh tooth to tooth, the driven gear turns in the opposite direction from its driver. To predict the relative rotation rate of a driven gear, divide the driver's tooth count by the driven gear's tooth count: Turns_driven = Turns_driver × (Teeth_driver / Teeth_driven). A small gear driving a large gear lowers rotation rate while raising turning force; a large gear driving a small gear raises rotation rate. In a simple chain like Train B, the middle idler gear reverses direction once more so the output turns the same way as the driver, while its tooth count cancels out of the overall ratio (24/16 × 16/12 = 24/12 = 2.0). Listen or read along; use a key word, tap, or card when ready.",
-    "Every time two spur gears mesh tooth to tooth, the driven gear turns in the opposite direction from its driver. To predict the relative rotation rate of a driven gear, divide the driver's tooth count by the driven gear's tooth count: Turns_driven = Turns_driver × (Teeth_driver / Teeth_driven). A small gear driving a large gear lowers rotation rate while raising turning force; a large gear driving a small gear raises rotation rate. In a simple chain like Train B, the middle idler gear reverses direction once more so the output turns the same way as the driver, while its tooth count cancels out of the overall ratio (24/16 × 16/12 = 24/12 = 2.0). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log mirroring the lesson board while reading aloud; no response is required yet. Say: Every time two spur gears mesh tooth to tooth, the driven gear turns in the opposite direction from its driver. To predict the relative rotation rate of a driven gear, divide the driver's tooth count by the driven gear's tooth count: Turns_driven = Turns_driver × (Teeth_driver / Teeth_driven). A small gear driving a large gear lowers rotation rate while raising turning force; a large gear driving a small gear raises rotation rate. In a simple chain like Train B, the middle idler gear reverses direction once more so the output turns the same way as the driver, while its tooth count cancels out of the overall ratio (24/16 × 16/12 = 24/12 = 2.0).",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-guided", title: "Track direction and rate through gears: guided practice",
     skillId: S_aivoEngineering6PredictGearTrain, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train","steps"],
@@ -623,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Using Train A on the Bench Gear-Train Spec Sheet, you turn the 12-tooth driver gear 6 full revolutions clockwise (CW). How many turns and in which direction does the 36-tooth driven gear complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Train A on the Bench Gear-Train Spec Sheet, you turn the 12-tooth driver gear 6 full revolutions clockwise (CW). How many turns and in which direction does the 36-tooth driven gear complete? Answer with a single key word, number, tap, or card choice.",
-    "Using Train A on the Bench Gear-Train Spec Sheet, you turn the 12-tooth driver gear 6 full revolutions clockwise (CW). How many turns and in which direction does the 36-tooth driven gear complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, using Train A on the Bench Gear-Train Spec Sheet, you turn the 12-tooth driver gear 6 full revolutions clockwise (CW). How many turns and in which direction does the 36-tooth driven gear complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-independent", title: "Track direction and rate through gears: independent check",
     skillId: S_aivoEngineering6PredictGearTrain, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train"],
@@ -636,10 +553,8 @@ const activities: Activity[] = [
   }, [
     "Look at Train B on the Bench Gear-Train Spec Sheet. If the 24-tooth driver completes 4 clockwise turns, what is the motion of the 12-tooth output gear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Train B on the Bench Gear-Train Spec Sheet. If the 24-tooth driver completes 4 clockwise turns, what is the motion of the 12-tooth output gear? Answer with a single key word, number, tap, or card choice.",
-    "Look at Train B on the Bench Gear-Train Spec Sheet. If the 24-tooth driver completes 4 clockwise turns, what is the motion of the 12-tooth output gear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, look at Train B on the Bench Gear-Train Spec Sheet. If the 24-tooth driver completes 4 clockwise turns, what is the motion of the 12-tooth output gear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-match", title: "Track direction and rate through gears: sort and match",
     skillId: S_aivoEngineering6PredictGearTrain, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train"],
@@ -654,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Match each simple meshed gear pairing (Driver turning CW) to the output gear's direction and turns per 1 driver turn. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each simple meshed gear pairing (Driver turning CW) to the output gear's direction and turns per 1 driver turn. Tap, slide, or name each matching pair.",
-    "Match each simple meshed gear pairing (Driver turning CW) to the output gear's direction and turns per 1 driver turn. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, match each simple meshed gear pairing (Driver turning CW) to the output gear's direction and turns per 1 driver turn. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-check", title: "Track direction and rate through gears: formative check",
     skillId: S_aivoEngineering6PredictGearTrain, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train","rubric-cards"],
@@ -667,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "A student swaps the 16-tooth middle idler gear in Train B for a much larger 40-tooth idler gear while keeping the 24-tooth driver and 12-tooth output unchanged. How does the 12-tooth output gear behave per 1 clockwise turn of the driver? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student swaps the 16-tooth middle idler gear in Train B for a much larger 40-tooth idler gear while keeping the 24-tooth driver and 12-tooth output unchanged. How does the 12-tooth output gear behave per 1 clockwise turn of the driver? Answer with a single key word, number, tap, or card choice.",
-    "A student swaps the 16-tooth middle idler gear in Train B for a much larger 40-tooth idler gear while keeping the 24-tooth driver and 12-tooth output unchanged. How does the 12-tooth output gear behave per 1 clockwise turn of the driver? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, a student swaps the 16-tooth middle idler gear in Train B for a much larger 40-tooth idler gear while keeping the 24-tooth driver and 12-tooth output unchanged. How does the 12-tooth output gear behave per 1 clockwise turn of the driver? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-reteach", title: "Track direction and rate through gears: another way in",
     skillId: S_aivoEngineering6PredictGearTrain, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train","steps"],
@@ -679,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "Count gear teeth like moving chain links: one tooth on the driver can push only one tooth on the next gear past the contact point. When a 24-tooth gear turns once, 24 teeth pass through the mesh, forcing a 12-tooth gear to spin twice (24 / 12 = 2) so 24 of its teeth pass too! Even if a middle idler sits between them, those exact 24 teeth still move through the idler into the final gear. Track direction by alternating CW, CCW, CW along each mesh. Follow the worked example step by step; replay or pause any part before continuing.",
     "Count gear teeth like moving chain links: one tooth on the driver can push only one tooth on the next gear past the contact point. When a 24-tooth gear turns once, 24 teeth pass through the mesh, forcing a 12-tooth gear to spin twice (24 / 12 = 2) so 24 of its teeth pass too! Even if a middle idler sits between them, those exact 24 teeth still move through the idler into the final gear. Track direction by alternating CW, CCW, CW along each mesh. Listen or read along; use a key word, tap, or card when ready.",
-    "Count gear teeth like moving chain links: one tooth on the driver can push only one tooth on the next gear past the contact point. When a 24-tooth gear turns once, 24 teeth pass through the mesh, forcing a 12-tooth gear to spin twice (24 / 12 = 2) so 24 of its teeth pass too! Even if a middle idler sits between them, those exact 24 teeth still move through the idler into the final gear. Track direction by alternating CW, CCW, CW along each mesh. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log mirroring the lesson board while reading aloud; no response is required yet. Say: Count gear teeth like moving chain links: one tooth on the driver can push only one tooth on the next gear past the contact point. When a 24-tooth gear turns once, 24 teeth pass through the mesh, forcing a 12-tooth gear to spin twice (24 / 12 = 2) so 24 of its teeth pass too! Even if a middle idler sits between them, those exact 24 teeth still move through the idler into the final gear. Track direction by alternating CW, CCW, CW along each mesh.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-transfer", title: "Track direction and rate through gears: hand-cranked kitchen mixer",
     skillId: S_aivoEngineering6PredictGearTrain, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -693,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "A manual egg beater uses a 45-tooth hand-crank gear meshed directly with a 15-tooth beater gear. When a cook turns the crank 1 revolution clockwise, what does the beater gear do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A manual egg beater uses a 45-tooth hand-crank gear meshed directly with a 15-tooth beater gear. When a cook turns the crank 1 revolution clockwise, what does the beater gear do? Answer with a single key word, number, tap, or card choice.",
-    "A manual egg beater uses a 45-tooth hand-crank gear meshed directly with a 15-tooth beater gear. When a cook turns the crank 1 revolution clockwise, what does the beater gear do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, a manual egg beater uses a 45-tooth hand-crank gear meshed directly with a 15-tooth beater gear. When a cook turns the crank 1 revolution clockwise, what does the beater gear do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-gear-train-show", title: "Track direction and rate through gears: show what you know",
     skillId: S_aivoEngineering6PredictGearTrain, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-gear-train","rubric-cards","help-cards"],
@@ -707,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "A four-gear simple train connects in order: 10T driver (CCW) -> 20T -> 30T -> 40T output. If the 10-tooth driver turns 8 full revolutions counterclockwise, predict the motion of the 40-tooth output gear. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A four-gear simple train connects in order: 10T driver (CCW) -> 20T -> 30T -> 40T output. If the 10-tooth driver turns 8 full revolutions counterclockwise, predict the motion of the 40-tooth output gear. Answer with a single key word, number, tap, or card choice.",
-    "A four-gear simple train connects in order: 10T driver (CCW) -> 20T -> 30T -> 40T output. If the 10-tooth driver turns 8 full revolutions counterclockwise, predict the motion of the 40-tooth output gear. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic spur gears (10T, 12T, 16T, 20T, 24T, 30T, 36T, 40T), pegboard axles, dry-erase marker flags, and a gear-train log on the desk, a four-gear simple train connects in order: 10T driver (CCW) -> 20T -> 30T -> 40T output. If the 10-tooth driver turns 8 full revolutions counterclockwise, predict the motion of the 40-tooth output gear. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-instruction", title: "Find the balance limit of a tilted tower: worked example",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point","steps"],
@@ -719,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "A rigid tower stays upright on a slope as long as a vertical plumb line dropped straight down from its center of mass (balance point) falls inside its base footprint. The exact tipping point arrives the instant tilt moves that plumb line past the downhill edge of the base. Two geometric factors control how far a tower can lean before tipping: base width and center-of-mass height. As the Tilt-Board Stability Log shows, lowering the center of mass from 10 cm to 5 cm (Tower 2) or widening the base from 10 cm to 20 cm (Tower 4) raises the tipping angle from 27° up to 45°. Follow the worked example step by step; replay or pause any part before continuing.",
     "A rigid tower stays upright on a slope as long as a vertical plumb line dropped straight down from its center of mass (balance point) falls inside its base footprint. The exact tipping point arrives the instant tilt moves that plumb line past the downhill edge of the base. Two geometric factors control how far a tower can lean before tipping: base width and center-of-mass height. As the Tilt-Board Stability Log shows, lowering the center of mass from 10 cm to 5 cm (Tower 2) or widening the base from 10 cm to 20 cm (Tower 4) raises the tipping angle from 27° up to 45°. Listen or read along; use a key word, tap, or card when ready.",
-    "A rigid tower stays upright on a slope as long as a vertical plumb line dropped straight down from its center of mass (balance point) falls inside its base footprint. The exact tipping point arrives the instant tilt moves that plumb line past the downhill edge of the base. Two geometric factors control how far a tower can lean before tipping: base width and center-of-mass height. As the Tilt-Board Stability Log shows, lowering the center of mass from 10 cm to 5 cm (Tower 2) or widening the base from 10 cm to 20 cm (Tower 4) raises the tipping angle from 27° up to 45°. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log mirroring the lesson board while reading aloud; no response is required yet. Say: A rigid tower stays upright on a slope as long as a vertical plumb line dropped straight down from its center of mass (balance point) falls inside its base footprint. The exact tipping point arrives the instant tilt moves that plumb line past the downhill edge of the base. Two geometric factors control how far a tower can lean before tipping: base width and center-of-mass height. As the Tilt-Board Stability Log shows, lowering the center of mass from 10 cm to 5 cm (Tower 2) or widening the base from 10 cm to 20 cm (Tower 4) raises the tipping angle from 27° up to 45°.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-guided", title: "Find the balance limit of a tilted tower: guided practice",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point","steps"],
@@ -732,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "According to the Tilt-Board Stability Log, why did Tower 3 tip at 18° while Tower 1 with the exact same 10 cm base stayed upright until 27°? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Tilt-Board Stability Log, why did Tower 3 tip at 18° while Tower 1 with the exact same 10 cm base stayed upright until 27°? Answer with a single key word, number, tap, or card choice.",
-    "According to the Tilt-Board Stability Log, why did Tower 3 tip at 18° while Tower 1 with the exact same 10 cm base stayed upright until 27°? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, according to the Tilt-Board Stability Log, why did Tower 3 tip at 18° while Tower 1 with the exact same 10 cm base stayed upright until 27°? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-independent", title: "Find the balance limit of a tilted tower: independent check",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point"],
@@ -745,10 +646,8 @@ const activities: Activity[] = [
   }, [
     "Compare Tower 2 and Tower 4 on the Tilt-Board Stability Log. Both reach an identical 45° tipping limit through two different design changes. What geometric ratio do both towers share? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Tower 2 and Tower 4 on the Tilt-Board Stability Log. Both reach an identical 45° tipping limit through two different design changes. What geometric ratio do both towers share? Answer with a single key word, number, tap, or card choice.",
-    "Compare Tower 2 and Tower 4 on the Tilt-Board Stability Log. Both reach an identical 45° tipping limit through two different design changes. What geometric ratio do both towers share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, compare Tower 2 and Tower 4 on the Tilt-Board Stability Log. Both reach an identical 45° tipping limit through two different design changes. What geometric ratio do both towers share? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-match", title: "Find the balance limit of a tilted tower: sort and match",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point"],
@@ -763,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural change on a 10 cm model tower to how it shifts the tipping angle on a non-slip tilt ramp. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural change on a 10 cm model tower to how it shifts the tipping angle on a non-slip tilt ramp. Tap, slide, or name each matching pair.",
-    "Match each structural change on a 10 cm model tower to how it shifts the tipping angle on a non-slip tilt ramp. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, match each structural change on a 10 cm model tower to how it shifts the tipping angle on a non-slip tilt ramp. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-check", title: "Find the balance limit of a tilted tower: formative check",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point","rubric-cards"],
@@ -776,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "A student marks a cardboard tower's balance point at height 8 cm above a 16 cm wide base (half-base = 8 cm) and hangs a plumb string from that mark. At what tilt angle will the plumb line reach the downhill edge and tip the tower? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student marks a cardboard tower's balance point at height 8 cm above a 16 cm wide base (half-base = 8 cm) and hangs a plumb string from that mark. At what tilt angle will the plumb line reach the downhill edge and tip the tower? Answer with a single key word, number, tap, or card choice.",
-    "A student marks a cardboard tower's balance point at height 8 cm above a 16 cm wide base (half-base = 8 cm) and hangs a plumb string from that mark. At what tilt angle will the plumb line reach the downhill edge and tip the tower? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, a student marks a cardboard tower's balance point at height 8 cm above a 16 cm wide base (half-base = 8 cm) and hangs a plumb string from that mark. At what tilt angle will the plumb line reach the downhill edge and tip the tower? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-reteach", title: "Find the balance limit of a tilted tower: another way in",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point","steps"],
@@ -788,10 +683,8 @@ const activities: Activity[] = [
   }, [
     "Hold a plumb string right against the tower's marked balance point as you slowly raise the tilt board. Gravity always pulls that string straight down toward the floor, even as the tower leans sideways. As long as the string points inside the bottom edge of the tower, gravity pulls the tower back flat onto the ramp. The moment the string crosses outside the downhill corner, gravity pulls the tower over onto its side. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hold a plumb string right against the tower's marked balance point as you slowly raise the tilt board. Gravity always pulls that string straight down toward the floor, even as the tower leans sideways. As long as the string points inside the bottom edge of the tower, gravity pulls the tower back flat onto the ramp. The moment the string crosses outside the downhill corner, gravity pulls the tower over onto its side. Listen or read along; use a key word, tap, or card when ready.",
-    "Hold a plumb string right against the tower's marked balance point as you slowly raise the tilt board. Gravity always pulls that string straight down toward the floor, even as the tower leans sideways. As long as the string points inside the bottom edge of the tower, gravity pulls the tower back flat onto the ramp. The moment the string crosses outside the downhill corner, gravity pulls the tower over onto its side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log mirroring the lesson board while reading aloud; no response is required yet. Say: Hold a plumb string right against the tower's marked balance point as you slowly raise the tilt board. Gravity always pulls that string straight down toward the floor, even as the tower leans sideways. As long as the string points inside the bottom edge of the tower, gravity pulls the tower back flat onto the ramp. The moment the string crosses outside the downhill corner, gravity pulls the tower over onto its side.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-transfer", title: "Find the balance limit of a tilted tower: hillside trail utility cart",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -802,10 +695,8 @@ const activities: Activity[] = [
   }, [
     "Park crews load a narrow utility cart with heavy concrete bags and lightweight plastic cones before crossing a sloped gravel path. How should they pack the cargo to maximize sideways tilt stability? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Park crews load a narrow utility cart with heavy concrete bags and lightweight plastic cones before crossing a sloped gravel path. How should they pack the cargo to maximize sideways tilt stability? Answer with a single key word, number, tap, or card choice.",
-    "Park crews load a narrow utility cart with heavy concrete bags and lightweight plastic cones before crossing a sloped gravel path. How should they pack the cargo to maximize sideways tilt stability? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, park crews load a narrow utility cart with heavy concrete bags and lightweight plastic cones before crossing a sloped gravel path. How should they pack the cargo to maximize sideways tilt stability? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-predict-tipping-point-show", title: "Find the balance limit of a tilted tower: show what you know",
     skillId: S_aivoEngineering6PredictTippingPoint, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-predict-tipping-point","rubric-cards","help-cards"],
@@ -816,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Two antenna masts have identical 12 cm bases. Mast P places its heavy battery near the base (CoM height = 6 cm); Mast Q mounts its battery halfway up (CoM height = 18 cm). Which prediction matches a tilt-board test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two antenna masts have identical 12 cm bases. Mast P places its heavy battery near the base (CoM height = 6 cm); Mast Q mounts its battery halfway up (CoM height = 18 cm). Which prediction matches a tilt-board test? Answer with a single key word, number, tap, or card choice.",
-    "Two antenna masts have identical 12 cm bases. Mast P places its heavy battery near the base (CoM height = 6 cm); Mast Q mounts its battery halfway up (CoM height = 18 cm). Which prediction matches a tilt-board test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam-core model towers, steel ballast washers, plumb-line string with paperclip bob, hinged tilt board with protractor, and stability log on the desk, two antenna masts have identical 12 cm bases. Mast P places its heavy battery near the base (CoM height = 6 cm); Mast Q mounts its battery halfway up (CoM height = 18 cm). Which prediction matches a tilt-board test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-instruction", title: "Choose the safe response to a circuit hazard: worked example",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards","steps"],
@@ -828,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "Engineering workshops separate harmless low-voltage battery circuits (1.5 V to 9 V DC) from wall-outlet mains power (120 V AC), which carries enough voltage and current to cause lethal electric shock or start a fire. Three classic lab hazards require immediate action: frayed insulation exposing live metal, water near energized connectors (since mineral-rich tap water conducts current), and daisy-chained or overloaded power strips whose internal conductors overheat and melt insulation. If you spot any mains electrical hazard, never touch the damaged cord or wet area with bare hands—keep clear, warn teammates, and notify the teacher or lab supervisor immediately so power can be shut off safely and the tool tagged out. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineering workshops separate harmless low-voltage battery circuits (1.5 V to 9 V DC) from wall-outlet mains power (120 V AC), which carries enough voltage and current to cause lethal electric shock or start a fire. Three classic lab hazards require immediate action: frayed insulation exposing live metal, water near energized connectors (since mineral-rich tap water conducts current), and daisy-chained or overloaded power strips whose internal conductors overheat and melt insulation. If you spot any mains electrical hazard, never touch the damaged cord or wet area with bare hands—keep clear, warn teammates, and notify the teacher or lab supervisor immediately so power can be shut off safely and the tool tagged out. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineering workshops separate harmless low-voltage battery circuits (1.5 V to 9 V DC) from wall-outlet mains power (120 V AC), which carries enough voltage and current to cause lethal electric shock or start a fire. Three classic lab hazards require immediate action: frayed insulation exposing live metal, water near energized connectors (since mineral-rich tap water conducts current), and daisy-chained or overloaded power strips whose internal conductors overheat and melt insulation. If you spot any mains electrical hazard, never touch the damaged cord or wet area with bare hands—keep clear, warn teammates, and notify the teacher or lab supervisor immediately so power can be shut off safely and the tool tagged out. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Engineering workshops separate harmless low-voltage battery circuits (1.5 V to 9 V DC) from wall-outlet mains power (120 V AC), which carries enough voltage and current to cause lethal electric shock or start a fire. Three classic lab hazards require immediate action: frayed insulation exposing live metal, water near energized connectors (since mineral-rich tap water conducts current), and daisy-chained or overloaded power strips whose internal conductors overheat and melt insulation. If you spot any mains electrical hazard, never touch the damaged cord or wet area with bare hands—keep clear, warn teammates, and notify the teacher or lab supervisor immediately so power can be shut off safely and the tool tagged out.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-guided", title: "Choose the safe response to a circuit hazard: guided practice",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards","steps"],
@@ -841,10 +728,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Makerspace Room 204 Electrical Inspection Sheet. Which station shows a safe low-voltage setup, and what makes Station 1 hazardous? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Makerspace Room 204 Electrical Inspection Sheet. Which station shows a safe low-voltage setup, and what makes Station 1 hazardous? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Makerspace Room 204 Electrical Inspection Sheet. Which station shows a safe low-voltage setup, and what makes Station 1 hazardous? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, inspect the Makerspace Room 204 Electrical Inspection Sheet. Which station shows a safe low-voltage setup, and what makes Station 1 hazardous? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-independent", title: "Choose the safe response to a circuit hazard: independent check",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards"],
@@ -854,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "At Station 2 on the Makerspace Room 204 Electrical Inspection Sheet, the daisy-chained power strip feels noticeably warm. Why is that setup an electrical fire hazard, and what is the safe response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At Station 2 on the Makerspace Room 204 Electrical Inspection Sheet, the daisy-chained power strip feels noticeably warm. Why is that setup an electrical fire hazard, and what is the safe response? Answer with a single key word, number, tap, or card choice.",
-    "At Station 2 on the Makerspace Room 204 Electrical Inspection Sheet, the daisy-chained power strip feels noticeably warm. Why is that setup an electrical fire hazard, and what is the safe response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, at Station 2 on the Makerspace Room 204 Electrical Inspection Sheet, the daisy-chained power strip feels noticeably warm. Why is that setup an electrical fire hazard, and what is the safe response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-match", title: "Choose the safe response to a circuit hazard: sort and match",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards"],
@@ -872,10 +755,8 @@ const activities: Activity[] = [
   }, [
     "Match each workshop electrical hazard to the specific danger it creates and the right safe response. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each workshop electrical hazard to the specific danger it creates and the right safe response. Tap, slide, or name each matching pair.",
-    "Match each workshop electrical hazard to the specific danger it creates and the right safe response. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, match each workshop electrical hazard to the specific danger it creates and the right safe response. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-check", title: "Choose the safe response to a circuit hazard: formative check",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards","rubric-cards"],
@@ -885,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "You arrive at Station 3 and see water creeping toward a plugged-in extension cord on the metal bench. Which step should you take first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You arrive at Station 3 and see water creeping toward a plugged-in extension cord on the metal bench. Which step should you take first? Answer with a single key word, number, tap, or card choice.",
-    "You arrive at Station 3 and see water creeping toward a plugged-in extension cord on the metal bench. Which step should you take first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, you arrive at Station 3 and see water creeping toward a plugged-in extension cord on the metal bench. Which step should you take first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-reteach", title: "Choose the safe response to a circuit hazard: another way in",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards","steps"],
@@ -897,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Memorize a three-step electrical safety protocol: Pause, Keep Clear, Report. First, pause work and treat any 120 V wall outlet, extension cord, or power strip with respect—never fix a frayed mains cord with classroom tape or grab a wet plug. Second, keep yourself and classmates clear of spilled liquids or warm overloaded strips. Third, report the hazard to the teacher or custodian, who can de-energize the circuit safely and remove damaged gear from service. Follow the worked example step by step; replay or pause any part before continuing.",
     "Memorize a three-step electrical safety protocol: Pause, Keep Clear, Report. First, pause work and treat any 120 V wall outlet, extension cord, or power strip with respect—never fix a frayed mains cord with classroom tape or grab a wet plug. Second, keep yourself and classmates clear of spilled liquids or warm overloaded strips. Third, report the hazard to the teacher or custodian, who can de-energize the circuit safely and remove damaged gear from service. Listen or read along; use a key word, tap, or card when ready.",
-    "Memorize a three-step electrical safety protocol: Pause, Keep Clear, Report. First, pause work and treat any 120 V wall outlet, extension cord, or power strip with respect—never fix a frayed mains cord with classroom tape or grab a wet plug. Second, keep yourself and classmates clear of spilled liquids or warm overloaded strips. Third, report the hazard to the teacher or custodian, who can de-energize the circuit safely and remove damaged gear from service. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Memorize a three-step electrical safety protocol: Pause, Keep Clear, Report. First, pause work and treat any 120 V wall outlet, extension cord, or power strip with respect—never fix a frayed mains cord with classroom tape or grab a wet plug. Second, keep yourself and classmates clear of spilled liquids or warm overloaded strips. Third, report the hazard to the teacher or custodian, who can de-energize the circuit safely and remove damaged gear from service.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-transfer", title: "Choose the safe response to a circuit hazard: home homework desk setup",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -911,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "While setting up a desk lamp and laptop charger at home, you notice the lamp's plug prongs are bent loose and the cord insulation near the base is split open showing copper strands. What is the safest decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While setting up a desk lamp and laptop charger at home, you notice the lamp's plug prongs are bent loose and the cord insulation near the base is split open showing copper strands. What is the safest decision? Answer with a single key word, number, tap, or card choice.",
-    "While setting up a desk lamp and laptop charger at home, you notice the lamp's plug prongs are bent loose and the cord insulation near the base is split open showing copper strands. What is the safest decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, while setting up a desk lamp and laptop charger at home, you notice the lamp's plug prongs are bent loose and the cord insulation near the base is split open showing copper strands. What is the safest decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-spot-electrical-hazards-show", title: "Choose the safe response to a circuit hazard: show what you know",
     skillId: S_aivoEngineering6SpotElectricalHazards, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-spot-electrical-hazards","rubric-cards","help-cards"],
@@ -925,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "During a pre-lab safety walk, a student spots a space heater plugged into a crowded power strip alongside a hot glue gun, plus a cracked cord on a drill charger. Which action log reflects sound electrical safety? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a pre-lab safety walk, a student spots a space heater plugged into a crowded power strip alongside a hot glue gun, plus a cracked cord on a drill charger. Which action log reflects sound electrical safety? Answer with a single key word, number, tap, or card choice.",
-    "During a pre-lab safety walk, a student spots a space heater plugged into a crowded power strip alongside a hot glue gun, plus a cracked cord on a drill charger. Which action log reflects sound electrical safety? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful makerspace safety inspection checklist, electrical hazard scenario cards, lockout/tagout warning tags, and room emergency contact sheet on the desk, during a pre-lab safety walk, a student spots a space heater plugged into a crowded power strip alongside a hot glue gun, plus a cracked cord on a drill charger. Which action log reflects sound electrical safety? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-instruction", title: "Place a meter in the right part of a circuit: worked example",
     skillId: S_aivoEngineering6UseMultimeter, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-use-multimeter","steps"],
@@ -937,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "A digital multimeter measures voltage, current, or resistance, yet each setting requires a distinct way of connecting to the circuit. To measure voltage (V DC), touch the probes across two points in parallel—without breaking any wire—because a voltmeter has very high internal resistance and draws almost zero current. To measure current (mA or A DC), open the circuit path and insert the meter in series so the branch current flows right through the meter. Never touch an ammeter across a battery or load in parallel: its near-zero internal resistance creates a direct short circuit that blows the meter's fuse. Follow the worked example step by step; replay or pause any part before continuing.",
     "A digital multimeter measures voltage, current, or resistance, yet each setting requires a distinct way of connecting to the circuit. To measure voltage (V DC), touch the probes across two points in parallel—without breaking any wire—because a voltmeter has very high internal resistance and draws almost zero current. To measure current (mA or A DC), open the circuit path and insert the meter in series so the branch current flows right through the meter. Never touch an ammeter across a battery or load in parallel: its near-zero internal resistance creates a direct short circuit that blows the meter's fuse. Listen or read along; use a key word, tap, or card when ready.",
-    "A digital multimeter measures voltage, current, or resistance, yet each setting requires a distinct way of connecting to the circuit. To measure voltage (V DC), touch the probes across two points in parallel—without breaking any wire—because a voltmeter has very high internal resistance and draws almost zero current. To measure current (mA or A DC), open the circuit path and insert the meter in series so the branch current flows right through the meter. Never touch an ammeter across a battery or load in parallel: its near-zero internal resistance creates a direct short circuit that blows the meter's fuse. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board mirroring the lesson board while reading aloud; no response is required yet. Say: A digital multimeter measures voltage, current, or resistance, yet each setting requires a distinct way of connecting to the circuit. To measure voltage (V DC), touch the probes across two points in parallel—without breaking any wire—because a voltmeter has very high internal resistance and draws almost zero current. To measure current (mA or A DC), open the circuit path and insert the meter in series so the branch current flows right through the meter. Never touch an ammeter across a battery or load in parallel: its near-zero internal resistance creates a direct short circuit that blows the meter's fuse.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-guided", title: "Place a meter in the right part of a circuit: guided practice",
     skillId: S_aivoEngineering6UseMultimeter, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-use-multimeter","steps"],
@@ -950,10 +821,8 @@ const activities: Activity[] = [
   }, [
     "According to the Digital Multimeter Bench Guide, how must you wire the multimeter in Check 2 to measure the 30 mA flowing through the 150 Ω resistor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Digital Multimeter Bench Guide, how must you wire the multimeter in Check 2 to measure the 30 mA flowing through the 150 Ω resistor? Answer with a single key word, number, tap, or card choice.",
-    "According to the Digital Multimeter Bench Guide, how must you wire the multimeter in Check 2 to measure the 30 mA flowing through the 150 Ω resistor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, according to the Digital Multimeter Bench Guide, how must you wire the multimeter in Check 2 to measure the 30 mA flowing through the 150 Ω resistor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-independent", title: "Place a meter in the right part of a circuit: independent check",
     skillId: S_aivoEngineering6UseMultimeter, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-use-multimeter"],
@@ -963,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "A student leaves their multimeter dial on 200 mA DC and presses the two probes directly onto the positive and negative terminals of the 4.5 V battery pack. What happens inside the circuit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student leaves their multimeter dial on 200 mA DC and presses the two probes directly onto the positive and negative terminals of the 4.5 V battery pack. What happens inside the circuit? Answer with a single key word, number, tap, or card choice.",
-    "A student leaves their multimeter dial on 200 mA DC and presses the two probes directly onto the positive and negative terminals of the 4.5 V battery pack. What happens inside the circuit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, a student leaves their multimeter dial on 200 mA DC and presses the two probes directly onto the positive and negative terminals of the 4.5 V battery pack. What happens inside the circuit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-match", title: "Place a meter in the right part of a circuit: sort and match",
     skillId: S_aivoEngineering6UseMultimeter, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-use-multimeter"],
@@ -981,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Match each multimeter measurement goal to the proper meter dial mode and circuit connection. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multimeter measurement goal to the proper meter dial mode and circuit connection. Tap, slide, or name each matching pair.",
-    "Match each multimeter measurement goal to the proper meter dial mode and circuit connection. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, match each multimeter measurement goal to the proper meter dial mode and circuit connection. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-check", title: "Place a meter in the right part of a circuit: formative check",
     skillId: S_aivoEngineering6UseMultimeter, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-use-multimeter","rubric-cards"],
@@ -994,10 +859,8 @@ const activities: Activity[] = [
   }, [
     "You want to verify that an unlabeled resistor from a storage tray really equals 150 Ω before wiring it into a powered circuit. Which procedure gives a valid resistance reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to verify that an unlabeled resistor from a storage tray really equals 150 Ω before wiring it into a powered circuit. Which procedure gives a valid resistance reading? Answer with a single key word, number, tap, or card choice.",
-    "You want to verify that an unlabeled resistor from a storage tray really equals 150 Ω before wiring it into a powered circuit. Which procedure gives a valid resistance reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, you want to verify that an unlabeled resistor from a storage tray really equals 150 Ω before wiring it into a powered circuit. Which procedure gives a valid resistance reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-reteach", title: "Place a meter in the right part of a circuit: another way in",
     skillId: S_aivoEngineering6UseMultimeter, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-6-use-multimeter","steps"],
@@ -1006,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "Remember the simple memory rule: 'Voltmeter straddles, Ammeter splices.' Voltage is a difference between two locations—like measuring the height difference across a waterfall—so the probes straddle the part in parallel without disconnecting anything. Current is flow passing through a pipe—like a waterwheel counting gallons—so you must open the pipe and splice the ammeter in series so every drop goes through the wheel. Always switch back to V DC or OFF when finished so nobody accidentally shorts a circuit on the next test. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the simple memory rule: 'Voltmeter straddles, Ammeter splices.' Voltage is a difference between two locations—like measuring the height difference across a waterfall—so the probes straddle the part in parallel without disconnecting anything. Current is flow passing through a pipe—like a waterwheel counting gallons—so you must open the pipe and splice the ammeter in series so every drop goes through the wheel. Always switch back to V DC or OFF when finished so nobody accidentally shorts a circuit on the next test. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the simple memory rule: 'Voltmeter straddles, Ammeter splices.' Voltage is a difference between two locations—like measuring the height difference across a waterfall—so the probes straddle the part in parallel without disconnecting anything. Current is flow passing through a pipe—like a waterwheel counting gallons—so you must open the pipe and splice the ammeter in series so every drop goes through the wheel. Always switch back to V DC or OFF when finished so nobody accidentally shorts a circuit on the next test. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the simple memory rule: 'Voltmeter straddles, Ammeter splices.' Voltage is a difference between two locations—like measuring the height difference across a waterfall—so the probes straddle the part in parallel without disconnecting anything. Current is flow passing through a pipe—like a waterwheel counting gallons—so you must open the pipe and splice the ammeter in series so every drop goes through the wheel. Always switch back to V DC or OFF when finished so nobody accidentally shorts a circuit on the next test.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-transfer", title: "Place a meter in the right part of a circuit: solar-car pit bench check",
     skillId: S_aivoEngineering6UseMultimeter, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -1020,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Before a solar-car test run, a student wants to check how much voltage the solar panel supplies to the motor terminals while the wheels are spinning. How should they connect the multimeter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a solar-car test run, a student wants to check how much voltage the solar panel supplies to the motor terminals while the wheels are spinning. How should they connect the multimeter? Answer with a single key word, number, tap, or card choice.",
-    "Before a solar-car test run, a student wants to check how much voltage the solar panel supplies to the motor terminals while the wheels are spinning. How should they connect the multimeter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, before a solar-car test run, a student wants to check how much voltage the solar panel supplies to the motor terminals while the wheels are spinning. How should they connect the multimeter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-aivo-engineering-6-use-multimeter-show", title: "Place a meter in the right part of a circuit: show what you know",
     skillId: S_aivoEngineering6UseMultimeter, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-6-use-multimeter","rubric-cards","help-cards"],
@@ -1034,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "Look at two lab notes for the 4.5 V / 150 Ω bench circuit. Note P: 'Dial on V DC, probes on A and B -> 4.5 V.' Note Q: 'Dial on mA DC, loop opened before node A, probes bridged across gap -> 30 mA.' Which evaluation is right? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two lab notes for the 4.5 V / 150 Ω bench circuit. Note P: 'Dial on V DC, probes on A and B -> 4.5 V.' Note Q: 'Dial on mA DC, loop opened before node A, probes bridged across gap -> 30 mA.' Which evaluation is right? Answer with a single key word, number, tap, or card choice.",
-    "Look at two lab notes for the 4.5 V / 150 Ω bench circuit. Note P: 'Dial on V DC, probes on A and B -> 4.5 V.' Note Q: 'Dial on mA DC, loop opened before node A, probes bridged across gap -> 30 mA.' Which evaluation is right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a digital multimeter with red and black test leads, a 4.5 V battery pack, a toggle switch, a 150 Ω resistor, and a circuit wiring board on the desk, look at two lab notes for the 4.5 V / 150 Ω bench circuit. Note P: 'Dial on V DC, probes on A and B -> 4.5 V.' Note Q: 'Dial on mA DC, loop opened before node A, probes bridged across gap -> 30 mA.' Which evaluation is right? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-instruction", title: "Screen designs before scoring them: worked example",
     skillId: S_ngssMsEts12ConstraintScreen, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen","steps"],
@@ -1046,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating rival engineering designs under NGSS MS-ETS1-2, systematic teams always run a constraint screen BEFORE scoring criteria. Constraints are strict pass-or-fail boundaries—such as budget caps, maximum mass, or safety regulations—that every acceptable solution must satisfy. Criteria are desirable performance goals—such as cold retention or durability—used to rank the surviving designs. In the lunch-box table, Designs Beta ($14.25 > $12.00) and Delta (460 g > 400 g) fail hard constraints, so they are screened out first; comparing only feasible Designs Alpha (13/15) and Gamma (12/15) then selects Alpha cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating rival engineering designs under NGSS MS-ETS1-2, systematic teams always run a constraint screen BEFORE scoring criteria. Constraints are strict pass-or-fail boundaries—such as budget caps, maximum mass, or safety regulations—that every acceptable solution must satisfy. Criteria are desirable performance goals—such as cold retention or durability—used to rank the surviving designs. In the lunch-box table, Designs Beta ($14.25 > $12.00) and Delta (460 g > 400 g) fail hard constraints, so they are screened out first; comparing only feasible Designs Alpha (13/15) and Gamma (12/15) then selects Alpha cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating rival engineering designs under NGSS MS-ETS1-2, systematic teams always run a constraint screen BEFORE scoring criteria. Constraints are strict pass-or-fail boundaries—such as budget caps, maximum mass, or safety regulations—that every acceptable solution must satisfy. Criteria are desirable performance goals—such as cold retention or durability—used to rank the surviving designs. In the lunch-box table, Designs Beta ($14.25 > $12.00) and Delta (460 g > 400 g) fail hard constraints, so they are screened out first; comparing only feasible Designs Alpha (13/15) and Gamma (12/15) then selects Alpha cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating rival engineering designs under NGSS MS-ETS1-2, systematic teams always run a constraint screen BEFORE scoring criteria. Constraints are strict pass-or-fail boundaries—such as budget caps, maximum mass, or safety regulations—that every acceptable solution must satisfy. Criteria are desirable performance goals—such as cold retention or durability—used to rank the surviving designs. In the lunch-box table, Designs Beta ($14.25 > $12.00) and Delta (460 g > 400 g) fail hard constraints, so they are screened out first; comparing only feasible Designs Alpha (13/15) and Gamma (12/15) then selects Alpha cleanly.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-guided", title: "Screen designs before scoring them: guided practice",
     skillId: S_ngssMsEts12ConstraintScreen, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen","steps"],
@@ -1059,10 +914,8 @@ const activities: Activity[] = [
   }, [
     "Apply the Hard Constraints from the Insulated Lunch-Box Redesign Brief first. Which two designs pass the constraint screen and move on to criteria scoring? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the Hard Constraints from the Insulated Lunch-Box Redesign Brief first. Which two designs pass the constraint screen and move on to criteria scoring? Answer with a single key word, number, tap, or card choice.",
-    "Apply the Hard Constraints from the Insulated Lunch-Box Redesign Brief first. Which two designs pass the constraint screen and move on to criteria scoring? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, apply the Hard Constraints from the Insulated Lunch-Box Redesign Brief first. Which two designs pass the constraint screen and move on to criteria scoring? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-independent", title: "Screen designs before scoring them: independent check",
     skillId: S_ngssMsEts12ConstraintScreen, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen"],
@@ -1072,10 +925,8 @@ const activities: Activity[] = [
   }, [
     "Why would a scoring rubric that skipped the constraint screen pick the wrong winner from the Insulated Lunch-Box Redesign Brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why would a scoring rubric that skipped the constraint screen pick the wrong winner from the Insulated Lunch-Box Redesign Brief? Answer with a single key word, number, tap, or card choice.",
-    "Why would a scoring rubric that skipped the constraint screen pick the wrong winner from the Insulated Lunch-Box Redesign Brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, why would a scoring rubric that skipped the constraint screen pick the wrong winner from the Insulated Lunch-Box Redesign Brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-match", title: "Screen designs before scoring them: sort and match",
     skillId: S_ngssMsEts12ConstraintScreen, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen"],
@@ -1090,10 +941,8 @@ const activities: Activity[] = [
   }, [
     "Classify each requirement from a school locker-organizer design brief as either a Hard Constraint (pass/fail screen) or a Scored Criterion (ranked trade-off). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each requirement from a school locker-organizer design brief as either a Hard Constraint (pass/fail screen) or a Scored Criterion (ranked trade-off). Tap, slide, or name each matching pair.",
-    "Classify each requirement from a school locker-organizer design brief as either a Hard Constraint (pass/fail screen) or a Scored Criterion (ranked trade-off). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, classify each requirement from a school locker-organizer design brief as either a Hard Constraint (pass/fail screen) or a Scored Criterion (ranked trade-off). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-check", title: "Screen designs before scoring them: formative check",
     skillId: S_ngssMsEts12ConstraintScreen, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen","rubric-cards"],
@@ -1103,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the lunch-box client approves a revised design of Delta that trims 70 g of shell plastic, cutting its mass from 460 g to 390 g while keeping cost at $10.00 and criteria at 14/15. How does that revision change the final ranking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the lunch-box client approves a revised design of Delta that trims 70 g of shell plastic, cutting its mass from 460 g to 390 g while keeping cost at $10.00 and criteria at 14/15. How does that revision change the final ranking? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the lunch-box client approves a revised design of Delta that trims 70 g of shell plastic, cutting its mass from 460 g to 390 g while keeping cost at $10.00 and criteria at 14/15. How does that revision change the final ranking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, suppose the lunch-box client approves a revised design of Delta that trims 70 g of shell plastic, cutting its mass from 460 g to 390 g while keeping cost at $10.00 and criteria at 14/15. How does that revision change the final ranking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-reteach", title: "Screen designs before scoring them: another way in",
     skillId: S_ngssMsEts12ConstraintScreen, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen","steps"],
@@ -1115,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Think of constraint screening as a height-and-ticket gate at an amusement ride, and criteria scoring as picking your favorite seat once you are inside. A rider without a valid ticket cannot claim the front seat no matter how eagerly they want it. In engineering, checking pass/fail constraints first saves scoring effort and prevents a team from choosing an over-budget, unsafe, or oversized proposal just because its raw performance numbers look impressive. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of constraint screening as a height-and-ticket gate at an amusement ride, and criteria scoring as picking your favorite seat once you are inside. A rider without a valid ticket cannot claim the front seat no matter how eagerly they want it. In engineering, checking pass/fail constraints first saves scoring effort and prevents a team from choosing an over-budget, unsafe, or oversized proposal just because its raw performance numbers look impressive. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of constraint screening as a height-and-ticket gate at an amusement ride, and criteria scoring as picking your favorite seat once you are inside. A rider without a valid ticket cannot claim the front seat no matter how eagerly they want it. In engineering, checking pass/fail constraints first saves scoring effort and prevents a team from choosing an over-budget, unsafe, or oversized proposal just because its raw performance numbers look impressive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables mirroring the lesson board while reading aloud; no response is required yet. Say: Think of constraint screening as a height-and-ticket gate at an amusement ride, and criteria scoring as picking your favorite seat once you are inside. A rider without a valid ticket cannot claim the front seat no matter how eagerly they want it. In engineering, checking pass/fail constraints first saves scoring effort and prevents a team from choosing an over-budget, unsafe, or oversized proposal just because its raw performance numbers look impressive.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-transfer", title: "Screen designs before scoring them: community park bike-rack bid",
     skillId: S_ngssMsEts12ConstraintScreen, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -1129,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "A town council evaluates three bike-rack proposals with hard limits of <= $600 cost and rust-proof steel. Bid 1 ($540, rust-proof, 8 bikes), Bid 2 ($720, rust-proof, 14 bikes), and Bid 3 ($490, untreated iron, 10 bikes). Which bid survives the constraint screen? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town council evaluates three bike-rack proposals with hard limits of <= $600 cost and rust-proof steel. Bid 1 ($540, rust-proof, 8 bikes), Bid 2 ($720, rust-proof, 14 bikes), and Bid 3 ($490, untreated iron, 10 bikes). Which bid survives the constraint screen? Answer with a single key word, number, tap, or card choice.",
-    "A town council evaluates three bike-rack proposals with hard limits of <= $600 cost and rust-proof steel. Bid 1 ($540, rust-proof, 8 bikes), Bid 2 ($720, rust-proof, 14 bikes), and Bid 3 ($490, untreated iron, 10 bikes). Which bid survives the constraint screen? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, a town council evaluates three bike-rack proposals with hard limits of <= $600 cost and rust-proof steel. Bid 1 ($540, rust-proof, 8 bikes), Bid 2 ($720, rust-proof, 14 bikes), and Bid 3 ($490, untreated iron, 10 bikes). Which bid survives the constraint screen? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-2-constraint-screen-show", title: "Screen designs before scoring them: show what you know",
     skillId: S_ngssMsEts12ConstraintScreen, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-2-constraint-screen","rubric-cards","help-cards"],
@@ -1143,10 +986,8 @@ const activities: Activity[] = [
   }, [
     "A student team evaluates four portable phone stands under limits of <= $5.00 cost and <= 150 g mass. Stand W ($4.50, 120 g, stability 8/10), Stand X ($6.00, 110 g, stability 10/10), Stand Y ($4.00, 175 g, stability 9/10), Stand Z ($3.80, 130 g, stability 7/10). Which choice follows a systematic constraint-first process? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student team evaluates four portable phone stands under limits of <= $5.00 cost and <= 150 g mass. Stand W ($4.50, 120 g, stability 8/10), Stand X ($6.00, 110 g, stability 10/10), Stand Y ($4.00, 175 g, stability 9/10), Stand Z ($3.80, 130 g, stability 7/10). Which choice follows a systematic constraint-first process? Answer with a single key word, number, tap, or card choice.",
-    "A student team evaluates four portable phone stands under limits of <= $5.00 cost and <= 150 g mass. Stand W ($4.50, 120 g, stability 8/10), Stand X ($6.00, 110 g, stability 10/10), Stand Y ($4.00, 175 g, stability 9/10), Stand Z ($3.80, 130 g, stability 7/10). Which choice follows a systematic constraint-first process? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design brief cards, pass/fail constraint checklists, weighted criteria rubrics, and prototype spec tables on the desk, a student team evaluates four portable phone stands under limits of <= $5.00 cost and <= 150 g mass. Stand W ($4.50, 120 g, stability 8/10), Stand X ($6.00, 110 g, stability 10/10), Stand Y ($4.00, 175 g, stability 9/10), Stand Z ($3.80, 130 g, stability 7/10). Which choice follows a systematic constraint-first process? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-instruction", title: "Build a model that can answer a test question: worked example",
     skillId: S_ngssMsEts14DataModel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-data-model","steps"],
@@ -1155,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Under NGSS MS-ETS1-4, an engineering model is built to generate reliable quantitative data that guides iterative optimization—not just to look neat on display. A strong test model holds non-test factors constant (same fan distance, same 3-blade hub, same 200 Ω load), lets you adjust ONE setting smoothly (blade pitch angle), and measures a repeatable numerical output (voltage across three trials per setting). In the turbine log, mean output climbs from 1.15 V at 10° to a peak of 2.40 V at 30°, then drops to 1.94 V at 40°, telling the designer exactly where to run finer follow-up tests. Follow the worked example step by step; replay or pause any part before continuing.",
     "Under NGSS MS-ETS1-4, an engineering model is built to generate reliable quantitative data that guides iterative optimization—not just to look neat on display. A strong test model holds non-test factors constant (same fan distance, same 3-blade hub, same 200 Ω load), lets you adjust ONE setting smoothly (blade pitch angle), and measures a repeatable numerical output (voltage across three trials per setting). In the turbine log, mean output climbs from 1.15 V at 10° to a peak of 2.40 V at 30°, then drops to 1.94 V at 40°, telling the designer exactly where to run finer follow-up tests. Listen or read along; use a key word, tap, or card when ready.",
-    "Under NGSS MS-ETS1-4, an engineering model is built to generate reliable quantitative data that guides iterative optimization—not just to look neat on display. A strong test model holds non-test factors constant (same fan distance, same 3-blade hub, same 200 Ω load), lets you adjust ONE setting smoothly (blade pitch angle), and measures a repeatable numerical output (voltage across three trials per setting). In the turbine log, mean output climbs from 1.15 V at 10° to a peak of 2.40 V at 30°, then drops to 1.94 V at 40°, telling the designer exactly where to run finer follow-up tests. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Under NGSS MS-ETS1-4, an engineering model is built to generate reliable quantitative data that guides iterative optimization—not just to look neat on display. A strong test model holds non-test factors constant (same fan distance, same 3-blade hub, same 200 Ω load), lets you adjust ONE setting smoothly (blade pitch angle), and measures a repeatable numerical output (voltage across three trials per setting). In the turbine log, mean output climbs from 1.15 V at 10° to a peak of 2.40 V at 30°, then drops to 1.94 V at 40°, telling the designer exactly where to run finer follow-up tests.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-guided", title: "Build a model that can answer a test question: guided practice",
     skillId: S_ngssMsEts14DataModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-data-model","steps"],
@@ -1168,10 +1007,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log. Why did the team keep fan distance at 40 cm and run three trials at every pitch angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log. Why did the team keep fan distance at 40 cm and run three trials at every pitch angle? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log. Why did the team keep fan distance at 40 cm and run three trials at every pitch angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, inspect the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log. Why did the team keep fan distance at 40 cm and run three trials at every pitch angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-independent", title: "Build a model that can answer a test question: independent check",
     skillId: S_ngssMsEts14DataModel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-data-model"],
@@ -1181,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Based on the trend in the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log (1.15 V at 10°, 1.84 V at 20°, 2.40 V at 30°, 1.94 V at 40°), what is the smartest next iterative test to find the true peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the trend in the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log (1.15 V at 10°, 1.84 V at 20°, 2.40 V at 30°, 1.94 V at 40°), what is the smartest next iterative test to find the true peak? Answer with a single key word, number, tap, or card choice.",
-    "Based on the trend in the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log (1.15 V at 10°, 1.84 V at 20°, 2.40 V at 30°, 1.94 V at 40°), what is the smartest next iterative test to find the true peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, based on the trend in the Mini Wind-Turbine Blade-Pitch Test Rig & Trial Log (1.15 V at 10°, 1.84 V at 20°, 2.40 V at 30°, 1.94 V at 40°), what is the smartest next iterative test to find the true peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-match", title: "Build a model that can answer a test question: sort and match",
     skillId: S_ngssMsEts14DataModel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-data-model"],
@@ -1199,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Sort each feature of a student's parachute drop-test model into whether it improves data quality or undermines reliable optimization. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each feature of a student's parachute drop-test model into whether it improves data quality or undermines reliable optimization. Tap, slide, or name each matching pair.",
-    "Sort each feature of a student's parachute drop-test model into whether it improves data quality or undermines reliable optimization. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, sort each feature of a student's parachute drop-test model into whether it improves data quality or undermines reliable optimization. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-check", title: "Build a model that can answer a test question: formative check",
     skillId: S_ngssMsEts14DataModel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-data-model","rubric-cards"],
@@ -1212,10 +1045,8 @@ const activities: Activity[] = [
   }, [
     "Two teams build solar-water-heater models to test whether black foil or matte black paper warms water more. Team 1 builds twin identical boxes differing only in liner material and logs thermometer readings; Team 2 uses a larger glass box for foil and a smaller plastic box for paper. Which team built a valid data-generating model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two teams build solar-water-heater models to test whether black foil or matte black paper warms water more. Team 1 builds twin identical boxes differing only in liner material and logs thermometer readings; Team 2 uses a larger glass box for foil and a smaller plastic box for paper. Which team built a valid data-generating model? Answer with a single key word, number, tap, or card choice.",
-    "Two teams build solar-water-heater models to test whether black foil or matte black paper warms water more. Team 1 builds twin identical boxes differing only in liner material and logs thermometer readings; Team 2 uses a larger glass box for foil and a smaller plastic box for paper. Which team built a valid data-generating model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, two teams build solar-water-heater models to test whether black foil or matte black paper warms water more. Team 1 builds twin identical boxes differing only in liner material and logs thermometer readings; Team 2 uses a larger glass box for foil and a smaller plastic box for paper. Which team built a valid data-generating model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-reteach", title: "Build a model that can answer a test question: another way in",
     skillId: S_ngssMsEts14DataModel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-4-data-model","steps"],
@@ -1224,10 +1055,8 @@ const activities: Activity[] = [
   }, [
     "Before building a prototype for testing, write down the exact test question you want it to answer: 'How does changing X affect measurable outcome Y?' Then build your model with a quick-change joint for X, lock down every other factor so nothing else drifts, and log at least three trials per setting. When your table shows a clear peak or minimum, narrow your next test around that winning zone instead of guessing blindly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before building a prototype for testing, write down the exact test question you want it to answer: 'How does changing X affect measurable outcome Y?' Then build your model with a quick-change joint for X, lock down every other factor so nothing else drifts, and log at least three trials per setting. When your table shows a clear peak or minimum, narrow your next test around that winning zone instead of guessing blindly. Listen or read along; use a key word, tap, or card when ready.",
-    "Before building a prototype for testing, write down the exact test question you want it to answer: 'How does changing X affect measurable outcome Y?' Then build your model with a quick-change joint for X, lock down every other factor so nothing else drifts, and log at least three trials per setting. When your table shows a clear peak or minimum, narrow your next test around that winning zone instead of guessing blindly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Before building a prototype for testing, write down the exact test question you want it to answer: 'How does changing X affect measurable outcome Y?' Then build your model with a quick-change joint for X, lock down every other factor so nothing else drifts, and log at least three trials per setting. When your table shows a clear peak or minimum, narrow your next test around that winning zone instead of guessing blindly.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-transfer", title: "Build a model that can answer a test question: acoustic classroom wall panel",
     skillId: S_ngssMsEts14DataModel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g6-transfer","band:6-8"],
@@ -1238,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Students design an adjustable sound-baffle test box with a steady speaker inside and a decibel meter outside so they can slide in 1 cm, 2 cm, and 3 cm foam sheets without moving the speaker or meter. Why is that slide-in slot valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design an adjustable sound-baffle test box with a steady speaker inside and a decibel meter outside so they can slide in 1 cm, 2 cm, and 3 cm foam sheets without moving the speaker or meter. Why is that slide-in slot valuable? Answer with a single key word, number, tap, or card choice.",
-    "Students design an adjustable sound-baffle test box with a steady speaker inside and a decibel meter outside so they can slide in 1 cm, 2 cm, and 3 cm foam sheets without moving the speaker or meter. Why is that slide-in slot valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, students design an adjustable sound-baffle test box with a steady speaker inside and a decibel meter outside so they can slide in 1 cm, 2 cm, and 3 cm foam sheets without moving the speaker or meter. Why is that slide-in slot valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
-  remActivity({
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g6-ngss-ms-ets1-4-data-model-show", title: "Build a model that can answer a test question: show what you know",
     skillId: S_ngssMsEts14DataModel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-4-data-model","rubric-cards","help-cards"],
@@ -1252,9 +1079,7 @@ const activities: Activity[] = [
   }, [
     "A team wants to optimize ramp launch height for a gravity-powered model car to hit a 3.0 m target line. Which model setup generates the clearest data for iterative tweaking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team wants to optimize ramp launch height for a gravity-powered model car to hit a 3.0 m target line. Which model setup generates the clearest data for iterative tweaking? Answer with a single key word, number, tap, or card choice.",
-    "A team wants to optimize ramp launch height for a gravity-powered model car to hit a 3.0 m target line. Which model setup generates the clearest data for iterative tweaking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an adjustable-hub mini wind turbine, protractor pitch gauge, desktop fan, 200 Ω test resistor, digital voltmeter, and multi-trial data sheet on the desk, a team wants to optimize ramp launch height for a gravity-powered model car to hit a 3.0 m target line. Which model setup generates the clearest data for iterative tweaking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g6"),
+  ], "6-8", "stem-engineering-g6", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1274,7 +1099,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 6 · Skill Lessons · Fall 2026", "6-8", "cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log; a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet; an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 6 · Skill Lessons · Fall 2026", "6-8", "cardstock strips, wooden craft sticks, two C-clamps, a metric ruler, a 200 g slotted mass, and a cantilever bench-test log; a meterstick lever, triangular fulcrum, 10 N spring scale, dual-sheave pulley rig, hooked masses, and a mechanical-advantage lab sheet; an inclined plane board, 30 N test block, wheeled dolly, coarse friction mat, 20 N spring scale, and meterstick", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

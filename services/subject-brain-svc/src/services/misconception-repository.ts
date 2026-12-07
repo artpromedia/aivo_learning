@@ -16,10 +16,12 @@
  */
 import { and, asc, eq } from "drizzle-orm";
 import {
+  curriculumMisconceptions,
   learnerMisconceptionEvidence,
   learnerMisconceptionHypotheses,
   learnerMisconceptionHypothesisEvents,
   type createDb,
+  type LessonMisconceptionEntry,
 } from "@aivo/db";
 import type { TransitionRecord } from "./misconception-lifecycle.js";
 import type {
@@ -71,6 +73,8 @@ export interface MisconceptionRepository {
   saveSnapshot(id: string, tenantId: string, snapshot: HypothesisSnapshot): Promise<void>;
   loadEvidenceHistory(tenantId: string, hypothesisId: string): Promise<StoredEvidenceRow[]>;
   recordEvidence(input: RecordEvidenceInput): Promise<RecordEvidenceResult>;
+  /** Register a reviewed lesson detector's canonical catalog entry if absent. */
+  ensureLessonMisconception?(entry: LessonMisconceptionEntry): Promise<void>;
   recordTransition(
     tenantId: string,
     learnerId: string,
@@ -139,6 +143,15 @@ function toEvidencePoint(row: typeof learnerMisconceptionEvidence.$inferSelect):
 
 export class DrizzleMisconceptionRepository implements MisconceptionRepository {
   constructor(private readonly db: Db) {}
+
+  async ensureLessonMisconception(entry: LessonMisconceptionEntry): Promise<void> {
+    await this.db.insert(curriculumMisconceptions).values({
+      id: entry.id,
+      subject: entry.subject,
+      label: entry.label,
+      source: "aivo-lesson-history/1",
+    }).onConflictDoNothing({ target: curriculumMisconceptions.id });
+  }
 
   async findHypothesis(identity: HypothesisIdentity): Promise<StoredHypothesis | null> {
     const [row] = await this.db

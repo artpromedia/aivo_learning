@@ -23,6 +23,9 @@
 #   • teaching-*            — a teaching studio mounted on the step (model
 #                             beats, a guided try, "Ready to practice"), driven
 #                             by helpers/drive-teaching-studio.yaml
+#   • studio-*              — a generated Studio task on the step (positional
+#                             studio-option-N / studio-tile-N, then Send),
+#                             driven by helpers/drive-generated-studio.yaml
 # Each iteration taps whichever control the current step offers (all optional)
 # and the loop stops as soon as the shell reports the SERVER-confirmed
 # completion ("You did it!" renders only after the durable completion write).
@@ -268,6 +271,10 @@ tags:
             # while a studio is still mid-stage; the next iteration re-enters it.
             - runFlow:
                 file: ../helpers/drive-teaching-studio.yaml
+            # A GENERATED STUDIO TASK OWNS THE STEP the same way (mobile E2E run
+            # 47560151551): answer it by its positional contract ids.
+            - runFlow:
+                file: ../helpers/drive-generated-studio.yaml
             # REVEAL THE STEP'S CONTROL (run 39670593949, ios small-iphone):
             # header content above the roadmap (Why-this-lesson, co-learning)
             # can push a step's answers below the fold on a 375×667 phone; every
@@ -389,21 +396,31 @@ tags:
                   notVisible:
                     id: "lesson-next"
                 commands:
-                  - scrollUntilVisible:
-                      element:
-                        id: "(lesson-choice-1|lesson-scene-attest|band-check)"
-                      direction: UP
-                      timeout: 10000
-                  - tapOn:
-                      id: "lesson-choice-1"
-                      optional: true
-                      retryTapIfNoChange: false
-                  - tapOn:
-                      id: "lesson-scene-attest"
-                      optional: true
-                      retryTapIfNoChange: false
+                  # A generated Studio step answers its own retry. The shell's
+                  # banner shows over it too, but the step has no shell
+                  # choices: drive-generated-studio moves its pick on the next
+                  # pass (studio-revise, then Send). iOS run 47707721442
+                  # shard 1 failed here scrolling for shell choices.
                   - runFlow:
-                      file: ../helpers/submit-lesson-band.yaml
+                      when:
+                        notVisible:
+                          id: "generated-studio-workspace-native"
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "(lesson-choice-1|lesson-scene-attest|band-check)"
+                            direction: UP
+                            timeout: 10000
+                        - tapOn:
+                            id: "lesson-choice-1"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "lesson-scene-attest"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - runFlow:
+                            file: ../helpers/submit-lesson-band.yaml
 # The SHELL — not the client — declares completion after the server accepted
 # the completion write (status "complete" carries the durable summary).
 # First the TERMINAL root (completed, or the recoverable error the final

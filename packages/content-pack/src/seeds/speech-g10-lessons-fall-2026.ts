@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 7 skill(s) in `k12w2-speech-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -47,8 +46,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-speech-10-teach-about-stuttering", "Teach listeners two useful supports", "Speech and Communication · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Teach listeners two useful supports: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses particular speech or communication skills. A generic object choice cannot show a specific sound or communicative act, and no corresponding observation routine is authored here."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-instruction", title: "Put voice breaks on a busy calendar: worked example",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-budget-voice-day","steps"],
@@ -57,10 +58,8 @@ const activities: Activity[] = [
   }, [
     "Think of your voice across a demanding tenth-grade schedule like a phone battery starting at 100 percent: back-to-back seminars, noisy cafeteria tables, and after-school rehearsals drain power quickly if you never plug in to recharge. Budgeting your voice day means scanning your calendar the night before, spotting clustered high-load blocks, and deliberately placing short vocal rest breaks—ten quiet minutes without whispering or chatting—around them. Just as valuable is swapping nonessential spoken chatter for typed messages, printed FAQ signs, AAC outputs, or microphones so your voice stays comfortable for the moments that matter most to you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your voice across a demanding tenth-grade schedule like a phone battery starting at 100 percent: back-to-back seminars, noisy cafeteria tables, and after-school rehearsals drain power quickly if you never plug in to recharge. Budgeting your voice day means scanning your calendar the night before, spotting clustered high-load blocks, and deliberately placing short vocal rest breaks—ten quiet minutes without whispering or chatting—around them. Just as valuable is swapping nonessential spoken chatter for typed messages, printed FAQ signs, AAC outputs, or microphones so your voice stays comfortable for the moments that matter most to you. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your voice across a demanding tenth-grade schedule like a phone battery starting at 100 percent: back-to-back seminars, noisy cafeteria tables, and after-school rehearsals drain power quickly if you never plug in to recharge. Budgeting your voice day means scanning your calendar the night before, spotting clustered high-load blocks, and deliberately placing short vocal rest breaks—ten quiet minutes without whispering or chatting—around them. Just as valuable is swapping nonessential spoken chatter for typed messages, printed FAQ signs, AAC outputs, or microphones so your voice stays comfortable for the moments that matter most to you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your voice across a demanding tenth-grade schedule like a phone battery starting at 100 percent: back-to-back seminars, noisy cafeteria tables, and after-school rehearsals drain power quickly if you never plug in to recharge. Budgeting your voice day means scanning your calendar the night before, spotting clustered high-load blocks, and deliberately placing short vocal rest breaks—ten quiet minutes without whispering or chatting—around them. Just as valuable is swapping nonessential spoken chatter for typed messages, printed FAQ signs, AAC outputs, or microphones so your voice stays comfortable for the moments that matter most to you.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-guided", title: "Put voice breaks on a busy calendar: guided practice",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-budget-voice-day","steps"],
@@ -70,10 +69,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Packed Tuesday Planner above. Between the noisy Cafeteria Club Fair (12:15 PM) and Auditorium Tech Rehearsal (3:45 PM), which calendar adjustment protects the student's daily voice budget best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Packed Tuesday Planner above. Between the noisy Cafeteria Club Fair (12:15 PM) and Auditorium Tech Rehearsal (3:45 PM), which calendar adjustment protects the student's daily voice budget best? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Packed Tuesday Planner above. Between the noisy Cafeteria Club Fair (12:15 PM) and Auditorium Tech Rehearsal (3:45 PM), which calendar adjustment protects the student's daily voice budget best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, look at the Packed Tuesday Planner above. Between the noisy Cafeteria Club Fair (12:15 PM) and Auditorium Tech Rehearsal (3:45 PM), which calendar adjustment protects the student's daily voice budget best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-independent", title: "Put voice breaks on a busy calendar: independent check",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-budget-voice-day"],
@@ -84,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Looking at Thursday's sophomore schedule, Mateo spots an AP World panel during Period 2, a noisy pep-assembly booth at lunch, and peer tutoring right after school. Which proactive budgeting move balances his vocal load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at Thursday's sophomore schedule, Mateo spots an AP World panel during Period 2, a noisy pep-assembly booth at lunch, and peer tutoring right after school. Which proactive budgeting move balances his vocal load? Answer with a single key word, number, tap, or card choice.",
-    "Looking at Thursday's sophomore schedule, Mateo spots an AP World panel during Period 2, a noisy pep-assembly booth at lunch, and peer tutoring right after school. Which proactive budgeting move balances his vocal load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, looking at Thursday's sophomore schedule, Mateo spots an AP World panel during Period 2, a noisy pep-assembly booth at lunch, and peer tutoring right after school. Which proactive budgeting move balances his vocal load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-match", title: "Put voice breaks on a busy calendar: sort and match",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-budget-voice-day"],
@@ -103,10 +98,8 @@ const activities: Activity[] = [
   }, [
     "Sort each daily scheduling habit into the bin showing whether it protects a student's daily voice budget or depletes voice without recovery. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each daily scheduling habit into the bin showing whether it protects a student's daily voice budget or depletes voice without recovery. Tap, slide, or name each matching pair.",
-    "Sort each daily scheduling habit into the bin showing whether it protects a student's daily voice budget or depletes voice without recovery. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, sort each daily scheduling habit into the bin showing whether it protects a student's daily voice budget or depletes voice without recovery. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-check", title: "Put voice breaks on a busy calendar: formative check",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-budget-voice-day","rubric-cards"],
@@ -117,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Why do speech-language pathologists caution tenth graders against using a tight, pushed whisper as a 'voice break' on a heavy speaking day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do speech-language pathologists caution tenth graders against using a tight, pushed whisper as a 'voice break' on a heavy speaking day? Answer with a single key word, number, tap, or card choice.",
-    "Why do speech-language pathologists caution tenth graders against using a tight, pushed whisper as a 'voice break' on a heavy speaking day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, why do speech-language pathologists caution tenth graders against using a tight, pushed whisper as a 'voice break' on a heavy speaking day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-reteach", title: "Put voice breaks on a busy calendar: another way in",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-budget-voice-day","steps"],
@@ -129,10 +120,8 @@ const activities: Activity[] = [
   }, [
     "Voice budgeting is not about falling silent all day—it is about spending your vocal energy intentionally like a monthly paycheck. Color-code your calendar green (quiet/text/written work), yellow (calm small-group talk), and red (loud rooms, long talks, rehearsals). Whenever two red blocks sit close together, slide a brief green recovery pocket between them—real silence, plain water, and multimodal shortcuts like slides, typed chat, or AAC displays—so you arrive at your final commitment comfortable and steady. Follow the worked example step by step; replay or pause any part before continuing.",
     "Voice budgeting is not about falling silent all day—it is about spending your vocal energy intentionally like a monthly paycheck. Color-code your calendar green (quiet/text/written work), yellow (calm small-group talk), and red (loud rooms, long talks, rehearsals). Whenever two red blocks sit close together, slide a brief green recovery pocket between them—real silence, plain water, and multimodal shortcuts like slides, typed chat, or AAC displays—so you arrive at your final commitment comfortable and steady. Listen or read along; use a key word, tap, or card when ready.",
-    "Voice budgeting is not about falling silent all day—it is about spending your vocal energy intentionally like a monthly paycheck. Color-code your calendar green (quiet/text/written work), yellow (calm small-group talk), and red (loud rooms, long talks, rehearsals). Whenever two red blocks sit close together, slide a brief green recovery pocket between them—real silence, plain water, and multimodal shortcuts like slides, typed chat, or AAC displays—so you arrive at your final commitment comfortable and steady. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards mirroring the lesson board while reading aloud; no response is required yet. Say: Voice budgeting is not about falling silent all day—it is about spending your vocal energy intentionally like a monthly paycheck. Color-code your calendar green (quiet/text/written work), yellow (calm small-group talk), and red (loud rooms, long talks, rehearsals). Whenever two red blocks sit close together, slide a brief green recovery pocket between them—real silence, plain water, and multimodal shortcuts like slides, typed chat, or AAC displays—so you arrive at your final commitment comfortable and steady.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-transfer", title: "Put voice breaks on a busy calendar: working a busy weekend shift at a community rec center",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -144,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "On Saturday you greet visitors at a busy recreation-center check-in desk for four hours before joining a family birthday dinner. How can you budget your voice across the shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Saturday you greet visitors at a busy recreation-center check-in desk for four hours before joining a family birthday dinner. How can you budget your voice across the shift? Answer with a single key word, number, tap, or card choice.",
-    "On Saturday you greet visitors at a busy recreation-center check-in desk for four hours before joining a family birthday dinner. How can you budget your voice across the shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, on Saturday you greet visitors at a busy recreation-center check-in desk for four hours before joining a family birthday dinner. How can you budget your voice across the shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-budget-voice-day-show", title: "Put voice breaks on a busy calendar: show what you know",
     skillId: S_aivoSpeech10BudgetVoiceDay, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-budget-voice-day","rubric-cards","help-cards"],
@@ -159,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade plan best demonstrates pacing voice use across a demanding speaking day with planned vocal rest and multimodal swaps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade plan best demonstrates pacing voice use across a demanding speaking day with planned vocal rest and multimodal swaps? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade plan best demonstrates pacing voice use across a demanding speaking day with planned vocal rest and multimodal swaps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards on the desk, which tenth-grade plan best demonstrates pacing voice use across a demanding speaking day with planned vocal rest and multimodal swaps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-instruction", title: "Use AAC in a practice call: worked example",
     skillId: S_aivoSpeech10CallsWithDevice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-calls-with-device","steps"],
@@ -171,10 +156,8 @@ const activities: Activity[] = [
   }, [
     "Holding a phone or video call with an AAC device feels different from talking face to face because the caller on the other end cannot see your screen, gaze, or hands composing a reply. Without a quick opener, a receptionist or group partner might assume the line dropped during your typing pause. Pre-loading four compact utility buttons—a brief 'I use a speech device' opener, your main request or info, a floor-holding 'Hold on, typing' cue, and a spelling/repeat repair button—turns calls into smooth, independent exchanges. On video calls, pairing speech output with live captions and the chat box gives you instant clarity whenever audio glitches. Follow the worked example step by step; replay or pause any part before continuing.",
     "Holding a phone or video call with an AAC device feels different from talking face to face because the caller on the other end cannot see your screen, gaze, or hands composing a reply. Without a quick opener, a receptionist or group partner might assume the line dropped during your typing pause. Pre-loading four compact utility buttons—a brief 'I use a speech device' opener, your main request or info, a floor-holding 'Hold on, typing' cue, and a spelling/repeat repair button—turns calls into smooth, independent exchanges. On video calls, pairing speech output with live captions and the chat box gives you instant clarity whenever audio glitches. Listen or read along; use a key word, tap, or card when ready.",
-    "Holding a phone or video call with an AAC device feels different from talking face to face because the caller on the other end cannot see your screen, gaze, or hands composing a reply. Without a quick opener, a receptionist or group partner might assume the line dropped during your typing pause. Pre-loading four compact utility buttons—a brief 'I use a speech device' opener, your main request or info, a floor-holding 'Hold on, typing' cue, and a spelling/repeat repair button—turns calls into smooth, independent exchanges. On video calls, pairing speech output with live captions and the chat box gives you instant clarity whenever audio glitches. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup mirroring the lesson board while reading aloud; no response is required yet. Say: Holding a phone or video call with an AAC device feels different from talking face to face because the caller on the other end cannot see your screen, gaze, or hands composing a reply. Without a quick opener, a receptionist or group partner might assume the line dropped during your typing pause. Pre-loading four compact utility buttons—a brief 'I use a speech device' opener, your main request or info, a floor-holding 'Hold on, typing' cue, and a spelling/repeat repair button—turns calls into smooth, independent exchanges. On video calls, pairing speech output with live captions and the chat box gives you instant clarity whenever audio glitches.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-guided", title: "Use AAC in a practice call: guided practice",
     skillId: S_aivoSpeech10CallsWithDevice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-calls-with-device","steps"],
@@ -184,10 +167,8 @@ const activities: Activity[] = [
   }, [
     "Review the AAC Call Script Card above. Right after the clinic receptionist says 'How can I help you?', why is triggering the brief Opener Button first so helpful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the AAC Call Script Card above. Right after the clinic receptionist says 'How can I help you?', why is triggering the brief Opener Button first so helpful? Answer with a single key word, number, tap, or card choice.",
-    "Review the AAC Call Script Card above. Right after the clinic receptionist says 'How can I help you?', why is triggering the brief Opener Button first so helpful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, review the AAC Call Script Card above. Right after the clinic receptionist says 'How can I help you?', why is triggering the brief Opener Button first so helpful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-independent", title: "Use AAC in a practice call: independent check",
     skillId: S_aivoSpeech10CallsWithDevice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-calls-with-device"],
@@ -198,10 +179,8 @@ const activities: Activity[] = [
   }, [
     "During a tenth-grade video call with two group-project partners, your AAC device says 'Section 4B' but a Wi-Fi lag blurs the letter 'B' so a teammate hears '4D.' What repair clears up the detail most smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a tenth-grade video call with two group-project partners, your AAC device says 'Section 4B' but a Wi-Fi lag blurs the letter 'B' so a teammate hears '4D.' What repair clears up the detail most smoothly? Answer with a single key word, number, tap, or card choice.",
-    "During a tenth-grade video call with two group-project partners, your AAC device says 'Section 4B' but a Wi-Fi lag blurs the letter 'B' so a teammate hears '4D.' What repair clears up the detail most smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, during a tenth-grade video call with two group-project partners, your AAC device says 'Section 4B' but a Wi-Fi lag blurs the letter 'B' so a teammate hears '4D.' What repair clears up the detail most smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-match", title: "Use AAC in a practice call: sort and match",
     skillId: S_aivoSpeech10CallsWithDevice, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-calls-with-device"],
@@ -217,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "Sort each AAC call habit into the bin showing whether it supports clear phone or video calls or creates avoidable call breakdown. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each AAC call habit into the bin showing whether it supports clear phone or video calls or creates avoidable call breakdown. Tap, slide, or name each matching pair.",
-    "Sort each AAC call habit into the bin showing whether it supports clear phone or video calls or creates avoidable call breakdown. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, sort each AAC call habit into the bin showing whether it supports clear phone or video calls or creates avoidable call breakdown. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-check", title: "Use AAC in a practice call: formative check",
     skillId: S_aivoSpeech10CallsWithDevice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-calls-with-device","rubric-cards"],
@@ -231,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Calling a neighborhood bookstore with an AAC device to ask if a required sophomore novel is in stock, you hear the clerk start listing three branches quickly. Which saved utility button keeps you in control of the call? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calling a neighborhood bookstore with an AAC device to ask if a required sophomore novel is in stock, you hear the clerk start listing three branches quickly. Which saved utility button keeps you in control of the call? Answer with a single key word, number, tap, or card choice.",
-    "Calling a neighborhood bookstore with an AAC device to ask if a required sophomore novel is in stock, you hear the clerk start listing three branches quickly. Which saved utility button keeps you in control of the call? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, calling a neighborhood bookstore with an AAC device to ask if a required sophomore novel is in stock, you hear the clerk start listing three branches quickly. Which saved utility button keeps you in control of the call? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-reteach", title: "Use AAC in a practice call: another way in",
     skillId: S_aivoSpeech10CallsWithDevice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-calls-with-device","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Treat an AAC phone or video call like sending a crisp radio transmission: set expectations upfront, send clean chunks, and verify key details before signing off. Before dialing, check your audio path (direct Bluetooth or clear mic distance), toggle video captions on if available, and park four core buttons at the top of your screen: (1) Intro + pause cue, (2) Main purpose, (3) 'One moment while I type,' and (4) Repeat/Spell/Chat repair. That simple cockpit keeps every call independent and calm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat an AAC phone or video call like sending a crisp radio transmission: set expectations upfront, send clean chunks, and verify key details before signing off. Before dialing, check your audio path (direct Bluetooth or clear mic distance), toggle video captions on if available, and park four core buttons at the top of your screen: (1) Intro + pause cue, (2) Main purpose, (3) 'One moment while I type,' and (4) Repeat/Spell/Chat repair. That simple cockpit keeps every call independent and calm. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat an AAC phone or video call like sending a crisp radio transmission: set expectations upfront, send clean chunks, and verify key details before signing off. Before dialing, check your audio path (direct Bluetooth or clear mic distance), toggle video captions on if available, and park four core buttons at the top of your screen: (1) Intro + pause cue, (2) Main purpose, (3) 'One moment while I type,' and (4) Repeat/Spell/Chat repair. That simple cockpit keeps every call independent and calm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup mirroring the lesson board while reading aloud; no response is required yet. Say: Treat an AAC phone or video call like sending a crisp radio transmission: set expectations upfront, send clean chunks, and verify key details before signing off. Before dialing, check your audio path (direct Bluetooth or clear mic distance), toggle video captions on if available, and park four core buttons at the top of your screen: (1) Intro + pause cue, (2) Main purpose, (3) 'One moment while I type,' and (4) Repeat/Spell/Chat repair. That simple cockpit keeps every call independent and calm.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-transfer", title: "Use AAC in a practice call: calling a weekend internship coordinator",
     skillId: S_aivoSpeech10CallsWithDevice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -258,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "You need to call a summer-museum coordinator using your AAC device to confirm your Saturday orientation room number and accessible entrance. Which sequence runs the call cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need to call a summer-museum coordinator using your AAC device to confirm your Saturday orientation room number and accessible entrance. Which sequence runs the call cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You need to call a summer-museum coordinator using your AAC device to confirm your Saturday orientation room number and accessible entrance. Which sequence runs the call cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, you need to call a summer-museum coordinator using your AAC device to confirm your Saturday orientation room number and accessible entrance. Which sequence runs the call cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-calls-with-device-show", title: "Use AAC in a practice call: show what you know",
     skillId: S_aivoSpeech10CallsWithDevice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-calls-with-device","rubric-cards","help-cards"],
@@ -273,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade workflow best demonstrates managing a phone or video call independently using AAC speech output and text features? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade workflow best demonstrates managing a phone or video call independently using AAC speech output and text features? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade workflow best demonstrates managing a phone or video call independently using AAC speech output and text features? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup on the desk, which tenth-grade workflow best demonstrates managing a phone or video call independently using AAC speech output and text features? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-instruction", title: "Keep word endings available in group talk: worked example",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion","steps"],
@@ -286,10 +255,8 @@ const activities: Activity[] = [
   }, [
     "In lively tenth-grade seminars and chemistry labs, classmates often jump between turns with very little silence, and rushing to keep up can clip word endings right off the end of sentences. Those final consonants—like plural /s/ and /z/ ('reactants,' 'treaties'), past-tense /t/ and /d/ ('passed,' 'oxidized'), or final /k/ ('block,' 'peak')—carry huge academic meaning: singular versus plural, past versus present, or two totally different vocabulary nouns. You never have to rush against overlapping talk at the cost of clarity. Asking for a clean beat, restating a key word calmly with its crisp ending, or writing/showing the exact word on a shared doc or AAC screen keeps your meaning unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "In lively tenth-grade seminars and chemistry labs, classmates often jump between turns with very little silence, and rushing to keep up can clip word endings right off the end of sentences. Those final consonants—like plural /s/ and /z/ ('reactants,' 'treaties'), past-tense /t/ and /d/ ('passed,' 'oxidized'), or final /k/ ('block,' 'peak')—carry huge academic meaning: singular versus plural, past versus present, or two totally different vocabulary nouns. You never have to rush against overlapping talk at the cost of clarity. Asking for a clean beat, restating a key word calmly with its crisp ending, or writing/showing the exact word on a shared doc or AAC screen keeps your meaning unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "In lively tenth-grade seminars and chemistry labs, classmates often jump between turns with very little silence, and rushing to keep up can clip word endings right off the end of sentences. Those final consonants—like plural /s/ and /z/ ('reactants,' 'treaties'), past-tense /t/ and /d/ ('passed,' 'oxidized'), or final /k/ ('block,' 'peak')—carry huge academic meaning: singular versus plural, past versus present, or two totally different vocabulary nouns. You never have to rush against overlapping talk at the cost of clarity. Asking for a clean beat, restating a key word calmly with its crisp ending, or writing/showing the exact word on a shared doc or AAC screen keeps your meaning unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup mirroring the lesson board while reading aloud; no response is required yet. Say: In lively tenth-grade seminars and chemistry labs, classmates often jump between turns with very little silence, and rushing to keep up can clip word endings right off the end of sentences. Those final consonants—like plural /s/ and /z/ ('reactants,' 'treaties'), past-tense /t/ and /d/ ('passed,' 'oxidized'), or final /k/ ('block,' 'peak')—carry huge academic meaning: singular versus plural, past versus present, or two totally different vocabulary nouns. You never have to rush against overlapping talk at the cost of clarity. Asking for a clean beat, restating a key word calmly with its crisp ending, or writing/showing the exact word on a shared doc or AAC screen keeps your meaning unmistakable.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-guided", title: "Keep word endings available in group talk: guided practice",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Review the Meaning-Changing Word Endings card above. During a lively chemistry lab debate, Sam reports that 'the iron oxidized' (/d/), but over overlapping chatter his lab partner thinks he means 'will oxidize later.' What clarity move fixes the mix-up cleanest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Meaning-Changing Word Endings card above. During a lively chemistry lab debate, Sam reports that 'the iron oxidized' (/d/), but over overlapping chatter his lab partner thinks he means 'will oxidize later.' What clarity move fixes the mix-up cleanest? Answer with a single key word, number, tap, or card choice.",
-    "Review the Meaning-Changing Word Endings card above. During a lively chemistry lab debate, Sam reports that 'the iron oxidized' (/d/), but over overlapping chatter his lab partner thinks he means 'will oxidize later.' What clarity move fixes the mix-up cleanest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, review the Meaning-Changing Word Endings card above. During a lively chemistry lab debate, Sam reports that 'the iron oxidized' (/d/), but over overlapping chatter his lab partner thinks he means 'will oxidize later.' What clarity move fixes the mix-up cleanest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-independent", title: "Keep word endings available in group talk: independent check",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion"],
@@ -315,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "In a tenth-grade world-history roundtable, several peers talk rapidly about whether parliament 'taxed' (/t/) imports versus whether it proposed a 'tax.' Which strategy keeps that crucial past-tense /t/ ending clear during brisk group talk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a tenth-grade world-history roundtable, several peers talk rapidly about whether parliament 'taxed' (/t/) imports versus whether it proposed a 'tax.' Which strategy keeps that crucial past-tense /t/ ending clear during brisk group talk? Answer with a single key word, number, tap, or card choice.",
-    "In a tenth-grade world-history roundtable, several peers talk rapidly about whether parliament 'taxed' (/t/) imports versus whether it proposed a 'tax.' Which strategy keeps that crucial past-tense /t/ ending clear during brisk group talk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, in a tenth-grade world-history roundtable, several peers talk rapidly about whether parliament 'taxed' (/t/) imports versus whether it proposed a 'tax.' Which strategy keeps that crucial past-tense /t/ ending clear during brisk group talk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-match", title: "Keep word endings available in group talk: sort and match",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion"],
@@ -335,10 +298,8 @@ const activities: Activity[] = [
   }, [
     "Sort each group-discussion habit into the bin showing whether it makes critical word endings clear or leaves meaning-changing endings unclear. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each group-discussion habit into the bin showing whether it makes critical word endings clear or leaves meaning-changing endings unclear. Tap, slide, or name each matching pair.",
-    "Sort each group-discussion habit into the bin showing whether it makes critical word endings clear or leaves meaning-changing endings unclear. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, sort each group-discussion habit into the bin showing whether it makes critical word endings clear or leaves meaning-changing endings unclear. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-check", title: "Keep word endings available in group talk: formative check",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion","rubric-cards"],
@@ -350,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "During a sophomore robotics design review, a teammate mishears 'voltage peak' (/k/) as 'voltage peat' (/t/) while taking live notes on the whiteboard. What is the clearest immediate repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a sophomore robotics design review, a teammate mishears 'voltage peak' (/k/) as 'voltage peat' (/t/) while taking live notes on the whiteboard. What is the clearest immediate repair? Answer with a single key word, number, tap, or card choice.",
-    "During a sophomore robotics design review, a teammate mishears 'voltage peak' (/k/) as 'voltage peat' (/t/) while taking live notes on the whiteboard. What is the clearest immediate repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, during a sophomore robotics design review, a teammate mishears 'voltage peak' (/k/) as 'voltage peat' (/t/) while taking live notes on the whiteboard. What is the clearest immediate repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-reteach", title: "Keep word endings available in group talk: another way in",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion","steps"],
@@ -363,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "Active high-school discussions reward clarity, not rushing. When a single ending sound—plural /s/ or /z/, past /t/ or /d/, or final /k/—changes the science, math, or history fact you are reporting, give yourself permission to slow the tempo for two seconds. Signal a calm pause, anchor the exact ending cleanly, or pair your spoken/AAC turn with a quick whiteboard word or shared-doc edit. Protecting meaning-bearing endings ensures teammates record the exact evidence you meant. Follow the worked example step by step; replay or pause any part before continuing.",
     "Active high-school discussions reward clarity, not rushing. When a single ending sound—plural /s/ or /z/, past /t/ or /d/, or final /k/—changes the science, math, or history fact you are reporting, give yourself permission to slow the tempo for two seconds. Signal a calm pause, anchor the exact ending cleanly, or pair your spoken/AAC turn with a quick whiteboard word or shared-doc edit. Protecting meaning-bearing endings ensures teammates record the exact evidence you meant. Listen or read along; use a key word, tap, or card when ready.",
-    "Active high-school discussions reward clarity, not rushing. When a single ending sound—plural /s/ or /z/, past /t/ or /d/, or final /k/—changes the science, math, or history fact you are reporting, give yourself permission to slow the tempo for two seconds. Signal a calm pause, anchor the exact ending cleanly, or pair your spoken/AAC turn with a quick whiteboard word or shared-doc edit. Protecting meaning-bearing endings ensures teammates record the exact evidence you meant. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup mirroring the lesson board while reading aloud; no response is required yet. Say: Active high-school discussions reward clarity, not rushing. When a single ending sound—plural /s/ or /z/, past /t/ or /d/, or final /k/—changes the science, math, or history fact you are reporting, give yourself permission to slow the tempo for two seconds. Signal a calm pause, anchor the exact ending cleanly, or pair your spoken/AAC turn with a quick whiteboard word or shared-doc edit. Protecting meaning-bearing endings ensures teammates record the exact evidence you meant.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-transfer", title: "Keep word endings available in group talk: debriefing budget items at a student-council table",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -379,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "During an energetic student-council meeting, the secretary mishears your report that the committee 'passed two budgets' (/t/, /s/) as 'pass a budget.' How do you keep both endings available cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an energetic student-council meeting, the secretary mishears your report that the committee 'passed two budgets' (/t/, /s/) as 'pass a budget.' How do you keep both endings available cleanly? Answer with a single key word, number, tap, or card choice.",
-    "During an energetic student-council meeting, the secretary mishears your report that the committee 'passed two budgets' (/t/, /s/) as 'pass a budget.' How do you keep both endings available cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, during an energetic student-council meeting, the secretary mishears your report that the committee 'passed two budgets' (/t/, /s/) as 'pass a budget.' How do you keep both endings available cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-clear-in-discussion-show", title: "Keep word endings available in group talk: show what you know",
     skillId: S_aivoSpeech10ClearInDiscussion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-clear-in-discussion","rubric-cards","help-cards"],
@@ -395,10 +350,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade communication approach best keeps important word endings clear during lively group discussions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade communication approach best keeps important word endings clear during lively group discussions? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade communication approach best keeps important word endings clear during lively group discussions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup on the desk, which tenth-grade communication approach best keeps important word endings clear during lively group discussions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-instruction", title: "Complete a community exchange using AAC: worked example",
     skillId: S_aivoSpeech10CommunityTransactions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-community-transactions","steps"],
@@ -407,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Ordering lunch, checking in at an optometry clinic, picking up school supplies, or buying a monthly transit pass are everyday tenth-grade steps toward independence. Using an AAC device smoothly in community spaces works best when you organize phrases in the real sequence of an exchange: greeting and specific request, help or clarification question, and total-verification plus payment closing. Pre-loading high-frequency items—like your go-to order, allergy or dietary note, 'Could you point me to...', and 'Could I get a receipt?'—cuts waiting stress and keeps you firmly in charge of the transaction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ordering lunch, checking in at an optometry clinic, picking up school supplies, or buying a monthly transit pass are everyday tenth-grade steps toward independence. Using an AAC device smoothly in community spaces works best when you organize phrases in the real sequence of an exchange: greeting and specific request, help or clarification question, and total-verification plus payment closing. Pre-loading high-frequency items—like your go-to order, allergy or dietary note, 'Could you point me to...', and 'Could I get a receipt?'—cuts waiting stress and keeps you firmly in charge of the transaction. Listen or read along; use a key word, tap, or card when ready.",
-    "Ordering lunch, checking in at an optometry clinic, picking up school supplies, or buying a monthly transit pass are everyday tenth-grade steps toward independence. Using an AAC device smoothly in community spaces works best when you organize phrases in the real sequence of an exchange: greeting and specific request, help or clarification question, and total-verification plus payment closing. Pre-loading high-frequency items—like your go-to order, allergy or dietary note, 'Could you point me to...', and 'Could I get a receipt?'—cuts waiting stress and keeps you firmly in charge of the transaction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts mirroring the lesson board while reading aloud; no response is required yet. Say: Ordering lunch, checking in at an optometry clinic, picking up school supplies, or buying a monthly transit pass are everyday tenth-grade steps toward independence. Using an AAC device smoothly in community spaces works best when you organize phrases in the real sequence of an exchange: greeting and specific request, help or clarification question, and total-verification plus payment closing. Pre-loading high-frequency items—like your go-to order, allergy or dietary note, 'Could you point me to...', and 'Could I get a receipt?'—cuts waiting stress and keeps you firmly in charge of the transaction.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-guided", title: "Complete a community exchange using AAC: guided practice",
     skillId: S_aivoSpeech10CommunityTransactions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-community-transactions","steps"],
@@ -420,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "Look at the AAC Community Exchange Board above. At a neighborhood print shop, you want ten black-and-white copies of a history handout, and the clerk asks whether you need single-sided or double-sided printing. What AAC sequence handles the exchange smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the AAC Community Exchange Board above. At a neighborhood print shop, you want ten black-and-white copies of a history handout, and the clerk asks whether you need single-sided or double-sided printing. What AAC sequence handles the exchange smoothly? Answer with a single key word, number, tap, or card choice.",
-    "Look at the AAC Community Exchange Board above. At a neighborhood print shop, you want ten black-and-white copies of a history handout, and the clerk asks whether you need single-sided or double-sided printing. What AAC sequence handles the exchange smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, look at the AAC Community Exchange Board above. At a neighborhood print shop, you want ten black-and-white copies of a history handout, and the clerk asks whether you need single-sided or double-sided printing. What AAC sequence handles the exchange smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-independent", title: "Complete a community exchange using AAC: independent check",
     skillId: S_aivoSpeech10CommunityTransactions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-community-transactions"],
@@ -434,10 +383,8 @@ const activities: Activity[] = [
   }, [
     "Checking in at a community dental clinic with an AAC tablet, Noah needs to tell the receptionist his name, appointment time, and that his insurance card updated last month. Which setup makes check-in clearest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Checking in at a community dental clinic with an AAC tablet, Noah needs to tell the receptionist his name, appointment time, and that his insurance card updated last month. Which setup makes check-in clearest? Answer with a single key word, number, tap, or card choice.",
-    "Checking in at a community dental clinic with an AAC tablet, Noah needs to tell the receptionist his name, appointment time, and that his insurance card updated last month. Which setup makes check-in clearest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, checking in at a community dental clinic with an AAC tablet, Noah needs to tell the receptionist his name, appointment time, and that his insurance card updated last month. Which setup makes check-in clearest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-match", title: "Complete a community exchange using AAC: sort and match",
     skillId: S_aivoSpeech10CommunityTransactions, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-community-transactions"],
@@ -453,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Sort each community AAC action into the bin showing whether it completes a smooth exchange step or skips key info and stalls the exchange. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each community AAC action into the bin showing whether it completes a smooth exchange step or skips key info and stalls the exchange. Tap, slide, or name each matching pair.",
-    "Sort each community AAC action into the bin showing whether it completes a smooth exchange step or skips key info and stalls the exchange. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, sort each community AAC action into the bin showing whether it completes a smooth exchange step or skips key info and stalls the exchange. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-check", title: "Complete a community exchange using AAC: formative check",
     skillId: S_aivoSpeech10CommunityTransactions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-community-transactions","rubric-cards"],
@@ -467,10 +412,8 @@ const activities: Activity[] = [
   }, [
     "At a noisy grocery customer-service counter, the clerk cannot hear your AAC speaker over the checkout beeps when you ask for a student monthly bus pass. Which immediate backup finishes the purchase cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a noisy grocery customer-service counter, the clerk cannot hear your AAC speaker over the checkout beeps when you ask for a student monthly bus pass. Which immediate backup finishes the purchase cleanly? Answer with a single key word, number, tap, or card choice.",
-    "At a noisy grocery customer-service counter, the clerk cannot hear your AAC speaker over the checkout beeps when you ask for a student monthly bus pass. Which immediate backup finishes the purchase cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, at a noisy grocery customer-service counter, the clerk cannot hear your AAC speaker over the checkout beeps when you ask for a student monthly bus pass. Which immediate backup finishes the purchase cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-reteach", title: "Complete a community exchange using AAC: another way in",
     skillId: S_aivoSpeech10CommunityTransactions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-community-transactions","steps"],
@@ -479,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "Every community exchange—whether at a cafe, clinic, hardware store, or transit kiosk—follows the exact same three-step loop: (1) Open & Specify (who you are or what you want), (2) Clarify & Request Help (location, option, price check), and (3) Verify & Close (check the displayed total, pay calmly, grab your receipt). Keeping one 'Community' folder on your AAC device with those three rows plus a visible 'One second while I type' button prepares you for almost any counter in town. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every community exchange—whether at a cafe, clinic, hardware store, or transit kiosk—follows the exact same three-step loop: (1) Open & Specify (who you are or what you want), (2) Clarify & Request Help (location, option, price check), and (3) Verify & Close (check the displayed total, pay calmly, grab your receipt). Keeping one 'Community' folder on your AAC device with those three rows plus a visible 'One second while I type' button prepares you for almost any counter in town. Listen or read along; use a key word, tap, or card when ready.",
-    "Every community exchange—whether at a cafe, clinic, hardware store, or transit kiosk—follows the exact same three-step loop: (1) Open & Specify (who you are or what you want), (2) Clarify & Request Help (location, option, price check), and (3) Verify & Close (check the displayed total, pay calmly, grab your receipt). Keeping one 'Community' folder on your AAC device with those three rows plus a visible 'One second while I type' button prepares you for almost any counter in town. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts mirroring the lesson board while reading aloud; no response is required yet. Say: Every community exchange—whether at a cafe, clinic, hardware store, or transit kiosk—follows the exact same three-step loop: (1) Open & Specify (who you are or what you want), (2) Clarify & Request Help (location, option, price check), and (3) Verify & Close (check the displayed total, pay calmly, grab your receipt). Keeping one 'Community' folder on your AAC device with those three rows plus a visible 'One second while I type' button prepares you for almost any counter in town.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-transfer", title: "Complete a community exchange using AAC: picking up art supplies at a neighborhood craft store",
     skillId: S_aivoSpeech10CommunityTransactions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -494,10 +435,8 @@ const activities: Activity[] = [
   }, [
     "At a local craft store, you need charcoal pencils for tenth-grade studio art, cannot find Aisle 6, and want to verify whether student discounts apply at checkout. How should you use your AAC tools across the visit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a local craft store, you need charcoal pencils for tenth-grade studio art, cannot find Aisle 6, and want to verify whether student discounts apply at checkout. How should you use your AAC tools across the visit? Answer with a single key word, number, tap, or card choice.",
-    "At a local craft store, you need charcoal pencils for tenth-grade studio art, cannot find Aisle 6, and want to verify whether student discounts apply at checkout. How should you use your AAC tools across the visit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, at a local craft store, you need charcoal pencils for tenth-grade studio art, cannot find Aisle 6, and want to verify whether student discounts apply at checkout. How should you use your AAC tools across the visit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-community-transactions-show", title: "Complete a community exchange using AAC: show what you know",
     skillId: S_aivoSpeech10CommunityTransactions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-community-transactions","rubric-cards","help-cards"],
@@ -509,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade community routine best shows independent ordering, asking for help, and confirming payment with an AAC device? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade community routine best shows independent ordering, asking for help, and confirming payment with an AAC device? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade community routine best shows independent ordering, asking for help, and confirming payment with an AAC device? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a community-exchange AAC page set (order, request help, clarify total, confirm payment), printed backup wallet card, and practice store/clinic receipts on the desk, which tenth-grade community routine best shows independent ordering, asking for help, and confirming payment with an AAC device? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-instruction", title: "Take a pause before an unexpected question: worked example",
     skillId: S_aivoSpeech10ManageQAndA, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a","steps"],
@@ -521,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "Finishing your prepared slides often brings relief—until a classmate or judge raises a hand with a question you never predicted. That sudden shift from scripted slides to live Q&A is the exact moment when rushing spikes tension and scrambles pacing. Experienced high-school and adult presenters never answer in zero seconds flat: they pause calmly, take an easy breath, check or repeat the question to make sure they heard it accurately, and then answer in steady chunks using whichever communication mode serves them best. Even saying 'Let me check my notes and send you that exact number' is a polished, confident move. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finishing your prepared slides often brings relief—until a classmate or judge raises a hand with a question you never predicted. That sudden shift from scripted slides to live Q&A is the exact moment when rushing spikes tension and scrambles pacing. Experienced high-school and adult presenters never answer in zero seconds flat: they pause calmly, take an easy breath, check or repeat the question to make sure they heard it accurately, and then answer in steady chunks using whichever communication mode serves them best. Even saying 'Let me check my notes and send you that exact number' is a polished, confident move. Listen or read along; use a key word, tap, or card when ready.",
-    "Finishing your prepared slides often brings relief—until a classmate or judge raises a hand with a question you never predicted. That sudden shift from scripted slides to live Q&A is the exact moment when rushing spikes tension and scrambles pacing. Experienced high-school and adult presenters never answer in zero seconds flat: they pause calmly, take an easy breath, check or repeat the question to make sure they heard it accurately, and then answer in steady chunks using whichever communication mode serves them best. Even saying 'Let me check my notes and send you that exact number' is a polished, confident move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu mirroring the lesson board while reading aloud; no response is required yet. Say: Finishing your prepared slides often brings relief—until a classmate or judge raises a hand with a question you never predicted. That sudden shift from scripted slides to live Q&A is the exact moment when rushing spikes tension and scrambles pacing. Experienced high-school and adult presenters never answer in zero seconds flat: they pause calmly, take an easy breath, check or repeat the question to make sure they heard it accurately, and then answer in steady chunks using whichever communication mode serves them best. Even saying 'Let me check my notes and send you that exact number' is a polished, confident move.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-guided", title: "Take a pause before an unexpected question: guided practice",
     skillId: S_aivoSpeech10ManageQAndA, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a","steps"],
@@ -534,10 +469,8 @@ const activities: Activity[] = [
   }, [
     "Review the Q&A Buffer Toolkit above. Right after Elena wraps up her sophomore chemistry poster talk, a judge asks a complex two-part question about reagent costs and disposal safety. What opening move manages pacing and tension best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Q&A Buffer Toolkit above. Right after Elena wraps up her sophomore chemistry poster talk, a judge asks a complex two-part question about reagent costs and disposal safety. What opening move manages pacing and tension best? Answer with a single key word, number, tap, or card choice.",
-    "Review the Q&A Buffer Toolkit above. Right after Elena wraps up her sophomore chemistry poster talk, a judge asks a complex two-part question about reagent costs and disposal safety. What opening move manages pacing and tension best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, review the Q&A Buffer Toolkit above. Right after Elena wraps up her sophomore chemistry poster talk, a judge asks a complex two-part question about reagent costs and disposal safety. What opening move manages pacing and tension best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-independent", title: "Take a pause before an unexpected question: independent check",
     skillId: S_aivoSpeech10ManageQAndA, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a"],
@@ -548,10 +481,8 @@ const activities: Activity[] = [
   }, [
     "During Q&A after a tenth-grade world-history presentation, a classmate asks an unexpected question about a treaty year you do not have memorized. Which calm, authentic response handles the moment best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Q&A after a tenth-grade world-history presentation, a classmate asks an unexpected question about a treaty year you do not have memorized. Which calm, authentic response handles the moment best? Answer with a single key word, number, tap, or card choice.",
-    "During Q&A after a tenth-grade world-history presentation, a classmate asks an unexpected question about a treaty year you do not have memorized. Which calm, authentic response handles the moment best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, during Q&A after a tenth-grade world-history presentation, a classmate asks an unexpected question about a treaty year you do not have memorized. Which calm, authentic response handles the moment best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-match", title: "Take a pause before an unexpected question: sort and match",
     skillId: S_aivoSpeech10ManageQAndA, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a"],
@@ -567,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Q&A move into the bin showing whether it manages pacing and tension calmly or rushes into unplanned Q&A under pressure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Q&A move into the bin showing whether it manages pacing and tension calmly or rushes into unplanned Q&A under pressure. Tap, slide, or name each matching pair.",
-    "Sort each Q&A move into the bin showing whether it manages pacing and tension calmly or rushes into unplanned Q&A under pressure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, sort each Q&A move into the bin showing whether it manages pacing and tension calmly or rushes into unplanned Q&A under pressure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-check", title: "Take a pause before an unexpected question: formative check",
     skillId: S_aivoSpeech10ManageQAndA, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a","rubric-cards"],
@@ -581,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "Why does paraphrasing an audience member's unexpected question ('So you're asking whether the sensor works below freezing?') help both the presenter and the room? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does paraphrasing an audience member's unexpected question ('So you're asking whether the sensor works below freezing?') help both the presenter and the room? Answer with a single key word, number, tap, or card choice.",
-    "Why does paraphrasing an audience member's unexpected question ('So you're asking whether the sensor works below freezing?') help both the presenter and the room? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, why does paraphrasing an audience member's unexpected question ('So you're asking whether the sensor works below freezing?') help both the presenter and the room? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-reteach", title: "Take a pause before an unexpected question: another way in",
     skillId: S_aivoSpeech10ManageQAndA, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a","steps"],
@@ -593,10 +520,8 @@ const activities: Activity[] = [
   }, [
     "Think of unplanned Q&A like fielding a sharp ground ball: you never throw wildly off balance—you plant your feet, secure the ball cleanly, and then make a steady throw. Planting your feet in Q&A means three simple habits: pause one relaxed beat, clarify or repeat the question if anything felt tangled, and point to a slide, note, or AAC phrase while answering at your own unhurried tempo. A calm two-second pause looks thoughtful and poised to every audience. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of unplanned Q&A like fielding a sharp ground ball: you never throw wildly off balance—you plant your feet, secure the ball cleanly, and then make a steady throw. Planting your feet in Q&A means three simple habits: pause one relaxed beat, clarify or repeat the question if anything felt tangled, and point to a slide, note, or AAC phrase while answering at your own unhurried tempo. A calm two-second pause looks thoughtful and poised to every audience. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of unplanned Q&A like fielding a sharp ground ball: you never throw wildly off balance—you plant your feet, secure the ball cleanly, and then make a steady throw. Planting your feet in Q&A means three simple habits: pause one relaxed beat, clarify or repeat the question if anything felt tangled, and point to a slide, note, or AAC phrase while answering at your own unhurried tempo. A calm two-second pause looks thoughtful and poised to every audience. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu mirroring the lesson board while reading aloud; no response is required yet. Say: Think of unplanned Q&A like fielding a sharp ground ball: you never throw wildly off balance—you plant your feet, secure the ball cleanly, and then make a steady throw. Planting your feet in Q&A means three simple habits: pause one relaxed beat, clarify or repeat the question if anything felt tangled, and point to a slide, note, or AAC phrase while answering at your own unhurried tempo. A calm two-second pause looks thoughtful and poised to every audience.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-transfer", title: "Take a pause before an unexpected question: answering panel questions at a scholarship mock interview",
     skillId: S_aivoSpeech10ManageQAndA, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -608,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "In a sophomore career-readiness mock interview, a community mentor suddenly asks, 'Tell me about a time a group plan went sideways and what you changed.' How do you manage your pacing before answering? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a sophomore career-readiness mock interview, a community mentor suddenly asks, 'Tell me about a time a group plan went sideways and what you changed.' How do you manage your pacing before answering? Answer with a single key word, number, tap, or card choice.",
-    "In a sophomore career-readiness mock interview, a community mentor suddenly asks, 'Tell me about a time a group plan went sideways and what you changed.' How do you manage your pacing before answering? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, in a sophomore career-readiness mock interview, a community mentor suddenly asks, 'Tell me about a time a group plan went sideways and what you changed.' How do you manage your pacing before answering? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-manage-q-and-a-show", title: "Take a pause before an unexpected question: show what you know",
     skillId: S_aivoSpeech10ManageQAndA, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-manage-q-and-a","rubric-cards","help-cards"],
@@ -623,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade response routine best shows managing rate, tension, and clarity during unplanned post-presentation questions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade response routine best shows managing rate, tension, and clarity during unplanned post-presentation questions? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade response routine best shows managing rate, tension, and clarity during unplanned post-presentation questions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-presentation Q&A buffer card, clarifying-stem strips, breathing/shoulder-release reminder, and AAC/note-card response menu on the desk, which tenth-grade response routine best shows managing rate, tension, and clarity during unplanned post-presentation questions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-instruction", title: "Make an own-pace list of useful words: worked example",
     skillId: S_aivoSpeech10PersonalDrillList, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-personal-drill-list","steps"],
@@ -636,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Practicing random textbook tongue-twisters nobody says in real life gets boring quickly and rarely helps during actual tenth-grade classes. Building your own personal word list flips that script: you pull 4 to 6 high-value words directly from your real courses, clubs, jobs, or hobbies—terms like 'synthesis' (/s/, /θ/), 'catalyst' (/l/, /s/), 'architecture' (/r/, /tʃ/), or 'orthopedic' (/r/, /θ/). For each word, mark the syllable split and the exact sound cluster that feels trickiest, place it inside a short everyday phrase you genuinely say or program into AAC, and practice calmly at your own pace. Follow the worked example step by step; replay or pause any part before continuing.",
     "Practicing random textbook tongue-twisters nobody says in real life gets boring quickly and rarely helps during actual tenth-grade classes. Building your own personal word list flips that script: you pull 4 to 6 high-value words directly from your real courses, clubs, jobs, or hobbies—terms like 'synthesis' (/s/, /θ/), 'catalyst' (/l/, /s/), 'architecture' (/r/, /tʃ/), or 'orthopedic' (/r/, /θ/). For each word, mark the syllable split and the exact sound cluster that feels trickiest, place it inside a short everyday phrase you genuinely say or program into AAC, and practice calmly at your own pace. Listen or read along; use a key word, tap, or card when ready.",
-    "Practicing random textbook tongue-twisters nobody says in real life gets boring quickly and rarely helps during actual tenth-grade classes. Building your own personal word list flips that script: you pull 4 to 6 high-value words directly from your real courses, clubs, jobs, or hobbies—terms like 'synthesis' (/s/, /θ/), 'catalyst' (/l/, /s/), 'architecture' (/r/, /tʃ/), or 'orthopedic' (/r/, /θ/). For each word, mark the syllable split and the exact sound cluster that feels trickiest, place it inside a short everyday phrase you genuinely say or program into AAC, and practice calmly at your own pace. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu mirroring the lesson board while reading aloud; no response is required yet. Say: Practicing random textbook tongue-twisters nobody says in real life gets boring quickly and rarely helps during actual tenth-grade classes. Building your own personal word list flips that script: you pull 4 to 6 high-value words directly from your real courses, clubs, jobs, or hobbies—terms like 'synthesis' (/s/, /θ/), 'catalyst' (/l/, /s/), 'architecture' (/r/, /tʃ/), or 'orthopedic' (/r/, /θ/). For each word, mark the syllable split and the exact sound cluster that feels trickiest, place it inside a short everyday phrase you genuinely say or program into AAC, and practice calmly at your own pace.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-guided", title: "Make an own-pace list of useful words: guided practice",
     skillId: S_aivoSpeech10PersonalDrillList, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-personal-drill-list","steps"],
@@ -650,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Personal High-Value Word Deck above. Why is focusing on 4 to 6 personally meaningful words with highlighted target sounds (/r/, /l/, /s/, /θ/, /tʃ/) more effective than copying a 60-word dictionary page? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Personal High-Value Word Deck above. Why is focusing on 4 to 6 personally meaningful words with highlighted target sounds (/r/, /l/, /s/, /θ/, /tʃ/) more effective than copying a 60-word dictionary page? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Personal High-Value Word Deck above. Why is focusing on 4 to 6 personally meaningful words with highlighted target sounds (/r/, /l/, /s/, /θ/, /tʃ/) more effective than copying a 60-word dictionary page? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, examine the Personal High-Value Word Deck above. Why is focusing on 4 to 6 personally meaningful words with highlighted target sounds (/r/, /l/, /s/, /θ/, /tʃ/) more effective than copying a 60-word dictionary page? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-independent", title: "Make an own-pace list of useful words: independent check",
     skillId: S_aivoSpeech10PersonalDrillList, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-personal-drill-list"],
@@ -665,10 +582,8 @@ const activities: Activity[] = [
   }, [
     "Tenth grader Devon plays theater tech and takes chemistry, and notices 'thermostat' (/θ/, /r/, /s/) and 'nomenclature' (/l/, /tʃ/, /r/) show up constantly in his labs and stage shop. How should he add them to his personal practice deck? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tenth grader Devon plays theater tech and takes chemistry, and notices 'thermostat' (/θ/, /r/, /s/) and 'nomenclature' (/l/, /tʃ/, /r/) show up constantly in his labs and stage shop. How should he add them to his personal practice deck? Answer with a single key word, number, tap, or card choice.",
-    "Tenth grader Devon plays theater tech and takes chemistry, and notices 'thermostat' (/θ/, /r/, /s/) and 'nomenclature' (/l/, /tʃ/, /r/) show up constantly in his labs and stage shop. How should he add them to his personal practice deck? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, tenth grader Devon plays theater tech and takes chemistry, and notices 'thermostat' (/θ/, /r/, /s/) and 'nomenclature' (/l/, /tʃ/, /r/) show up constantly in his labs and stage shop. How should he add them to his personal practice deck? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-match", title: "Make an own-pace list of useful words: sort and match",
     skillId: S_aivoSpeech10PersonalDrillList, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-personal-drill-list"],
@@ -685,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Sort each practice-deck choice into the bin showing whether it builds a relevant, own-pace word list or creates an overloaded, disconnected drill list. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each practice-deck choice into the bin showing whether it builds a relevant, own-pace word list or creates an overloaded, disconnected drill list. Tap, slide, or name each matching pair.",
-    "Sort each practice-deck choice into the bin showing whether it builds a relevant, own-pace word list or creates an overloaded, disconnected drill list. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, sort each practice-deck choice into the bin showing whether it builds a relevant, own-pace word list or creates an overloaded, disconnected drill list. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-check", title: "Make an own-pace list of useful words: formative check",
     skillId: S_aivoSpeech10PersonalDrillList, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-personal-drill-list","rubric-cards"],
@@ -700,10 +613,8 @@ const activities: Activity[] = [
   }, [
     "Why is putting a personal target word like 'authoritarian' (/θ/, /r/) inside a realistic three-word anchor phrase ('authoritarian regime shifts') helpful once the single word feels familiar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is putting a personal target word like 'authoritarian' (/θ/, /r/) inside a realistic three-word anchor phrase ('authoritarian regime shifts') helpful once the single word feels familiar? Answer with a single key word, number, tap, or card choice.",
-    "Why is putting a personal target word like 'authoritarian' (/θ/, /r/) inside a realistic three-word anchor phrase ('authoritarian regime shifts') helpful once the single word feels familiar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, why is putting a personal target word like 'authoritarian' (/θ/, /r/) inside a realistic three-word anchor phrase ('authoritarian regime shifts') helpful once the single word feels familiar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-reteach", title: "Make an own-pace list of useful words: another way in",
     skillId: S_aivoSpeech10PersonalDrillList, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-personal-drill-list","steps"],
@@ -713,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Your personal word deck belongs to YOU—think of it like a custom gym playlist built strictly for the classes and hobbies on your schedule. Keep the list small (4 to 6 words at a time), pick words you genuinely want ready for labs, essays, sports, or work, mark the exact syllable breaks and key sounds (/r/, /l/, /s/, /θ/, /tʃ/), and add a crisp anchor phrase plus a slide or AAC backup. Work through it calmly at your own pace, swap mastered words out for fresh ones, and keep zero self-judgment in the process. Follow the worked example step by step; replay or pause any part before continuing.",
     "Your personal word deck belongs to YOU—think of it like a custom gym playlist built strictly for the classes and hobbies on your schedule. Keep the list small (4 to 6 words at a time), pick words you genuinely want ready for labs, essays, sports, or work, mark the exact syllable breaks and key sounds (/r/, /l/, /s/, /θ/, /tʃ/), and add a crisp anchor phrase plus a slide or AAC backup. Work through it calmly at your own pace, swap mastered words out for fresh ones, and keep zero self-judgment in the process. Listen or read along; use a key word, tap, or card when ready.",
-    "Your personal word deck belongs to YOU—think of it like a custom gym playlist built strictly for the classes and hobbies on your schedule. Keep the list small (4 to 6 words at a time), pick words you genuinely want ready for labs, essays, sports, or work, mark the exact syllable breaks and key sounds (/r/, /l/, /s/, /θ/, /tʃ/), and add a crisp anchor phrase plus a slide or AAC backup. Work through it calmly at your own pace, swap mastered words out for fresh ones, and keep zero self-judgment in the process. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu mirroring the lesson board while reading aloud; no response is required yet. Say: Your personal word deck belongs to YOU—think of it like a custom gym playlist built strictly for the classes and hobbies on your schedule. Keep the list small (4 to 6 words at a time), pick words you genuinely want ready for labs, essays, sports, or work, mark the exact syllable breaks and key sounds (/r/, /l/, /s/, /θ/, /tʃ/), and add a crisp anchor phrase plus a slide or AAC backup. Work through it calmly at your own pace, swap mastered words out for fresh ones, and keep zero self-judgment in the process.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-transfer", title: "Make an own-pace list of useful words: preparing vocabulary for a sports-medicine internship",
     skillId: S_aivoSpeech10PersonalDrillList, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -729,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "Before shadowing a physical therapist, you notice 'orthopedic' (/r/, /θ/) and 'flexibility' (/l/, /s/) appear throughout the clinic handbook. How do you build a useful own-pace mini-list for the visit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before shadowing a physical therapist, you notice 'orthopedic' (/r/, /θ/) and 'flexibility' (/l/, /s/) appear throughout the clinic handbook. How do you build a useful own-pace mini-list for the visit? Answer with a single key word, number, tap, or card choice.",
-    "Before shadowing a physical therapist, you notice 'orthopedic' (/r/, /θ/) and 'flexibility' (/l/, /s/) appear throughout the clinic handbook. How do you build a useful own-pace mini-list for the visit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, before shadowing a physical therapist, you notice 'orthopedic' (/r/, /θ/) and 'flexibility' (/l/, /s/) appear throughout the clinic handbook. How do you build a useful own-pace mini-list for the visit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-personal-drill-list-show", title: "Make an own-pace list of useful words: show what you know",
     skillId: S_aivoSpeech10PersonalDrillList, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-personal-drill-list","rubric-cards","help-cards"],
@@ -745,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade routine best demonstrates building and practicing a personal, own-pace list of high-value words? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade routine best demonstrates building and practicing a personal, own-pace list of high-value words? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade routine best demonstrates building and practicing a personal, own-pace list of high-value words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a personal high-value word deck (index cards or digital notes), sound-and-syllable highlighters (/r/, /l/, /s/, /θ/, /tʃ/), anchor-phrase sheet, and own-pace practice menu on the desk, which tenth-grade routine best demonstrates building and practicing a personal, own-pace list of high-value words? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-instruction", title: "Teach listeners two useful supports: worked example",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering","steps"],
@@ -757,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Most peers, relatives, and workplace supervisors who interrupt or say 'just relax, take a deep breath' are not trying to be rude—they simply absorbed outdated myths about stuttering. Teaching a partner two crisp, science-backed facts and two concrete ways to help changes everyday conversations immediately. Share what actually fits your comfort level—whether in a quick chat, a brief text, an advisory slide, or a printed AAC card: clarify that stuttering stems from speech-motor timing rather than anxiety, and name two practical listener habits (such as waiting calmly without finishing sentences and focusing on the message itself). Follow the worked example step by step; replay or pause any part before continuing.",
     "Most peers, relatives, and workplace supervisors who interrupt or say 'just relax, take a deep breath' are not trying to be rude—they simply absorbed outdated myths about stuttering. Teaching a partner two crisp, science-backed facts and two concrete ways to help changes everyday conversations immediately. Share what actually fits your comfort level—whether in a quick chat, a brief text, an advisory slide, or a printed AAC card: clarify that stuttering stems from speech-motor timing rather than anxiety, and name two practical listener habits (such as waiting calmly without finishing sentences and focusing on the message itself). Listen or read along; use a key word, tap, or card when ready.",
-    "Most peers, relatives, and workplace supervisors who interrupt or say 'just relax, take a deep breath' are not trying to be rude—they simply absorbed outdated myths about stuttering. Teaching a partner two crisp, science-backed facts and two concrete ways to help changes everyday conversations immediately. Share what actually fits your comfort level—whether in a quick chat, a brief text, an advisory slide, or a printed AAC card: clarify that stuttering stems from speech-motor timing rather than anxiety, and name two practical listener habits (such as waiting calmly without finishing sentences and focusing on the message itself). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout mirroring the lesson board while reading aloud; no response is required yet. Say: Most peers, relatives, and workplace supervisors who interrupt or say 'just relax, take a deep breath' are not trying to be rude—they simply absorbed outdated myths about stuttering. Teaching a partner two crisp, science-backed facts and two concrete ways to help changes everyday conversations immediately. Share what actually fits your comfort level—whether in a quick chat, a brief text, an advisory slide, or a printed AAC card: clarify that stuttering stems from speech-motor timing rather than anxiety, and name two practical listener habits (such as waiting calmly without finishing sentences and focusing on the message itself).",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-guided", title: "Teach listeners two useful supports: guided practice",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering","steps"],
@@ -770,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "Review the Stuttering Basics & Listener Support Card above. A tenth-grade student wants to send a brief, empowering note to a new chemistry lab partner who keeps finishing their sentences. Which note shares accurate facts and helpful listener supports? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Stuttering Basics & Listener Support Card above. A tenth-grade student wants to send a brief, empowering note to a new chemistry lab partner who keeps finishing their sentences. Which note shares accurate facts and helpful listener supports? Answer with a single key word, number, tap, or card choice.",
-    "Review the Stuttering Basics & Listener Support Card above. A tenth-grade student wants to send a brief, empowering note to a new chemistry lab partner who keeps finishing their sentences. Which note shares accurate facts and helpful listener supports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, review the Stuttering Basics & Listener Support Card above. A tenth-grade student wants to send a brief, empowering note to a new chemistry lab partner who keeps finishing their sentences. Which note shares accurate facts and helpful listener supports? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-independent", title: "Teach listeners two useful supports: independent check",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering"],
@@ -784,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "At a family dinner, an aunt well-meaningly tells tenth grader Maya, 'Slow down and think about what you want to say before talking.' Maya decides she wants to educate her aunt kindly afterward. Which response corrects the myth and offers a useful support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a family dinner, an aunt well-meaningly tells tenth grader Maya, 'Slow down and think about what you want to say before talking.' Maya decides she wants to educate her aunt kindly afterward. Which response corrects the myth and offers a useful support? Answer with a single key word, number, tap, or card choice.",
-    "At a family dinner, an aunt well-meaningly tells tenth grader Maya, 'Slow down and think about what you want to say before talking.' Maya decides she wants to educate her aunt kindly afterward. Which response corrects the myth and offers a useful support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, at a family dinner, an aunt well-meaningly tells tenth grader Maya, 'Slow down and think about what you want to say before talking.' Maya decides she wants to educate her aunt kindly afterward. Which response corrects the myth and offers a useful support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-match", title: "Teach listeners two useful supports: sort and match",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering"],
@@ -803,10 +702,8 @@ const activities: Activity[] = [
   }, [
     "Sort each statement into the bin showing whether it is an accurate fact or helpful listener support or a common myth or unhelpful listener habit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each statement into the bin showing whether it is an accurate fact or helpful listener support or a common myth or unhelpful listener habit. Tap, slide, or name each matching pair.",
-    "Sort each statement into the bin showing whether it is an accurate fact or helpful listener support or a common myth or unhelpful listener habit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, sort each statement into the bin showing whether it is an accurate fact or helpful listener support or a common myth or unhelpful listener habit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-check", title: "Teach listeners two useful supports: formative check",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering","rubric-cards"],
@@ -817,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Why do speech-language pathologists and people who stutter note that saying 'slow down' or finishing sentences usually makes an exchange harder rather than easier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do speech-language pathologists and people who stutter note that saying 'slow down' or finishing sentences usually makes an exchange harder rather than easier? Answer with a single key word, number, tap, or card choice.",
-    "Why do speech-language pathologists and people who stutter note that saying 'slow down' or finishing sentences usually makes an exchange harder rather than easier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, why do speech-language pathologists and people who stutter note that saying 'slow down' or finishing sentences usually makes an exchange harder rather than easier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-reteach", title: "Teach listeners two useful supports: another way in",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering","steps"],
@@ -829,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "You never owe strangers a lecture, yet having two reliable facts and two clear listener tips in your back pocket gives you real agency with teammates, family members, and bosses. Fact 1: stuttering is about speech-motor timing in the brain, never nerves or intelligence. Fact 2: stuttering varies naturally from moment to moment. Support 1: stay relaxed and let me finish my own words. Support 2: skip 'slow down' advice and react to my actual ideas. Sharing that concise guide—spoken, texted, emailed, or played via AAC—turns awkward guesswork into easy partnership. Follow the worked example step by step; replay or pause any part before continuing.",
     "You never owe strangers a lecture, yet having two reliable facts and two clear listener tips in your back pocket gives you real agency with teammates, family members, and bosses. Fact 1: stuttering is about speech-motor timing in the brain, never nerves or intelligence. Fact 2: stuttering varies naturally from moment to moment. Support 1: stay relaxed and let me finish my own words. Support 2: skip 'slow down' advice and react to my actual ideas. Sharing that concise guide—spoken, texted, emailed, or played via AAC—turns awkward guesswork into easy partnership. Listen or read along; use a key word, tap, or card when ready.",
-    "You never owe strangers a lecture, yet having two reliable facts and two clear listener tips in your back pocket gives you real agency with teammates, family members, and bosses. Fact 1: stuttering is about speech-motor timing in the brain, never nerves or intelligence. Fact 2: stuttering varies naturally from moment to moment. Support 1: stay relaxed and let me finish my own words. Support 2: skip 'slow down' advice and react to my actual ideas. Sharing that concise guide—spoken, texted, emailed, or played via AAC—turns awkward guesswork into easy partnership. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout mirroring the lesson board while reading aloud; no response is required yet. Say: You never owe strangers a lecture, yet having two reliable facts and two clear listener tips in your back pocket gives you real agency with teammates, family members, and bosses. Fact 1: stuttering is about speech-motor timing in the brain, never nerves or intelligence. Fact 2: stuttering varies naturally from moment to moment. Support 1: stay relaxed and let me finish my own words. Support 2: skip 'slow down' advice and react to my actual ideas. Sharing that concise guide—spoken, texted, emailed, or played via AAC—turns awkward guesswork into easy partnership.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-transfer", title: "Teach listeners two useful supports: orienting a part-time library shift supervisor",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g10-transfer","band:9-12"],
@@ -844,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "On your first day shelving and helping patrons at a neighborhood library, you want your shift supervisor to understand how best to collaborate with you during busy desk handoffs. What brief explanation works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On your first day shelving and helping patrons at a neighborhood library, you want your shift supervisor to understand how best to collaborate with you during busy desk handoffs. What brief explanation works best? Answer with a single key word, number, tap, or card choice.",
-    "On your first day shelving and helping patrons at a neighborhood library, you want your shift supervisor to understand how best to collaborate with you during busy desk handoffs. What brief explanation works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, on your first day shelving and helping patrons at a neighborhood library, you want your shift supervisor to understand how best to collaborate with you during busy desk handoffs. What brief explanation works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
-  remActivity({
+  ], "9-12", "speech-g10", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g10-aivo-speech-10-teach-about-stuttering-show", title: "Teach listeners two useful supports: show what you know",
     skillId: S_aivoSpeech10TeachAboutStuttering, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-10-teach-about-stuttering","rubric-cards","help-cards"],
@@ -859,9 +750,7 @@ const activities: Activity[] = [
   }, [
     "Which tenth-grade peer guide accurately teaches two reliable facts about stuttering and two concrete ways listeners can make exchanges smoother? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which tenth-grade peer guide accurately teaches two reliable facts about stuttering and two concrete ways listeners can make exchanges smoother? Answer with a single key word, number, tap, or card choice.",
-    "Which tenth-grade peer guide accurately teaches two reliable facts about stuttering and two concrete ways listeners can make exchanges smoother? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an evidence-based stuttering fact card, two-supports listener guide, myth-vs-fact sorting deck, and customizable peer/family/workplace handout on the desk, which tenth-grade peer guide accurately teaches two reliable facts about stuttering and two concrete ways listeners can make exchanges smoother? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g10"),
+  ], "9-12", "speech-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -881,7 +770,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Speech and Communication · Grade 10 · Skill Lessons · Fall 2026", "9-12", "a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards; an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup; word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup"),
+  levelAdaptations: remWaveLevelAdaptations("Speech and Communication · Grade 10 · Skill Lessons · Fall 2026", "9-12", "a color-coded daily voice-budget planner, vocal-load rating icons (low/moderate/high), water bottle reminder, and multimodal message-swap cards; an AAC device or speech-generating tablet paired with phone/video call audio, pre-programmed call script buttons (opener, core message, repair, confirm), live-captions toggle, and chat backup; word-ending meaning-contrast cards (/t/, /d/, /s/, /z/, /k/), group-talk pause-cue strip, shared seminar notes/chat, and AAC/caption display backup", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

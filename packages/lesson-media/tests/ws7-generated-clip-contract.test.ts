@@ -12,7 +12,7 @@ import {
 } from "../src/types.js";
 
 describe("WS7 lesson-media contracts", () => {
-  it("reports implemented explainer modes truthfully including deterministic_plus_generated_clips", () => {
+  it("reports the implemented modes, including gate-verified generated clips", () => {
     expect(IMPLEMENTED_EXPLAINER_MODES).toEqual([
       "off",
       "storyboard_only",
@@ -29,7 +29,7 @@ describe("WS7 lesson-media contracts", () => {
     expect(EXPLAINER_PLAYBACK_MODES).toContain("encoded_video");
   });
 
-  it("defines generated clip bounds (5-10 s) and all four automated gate checks", () => {
+  it("defines generated clip bounds (5-10 s) and all five automated gate checks", () => {
     expect(GENERATED_CLIP_MIN_DURATION_SEC).toBe(5);
     expect(GENERATED_CLIP_MAX_DURATION_SEC).toBe(10);
     expect(GENERATED_CLIP_GATE_CHECKS).toEqual([
@@ -37,6 +37,8 @@ describe("WS7 lesson-media contracts", () => {
       "no_realistic_people_or_children_faces",
       "on_screen_text_script_match",
       "ws9_vision_review_agent",
+      // CX10: the WCAG 2.3.1 flash check on every decoded frame.
+      "photosensitivity_flash_check",
     ]);
 
     const spec: GeneratedClipSpec = {

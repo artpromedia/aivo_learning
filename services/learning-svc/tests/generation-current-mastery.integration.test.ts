@@ -135,11 +135,18 @@ async function prepare(fam: { learnerId: string; token: string }) {
   return body;
 }
 
-test("generation receives the learner's subject mastery as current_mastery (masteryBySkill is family-keyed)", { skip: SKIP }, async () => {
+// Lesson-video CC14 (997c9beae) sends the learner's mastery to generation as
+// the coarse band in curriculum_context.learner_history (D5: only coarse
+// teaching choices split a shared cell); the exact estimate is sent only
+// when there is no history. The subject aggregate is still what feeds it:
+// read under the wrong key it is missing, and no history is sent at all.
+test("generation receives the learner's subject mastery as its mastery band (masteryBySkill is family-keyed)", { skip: SKIP }, async () => {
   const fam = await seedLearner(0.55);
   const prep = await prepare(fam);
   assert.ok(aiRequests.length >= 1, "generation must be requested");
   const gen = aiRequests[0];
   assert.ok(String(prep.lesson?.skillCode ?? "").startsWith("ccss-math."), `graph skill expected, got ${prep.lesson?.skillCode}`);
-  assert.equal(gen.current_mastery, 0.55, `current_mastery forwarded for ${prep.lesson?.skillCode}: ${JSON.stringify(gen.current_mastery)}`);
+  const history = gen.curriculum_context?.learner_history;
+  assert.equal(history?.mastery_band, "mid", `mastery band forwarded for ${prep.lesson?.skillCode}: ${JSON.stringify(history)}`);
+  assert.equal(gen.current_mastery, undefined, "the band carries the estimate; the exact value stays out of the request");
 });

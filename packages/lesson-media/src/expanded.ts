@@ -4,8 +4,8 @@
  *
  * The v1 quick explainer (`lesson-explainer/1`, ~90 s, 75–110 s policy) is
  * unchanged. This is a SEPARATE, optional, versioned rendition: a 3–5 minute
- * narrated explanation at normal speed with learner-controlled sections,
- * composed — like v1 — ONLY from already-validated lesson fields. No new
+ * narrated explanation with learner-controlled sections and a pace based on
+ * the served lesson cell. It composes from already-validated lesson fields. No new
  * facts enter here; every scene records the lesson fields it compiled from.
  *
  * Purposes imply different content (never two compulsory explanations
@@ -34,6 +34,7 @@
  * practice/show/check stages are never narrated, so an independent check
  * remains available after the example.
  */
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import { z } from "zod";
 import {
   EXPLAINER_COMPOSER_VERSION,
@@ -47,6 +48,7 @@ import {
   MIN_CUE_DURATION_MS,
   type ExplainerScene,
 } from "./schema.js";
+import { explainerNarrationFor } from "./profile.js";
 import { assertLearnerSafeStrings, ExplainerSafetyError } from "./safety.js";
 import {
   ExplainerComposeError,
@@ -80,8 +82,6 @@ export const EXPANDED_SECTION_KINDS = [
 ] as const;
 export type ExpandedSectionKind = (typeof EXPANDED_SECTION_KINDS)[number];
 
-/** Normal-speed narration: same pace model as v1 (≈158 wpm). */
-const MS_PER_WORD = 380;
 const SETTLE_MS = 900;
 const MAX_CUES_PER_SCENE = 6;
 const MAX_SCENE_MS = 40_000;
@@ -114,6 +114,7 @@ export const expandedExplainerScriptSchema = z
     tutorEmoji: z.string().min(1),
     /** The language the narration, captions and transcript are actually in. */
     locale: z.string().min(2).max(10),
+    narrationPace: z.literal("early_reader").optional(),
     durationPolicy: z.object({ minMs: z.number().int(), maxMs: z.number().int() }).strict(),
     totalDurationMs: z.number().int().min(1),
     sections: z.array(expandedSectionSchema).min(3).max(16),
@@ -187,6 +188,7 @@ export interface ComposeExpandedExplainerInput {
   purpose: ExplanationPurpose;
   lesson: ExpandedLessonSource;
   profile: ExplainerProfile;
+  overviewLevel?: OverviewLevelInput | null;
   tutor: ExplainerTutorSource;
   lessonTemplateId: string;
   lessonVersion: number;
@@ -232,9 +234,8 @@ function words(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-function cueMs(text: string, profile: ExplainerProfile): number {
-  const mul = profile.pacing === "slow" ? 1.2 : profile.pacing === "fast" ? 0.85 : 1;
-  return Math.max(MIN_CUE_DURATION_MS, Math.round(words(text) * MS_PER_WORD * mul));
+function cueMs(text: string, msPerWord: number): number {
+  return Math.max(MIN_CUE_DURATION_MS, Math.round(words(text) * msPerWord));
 }
 
 function settle(profile: ExplainerProfile): number {
@@ -322,7 +323,7 @@ function keyIdeaOf(text: string | undefined): string | null {
 }
 
 /** Split a long draft into continuation scenes that respect cue/scene limits. */
-function toScenes(d: Draft, idBase: string, profile: ExplainerProfile): ExplainerScene[] {
+function toScenes(d: Draft, idBase: string, profile: ExplainerProfile, msPerWord: number): ExplainerScene[] {
   const scenes: ExplainerScene[] = [];
   const texts = d.description && profile.audioDescriptionPreferred && d.visual && d.visual.type !== "tutor"
     ? [d.description.slice(0, 220), ...d.texts]
@@ -333,7 +334,7 @@ function toScenes(d: Draft, idBase: string, profile: ExplainerProfile): Explaine
     if (chunk.length === 0) return;
     let at = 0;
     const cues = chunk.map((text) => {
-      const durationMs = cueMs(text, profile);
+      const durationMs = cueMs(text, msPerWord);
       const cue = { atMs: at, durationMs, text };
       at += durationMs;
       return cue;
@@ -356,7 +357,7 @@ function toScenes(d: Draft, idBase: string, profile: ExplainerProfile): Explaine
     chunkMs = 0;
   };
   for (const text of texts) {
-    const ms = cueMs(text, profile);
+    const ms = cueMs(text, msPerWord);
     if (chunk.length >= MAX_CUES_PER_SCENE || chunkMs + ms + settle(profile) > MAX_SCENE_MS) flush();
     chunk.push(text);
     chunkMs += ms;
@@ -371,7 +372,8 @@ function toScenes(d: Draft, idBase: string, profile: ExplainerProfile): Explaine
  * `ExplainerComposeError` on a schema/safety/duration failure (fail closed).
  */
 export function composeExpandedExplainerScript(input: ComposeExpandedExplainerInput): ExpandedExplainerScript {
-  const { lesson, profile, tutor, purpose } = input;
+  const { lesson, tutor, purpose } = input;
+  const { profile, earlyReader, msPerWord } = explainerNarrationFor(input.profile, input.overviewLevel);
   const policy = EXPANDED_DURATION_POLICY[purpose];
   const teachSteps = lesson.steps.filter((s) => s.kind === "teach");
   if (teachSteps.length === 0) {
@@ -618,7 +620,7 @@ export function composeExpandedExplainerScript(input: ComposeExpandedExplainerIn
       const n = (counters.get(d.section) ?? 0) + 1;
       counters.set(d.section, n);
       const idBase = `ex-${d.section.replace(/_/g, "-")}-${n}`;
-      const sc = toScenes(d, idBase, profile);
+      const sc = toScenes(d, idBase, profile, msPerWord);
       const dur = sc.reduce((a, s) => a + s.durationMs, 0);
       sections.push({ id: `sec-${idBase}`, kind: d.section, title: d.sectionTitle, startMs: at, durationMs: dur, sceneIds: sc.map((s) => s.id) });
       scenes.push(...sc);
@@ -666,6 +668,7 @@ export function composeExpandedExplainerScript(input: ComposeExpandedExplainerIn
     tutorName: tutor.name,
     tutorEmoji: tutor.emoji,
     locale: profile.locale,
+    ...(earlyReader ? { narrationPace: "early_reader" as const } : {}),
     durationPolicy: { ...policy },
     totalDurationMs: built.total,
     sections: built.sections,

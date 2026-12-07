@@ -38,7 +38,7 @@
  * self-asserted and the curriculum owner's approval of the PR is the
  * review of record, with early-childhood specialist review still pending.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 import { PREK_ORIENTATION_TAG } from "./prek-shared.js";
 
@@ -511,7 +511,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const mathPreKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const mathPreKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: date,

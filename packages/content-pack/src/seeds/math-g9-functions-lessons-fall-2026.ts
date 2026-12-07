@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 37 skill(s) in `ccss-math-9-12`, `k12w2-math-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -107,8 +106,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-hsf-tf-c-9", "Build and use angle-combination identities", "Math · Grade 9 · Functions · Skill Lessons · Fall 2026 · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Build and use angle-combination identities: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-instruction", title: "Choose a rule or process from a context: worked example",
     skillId: S_ccssMathHsfBfA1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a","steps"],
@@ -116,10 +117,8 @@ const activities: Activity[] = [
   }, [
     "Writing a function from a context starts with naming the input, the output, and their units. Check how the output changes at each step. A fixed addition or subtraction produces an explicit linear rule such as V(t) = 120 - 8t, while a fixed multiplier creates an exponential rule. When each new state combines a percent change with a constant inflow or outflow, a recursive rule like A(n) = 0.9A(n - 1) + 5 captures the repeatable process cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a function from a context starts with naming the input, the output, and their units. Check how the output changes at each step. A fixed addition or subtraction produces an explicit linear rule such as V(t) = 120 - 8t, while a fixed multiplier creates an exponential rule. When each new state combines a percent change with a constant inflow or outflow, a recursive rule like A(n) = 0.9A(n - 1) + 5 captures the repeatable process cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a function from a context starts with naming the input, the output, and their units. Check how the output changes at each step. A fixed addition or subtraction produces an explicit linear rule such as V(t) = 120 - 8t, while a fixed multiplier creates an exponential rule. When each new state combines a percent change with a constant inflow or outflow, a recursive rule like A(n) = 0.9A(n - 1) + 5 captures the repeatable process cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a function from a context starts with naming the input, the output, and their units. Check how the output changes at each step. A fixed addition or subtraction produces an explicit linear rule such as V(t) = 120 - 8t, while a fixed multiplier creates an exponential rule. When each new state combines a percent change with a constant inflow or outflow, a recursive rule like A(n) = 0.9A(n - 1) + 5 captures the repeatable process cleanly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-guided", title: "Choose a rule or process from a context: guided practice",
     skillId: S_ccssMathHsfBfA1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a","steps"],
@@ -128,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A 3D printer starts with 950 grams of filament on a spool and uses 35 grams per printed bracket. Which explicit function models the remaining mass M(b) after b brackets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 3D printer starts with 950 grams of filament on a spool and uses 35 grams per printed bracket. Which explicit function models the remaining mass M(b) after b brackets? Answer with a single key word, number, tap, or card choice.",
-    "A 3D printer starts with 950 grams of filament on a spool and uses 35 grams per printed bracket. Which explicit function models the remaining mass M(b) after b brackets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, a 3D printer starts with 950 grams of filament on a spool and uses 35 grams per printed bracket. Which explicit function models the remaining mass M(b) after b brackets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-independent", title: "Choose a rule or process from a context: independent check",
     skillId: S_ccssMathHsfBfA1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a"],
@@ -140,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "A laboratory culture begins with 400 cells and triples in population every 24 hours. Which explicit function gives the cell count C(d) after d days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A laboratory culture begins with 400 cells and triples in population every 24 hours. Which explicit function gives the cell count C(d) after d days? Answer with a single key word, number, tap, or card choice.",
-    "A laboratory culture begins with 400 cells and triples in population every 24 hours. Which explicit function gives the cell count C(d) after d days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, a laboratory culture begins with 400 cells and triples in population every 24 hours. Which explicit function gives the cell count C(d) after d days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-match", title: "Choose a rule or process from a context: sort and match",
     skillId: S_ccssMathHsfBfA1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a"],
@@ -157,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Match each quantitative situation on the left to the explicit or recursive function rule that describes it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each quantitative situation on the left to the explicit or recursive function rule that describes it on the right. Tap, slide, or name each matching pair.",
-    "Match each quantitative situation on the left to the explicit or recursive function rule that describes it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, match each quantitative situation on the left to the explicit or recursive function rule that describes it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-check", title: "Choose a rule or process from a context: formative check",
     skillId: S_ccssMathHsfBfA1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a","rubric-cards"],
@@ -169,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A rain cistern starts with 200 gallons. Each week evaporation removes 10% of the water present, and then a gutter adds 25 gallons. Which recursive process tracks W(n) with W(0) = 200? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rain cistern starts with 200 gallons. Each week evaporation removes 10% of the water present, and then a gutter adds 25 gallons. Which recursive process tracks W(n) with W(0) = 200? Answer with a single key word, number, tap, or card choice.",
-    "A rain cistern starts with 200 gallons. Each week evaporation removes 10% of the water present, and then a gutter adds 25 gallons. Which recursive process tracks W(n) with W(0) = 200? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, a rain cistern starts with 200 gallons. Each week evaporation removes 10% of the water present, and then a gutter adds 25 gallons. Which recursive process tracks W(n) with W(0) = 200? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-reteach", title: "Choose a rule or process from a context: another way in",
     skillId: S_ccssMathHsfBfA1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a","steps"],
@@ -180,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Test your candidate rule with a two-step table before finalizing it. Compute the output at step 0, step 1, and step 2 directly from the story first. For the rain cistern, step 0 is 200 gallons, removing 10% leaves 180 gallons, and adding 25 gallons gives 205 gallons at step 1. Plugging 200 into 0.90W(n - 1) + 25 produces 180 + 25 = 205, confirming both the multiplier and the order of operations. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test your candidate rule with a two-step table before finalizing it. Compute the output at step 0, step 1, and step 2 directly from the story first. For the rain cistern, step 0 is 200 gallons, removing 10% leaves 180 gallons, and adding 25 gallons gives 205 gallons at step 1. Plugging 200 into 0.90W(n - 1) + 25 produces 180 + 25 = 205, confirming both the multiplier and the order of operations. Listen or read along; use a key word, tap, or card when ready.",
-    "Test your candidate rule with a two-step table before finalizing it. Compute the output at step 0, step 1, and step 2 directly from the story first. For the rain cistern, step 0 is 200 gallons, removing 10% leaves 180 gallons, and adding 25 gallons gives 205 gallons at step 1. Plugging 200 into 0.90W(n - 1) + 25 produces 180 + 25 = 205, confirming both the multiplier and the order of operations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Test your candidate rule with a two-step table before finalizing it. Compute the output at step 0, step 1, and step 2 directly from the story first. For the rain cistern, step 0 is 200 gallons, removing 10% leaves 180 gallons, and adding 25 gallons gives 205 gallons at step 1. Plugging 200 into 0.90W(n - 1) + 25 produces 180 + 25 = 205, confirming both the multiplier and the order of operations.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-transfer", title: "Choose a rule or process from a context: in a municipal transit office",
     skillId: S_ccssMathHsfBfA1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -193,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "A monthly commuter card charges a $16 base fee plus $2.25 per rail ride for n rides. Which explicit function models total cost T(n), and what is T(12)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A monthly commuter card charges a $16 base fee plus $2.25 per rail ride for n rides. Which explicit function models total cost T(n), and what is T(12)? Answer with a single key word, number, tap, or card choice.",
-    "A monthly commuter card charges a $16 base fee plus $2.25 per rail ride for n rides. Which explicit function models total cost T(n), and what is T(12)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, a monthly commuter card charges a $16 base fee plus $2.25 per rail ride for n rides. Which explicit function models total cost T(n), and what is T(12)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1a-show", title: "Choose a rule or process from a context: show what you know",
     skillId: S_ccssMathHsfBfA1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1a","rubric-cards","help-cards"],
@@ -206,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "A tank begins 80°C above room temperature. Each minute that gap drops to 75% of the prior minute's value, and then a heater adds 3°C. Which recursive rule models H(m) with H(0) = 80, and what is H(2)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tank begins 80°C above room temperature. Each minute that gap drops to 75% of the prior minute's value, and then a heater adds 3°C. Which recursive rule models H(m) with H(0) = 80, and what is H(2)? Answer with a single key word, number, tap, or card choice.",
-    "A tank begins 80°C above room temperature. Each minute that gap drops to 75% of the prior minute's value, and then a heater adds 3°C. Which recursive rule models H(m) with H(0) = 80, and what is H(2)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards on the desk, a tank begins 80°C above room temperature. Each minute that gap drops to 75% of the prior minute's value, and then a heater adds 3°C. Which recursive rule models H(m) with H(0) = 80, and what is H(2)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-instruction", title: "Build a model from existing functions: worked example",
     skillId: S_ccssMathHsfBfA1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b","steps"],
@@ -217,10 +202,8 @@ const activities: Activity[] = [
   }, [
     "Standard functions combine through addition, subtraction, multiplication, and division to model richer situations. For instance, net profit subtracts cost from revenue: P(x) = R(x) - C(x). Multiplying unit price p(x) = 40 - 0.5x by quantity x produces quadratic revenue R(x) = 40x - 0.5x^2. Always wrap subtracted expressions in parentheses so every sign distributes properly, and note any input that makes a denominator equal to zero when dividing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Standard functions combine through addition, subtraction, multiplication, and division to model richer situations. For instance, net profit subtracts cost from revenue: P(x) = R(x) - C(x). Multiplying unit price p(x) = 40 - 0.5x by quantity x produces quadratic revenue R(x) = 40x - 0.5x^2. Always wrap subtracted expressions in parentheses so every sign distributes properly, and note any input that makes a denominator equal to zero when dividing. Listen or read along; use a key word, tap, or card when ready.",
-    "Standard functions combine through addition, subtraction, multiplication, and division to model richer situations. For instance, net profit subtracts cost from revenue: P(x) = R(x) - C(x). Multiplying unit price p(x) = 40 - 0.5x by quantity x produces quadratic revenue R(x) = 40x - 0.5x^2. Always wrap subtracted expressions in parentheses so every sign distributes properly, and note any input that makes a denominator equal to zero when dividing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Standard functions combine through addition, subtraction, multiplication, and division to model richer situations. For instance, net profit subtracts cost from revenue: P(x) = R(x) - C(x). Multiplying unit price p(x) = 40 - 0.5x by quantity x produces quadratic revenue R(x) = 40x - 0.5x^2. Always wrap subtracted expressions in parentheses so every sign distributes properly, and note any input that makes a denominator equal to zero when dividing.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-guided", title: "Build a model from existing functions: guided practice",
     skillId: S_ccssMathHsfBfA1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b","steps"],
@@ -229,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "A student band prints x shirts with revenue R(x) = 22x and production cost C(x) = 140 + 7x. What is the simplified profit function P(x) = R(x) - C(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student band prints x shirts with revenue R(x) = 22x and production cost C(x) = 140 + 7x. What is the simplified profit function P(x) = R(x) - C(x)? Answer with a single key word, number, tap, or card choice.",
-    "A student band prints x shirts with revenue R(x) = 22x and production cost C(x) = 140 + 7x. What is the simplified profit function P(x) = R(x) - C(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, a student band prints x shirts with revenue R(x) = 22x and production cost C(x) = 140 + 7x. What is the simplified profit function P(x) = R(x) - C(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-independent", title: "Build a model from existing functions: independent check",
     skillId: S_ccssMathHsfBfA1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b"],
@@ -241,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "An auditorium sets ticket price at p(x) = 32 - 0.2x dollars when x seats are filled, while concessions add K(x) = 6x dollars. Which rule gives combined revenue T(x) = x · p(x) + K(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An auditorium sets ticket price at p(x) = 32 - 0.2x dollars when x seats are filled, while concessions add K(x) = 6x dollars. Which rule gives combined revenue T(x) = x · p(x) + K(x)? Answer with a single key word, number, tap, or card choice.",
-    "An auditorium sets ticket price at p(x) = 32 - 0.2x dollars when x seats are filled, while concessions add K(x) = 6x dollars. Which rule gives combined revenue T(x) = x · p(x) + K(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, an auditorium sets ticket price at p(x) = 32 - 0.2x dollars when x seats are filled, while concessions add K(x) = 6x dollars. Which rule gives combined revenue T(x) = x · p(x) + K(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-match", title: "Build a model from existing functions: sort and match",
     skillId: S_ccssMathHsfBfA1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b"],
@@ -258,10 +237,8 @@ const activities: Activity[] = [
   }, [
     "Match each combined quantity on the left to the arithmetic function combination that represents it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each combined quantity on the left to the arithmetic function combination that represents it on the right. Tap, slide, or name each matching pair.",
-    "Match each combined quantity on the left to the arithmetic function combination that represents it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, match each combined quantity on the left to the arithmetic function combination that represents it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-check", title: "Build a model from existing functions: formative check",
     skillId: S_ccssMathHsfBfA1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b","rubric-cards"],
@@ -270,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A warm drink cools according to W(t) = 22 + 50(0.8)^t degrees Celsius, while room air stays constant at E(t) = 22. Find the excess-temperature function (W - E)(t) and its value at t = 2. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A warm drink cools according to W(t) = 22 + 50(0.8)^t degrees Celsius, while room air stays constant at E(t) = 22. Find the excess-temperature function (W - E)(t) and its value at t = 2. Answer with a single key word, number, tap, or card choice.",
-    "A warm drink cools according to W(t) = 22 + 50(0.8)^t degrees Celsius, while room air stays constant at E(t) = 22. Find the excess-temperature function (W - E)(t) and its value at t = 2. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, a warm drink cools according to W(t) = 22 + 50(0.8)^t degrees Celsius, while room air stays constant at E(t) = 22. Find the excess-temperature function (W - E)(t) and its value at t = 2. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-reteach", title: "Build a model from existing functions: another way in",
     skillId: S_ccssMathHsfBfA1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b","steps"],
@@ -281,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "When combining two functions algebraically, verify your simplified formula with one easy numerical input. Pick x = 10 for the band shirts: R(10) = 220 and C(10) = 140 + 70 = 210, so profit must equal 220 - 210 = 10 dollars. Testing 15(10) + 140 gives 290, which exposes a missed negative sign immediately, while 15(10) - 140 = 10 matches the numerical check. Follow the worked example step by step; replay or pause any part before continuing.",
     "When combining two functions algebraically, verify your simplified formula with one easy numerical input. Pick x = 10 for the band shirts: R(10) = 220 and C(10) = 140 + 70 = 210, so profit must equal 220 - 210 = 10 dollars. Testing 15(10) + 140 gives 290, which exposes a missed negative sign immediately, while 15(10) - 140 = 10 matches the numerical check. Listen or read along; use a key word, tap, or card when ready.",
-    "When combining two functions algebraically, verify your simplified formula with one easy numerical input. Pick x = 10 for the band shirts: R(10) = 220 and C(10) = 140 + 70 = 210, so profit must equal 220 - 210 = 10 dollars. Testing 15(10) + 140 gives 290, which exposes a missed negative sign immediately, while 15(10) - 140 = 10 matches the numerical check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When combining two functions algebraically, verify your simplified formula with one easy numerical input. Pick x = 10 for the band shirts: R(10) = 220 and C(10) = 140 + 70 = 210, so profit must equal 220 - 210 = 10 dollars. Testing 15(10) + 140 gives 290, which exposes a missed negative sign immediately, while 15(10) - 140 = 10 matches the numerical check.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-transfer", title: "Build a model from existing functions: in a solar microgrid control room",
     skillId: S_ccssMathHsfBfA1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -294,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Daytime generation is S(t) = 180 + 40t - 5t^2 kilowatts and community demand is D(t) = 110 + 15t kilowatts for 0 ≤ t ≤ 8. Find the surplus rule (S - D)(t) and evaluate it at t = 3. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Daytime generation is S(t) = 180 + 40t - 5t^2 kilowatts and community demand is D(t) = 110 + 15t kilowatts for 0 ≤ t ≤ 8. Find the surplus rule (S - D)(t) and evaluate it at t = 3. Answer with a single key word, number, tap, or card choice.",
-    "Daytime generation is S(t) = 180 + 40t - 5t^2 kilowatts and community demand is D(t) = 110 + 15t kilowatts for 0 ≤ t ≤ 8. Find the surplus rule (S - D)(t) and evaluate it at t = 3. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, daytime generation is S(t) = 180 + 40t - 5t^2 kilowatts and community demand is D(t) = 110 + 15t kilowatts for 0 ≤ t ≤ 8. Find the surplus rule (S - D)(t) and evaluate it at t = 3. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1b-show", title: "Build a model from existing functions: show what you know",
     skillId: S_ccssMathHsfBfA1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1b","rubric-cards","help-cards"],
@@ -307,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Given f(x) = x^2 + 4x and g(x) = 2x + 8, express the quotient function (f / g)(x) in lowest terms and state its domain restriction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given f(x) = x^2 + 4x and g(x) = 2x + 8, express the quotient function (f / g)(x) in lowest terms and state its domain restriction. Answer with a single key word, number, tap, or card choice.",
-    "Given f(x) = x^2 + 4x and g(x) = 2x + 8, express the quotient function (f / g)(x) in lowest terms and state its domain restriction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators on the desk, given f(x) = x^2 + 4x and g(x) = 2x + 8, express the quotient function (f / g)(x) in lowest terms and state its domain restriction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-instruction", title: "Feed one function’s result into another: worked example",
     skillId: S_ccssMathHsfBfA1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c","steps"],
@@ -318,10 +287,8 @@ const activities: Activity[] = [
   }, [
     "Function composition links two rules in sequence so the output of the inner rule becomes the input of the outer rule, written (f ∘ g)(x) = f(g(x)). Order matters because f(g(x)) rarely equals g(f(x)). With f(u) = 3u - 4 and g(x) = x^2 + 1, evaluating f(g(2)) runs g(2) = 5 first and then f(5) = 11, whereas g(f(2)) runs f(2) = 2 first and gives g(2) = 5. Algebraically, replace the variable in the outer rule with the entire inner rule inside parentheses. Follow the worked example step by step; replay or pause any part before continuing.",
     "Function composition links two rules in sequence so the output of the inner rule becomes the input of the outer rule, written (f ∘ g)(x) = f(g(x)). Order matters because f(g(x)) rarely equals g(f(x)). With f(u) = 3u - 4 and g(x) = x^2 + 1, evaluating f(g(2)) runs g(2) = 5 first and then f(5) = 11, whereas g(f(2)) runs f(2) = 2 first and gives g(2) = 5. Algebraically, replace the variable in the outer rule with the entire inner rule inside parentheses. Listen or read along; use a key word, tap, or card when ready.",
-    "Function composition links two rules in sequence so the output of the inner rule becomes the input of the outer rule, written (f ∘ g)(x) = f(g(x)). Order matters because f(g(x)) rarely equals g(f(x)). With f(u) = 3u - 4 and g(x) = x^2 + 1, evaluating f(g(2)) runs g(2) = 5 first and then f(5) = 11, whereas g(f(2)) runs f(2) = 2 first and gives g(2) = 5. Algebraically, replace the variable in the outer rule with the entire inner rule inside parentheses. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Function composition links two rules in sequence so the output of the inner rule becomes the input of the outer rule, written (f ∘ g)(x) = f(g(x)). Order matters because f(g(x)) rarely equals g(f(x)). With f(u) = 3u - 4 and g(x) = x^2 + 1, evaluating f(g(2)) runs g(2) = 5 first and then f(5) = 11, whereas g(f(2)) runs f(2) = 2 first and gives g(2) = 5. Algebraically, replace the variable in the outer rule with the entire inner rule inside parentheses.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-guided", title: "Feed one function’s result into another: guided practice",
     skillId: S_ccssMathHsfBfA1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c","steps"],
@@ -330,10 +297,8 @@ const activities: Activity[] = [
   }, [
     "Let f(x) = 4x - 5 and g(x) = x^2 + 3. Compute the exact composite output f(g(2)). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let f(x) = 4x - 5 and g(x) = x^2 + 3. Compute the exact composite output f(g(2)). Answer with a single key word, number, tap, or card choice.",
-    "Let f(x) = 4x - 5 and g(x) = x^2 + 3. Compute the exact composite output f(g(2)). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, let f(x) = 4x - 5 and g(x) = x^2 + 3. Compute the exact composite output f(g(2)). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-independent", title: "Feed one function’s result into another: independent check",
     skillId: S_ccssMathHsfBfA1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c"],
@@ -342,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "For p(x) = 2x + 7 and q(x) = x - 4, which simplified algebraic expression equals the composition p(q(x))? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For p(x) = 2x + 7 and q(x) = x - 4, which simplified algebraic expression equals the composition p(q(x))? Answer with a single key word, number, tap, or card choice.",
-    "For p(x) = 2x + 7 and q(x) = x - 4, which simplified algebraic expression equals the composition p(q(x))? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, for p(x) = 2x + 7 and q(x) = x - 4, which simplified algebraic expression equals the composition p(q(x))? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-match", title: "Feed one function’s result into another: sort and match",
     skillId: S_ccssMathHsfBfA1c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c"],
@@ -359,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = x + 6 and g(x) = 3x, match each composite notation on the left to its exact value or simplified rule on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For f(x) = x + 6 and g(x) = 3x, match each composite notation on the left to its exact value or simplified rule on the right. Tap, slide, or name each matching pair.",
-    "For f(x) = x + 6 and g(x) = 3x, match each composite notation on the left to its exact value or simplified rule on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, for f(x) = x + 6 and g(x) = 3x, match each composite notation on the left to its exact value or simplified rule on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-check", title: "Feed one function’s result into another: formative check",
     skillId: S_ccssMathHsfBfA1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c","rubric-cards"],
@@ -371,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Given h(x) = x^2 - 1 and k(x) = 2x + 3, find the expanded polynomial expression for (h ∘ k)(x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given h(x) = x^2 - 1 and k(x) = 2x + 3, find the expanded polynomial expression for (h ∘ k)(x). Answer with a single key word, number, tap, or card choice.",
-    "Given h(x) = x^2 - 1 and k(x) = 2x + 3, find the expanded polynomial expression for (h ∘ k)(x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, given h(x) = x^2 - 1 and k(x) = 2x + 3, find the expanded polynomial expression for (h ∘ k)(x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-reteach", title: "Feed one function’s result into another: another way in",
     skillId: S_ccssMathHsfBfA1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c","steps"],
@@ -382,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Picture composition as a two-station assembly line with arrows pointing from right to left inside f(g(x)). Write the outer rule with an empty box in place of its input: h([ ]) = ([ ])^2 - 1. Drop the entire inner expression 2x + 3 into the box to get (2x + 3)^2 - 1, then expand (2x + 3)(2x + 3) carefully as 4x^2 + 12x + 9 before subtracting 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture composition as a two-station assembly line with arrows pointing from right to left inside f(g(x)). Write the outer rule with an empty box in place of its input: h([ ]) = ([ ])^2 - 1. Drop the entire inner expression 2x + 3 into the box to get (2x + 3)^2 - 1, then expand (2x + 3)(2x + 3) carefully as 4x^2 + 12x + 9 before subtracting 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture composition as a two-station assembly line with arrows pointing from right to left inside f(g(x)). Write the outer rule with an empty box in place of its input: h([ ]) = ([ ])^2 - 1. Drop the entire inner expression 2x + 3 into the box to get (2x + 3)^2 - 1, then expand (2x + 3)(2x + 3) carefully as 4x^2 + 12x + 9 before subtracting 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture composition as a two-station assembly line with arrows pointing from right to left inside f(g(x)). Write the outer rule with an empty box in place of its input: h([ ]) = ([ ])^2 - 1. Drop the entire inner expression 2x + 3 into the box to get (2x + 3)^2 - 1, then expand (2x + 3)(2x + 3) carefully as 4x^2 + 12x + 9 before subtracting 1.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-transfer", title: "Feed one function’s result into another: at a retail pricing desk",
     skillId: S_ccssMathHsfBfA1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -395,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "A store subtracts a $30 coupon first via D(p) = p - 30 and then applies 8% sales tax via T(c) = 1.08c. Which composite rule gives the final price for a $250 tablet, and what is that total? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A store subtracts a $30 coupon first via D(p) = p - 30 and then applies 8% sales tax via T(c) = 1.08c. Which composite rule gives the final price for a $250 tablet, and what is that total? Answer with a single key word, number, tap, or card choice.",
-    "A store subtracts a $30 coupon first via D(p) = p - 30 and then applies 8% sales tax via T(c) = 1.08c. Which composite rule gives the final price for a $250 tablet, and what is that total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, a store subtracts a $30 coupon first via D(p) = p - 30 and then applies 8% sales tax via T(c) = 1.08c. Which composite rule gives the final price for a $250 tablet, and what is that total? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-1c-show", title: "Feed one function’s result into another: show what you know",
     skillId: S_ccssMathHsfBfA1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-1c","rubric-cards","help-cards"],
@@ -408,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "An oil sheen's radius in meters after t minutes is r(t) = 3t + 2, and its circular area is A(r) = πr^2. What does A(r(t)) represent, and what is its exact value at t = 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An oil sheen's radius in meters after t minutes is r(t) = 3t + 2, and its circular area is A(r) = πr^2. What does A(r(t)) represent, and what is its exact value at t = 4? Answer with a single key word, number, tap, or card choice.",
-    "An oil sheen's radius in meters after t minutes is r(t) = 3t + 2, and its circular area is A(r) = πr^2. What does A(r(t)) represent, and what is its exact value at t = 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards on the desk, an oil sheen's radius in meters after t minutes is r(t) = 3t + 2, and its circular area is A(r) = πr^2. What does A(r(t)) represent, and what is its exact value at t = 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-instruction", title: "Connect sequence rules with repeated change: worked example",
     skillId: S_ccssMathHsfBfA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-2","steps"],
@@ -419,10 +372,8 @@ const activities: Activity[] = [
   }, [
     "Arithmetic sequences advance by adding a fixed common difference d, whereas geometric sequences advance by multiplying by a fixed common ratio r. Starting at a_1, an arithmetic sequence has recursive form a_n = a_(n-1) + d and explicit form a_n = a_1 + (n - 1)d. A geometric sequence has recursive form g_n = r · g_(n-1) and explicit form g_n = g_1 · r^(n - 1). Writing (n - 1) ensures that substituting n = 1 reproduces the first term immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Arithmetic sequences advance by adding a fixed common difference d, whereas geometric sequences advance by multiplying by a fixed common ratio r. Starting at a_1, an arithmetic sequence has recursive form a_n = a_(n-1) + d and explicit form a_n = a_1 + (n - 1)d. A geometric sequence has recursive form g_n = r · g_(n-1) and explicit form g_n = g_1 · r^(n - 1). Writing (n - 1) ensures that substituting n = 1 reproduces the first term immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Arithmetic sequences advance by adding a fixed common difference d, whereas geometric sequences advance by multiplying by a fixed common ratio r. Starting at a_1, an arithmetic sequence has recursive form a_n = a_(n-1) + d and explicit form a_n = a_1 + (n - 1)d. A geometric sequence has recursive form g_n = r · g_(n-1) and explicit form g_n = g_1 · r^(n - 1). Writing (n - 1) ensures that substituting n = 1 reproduces the first term immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Arithmetic sequences advance by adding a fixed common difference d, whereas geometric sequences advance by multiplying by a fixed common ratio r. Starting at a_1, an arithmetic sequence has recursive form a_n = a_(n-1) + d and explicit form a_n = a_1 + (n - 1)d. A geometric sequence has recursive form g_n = r · g_(n-1) and explicit form g_n = g_1 · r^(n - 1). Writing (n - 1) ensures that substituting n = 1 reproduces the first term immediately.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-guided", title: "Connect sequence rules with repeated change: guided practice",
     skillId: S_ccssMathHsfBfA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-2","steps"],
@@ -431,10 +382,8 @@ const activities: Activity[] = [
   }, [
     "An arithmetic sequence is defined recursively by a_1 = 14 and a_n = a_(n-1) + 6 for n ≥ 2. Which explicit formula produces the identical sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An arithmetic sequence is defined recursively by a_1 = 14 and a_n = a_(n-1) + 6 for n ≥ 2. Which explicit formula produces the identical sequence? Answer with a single key word, number, tap, or card choice.",
-    "An arithmetic sequence is defined recursively by a_1 = 14 and a_n = a_(n-1) + 6 for n ≥ 2. Which explicit formula produces the identical sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, an arithmetic sequence is defined recursively by a_1 = 14 and a_n = a_(n-1) + 6 for n ≥ 2. Which explicit formula produces the identical sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-independent", title: "Connect sequence rules with repeated change: independent check",
     skillId: S_ccssMathHsfBfA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-2"],
@@ -443,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "A geometric sequence begins with the terms 5, 15, 45, 135 for n = 1, 2, 3, 4. Which explicit formula defines g_n, and what is the fifth term g_5? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A geometric sequence begins with the terms 5, 15, 45, 135 for n = 1, 2, 3, 4. Which explicit formula defines g_n, and what is the fifth term g_5? Answer with a single key word, number, tap, or card choice.",
-    "A geometric sequence begins with the terms 5, 15, 45, 135 for n = 1, 2, 3, 4. Which explicit formula defines g_n, and what is the fifth term g_5? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, a geometric sequence begins with the terms 5, 15, 45, 135 for n = 1, 2, 3, 4. Which explicit formula defines g_n, and what is the fifth term g_5? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-match", title: "Connect sequence rules with repeated change: sort and match",
     skillId: S_ccssMathHsfBfA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-2"],
@@ -460,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "Match each recursive sequence definition (for n ≥ 2) on the left to its equivalent explicit formula on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each recursive sequence definition (for n ≥ 2) on the left to its equivalent explicit formula on the right. Tap, slide, or name each matching pair.",
-    "Match each recursive sequence definition (for n ≥ 2) on the left to its equivalent explicit formula on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, match each recursive sequence definition (for n ≥ 2) on the left to its equivalent explicit formula on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-check", title: "Connect sequence rules with repeated change: formative check",
     skillId: S_ccssMathHsfBfA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-2","rubric-cards"],
@@ -472,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "A concert hall has 28 seats in Row 1, and every subsequent row adds 4 seats. Which pair gives BOTH a valid recursive rule and a simplified explicit rule for s_n? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A concert hall has 28 seats in Row 1, and every subsequent row adds 4 seats. Which pair gives BOTH a valid recursive rule and a simplified explicit rule for s_n? Answer with a single key word, number, tap, or card choice.",
-    "A concert hall has 28 seats in Row 1, and every subsequent row adds 4 seats. Which pair gives BOTH a valid recursive rule and a simplified explicit rule for s_n? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, a concert hall has 28 seats in Row 1, and every subsequent row adds 4 seats. Which pair gives BOTH a valid recursive rule and a simplified explicit rule for s_n? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-reteach", title: "Connect sequence rules with repeated change: another way in",
     skillId: S_ccssMathHsfBfA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-a-2","steps"],
@@ -483,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Count the number of steps taken from term 1 to term n: moving from term 1 to term 5 takes only 4 hops, not 5. That is why explicit rules starting at n = 1 always use (n - 1) steps of +d or ×r. Always plug n = 1 and n = 2 into your finished explicit formula—for the concert hall, 4(1) + 24 = 28 and 4(2) + 24 = 32 confirm both Row 1 and Row 2 instantly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Count the number of steps taken from term 1 to term n: moving from term 1 to term 5 takes only 4 hops, not 5. That is why explicit rules starting at n = 1 always use (n - 1) steps of +d or ×r. Always plug n = 1 and n = 2 into your finished explicit formula—for the concert hall, 4(1) + 24 = 28 and 4(2) + 24 = 32 confirm both Row 1 and Row 2 instantly. Listen or read along; use a key word, tap, or card when ready.",
-    "Count the number of steps taken from term 1 to term n: moving from term 1 to term 5 takes only 4 hops, not 5. That is why explicit rules starting at n = 1 always use (n - 1) steps of +d or ×r. Always plug n = 1 and n = 2 into your finished explicit formula—for the concert hall, 4(1) + 24 = 28 and 4(2) + 24 = 32 confirm both Row 1 and Row 2 instantly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Count the number of steps taken from term 1 to term n: moving from term 1 to term 5 takes only 4 hops, not 5. That is why explicit rules starting at n = 1 always use (n - 1) steps of +d or ×r. Always plug n = 1 and n = 2 into your finished explicit formula—for the concert hall, 4(1) + 24 = 28 and 4(2) + 24 = 32 confirm both Row 1 and Row 2 instantly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-transfer", title: "Connect sequence rules with repeated change: in a sports rehabilitation clinic",
     skillId: S_ccssMathHsfBfA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -496,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "A therapy ball dropped from 160 cm rebounds to 75% of its prior height on each bounce, so Bounce 1 reaches h_1 = 120 cm. Which explicit rule gives h_n, and what is h_3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A therapy ball dropped from 160 cm rebounds to 75% of its prior height on each bounce, so Bounce 1 reaches h_1 = 120 cm. Which explicit rule gives h_n, and what is h_3? Answer with a single key word, number, tap, or card choice.",
-    "A therapy ball dropped from 160 cm rebounds to 75% of its prior height on each bounce, so Bounce 1 reaches h_1 = 120 cm. Which explicit rule gives h_n, and what is h_3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, a therapy ball dropped from 160 cm rebounds to 75% of its prior height on each bounce, so Bounce 1 reaches h_1 = 120 cm. Which explicit rule gives h_n, and what is h_3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-a-2-show", title: "Connect sequence rules with repeated change: show what you know",
     skillId: S_ccssMathHsfBfA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-a-2","rubric-cards","help-cards"],
@@ -509,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "A savings schedule deposits $250 in Month 1 and raises each subsequent monthly deposit by $30. Identify the recursive rule, explicit rule, and Month 10 deposit d_10. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A savings schedule deposits $250 in Month 1 and raises each subsequent monthly deposit by $30. Identify the recursive rule, explicit rule, and Month 10 deposit d_10. Answer with a single key word, number, tap, or card choice.",
-    "A savings schedule deposits $250 in Month 1 and raises each subsequent monthly deposit by $30. Identify the recursive rule, explicit rule, and Month 10 deposit d_10. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful arithmetic and geometric sequence decks, constant-difference and ratio tables, graphing calculators, and dry-erase boards on the desk, a savings schedule deposits $250 in Month 1 and raises each subsequent monthly deposit by $30. Identify the recursive rule, explicit rule, and Month 10 deposit d_10. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-instruction", title: "Predict graph changes from a changed rule: worked example",
     skillId: S_ccssMathHsfBfB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-3","steps"],
@@ -520,10 +457,8 @@ const activities: Activity[] = [
   }, [
     "Changes outside the parentheses of f(x) alter outputs vertically, while changes inside alter inputs horizontally in the reverse algebraic direction. Adding k outside shifts f(x) + k vertically, while f(x + h) shifts h units left when h > 0. Multiplying outside by k scales vertically and reflects over the x-axis when k < 0, whereas f(bx) compresses horizontally by 1/b when b > 1. Testing input reversal reveals symmetry: even functions satisfy f(-x) = f(x) across the y-axis, and odd functions satisfy f(-x) = -f(x) through the origin. Follow the worked example step by step; replay or pause any part before continuing.",
     "Changes outside the parentheses of f(x) alter outputs vertically, while changes inside alter inputs horizontally in the reverse algebraic direction. Adding k outside shifts f(x) + k vertically, while f(x + h) shifts h units left when h > 0. Multiplying outside by k scales vertically and reflects over the x-axis when k < 0, whereas f(bx) compresses horizontally by 1/b when b > 1. Testing input reversal reveals symmetry: even functions satisfy f(-x) = f(x) across the y-axis, and odd functions satisfy f(-x) = -f(x) through the origin. Listen or read along; use a key word, tap, or card when ready.",
-    "Changes outside the parentheses of f(x) alter outputs vertically, while changes inside alter inputs horizontally in the reverse algebraic direction. Adding k outside shifts f(x) + k vertically, while f(x + h) shifts h units left when h > 0. Multiplying outside by k scales vertically and reflects over the x-axis when k < 0, whereas f(bx) compresses horizontally by 1/b when b > 1. Testing input reversal reveals symmetry: even functions satisfy f(-x) = f(x) across the y-axis, and odd functions satisfy f(-x) = -f(x) through the origin. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Changes outside the parentheses of f(x) alter outputs vertically, while changes inside alter inputs horizontally in the reverse algebraic direction. Adding k outside shifts f(x) + k vertically, while f(x + h) shifts h units left when h > 0. Multiplying outside by k scales vertically and reflects over the x-axis when k < 0, whereas f(bx) compresses horizontally by 1/b when b > 1. Testing input reversal reveals symmetry: even functions satisfy f(-x) = f(x) across the y-axis, and odd functions satisfy f(-x) = -f(x) through the origin.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-guided", title: "Predict graph changes from a changed rule: guided practice",
     skillId: S_ccssMathHsfBfB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-3","steps"],
@@ -532,10 +467,8 @@ const activities: Activity[] = [
   }, [
     "Compared with the parent graph y = f(x), how does the transformed graph y = f(x - 4) + 3 translate every point (a, b)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compared with the parent graph y = f(x), how does the transformed graph y = f(x - 4) + 3 translate every point (a, b)? Answer with a single key word, number, tap, or card choice.",
-    "Compared with the parent graph y = f(x), how does the transformed graph y = f(x - 4) + 3 translate every point (a, b)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, compared with the parent graph y = f(x), how does the transformed graph y = f(x - 4) + 3 translate every point (a, b)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-independent", title: "Predict graph changes from a changed rule: independent check",
     skillId: S_ccssMathHsfBfB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-3"],
@@ -544,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "The graph of y = g(x) passes through the anchor point (6, 5). Which point must lie on the transformed graph y = -2g(3x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The graph of y = g(x) passes through the anchor point (6, 5). Which point must lie on the transformed graph y = -2g(3x)? Answer with a single key word, number, tap, or card choice.",
-    "The graph of y = g(x) passes through the anchor point (6, 5). Which point must lie on the transformed graph y = -2g(3x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, the graph of y = g(x) passes through the anchor point (6, 5). Which point must lie on the transformed graph y = -2g(3x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-match", title: "Predict graph changes from a changed rule: sort and match",
     skillId: S_ccssMathHsfBfB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-3"],
@@ -561,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "Match each algebraic transformation or symmetry condition on the left to its exact geometric effect on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each algebraic transformation or symmetry condition on the left to its exact geometric effect on the right. Tap, slide, or name each matching pair.",
-    "Match each algebraic transformation or symmetry condition on the left to its exact geometric effect on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, match each algebraic transformation or symmetry condition on the left to its exact geometric effect on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-check", title: "Predict graph changes from a changed rule: formative check",
     skillId: S_ccssMathHsfBfB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-3","rubric-cards"],
@@ -573,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Test p(-x) to classify the polynomial function p(x) = x^3 - 5x as even, odd, or neither. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Test p(-x) to classify the polynomial function p(x) = x^3 - 5x as even, odd, or neither. Answer with a single key word, number, tap, or card choice.",
-    "Test p(-x) to classify the polynomial function p(x) = x^3 - 5x as even, odd, or neither. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, test p(-x) to classify the polynomial function p(x) = x^3 - 5x as even, odd, or neither. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-reteach", title: "Predict graph changes from a changed rule: another way in",
     skillId: S_ccssMathHsfBfB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-3","steps"],
@@ -584,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "Track one anchor point with a simple input-matching equation whenever a change appears inside the parentheses. For y = -2g(3x) and original point (6, 5), set the inner expression 3x equal to 6 to find x = 2. Because g(3 · 2) = g(6) = 5, the new y-value is -2(5) = -10, placing the image at (2, -10) without guessing which way to scale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Track one anchor point with a simple input-matching equation whenever a change appears inside the parentheses. For y = -2g(3x) and original point (6, 5), set the inner expression 3x equal to 6 to find x = 2. Because g(3 · 2) = g(6) = 5, the new y-value is -2(5) = -10, placing the image at (2, -10) without guessing which way to scale. Listen or read along; use a key word, tap, or card when ready.",
-    "Track one anchor point with a simple input-matching equation whenever a change appears inside the parentheses. For y = -2g(3x) and original point (6, 5), set the inner expression 3x equal to 6 to find x = 2. Because g(3 · 2) = g(6) = 5, the new y-value is -2(5) = -10, placing the image at (2, -10) without guessing which way to scale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Track one anchor point with a simple input-matching equation whenever a change appears inside the parentheses. For y = -2g(3x) and original point (6, 5), set the inner expression 3x equal to 6 to find x = 2. Because g(3 · 2) = g(6) = 5, the new y-value is -2(5) = -10, placing the image at (2, -10) without guessing which way to scale.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-transfer", title: "Predict graph changes from a changed rule: in an acoustics signal lab",
     skillId: S_ccssMathHsfBfB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -597,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "A reference waveform V(t) reaches a peak at (4, 6). A processor doubles its height and delays the signal by 2 milliseconds via A(t) = 2V(t - 2). Where does that peak move on the graph of A(t)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reference waveform V(t) reaches a peak at (4, 6). A processor doubles its height and delays the signal by 2 milliseconds via A(t) = 2V(t - 2). Where does that peak move on the graph of A(t)? Answer with a single key word, number, tap, or card choice.",
-    "A reference waveform V(t) reaches a peak at (4, 6). A processor doubles its height and delays the signal by 2 milliseconds via A(t) = 2V(t - 2). Where does that peak move on the graph of A(t)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, a reference waveform V(t) reaches a peak at (4, 6). A processor doubles its height and delays the signal by 2 milliseconds via A(t) = 2V(t - 2). Where does that peak move on the graph of A(t)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-3-show", title: "Predict graph changes from a changed rule: show what you know",
     skillId: S_ccssMathHsfBfB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-3","rubric-cards","help-cards"],
@@ -610,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "Starting from f(x) = x^2, shift the parabola 3 units left, reflect it across the x-axis, and shift it 7 units up. Which rule gives this image, and how is q(x) = x^4 - 3x^2 + 1 classified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting from f(x) = x^2, shift the parabola 3 units left, reflect it across the x-axis, and shift it 7 units up. Which rule gives this image, and how is q(x) = x^4 - 3x^2 + 1 classified? Answer with a single key word, number, tap, or card choice.",
-    "Starting from f(x) = x^2, shift the parabola 3 units left, reflect it across the x-axis, and shift it 7 units up. Which rule gives this image, and how is q(x) = x^4 - 3x^2 + 1 classified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent graph transformation overlays, coordinate grids, symmetry mirrors, and graphing calculators on the desk, starting from f(x) = x^2, shift the parabola 3 units left, reflect it across the x-axis, and shift it 7 units up. Which rule gives this image, and how is q(x) = x^4 - 3x^2 + 1 classified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-instruction", title: "Find and verify inverse functions: worked example",
     skillId: S_ccssMathHsfBfB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4","steps"],
@@ -621,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "An inverse function f^-1 reverses the action of an invertible function f, returning every output y back to its original input x. To build f^-1(x) from y = f(x), solve the equation for x in terms of y and then rename variables so the input is x. For example, y = 3x - 7 solves to x = (y + 7)/3, giving f^-1(x) = (x + 7)/3. Always verify a proposed inverse g by composition: both f(g(x)) = x and g(f(x)) = x must simplify identically to x. Follow the worked example step by step; replay or pause any part before continuing.",
     "An inverse function f^-1 reverses the action of an invertible function f, returning every output y back to its original input x. To build f^-1(x) from y = f(x), solve the equation for x in terms of y and then rename variables so the input is x. For example, y = 3x - 7 solves to x = (y + 7)/3, giving f^-1(x) = (x + 7)/3. Always verify a proposed inverse g by composition: both f(g(x)) = x and g(f(x)) = x must simplify identically to x. Listen or read along; use a key word, tap, or card when ready.",
-    "An inverse function f^-1 reverses the action of an invertible function f, returning every output y back to its original input x. To build f^-1(x) from y = f(x), solve the equation for x in terms of y and then rename variables so the input is x. For example, y = 3x - 7 solves to x = (y + 7)/3, giving f^-1(x) = (x + 7)/3. Always verify a proposed inverse g by composition: both f(g(x)) = x and g(f(x)) = x must simplify identically to x. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: An inverse function f^-1 reverses the action of an invertible function f, returning every output y back to its original input x. To build f^-1(x) from y = f(x), solve the equation for x in terms of y and then rename variables so the input is x. For example, y = 3x - 7 solves to x = (y + 7)/3, giving f^-1(x) = (x + 7)/3. Always verify a proposed inverse g by composition: both f(g(x)) = x and g(f(x)) = x must simplify identically to x.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-guided", title: "Find and verify inverse functions: guided practice",
     skillId: S_ccssMathHsfBfB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4","steps"],
@@ -633,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Solve y = 5x + 10 for x and swap variables to find the inverse function f^-1(x) of f(x) = 5x + 10. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve y = 5x + 10 for x and swap variables to find the inverse function f^-1(x) of f(x) = 5x + 10. Answer with a single key word, number, tap, or card choice.",
-    "Solve y = 5x + 10 for x and swap variables to find the inverse function f^-1(x) of f(x) = 5x + 10. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, solve y = 5x + 10 for x and swap variables to find the inverse function f^-1(x) of f(x) = 5x + 10. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-independent", title: "Find and verify inverse functions: independent check",
     skillId: S_ccssMathHsfBfB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4"],
@@ -645,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "Find the inverse function f^-1(x) for the cubic rule f(x) = 2x^3 - 16. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the inverse function f^-1(x) for the cubic rule f(x) = 2x^3 - 16. Answer with a single key word, number, tap, or card choice.",
-    "Find the inverse function f^-1(x) for the cubic rule f(x) = 2x^3 - 16. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, find the inverse function f^-1(x) for the cubic rule f(x) = 2x^3 - 16. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-match", title: "Find and verify inverse functions: sort and match",
     skillId: S_ccssMathHsfBfB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4"],
@@ -662,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Match each invertible function on the left to its exact inverse expression on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each invertible function on the left to its exact inverse expression on the right. Tap, slide, or name each matching pair.",
-    "Match each invertible function on the left to its exact inverse expression on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, match each invertible function on the left to its exact inverse expression on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-check", title: "Find and verify inverse functions: formative check",
     skillId: S_ccssMathHsfBfB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4","rubric-cards"],
@@ -674,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "To verify whether g(x) = (x + 9) / 4 is the inverse of h(x) = 4x - 9, a student evaluates h(g(x)) and g(h(x)). Which outcome proves they are true inverses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To verify whether g(x) = (x + 9) / 4 is the inverse of h(x) = 4x - 9, a student evaluates h(g(x)) and g(h(x)). Which outcome proves they are true inverses? Answer with a single key word, number, tap, or card choice.",
-    "To verify whether g(x) = (x + 9) / 4 is the inverse of h(x) = 4x - 9, a student evaluates h(g(x)) and g(h(x)). Which outcome proves they are true inverses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, to verify whether g(x) = (x + 9) / 4 is the inverse of h(x) = 4x - 9, a student evaluates h(g(x)) and g(h(x)). Which outcome proves they are true inverses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-reteach", title: "Find and verify inverse functions: another way in",
     skillId: S_ccssMathHsfBfB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Unwrap a function from the outside in, just like undressing shoes before socks. For f(x) = 2x^3 - 16, the forward steps are cube x, multiply by 2, and subtract 16. The inverse runs those three steps in exact reverse order: add 16, divide by 2, and take the cube root, giving ∛((x + 16)/2). Plug in x = 3 forward to get 38, then plug 38 into your inverse to verify you land back on 3. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unwrap a function from the outside in, just like undressing shoes before socks. For f(x) = 2x^3 - 16, the forward steps are cube x, multiply by 2, and subtract 16. The inverse runs those three steps in exact reverse order: add 16, divide by 2, and take the cube root, giving ∛((x + 16)/2). Plug in x = 3 forward to get 38, then plug 38 into your inverse to verify you land back on 3. Listen or read along; use a key word, tap, or card when ready.",
-    "Unwrap a function from the outside in, just like undressing shoes before socks. For f(x) = 2x^3 - 16, the forward steps are cube x, multiply by 2, and subtract 16. The inverse runs those three steps in exact reverse order: add 16, divide by 2, and take the cube root, giving ∛((x + 16)/2). Plug in x = 3 forward to get 38, then plug 38 into your inverse to verify you land back on 3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Unwrap a function from the outside in, just like undressing shoes before socks. For f(x) = 2x^3 - 16, the forward steps are cube x, multiply by 2, and subtract 16. The inverse runs those three steps in exact reverse order: add 16, divide by 2, and take the cube root, giving ∛((x + 16)/2). Plug in x = 3 forward to get 38, then plug 38 into your inverse to verify you land back on 3.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-transfer", title: "Find and verify inverse functions: in a meteorology station",
     skillId: S_ccssMathHsfBfB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -698,10 +607,8 @@ const activities: Activity[] = [
   }, [
     "Fahrenheit temperature relates to Celsius via F(C) = (9/5)C + 32. Derive the inverse function C(F) and compute the Celsius equivalent of 68°F. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Fahrenheit temperature relates to Celsius via F(C) = (9/5)C + 32. Derive the inverse function C(F) and compute the Celsius equivalent of 68°F. Answer with a single key word, number, tap, or card choice.",
-    "Fahrenheit temperature relates to Celsius via F(C) = (9/5)C + 32. Derive the inverse function C(F) and compute the Celsius equivalent of 68°F. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, fahrenheit temperature relates to Celsius via F(C) = (9/5)C + 32. Derive the inverse function C(F) and compute the Celsius equivalent of 68°F. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4-show", title: "Find and verify inverse functions: show what you know",
     skillId: S_ccssMathHsfBfB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4","rubric-cards","help-cards"],
@@ -711,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Find the inverse of the rational function r(x) = (x + 3) / (x - 2) for x ≠ 2, and evaluate r^-1(6). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the inverse of the rational function r(x) = (x + 3) / (x - 2) for x ≠ 2, and evaluate r^-1(6). Answer with a single key word, number, tap, or card choice.",
-    "Find the inverse of the rational function r(x) = (x + 3) / (x - 2) for x ≠ 2, and evaluate r^-1(6). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation flowcharts, algebraic solving mats, composition check cards, and dry-erase boards on the desk, find the inverse of the rational function r(x) = (x + 3) / (x - 2) for x ≠ 2, and evaluate r^-1(6). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-instruction", title: "Recover inverse values from a display: worked example",
     skillId: S_ccssMathHsfBfB4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c","steps"],
@@ -722,10 +627,8 @@ const activities: Activity[] = [
   }, [
     "Even without an algebraic equation, you can read inverse values straight from a table or graph of a one-to-one function f. Because f^-1(b) = a means f(a) = b, locate the given number in the output row (or on the vertical y-axis) and trace back to its unique paired input x. On a coordinate plane, swapping every ordered pair (a, b) to (b, a) reflects the entire graph across the diagonal line y = x. Always treat the superscript in f^-1(b) as inverse lookup, never as a negative exponent. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even without an algebraic equation, you can read inverse values straight from a table or graph of a one-to-one function f. Because f^-1(b) = a means f(a) = b, locate the given number in the output row (or on the vertical y-axis) and trace back to its unique paired input x. On a coordinate plane, swapping every ordered pair (a, b) to (b, a) reflects the entire graph across the diagonal line y = x. Always treat the superscript in f^-1(b) as inverse lookup, never as a negative exponent. Listen or read along; use a key word, tap, or card when ready.",
-    "Even without an algebraic equation, you can read inverse values straight from a table or graph of a one-to-one function f. Because f^-1(b) = a means f(a) = b, locate the given number in the output row (or on the vertical y-axis) and trace back to its unique paired input x. On a coordinate plane, swapping every ordered pair (a, b) to (b, a) reflects the entire graph across the diagonal line y = x. Always treat the superscript in f^-1(b) as inverse lookup, never as a negative exponent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Even without an algebraic equation, you can read inverse values straight from a table or graph of a one-to-one function f. Because f^-1(b) = a means f(a) = b, locate the given number in the output row (or on the vertical y-axis) and trace back to its unique paired input x. On a coordinate plane, swapping every ordered pair (a, b) to (b, a) reflects the entire graph across the diagonal line y = x. Always treat the superscript in f^-1(b) as inverse lookup, never as a negative exponent.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-guided", title: "Recover inverse values from a display: guided practice",
     skillId: S_ccssMathHsfBfB4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c","steps"],
@@ -734,10 +637,8 @@ const activities: Activity[] = [
   }, [
     "A one-to-one function f contains the table pairs (-2, 7), (0, 4), (3, -1), and (5, -6). What is the exact value of f^-1(-1)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A one-to-one function f contains the table pairs (-2, 7), (0, 4), (3, -1), and (5, -6). What is the exact value of f^-1(-1)? Answer with a single key word, number, tap, or card choice.",
-    "A one-to-one function f contains the table pairs (-2, 7), (0, 4), (3, -1), and (5, -6). What is the exact value of f^-1(-1)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, a one-to-one function f contains the table pairs (-2, 7), (0, 4), (3, -1), and (5, -6). What is the exact value of f^-1(-1)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-independent", title: "Recover inverse values from a display: independent check",
     skillId: S_ccssMathHsfBfB4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c"],
@@ -746,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "The graph of an invertible function g passes through (-4, 2), (1, 5), and (6, 9). Which ordered pair must lie on the graph of y = g^-1(x), and what is g^-1(5)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The graph of an invertible function g passes through (-4, 2), (1, 5), and (6, 9). Which ordered pair must lie on the graph of y = g^-1(x), and what is g^-1(5)? Answer with a single key word, number, tap, or card choice.",
-    "The graph of an invertible function g passes through (-4, 2), (1, 5), and (6, 9). Which ordered pair must lie on the graph of y = g^-1(x), and what is g^-1(5)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, the graph of an invertible function g passes through (-4, 2), (1, 5), and (6, 9). Which ordered pair must lie on the graph of y = g^-1(x), and what is g^-1(5)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-match", title: "Recover inverse values from a display: sort and match",
     skillId: S_ccssMathHsfBfB4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c"],
@@ -763,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A one-to-one function table lists h(-3) = 10, h(0) = 4, h(2) = -2, and h(5) = -8. Match each expression on the left to its exact value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A one-to-one function table lists h(-3) = 10, h(0) = 4, h(2) = -2, and h(5) = -8. Match each expression on the left to its exact value on the right. Tap, slide, or name each matching pair.",
-    "A one-to-one function table lists h(-3) = 10, h(0) = 4, h(2) = -2, and h(5) = -8. Match each expression on the left to its exact value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, a one-to-one function table lists h(-3) = 10, h(0) = 4, h(2) = -2, and h(5) = -8. Match each expression on the left to its exact value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-check", title: "Recover inverse values from a display: formative check",
     skillId: S_ccssMathHsfBfB4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c","rubric-cards"],
@@ -775,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "An invertible table records p(1) = 8, p(4) = 11, and p(8) = 19. Evaluate the sum p^-1(8) + p(1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An invertible table records p(1) = 8, p(4) = 11, and p(8) = 19. Evaluate the sum p^-1(8) + p(1). Answer with a single key word, number, tap, or card choice.",
-    "An invertible table records p(1) = 8, p(4) = 11, and p(8) = 19. Evaluate the sum p^-1(8) + p(1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, an invertible table records p(1) = 8, p(4) = 11, and p(8) = 19. Evaluate the sum p^-1(8) + p(1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-reteach", title: "Recover inverse values from a display: another way in",
     skillId: S_ccssMathHsfBfB4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c","steps"],
@@ -786,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "Draw two labeled columns—Input x on the left and Output f(x) on the right—with arrows pointing left to right for f and right to left for f^-1. For p(1) = 8 and p(8) = 19, asking for p^-1(8) means starting at 8 in the RIGHT column and following the reverse arrow back to 1 on the left. Only after reading p^-1(8) = 1 do you add p(1) = 8 to get 9. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw two labeled columns—Input x on the left and Output f(x) on the right—with arrows pointing left to right for f and right to left for f^-1. For p(1) = 8 and p(8) = 19, asking for p^-1(8) means starting at 8 in the RIGHT column and following the reverse arrow back to 1 on the left. Only after reading p^-1(8) = 1 do you add p(1) = 8 to get 9. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw two labeled columns—Input x on the left and Output f(x) on the right—with arrows pointing left to right for f and right to left for f^-1. For p(1) = 8 and p(8) = 19, asking for p^-1(8) means starting at 8 in the RIGHT column and following the reverse arrow back to 1 on the left. Only after reading p^-1(8) = 1 do you add p(1) = 8 to get 9. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Draw two labeled columns—Input x on the left and Output f(x) on the right—with arrows pointing left to right for f and right to left for f^-1. For p(1) = 8 and p(8) = 19, asking for p^-1(8) means starting at 8 in the RIGHT column and following the reverse arrow back to 1 on the left. Only after reading p^-1(8) = 1 do you add p(1) = 8 to get 9.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-transfer", title: "Recover inverse values from a display: in a materials testing lab",
     skillId: S_ccssMathHsfBfB4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -799,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "A calibration table records sensor voltage V as an invertible function of load L in newtons: V(50) = 1.2, V(100) = 2.4, V(150) = 3.6, and V(200) = 4.8. What does V^-1(3.6) equal and signify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A calibration table records sensor voltage V as an invertible function of load L in newtons: V(50) = 1.2, V(100) = 2.4, V(150) = 3.6, and V(200) = 4.8. What does V^-1(3.6) equal and signify? Answer with a single key word, number, tap, or card choice.",
-    "A calibration table records sensor voltage V as an invertible function of load L in newtons: V(50) = 1.2, V(100) = 2.4, V(150) = 3.6, and V(200) = 4.8. What does V^-1(3.6) equal and signify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, a calibration table records sensor voltage V as an invertible function of load L in newtons: V(50) = 1.2, V(100) = 2.4, V(150) = 3.6, and V(200) = 4.8. What does V^-1(3.6) equal and signify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4c-show", title: "Recover inverse values from a display: show what you know",
     skillId: S_ccssMathHsfBfB4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4c","rubric-cards","help-cards"],
@@ -812,10 +703,8 @@ const activities: Activity[] = [
   }, [
     "A strictly increasing graph of m passes through (-2, -5), (0, 1), (3, 7), and (7, 15). Find m^-1(7) and name the mirror line relating the graphs of m and m^-1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A strictly increasing graph of m passes through (-2, -5), (0, 1), (3, 7), and (7, 15). Find m^-1(7) and name the mirror line relating the graphs of m and m^-1. Answer with a single key word, number, tap, or card choice.",
-    "A strictly increasing graph of m passes through (-2, -5), (0, 1), (3, 7), and (7, 15). Find m^-1(7) and name the mirror line relating the graphs of m and m^-1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids with y = x reflection lines, input-output table cards, tracing paper, and colored pencils on the desk, a strictly increasing graph of m passes through (-2, -5), (0, 1), (3, 7), and (7, 15). Find m^-1(7) and name the mirror line relating the graphs of m and m^-1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-instruction", title: "Restrict a rule so it can be undone: worked example",
     skillId: S_ccssMathHsfBfB4d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d","steps"],
@@ -823,10 +712,8 @@ const activities: Activity[] = [
   }, [
     "A function lacks an inverse function whenever two distinct inputs produce the same output, meaning a horizontal line intersects its graph more than once. For example, f(x) = (x - 2)^2 + 1 maps both x = 0 and x = 4 to y = 5. Restricting the domain to a single monotonic branch starting at the vertex, such as x ≥ 2, makes f strictly increasing and invertible with f^-1(x) = 2 + √(x - 1) on x ≥ 1. Always match the sign in front of the square root to the domain branch you chose. Follow the worked example step by step; replay or pause any part before continuing.",
     "A function lacks an inverse function whenever two distinct inputs produce the same output, meaning a horizontal line intersects its graph more than once. For example, f(x) = (x - 2)^2 + 1 maps both x = 0 and x = 4 to y = 5. Restricting the domain to a single monotonic branch starting at the vertex, such as x ≥ 2, makes f strictly increasing and invertible with f^-1(x) = 2 + √(x - 1) on x ≥ 1. Always match the sign in front of the square root to the domain branch you chose. Listen or read along; use a key word, tap, or card when ready.",
-    "A function lacks an inverse function whenever two distinct inputs produce the same output, meaning a horizontal line intersects its graph more than once. For example, f(x) = (x - 2)^2 + 1 maps both x = 0 and x = 4 to y = 5. Restricting the domain to a single monotonic branch starting at the vertex, such as x ≥ 2, makes f strictly increasing and invertible with f^-1(x) = 2 + √(x - 1) on x ≥ 1. Always match the sign in front of the square root to the domain branch you chose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A function lacks an inverse function whenever two distinct inputs produce the same output, meaning a horizontal line intersects its graph more than once. For example, f(x) = (x - 2)^2 + 1 maps both x = 0 and x = 4 to y = 5. Restricting the domain to a single monotonic branch starting at the vertex, such as x ≥ 2, makes f strictly increasing and invertible with f^-1(x) = 2 + √(x - 1) on x ≥ 1. Always match the sign in front of the square root to the domain branch you chose.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-guided", title: "Restrict a rule so it can be undone: guided practice",
     skillId: S_ccssMathHsfBfB4d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d","steps"],
@@ -835,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "The parabola f(x) = (x + 3)^2 - 4 has its vertex at (-3, -4). Which domain restriction makes f invertible while preserving its full range [-4, ∞)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The parabola f(x) = (x + 3)^2 - 4 has its vertex at (-3, -4). Which domain restriction makes f invertible while preserving its full range [-4, ∞)? Answer with a single key word, number, tap, or card choice.",
-    "The parabola f(x) = (x + 3)^2 - 4 has its vertex at (-3, -4). Which domain restriction makes f invertible while preserving its full range [-4, ∞)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, the parabola f(x) = (x + 3)^2 - 4 has its vertex at (-3, -4). Which domain restriction makes f invertible while preserving its full range [-4, ∞)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-independent", title: "Restrict a rule so it can be undone: independent check",
     skillId: S_ccssMathHsfBfB4d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d"],
@@ -847,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Suppose g(x) = x^2 + 5 is restricted to the left branch x ≤ 0. Which rule defines its inverse function g^-1(x) for x ≥ 5? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose g(x) = x^2 + 5 is restricted to the left branch x ≤ 0. Which rule defines its inverse function g^-1(x) for x ≥ 5? Answer with a single key word, number, tap, or card choice.",
-    "Suppose g(x) = x^2 + 5 is restricted to the left branch x ≤ 0. Which rule defines its inverse function g^-1(x) for x ≥ 5? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, suppose g(x) = x^2 + 5 is restricted to the left branch x ≤ 0. Which rule defines its inverse function g^-1(x) for x ≥ 5? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-match", title: "Restrict a rule so it can be undone: sort and match",
     skillId: S_ccssMathHsfBfB4d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d"],
@@ -864,10 +747,8 @@ const activities: Activity[] = [
   }, [
     "Match each non-invertible function on the left to a maximal single branch starting at its turning point that makes it one-to-one on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each non-invertible function on the left to a maximal single branch starting at its turning point that makes it one-to-one on the right. Tap, slide, or name each matching pair.",
-    "Match each non-invertible function on the left to a maximal single branch starting at its turning point that makes it one-to-one on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, match each non-invertible function on the left to a maximal single branch starting at its turning point that makes it one-to-one on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-check", title: "Restrict a rule so it can be undone: formative check",
     skillId: S_ccssMathHsfBfB4d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d","rubric-cards"],
@@ -876,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Why does restricting h(x) = (x - 4)^2 to x ≥ 0 still fail to produce an invertible function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does restricting h(x) = (x - 4)^2 to x ≥ 0 still fail to produce an invertible function? Answer with a single key word, number, tap, or card choice.",
-    "Why does restricting h(x) = (x - 4)^2 to x ≥ 0 still fail to produce an invertible function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, why does restricting h(x) = (x - 4)^2 to x ≥ 0 still fail to produce an invertible function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-reteach", title: "Restrict a rule so it can be undone: another way in",
     skillId: S_ccssMathHsfBfB4d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d","steps"],
@@ -887,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "Cover one half of a parabola's graph with a sheet of paper along its vertical axis of symmetry x = h. Whichever half remains uncovered passes the horizontal-line test because it moves purely upward or purely downward. Remember that the restricted domain of f becomes the RANGE of f^-1—so if you kept x ≤ 0 for g(x) = x^2 + 5, your inverse must output nonpositive numbers, forcing the minus sign in g^-1(x) = -√(x - 5). Follow the worked example step by step; replay or pause any part before continuing.",
     "Cover one half of a parabola's graph with a sheet of paper along its vertical axis of symmetry x = h. Whichever half remains uncovered passes the horizontal-line test because it moves purely upward or purely downward. Remember that the restricted domain of f becomes the RANGE of f^-1—so if you kept x ≤ 0 for g(x) = x^2 + 5, your inverse must output nonpositive numbers, forcing the minus sign in g^-1(x) = -√(x - 5). Listen or read along; use a key word, tap, or card when ready.",
-    "Cover one half of a parabola's graph with a sheet of paper along its vertical axis of symmetry x = h. Whichever half remains uncovered passes the horizontal-line test because it moves purely upward or purely downward. Remember that the restricted domain of f becomes the RANGE of f^-1—so if you kept x ≤ 0 for g(x) = x^2 + 5, your inverse must output nonpositive numbers, forcing the minus sign in g^-1(x) = -√(x - 5). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Cover one half of a parabola's graph with a sheet of paper along its vertical axis of symmetry x = h. Whichever half remains uncovered passes the horizontal-line test because it moves purely upward or purely downward. Remember that the restricted domain of f becomes the RANGE of f^-1—so if you kept x ≤ 0 for g(x) = x^2 + 5, your inverse must output nonpositive numbers, forcing the minus sign in g^-1(x) = -√(x - 5).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-transfer", title: "Restrict a rule so it can be undone: in a highway braking study",
     skillId: S_ccssMathHsfBfB4d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -900,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "Stopping distance on dry pavement follows d(v) = 0.05v^2 meters for speed v in km/h. Which physical domain restriction makes d invertible, and what is d^-1(180)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stopping distance on dry pavement follows d(v) = 0.05v^2 meters for speed v in km/h. Which physical domain restriction makes d invertible, and what is d^-1(180)? Answer with a single key word, number, tap, or card choice.",
-    "Stopping distance on dry pavement follows d(v) = 0.05v^2 meters for speed v in km/h. Which physical domain restriction makes d invertible, and what is d^-1(180)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, stopping distance on dry pavement follows d(v) = 0.05v^2 meters for speed v in km/h. Which physical domain restriction makes d invertible, and what is d^-1(180)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-4d-show", title: "Restrict a rule so it can be undone: show what you know",
     skillId: S_ccssMathHsfBfB4d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-4d","rubric-cards","help-cards"],
@@ -913,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Restrict k(x) = (x - 6)^2 + 2 to the branch x ≥ 6, then state both the inverse formula k^-1(x) and the domain of k^-1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Restrict k(x) = (x - 6)^2 + 2 to the branch x ≥ 6, then state both the inverse formula k^-1(x) and the domain of k^-1. Answer with a single key word, number, tap, or card choice.",
-    "Restrict k(x) = (x - 6)^2 + 2 to the branch x ≥ 6, then state both the inverse formula k^-1(x) and the domain of k^-1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal-line test strips, parabola branch masks, coordinate grids, and graphing calculators on the desk, restrict k(x) = (x - 6)^2 + 2 to the branch x ≥ 6, then state both the inverse formula k^-1(x) and the domain of k^-1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-instruction", title: "Undo exponential operations with logarithms: worked example",
     skillId: S_ccssMathHsfBfB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-5","steps"],
@@ -924,10 +797,8 @@ const activities: Activity[] = [
   }, [
     "For any positive base b ≠ 1, the logarithmic function y = log_b(x) (for x > 0) is the exact inverse of y = b^x. Writing log_b(x) = y expresses the same relationship as b^y = x: a logarithm returns the exponent required on base b to equal x. Because inverses cancel, log_b(b^u) = u and b^(log_b(v)) = v for v > 0. For instance, log_2(32) = 5 since 2^5 = 32, and log_3(x - 1) = 4 rewrites directly as x - 1 = 3^4 = 81, giving x = 82. Follow the worked example step by step; replay or pause any part before continuing.",
     "For any positive base b ≠ 1, the logarithmic function y = log_b(x) (for x > 0) is the exact inverse of y = b^x. Writing log_b(x) = y expresses the same relationship as b^y = x: a logarithm returns the exponent required on base b to equal x. Because inverses cancel, log_b(b^u) = u and b^(log_b(v)) = v for v > 0. For instance, log_2(32) = 5 since 2^5 = 32, and log_3(x - 1) = 4 rewrites directly as x - 1 = 3^4 = 81, giving x = 82. Listen or read along; use a key word, tap, or card when ready.",
-    "For any positive base b ≠ 1, the logarithmic function y = log_b(x) (for x > 0) is the exact inverse of y = b^x. Writing log_b(x) = y expresses the same relationship as b^y = x: a logarithm returns the exponent required on base b to equal x. Because inverses cancel, log_b(b^u) = u and b^(log_b(v)) = v for v > 0. For instance, log_2(32) = 5 since 2^5 = 32, and log_3(x - 1) = 4 rewrites directly as x - 1 = 3^4 = 81, giving x = 82. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: For any positive base b ≠ 1, the logarithmic function y = log_b(x) (for x > 0) is the exact inverse of y = b^x. Writing log_b(x) = y expresses the same relationship as b^y = x: a logarithm returns the exponent required on base b to equal x. Because inverses cancel, log_b(b^u) = u and b^(log_b(v)) = v for v > 0. For instance, log_2(32) = 5 since 2^5 = 32, and log_3(x - 1) = 4 rewrites directly as x - 1 = 3^4 = 81, giving x = 82.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-guided", title: "Undo exponential operations with logarithms: guided practice",
     skillId: S_ccssMathHsfBfB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-5","steps"],
@@ -936,10 +807,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite the logarithmic equation log_4(64) = 3 in its equivalent exponential form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite the logarithmic equation log_4(64) = 3 in its equivalent exponential form. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite the logarithmic equation log_4(64) = 3 in its equivalent exponential form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, rewrite the logarithmic equation log_4(64) = 3 in its equivalent exponential form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-independent", title: "Undo exponential operations with logarithms: independent check",
     skillId: S_ccssMathHsfBfB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-5"],
@@ -948,10 +817,8 @@ const activities: Activity[] = [
   }, [
     "Use the inverse relationship between base-5 exponentials and logarithms to solve log_5(2x + 1) = 3. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the inverse relationship between base-5 exponentials and logarithms to solve log_5(2x + 1) = 3. Answer with a single key word, number, tap, or card choice.",
-    "Use the inverse relationship between base-5 exponentials and logarithms to solve log_5(2x + 1) = 3. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, use the inverse relationship between base-5 exponentials and logarithms to solve log_5(2x + 1) = 3. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-match", title: "Undo exponential operations with logarithms: sort and match",
     skillId: S_ccssMathHsfBfB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-5"],
@@ -965,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "Match each exponential or logarithmic expression on the left to its exact numerical value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each exponential or logarithmic expression on the left to its exact numerical value on the right. Tap, slide, or name each matching pair.",
-    "Match each exponential or logarithmic expression on the left to its exact numerical value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, match each exponential or logarithmic expression on the left to its exact numerical value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-check", title: "Undo exponential operations with logarithms: formative check",
     skillId: S_ccssMathHsfBfB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-5","rubric-cards"],
@@ -977,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "Isolate the power of 10 and apply base-10 logarithms to solve 2 · 10^(x - 3) = 200. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Isolate the power of 10 and apply base-10 logarithms to solve 2 · 10^(x - 3) = 200. Answer with a single key word, number, tap, or card choice.",
-    "Isolate the power of 10 and apply base-10 logarithms to solve 2 · 10^(x - 3) = 200. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, isolate the power of 10 and apply base-10 logarithms to solve 2 · 10^(x - 3) = 200. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-reteach", title: "Undo exponential operations with logarithms: another way in",
     skillId: S_ccssMathHsfBfB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-bf-b-5","steps"],
@@ -988,10 +851,8 @@ const activities: Activity[] = [
   }, [
     "Memorize one short chant: a log IS an exponent. Whenever you see log_b(M) = E, draw a small curved arrow starting at base b, sweeping across the equals sign to pick up exponent E, and landing on M: b^E = M. Applying that sweep to log_5(2x + 1) = 3 produces 5^3 = 2x + 1 immediately, turning a logarithm problem into a routine linear equation 125 = 2x + 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Memorize one short chant: a log IS an exponent. Whenever you see log_b(M) = E, draw a small curved arrow starting at base b, sweeping across the equals sign to pick up exponent E, and landing on M: b^E = M. Applying that sweep to log_5(2x + 1) = 3 produces 5^3 = 2x + 1 immediately, turning a logarithm problem into a routine linear equation 125 = 2x + 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Memorize one short chant: a log IS an exponent. Whenever you see log_b(M) = E, draw a small curved arrow starting at base b, sweeping across the equals sign to pick up exponent E, and landing on M: b^E = M. Applying that sweep to log_5(2x + 1) = 3 produces 5^3 = 2x + 1 immediately, turning a logarithm problem into a routine linear equation 125 = 2x + 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Memorize one short chant: a log IS an exponent. Whenever you see log_b(M) = E, draw a small curved arrow starting at base b, sweeping across the equals sign to pick up exponent E, and landing on M: b^E = M. Applying that sweep to log_5(2x + 1) = 3 produces 5^3 = 2x + 1 immediately, turning a logarithm problem into a routine linear equation 125 = 2x + 1.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-transfer", title: "Undo exponential operations with logarithms: in a chemistry titration lab",
     skillId: S_ccssMathHsfBfB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1001,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "Solution acidity follows pH = -log_10([H+]), where [H+] is hydrogen-ion molarity. If a vinegar solution has pH = 3, what is its molarity [H+]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solution acidity follows pH = -log_10([H+]), where [H+] is hydrogen-ion molarity. If a vinegar solution has pH = 3, what is its molarity [H+]? Answer with a single key word, number, tap, or card choice.",
-    "Solution acidity follows pH = -log_10([H+]), where [H+] is hydrogen-ion molarity. If a vinegar solution has pH = 3, what is its molarity [H+]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, solution acidity follows pH = -log_10([H+]), where [H+] is hydrogen-ion molarity. If a vinegar solution has pH = 3, what is its molarity [H+]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-bf-b-5-show", title: "Undo exponential operations with logarithms: show what you know",
     skillId: S_ccssMathHsfBfB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-bf-b-5","rubric-cards","help-cards"],
@@ -1014,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Solve 3 · 2^(x + 1) = 96 for x, and simplify log_7(7^(2x - 5)) using the inverse relationship between exponents and logarithms. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve 3 · 2^(x + 1) = 96 for x, and simplify log_7(7^(2x - 5)) using the inverse relationship between exponents and logarithms. Answer with a single key word, number, tap, or card choice.",
-    "Solve 3 · 2^(x + 1) = 96 for x, and simplify log_7(7^(2x - 5)) using the inverse relationship between exponents and logarithms. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-logarithm flip cards, base-exponent conversion charts, scientific calculators, and dry-erase boards on the desk, solve 3 · 2^(x + 1) = 96 for x, and simplify log_7(7^(2x - 5)) using the inverse relationship between exponents and logarithms. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-instruction", title: "Decide whether a rule gives one output: worked example",
     skillId: S_ccssMathHsfIfA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-1","steps"],
@@ -1025,10 +882,8 @@ const activities: Activity[] = [
   }, [
     "A function pairs every element of its domain (inputs) with exactly one element of its range (outputs). Multiple distinct inputs may share the same output—like f(-3) = 9 and f(3) = 9—without breaking the rule. What violates the definition is a single input producing two different outputs, visible on a graph whenever a vertical line hits two or more points. For any function f, f(x) denotes the single output paired with input x, and the graph is the set of all points (x, f(x)). Follow the worked example step by step; replay or pause any part before continuing.",
     "A function pairs every element of its domain (inputs) with exactly one element of its range (outputs). Multiple distinct inputs may share the same output—like f(-3) = 9 and f(3) = 9—without breaking the rule. What violates the definition is a single input producing two different outputs, visible on a graph whenever a vertical line hits two or more points. For any function f, f(x) denotes the single output paired with input x, and the graph is the set of all points (x, f(x)). Listen or read along; use a key word, tap, or card when ready.",
-    "A function pairs every element of its domain (inputs) with exactly one element of its range (outputs). Multiple distinct inputs may share the same output—like f(-3) = 9 and f(3) = 9—without breaking the rule. What violates the definition is a single input producing two different outputs, visible on a graph whenever a vertical line hits two or more points. For any function f, f(x) denotes the single output paired with input x, and the graph is the set of all points (x, f(x)). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids mirroring the lesson board while reading aloud; no response is required yet. Say: A function pairs every element of its domain (inputs) with exactly one element of its range (outputs). Multiple distinct inputs may share the same output—like f(-3) = 9 and f(3) = 9—without breaking the rule. What violates the definition is a single input producing two different outputs, visible on a graph whenever a vertical line hits two or more points. For any function f, f(x) denotes the single output paired with input x, and the graph is the set of all points (x, f(x)).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-guided", title: "Decide whether a rule gives one output: guided practice",
     skillId: S_ccssMathHsfIfA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-1","steps"],
@@ -1037,10 +892,8 @@ const activities: Activity[] = [
   }, [
     "Which set of ordered pairs defines y as a function of x? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which set of ordered pairs defines y as a function of x? Answer with a single key word, number, tap, or card choice.",
-    "Which set of ordered pairs defines y as a function of x? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, which set of ordered pairs defines y as a function of x? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-independent", title: "Decide whether a rule gives one output: independent check",
     skillId: S_ccssMathHsfIfA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-1"],
@@ -1049,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "The point (-3, 11) lies on the graph of a function f. Which conclusion is guaranteed by the definition of a function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The point (-3, 11) lies on the graph of a function f. Which conclusion is guaranteed by the definition of a function? Answer with a single key word, number, tap, or card choice.",
-    "The point (-3, 11) lies on the graph of a function f. Which conclusion is guaranteed by the definition of a function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, the point (-3, 11) lies on the graph of a function f. Which conclusion is guaranteed by the definition of a function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-match", title: "Decide whether a rule gives one output: sort and match",
     skillId: S_ccssMathHsfIfA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-1"],
@@ -1066,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Classify each relation on the left as a function or not a function on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each relation on the left as a function or not a function on the right. Tap, slide, or name each matching pair.",
-    "Classify each relation on the left as a function or not a function on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, classify each relation on the left as a function or not a function on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-check", title: "Decide whether a rule gives one output: formative check",
     skillId: S_ccssMathHsfIfA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-1","rubric-cards"],
@@ -1078,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Why does the equation x = y^2 fail to define y as a function of x on x ≥ 0? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the equation x = y^2 fail to define y as a function of x on x ≥ 0? Answer with a single key word, number, tap, or card choice.",
-    "Why does the equation x = y^2 fail to define y as a function of x on x ≥ 0? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, why does the equation x = y^2 fail to define y as a function of x on x ≥ 0? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-reteach", title: "Decide whether a rule gives one output: another way in",
     skillId: S_ccssMathHsfIfA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-1","steps"],
@@ -1089,10 +936,8 @@ const activities: Activity[] = [
   }, [
     "Think of a vending machine where each button code is an input and the snack dropped is the output. Two different buttons may both dispense pretzels (repeated output is fine), because pressing any button still gives one predictable result. If one button unpredictably drops pretzels sometimes and chips other times (one input yielding two outputs), the machine is not a function. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a vending machine where each button code is an input and the snack dropped is the output. Two different buttons may both dispense pretzels (repeated output is fine), because pressing any button still gives one predictable result. If one button unpredictably drops pretzels sometimes and chips other times (one input yielding two outputs), the machine is not a function. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a vending machine where each button code is an input and the snack dropped is the output. Two different buttons may both dispense pretzels (repeated output is fine), because pressing any button still gives one predictable result. If one button unpredictably drops pretzels sometimes and chips other times (one input yielding two outputs), the machine is not a function. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a vending machine where each button code is an input and the snack dropped is the output. Two different buttons may both dispense pretzels (repeated output is fine), because pressing any button still gives one predictable result. If one button unpredictably drops pretzels sometimes and chips other times (one input yielding two outputs), the machine is not a function.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-transfer", title: "Decide whether a rule gives one output: in a campus ID database",
     skillId: S_ccssMathHsfIfA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1102,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "A registrar table assigns each student ID number to exactly one homeroom advisor, while twenty students share the same advisor. Which mapping is a function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A registrar table assigns each student ID number to exactly one homeroom advisor, while twenty students share the same advisor. Which mapping is a function? Answer with a single key word, number, tap, or card choice.",
-    "A registrar table assigns each student ID number to exactly one homeroom advisor, while twenty students share the same advisor. Which mapping is a function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, a registrar table assigns each student ID number to exactly one homeroom advisor, while twenty students share the same advisor. Which mapping is a function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-1-show", title: "Decide whether a rule gives one output: show what you know",
     skillId: S_ccssMathHsfIfA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-1","rubric-cards","help-cards"],
@@ -1115,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "A relation consists of the four pairs (-1, 4), (2, 7), (5, 4), and (k, 9). Which condition on k guarantees the relation is a function, and what is its range if k = 8? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A relation consists of the four pairs (-1, 4), (2, 7), (5, 4), and (k, 9). Which condition on k guarantees the relation is a function, and what is its range if k = 8? Answer with a single key word, number, tap, or card choice.",
-    "A relation consists of the four pairs (-1, 4), (2, 7), (5, 4), and (k, 9). Which condition on k guarantees the relation is a function, and what is its range if k = 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mapping diagram boards, vertical-line test rulers, ordered-pair sort decks, and coordinate grids on the desk, a relation consists of the four pairs (-1, 4), (2, 7), (5, 4), and (k, 9). Which condition on k guarantees the relation is a function, and what is its range if k = 8? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-instruction", title: "Read function notation in a situation: worked example",
     skillId: S_ccssMathHsfIfA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-2","steps"],
@@ -1126,10 +967,8 @@ const activities: Activity[] = [
   }, [
     "In function notation f(x), f names the rule, x is the input, and f(x) is the resulting output—it never represents f multiplied by x. To evaluate f(a), substitute a inside parentheses everywhere x occurs and simplify carefully: for g(x) = -2x^2 + 5x, g(-3) = -2(-3)^2 + 5(-3) = -18 - 15 = -33. In applied contexts, interpreting a statement like C(40) = 185 means naming both the input with its unit and the output with its unit clearly. Follow the worked example step by step; replay or pause any part before continuing.",
     "In function notation f(x), f names the rule, x is the input, and f(x) is the resulting output—it never represents f multiplied by x. To evaluate f(a), substitute a inside parentheses everywhere x occurs and simplify carefully: for g(x) = -2x^2 + 5x, g(-3) = -2(-3)^2 + 5(-3) = -18 - 15 = -33. In applied contexts, interpreting a statement like C(40) = 185 means naming both the input with its unit and the output with its unit clearly. Listen or read along; use a key word, tap, or card when ready.",
-    "In function notation f(x), f names the rule, x is the input, and f(x) is the resulting output—it never represents f multiplied by x. To evaluate f(a), substitute a inside parentheses everywhere x occurs and simplify carefully: for g(x) = -2x^2 + 5x, g(-3) = -2(-3)^2 + 5(-3) = -18 - 15 = -33. In applied contexts, interpreting a statement like C(40) = 185 means naming both the input with its unit and the output with its unit clearly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: In function notation f(x), f names the rule, x is the input, and f(x) is the resulting output—it never represents f multiplied by x. To evaluate f(a), substitute a inside parentheses everywhere x occurs and simplify carefully: for g(x) = -2x^2 + 5x, g(-3) = -2(-3)^2 + 5(-3) = -18 - 15 = -33. In applied contexts, interpreting a statement like C(40) = 185 means naming both the input with its unit and the output with its unit clearly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-guided", title: "Read function notation in a situation: guided practice",
     skillId: S_ccssMathHsfIfA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-2","steps"],
@@ -1138,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "Substitute x = -2 carefully to evaluate f(-2) for f(x) = 3x^2 - 4x + 1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Substitute x = -2 carefully to evaluate f(-2) for f(x) = 3x^2 - 4x + 1. Answer with a single key word, number, tap, or card choice.",
-    "Substitute x = -2 carefully to evaluate f(-2) for f(x) = 3x^2 - 4x + 1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, substitute x = -2 carefully to evaluate f(-2) for f(x) = 3x^2 - 4x + 1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-independent", title: "Read function notation in a situation: independent check",
     skillId: S_ccssMathHsfIfA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-2"],
@@ -1150,10 +987,8 @@ const activities: Activity[] = [
   }, [
     "Let B(t) give a smartphone's remaining battery percentage t hours after being unplugged. What does the equation B(6) = 35 signify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let B(t) give a smartphone's remaining battery percentage t hours after being unplugged. What does the equation B(6) = 35 signify? Answer with a single key word, number, tap, or card choice.",
-    "Let B(t) give a smartphone's remaining battery percentage t hours after being unplugged. What does the equation B(6) = 35 signify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, let B(t) give a smartphone's remaining battery percentage t hours after being unplugged. What does the equation B(6) = 35 signify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-match", title: "Read function notation in a situation: sort and match",
     skillId: S_ccssMathHsfIfA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-2"],
@@ -1167,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Let W(m) be the water depth in centimeters m minutes after opening a tank drain. Match each function statement on the left to its meaning on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Let W(m) be the water depth in centimeters m minutes after opening a tank drain. Match each function statement on the left to its meaning on the right. Tap, slide, or name each matching pair.",
-    "Let W(m) be the water depth in centimeters m minutes after opening a tank drain. Match each function statement on the left to its meaning on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, let W(m) be the water depth in centimeters m minutes after opening a tank drain. Match each function statement on the left to its meaning on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-check", title: "Read function notation in a situation: formative check",
     skillId: S_ccssMathHsfIfA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-2","rubric-cards"],
@@ -1179,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "For the rational rule h(x) = (5x - 2) / (x + 3), evaluate h(2) and state which real number is excluded from its domain. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the rational rule h(x) = (5x - 2) / (x + 3), evaluate h(2) and state which real number is excluded from its domain. Answer with a single key word, number, tap, or card choice.",
-    "For the rational rule h(x) = (5x - 2) / (x + 3), evaluate h(2) and state which real number is excluded from its domain. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, for the rational rule h(x) = (5x - 2) / (x + 3), evaluate h(2) and state which real number is excluded from its domain. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-reteach", title: "Read function notation in a situation: another way in",
     skillId: S_ccssMathHsfIfA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-2","steps"],
@@ -1190,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Translate every function statement using the sentence frame: 'When [input variable] equals [number inside parentheses] [input units], [output quantity] equals [number after equals sign] [output units].' For negative algebraic inputs, write empty parentheses first—f( ) = 3( )^2 - 4( ) + 1—and drop -2 into every pair of parentheses before squaring or multiplying. Follow the worked example step by step; replay or pause any part before continuing.",
     "Translate every function statement using the sentence frame: 'When [input variable] equals [number inside parentheses] [input units], [output quantity] equals [number after equals sign] [output units].' For negative algebraic inputs, write empty parentheses first—f( ) = 3( )^2 - 4( ) + 1—and drop -2 into every pair of parentheses before squaring or multiplying. Listen or read along; use a key word, tap, or card when ready.",
-    "Translate every function statement using the sentence frame: 'When [input variable] equals [number inside parentheses] [input units], [output quantity] equals [number after equals sign] [output units].' For negative algebraic inputs, write empty parentheses first—f( ) = 3( )^2 - 4( ) + 1—and drop -2 into every pair of parentheses before squaring or multiplying. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Translate every function statement using the sentence frame: 'When [input variable] equals [number inside parentheses] [input units], [output quantity] equals [number after equals sign] [output units].' For negative algebraic inputs, write empty parentheses first—f( ) = 3( )^2 - 4( ) + 1—and drop -2 into every pair of parentheses before squaring or multiplying.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-transfer", title: "Read function notation in a situation: at an urban bike-share kiosk",
     skillId: S_ccssMathHsfIfA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1203,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Ride fee R(m) in dollars for m minutes (with m ≥ 10) is R(m) = 3 + 0.25(m - 10). Evaluate R(34) and explain what solving R(m) = 12 determines. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ride fee R(m) in dollars for m minutes (with m ≥ 10) is R(m) = 3 + 0.25(m - 10). Evaluate R(34) and explain what solving R(m) = 12 determines. Answer with a single key word, number, tap, or card choice.",
-    "Ride fee R(m) in dollars for m minutes (with m ≥ 10) is R(m) = 3 + 0.25(m - 10). Evaluate R(34) and explain what solving R(m) = 12 determines. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, ride fee R(m) in dollars for m minutes (with m ≥ 10) is R(m) = 3 + 0.25(m - 10). Evaluate R(34) and explain what solving R(m) = 12 determines. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-2-show", title: "Read function notation in a situation: show what you know",
     skillId: S_ccssMathHsfIfA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-2","rubric-cards","help-cards"],
@@ -1216,10 +1043,8 @@ const activities: Activity[] = [
   }, [
     "A drone's altitude in meters t seconds after liftoff is p(t) = -4t^2 + 24t + 5. Evaluate p(4) - p(1) and interpret that difference. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drone's altitude in meters t seconds after liftoff is p(t) = -4t^2 + 24t + 5. Evaluate p(4) - p(1) and interpret that difference. Answer with a single key word, number, tap, or card choice.",
-    "A drone's altitude in meters t seconds after liftoff is p(t) = -4t^2 + 24t + 5. Evaluate p(4) - p(1) and interpret that difference. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful function-notation substitution cards, contextual interpretation mats, scientific calculators, and dry-erase boards on the desk, a drone's altitude in meters t seconds after liftoff is p(t) = -4t^2 + 24t + 5. Evaluate p(4) - p(1) and interpret that difference. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-instruction", title: "Treat a sequence as a function: worked example",
     skillId: S_ccssMathHsfIfA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-3","steps"],
@@ -1227,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "Every sequence is a function whose domain is a subset of the integers, usually {1, 2, 3, ...} or {0, 1, 2, ...}. Because fractional term indices like n = 2.5 do not exist, a sequence graphs as isolated points (n, f(n)) rather than a connected curve. Sequences can be defined explicitly from position n or recursively from prior outputs—for example, the Fibonacci sequence sets f(1) = 1, f(2) = 1, and f(n) = f(n - 1) + f(n - 2) for integers n ≥ 3. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every sequence is a function whose domain is a subset of the integers, usually {1, 2, 3, ...} or {0, 1, 2, ...}. Because fractional term indices like n = 2.5 do not exist, a sequence graphs as isolated points (n, f(n)) rather than a connected curve. Sequences can be defined explicitly from position n or recursively from prior outputs—for example, the Fibonacci sequence sets f(1) = 1, f(2) = 1, and f(n) = f(n - 1) + f(n - 2) for integers n ≥ 3. Listen or read along; use a key word, tap, or card when ready.",
-    "Every sequence is a function whose domain is a subset of the integers, usually {1, 2, 3, ...} or {0, 1, 2, ...}. Because fractional term indices like n = 2.5 do not exist, a sequence graphs as isolated points (n, f(n)) rather than a connected curve. Sequences can be defined explicitly from position n or recursively from prior outputs—for example, the Fibonacci sequence sets f(1) = 1, f(2) = 1, and f(n) = f(n - 1) + f(n - 2) for integers n ≥ 3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every sequence is a function whose domain is a subset of the integers, usually {1, 2, 3, ...} or {0, 1, 2, ...}. Because fractional term indices like n = 2.5 do not exist, a sequence graphs as isolated points (n, f(n)) rather than a connected curve. Sequences can be defined explicitly from position n or recursively from prior outputs—for example, the Fibonacci sequence sets f(1) = 1, f(2) = 1, and f(n) = f(n - 1) + f(n - 2) for integers n ≥ 3.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-guided", title: "Treat a sequence as a function: guided practice",
     skillId: S_ccssMathHsfIfA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-3","steps"],
@@ -1239,10 +1062,8 @@ const activities: Activity[] = [
   }, [
     "A sequence is defined recursively by f(1) = 4 and f(n) = 2f(n - 1) - 1 for integers n ≥ 2. Compute the fourth term f(4). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sequence is defined recursively by f(1) = 4 and f(n) = 2f(n - 1) - 1 for integers n ≥ 2. Compute the fourth term f(4). Answer with a single key word, number, tap, or card choice.",
-    "A sequence is defined recursively by f(1) = 4 and f(n) = 2f(n - 1) - 1 for integers n ≥ 2. Compute the fourth term f(4). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, a sequence is defined recursively by f(1) = 4 and f(n) = 2f(n - 1) - 1 for integers n ≥ 2. Compute the fourth term f(4). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-independent", title: "Treat a sequence as a function: independent check",
     skillId: S_ccssMathHsfIfA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-3"],
@@ -1251,10 +1072,8 @@ const activities: Activity[] = [
   }, [
     "Why is the graph of the sequence a(n) = 3n + 2 (for integers n ≥ 1) drawn as discrete points rather than a continuous line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is the graph of the sequence a(n) = 3n + 2 (for integers n ≥ 1) drawn as discrete points rather than a continuous line? Answer with a single key word, number, tap, or card choice.",
-    "Why is the graph of the sequence a(n) = 3n + 2 (for integers n ≥ 1) drawn as discrete points rather than a continuous line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, why is the graph of the sequence a(n) = 3n + 2 (for integers n ≥ 1) drawn as discrete points rather than a continuous line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-match", title: "Treat a sequence as a function: sort and match",
     skillId: S_ccssMathHsfIfA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-3"],
@@ -1268,10 +1087,8 @@ const activities: Activity[] = [
   }, [
     "Match each sequence component on the left to its exact function-theory description on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sequence component on the left to its exact function-theory description on the right. Tap, slide, or name each matching pair.",
-    "Match each sequence component on the left to its exact function-theory description on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, match each sequence component on the left to its exact function-theory description on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-check", title: "Treat a sequence as a function: formative check",
     skillId: S_ccssMathHsfIfA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-3","rubric-cards"],
@@ -1280,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "A Fibonacci-type sequence follows F(1) = 2, F(2) = 3, and F(n) = F(n - 1) + F(n - 2) for integers n ≥ 3. What is F(6)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Fibonacci-type sequence follows F(1) = 2, F(2) = 3, and F(n) = F(n - 1) + F(n - 2) for integers n ≥ 3. What is F(6)? Answer with a single key word, number, tap, or card choice.",
-    "A Fibonacci-type sequence follows F(1) = 2, F(2) = 3, and F(n) = F(n - 1) + F(n - 2) for integers n ≥ 3. What is F(6)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, a Fibonacci-type sequence follows F(1) = 2, F(2) = 3, and F(n) = F(n - 1) + F(n - 2) for integers n ≥ 3. What is F(6)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-reteach", title: "Treat a sequence as a function: another way in",
     skillId: S_ccssMathHsfIfA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-a-3","steps"],
@@ -1291,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Watch out for the most common recursion slip: in f(n) = 2f(n - 1) - 1, the symbol f(n - 1) stands for the PREVIOUS OUTPUT, not the index n - 1. Write a two-column table with n on the left and f(n) on the right so your eye always grabs the previous row's right-hand value: f(1) = 4 → f(2) = 2(4) - 1 = 7 → f(3) = 2(7) - 1 = 13 → f(4) = 2(13) - 1 = 25. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watch out for the most common recursion slip: in f(n) = 2f(n - 1) - 1, the symbol f(n - 1) stands for the PREVIOUS OUTPUT, not the index n - 1. Write a two-column table with n on the left and f(n) on the right so your eye always grabs the previous row's right-hand value: f(1) = 4 → f(2) = 2(4) - 1 = 7 → f(3) = 2(7) - 1 = 13 → f(4) = 2(13) - 1 = 25. Listen or read along; use a key word, tap, or card when ready.",
-    "Watch out for the most common recursion slip: in f(n) = 2f(n - 1) - 1, the symbol f(n - 1) stands for the PREVIOUS OUTPUT, not the index n - 1. Write a two-column table with n on the left and f(n) on the right so your eye always grabs the previous row's right-hand value: f(1) = 4 → f(2) = 2(4) - 1 = 7 → f(3) = 2(7) - 1 = 13 → f(4) = 2(13) - 1 = 25. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Watch out for the most common recursion slip: in f(n) = 2f(n - 1) - 1, the symbol f(n - 1) stands for the PREVIOUS OUTPUT, not the index n - 1. Write a two-column table with n on the left and f(n) on the right so your eye always grabs the previous row's right-hand value: f(1) = 4 → f(2) = 2(4) - 1 = 7 → f(3) = 2(7) - 1 = 13 → f(4) = 2(13) - 1 = 25.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-transfer", title: "Treat a sequence as a function: in a warehouse inventory schedule",
     skillId: S_ccssMathHsfIfA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1304,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Stock is counted only at the end of each whole month n ≥ 0, starting with S(0) = 500 crates and following S(n) = S(n - 1) - 65 while stock remains nonnegative. State the domain and S(4). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stock is counted only at the end of each whole month n ≥ 0, starting with S(0) = 500 crates and following S(n) = S(n - 1) - 65 while stock remains nonnegative. State the domain and S(4). Answer with a single key word, number, tap, or card choice.",
-    "Stock is counted only at the end of each whole month n ≥ 0, starting with S(0) = 500 crates and following S(n) = S(n - 1) - 65 while stock remains nonnegative. State the domain and S(4). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, stock is counted only at the end of each whole month n ≥ 0, starting with S(0) = 500 crates and following S(n) = S(n - 1) - 65 while stock remains nonnegative. State the domain and S(4). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-a-3-show", title: "Treat a sequence as a function: show what you know",
     skillId: S_ccssMathHsfIfA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-a-3","rubric-cards","help-cards"],
@@ -1317,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "For the recursive sequence u(0) = 10 and u(n) = 0.5u(n - 1) + 4 (integers n ≥ 1), calculate u(3) and state the domain of u. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the recursive sequence u(0) = 10 and u(n) = 0.5u(n - 1) + 4 (integers n ≥ 1), calculate u(3) and state the domain of u. Answer with a single key word, number, tap, or card choice.",
-    "For the recursive sequence u(0) = 10 and u(n) = 0.5u(n - 1) + 4 (integers n ≥ 1), calculate u(3) and state the domain of u. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful discrete dot-plot grids, recursive step-trace tables, Fibonacci tile strips, and graphing calculators on the desk, for the recursive sequence u(0) = 10 and u(n) = 0.5u(n - 1) + 4 (integers n ≥ 1), calculate u(3) and state the domain of u. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-instruction", title: "Sketch how a quantity changes: worked example",
     skillId: S_ccssMathHsfIfB4Sketch, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch","steps"],
@@ -1328,10 +1137,8 @@ const activities: Activity[] = [
   }, [
     "Every graph tells a quantitative story through key features: intercepts mark starting values and zero crossings, increasing and decreasing intervals show direction of motion, and relative maxima or minima mark turning peaks and valleys. Keep positive versus increasing completely separate—a curve below the x-axis has negative outputs f(x) < 0 yet is increasing whenever it climbs left to right. Symmetry, periodicity, and end behavior complete a faithful sketch from a table or description. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every graph tells a quantitative story through key features: intercepts mark starting values and zero crossings, increasing and decreasing intervals show direction of motion, and relative maxima or minima mark turning peaks and valleys. Keep positive versus increasing completely separate—a curve below the x-axis has negative outputs f(x) < 0 yet is increasing whenever it climbs left to right. Symmetry, periodicity, and end behavior complete a faithful sketch from a table or description. Listen or read along; use a key word, tap, or card when ready.",
-    "Every graph tells a quantitative story through key features: intercepts mark starting values and zero crossings, increasing and decreasing intervals show direction of motion, and relative maxima or minima mark turning peaks and valleys. Keep positive versus increasing completely separate—a curve below the x-axis has negative outputs f(x) < 0 yet is increasing whenever it climbs left to right. Symmetry, periodicity, and end behavior complete a faithful sketch from a table or description. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Every graph tells a quantitative story through key features: intercepts mark starting values and zero crossings, increasing and decreasing intervals show direction of motion, and relative maxima or minima mark turning peaks and valleys. Keep positive versus increasing completely separate—a curve below the x-axis has negative outputs f(x) < 0 yet is increasing whenever it climbs left to right. Symmetry, periodicity, and end behavior complete a faithful sketch from a table or description.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-guided", title: "Sketch how a quantity changes: guided practice",
     skillId: S_ccssMathHsfIfB4Sketch, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch","steps"],
@@ -1340,10 +1147,8 @@ const activities: Activity[] = [
   }, [
     "A temperature curve T(h) begins at (0, -4), rises to cross the horizontal axis at (3, 0), peaks at (7, 5), and drops back to (11, 0). On which interval is T(h) BOTH negative and increasing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A temperature curve T(h) begins at (0, -4), rises to cross the horizontal axis at (3, 0), peaks at (7, 5), and drops back to (11, 0). On which interval is T(h) BOTH negative and increasing? Answer with a single key word, number, tap, or card choice.",
-    "A temperature curve T(h) begins at (0, -4), rises to cross the horizontal axis at (3, 0), peaks at (7, 5), and drops back to (11, 0). On which interval is T(h) BOTH negative and increasing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, a temperature curve T(h) begins at (0, -4), rises to cross the horizontal axis at (3, 0), peaks at (7, 5), and drops back to (11, 0). On which interval is T(h) BOTH negative and increasing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-independent", title: "Sketch how a quantity changes: independent check",
     skillId: S_ccssMathHsfIfB4Sketch, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch"],
@@ -1352,10 +1157,8 @@ const activities: Activity[] = [
   }, [
     "A smooth function table lists f(-2) = 1, f(0) = -3, f(2) = -7, f(4) = -3, and f(6) = 1. Which sketch features match this data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A smooth function table lists f(-2) = 1, f(0) = -3, f(2) = -7, f(4) = -3, and f(6) = 1. Which sketch features match this data? Answer with a single key word, number, tap, or card choice.",
-    "A smooth function table lists f(-2) = 1, f(0) = -3, f(2) = -7, f(4) = -3, and f(6) = 1. Which sketch features match this data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, a smooth function table lists f(-2) = 1, f(0) = -3, f(2) = -7, f(4) = -3, and f(6) = 1. Which sketch features match this data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-match", title: "Sketch how a quantity changes: sort and match",
     skillId: S_ccssMathHsfIfB4Sketch, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch"],
@@ -1369,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Match each visual graph behavior on the left to its formal mathematical key-feature label on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each visual graph behavior on the left to its formal mathematical key-feature label on the right. Tap, slide, or name each matching pair.",
-    "Match each visual graph behavior on the left to its formal mathematical key-feature label on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, match each visual graph behavior on the left to its formal mathematical key-feature label on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-check", title: "Sketch how a quantity changes: formative check",
     skillId: S_ccssMathHsfIfB4Sketch, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch","rubric-cards"],
@@ -1381,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "As x → -∞, f(x) → +∞; the smooth curve crosses the x-axis at x = -2, reaches its sole turning point—a relative minimum—at (1, -6), crosses again at x = 4, and rises toward +∞ as x → +∞. Where is f(x) decreasing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "As x → -∞, f(x) → +∞; the smooth curve crosses the x-axis at x = -2, reaches its sole turning point—a relative minimum—at (1, -6), crosses again at x = 4, and rises toward +∞ as x → +∞. Where is f(x) decreasing? Answer with a single key word, number, tap, or card choice.",
-    "As x → -∞, f(x) → +∞; the smooth curve crosses the x-axis at x = -2, reaches its sole turning point—a relative minimum—at (1, -6), crosses again at x = 4, and rises toward +∞ as x → +∞. Where is f(x) decreasing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, as x → -∞, f(x) → +∞; the smooth curve crosses the x-axis at x = -2, reaches its sole turning point—a relative minimum—at (1, -6), crosses again at x = 4, and rises toward +∞ as x → +∞. Where is f(x) decreasing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-reteach", title: "Sketch how a quantity changes: another way in",
     skillId: S_ccssMathHsfIfB4Sketch, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch","steps"],
@@ -1392,10 +1191,8 @@ const activities: Activity[] = [
   }, [
     "Always trace a graph strictly from LEFT to RIGHT with a pencil while checking two independent questions: 'Is my pencil above or below the x-axis?' (positive vs. negative) and 'Is my pencil moving up or down?' (increasing vs. decreasing). Notice that interval answers for increasing, decreasing, positive, and negative ALWAYS use x-values from the horizontal axis, never y-values. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always trace a graph strictly from LEFT to RIGHT with a pencil while checking two independent questions: 'Is my pencil above or below the x-axis?' (positive vs. negative) and 'Is my pencil moving up or down?' (increasing vs. decreasing). Notice that interval answers for increasing, decreasing, positive, and negative ALWAYS use x-values from the horizontal axis, never y-values. Listen or read along; use a key word, tap, or card when ready.",
-    "Always trace a graph strictly from LEFT to RIGHT with a pencil while checking two independent questions: 'Is my pencil above or below the x-axis?' (positive vs. negative) and 'Is my pencil moving up or down?' (increasing vs. decreasing). Notice that interval answers for increasing, decreasing, positive, and negative ALWAYS use x-values from the horizontal axis, never y-values. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Always trace a graph strictly from LEFT to RIGHT with a pencil while checking two independent questions: 'Is my pencil above or below the x-axis?' (positive vs. negative) and 'Is my pencil moving up or down?' (increasing vs. decreasing). Notice that interval answers for increasing, decreasing, positive, and negative ALWAYS use x-values from the horizontal axis, never y-values.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-transfer", title: "Sketch how a quantity changes: at a coastal harbor gauge",
     skillId: S_ccssMathHsfIfB4Sketch, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1405,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "Tide level above mean sea level starts at high tide +1.8 m at t = 0 h, drops to low tide -1.8 m at t = 6 h, returns to +1.8 m at t = 12 h, and repeats every 12 hours. Which features match a sketch on 0 ≤ t ≤ 24? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tide level above mean sea level starts at high tide +1.8 m at t = 0 h, drops to low tide -1.8 m at t = 6 h, returns to +1.8 m at t = 12 h, and repeats every 12 hours. Which features match a sketch on 0 ≤ t ≤ 24? Answer with a single key word, number, tap, or card choice.",
-    "Tide level above mean sea level starts at high tide +1.8 m at t = 0 h, drops to low tide -1.8 m at t = 6 h, returns to +1.8 m at t = 12 h, and repeats every 12 hours. Which features match a sketch on 0 ≤ t ≤ 24? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, tide level above mean sea level starts at high tide +1.8 m at t = 0 h, drops to low tide -1.8 m at t = 6 h, returns to +1.8 m at t = 12 h, and repeats every 12 hours. Which features match a sketch on 0 ≤ t ≤ 24? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-4-sketch-show", title: "Sketch how a quantity changes: show what you know",
     skillId: S_ccssMathHsfIfB4Sketch, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-4-sketch","rubric-cards","help-cards"],
@@ -1418,10 +1213,8 @@ const activities: Activity[] = [
   }, [
     "A survey drone takes off from (0, 0), climbs to a peak at (4, 60), dips to hover over a site at (8, 10), rises to a second peak at (11, 45), and lands at (15, 0). Which summary correctly captures its turning points and positive interval? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A survey drone takes off from (0, 0), climbs to a peak at (4, 60), dips to hover over a site at (8, 10), rises to a second peak at (11, 45), and lands at (15, 0). Which summary correctly captures its turning points and positive interval? Answer with a single key word, number, tap, or card choice.",
-    "A survey drone takes off from (0, 0), climbs to a peak at (4, 60), dips to hover over a site at (8, 10), rises to a second peak at (11, 45), and lands at (15, 0). Which summary correctly captures its turning points and positive interval? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature checklist strips, laminated coordinate sketch boards, interval-notation cards, and colored markers on the desk, a survey drone takes off from (0, 0), climbs to a peak at (4, 60), dips to hover over a site at (8, 10), rises to a second peak at (11, 45), and lands at (15, 0). Which summary correctly captures its turning points and positive interval? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-instruction", title: "Choose a function’s meaningful inputs: worked example",
     skillId: S_ccssMathHsfIfB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-5","steps"],
@@ -1429,10 +1222,8 @@ const activities: Activity[] = [
   }, [
     "A function's algebraic domain contains all real numbers that produce defined real outputs—excluding zeros in denominators and negative radicands under even roots. In real-world modeling, the contextual domain narrows further: counts of people or items require nonnegative integers, while elapsed time or length cannot be negative and ends once a supply hits zero. On a graph, project every point vertically onto the x-axis, noting solid dots (included), open circles (excluded), and isolated points (discrete). Follow the worked example step by step; replay or pause any part before continuing.",
     "A function's algebraic domain contains all real numbers that produce defined real outputs—excluding zeros in denominators and negative radicands under even roots. In real-world modeling, the contextual domain narrows further: counts of people or items require nonnegative integers, while elapsed time or length cannot be negative and ends once a supply hits zero. On a graph, project every point vertically onto the x-axis, noting solid dots (included), open circles (excluded), and isolated points (discrete). Listen or read along; use a key word, tap, or card when ready.",
-    "A function's algebraic domain contains all real numbers that produce defined real outputs—excluding zeros in denominators and negative radicands under even roots. In real-world modeling, the contextual domain narrows further: counts of people or items require nonnegative integers, while elapsed time or length cannot be negative and ends once a supply hits zero. On a graph, project every point vertically onto the x-axis, noting solid dots (included), open circles (excluded), and isolated points (discrete). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A function's algebraic domain contains all real numbers that produce defined real outputs—excluding zeros in denominators and negative radicands under even roots. In real-world modeling, the contextual domain narrows further: counts of people or items require nonnegative integers, while elapsed time or length cannot be negative and ends once a supply hits zero. On a graph, project every point vertically onto the x-axis, noting solid dots (included), open circles (excluded), and isolated points (discrete).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-guided", title: "Choose a function’s meaningful inputs: guided practice",
     skillId: S_ccssMathHsfIfB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-5","steps"],
@@ -1441,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "A print shop charges C(n) = 45 + 1.50n dollars to print n event programs, with press capacity limited to at most 500 programs per order. What is the contextual domain of C(n)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A print shop charges C(n) = 45 + 1.50n dollars to print n event programs, with press capacity limited to at most 500 programs per order. What is the contextual domain of C(n)? Answer with a single key word, number, tap, or card choice.",
-    "A print shop charges C(n) = 45 + 1.50n dollars to print n event programs, with press capacity limited to at most 500 programs per order. What is the contextual domain of C(n)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, a print shop charges C(n) = 45 + 1.50n dollars to print n event programs, with press capacity limited to at most 500 programs per order. What is the contextual domain of C(n)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-independent", title: "Choose a function’s meaningful inputs: independent check",
     skillId: S_ccssMathHsfIfB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-5"],
@@ -1453,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "A continuous graphed curve starts at a closed dot (-3, 4) and ends at an open circle (5, -2). Which inequality describes its domain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A continuous graphed curve starts at a closed dot (-3, 4) and ends at an open circle (5, -2). Which inequality describes its domain? Answer with a single key word, number, tap, or card choice.",
-    "A continuous graphed curve starts at a closed dot (-3, 4) and ends at an open circle (5, -2). Which inequality describes its domain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, a continuous graphed curve starts at a closed dot (-3, 4) and ends at an open circle (5, -2). Which inequality describes its domain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-match", title: "Choose a function’s meaningful inputs: sort and match",
     skillId: S_ccssMathHsfIfB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-5"],
@@ -1470,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "Match each function or quantitative scenario on the left to its appropriate domain on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each function or quantitative scenario on the left to its appropriate domain on the right. Tap, slide, or name each matching pair.",
-    "Match each function or quantitative scenario on the left to its appropriate domain on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, match each function or quantitative scenario on the left to its appropriate domain on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-check", title: "Choose a function’s meaningful inputs: formative check",
     skillId: S_ccssMathHsfIfB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-5","rubric-cards"],
@@ -1482,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "A reservoir holds 480 cubic meters of water and drains steadily via V(t) = 480 - 16t, where t is hours. What is the realistic domain for t until the reservoir runs empty? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reservoir holds 480 cubic meters of water and drains steadily via V(t) = 480 - 16t, where t is hours. What is the realistic domain for t until the reservoir runs empty? Answer with a single key word, number, tap, or card choice.",
-    "A reservoir holds 480 cubic meters of water and drains steadily via V(t) = 480 - 16t, where t is hours. What is the realistic domain for t until the reservoir runs empty? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, a reservoir holds 480 cubic meters of water and drains steadily via V(t) = 480 - 16t, where t is hours. What is the realistic domain for t until the reservoir runs empty? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-reteach", title: "Choose a function’s meaningful inputs: another way in",
     skillId: S_ccssMathHsfIfB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-5","steps"],
@@ -1493,10 +1276,8 @@ const activities: Activity[] = [
   }, [
     "Check three gates whenever choosing a contextual domain: Gate 1 asks whether negative inputs make sense; Gate 2 asks whether fractional inputs make sense (discrete integers vs. continuous reals); Gate 3 asks when the OUTPUT hits a physical boundary like zero. For V(t) = 480 - 16t, setting 480 - 16t = 0 finds t = 30 hours, capping the realistic domain cleanly at 0 ≤ t ≤ 30. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check three gates whenever choosing a contextual domain: Gate 1 asks whether negative inputs make sense; Gate 2 asks whether fractional inputs make sense (discrete integers vs. continuous reals); Gate 3 asks when the OUTPUT hits a physical boundary like zero. For V(t) = 480 - 16t, setting 480 - 16t = 0 finds t = 30 hours, capping the realistic domain cleanly at 0 ≤ t ≤ 30. Listen or read along; use a key word, tap, or card when ready.",
-    "Check three gates whenever choosing a contextual domain: Gate 1 asks whether negative inputs make sense; Gate 2 asks whether fractional inputs make sense (discrete integers vs. continuous reals); Gate 3 asks when the OUTPUT hits a physical boundary like zero. For V(t) = 480 - 16t, setting 480 - 16t = 0 finds t = 30 hours, capping the realistic domain cleanly at 0 ≤ t ≤ 30. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Check three gates whenever choosing a contextual domain: Gate 1 asks whether negative inputs make sense; Gate 2 asks whether fractional inputs make sense (discrete integers vs. continuous reals); Gate 3 asks when the OUTPUT hits a physical boundary like zero. For V(t) = 480 - 16t, setting 480 - 16t = 0 finds t = 30 hours, capping the realistic domain cleanly at 0 ≤ t ≤ 30.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-transfer", title: "Choose a function’s meaningful inputs: in a civil engineering design review",
     skillId: S_ccssMathHsfIfB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1506,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular park enclosure uses 120 meters of fencing, giving area A(w) = w(60 - w) for width w meters. Which real-number domain for w keeps both side lengths strictly positive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular park enclosure uses 120 meters of fencing, giving area A(w) = w(60 - w) for width w meters. Which real-number domain for w keeps both side lengths strictly positive? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular park enclosure uses 120 meters of fencing, giving area A(w) = w(60 - w) for width w meters. Which real-number domain for w keeps both side lengths strictly positive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, a rectangular park enclosure uses 120 meters of fencing, giving area A(w) = w(60 - w) for width w meters. Which real-number domain for w keeps both side lengths strictly positive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-5-show", title: "Choose a function’s meaningful inputs: show what you know",
     skillId: S_ccssMathHsfIfB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-5","rubric-cards","help-cards"],
@@ -1519,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "A ball launched upward follows h(t) = -16t^2 + 64t feet until returning to ground level. Determine the contextual domain of h(t) and explain why t = 5 lies outside it. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ball launched upward follows h(t) = -16t^2 + 64t feet until returning to ground level. Determine the contextual domain of h(t) and explain why t = 5 lies outside it. Answer with a single key word, number, tap, or card choice.",
-    "A ball launched upward follows h(t) = -16t^2 + 64t feet until returning to ground level. Determine the contextual domain of h(t) and explain why t = 5 lies outside it. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-projection rulers, discrete-vs-continuous sorting cards, real-world constraint mats, and graphing calculators on the desk, a ball launched upward follows h(t) = -16t^2 + 64t feet until returning to ground level. Determine the contextual domain of h(t) and explain why t = 5 lies outside it. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-instruction", title: "Measure change over an interval: worked example",
     skillId: S_ccssMathHsfIfB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-6","steps"],
@@ -1530,10 +1307,8 @@ const activities: Activity[] = [
   }, [
     "The average rate of change of a function f over [a, b] equals the net change in output divided by the net change in input: (f(b) - f(a)) / (b - a). Visually, this ratio is the slope of the secant line connecting (a, f(a)) and (b, f(b)). While linear functions have one constant rate everywhere, nonlinear curves change at different average rates across different intervals. For example, for f(x) = x^2 on [1, 4], the average rate is (16 - 1)/(4 - 1) = 15/3 = 5 output units per input unit. Follow the worked example step by step; replay or pause any part before continuing.",
     "The average rate of change of a function f over [a, b] equals the net change in output divided by the net change in input: (f(b) - f(a)) / (b - a). Visually, this ratio is the slope of the secant line connecting (a, f(a)) and (b, f(b)). While linear functions have one constant rate everywhere, nonlinear curves change at different average rates across different intervals. For example, for f(x) = x^2 on [1, 4], the average rate is (16 - 1)/(4 - 1) = 15/3 = 5 output units per input unit. Listen or read along; use a key word, tap, or card when ready.",
-    "The average rate of change of a function f over [a, b] equals the net change in output divided by the net change in input: (f(b) - f(a)) / (b - a). Visually, this ratio is the slope of the secant line connecting (a, f(a)) and (b, f(b)). While linear functions have one constant rate everywhere, nonlinear curves change at different average rates across different intervals. For example, for f(x) = x^2 on [1, 4], the average rate is (16 - 1)/(4 - 1) = 15/3 = 5 output units per input unit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: The average rate of change of a function f over [a, b] equals the net change in output divided by the net change in input: (f(b) - f(a)) / (b - a). Visually, this ratio is the slope of the secant line connecting (a, f(a)) and (b, f(b)). While linear functions have one constant rate everywhere, nonlinear curves change at different average rates across different intervals. For example, for f(x) = x^2 on [1, 4], the average rate is (16 - 1)/(4 - 1) = 15/3 = 5 output units per input unit.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-guided", title: "Measure change over an interval: guided practice",
     skillId: S_ccssMathHsfIfB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-6","steps"],
@@ -1542,10 +1317,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the average rate of change of f(x) = x^2 + 3x over the closed interval [2, 6]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the average rate of change of f(x) = x^2 + 3x over the closed interval [2, 6]. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the average rate of change of f(x) = x^2 + 3x over the closed interval [2, 6]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, calculate the average rate of change of f(x) = x^2 + 3x over the closed interval [2, 6]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-independent", title: "Measure change over an interval: independent check",
     skillId: S_ccssMathHsfIfB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-6"],
@@ -1554,10 +1327,8 @@ const activities: Activity[] = [
   }, [
     "A survey table records a glacier's terminus elevation in meters: E(2000) = 1,840, E(2010) = 1,795, and E(2020) = 1,720. What is the average rate of change of E from 2000 to 2020? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A survey table records a glacier's terminus elevation in meters: E(2000) = 1,840, E(2010) = 1,795, and E(2020) = 1,720. What is the average rate of change of E from 2000 to 2020? Answer with a single key word, number, tap, or card choice.",
-    "A survey table records a glacier's terminus elevation in meters: E(2000) = 1,840, E(2010) = 1,795, and E(2020) = 1,720. What is the average rate of change of E from 2000 to 2020? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, a survey table records a glacier's terminus elevation in meters: E(2000) = 1,840, E(2010) = 1,795, and E(2020) = 1,720. What is the average rate of change of E from 2000 to 2020? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-match", title: "Measure change over an interval: sort and match",
     skillId: S_ccssMathHsfIfB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-6"],
@@ -1571,10 +1342,8 @@ const activities: Activity[] = [
   }, [
     "Match each function and interval on the left to its exact average rate of change on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each function and interval on the left to its exact average rate of change on the right. Tap, slide, or name each matching pair.",
-    "Match each function and interval on the left to its exact average rate of change on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, match each function and interval on the left to its exact average rate of change on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-check", title: "Measure change over an interval: formative check",
     skillId: S_ccssMathHsfIfB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-6","rubric-cards"],
@@ -1583,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "A graphed curve passes cleanly through (-1, 8) and (3, -4). What is the slope of the secant line representing the average rate of change on [-1, 3]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graphed curve passes cleanly through (-1, 8) and (3, -4). What is the slope of the secant line representing the average rate of change on [-1, 3]? Answer with a single key word, number, tap, or card choice.",
-    "A graphed curve passes cleanly through (-1, 8) and (3, -4). What is the slope of the secant line representing the average rate of change on [-1, 3]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, a graphed curve passes cleanly through (-1, 8) and (3, -4). What is the slope of the secant line representing the average rate of change on [-1, 3]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-reteach", title: "Measure change over an interval: another way in",
     skillId: S_ccssMathHsfIfB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-b-6","steps"],
@@ -1594,10 +1361,8 @@ const activities: Activity[] = [
   }, [
     "Always write the two endpoints as ordered pairs (a, f(a)) and (b, f(b)) stacked vertically before subtracting. Subtracting bottom minus top in BOTH columns prevents sign mismatches and reminds you to divide by (b - a). For (-1, 8) and (3, -4), the y-change is -4 - 8 = -12 and the x-change is 3 - (-1) = +4, yielding -12 / 4 = -3. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always write the two endpoints as ordered pairs (a, f(a)) and (b, f(b)) stacked vertically before subtracting. Subtracting bottom minus top in BOTH columns prevents sign mismatches and reminds you to divide by (b - a). For (-1, 8) and (3, -4), the y-change is -4 - 8 = -12 and the x-change is 3 - (-1) = +4, yielding -12 / 4 = -3. Listen or read along; use a key word, tap, or card when ready.",
-    "Always write the two endpoints as ordered pairs (a, f(a)) and (b, f(b)) stacked vertically before subtracting. Subtracting bottom minus top in BOTH columns prevents sign mismatches and reminds you to divide by (b - a). For (-1, 8) and (3, -4), the y-change is -4 - 8 = -12 and the x-change is 3 - (-1) = +4, yielding -12 / 4 = -3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always write the two endpoints as ordered pairs (a, f(a)) and (b, f(b)) stacked vertically before subtracting. Subtracting bottom minus top in BOTH columns prevents sign mismatches and reminds you to divide by (b - a). For (-1, 8) and (3, -4), the y-change is -4 - 8 = -12 and the x-change is 3 - (-1) = +4, yielding -12 / 4 = -3.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-transfer", title: "Measure change over an interval: in a battery charging test",
     skillId: S_ccssMathHsfIfB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1607,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "A scooter battery charges according to Q(t) = 100 - 100(0.5)^t percent after t hours. Find the average charging rate over [0, 2] hours with correct units. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A scooter battery charges according to Q(t) = 100 - 100(0.5)^t percent after t hours. Find the average charging rate over [0, 2] hours with correct units. Answer with a single key word, number, tap, or card choice.",
-    "A scooter battery charges according to Q(t) = 100 - 100(0.5)^t percent after t hours. Find the average charging rate over [0, 2] hours with correct units. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, a scooter battery charges according to Q(t) = 100 - 100(0.5)^t percent after t hours. Find the average charging rate over [0, 2] hours with correct units. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-b-6-show", title: "Measure change over an interval: show what you know",
     skillId: S_ccssMathHsfIfB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-b-6","rubric-cards","help-cards"],
@@ -1620,10 +1383,8 @@ const activities: Activity[] = [
   }, [
     "Water volume in a cistern obeys V(t) = 2t^3 - 6t + 40 liters at t minutes. Calculate the average rate of change over [1, 4] and interpret the sign. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Water volume in a cistern obeys V(t) = 2t^3 - 6t + 40 liters at t minutes. Calculate the average rate of change over [1, 4] and interpret the sign. Answer with a single key word, number, tap, or card choice.",
-    "Water volume in a cistern obeys V(t) = 2t^3 - 6t + 40 liters at t minutes. Calculate the average rate of change over [1, 4] and interpret the sign. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful secant-line transparent straightedges, difference-quotient work mats, data tables, and graphing calculators on the desk, water volume in a cistern obeys V(t) = 2t^3 - 6t + 40 liters at t minutes. Calculate the average rate of change over [1, 4] and interpret the sign. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-instruction", title: "Graph functions and show key features: worked example",
     skillId: S_ccssMathHsfIfC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7","steps"],
@@ -1631,10 +1392,8 @@ const activities: Activity[] = [
   }, [
     "Graphing functions accurately starts by locating anchor points that fix the curve's shape. For a linear rule f(x) = mx + b, plot the y-intercept (0, b) and x-intercept (-b/m, 0). For a quadratic rule f(x) = ax^2 + bx + c, locate the axis of symmetry x = -b/(2a), evaluate the vertex (a minimum when a > 0 or maximum when a < 0), and mark all intercepts. For exponential and piecewise rules, label horizontal asymptotes and open versus closed boundary circles explicitly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graphing functions accurately starts by locating anchor points that fix the curve's shape. For a linear rule f(x) = mx + b, plot the y-intercept (0, b) and x-intercept (-b/m, 0). For a quadratic rule f(x) = ax^2 + bx + c, locate the axis of symmetry x = -b/(2a), evaluate the vertex (a minimum when a > 0 or maximum when a < 0), and mark all intercepts. For exponential and piecewise rules, label horizontal asymptotes and open versus closed boundary circles explicitly. Listen or read along; use a key word, tap, or card when ready.",
-    "Graphing functions accurately starts by locating anchor points that fix the curve's shape. For a linear rule f(x) = mx + b, plot the y-intercept (0, b) and x-intercept (-b/m, 0). For a quadratic rule f(x) = ax^2 + bx + c, locate the axis of symmetry x = -b/(2a), evaluate the vertex (a minimum when a > 0 or maximum when a < 0), and mark all intercepts. For exponential and piecewise rules, label horizontal asymptotes and open versus closed boundary circles explicitly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Graphing functions accurately starts by locating anchor points that fix the curve's shape. For a linear rule f(x) = mx + b, plot the y-intercept (0, b) and x-intercept (-b/m, 0). For a quadratic rule f(x) = ax^2 + bx + c, locate the axis of symmetry x = -b/(2a), evaluate the vertex (a minimum when a > 0 or maximum when a < 0), and mark all intercepts. For exponential and piecewise rules, label horizontal asymptotes and open versus closed boundary circles explicitly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-guided", title: "Graph functions and show key features: guided practice",
     skillId: S_ccssMathHsfIfC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7","steps"],
@@ -1643,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Identify the vertex (noting maximum or minimum) and all intercepts of the quadratic function f(x) = x^2 - 6x + 5. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Identify the vertex (noting maximum or minimum) and all intercepts of the quadratic function f(x) = x^2 - 6x + 5. Answer with a single key word, number, tap, or card choice.",
-    "Identify the vertex (noting maximum or minimum) and all intercepts of the quadratic function f(x) = x^2 - 6x + 5. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, identify the vertex (noting maximum or minimum) and all intercepts of the quadratic function f(x) = x^2 - 6x + 5. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-independent", title: "Graph functions and show key features: independent check",
     skillId: S_ccssMathHsfIfC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7"],
@@ -1655,10 +1412,8 @@ const activities: Activity[] = [
   }, [
     "Determine the x-intercept and y-intercept of the linear function g(x) = -(3/4)x + 6. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the x-intercept and y-intercept of the linear function g(x) = -(3/4)x + 6. Answer with a single key word, number, tap, or card choice.",
-    "Determine the x-intercept and y-intercept of the linear function g(x) = -(3/4)x + 6. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, determine the x-intercept and y-intercept of the linear function g(x) = -(3/4)x + 6. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-match", title: "Graph functions and show key features: sort and match",
     skillId: S_ccssMathHsfIfC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7"],
@@ -1672,10 +1427,8 @@ const activities: Activity[] = [
   }, [
     "Match each function on the left to its exact key graphing features on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each function on the left to its exact key graphing features on the right. Tap, slide, or name each matching pair.",
-    "Match each function on the left to its exact key graphing features on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, match each function on the left to its exact key graphing features on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-check", title: "Graph functions and show key features: formative check",
     skillId: S_ccssMathHsfIfC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7","rubric-cards"],
@@ -1684,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "Consider the piecewise function p(x) = 2x + 1 for x < 2, and p(x) = 9 - x for x ≥ 2. What endpoints appear on the graph at x = 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider the piecewise function p(x) = 2x + 1 for x < 2, and p(x) = 9 - x for x ≥ 2. What endpoints appear on the graph at x = 2? Answer with a single key word, number, tap, or card choice.",
-    "Consider the piecewise function p(x) = 2x + 1 for x < 2, and p(x) = 9 - x for x ≥ 2. What endpoints appear on the graph at x = 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, consider the piecewise function p(x) = 2x + 1 for x < 2, and p(x) = 9 - x for x ≥ 2. What endpoints appear on the graph at x = 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-reteach", title: "Graph functions and show key features: another way in",
     skillId: S_ccssMathHsfIfC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7","steps"],
@@ -1695,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "Treat each intercept as setting the OTHER coordinate to zero: plug x = 0 to get the y-intercept, and set y = 0 to solve for x-intercepts. On piecewise rules, plug the boundary value x = 2 into BOTH branches—even the strict inequality branch x < 2—so you know exactly where the open circle stops (2, 5) and where the closed dot begins (2, 7). Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat each intercept as setting the OTHER coordinate to zero: plug x = 0 to get the y-intercept, and set y = 0 to solve for x-intercepts. On piecewise rules, plug the boundary value x = 2 into BOTH branches—even the strict inequality branch x < 2—so you know exactly where the open circle stops (2, 5) and where the closed dot begins (2, 7). Listen or read along; use a key word, tap, or card when ready.",
-    "Treat each intercept as setting the OTHER coordinate to zero: plug x = 0 to get the y-intercept, and set y = 0 to solve for x-intercepts. On piecewise rules, plug the boundary value x = 2 into BOTH branches—even the strict inequality branch x < 2—so you know exactly where the open circle stops (2, 5) and where the closed dot begins (2, 7). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Treat each intercept as setting the OTHER coordinate to zero: plug x = 0 to get the y-intercept, and set y = 0 to solve for x-intercepts. On piecewise rules, plug the boundary value x = 2 into BOTH branches—even the strict inequality branch x < 2—so you know exactly where the open circle stops (2, 5) and where the closed dot begins (2, 7).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-transfer", title: "Graph functions and show key features: at an archery physics range",
     skillId: S_ccssMathHsfIfC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1708,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "An arrow's trajectory height in meters at horizontal distance x meters is h(x) = -0.02x^2 + 1.2x + 1.5. What is its maximum height, and at what distance x does it peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An arrow's trajectory height in meters at horizontal distance x meters is h(x) = -0.02x^2 + 1.2x + 1.5. What is its maximum height, and at what distance x does it peak? Answer with a single key word, number, tap, or card choice.",
-    "An arrow's trajectory height in meters at horizontal distance x meters is h(x) = -0.02x^2 + 1.2x + 1.5. What is its maximum height, and at what distance x does it peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, an arrow's trajectory height in meters at horizontal distance x meters is h(x) = -0.02x^2 + 1.2x + 1.5. What is its maximum height, and at what distance x does it peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7-show", title: "Graph functions and show key features: show what you know",
     skillId: S_ccssMathHsfIfC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7","rubric-cards","help-cards"],
@@ -1721,10 +1468,8 @@ const activities: Activity[] = [
   }, [
     "For q(x) = -x^2 + 4x + 12, state the vertex (with maximum or minimum), the y-intercept, and both x-intercepts. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For q(x) = -x^2 + 4x + 12, state the vertex (with maximum or minimum), the y-intercept, and both x-intercepts. Answer with a single key word, number, tap, or card choice.",
-    "For q(x) = -x^2 + 4x + 12, state the vertex (with maximum or minimum), the y-intercept, and both x-intercepts. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful key-feature graphing mats, vertex-and-intercept reference cards, piecewise endpoint stickers, and graphing calculators on the desk, for q(x) = -x^2 + 4x + 12, state the vertex (with maximum or minimum), the y-intercept, and both x-intercepts. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-instruction", title: "Place square-root and cube-root graphs: worked example",
     skillId: S_ccssMathHsfIfC7bRoots, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots","steps"],
@@ -1732,10 +1477,8 @@ const activities: Activity[] = [
   }, [
     "Square-root and cube-root graphs behave differently because even roots restrict inputs while odd roots allow all real numbers. For f(x) = a√(x - h) + k, the radicand must satisfy x - h ≥ 0, creating a single endpoint at (h, k); evaluating inputs where x - h ∈ {0, 1, 4, 9} yields clean integer points. For g(x) = a∛(x - h) + k, every real input is allowed, producing an S-shaped curve centered at symmetry point (h, k) with clean points where x - h ∈ {-8, -1, 0, 1, 8}. Follow the worked example step by step; replay or pause any part before continuing.",
     "Square-root and cube-root graphs behave differently because even roots restrict inputs while odd roots allow all real numbers. For f(x) = a√(x - h) + k, the radicand must satisfy x - h ≥ 0, creating a single endpoint at (h, k); evaluating inputs where x - h ∈ {0, 1, 4, 9} yields clean integer points. For g(x) = a∛(x - h) + k, every real input is allowed, producing an S-shaped curve centered at symmetry point (h, k) with clean points where x - h ∈ {-8, -1, 0, 1, 8}. Listen or read along; use a key word, tap, or card when ready.",
-    "Square-root and cube-root graphs behave differently because even roots restrict inputs while odd roots allow all real numbers. For f(x) = a√(x - h) + k, the radicand must satisfy x - h ≥ 0, creating a single endpoint at (h, k); evaluating inputs where x - h ∈ {0, 1, 4, 9} yields clean integer points. For g(x) = a∛(x - h) + k, every real input is allowed, producing an S-shaped curve centered at symmetry point (h, k) with clean points where x - h ∈ {-8, -1, 0, 1, 8}. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Square-root and cube-root graphs behave differently because even roots restrict inputs while odd roots allow all real numbers. For f(x) = a√(x - h) + k, the radicand must satisfy x - h ≥ 0, creating a single endpoint at (h, k); evaluating inputs where x - h ∈ {0, 1, 4, 9} yields clean integer points. For g(x) = a∛(x - h) + k, every real input is allowed, producing an S-shaped curve centered at symmetry point (h, k) with clean points where x - h ∈ {-8, -1, 0, 1, 8}.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-guided", title: "Place square-root and cube-root graphs: guided practice",
     skillId: S_ccssMathHsfIfC7bRoots, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots","steps"],
@@ -1744,10 +1487,8 @@ const activities: Activity[] = [
   }, [
     "Identify the starting endpoint, domain, and range of the square-root function f(x) = √(x - 3) + 2. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Identify the starting endpoint, domain, and range of the square-root function f(x) = √(x - 3) + 2. Answer with a single key word, number, tap, or card choice.",
-    "Identify the starting endpoint, domain, and range of the square-root function f(x) = √(x - 3) + 2. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, identify the starting endpoint, domain, and range of the square-root function f(x) = √(x - 3) + 2. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-independent", title: "Place square-root and cube-root graphs: independent check",
     skillId: S_ccssMathHsfIfC7bRoots, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots"],
@@ -1756,10 +1497,8 @@ const activities: Activity[] = [
   }, [
     "Which triple of lattice points lies on the cube-root graph g(x) = ∛(x + 1) - 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which triple of lattice points lies on the cube-root graph g(x) = ∛(x + 1) - 4? Answer with a single key word, number, tap, or card choice.",
-    "Which triple of lattice points lies on the cube-root graph g(x) = ∛(x + 1) - 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, which triple of lattice points lies on the cube-root graph g(x) = ∛(x + 1) - 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-match", title: "Place square-root and cube-root graphs: sort and match",
     skillId: S_ccssMathHsfIfC7bRoots, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots"],
@@ -1773,10 +1512,8 @@ const activities: Activity[] = [
   }, [
     "Match each root function on the left to its exact domain and range on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each root function on the left to its exact domain and range on the right. Tap, slide, or name each matching pair.",
-    "Match each root function on the left to its exact domain and range on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, match each root function on the left to its exact domain and range on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-check", title: "Place square-root and cube-root graphs: formative check",
     skillId: S_ccssMathHsfIfC7bRoots, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots","rubric-cards"],
@@ -1785,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Determine the starting endpoint and exact x-intercept of h(x) = -2√(x + 5) + 6. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the starting endpoint and exact x-intercept of h(x) = -2√(x + 5) + 6. Answer with a single key word, number, tap, or card choice.",
-    "Determine the starting endpoint and exact x-intercept of h(x) = -2√(x + 5) + 6. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, determine the starting endpoint and exact x-intercept of h(x) = -2√(x + 5) + 6. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-reteach", title: "Place square-root and cube-root graphs: another way in",
     skillId: S_ccssMathHsfIfC7bRoots, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots","steps"],
@@ -1796,10 +1531,8 @@ const activities: Activity[] = [
   }, [
     "Pick smart x-values by working backward from perfect squares or perfect cubes. For g(x) = ∛(x + 1) - 4, ask which x makes x + 1 equal -8, 0, and +8: those are x = -9, -1, and 7. Taking cube roots gives -2, 0, and +2, and subtracting 4 gives exact outputs -6, -4, and -2—no decimals needed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pick smart x-values by working backward from perfect squares or perfect cubes. For g(x) = ∛(x + 1) - 4, ask which x makes x + 1 equal -8, 0, and +8: those are x = -9, -1, and 7. Taking cube roots gives -2, 0, and +2, and subtracting 4 gives exact outputs -6, -4, and -2—no decimals needed. Listen or read along; use a key word, tap, or card when ready.",
-    "Pick smart x-values by working backward from perfect squares or perfect cubes. For g(x) = ∛(x + 1) - 4, ask which x makes x + 1 equal -8, 0, and +8: those are x = -9, -1, and 7. Taking cube roots gives -2, 0, and +2, and subtracting 4 gives exact outputs -6, -4, and -2—no decimals needed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Pick smart x-values by working backward from perfect squares or perfect cubes. For g(x) = ∛(x + 1) - 4, ask which x makes x + 1 equal -8, 0, and +8: those are x = -9, -1, and 7. Taking cube roots gives -2, 0, and +2, and subtracting 4 gives exact outputs -6, -4, and -2—no decimals needed.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-transfer", title: "Place square-root and cube-root graphs: in a pendulum physics lab",
     skillId: S_ccssMathHsfIfC7bRoots, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1809,10 +1542,8 @@ const activities: Activity[] = [
   }, [
     "A pendulum's swing period in seconds for length L meters is approximated by T(L) = 2√L. Which anchor points (L, T) belong on 0 ≤ L ≤ 9, and how does the curve's steepness evolve as L grows? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A pendulum's swing period in seconds for length L meters is approximated by T(L) = 2√L. Which anchor points (L, T) belong on 0 ≤ L ≤ 9, and how does the curve's steepness evolve as L grows? Answer with a single key word, number, tap, or card choice.",
-    "A pendulum's swing period in seconds for length L meters is approximated by T(L) = 2√L. Which anchor points (L, T) belong on 0 ≤ L ≤ 9, and how does the curve's steepness evolve as L grows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, a pendulum's swing period in seconds for length L meters is approximated by T(L) = 2√L. Which anchor points (L, T) belong on 0 ≤ L ≤ 9, and how does the curve's steepness evolve as L grows? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7b-roots-show", title: "Place square-root and cube-root graphs: show what you know",
     skillId: S_ccssMathHsfIfC7bRoots, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7b-roots","rubric-cards","help-cards"],
@@ -1822,10 +1553,8 @@ const activities: Activity[] = [
   }, [
     "Compare r(x) = √(x - 1) - 3 and c(x) = ∛(x - 1) - 3 by stating each function's domain and exact x-intercept. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare r(x) = √(x - 1) - 3 and c(x) = ∛(x - 1) - 3 by stating each function's domain and exact x-intercept. Answer with a single key word, number, tap, or card choice.",
-    "Compare r(x) = √(x - 1) - 3 and c(x) = ∛(x - 1) - 3 by stating each function's domain and exact x-intercept. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root and cube-root anchor tables, coordinate grids, domain-shading strips, and graphing calculators on the desk, compare r(x) = √(x - 1) - 3 and c(x) = ∛(x - 1) - 3 by stating each function's domain and exact x-intercept. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-instruction", title: "Shape a polynomial graph from its factors: worked example",
     skillId: S_ccssMathHsfIfC7c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7c","steps"],
@@ -1833,10 +1562,8 @@ const activities: Activity[] = [
   }, [
     "A polynomial's factored form and leading term completely outline its graph. Each factor (x - r)^m yields a real zero at x = r: odd multiplicity m means the curve crosses the x-axis, while even multiplicity m means it touches the axis and turns back. The leading term a_n x^n dictates end behavior: even degree sends both tails in the same direction (up if a_n > 0, down if a_n < 0), whereas odd degree sends the left and right tails in opposite directions. Follow the worked example step by step; replay or pause any part before continuing.",
     "A polynomial's factored form and leading term completely outline its graph. Each factor (x - r)^m yields a real zero at x = r: odd multiplicity m means the curve crosses the x-axis, while even multiplicity m means it touches the axis and turns back. The leading term a_n x^n dictates end behavior: even degree sends both tails in the same direction (up if a_n > 0, down if a_n < 0), whereas odd degree sends the left and right tails in opposite directions. Listen or read along; use a key word, tap, or card when ready.",
-    "A polynomial's factored form and leading term completely outline its graph. Each factor (x - r)^m yields a real zero at x = r: odd multiplicity m means the curve crosses the x-axis, while even multiplicity m means it touches the axis and turns back. The leading term a_n x^n dictates end behavior: even degree sends both tails in the same direction (up if a_n > 0, down if a_n < 0), whereas odd degree sends the left and right tails in opposite directions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A polynomial's factored form and leading term completely outline its graph. Each factor (x - r)^m yields a real zero at x = r: odd multiplicity m means the curve crosses the x-axis, while even multiplicity m means it touches the axis and turns back. The leading term a_n x^n dictates end behavior: even degree sends both tails in the same direction (up if a_n > 0, down if a_n < 0), whereas odd degree sends the left and right tails in opposite directions.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-guided", title: "Shape a polynomial graph from its factors: guided practice",
     skillId: S_ccssMathHsfIfC7c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7c","steps"],
@@ -1845,10 +1572,8 @@ const activities: Activity[] = [
   }, [
     "For P(x) = (x + 3)(x - 1)^2, name the real zeros and describe how the graph behaves at each zero. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For P(x) = (x + 3)(x - 1)^2, name the real zeros and describe how the graph behaves at each zero. Answer with a single key word, number, tap, or card choice.",
-    "For P(x) = (x + 3)(x - 1)^2, name the real zeros and describe how the graph behaves at each zero. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, for P(x) = (x + 3)(x - 1)^2, name the real zeros and describe how the graph behaves at each zero. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-independent", title: "Shape a polynomial graph from its factors: independent check",
     skillId: S_ccssMathHsfIfC7c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7c"],
@@ -1857,10 +1582,8 @@ const activities: Activity[] = [
   }, [
     "Identify the leading term and end behavior of the factored polynomial Q(x) = -2x(x - 4)^2(x + 1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Identify the leading term and end behavior of the factored polynomial Q(x) = -2x(x - 4)^2(x + 1). Answer with a single key word, number, tap, or card choice.",
-    "Identify the leading term and end behavior of the factored polynomial Q(x) = -2x(x - 4)^2(x + 1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, identify the leading term and end behavior of the factored polynomial Q(x) = -2x(x - 4)^2(x + 1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-match", title: "Shape a polynomial graph from its factors: sort and match",
     skillId: S_ccssMathHsfIfC7c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7c"],
@@ -1874,10 +1597,8 @@ const activities: Activity[] = [
   }, [
     "Match each factored polynomial on the left to its exact end behavior on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each factored polynomial on the left to its exact end behavior on the right. Tap, slide, or name each matching pair.",
-    "Match each factored polynomial on the left to its exact end behavior on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, match each factored polynomial on the left to its exact end behavior on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-check", title: "Shape a polynomial graph from its factors: formative check",
     skillId: S_ccssMathHsfIfC7c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7c","rubric-cards"],
@@ -1886,10 +1607,8 @@ const activities: Activity[] = [
   }, [
     "Factor R(x) = x^3 - 4x^2 + 4x completely to find its zeros, their multiplicities, and the y-intercept. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor R(x) = x^3 - 4x^2 + 4x completely to find its zeros, their multiplicities, and the y-intercept. Answer with a single key word, number, tap, or card choice.",
-    "Factor R(x) = x^3 - 4x^2 + 4x completely to find its zeros, their multiplicities, and the y-intercept. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, factor R(x) = x^3 - 4x^2 + 4x completely to find its zeros, their multiplicities, and the y-intercept. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-reteach", title: "Shape a polynomial graph from its factors: another way in",
     skillId: S_ccssMathHsfIfC7c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7c","steps"],
@@ -1897,10 +1616,8 @@ const activities: Activity[] = [
   }, [
     "You never have to multiply out a whole factored polynomial just to find its leading term. Take only the highest power from each factor and multiply them together: in -2x(x - 4)^2(x + 1), multiply -2 · x · x^2 · x = -2x^4. Because degree 4 is even and -2 is negative, plugging in a huge positive or huge negative x always gives a large negative output—so both tails point downward. Follow the worked example step by step; replay or pause any part before continuing.",
     "You never have to multiply out a whole factored polynomial just to find its leading term. Take only the highest power from each factor and multiply them together: in -2x(x - 4)^2(x + 1), multiply -2 · x · x^2 · x = -2x^4. Because degree 4 is even and -2 is negative, plugging in a huge positive or huge negative x always gives a large negative output—so both tails point downward. Listen or read along; use a key word, tap, or card when ready.",
-    "You never have to multiply out a whole factored polynomial just to find its leading term. Take only the highest power from each factor and multiply them together: in -2x(x - 4)^2(x + 1), multiply -2 · x · x^2 · x = -2x^4. Because degree 4 is even and -2 is negative, plugging in a huge positive or huge negative x always gives a large negative output—so both tails point downward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: You never have to multiply out a whole factored polynomial just to find its leading term. Take only the highest power from each factor and multiply them together: in -2x(x - 4)^2(x + 1), multiply -2 · x · x^2 · x = -2x^4. Because degree 4 is even and -2 is negative, plugging in a huge positive or huge negative x always gives a large negative output—so both tails point downward.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-transfer", title: "Shape a polynomial graph from its factors: in a packaging engineering studio",
     skillId: S_ccssMathHsfIfC7c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1910,10 +1627,8 @@ const activities: Activity[] = [
   }, [
     "An open tray formed by cutting x-inch corner squares from a 12 in × 12 in sheet has volume V(x) = x(12 - 2x)^2. Identify the polynomial's zeros, its behavior at x = 6, and V(2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An open tray formed by cutting x-inch corner squares from a 12 in × 12 in sheet has volume V(x) = x(12 - 2x)^2. Identify the polynomial's zeros, its behavior at x = 6, and V(2). Answer with a single key word, number, tap, or card choice.",
-    "An open tray formed by cutting x-inch corner squares from a 12 in × 12 in sheet has volume V(x) = x(12 - 2x)^2. Identify the polynomial's zeros, its behavior at x = 6, and V(2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, an open tray formed by cutting x-inch corner squares from a 12 in × 12 in sheet has volume V(x) = x(12 - 2x)^2. Identify the polynomial's zeros, its behavior at x = 6, and V(2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7c-show", title: "Shape a polynomial graph from its factors: show what you know",
     skillId: S_ccssMathHsfIfC7c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7c","rubric-cards","help-cards"],
@@ -1923,10 +1638,8 @@ const activities: Activity[] = [
   }, [
     "Analyze T(x) = -(x + 2)(x - 3)^2(x - 5): determine its degree, end behavior, y-intercept, and which zero produces a bounce. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Analyze T(x) = -(x + 2)(x - 3)^2(x - 5): determine its degree, end behavior, y-intercept, and which zero produces a bounce. Answer with a single key word, number, tap, or card choice.",
-    "Analyze T(x) = -(x + 2)(x - 3)^2(x - 5): determine its degree, end behavior, y-intercept, and which zero produces a bounce. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial factor strips, multiplicity bounce-vs-cross cards, end-behavior arrow tiles, and graphing calculators on the desk, analyze T(x) = -(x + 2)(x - 3)^2(x - 5): determine its degree, end behavior, y-intercept, and which zero produces a bounce. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-instruction", title: "Sketch a rational function around its restrictions: worked example",
     skillId: S_ccssMathHsfIfC7d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7d","steps"],
@@ -1934,10 +1647,8 @@ const activities: Activity[] = [
   }, [
     "Graphing a rational function R(x) = N(x) / D(x) begins by factoring numerator and denominator completely before canceling anything. A factor (x - c) present in both top and bottom creates a removable hole at x = c (evaluate the reduced rule at c to find its y-coordinate), whereas uncancelled denominator zeros create vertical asymptotes and uncancelled numerator zeros yield x-intercepts. Compare degrees for end behavior: top smaller gives horizontal asymptote y = 0, equal degrees give the ratio of leading coefficients, and top larger by 1 yields a slant asymptote. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graphing a rational function R(x) = N(x) / D(x) begins by factoring numerator and denominator completely before canceling anything. A factor (x - c) present in both top and bottom creates a removable hole at x = c (evaluate the reduced rule at c to find its y-coordinate), whereas uncancelled denominator zeros create vertical asymptotes and uncancelled numerator zeros yield x-intercepts. Compare degrees for end behavior: top smaller gives horizontal asymptote y = 0, equal degrees give the ratio of leading coefficients, and top larger by 1 yields a slant asymptote. Listen or read along; use a key word, tap, or card when ready.",
-    "Graphing a rational function R(x) = N(x) / D(x) begins by factoring numerator and denominator completely before canceling anything. A factor (x - c) present in both top and bottom creates a removable hole at x = c (evaluate the reduced rule at c to find its y-coordinate), whereas uncancelled denominator zeros create vertical asymptotes and uncancelled numerator zeros yield x-intercepts. Compare degrees for end behavior: top smaller gives horizontal asymptote y = 0, equal degrees give the ratio of leading coefficients, and top larger by 1 yields a slant asymptote. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Graphing a rational function R(x) = N(x) / D(x) begins by factoring numerator and denominator completely before canceling anything. A factor (x - c) present in both top and bottom creates a removable hole at x = c (evaluate the reduced rule at c to find its y-coordinate), whereas uncancelled denominator zeros create vertical asymptotes and uncancelled numerator zeros yield x-intercepts. Compare degrees for end behavior: top smaller gives horizontal asymptote y = 0, equal degrees give the ratio of leading coefficients, and top larger by 1 yields a slant asymptote.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-guided", title: "Sketch a rational function around its restrictions: guided practice",
     skillId: S_ccssMathHsfIfC7d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7d","steps"],
@@ -1946,10 +1657,8 @@ const activities: Activity[] = [
   }, [
     "Factor f(x) = (x^2 - 9) / (x^2 - x - 6) completely to identify its hole, vertical asymptote, and x-intercept. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor f(x) = (x^2 - 9) / (x^2 - x - 6) completely to identify its hole, vertical asymptote, and x-intercept. Answer with a single key word, number, tap, or card choice.",
-    "Factor f(x) = (x^2 - 9) / (x^2 - x - 6) completely to identify its hole, vertical asymptote, and x-intercept. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, factor f(x) = (x^2 - 9) / (x^2 - x - 6) completely to identify its hole, vertical asymptote, and x-intercept. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-independent", title: "Sketch a rational function around its restrictions: independent check",
     skillId: S_ccssMathHsfIfC7d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7d"],
@@ -1958,10 +1667,8 @@ const activities: Activity[] = [
   }, [
     "Find the horizontal asymptote and vertical asymptotes of g(x) = (6x^2 + 5) / (2x^2 - 8). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the horizontal asymptote and vertical asymptotes of g(x) = (6x^2 + 5) / (2x^2 - 8). Answer with a single key word, number, tap, or card choice.",
-    "Find the horizontal asymptote and vertical asymptotes of g(x) = (6x^2 + 5) / (2x^2 - 8). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, find the horizontal asymptote and vertical asymptotes of g(x) = (6x^2 + 5) / (2x^2 - 8). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-match", title: "Sketch a rational function around its restrictions: sort and match",
     skillId: S_ccssMathHsfIfC7d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7d"],
@@ -1975,10 +1682,8 @@ const activities: Activity[] = [
   }, [
     "Match each rational function on the left to its exact end-behavior asymptote on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each rational function on the left to its exact end-behavior asymptote on the right. Tap, slide, or name each matching pair.",
-    "Match each rational function on the left to its exact end-behavior asymptote on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, match each rational function on the left to its exact end-behavior asymptote on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-check", title: "Sketch a rational function around its restrictions: formative check",
     skillId: S_ccssMathHsfIfC7d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7d","rubric-cards"],
@@ -1987,10 +1692,8 @@ const activities: Activity[] = [
   }, [
     "Find the exact ordered-pair coordinates of the removable hole in the graph of h(x) = (x^2 - 4x) / (x^2 - 16). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the exact ordered-pair coordinates of the removable hole in the graph of h(x) = (x^2 - 4x) / (x^2 - 16). Answer with a single key word, number, tap, or card choice.",
-    "Find the exact ordered-pair coordinates of the removable hole in the graph of h(x) = (x^2 - 4x) / (x^2 - 16). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, find the exact ordered-pair coordinates of the removable hole in the graph of h(x) = (x^2 - 4x) / (x^2 - 16). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-reteach", title: "Sketch a rational function around its restrictions: another way in",
     skillId: S_ccssMathHsfIfC7d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7d","steps"],
@@ -1998,10 +1701,8 @@ const activities: Activity[] = [
   }, [
     "Follow a strict three-step order for every rational graph: Step 1, factor numerator and denominator; Step 2, circle any matching top-and-bottom factor as a HOLE and plug its root into the leftover reduced fraction for the hole's y-value; Step 3, read remaining denominator zeros as vertical asymptotes and remaining numerator zeros as x-intercepts. For (x^2 - 4x)/(x^2 - 16), canceling (x - 4) leaves x/(x + 4), so plugging in x = 4 gives 4/8 = 1/2 and places the hole at (4, 1/2). Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a strict three-step order for every rational graph: Step 1, factor numerator and denominator; Step 2, circle any matching top-and-bottom factor as a HOLE and plug its root into the leftover reduced fraction for the hole's y-value; Step 3, read remaining denominator zeros as vertical asymptotes and remaining numerator zeros as x-intercepts. For (x^2 - 4x)/(x^2 - 16), canceling (x - 4) leaves x/(x + 4), so plugging in x = 4 gives 4/8 = 1/2 and places the hole at (4, 1/2). Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a strict three-step order for every rational graph: Step 1, factor numerator and denominator; Step 2, circle any matching top-and-bottom factor as a HOLE and plug its root into the leftover reduced fraction for the hole's y-value; Step 3, read remaining denominator zeros as vertical asymptotes and remaining numerator zeros as x-intercepts. For (x^2 - 4x)/(x^2 - 16), canceling (x - 4) leaves x/(x + 4), so plugging in x = 4 gives 4/8 = 1/2 and places the hole at (4, 1/2). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a strict three-step order for every rational graph: Step 1, factor numerator and denominator; Step 2, circle any matching top-and-bottom factor as a HOLE and plug its root into the leftover reduced fraction for the hole's y-value; Step 3, read remaining denominator zeros as vertical asymptotes and remaining numerator zeros as x-intercepts. For (x^2 - 4x)/(x^2 - 16), canceling (x - 4) leaves x/(x + 4), so plugging in x = 4 gives 4/8 = 1/2 and places the hole at (4, 1/2).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-transfer", title: "Sketch a rational function around its restrictions: in a chemical dilution tank",
     skillId: S_ccssMathHsfIfC7d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2011,10 +1712,8 @@ const activities: Activity[] = [
   }, [
     "Brine at 0.4 kg/L flows into a 50-liter tank of pure water so salt concentration after t minutes is C(t) = 2t / (50 + 5t). What is its horizontal asymptote, and what does it indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Brine at 0.4 kg/L flows into a 50-liter tank of pure water so salt concentration after t minutes is C(t) = 2t / (50 + 5t). What is its horizontal asymptote, and what does it indicate? Answer with a single key word, number, tap, or card choice.",
-    "Brine at 0.4 kg/L flows into a 50-liter tank of pure water so salt concentration after t minutes is C(t) = 2t / (50 + 5t). What is its horizontal asymptote, and what does it indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, brine at 0.4 kg/L flows into a 50-liter tank of pure water so salt concentration after t minutes is C(t) = 2t / (50 + 5t). What is its horizontal asymptote, and what does it indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7d-show", title: "Sketch a rational function around its restrictions: show what you know",
     skillId: S_ccssMathHsfIfC7d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7d","rubric-cards","help-cards"],
@@ -2024,10 +1723,8 @@ const activities: Activity[] = [
   }, [
     "For R(x) = 2(x - 1)(x + 4) / ((x + 4)(x - 3)), state the hole's x-value, vertical asymptote, x-intercept, and horizontal asymptote. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For R(x) = 2(x - 1)(x + 4) / ((x + 4)(x - 3)), state the hole's x-value, vertical asymptote, x-intercept, and horizontal asymptote. Answer with a single key word, number, tap, or card choice.",
-    "For R(x) = 2(x - 1)(x + 4) / ((x + 4)(x - 3)), state the hole's x-value, vertical asymptote, x-intercept, and horizontal asymptote. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-factor cancellation boards, dashed asymptote strips, hole-marker stickers, and graphing calculators on the desk, for R(x) = 2(x - 1)(x + 4) / ((x + 4)(x - 3)), state the hole's x-value, vertical asymptote, x-intercept, and horizontal asymptote. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-instruction", title: "Sketch a logarithmic graph: worked example",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms","steps"],
@@ -2035,10 +1732,8 @@ const activities: Activity[] = [
   }, [
     "A logarithmic graph f(x) = a log_b(x - h) + k (with b > 1) reflects an exponential curve across y = x, turning a horizontal asymptote into a vertical asymptote at x = h. Because real logarithms accept only strictly positive arguments, the domain is x > h while the range covers all real numbers. Sketch cleanly by drawing the dashed line x = h first, then choosing inputs where x - h = 1 (making log_b(1) = 0) and x - h = b (making log_b(b) = 1). For y = log_2(x - 3) + 1, the asymptote is x = 3 with anchor points (4, 1) and (5, 2). Follow the worked example step by step; replay or pause any part before continuing.",
     "A logarithmic graph f(x) = a log_b(x - h) + k (with b > 1) reflects an exponential curve across y = x, turning a horizontal asymptote into a vertical asymptote at x = h. Because real logarithms accept only strictly positive arguments, the domain is x > h while the range covers all real numbers. Sketch cleanly by drawing the dashed line x = h first, then choosing inputs where x - h = 1 (making log_b(1) = 0) and x - h = b (making log_b(b) = 1). For y = log_2(x - 3) + 1, the asymptote is x = 3 with anchor points (4, 1) and (5, 2). Listen or read along; use a key word, tap, or card when ready.",
-    "A logarithmic graph f(x) = a log_b(x - h) + k (with b > 1) reflects an exponential curve across y = x, turning a horizontal asymptote into a vertical asymptote at x = h. Because real logarithms accept only strictly positive arguments, the domain is x > h while the range covers all real numbers. Sketch cleanly by drawing the dashed line x = h first, then choosing inputs where x - h = 1 (making log_b(1) = 0) and x - h = b (making log_b(b) = 1). For y = log_2(x - 3) + 1, the asymptote is x = 3 with anchor points (4, 1) and (5, 2). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A logarithmic graph f(x) = a log_b(x - h) + k (with b > 1) reflects an exponential curve across y = x, turning a horizontal asymptote into a vertical asymptote at x = h. Because real logarithms accept only strictly positive arguments, the domain is x > h while the range covers all real numbers. Sketch cleanly by drawing the dashed line x = h first, then choosing inputs where x - h = 1 (making log_b(1) = 0) and x - h = b (making log_b(b) = 1). For y = log_2(x - 3) + 1, the asymptote is x = 3 with anchor points (4, 1) and (5, 2).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-guided", title: "Sketch a logarithmic graph: guided practice",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms","steps"],
@@ -2047,10 +1742,8 @@ const activities: Activity[] = [
   }, [
     "State the vertical asymptote, domain, and x-intercept of the logarithmic function f(x) = log_3(x - 2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "State the vertical asymptote, domain, and x-intercept of the logarithmic function f(x) = log_3(x - 2). Answer with a single key word, number, tap, or card choice.",
-    "State the vertical asymptote, domain, and x-intercept of the logarithmic function f(x) = log_3(x - 2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, state the vertical asymptote, domain, and x-intercept of the logarithmic function f(x) = log_3(x - 2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-independent", title: "Sketch a logarithmic graph: independent check",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms"],
@@ -2059,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "Which vertical asymptote and pair of exact anchor points lie on the graph of g(x) = log_2(x + 4) - 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which vertical asymptote and pair of exact anchor points lie on the graph of g(x) = log_2(x + 4) - 1? Answer with a single key word, number, tap, or card choice.",
-    "Which vertical asymptote and pair of exact anchor points lie on the graph of g(x) = log_2(x + 4) - 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, which vertical asymptote and pair of exact anchor points lie on the graph of g(x) = log_2(x + 4) - 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-match", title: "Sketch a logarithmic graph: sort and match",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms"],
@@ -2076,10 +1767,8 @@ const activities: Activity[] = [
   }, [
     "Match each logarithmic rule on the left to its exact vertical asymptote and x-intercept on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each logarithmic rule on the left to its exact vertical asymptote and x-intercept on the right. Tap, slide, or name each matching pair.",
-    "Match each logarithmic rule on the left to its exact vertical asymptote and x-intercept on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, match each logarithmic rule on the left to its exact vertical asymptote and x-intercept on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-check", title: "Sketch a logarithmic graph: formative check",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms","rubric-cards"],
@@ -2088,10 +1777,8 @@ const activities: Activity[] = [
   }, [
     "Describe the end behavior of h(x) = log_4(x - 1) as x approaches 1 from the right (x → 1+) and as x → +∞. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Describe the end behavior of h(x) = log_4(x - 1) as x approaches 1 from the right (x → 1+) and as x → +∞. Answer with a single key word, number, tap, or card choice.",
-    "Describe the end behavior of h(x) = log_4(x - 1) as x approaches 1 from the right (x → 1+) and as x → +∞. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, describe the end behavior of h(x) = log_4(x - 1) as x approaches 1 from the right (x → 1+) and as x → +∞. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-reteach", title: "Sketch a logarithmic graph: another way in",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms","steps"],
@@ -2099,10 +1786,8 @@ const activities: Activity[] = [
   }, [
     "Build a two-point table directly from the definition of log_b without guessing decimals. Set the inside argument equal to 1 (gives log = 0) and equal to the base b (gives log = 1). For g(x) = log_2(x + 4) - 1, setting x + 4 = 1 gives x = -3 and y = 0 - 1 = -1, while setting x + 4 = 2 gives x = -2 and y = 1 - 1 = 0, anchoring the curve right beside the asymptote x = -4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a two-point table directly from the definition of log_b without guessing decimals. Set the inside argument equal to 1 (gives log = 0) and equal to the base b (gives log = 1). For g(x) = log_2(x + 4) - 1, setting x + 4 = 1 gives x = -3 and y = 0 - 1 = -1, while setting x + 4 = 2 gives x = -2 and y = 1 - 1 = 0, anchoring the curve right beside the asymptote x = -4. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a two-point table directly from the definition of log_b without guessing decimals. Set the inside argument equal to 1 (gives log = 0) and equal to the base b (gives log = 1). For g(x) = log_2(x + 4) - 1, setting x + 4 = 1 gives x = -3 and y = 0 - 1 = -1, while setting x + 4 = 2 gives x = -2 and y = 1 - 1 = 0, anchoring the curve right beside the asymptote x = -4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Build a two-point table directly from the definition of log_b without guessing decimals. Set the inside argument equal to 1 (gives log = 0) and equal to the base b (gives log = 1). For g(x) = log_2(x + 4) - 1, setting x + 4 = 1 gives x = -3 and y = 0 - 1 = -1, while setting x + 4 = 2 gives x = -2 and y = 1 - 1 = 0, anchoring the curve right beside the asymptote x = -4.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-transfer", title: "Sketch a logarithmic graph: in a concert-hall acoustics study",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2112,10 +1797,8 @@ const activities: Activity[] = [
   }, [
     "Relative sound level in decibels is L(I) = 10 log_10(I) for intensity ratio I > 0. Which points lie on L(I), and how does L(I) change each time intensity I multiplies by 10? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Relative sound level in decibels is L(I) = 10 log_10(I) for intensity ratio I > 0. Which points lie on L(I), and how does L(I) change each time intensity I multiplies by 10? Answer with a single key word, number, tap, or card choice.",
-    "Relative sound level in decibels is L(I) = 10 log_10(I) for intensity ratio I > 0. Which points lie on L(I), and how does L(I) change each time intensity I multiplies by 10? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, relative sound level in decibels is L(I) = 10 log_10(I) for intensity ratio I > 0. Which points lie on L(I), and how does L(I) change each time intensity I multiplies by 10? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-7e-logarithms-show", title: "Sketch a logarithmic graph: show what you know",
     skillId: S_ccssMathHsfIfC7eLogarithms, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-7e-logarithms","rubric-cards","help-cards"],
@@ -2125,10 +1808,8 @@ const activities: Activity[] = [
   }, [
     "Find the vertical asymptote, y-intercept, and x-intercept of the logarithmic curve k(x) = log_2(x + 8) - 2. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the vertical asymptote, y-intercept, and x-intercept of the logarithmic curve k(x) = log_2(x + 8) - 2. Answer with a single key word, number, tap, or card choice.",
-    "Find the vertical asymptote, y-intercept, and x-intercept of the logarithmic curve k(x) = log_2(x + 8) - 2. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-and-logarithmic overlay grids, dashed vertical-asymptote guides, base-power tables, and graphing calculators on the desk, find the vertical asymptote, y-intercept, and x-intercept of the logarithmic curve k(x) = log_2(x + 8) - 2. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-instruction", title: "Choose a quadratic form that answers the question: worked example",
     skillId: S_ccssMathHsfIfC8a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8a","steps"],
@@ -2136,10 +1817,8 @@ const activities: Activity[] = [
   }, [
     "Every quadratic function can be rewritten in three equivalent forms, each exposing a different graph property at a glance. Standard form ax^2 + bx + c reveals the y-intercept c; factored form a(x - r_1)(x - r_2) reveals the zeros r_1, r_2 and symmetry axis x = (r_1 + r_2)/2; vertex form a(x - h)^2 + k (obtained by completing the square) reveals the maximum or minimum value k at x = h. Choose the rewrite that answers the specific contextual question directly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every quadratic function can be rewritten in three equivalent forms, each exposing a different graph property at a glance. Standard form ax^2 + bx + c reveals the y-intercept c; factored form a(x - r_1)(x - r_2) reveals the zeros r_1, r_2 and symmetry axis x = (r_1 + r_2)/2; vertex form a(x - h)^2 + k (obtained by completing the square) reveals the maximum or minimum value k at x = h. Choose the rewrite that answers the specific contextual question directly. Listen or read along; use a key word, tap, or card when ready.",
-    "Every quadratic function can be rewritten in three equivalent forms, each exposing a different graph property at a glance. Standard form ax^2 + bx + c reveals the y-intercept c; factored form a(x - r_1)(x - r_2) reveals the zeros r_1, r_2 and symmetry axis x = (r_1 + r_2)/2; vertex form a(x - h)^2 + k (obtained by completing the square) reveals the maximum or minimum value k at x = h. Choose the rewrite that answers the specific contextual question directly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every quadratic function can be rewritten in three equivalent forms, each exposing a different graph property at a glance. Standard form ax^2 + bx + c reveals the y-intercept c; factored form a(x - r_1)(x - r_2) reveals the zeros r_1, r_2 and symmetry axis x = (r_1 + r_2)/2; vertex form a(x - h)^2 + k (obtained by completing the square) reveals the maximum or minimum value k at x = h. Choose the rewrite that answers the specific contextual question directly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-guided", title: "Choose a quadratic form that answers the question: guided practice",
     skillId: S_ccssMathHsfIfC8a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8a","steps"],
@@ -2148,10 +1827,8 @@ const activities: Activity[] = [
   }, [
     "Complete the square on f(x) = x^2 - 8x + 11 to reveal its vertex form and minimum value. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete the square on f(x) = x^2 - 8x + 11 to reveal its vertex form and minimum value. Answer with a single key word, number, tap, or card choice.",
-    "Complete the square on f(x) = x^2 - 8x + 11 to reveal its vertex form and minimum value. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, complete the square on f(x) = x^2 - 8x + 11 to reveal its vertex form and minimum value. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-independent", title: "Choose a quadratic form that answers the question: independent check",
     skillId: S_ccssMathHsfIfC8a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8a"],
@@ -2160,10 +1837,8 @@ const activities: Activity[] = [
   }, [
     "Factor P(x) = -2x^2 + 16x - 24 completely to show the break-even zeros and axis of symmetry. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor P(x) = -2x^2 + 16x - 24 completely to show the break-even zeros and axis of symmetry. Answer with a single key word, number, tap, or card choice.",
-    "Factor P(x) = -2x^2 + 16x - 24 completely to show the break-even zeros and axis of symmetry. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, factor P(x) = -2x^2 + 16x - 24 completely to show the break-even zeros and axis of symmetry. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-match", title: "Choose a quadratic form that answers the question: sort and match",
     skillId: S_ccssMathHsfIfC8a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8a"],
@@ -2177,10 +1852,8 @@ const activities: Activity[] = [
   }, [
     "Match each equivalent form or property of f(x) = x^2 - 10x + 16 on the left to the feature it displays directly on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each equivalent form or property of f(x) = x^2 - 10x + 16 on the left to the feature it displays directly on the right. Tap, slide, or name each matching pair.",
-    "Match each equivalent form or property of f(x) = x^2 - 10x + 16 on the left to the feature it displays directly on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, match each equivalent form or property of f(x) = x^2 - 10x + 16 on the left to the feature it displays directly on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-check", title: "Choose a quadratic form that answers the question: formative check",
     skillId: S_ccssMathHsfIfC8a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8a","rubric-cards"],
@@ -2189,10 +1862,8 @@ const activities: Activity[] = [
   }, [
     "Complete the square on h(t) = -5t^2 + 30t + 15 to find the exact peak height and peak time of a water rocket. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete the square on h(t) = -5t^2 + 30t + 15 to find the exact peak height and peak time of a water rocket. Answer with a single key word, number, tap, or card choice.",
-    "Complete the square on h(t) = -5t^2 + 30t + 15 to find the exact peak height and peak time of a water rocket. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, complete the square on h(t) = -5t^2 + 30t + 15 to find the exact peak height and peak time of a water rocket. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-reteach", title: "Choose a quadratic form that answers the question: another way in",
     skillId: S_ccssMathHsfIfC8a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8a","steps"],
@@ -2200,10 +1871,8 @@ const activities: Activity[] = [
   }, [
     "When the leading coefficient a is not 1, factor a out of the first two terms BEFORE completing the square, and remember that any number added inside the parentheses is multiplied by a. In -5(t^2 - 6t) + 15, putting +9 inside the parentheses actually adds -5(9) = -45 to the expression, so you must balance it with +45 outside: -5(t - 3)^2 + 45 + 15 = -5(t - 3)^2 + 60. Follow the worked example step by step; replay or pause any part before continuing.",
     "When the leading coefficient a is not 1, factor a out of the first two terms BEFORE completing the square, and remember that any number added inside the parentheses is multiplied by a. In -5(t^2 - 6t) + 15, putting +9 inside the parentheses actually adds -5(9) = -45 to the expression, so you must balance it with +45 outside: -5(t - 3)^2 + 45 + 15 = -5(t - 3)^2 + 60. Listen or read along; use a key word, tap, or card when ready.",
-    "When the leading coefficient a is not 1, factor a out of the first two terms BEFORE completing the square, and remember that any number added inside the parentheses is multiplied by a. In -5(t^2 - 6t) + 15, putting +9 inside the parentheses actually adds -5(9) = -45 to the expression, so you must balance it with +45 outside: -5(t - 3)^2 + 45 + 15 = -5(t - 3)^2 + 60. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When the leading coefficient a is not 1, factor a out of the first two terms BEFORE completing the square, and remember that any number added inside the parentheses is multiplied by a. In -5(t^2 - 6t) + 15, putting +9 inside the parentheses actually adds -5(9) = -45 to the expression, so you must balance it with +45 outside: -5(t - 3)^2 + 45 + 15 = -5(t - 3)^2 + 60.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-transfer", title: "Choose a quadratic form that answers the question: at a regional theater box office",
     skillId: S_ccssMathHsfIfC8a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2213,10 +1882,8 @@ const activities: Activity[] = [
   }, [
     "Concert profit in dollars at ticket price p is R(p) = -4p^2 + 200p - 1,600. Which equivalent form reveals the optimal ticket price directly, and what is the maximum profit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Concert profit in dollars at ticket price p is R(p) = -4p^2 + 200p - 1,600. Which equivalent form reveals the optimal ticket price directly, and what is the maximum profit? Answer with a single key word, number, tap, or card choice.",
-    "Concert profit in dollars at ticket price p is R(p) = -4p^2 + 200p - 1,600. Which equivalent form reveals the optimal ticket price directly, and what is the maximum profit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, concert profit in dollars at ticket price p is R(p) = -4p^2 + 200p - 1,600. Which equivalent form reveals the optimal ticket price directly, and what is the maximum profit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8a-show", title: "Choose a quadratic form that answers the question: show what you know",
     skillId: S_ccssMathHsfIfC8a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8a","rubric-cards","help-cards"],
@@ -2226,10 +1893,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite g(x) = 3x^2 + 12x - 15 in BOTH factored form and vertex form to read its zeros and minimum value directly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite g(x) = 3x^2 + 12x - 15 in BOTH factored form and vertex form to read its zeros and minimum value directly. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite g(x) = 3x^2 + 12x - 15 in BOTH factored form and vertex form to read its zeros and minimum value directly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic mats, completing-the-square algebra tiles, factoring templates, and graphing calculators on the desk, rewrite g(x) = 3x^2 + 12x - 15 in BOTH factored form and vertex form to read its zeros and minimum value directly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-instruction", title: "Read percent change from an exponential rule: worked example",
     skillId: S_ccssMathHsfIfC8b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8b","steps"],
@@ -2237,10 +1902,8 @@ const activities: Activity[] = [
   }, [
     "Properties of exponents let you convert an exponential function to reveal its exact factor and percent rate of change over any desired time period. In f(t) = a · b^t, b > 1 means growth at rate (b - 1) × 100%, while 0 < b < 1 means decay at rate (1 - b) × 100%. Using b^(kt) = (b^k)^t and b^(t + c) = b^c · b^t converts between sub-periods and shifted starts—for example, 1.02^(12t) = (1.02^12)^t ≈ 1.268^t shows an effective 26.8% annual growth rate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Properties of exponents let you convert an exponential function to reveal its exact factor and percent rate of change over any desired time period. In f(t) = a · b^t, b > 1 means growth at rate (b - 1) × 100%, while 0 < b < 1 means decay at rate (1 - b) × 100%. Using b^(kt) = (b^k)^t and b^(t + c) = b^c · b^t converts between sub-periods and shifted starts—for example, 1.02^(12t) = (1.02^12)^t ≈ 1.268^t shows an effective 26.8% annual growth rate. Listen or read along; use a key word, tap, or card when ready.",
-    "Properties of exponents let you convert an exponential function to reveal its exact factor and percent rate of change over any desired time period. In f(t) = a · b^t, b > 1 means growth at rate (b - 1) × 100%, while 0 < b < 1 means decay at rate (1 - b) × 100%. Using b^(kt) = (b^k)^t and b^(t + c) = b^c · b^t converts between sub-periods and shifted starts—for example, 1.02^(12t) = (1.02^12)^t ≈ 1.268^t shows an effective 26.8% annual growth rate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Properties of exponents let you convert an exponential function to reveal its exact factor and percent rate of change over any desired time period. In f(t) = a · b^t, b > 1 means growth at rate (b - 1) × 100%, while 0 < b < 1 means decay at rate (1 - b) × 100%. Using b^(kt) = (b^k)^t and b^(t + c) = b^c · b^t converts between sub-periods and shifted starts—for example, 1.02^(12t) = (1.02^12)^t ≈ 1.268^t shows an effective 26.8% annual growth rate.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-guided", title: "Read percent change from an exponential rule: guided practice",
     skillId: S_ccssMathHsfIfC8b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8b","steps"],
@@ -2249,10 +1912,8 @@ const activities: Activity[] = [
   }, [
     "Classify V(t) = 24,000(0.84)^t as exponential growth or decay and give the exact annual percent rate of change. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Classify V(t) = 24,000(0.84)^t as exponential growth or decay and give the exact annual percent rate of change. Answer with a single key word, number, tap, or card choice.",
-    "Classify V(t) = 24,000(0.84)^t as exponential growth or decay and give the exact annual percent rate of change. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, classify V(t) = 24,000(0.84)^t as exponential growth or decay and give the exact annual percent rate of change. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-independent", title: "Read percent change from an exponential rule: independent check",
     skillId: S_ccssMathHsfIfC8b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8b"],
@@ -2261,10 +1922,8 @@ const activities: Activity[] = [
   }, [
     "Use exponent laws to rewrite P(t) = 500(1.05)^(2t) in the form a · b^t, revealing the exact annual growth factor and annual percent rate. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use exponent laws to rewrite P(t) = 500(1.05)^(2t) in the form a · b^t, revealing the exact annual growth factor and annual percent rate. Answer with a single key word, number, tap, or card choice.",
-    "Use exponent laws to rewrite P(t) = 500(1.05)^(2t) in the form a · b^t, revealing the exact annual growth factor and annual percent rate. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, use exponent laws to rewrite P(t) = 500(1.05)^(2t) in the form a · b^t, revealing the exact annual growth factor and annual percent rate. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-match", title: "Read percent change from an exponential rule: sort and match",
     skillId: S_ccssMathHsfIfC8b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8b"],
@@ -2278,10 +1937,8 @@ const activities: Activity[] = [
   }, [
     "Match each exponential expression on the left to its equivalent per-unit-of-t percent change on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each exponential expression on the left to its equivalent per-unit-of-t percent change on the right. Tap, slide, or name each matching pair.",
-    "Match each exponential expression on the left to its equivalent per-unit-of-t percent change on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, match each exponential expression on the left to its equivalent per-unit-of-t percent change on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-check", title: "Read percent change from an exponential rule: formative check",
     skillId: S_ccssMathHsfIfC8b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8b","rubric-cards"],
@@ -2290,10 +1947,8 @@ const activities: Activity[] = [
   }, [
     "A bacterial culture obeys B(t) = 300(2)^(t/3) after t hours. Given 2^(1/3) ≈ 1.260, what is the approximate hourly percent growth rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bacterial culture obeys B(t) = 300(2)^(t/3) after t hours. Given 2^(1/3) ≈ 1.260, what is the approximate hourly percent growth rate? Answer with a single key word, number, tap, or card choice.",
-    "A bacterial culture obeys B(t) = 300(2)^(t/3) after t hours. Given 2^(1/3) ≈ 1.260, what is the approximate hourly percent growth rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, a bacterial culture obeys B(t) = 300(2)^(t/3) after t hours. Given 2^(1/3) ≈ 1.260, what is the approximate hourly percent growth rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-reteach", title: "Read percent change from an exponential rule: another way in",
     skillId: S_ccssMathHsfIfC8b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-8b","steps"],
@@ -2301,10 +1956,8 @@ const activities: Activity[] = [
   }, [
     "Always rewrite the exponent so ONLY the bare variable t sits outside the parentheses: b^(kt) = (b^k)^t. Once you evaluate the single number inside the parentheses, subtract 1 from it. If the result is +0.1025, that means +10.25% growth; if the result is -0.36, that means 36% decay. Never multiply the base by k or multiply the percent rate by k. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always rewrite the exponent so ONLY the bare variable t sits outside the parentheses: b^(kt) = (b^k)^t. Once you evaluate the single number inside the parentheses, subtract 1 from it. If the result is +0.1025, that means +10.25% growth; if the result is -0.36, that means 36% decay. Never multiply the base by k or multiply the percent rate by k. Listen or read along; use a key word, tap, or card when ready.",
-    "Always rewrite the exponent so ONLY the bare variable t sits outside the parentheses: b^(kt) = (b^k)^t. Once you evaluate the single number inside the parentheses, subtract 1 from it. If the result is +0.1025, that means +10.25% growth; if the result is -0.36, that means 36% decay. Never multiply the base by k or multiply the percent rate by k. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always rewrite the exponent so ONLY the bare variable t sits outside the parentheses: b^(kt) = (b^k)^t. Once you evaluate the single number inside the parentheses, subtract 1 from it. If the result is +0.1025, that means +10.25% growth; if the result is -0.36, that means 36% decay. Never multiply the base by k or multiply the percent rate by k.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-transfer", title: "Read percent change from an exponential rule: in a credit-union savings review",
     skillId: S_ccssMathHsfIfC8b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2314,10 +1967,8 @@ const activities: Activity[] = [
   }, [
     "A certificate earns 1% interest each quarter under A(t) = 1,200(1.01)^(4t) after t years, with 1.01^4 ≈ 1.0406. What is the effective annual percent yield? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A certificate earns 1% interest each quarter under A(t) = 1,200(1.01)^(4t) after t years, with 1.01^4 ≈ 1.0406. What is the effective annual percent yield? Answer with a single key word, number, tap, or card choice.",
-    "A certificate earns 1% interest each quarter under A(t) = 1,200(1.01)^(4t) after t years, with 1.01^4 ≈ 1.0406. What is the effective annual percent yield? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, a certificate earns 1% interest each quarter under A(t) = 1,200(1.01)^(4t) after t years, with 1.01^4 ≈ 1.0406. What is the effective annual percent yield? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-8b-show", title: "Read percent change from an exponential rule: show what you know",
     skillId: S_ccssMathHsfIfC8b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-8b","rubric-cards","help-cards"],
@@ -2327,10 +1978,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite M(t) = 40(0.5)^(t - 2) in standard form a · b^t to reveal the exact initial value at t = 0 and the percent decrease per unit of t. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite M(t) = 40(0.5)^(t - 2) in standard form a · b^t to reveal the exact initial value at t = 0 and the percent decrease per unit of t. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite M(t) = 40(0.5)^(t - 2) in standard form a · b^t to reveal the exact initial value at t = 0 and the percent decrease per unit of t. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law rewrite strips, percent-rate conversion tables, scientific calculators, and dry-erase boards on the desk, rewrite M(t) = 40(0.5)^(t - 2) in standard form a · b^t to reveal the exact initial value at t = 0 and the percent decrease per unit of t. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-instruction", title: "Compare functions shown in different ways: worked example",
     skillId: S_ccssMathHsfIfC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-9","steps"],
@@ -2338,10 +1987,8 @@ const activities: Activity[] = [
   }, [
     "Comparing two functions displayed in different formats—such as an equation against a table or a verbal description against a graph—works best when you compute the same metric for both. Extract each function's y-intercept at x = 0, vertex or maximum value, slope, or average rate of change on a shared interval [a, b]. Placing both functions side by side in matching numerical terms turns cross-representation comparison into straightforward arithmetic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing two functions displayed in different formats—such as an equation against a table or a verbal description against a graph—works best when you compute the same metric for both. Extract each function's y-intercept at x = 0, vertex or maximum value, slope, or average rate of change on a shared interval [a, b]. Placing both functions side by side in matching numerical terms turns cross-representation comparison into straightforward arithmetic. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing two functions displayed in different formats—such as an equation against a table or a verbal description against a graph—works best when you compute the same metric for both. Extract each function's y-intercept at x = 0, vertex or maximum value, slope, or average rate of change on a shared interval [a, b]. Placing both functions side by side in matching numerical terms turns cross-representation comparison into straightforward arithmetic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing two functions displayed in different formats—such as an equation against a table or a verbal description against a graph—works best when you compute the same metric for both. Extract each function's y-intercept at x = 0, vertex or maximum value, slope, or average rate of change on a shared interval [a, b]. Placing both functions side by side in matching numerical terms turns cross-representation comparison into straightforward arithmetic.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-guided", title: "Compare functions shown in different ways: guided practice",
     skillId: S_ccssMathHsfIfC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-9","steps"],
@@ -2350,10 +1997,8 @@ const activities: Activity[] = [
   }, [
     "Function f is defined by f(x) = -2(x - 3)^2 + 14. Quadratic function g has table values g(0) = 6, g(1) = 13, g(2) = 16, g(3) = 13, and g(4) = 6. Which function has the greater maximum, and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Function f is defined by f(x) = -2(x - 3)^2 + 14. Quadratic function g has table values g(0) = 6, g(1) = 13, g(2) = 16, g(3) = 13, and g(4) = 6. Which function has the greater maximum, and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Function f is defined by f(x) = -2(x - 3)^2 + 14. Quadratic function g has table values g(0) = 6, g(1) = 13, g(2) = 16, g(3) = 13, and g(4) = 6. Which function has the greater maximum, and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, function f is defined by f(x) = -2(x - 3)^2 + 14. Quadratic function g has table values g(0) = 6, g(1) = 13, g(2) = 16, g(3) = 13, and g(4) = 6. Which function has the greater maximum, and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-independent", title: "Compare functions shown in different ways: independent check",
     skillId: S_ccssMathHsfIfC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-9"],
@@ -2362,10 +2007,8 @@ const activities: Activity[] = [
   }, [
     "Compare linear function p(x) = 4x - 7 with linear function q, whose graph passes through (2, 5) and (6, 25). How do their slopes and y-intercepts compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare linear function p(x) = 4x - 7 with linear function q, whose graph passes through (2, 5) and (6, 25). How do their slopes and y-intercepts compare? Answer with a single key word, number, tap, or card choice.",
-    "Compare linear function p(x) = 4x - 7 with linear function q, whose graph passes through (2, 5) and (6, 25). How do their slopes and y-intercepts compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, compare linear function p(x) = 4x - 7 with linear function q, whose graph passes through (2, 5) and (6, 25). How do their slopes and y-intercepts compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-match", title: "Compare functions shown in different ways: sort and match",
     skillId: S_ccssMathHsfIfC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-9"],
@@ -2379,10 +2022,8 @@ const activities: Activity[] = [
   }, [
     "Compare f(x) = x^2 - 4x + 7 with quadratic table g: g(0) = 5, g(1) = 8, g(2) = 9, g(3) = 8, g(4) = 5. Match each property on the left to the accurate comparison on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Compare f(x) = x^2 - 4x + 7 with quadratic table g: g(0) = 5, g(1) = 8, g(2) = 9, g(3) = 8, g(4) = 5. Match each property on the left to the accurate comparison on the right. Tap, slide, or name each matching pair.",
-    "Compare f(x) = x^2 - 4x + 7 with quadratic table g: g(0) = 5, g(1) = 8, g(2) = 9, g(3) = 8, g(4) = 5. Match each property on the left to the accurate comparison on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, compare f(x) = x^2 - 4x + 7 with quadratic table g: g(0) = 5, g(1) = 8, g(2) = 9, g(3) = 8, g(4) = 5. Match each property on the left to the accurate comparison on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-check", title: "Compare functions shown in different ways: formative check",
     skillId: S_ccssMathHsfIfC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-9","rubric-cards"],
@@ -2391,10 +2032,8 @@ const activities: Activity[] = [
   }, [
     "Colony A follows A(t) = 120(1.5)^t. Colony B begins at 200 organisms and doubles every hour. Which colony has the larger average rate of change over 0 ≤ t ≤ 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Colony A follows A(t) = 120(1.5)^t. Colony B begins at 200 organisms and doubles every hour. Which colony has the larger average rate of change over 0 ≤ t ≤ 2? Answer with a single key word, number, tap, or card choice.",
-    "Colony A follows A(t) = 120(1.5)^t. Colony B begins at 200 organisms and doubles every hour. Which colony has the larger average rate of change over 0 ≤ t ≤ 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, colony A follows A(t) = 120(1.5)^t. Colony B begins at 200 organisms and doubles every hour. Which colony has the larger average rate of change over 0 ≤ t ≤ 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-reteach", title: "Compare functions shown in different ways: another way in",
     skillId: S_ccssMathHsfIfC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-if-c-9","steps"],
@@ -2402,10 +2041,8 @@ const activities: Activity[] = [
   }, [
     "Make a two-column comparison card with rows labeled 'y-intercept', 'Rate on [a, b]', and 'Vertex/Extremum'. Fill in Function 1 completely from its formula or words, then fill in Function 2 completely from its table or graph BEFORE looking at the answer choices. For q through (2, 5) and (6, 25), slope is (25 - 5)/(6 - 2) = 5 and y = 5x - 5, making the side-by-side check with p(x) = 4x - 7 unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Make a two-column comparison card with rows labeled 'y-intercept', 'Rate on [a, b]', and 'Vertex/Extremum'. Fill in Function 1 completely from its formula or words, then fill in Function 2 completely from its table or graph BEFORE looking at the answer choices. For q through (2, 5) and (6, 25), slope is (25 - 5)/(6 - 2) = 5 and y = 5x - 5, making the side-by-side check with p(x) = 4x - 7 unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "Make a two-column comparison card with rows labeled 'y-intercept', 'Rate on [a, b]', and 'Vertex/Extremum'. Fill in Function 1 completely from its formula or words, then fill in Function 2 completely from its table or graph BEFORE looking at the answer choices. For q through (2, 5) and (6, 25), slope is (25 - 5)/(6 - 2) = 5 and y = 5x - 5, making the side-by-side check with p(x) = 4x - 7 unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Make a two-column comparison card with rows labeled 'y-intercept', 'Rate on [a, b]', and 'Vertex/Extremum'. Fill in Function 1 completely from its formula or words, then fill in Function 2 completely from its table or graph BEFORE looking at the answer choices. For q through (2, 5) and (6, 25), slope is (25 - 5)/(6 - 2) = 5 and y = 5x - 5, making the side-by-side check with p(x) = 4x - 7 unmistakable.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-transfer", title: "Compare functions shown in different ways: in a municipal water billing audit",
     skillId: S_ccssMathHsfIfC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2415,10 +2052,8 @@ const activities: Activity[] = [
   }, [
     "Plan X charges $25 plus $3 per thousand gallons. Plan Y's table lists $15 for 0, $31 for 4, and $47 for 8 thousand gallons. At what usage do both plans cost the same, and which has the lower unit rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Plan X charges $25 plus $3 per thousand gallons. Plan Y's table lists $15 for 0, $31 for 4, and $47 for 8 thousand gallons. At what usage do both plans cost the same, and which has the lower unit rate? Answer with a single key word, number, tap, or card choice.",
-    "Plan X charges $25 plus $3 per thousand gallons. Plan Y's table lists $15 for 0, $31 for 4, and $47 for 8 thousand gallons. At what usage do both plans cost the same, and which has the lower unit rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, plan X charges $25 plus $3 per thousand gallons. Plan Y's table lists $15 for 0, $31 for 4, and $47 for 8 thousand gallons. At what usage do both plans cost the same, and which has the lower unit rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-if-c-9-show", title: "Compare functions shown in different ways: show what you know",
     skillId: S_ccssMathHsfIfC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-if-c-9","rubric-cards","help-cards"],
@@ -2428,10 +2063,8 @@ const activities: Activity[] = [
   }, [
     "Compare u(x) = 3x^2 - 12x + 10 with upward-opening parabola v(x), whose graph has x-intercepts (-1, 0) and (5, 0) and vertex (2, -9). Which has the lower minimum, and which has the higher y-intercept? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare u(x) = 3x^2 - 12x + 10 with upward-opening parabola v(x), whose graph has x-intercepts (-1, 0) and (5, 0) and vertex (2, -9). Which has the lower minimum, and which has the higher y-intercept? Answer with a single key word, number, tap, or card choice.",
-    "Compare u(x) = 3x^2 - 12x + 10 with upward-opening parabola v(x), whose graph has x-intercepts (-1, 0) and (5, 0) and vertex (2, -9). Which has the lower minimum, and which has the higher y-intercept? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-representation comparison grids (equation, table, graph, description), calculators, and dry-erase boards on the desk, compare u(x) = 3x^2 - 12x + 10 with upward-opening parabola v(x), whose graph has x-intercepts (-1, 0) and (5, 0) and vertex (2, -9). Which has the lower minimum, and which has the higher y-intercept? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-instruction", title: "Establish constant differences and ratios: worked example",
     skillId: S_ccssMathHsfLeA1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-1a","steps"],
@@ -2439,10 +2072,8 @@ const activities: Activity[] = [
   }, [
     "Algebra proves why equal input intervals of width h behave identically everywhere on linear and exponential graphs. For any linear function L(x) = mx + b, the output difference L(x + h) - L(x) = [m(x + h) + b] - [mx + b] = mh depends solely on h, never on x. For any exponential function E(x) = a · r^x (with a ≠ 0), the output ratio E(x + h) / E(x) = (a · r^(x + h)) / (a · r^x) = r^h also depends solely on h, proving constant factors over equal intervals. Follow the worked example step by step; replay or pause any part before continuing.",
     "Algebra proves why equal input intervals of width h behave identically everywhere on linear and exponential graphs. For any linear function L(x) = mx + b, the output difference L(x + h) - L(x) = [m(x + h) + b] - [mx + b] = mh depends solely on h, never on x. For any exponential function E(x) = a · r^x (with a ≠ 0), the output ratio E(x + h) / E(x) = (a · r^(x + h)) / (a · r^x) = r^h also depends solely on h, proving constant factors over equal intervals. Listen or read along; use a key word, tap, or card when ready.",
-    "Algebra proves why equal input intervals of width h behave identically everywhere on linear and exponential graphs. For any linear function L(x) = mx + b, the output difference L(x + h) - L(x) = [m(x + h) + b] - [mx + b] = mh depends solely on h, never on x. For any exponential function E(x) = a · r^x (with a ≠ 0), the output ratio E(x + h) / E(x) = (a · r^(x + h)) / (a · r^x) = r^h also depends solely on h, proving constant factors over equal intervals. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Algebra proves why equal input intervals of width h behave identically everywhere on linear and exponential graphs. For any linear function L(x) = mx + b, the output difference L(x + h) - L(x) = [m(x + h) + b] - [mx + b] = mh depends solely on h, never on x. For any exponential function E(x) = a · r^x (with a ≠ 0), the output ratio E(x + h) / E(x) = (a · r^(x + h)) / (a · r^x) = r^h also depends solely on h, proving constant factors over equal intervals.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-guided", title: "Establish constant differences and ratios: guided practice",
     skillId: S_ccssMathHsfLeA1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-1a","steps"],
@@ -2451,10 +2082,8 @@ const activities: Activity[] = [
   }, [
     "For the linear function L(x) = 7x - 4, simplify L(x + h) - L(x) to prove how much the output changes over any interval of width h. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the linear function L(x) = 7x - 4, simplify L(x + h) - L(x) to prove how much the output changes over any interval of width h. Answer with a single key word, number, tap, or card choice.",
-    "For the linear function L(x) = 7x - 4, simplify L(x + h) - L(x) to prove how much the output changes over any interval of width h. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, for the linear function L(x) = 7x - 4, simplify L(x + h) - L(x) to prove how much the output changes over any interval of width h. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-independent", title: "Establish constant differences and ratios: independent check",
     skillId: S_ccssMathHsfLeA1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-1a"],
@@ -2463,10 +2092,8 @@ const activities: Activity[] = [
   }, [
     "For E(x) = 5 · 3^x, simplify the ratio E(x + 2) / E(x) to prove the constant growth factor over every 2-unit interval. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For E(x) = 5 · 3^x, simplify the ratio E(x + 2) / E(x) to prove the constant growth factor over every 2-unit interval. Answer with a single key word, number, tap, or card choice.",
-    "For E(x) = 5 · 3^x, simplify the ratio E(x + 2) / E(x) to prove the constant growth factor over every 2-unit interval. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, for E(x) = 5 · 3^x, simplify the ratio E(x + 2) / E(x) to prove the constant growth factor over every 2-unit interval. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-match", title: "Establish constant differences and ratios: sort and match",
     skillId: S_ccssMathHsfLeA1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-1a"],
@@ -2480,10 +2107,8 @@ const activities: Activity[] = [
   }, [
     "Each output list corresponds to equally spaced inputs x = 0, 2, 4, 6. Match each list on the left to the constant-change proof it satisfies on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Each output list corresponds to equally spaced inputs x = 0, 2, 4, 6. Match each list on the left to the constant-change proof it satisfies on the right. Tap, slide, or name each matching pair.",
-    "Each output list corresponds to equally spaced inputs x = 0, 2, 4, 6. Match each list on the left to the constant-change proof it satisfies on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, each output list corresponds to equally spaced inputs x = 0, 2, 4, 6. Match each list on the left to the constant-change proof it satisfies on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-check", title: "Establish constant differences and ratios: formative check",
     skillId: S_ccssMathHsfLeA1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-1a","rubric-cards"],
@@ -2492,10 +2117,8 @@ const activities: Activity[] = [
   }, [
     "A student claims Q(x) = x^2 grows by equal differences over equal intervals because Q(2) - Q(1) = 3. Which single counterexample disproves that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student claims Q(x) = x^2 grows by equal differences over equal intervals because Q(2) - Q(1) = 3. Which single counterexample disproves that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student claims Q(x) = x^2 grows by equal differences over equal intervals because Q(2) - Q(1) = 3. Which single counterexample disproves that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, a student claims Q(x) = x^2 grows by equal differences over equal intervals because Q(2) - Q(1) = 3. Which single counterexample disproves that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-reteach", title: "Establish constant differences and ratios: another way in",
     skillId: S_ccssMathHsfLeA1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-1a","steps"],
@@ -2503,10 +2126,8 @@ const activities: Activity[] = [
   }, [
     "Always verify that the x-values step by EQUAL widths before testing differences or ratios. Then run two quick tests across consecutive rows: subtract (y_next - y_prev) to check for a constant difference (linear), and divide (y_next / y_prev) to check for a constant ratio (exponential). In the proof for E(x) = a · r^x, notice that BOTH a and r^x cancel cleanly from numerator and denominator, leaving only r^h. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always verify that the x-values step by EQUAL widths before testing differences or ratios. Then run two quick tests across consecutive rows: subtract (y_next - y_prev) to check for a constant difference (linear), and divide (y_next / y_prev) to check for a constant ratio (exponential). In the proof for E(x) = a · r^x, notice that BOTH a and r^x cancel cleanly from numerator and denominator, leaving only r^h. Listen or read along; use a key word, tap, or card when ready.",
-    "Always verify that the x-values step by EQUAL widths before testing differences or ratios. Then run two quick tests across consecutive rows: subtract (y_next - y_prev) to check for a constant difference (linear), and divide (y_next / y_prev) to check for a constant ratio (exponential). In the proof for E(x) = a · r^x, notice that BOTH a and r^x cancel cleanly from numerator and denominator, leaving only r^h. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always verify that the x-values step by EQUAL widths before testing differences or ratios. Then run two quick tests across consecutive rows: subtract (y_next - y_prev) to check for a constant difference (linear), and divide (y_next / y_prev) to check for a constant ratio (exponential). In the proof for E(x) = a · r^x, notice that BOTH a and r^x cancel cleanly from numerator and denominator, leaving only r^h.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-transfer", title: "Establish constant differences and ratios: in a forestry biomass audit",
     skillId: S_ccssMathHsfLeA1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2516,10 +2137,8 @@ const activities: Activity[] = [
   }, [
     "Timber volume in a managed plot is measured every 5 years: Year 0 has 120 m^3, Year 5 has 180 m^3, Year 10 has 270 m^3, and Year 15 has 405 m^3. Which model fits, and what invariant proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Timber volume in a managed plot is measured every 5 years: Year 0 has 120 m^3, Year 5 has 180 m^3, Year 10 has 270 m^3, and Year 15 has 405 m^3. Which model fits, and what invariant proves it? Answer with a single key word, number, tap, or card choice.",
-    "Timber volume in a managed plot is measured every 5 years: Year 0 has 120 m^3, Year 5 has 180 m^3, Year 10 has 270 m^3, and Year 15 has 405 m^3. Which model fits, and what invariant proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, timber volume in a managed plot is measured every 5 years: Year 0 has 120 m^3, Year 5 has 180 m^3, Year 10 has 270 m^3, and Year 15 has 405 m^3. Which model fits, and what invariant proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-1a-show", title: "Establish constant differences and ratios: show what you know",
     skillId: S_ccssMathHsfLeA1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-1a","rubric-cards","help-cards"],
@@ -2529,10 +2148,8 @@ const activities: Activity[] = [
   }, [
     "Prove algebraically why f(x) = a · b^x (a ≠ 0, b > 0) changes by a constant factor over any interval of width k, and compute that factor for f(x) = 12(0.5)^x when k = 3. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Prove algebraically why f(x) = a · b^x (a ≠ 0, b > 0) changes by a constant factor over any interval of width k, and compute that factor for f(x) = 12(0.5)^x when k = 3. Answer with a single key word, number, tap, or card choice.",
-    "Prove algebraically why f(x) = a · b^x (a ≠ 0, b > 0) changes by a constant factor over any interval of width k, and compute that factor for f(x) = 12(0.5)^x when k = 3. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-difference and successive-ratio tables, algebraic proof strips, calculators, and dry-erase boards on the desk, prove algebraically why f(x) = a · b^x (a ≠ 0, b > 0) changes by a constant factor over any interval of width k, and compute that factor for f(x) = 12(0.5)^x when k = 3. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-instruction", title: "Build a linear or exponential rule from evidence: worked example",
     skillId: S_ccssMathHsfLeA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-2","steps"],
@@ -2540,10 +2157,8 @@ const activities: Activity[] = [
   }, [
     "Any two distinct input-output pairs (x_1, y_1) and (x_2, y_2) determine a unique linear function—and, when both outputs are positive, a unique exponential function. For a linear model f(x) = mx + b, compute slope m = (y_2 - y_1)/(x_2 - x_1) and solve for b. For an exponential model g(x) = a · b^x, divide outputs to get b^(x_2 - x_1) = y_2 / y_1, extract the root for b, and solve a = y_1 / b^(x_1). Always check both starting points in your final formula. Follow the worked example step by step; replay or pause any part before continuing.",
     "Any two distinct input-output pairs (x_1, y_1) and (x_2, y_2) determine a unique linear function—and, when both outputs are positive, a unique exponential function. For a linear model f(x) = mx + b, compute slope m = (y_2 - y_1)/(x_2 - x_1) and solve for b. For an exponential model g(x) = a · b^x, divide outputs to get b^(x_2 - x_1) = y_2 / y_1, extract the root for b, and solve a = y_1 / b^(x_1). Always check both starting points in your final formula. Listen or read along; use a key word, tap, or card when ready.",
-    "Any two distinct input-output pairs (x_1, y_1) and (x_2, y_2) determine a unique linear function—and, when both outputs are positive, a unique exponential function. For a linear model f(x) = mx + b, compute slope m = (y_2 - y_1)/(x_2 - x_1) and solve for b. For an exponential model g(x) = a · b^x, divide outputs to get b^(x_2 - x_1) = y_2 / y_1, extract the root for b, and solve a = y_1 / b^(x_1). Always check both starting points in your final formula. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids mirroring the lesson board while reading aloud; no response is required yet. Say: Any two distinct input-output pairs (x_1, y_1) and (x_2, y_2) determine a unique linear function—and, when both outputs are positive, a unique exponential function. For a linear model f(x) = mx + b, compute slope m = (y_2 - y_1)/(x_2 - x_1) and solve for b. For an exponential model g(x) = a · b^x, divide outputs to get b^(x_2 - x_1) = y_2 / y_1, extract the root for b, and solve a = y_1 / b^(x_1). Always check both starting points in your final formula.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-guided", title: "Build a linear or exponential rule from evidence: guided practice",
     skillId: S_ccssMathHsfLeA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-2","steps"],
@@ -2552,10 +2167,8 @@ const activities: Activity[] = [
   }, [
     "Construct the linear function f(x) = mx + b whose graph passes through (3, 11) and (7, 27). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Construct the linear function f(x) = mx + b whose graph passes through (3, 11) and (7, 27). Answer with a single key word, number, tap, or card choice.",
-    "Construct the linear function f(x) = mx + b whose graph passes through (3, 11) and (7, 27). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, construct the linear function f(x) = mx + b whose graph passes through (3, 11) and (7, 27). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-independent", title: "Build a linear or exponential rule from evidence: independent check",
     skillId: S_ccssMathHsfLeA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-2"],
@@ -2564,10 +2177,8 @@ const activities: Activity[] = [
   }, [
     "Build the exponential function g(x) = a · b^x (with b > 0) passing through (1, 12) and (3, 108). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Build the exponential function g(x) = a · b^x (with b > 0) passing through (1, 12) and (3, 108). Answer with a single key word, number, tap, or card choice.",
-    "Build the exponential function g(x) = a · b^x (with b > 0) passing through (1, 12) and (3, 108). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, build the exponential function g(x) = a · b^x (with b > 0) passing through (1, 12) and (3, 108). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-match", title: "Build a linear or exponential rule from evidence: sort and match",
     skillId: S_ccssMathHsfLeA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-2"],
@@ -2581,10 +2192,8 @@ const activities: Activity[] = [
   }, [
     "Match each model type and pair of points on the left to the constructed function on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each model type and pair of points on the left to the constructed function on the right. Tap, slide, or name each matching pair.",
-    "Match each model type and pair of points on the left to the constructed function on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, match each model type and pair of points on the left to the constructed function on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-check", title: "Build a linear or exponential rule from evidence: formative check",
     skillId: S_ccssMathHsfLeA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-2","rubric-cards"],
@@ -2593,10 +2202,8 @@ const activities: Activity[] = [
   }, [
     "A geometric sequence has second term a_2 = 18 and fifth term a_5 = 486. Construct its explicit rule a_n = a_1 · r^(n - 1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A geometric sequence has second term a_2 = 18 and fifth term a_5 = 486. Construct its explicit rule a_n = a_1 · r^(n - 1). Answer with a single key word, number, tap, or card choice.",
-    "A geometric sequence has second term a_2 = 18 and fifth term a_5 = 486. Construct its explicit rule a_n = a_1 · r^(n - 1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, a geometric sequence has second term a_2 = 18 and fifth term a_5 = 486. Construct its explicit rule a_n = a_1 · r^(n - 1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-reteach", title: "Build a linear or exponential rule from evidence: another way in",
     skillId: S_ccssMathHsfLeA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-2","steps"],
@@ -2604,10 +2211,8 @@ const activities: Activity[] = [
   }, [
     "When neither given point has x = 0, do not plug y_1 in as the initial value a or y-intercept b! For the exponential points (1, 12) and (3, 108), notice the x-gap is 3 - 1 = 2 steps, so b^2 = 108 / 12 = 9, making the single-step base b = 3. Stepping back one unit from x = 1 to x = 0 divides 12 by 3 to reveal a = 4, giving g(x) = 4(3)^x. Follow the worked example step by step; replay or pause any part before continuing.",
     "When neither given point has x = 0, do not plug y_1 in as the initial value a or y-intercept b! For the exponential points (1, 12) and (3, 108), notice the x-gap is 3 - 1 = 2 steps, so b^2 = 108 / 12 = 9, making the single-step base b = 3. Stepping back one unit from x = 1 to x = 0 divides 12 by 3 to reveal a = 4, giving g(x) = 4(3)^x. Listen or read along; use a key word, tap, or card when ready.",
-    "When neither given point has x = 0, do not plug y_1 in as the initial value a or y-intercept b! For the exponential points (1, 12) and (3, 108), notice the x-gap is 3 - 1 = 2 steps, so b^2 = 108 / 12 = 9, making the single-step base b = 3. Stepping back one unit from x = 1 to x = 0 divides 12 by 3 to reveal a = 4, giving g(x) = 4(3)^x. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids mirroring the lesson board while reading aloud; no response is required yet. Say: When neither given point has x = 0, do not plug y_1 in as the initial value a or y-intercept b! For the exponential points (1, 12) and (3, 108), notice the x-gap is 3 - 1 = 2 steps, so b^2 = 108 / 12 = 9, making the single-step base b = 3. Stepping back one unit from x = 1 to x = 0 divides 12 by 3 to reveal a = 4, giving g(x) = 4(3)^x.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-transfer", title: "Build a linear or exponential rule from evidence: in a pharmacology lab",
     skillId: S_ccssMathHsfLeA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2617,10 +2222,8 @@ const activities: Activity[] = [
   }, [
     "Bloodstream antibiotic concentration decays exponentially, measuring 80 mg/L at t = 2 hours and 20 mg/L at t = 4 hours. Write C(t) = a · b^t and state the initial dose C(0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bloodstream antibiotic concentration decays exponentially, measuring 80 mg/L at t = 2 hours and 20 mg/L at t = 4 hours. Write C(t) = a · b^t and state the initial dose C(0). Answer with a single key word, number, tap, or card choice.",
-    "Bloodstream antibiotic concentration decays exponentially, measuring 80 mg/L at t = 2 hours and 20 mg/L at t = 4 hours. Write C(t) = a · b^t and state the initial dose C(0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, bloodstream antibiotic concentration decays exponentially, measuring 80 mg/L at t = 2 hours and 20 mg/L at t = 4 hours. Write C(t) = a · b^t and state the initial dose C(0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-2-show", title: "Build a linear or exponential rule from evidence: show what you know",
     skillId: S_ccssMathHsfLeA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-2","rubric-cards","help-cards"],
@@ -2630,10 +2233,8 @@ const activities: Activity[] = [
   }, [
     "A table gives f(2) = 15 and f(5) = 120. Construct BOTH a linear rule L(x) and an exponential rule E(x) that pass through both points. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A table gives f(2) = 15 and f(5) = 120. Construct BOTH a linear rule L(x) and an exponential rule E(x) that pass through both points. Answer with a single key word, number, tap, or card choice.",
-    "A table gives f(2) = 15 and f(5) = 120. Construct BOTH a linear rule L(x) and an exponential rule E(x) that pass through both points. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-point linear and exponential model builders, root-extraction charts, scientific calculators, and coordinate grids on the desk, a table gives f(2) = 15 and f(5) = 120. Construct BOTH a linear rule L(x) and an exponential rule E(x) that pass through both points. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-instruction", title: "Compare growth beyond the first few inputs: worked example",
     skillId: S_ccssMathHsfLeA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-3","steps"],
@@ -2641,10 +2242,8 @@ const activities: Activity[] = [
   }, [
     "Even when a linear, quadratic, or higher-degree polynomial begins far ahead, any exponential growth rule a · b^x (with a > 0 and b > 1) will eventually overtake it and remain strictly larger forever. Polynomials expand by bounded degree differences, whereas exponential functions multiply their entire accumulated height by b on every unit step. For example, p(x) = x^2 + 50 leads e(x) = 2^x through x = 6 (86 vs. 64), yet at x = 7, 2^7 = 128 passes 99 and pulls steadily away. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even when a linear, quadratic, or higher-degree polynomial begins far ahead, any exponential growth rule a · b^x (with a > 0 and b > 1) will eventually overtake it and remain strictly larger forever. Polynomials expand by bounded degree differences, whereas exponential functions multiply their entire accumulated height by b on every unit step. For example, p(x) = x^2 + 50 leads e(x) = 2^x through x = 6 (86 vs. 64), yet at x = 7, 2^7 = 128 passes 99 and pulls steadily away. Listen or read along; use a key word, tap, or card when ready.",
-    "Even when a linear, quadratic, or higher-degree polynomial begins far ahead, any exponential growth rule a · b^x (with a > 0 and b > 1) will eventually overtake it and remain strictly larger forever. Polynomials expand by bounded degree differences, whereas exponential functions multiply their entire accumulated height by b on every unit step. For example, p(x) = x^2 + 50 leads e(x) = 2^x through x = 6 (86 vs. 64), yet at x = 7, 2^7 = 128 passes 99 and pulls steadily away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Even when a linear, quadratic, or higher-degree polynomial begins far ahead, any exponential growth rule a · b^x (with a > 0 and b > 1) will eventually overtake it and remain strictly larger forever. Polynomials expand by bounded degree differences, whereas exponential functions multiply their entire accumulated height by b on every unit step. For example, p(x) = x^2 + 50 leads e(x) = 2^x through x = 6 (86 vs. 64), yet at x = 7, 2^7 = 128 passes 99 and pulls steadily away.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-guided", title: "Compare growth beyond the first few inputs: guided practice",
     skillId: S_ccssMathHsfLeA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-3","steps"],
@@ -2653,10 +2252,8 @@ const activities: Activity[] = [
   }, [
     "Compare f(x) = 10x + 20 and g(x) = 2^x for positive integers. What is the smallest integer x ≥ 1 where g(x) > f(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare f(x) = 10x + 20 and g(x) = 2^x for positive integers. What is the smallest integer x ≥ 1 where g(x) > f(x)? Answer with a single key word, number, tap, or card choice.",
-    "Compare f(x) = 10x + 20 and g(x) = 2^x for positive integers. What is the smallest integer x ≥ 1 where g(x) > f(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, compare f(x) = 10x + 20 and g(x) = 2^x for positive integers. What is the smallest integer x ≥ 1 where g(x) > f(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-independent", title: "Compare growth beyond the first few inputs: independent check",
     skillId: S_ccssMathHsfLeA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-3"],
@@ -2665,10 +2262,8 @@ const activities: Activity[] = [
   }, [
     "Compare quadratic q(x) = 5x^2 and exponential h(x) = 2^x for integers x ≥ 1. At which integer x does h(x) permanently overtake q(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare quadratic q(x) = 5x^2 and exponential h(x) = 2^x for integers x ≥ 1. At which integer x does h(x) permanently overtake q(x)? Answer with a single key word, number, tap, or card choice.",
-    "Compare quadratic q(x) = 5x^2 and exponential h(x) = 2^x for integers x ≥ 1. At which integer x does h(x) permanently overtake q(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, compare quadratic q(x) = 5x^2 and exponential h(x) = 2^x for integers x ≥ 1. At which integer x does h(x) permanently overtake q(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-match", title: "Compare growth beyond the first few inputs: sort and match",
     skillId: S_ccssMathHsfLeA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-3"],
@@ -2682,10 +2277,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of competing growth models on the left to the correct long-run dominance conclusion as x → +∞ on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of competing growth models on the left to the correct long-run dominance conclusion as x → +∞ on the right. Tap, slide, or name each matching pair.",
-    "Match each pair of competing growth models on the left to the correct long-run dominance conclusion as x → +∞ on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, match each pair of competing growth models on the left to the correct long-run dominance conclusion as x → +∞ on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-check", title: "Compare growth beyond the first few inputs: formative check",
     skillId: S_ccssMathHsfLeA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-3","rubric-cards"],
@@ -2694,10 +2287,8 @@ const activities: Activity[] = [
   }, [
     "Why does h(x) = 0.5(1.1)^x eventually surpass p(x) = 100x^2 even though p(10) = 10,000 dwarfs h(10) ≈ 1.30? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does h(x) = 0.5(1.1)^x eventually surpass p(x) = 100x^2 even though p(10) = 10,000 dwarfs h(10) ≈ 1.30? Answer with a single key word, number, tap, or card choice.",
-    "Why does h(x) = 0.5(1.1)^x eventually surpass p(x) = 100x^2 even though p(10) = 10,000 dwarfs h(10) ≈ 1.30? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, why does h(x) = 0.5(1.1)^x eventually surpass p(x) = 100x^2 even though p(10) = 10,000 dwarfs h(10) ≈ 1.30? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-reteach", title: "Compare growth beyond the first few inputs: another way in",
     skillId: S_ccssMathHsfLeA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-3","steps"],
@@ -2705,10 +2296,8 @@ const activities: Activity[] = [
   }, [
     "Zooming in on x = 0 to x = 5 often hides the true crossover because a large coefficient or head start makes a polynomial look unbeatable at first. Extend your comparison table or widen your graphing window until the exponential's step-to-step jump surpasses the polynomial's jump—for 5x^2 vs. 2^x, at x = 8 we have 320 vs. 256, and just one step later at x = 9 we jump to 405 vs. 512. Follow the worked example step by step; replay or pause any part before continuing.",
     "Zooming in on x = 0 to x = 5 often hides the true crossover because a large coefficient or head start makes a polynomial look unbeatable at first. Extend your comparison table or widen your graphing window until the exponential's step-to-step jump surpasses the polynomial's jump—for 5x^2 vs. 2^x, at x = 8 we have 320 vs. 256, and just one step later at x = 9 we jump to 405 vs. 512. Listen or read along; use a key word, tap, or card when ready.",
-    "Zooming in on x = 0 to x = 5 often hides the true crossover because a large coefficient or head start makes a polynomial look unbeatable at first. Extend your comparison table or widen your graphing window until the exponential's step-to-step jump surpasses the polynomial's jump—for 5x^2 vs. 2^x, at x = 8 we have 320 vs. 256, and just one step later at x = 9 we jump to 405 vs. 512. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Zooming in on x = 0 to x = 5 often hides the true crossover because a large coefficient or head start makes a polynomial look unbeatable at first. Extend your comparison table or widen your graphing window until the exponential's step-to-step jump surpasses the polynomial's jump—for 5x^2 vs. 2^x, at x = 8 we have 320 vs. 256, and just one step later at x = 9 we jump to 405 vs. 512.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-transfer", title: "Compare growth beyond the first few inputs: in a computer-science runtime audit",
     skillId: S_ccssMathHsfLeA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2718,10 +2307,8 @@ const activities: Activity[] = [
   }, [
     "Algorithm A takes A(n) = 20n^2 operations and Algorithm B takes B(n) = 3^n operations for input size n ≥ 1. At what smallest integer n does B(n) exceed A(n), and what happens afterward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Algorithm A takes A(n) = 20n^2 operations and Algorithm B takes B(n) = 3^n operations for input size n ≥ 1. At what smallest integer n does B(n) exceed A(n), and what happens afterward? Answer with a single key word, number, tap, or card choice.",
-    "Algorithm A takes A(n) = 20n^2 operations and Algorithm B takes B(n) = 3^n operations for input size n ≥ 1. At what smallest integer n does B(n) exceed A(n), and what happens afterward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, algorithm A takes A(n) = 20n^2 operations and Algorithm B takes B(n) = 3^n operations for input size n ≥ 1. At what smallest integer n does B(n) exceed A(n), and what happens afterward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-3-show", title: "Compare growth beyond the first few inputs: show what you know",
     skillId: S_ccssMathHsfLeA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-3","rubric-cards","help-cards"],
@@ -2731,10 +2318,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate L(x) = 100x, Q(x) = 4x^2, and E(x) = 3^x at x = 4, 5, and 6 to find the first integer where E(x) exceeds BOTH L(x) and Q(x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate L(x) = 100x, Q(x) = 4x^2, and E(x) = 3^x at x = 4, 5, and 6 to find the first integer where E(x) exceeds BOTH L(x) and Q(x). Answer with a single key word, number, tap, or card choice.",
-    "Evaluate L(x) = 100x, Q(x) = 4x^2, and E(x) = 3^x at x = 4, 5, and 6 to find the first integer where E(x) exceeds BOTH L(x) and Q(x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-family growth comparison tables, graphing calculators with adjustable windows, and dry-erase boards on the desk, evaluate L(x) = 100x, Q(x) = 4x^2, and E(x) = 3^x at x = 4, 5, and 6 to find the first integer where E(x) exceeds BOTH L(x) and Q(x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-instruction", title: "Find when an exponential model reaches a target: worked example",
     skillId: S_ccssMathHsfLeA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-4","steps"],
@@ -2742,10 +2327,8 @@ const activities: Activity[] = [
   }, [
     "Solving an exponential target equation a · b^(ct) = d follows three exact steps. First, divide both sides by coefficient a to isolate the power: b^(ct) = d / a. Second, apply the matching base logarithm (log_2, log_10, or ln for base e) to bring down the exponent: ct = log_b(d / a). Third, divide by c to get t = log_b(d / a) / c, then evaluate with a calculator (using ln(u) / ln(2) for base-2 logs when needed). Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving an exponential target equation a · b^(ct) = d follows three exact steps. First, divide both sides by coefficient a to isolate the power: b^(ct) = d / a. Second, apply the matching base logarithm (log_2, log_10, or ln for base e) to bring down the exponent: ct = log_b(d / a). Third, divide by c to get t = log_b(d / a) / c, then evaluate with a calculator (using ln(u) / ln(2) for base-2 logs when needed). Listen or read along; use a key word, tap, or card when ready.",
-    "Solving an exponential target equation a · b^(ct) = d follows three exact steps. First, divide both sides by coefficient a to isolate the power: b^(ct) = d / a. Second, apply the matching base logarithm (log_2, log_10, or ln for base e) to bring down the exponent: ct = log_b(d / a). Third, divide by c to get t = log_b(d / a) / c, then evaluate with a calculator (using ln(u) / ln(2) for base-2 logs when needed). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Solving an exponential target equation a · b^(ct) = d follows three exact steps. First, divide both sides by coefficient a to isolate the power: b^(ct) = d / a. Second, apply the matching base logarithm (log_2, log_10, or ln for base e) to bring down the exponent: ct = log_b(d / a). Third, divide by c to get t = log_b(d / a) / c, then evaluate with a calculator (using ln(u) / ln(2) for base-2 logs when needed).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-guided", title: "Find when an exponential model reaches a target: guided practice",
     skillId: S_ccssMathHsfLeA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-4","steps"],
@@ -2754,10 +2337,8 @@ const activities: Activity[] = [
   }, [
     "Isolate the base-10 power and express the exact solution of 5 · 10^(2t) = 350 as a logarithm. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Isolate the base-10 power and express the exact solution of 5 · 10^(2t) = 350 as a logarithm. Answer with a single key word, number, tap, or card choice.",
-    "Isolate the base-10 power and express the exact solution of 5 · 10^(2t) = 350 as a logarithm. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, isolate the base-10 power and express the exact solution of 5 · 10^(2t) = 350 as a logarithm. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-independent", title: "Find when an exponential model reaches a target: independent check",
     skillId: S_ccssMathHsfLeA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-4"],
@@ -2766,10 +2347,8 @@ const activities: Activity[] = [
   }, [
     "Solve 40 · e^(0.2t) = 200 exactly with natural logarithms, and approximate t to two decimal places using ln(5) ≈ 1.6094. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve 40 · e^(0.2t) = 200 exactly with natural logarithms, and approximate t to two decimal places using ln(5) ≈ 1.6094. Answer with a single key word, number, tap, or card choice.",
-    "Solve 40 · e^(0.2t) = 200 exactly with natural logarithms, and approximate t to two decimal places using ln(5) ≈ 1.6094. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, solve 40 · e^(0.2t) = 200 exactly with natural logarithms, and approximate t to two decimal places using ln(5) ≈ 1.6094. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-match", title: "Find when an exponential model reaches a target: sort and match",
     skillId: S_ccssMathHsfLeA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-4"],
@@ -2783,10 +2362,8 @@ const activities: Activity[] = [
   }, [
     "Match each exponential model equation on the left to its exact logarithmic solution for t on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each exponential model equation on the left to its exact logarithmic solution for t on the right. Tap, slide, or name each matching pair.",
-    "Match each exponential model equation on the left to its exact logarithmic solution for t on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, match each exponential model equation on the left to its exact logarithmic solution for t on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-check", title: "Find when an exponential model reaches a target: formative check",
     skillId: S_ccssMathHsfLeA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-4","rubric-cards"],
@@ -2795,10 +2372,8 @@ const activities: Activity[] = [
   }, [
     "A radioactive isotope decays via M(t) = 120 · 2^(-t/6) milligrams over t days. Which logarithmic expression gives the exact time when M(t) = 15 mg, and what is its value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A radioactive isotope decays via M(t) = 120 · 2^(-t/6) milligrams over t days. Which logarithmic expression gives the exact time when M(t) = 15 mg, and what is its value? Answer with a single key word, number, tap, or card choice.",
-    "A radioactive isotope decays via M(t) = 120 · 2^(-t/6) milligrams over t days. Which logarithmic expression gives the exact time when M(t) = 15 mg, and what is its value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, a radioactive isotope decays via M(t) = 120 · 2^(-t/6) milligrams over t days. Which logarithmic expression gives the exact time when M(t) = 15 mg, and what is its value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-reteach", title: "Find when an exponential model reaches a target: another way in",
     skillId: S_ccssMathHsfLeA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-a-4","steps"],
@@ -2806,10 +2381,8 @@ const activities: Activity[] = [
   }, [
     "Never merge coefficient a with base b—for 5 · 10^(2t) = 350, 5 · 10^(2t) is NOT 50^(2t) because exponents bind tightly to 10 before multiplication. Divide by 5 as your very first move, leaving 10^(2t) = 70. When checking your rounded decimal answer, substitute it back into the original left-hand side on your calculator to confirm it lands right on the target d. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never merge coefficient a with base b—for 5 · 10^(2t) = 350, 5 · 10^(2t) is NOT 50^(2t) because exponents bind tightly to 10 before multiplication. Divide by 5 as your very first move, leaving 10^(2t) = 70. When checking your rounded decimal answer, substitute it back into the original left-hand side on your calculator to confirm it lands right on the target d. Listen or read along; use a key word, tap, or card when ready.",
-    "Never merge coefficient a with base b—for 5 · 10^(2t) = 350, 5 · 10^(2t) is NOT 50^(2t) because exponents bind tightly to 10 before multiplication. Divide by 5 as your very first move, leaving 10^(2t) = 70. When checking your rounded decimal answer, substitute it back into the original left-hand side on your calculator to confirm it lands right on the target d. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Never merge coefficient a with base b—for 5 · 10^(2t) = 350, 5 · 10^(2t) is NOT 50^(2t) because exponents bind tightly to 10 before multiplication. Divide by 5 as your very first move, leaving 10^(2t) = 70. When checking your rounded decimal answer, substitute it back into the original left-hand side on your calculator to confirm it lands right on the target d.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-transfer", title: "Find when an exponential model reaches a target: in a municipal finance office",
     skillId: S_ccssMathHsfLeA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2819,10 +2392,8 @@ const activities: Activity[] = [
   }, [
     "A reserve fund grows continuously under A(t) = 25,000e^(0.04t) dollars after t years. Using ln(2) ≈ 0.6931, express and approximate the doubling time to reach $50,000. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reserve fund grows continuously under A(t) = 25,000e^(0.04t) dollars after t years. Using ln(2) ≈ 0.6931, express and approximate the doubling time to reach $50,000. Answer with a single key word, number, tap, or card choice.",
-    "A reserve fund grows continuously under A(t) = 25,000e^(0.04t) dollars after t years. Using ln(2) ≈ 0.6931, express and approximate the doubling time to reach $50,000. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, a reserve fund grows continuously under A(t) = 25,000e^(0.04t) dollars after t years. Using ln(2) ≈ 0.6931, express and approximate the doubling time to reach $50,000. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-a-4-show", title: "Find when an exponential model reaches a target: show what you know",
     skillId: S_ccssMathHsfLeA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-a-4","rubric-cards","help-cards"],
@@ -2832,10 +2403,8 @@ const activities: Activity[] = [
   }, [
     "Solve 15 · 2^(0.5t) = 150 in exact logarithmic form and round t to the nearest tenth using log_2(10) = ln(10)/ln(2) ≈ 3.3219. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve 15 · 2^(0.5t) = 150 in exact logarithmic form and round t to the nearest tenth using log_2(10) = ln(10)/ln(2) ≈ 3.3219. Answer with a single key word, number, tap, or card choice.",
-    "Solve 15 · 2^(0.5t) = 150 in exact logarithmic form and round t to the nearest tenth using log_2(10) = ln(10)/ln(2) ≈ 3.3219. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponential-isolation flowcharts, base-2/10/e logarithm reference strips, scientific calculators, and dry-erase boards on the desk, solve 15 · 2^(0.5t) = 150 in exact logarithmic form and round t to the nearest tenth using log_2(10) = ln(10)/ln(2) ≈ 3.3219. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-instruction", title: "Explain the numbers inside a model: worked example",
     skillId: S_ccssMathHsfLeB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-b-5","steps"],
@@ -2843,10 +2412,8 @@ const activities: Activity[] = [
   }, [
     "Every constant inside a linear or exponential formula describes a real measurement with concrete units. In a linear model f(t) = mt + b, b is the starting quantity at t = 0 and m is the constant amount added or removed per single unit of t. In an exponential model g(t) = a · r^t, a is the initial quantity at t = 0 and r is the per-unit multiplier—meaning r = 1.07 signals a 7% increase per unit, while r = 0.92 signals an 8% decrease per unit. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every constant inside a linear or exponential formula describes a real measurement with concrete units. In a linear model f(t) = mt + b, b is the starting quantity at t = 0 and m is the constant amount added or removed per single unit of t. In an exponential model g(t) = a · r^t, a is the initial quantity at t = 0 and r is the per-unit multiplier—meaning r = 1.07 signals a 7% increase per unit, while r = 0.92 signals an 8% decrease per unit. Listen or read along; use a key word, tap, or card when ready.",
-    "Every constant inside a linear or exponential formula describes a real measurement with concrete units. In a linear model f(t) = mt + b, b is the starting quantity at t = 0 and m is the constant amount added or removed per single unit of t. In an exponential model g(t) = a · r^t, a is the initial quantity at t = 0 and r is the per-unit multiplier—meaning r = 1.07 signals a 7% increase per unit, while r = 0.92 signals an 8% decrease per unit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every constant inside a linear or exponential formula describes a real measurement with concrete units. In a linear model f(t) = mt + b, b is the starting quantity at t = 0 and m is the constant amount added or removed per single unit of t. In an exponential model g(t) = a · r^t, a is the initial quantity at t = 0 and r is the per-unit multiplier—meaning r = 1.07 signals a 7% increase per unit, while r = 0.92 signals an 8% decrease per unit.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-guided", title: "Explain the numbers inside a model: guided practice",
     skillId: S_ccssMathHsfLeB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-b-5","steps"],
@@ -2855,10 +2422,8 @@ const activities: Activity[] = [
   }, [
     "A diver's air-tank pressure in psi after m minutes underwater obeys P(m) = 3,000 - 45m. What do 3,000 and -45 represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A diver's air-tank pressure in psi after m minutes underwater obeys P(m) = 3,000 - 45m. What do 3,000 and -45 represent? Answer with a single key word, number, tap, or card choice.",
-    "A diver's air-tank pressure in psi after m minutes underwater obeys P(m) = 3,000 - 45m. What do 3,000 and -45 represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, a diver's air-tank pressure in psi after m minutes underwater obeys P(m) = 3,000 - 45m. What do 3,000 and -45 represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-independent", title: "Explain the numbers inside a model: independent check",
     skillId: S_ccssMathHsfLeB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-b-5"],
@@ -2867,10 +2432,8 @@ const activities: Activity[] = [
   }, [
     "A delivery van's resale value t years after purchase is V(t) = 34,000(0.87)^t dollars. Interpret both 34,000 and 0.87 in context. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A delivery van's resale value t years after purchase is V(t) = 34,000(0.87)^t dollars. Interpret both 34,000 and 0.87 in context. Answer with a single key word, number, tap, or card choice.",
-    "A delivery van's resale value t years after purchase is V(t) = 34,000(0.87)^t dollars. Interpret both 34,000 and 0.87 in context. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, a delivery van's resale value t years after purchase is V(t) = 34,000(0.87)^t dollars. Interpret both 34,000 and 0.87 in context. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-match", title: "Explain the numbers inside a model: sort and match",
     skillId: S_ccssMathHsfLeB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-b-5"],
@@ -2884,10 +2447,8 @@ const activities: Activity[] = [
   }, [
     "Given C(t) = 650(1.08)^t (subscribers after t months) and L(x) = 120 + 18x (dollars for x studio hours), match each parameter on the left to its exact meaning on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Given C(t) = 650(1.08)^t (subscribers after t months) and L(x) = 120 + 18x (dollars for x studio hours), match each parameter on the left to its exact meaning on the right. Tap, slide, or name each matching pair.",
-    "Given C(t) = 650(1.08)^t (subscribers after t months) and L(x) = 120 + 18x (dollars for x studio hours), match each parameter on the left to its exact meaning on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, given C(t) = 650(1.08)^t (subscribers after t months) and L(x) = 120 + 18x (dollars for x studio hours), match each parameter on the left to its exact meaning on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-check", title: "Explain the numbers inside a model: formative check",
     skillId: S_ccssMathHsfLeB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-b-5","rubric-cards"],
@@ -2896,10 +2457,8 @@ const activities: Activity[] = [
   }, [
     "An invasive reed covers A(w) = 42(1.25)^w square meters after w weeks. Which interpretation accurately explains 42 and 1.25? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An invasive reed covers A(w) = 42(1.25)^w square meters after w weeks. Which interpretation accurately explains 42 and 1.25? Answer with a single key word, number, tap, or card choice.",
-    "An invasive reed covers A(w) = 42(1.25)^w square meters after w weeks. Which interpretation accurately explains 42 and 1.25? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, an invasive reed covers A(w) = 42(1.25)^w square meters after w weeks. Which interpretation accurately explains 42 and 1.25? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-reteach", title: "Explain the numbers inside a model: another way in",
     skillId: S_ccssMathHsfLeB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-le-b-5","steps"],
@@ -2907,10 +2466,8 @@ const activities: Activity[] = [
   }, [
     "Plug in t = 0 and t = 1 to expose every parameter's exact role with zero guessing. For V(t) = 34,000(0.87)^t, t = 0 gives $34,000 (the purchase value), and t = 1 gives $34,000 × 0.87 = $29,580. Because 87% remains after one year, the van lost 100% - 87% = 13%, never 87%. Follow the worked example step by step; replay or pause any part before continuing.",
     "Plug in t = 0 and t = 1 to expose every parameter's exact role with zero guessing. For V(t) = 34,000(0.87)^t, t = 0 gives $34,000 (the purchase value), and t = 1 gives $34,000 × 0.87 = $29,580. Because 87% remains after one year, the van lost 100% - 87% = 13%, never 87%. Listen or read along; use a key word, tap, or card when ready.",
-    "Plug in t = 0 and t = 1 to expose every parameter's exact role with zero guessing. For V(t) = 34,000(0.87)^t, t = 0 gives $34,000 (the purchase value), and t = 1 gives $34,000 × 0.87 = $29,580. Because 87% remains after one year, the van lost 100% - 87% = 13%, never 87%. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Plug in t = 0 and t = 1 to expose every parameter's exact role with zero guessing. For V(t) = 34,000(0.87)^t, t = 0 gives $34,000 (the purchase value), and t = 1 gives $34,000 × 0.87 = $29,580. Because 87% remains after one year, the van lost 100% - 87% = 13%, never 87%.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-transfer", title: "Explain the numbers inside a model: in a solar installation proposal",
     skillId: S_ccssMathHsfLeB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2920,10 +2477,8 @@ const activities: Activity[] = [
   }, [
     "Net household savings in dollars m months after buying panels follow S(m) = -9,600 + 160m. Interpret -9,600 and +160, and determine when S(m) = 0. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Net household savings in dollars m months after buying panels follow S(m) = -9,600 + 160m. Interpret -9,600 and +160, and determine when S(m) = 0. Answer with a single key word, number, tap, or card choice.",
-    "Net household savings in dollars m months after buying panels follow S(m) = -9,600 + 160m. Interpret -9,600 and +160, and determine when S(m) = 0. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, net household savings in dollars m months after buying panels follow S(m) = -9,600 + 160m. Interpret -9,600 and +160, and determine when S(m) = 0. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-le-b-5-show", title: "Explain the numbers inside a model: show what you know",
     skillId: S_ccssMathHsfLeB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-le-b-5","rubric-cards","help-cards"],
@@ -2933,10 +2488,8 @@ const activities: Activity[] = [
   }, [
     "A mug of coffee cools according to T(t) = 22 + 68(0.91)^t degrees Celsius after t minutes. Interpret 22, 68, and 0.91 in this physical context. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mug of coffee cools according to T(t) = 22 + 68(0.91)^t degrees Celsius after t minutes. Interpret 22, 68, and 0.91 in this physical context. Answer with a single key word, number, tap, or card choice.",
-    "A mug of coffee cools according to T(t) = 22 + 68(0.91)^t degrees Celsius after t minutes. Interpret 22, 68, and 0.91 in this physical context. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameter-annotation cards, unit-tracking sentence strips, modeling tables, and dry-erase boards on the desk, a mug of coffee cools according to T(t) = 22 + 68(0.91)^t degrees Celsius after t minutes. Interpret 22, 68, and 0.91 in this physical context. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-instruction", title: "Measure a turn with a unit-circle arc: worked example",
     skillId: S_ccssMathHsfTfA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-1","steps"],
@@ -2944,10 +2497,8 @@ const activities: Activity[] = [
   }, [
     "One radian is the central angle that subtends an arc equal in length to the circle's radius. On a unit circle (r = 1), an angle of θ radians intercepts an arc of exact length θ; because the unit circumference is 2π, a full 360° turn equals 2π radians and 180° equals π radians. Scaling to any radius r gives the arc-length rule s = rθ (with θ strictly in radians), while multiplying by π/180° or 180°/π converts cleanly between degrees and radians. Follow the worked example step by step; replay or pause any part before continuing.",
     "One radian is the central angle that subtends an arc equal in length to the circle's radius. On a unit circle (r = 1), an angle of θ radians intercepts an arc of exact length θ; because the unit circumference is 2π, a full 360° turn equals 2π radians and 180° equals π radians. Scaling to any radius r gives the arc-length rule s = rθ (with θ strictly in radians), while multiplying by π/180° or 180°/π converts cleanly between degrees and radians. Listen or read along; use a key word, tap, or card when ready.",
-    "One radian is the central angle that subtends an arc equal in length to the circle's radius. On a unit circle (r = 1), an angle of θ radians intercepts an arc of exact length θ; because the unit circumference is 2π, a full 360° turn equals 2π radians and 180° equals π radians. Scaling to any radius r gives the arc-length rule s = rθ (with θ strictly in radians), while multiplying by π/180° or 180°/π converts cleanly between degrees and radians. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: One radian is the central angle that subtends an arc equal in length to the circle's radius. On a unit circle (r = 1), an angle of θ radians intercepts an arc of exact length θ; because the unit circumference is 2π, a full 360° turn equals 2π radians and 180° equals π radians. Scaling to any radius r gives the arc-length rule s = rθ (with θ strictly in radians), while multiplying by π/180° or 180°/π converts cleanly between degrees and radians.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-guided", title: "Measure a turn with a unit-circle arc: guided practice",
     skillId: S_ccssMathHsfTfA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-1","steps"],
@@ -2956,10 +2507,8 @@ const activities: Activity[] = [
   }, [
     "Convert the angle measure 135° into exact simplified radian measure. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert the angle measure 135° into exact simplified radian measure. Answer with a single key word, number, tap, or card choice.",
-    "Convert the angle measure 135° into exact simplified radian measure. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, convert the angle measure 135° into exact simplified radian measure. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-independent", title: "Measure a turn with a unit-circle arc: independent check",
     skillId: S_ccssMathHsfTfA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-1"],
@@ -2968,10 +2517,8 @@ const activities: Activity[] = [
   }, [
     "A central angle measuring 1.8 radians subtends an arc on a circle of radius 15 cm. What is the exact arc length s? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A central angle measuring 1.8 radians subtends an arc on a circle of radius 15 cm. What is the exact arc length s? Answer with a single key word, number, tap, or card choice.",
-    "A central angle measuring 1.8 radians subtends an arc on a circle of radius 15 cm. What is the exact arc length s? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, a central angle measuring 1.8 radians subtends an arc on a circle of radius 15 cm. What is the exact arc length s? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-match", title: "Measure a turn with a unit-circle arc: sort and match",
     skillId: S_ccssMathHsfTfA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-1"],
@@ -2985,10 +2532,8 @@ const activities: Activity[] = [
   }, [
     "Match each degree measure or arc-length description on the left to its exact radian measure on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each degree measure or arc-length description on the left to its exact radian measure on the right. Tap, slide, or name each matching pair.",
-    "Match each degree measure or arc-length description on the left to its exact radian measure on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, match each degree measure or arc-length description on the left to its exact radian measure on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-check", title: "Measure a turn with a unit-circle arc: formative check",
     skillId: S_ccssMathHsfTfA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-1","rubric-cards"],
@@ -2997,10 +2542,8 @@ const activities: Activity[] = [
   }, [
     "Convert the radian angle 7π/6 into exact degree measure. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert the radian angle 7π/6 into exact degree measure. Answer with a single key word, number, tap, or card choice.",
-    "Convert the radian angle 7π/6 into exact degree measure. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, convert the radian angle 7π/6 into exact degree measure. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-reteach", title: "Measure a turn with a unit-circle arc: another way in",
     skillId: S_ccssMathHsfTfA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-1","steps"],
@@ -3008,10 +2551,8 @@ const activities: Activity[] = [
   }, [
     "Anchor every radian conversion to the single landmark π = 180°. From that benchmark, π/2 = 90°, π/3 = 60°, π/4 = 45°, and π/6 = 30° fall out by simple division. Then 135° is just three 45° wedges (3π/4), and 7π/6 is seven 30° wedges (210°). Remember to convert degrees to radians BEFORE multiplying by radius r in s = rθ. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor every radian conversion to the single landmark π = 180°. From that benchmark, π/2 = 90°, π/3 = 60°, π/4 = 45°, and π/6 = 30° fall out by simple division. Then 135° is just three 45° wedges (3π/4), and 7π/6 is seven 30° wedges (210°). Remember to convert degrees to radians BEFORE multiplying by radius r in s = rθ. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor every radian conversion to the single landmark π = 180°. From that benchmark, π/2 = 90°, π/3 = 60°, π/4 = 45°, and π/6 = 30° fall out by simple division. Then 135° is just three 45° wedges (3π/4), and 7π/6 is seven 30° wedges (210°). Remember to convert degrees to radians BEFORE multiplying by radius r in s = rθ. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor every radian conversion to the single landmark π = 180°. From that benchmark, π/2 = 90°, π/3 = 60°, π/4 = 45°, and π/6 = 30° fall out by simple division. Then 135° is just three 45° wedges (3π/4), and 7π/6 is seven 30° wedges (210°). Remember to convert degrees to radians BEFORE multiplying by radius r in s = rθ.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-transfer", title: "Measure a turn with a unit-circle arc: in a CNC robotics workshop",
     skillId: S_ccssMathHsfTfA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3021,10 +2562,8 @@ const activities: Activity[] = [
   }, [
     "A robotic arm of length 0.8 meters sweeps its tip along a circular arc of 1.2 meters. What central angle in radians did the arm rotate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotic arm of length 0.8 meters sweeps its tip along a circular arc of 1.2 meters. What central angle in radians did the arm rotate? Answer with a single key word, number, tap, or card choice.",
-    "A robotic arm of length 0.8 meters sweeps its tip along a circular arc of 1.2 meters. What central angle in radians did the arm rotate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, a robotic arm of length 0.8 meters sweeps its tip along a circular arc of 1.2 meters. What central angle in radians did the arm rotate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-1-show", title: "Measure a turn with a unit-circle arc: show what you know",
     skillId: S_ccssMathHsfTfA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-1","rubric-cards","help-cards"],
@@ -3034,10 +2573,8 @@ const activities: Activity[] = [
   }, [
     "On a circle of radius 12 inches, a central angle measures 150°. Express the angle in exact radians and compute the exact subtended arc length. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a circle of radius 12 inches, a central angle measures 150°. Express the angle in exact radians and compute the exact subtended arc length. Answer with a single key word, number, tap, or card choice.",
-    "On a circle of radius 12 inches, a central angle measures 150°. Express the angle in exact radians and compute the exact subtended arc length. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle radian protractors, flexible arc-length measuring strings, conversion strips, and scientific calculators on the desk, on a circle of radius 12 inches, a central angle measures 150°. Express the angle in exact radians and compute the exact subtended arc length. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-instruction", title: "Extend trigonometric values around the unit circle: worked example",
     skillId: S_ccssMathHsfTfA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-2","steps"],
@@ -3045,10 +2582,8 @@ const activities: Activity[] = [
   }, [
     "Right triangles handle only acute angles between 0 and π/2, but the unit circle x^2 + y^2 = 1 extends sine, cosine, and tangent to all real numbers. Starting at (1, 0), wrap any real radian measure θ counterclockwise if θ > 0 (or clockwise if θ < 0) to reach terminal point (x, y). By definition, cos(θ) = x, sin(θ) = y, and tan(θ) = y / x whenever x ≠ 0. Because you may wind around the circle any number of revolutions in either direction, every real number defines a unique coordinate point. Follow the worked example step by step; replay or pause any part before continuing.",
     "Right triangles handle only acute angles between 0 and π/2, but the unit circle x^2 + y^2 = 1 extends sine, cosine, and tangent to all real numbers. Starting at (1, 0), wrap any real radian measure θ counterclockwise if θ > 0 (or clockwise if θ < 0) to reach terminal point (x, y). By definition, cos(θ) = x, sin(θ) = y, and tan(θ) = y / x whenever x ≠ 0. Because you may wind around the circle any number of revolutions in either direction, every real number defines a unique coordinate point. Listen or read along; use a key word, tap, or card when ready.",
-    "Right triangles handle only acute angles between 0 and π/2, but the unit circle x^2 + y^2 = 1 extends sine, cosine, and tangent to all real numbers. Starting at (1, 0), wrap any real radian measure θ counterclockwise if θ > 0 (or clockwise if θ < 0) to reach terminal point (x, y). By definition, cos(θ) = x, sin(θ) = y, and tan(θ) = y / x whenever x ≠ 0. Because you may wind around the circle any number of revolutions in either direction, every real number defines a unique coordinate point. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Right triangles handle only acute angles between 0 and π/2, but the unit circle x^2 + y^2 = 1 extends sine, cosine, and tangent to all real numbers. Starting at (1, 0), wrap any real radian measure θ counterclockwise if θ > 0 (or clockwise if θ < 0) to reach terminal point (x, y). By definition, cos(θ) = x, sin(θ) = y, and tan(θ) = y / x whenever x ≠ 0. Because you may wind around the circle any number of revolutions in either direction, every real number defines a unique coordinate point.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-guided", title: "Extend trigonometric values around the unit circle: guided practice",
     skillId: S_ccssMathHsfTfA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-2","steps"],
@@ -3057,10 +2592,8 @@ const activities: Activity[] = [
   }, [
     "A real angle θ terminates at the unit-circle point (-5/13, 12/13) in Quadrant II. State cos(θ) and sin(θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A real angle θ terminates at the unit-circle point (-5/13, 12/13) in Quadrant II. State cos(θ) and sin(θ). Answer with a single key word, number, tap, or card choice.",
-    "A real angle θ terminates at the unit-circle point (-5/13, 12/13) in Quadrant II. State cos(θ) and sin(θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, a real angle θ terminates at the unit-circle point (-5/13, 12/13) in Quadrant II. State cos(θ) and sin(θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-independent", title: "Extend trigonometric values around the unit circle: independent check",
     skillId: S_ccssMathHsfTfA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-2"],
@@ -3069,10 +2602,8 @@ const activities: Activity[] = [
   }, [
     "Rotating counterclockwise by θ = 3π/2 radians from (1, 0) reaches (0, -1). What are cos(3π/2), sin(3π/2), and tan(3π/2)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rotating counterclockwise by θ = 3π/2 radians from (1, 0) reaches (0, -1). What are cos(3π/2), sin(3π/2), and tan(3π/2)? Answer with a single key word, number, tap, or card choice.",
-    "Rotating counterclockwise by θ = 3π/2 radians from (1, 0) reaches (0, -1). What are cos(3π/2), sin(3π/2), and tan(3π/2)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, rotating counterclockwise by θ = 3π/2 radians from (1, 0) reaches (0, -1). What are cos(3π/2), sin(3π/2), and tan(3π/2)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-match", title: "Extend trigonometric values around the unit circle: sort and match",
     skillId: S_ccssMathHsfTfA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-2"],
@@ -3086,10 +2617,8 @@ const activities: Activity[] = [
   }, [
     "Match each radian turn on the left to its exact unit-circle terminal point (cos θ, sin θ) on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each radian turn on the left to its exact unit-circle terminal point (cos θ, sin θ) on the right. Tap, slide, or name each matching pair.",
-    "Match each radian turn on the left to its exact unit-circle terminal point (cos θ, sin θ) on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, match each radian turn on the left to its exact unit-circle terminal point (cos θ, sin θ) on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-check", title: "Extend trigonometric values around the unit circle: formative check",
     skillId: S_ccssMathHsfTfA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-2","rubric-cards"],
@@ -3098,10 +2627,8 @@ const activities: Activity[] = [
   }, [
     "If an angle θ terminates in Quadrant III on the unit circle, what are the signs of cos(θ), sin(θ), and tan(θ)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If an angle θ terminates in Quadrant III on the unit circle, what are the signs of cos(θ), sin(θ), and tan(θ)? Answer with a single key word, number, tap, or card choice.",
-    "If an angle θ terminates in Quadrant III on the unit circle, what are the signs of cos(θ), sin(θ), and tan(θ)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, if an angle θ terminates in Quadrant III on the unit circle, what are the signs of cos(θ), sin(θ), and tan(θ)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-reteach", title: "Extend trigonometric values around the unit circle: another way in",
     skillId: S_ccssMathHsfTfA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-2","steps"],
@@ -3109,10 +2636,8 @@ const activities: Activity[] = [
   }, [
     "Walk around the four compass points of the unit circle in quarter-turns of π/2: 0 is East at (1, 0), π/2 is North at (0, 1), π is West at (-1, 0), and 3π/2 is South at (0, -1). Positive angles march counterclockwise; negative angles march clockwise; angles larger than 2π simply keep looping around the circle—so 3π makes one full loop (2π) plus a half-turn (π) to land West at (-1, 0). Follow the worked example step by step; replay or pause any part before continuing.",
     "Walk around the four compass points of the unit circle in quarter-turns of π/2: 0 is East at (1, 0), π/2 is North at (0, 1), π is West at (-1, 0), and 3π/2 is South at (0, -1). Positive angles march counterclockwise; negative angles march clockwise; angles larger than 2π simply keep looping around the circle—so 3π makes one full loop (2π) plus a half-turn (π) to land West at (-1, 0). Listen or read along; use a key word, tap, or card when ready.",
-    "Walk around the four compass points of the unit circle in quarter-turns of π/2: 0 is East at (1, 0), π/2 is North at (0, 1), π is West at (-1, 0), and 3π/2 is South at (0, -1). Positive angles march counterclockwise; negative angles march clockwise; angles larger than 2π simply keep looping around the circle—so 3π makes one full loop (2π) plus a half-turn (π) to land West at (-1, 0). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Walk around the four compass points of the unit circle in quarter-turns of π/2: 0 is East at (1, 0), π/2 is North at (0, 1), π is West at (-1, 0), and 3π/2 is South at (0, -1). Positive angles march counterclockwise; negative angles march clockwise; angles larger than 2π simply keep looping around the circle—so 3π makes one full loop (2π) plus a half-turn (π) to land West at (-1, 0).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-transfer", title: "Extend trigonometric values around the unit circle: in a wind-turbine monitoring system",
     skillId: S_ccssMathHsfTfA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3122,10 +2647,8 @@ const activities: Activity[] = [
   }, [
     "A blade tip begins at (1, 0) on a normalized unit-circle display and turns counterclockwise through θ = 3π radians. Where does the tip finish, and what is cos(3π)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A blade tip begins at (1, 0) on a normalized unit-circle display and turns counterclockwise through θ = 3π radians. Where does the tip finish, and what is cos(3π)? Answer with a single key word, number, tap, or card choice.",
-    "A blade tip begins at (1, 0) on a normalized unit-circle display and turns counterclockwise through θ = 3π radians. Where does the tip finish, and what is cos(3π)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, a blade tip begins at (1, 0) on a normalized unit-circle display and turns counterclockwise through θ = 3π radians. Where does the tip finish, and what is cos(3π)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-2-show", title: "Extend trigonometric values around the unit circle: show what you know",
     skillId: S_ccssMathHsfTfA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-2","rubric-cards","help-cards"],
@@ -3135,10 +2658,8 @@ const activities: Activity[] = [
   }, [
     "An angle θ winds clockwise from (1, 0) to the unit-circle point (3/5, -4/5) in Quadrant IV. State cos(θ), sin(θ), and tan(θ), and justify that the point lies on the unit circle. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An angle θ winds clockwise from (1, 0) to the unit-circle point (3/5, -4/5) in Quadrant IV. State cos(θ), sin(θ), and tan(θ), and justify that the point lies on the unit circle. Answer with a single key word, number, tap, or card choice.",
-    "An angle θ winds clockwise from (1, 0) to the unit-circle point (3/5, -4/5) in Quadrant IV. State cos(θ), sin(θ), and tan(θ), and justify that the point lies on the unit circle. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated unit-circle coordinate plates, rotating radius pointers, quadrant sign charts, and dry-erase boards on the desk, an angle θ winds clockwise from (1, 0) to the unit-circle point (3/5, -4/5) in Quadrant IV. State cos(θ), sin(θ), and tan(θ), and justify that the point lies on the unit circle. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-instruction", title: "Find exact values with special triangles and symmetry: worked example",
     skillId: S_ccssMathHsfTfA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-3","steps"],
@@ -3146,10 +2667,8 @@ const activities: Activity[] = [
   }, [
     "Two special right triangles fit inside the unit circle to yield exact trigonometric values: the 45°-45°-90° triangle gives (√2/2, √2/2) at π/4, while half an equilateral triangle gives (√3/2, 1/2) at π/6 and (1/2, √3/2) at π/3. Reflecting a Quadrant I point (c, s) across the axes gives every counterpart around the circle: π - x in Quadrant II has (-c, s), π + x in Quadrant III has (-c, -s), and 2π - x in Quadrant IV has (c, -s). Follow the worked example step by step; replay or pause any part before continuing.",
     "Two special right triangles fit inside the unit circle to yield exact trigonometric values: the 45°-45°-90° triangle gives (√2/2, √2/2) at π/4, while half an equilateral triangle gives (√3/2, 1/2) at π/6 and (1/2, √3/2) at π/3. Reflecting a Quadrant I point (c, s) across the axes gives every counterpart around the circle: π - x in Quadrant II has (-c, s), π + x in Quadrant III has (-c, -s), and 2π - x in Quadrant IV has (c, -s). Listen or read along; use a key word, tap, or card when ready.",
-    "Two special right triangles fit inside the unit circle to yield exact trigonometric values: the 45°-45°-90° triangle gives (√2/2, √2/2) at π/4, while half an equilateral triangle gives (√3/2, 1/2) at π/6 and (1/2, √3/2) at π/3. Reflecting a Quadrant I point (c, s) across the axes gives every counterpart around the circle: π - x in Quadrant II has (-c, s), π + x in Quadrant III has (-c, -s), and 2π - x in Quadrant IV has (c, -s). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Two special right triangles fit inside the unit circle to yield exact trigonometric values: the 45°-45°-90° triangle gives (√2/2, √2/2) at π/4, while half an equilateral triangle gives (√3/2, 1/2) at π/6 and (1/2, √3/2) at π/3. Reflecting a Quadrant I point (c, s) across the axes gives every counterpart around the circle: π - x in Quadrant II has (-c, s), π + x in Quadrant III has (-c, -s), and 2π - x in Quadrant IV has (c, -s).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-guided", title: "Find exact values with special triangles and symmetry: guided practice",
     skillId: S_ccssMathHsfTfA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-3","steps"],
@@ -3158,10 +2677,8 @@ const activities: Activity[] = [
   }, [
     "Use the π/6 reference triangle and Quadrant II symmetry (π - π/6 = 5π/6) to find exact values of cos(5π/6) and sin(5π/6). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the π/6 reference triangle and Quadrant II symmetry (π - π/6 = 5π/6) to find exact values of cos(5π/6) and sin(5π/6). Answer with a single key word, number, tap, or card choice.",
-    "Use the π/6 reference triangle and Quadrant II symmetry (π - π/6 = 5π/6) to find exact values of cos(5π/6) and sin(5π/6). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, use the π/6 reference triangle and Quadrant II symmetry (π - π/6 = 5π/6) to find exact values of cos(5π/6) and sin(5π/6). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-independent", title: "Find exact values with special triangles and symmetry: independent check",
     skillId: S_ccssMathHsfTfA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-3"],
@@ -3170,10 +2687,8 @@ const activities: Activity[] = [
   }, [
     "Use the special π/4 triangle and Quadrant III reflection (π + π/4) to evaluate tan(5π/4) exactly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the special π/4 triangle and Quadrant III reflection (π + π/4) to evaluate tan(5π/4) exactly. Answer with a single key word, number, tap, or card choice.",
-    "Use the special π/4 triangle and Quadrant III reflection (π + π/4) to evaluate tan(5π/4) exactly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, use the special π/4 triangle and Quadrant III reflection (π + π/4) to evaluate tan(5π/4) exactly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-match", title: "Find exact values with special triangles and symmetry: sort and match",
     skillId: S_ccssMathHsfTfA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-3"],
@@ -3187,10 +2702,8 @@ const activities: Activity[] = [
   }, [
     "Match each exact special-angle trigonometric expression on the left to its exact simplified value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each exact special-angle trigonometric expression on the left to its exact simplified value on the right. Tap, slide, or name each matching pair.",
-    "Match each exact special-angle trigonometric expression on the left to its exact simplified value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, match each exact special-angle trigonometric expression on the left to its exact simplified value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-check", title: "Find exact values with special triangles and symmetry: formative check",
     skillId: S_ccssMathHsfTfA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-3","rubric-cards"],
@@ -3199,10 +2712,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an acute angle x satisfies cos(x) = 0.6 and sin(x) = 0.8. Using unit-circle reflections, what are cos(π + x) and sin(2π - x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an acute angle x satisfies cos(x) = 0.6 and sin(x) = 0.8. Using unit-circle reflections, what are cos(π + x) and sin(2π - x)? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an acute angle x satisfies cos(x) = 0.6 and sin(x) = 0.8. Using unit-circle reflections, what are cos(π + x) and sin(2π - x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, suppose an acute angle x satisfies cos(x) = 0.6 and sin(x) = 0.8. Using unit-circle reflections, what are cos(π + x) and sin(2π - x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-reteach", title: "Find exact values with special triangles and symmetry: another way in",
     skillId: S_ccssMathHsfTfA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-3","steps"],
@@ -3210,10 +2721,8 @@ const activities: Activity[] = [
   }, [
     "Always execute a quick two-step routine for any special angle: Step 1, read the denominator to grab the reference coordinates from Quadrant I (denominator 6 means wide-and-short (√3/2, 1/2); denominator 4 means balanced (√2/2, √2/2); denominator 3 means narrow-and-tall (1/2, √3/2)). Step 2, locate the quadrant to attach + or - signs to x and y. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always execute a quick two-step routine for any special angle: Step 1, read the denominator to grab the reference coordinates from Quadrant I (denominator 6 means wide-and-short (√3/2, 1/2); denominator 4 means balanced (√2/2, √2/2); denominator 3 means narrow-and-tall (1/2, √3/2)). Step 2, locate the quadrant to attach + or - signs to x and y. Listen or read along; use a key word, tap, or card when ready.",
-    "Always execute a quick two-step routine for any special angle: Step 1, read the denominator to grab the reference coordinates from Quadrant I (denominator 6 means wide-and-short (√3/2, 1/2); denominator 4 means balanced (√2/2, √2/2); denominator 3 means narrow-and-tall (1/2, √3/2)). Step 2, locate the quadrant to attach + or - signs to x and y. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always execute a quick two-step routine for any special angle: Step 1, read the denominator to grab the reference coordinates from Quadrant I (denominator 6 means wide-and-short (√3/2, 1/2); denominator 4 means balanced (√2/2, √2/2); denominator 3 means narrow-and-tall (1/2, √3/2)). Step 2, locate the quadrant to attach + or - signs to x and y.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-transfer", title: "Find exact values with special triangles and symmetry: in a surveying optics station",
     skillId: S_ccssMathHsfTfA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3223,10 +2732,8 @@ const activities: Activity[] = [
   }, [
     "A laser dial of radius 10 meters aims at angle θ = 4π/3 radians (π + π/3). What are the exact target coordinates (10 cos θ, 10 sin θ)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A laser dial of radius 10 meters aims at angle θ = 4π/3 radians (π + π/3). What are the exact target coordinates (10 cos θ, 10 sin θ)? Answer with a single key word, number, tap, or card choice.",
-    "A laser dial of radius 10 meters aims at angle θ = 4π/3 radians (π + π/3). What are the exact target coordinates (10 cos θ, 10 sin θ)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, a laser dial of radius 10 meters aims at angle θ = 4π/3 radians (π + π/3). What are the exact target coordinates (10 cos θ, 10 sin θ)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-3-show", title: "Find exact values with special triangles and symmetry: show what you know",
     skillId: S_ccssMathHsfTfA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-3","rubric-cards","help-cards"],
@@ -3236,10 +2743,8 @@ const activities: Activity[] = [
   }, [
     "Use special triangles and unit-circle symmetry to compute both cos(11π/6) + sin(4π/3) and tan(2π/3) exactly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use special triangles and unit-circle symmetry to compute both cos(11π/6) + sin(4π/3) and tan(2π/3) exactly. Answer with a single key word, number, tap, or card choice.",
-    "Use special triangles and unit-circle symmetry to compute both cos(11π/6) + sin(4π/3) and tan(2π/3) exactly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-60-90 and 45-45-90 triangle cutouts, unit-circle reflection overlays, exact-radical cards, and dry-erase boards on the desk, use special triangles and unit-circle symmetry to compute both cos(11π/6) + sin(4π/3) and tan(2π/3) exactly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-instruction", title: "Explain repeated and reflected trigonometric values: worked example",
     skillId: S_ccssMathHsfTfA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-4","steps"],
@@ -3247,10 +2752,8 @@ const activities: Activity[] = [
   }, [
     "Unit-circle geometry directly proves the symmetry and periodicity of trigonometric functions. Turning clockwise by -θ reflects (cos θ, sin θ) across the x-axis to (cos θ, -sin θ), proving cosine is EVEN (cos(-θ) = cos θ) while sine and tangent are ODD (sin(-θ) = -sin θ and tan(-θ) = -tan θ). Adding one full revolution 2π returns to the identical point, giving sine and cosine period 2π; adding a half-turn π moves (x, y) to (-x, -y), preserving y/x and giving tangent period π. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unit-circle geometry directly proves the symmetry and periodicity of trigonometric functions. Turning clockwise by -θ reflects (cos θ, sin θ) across the x-axis to (cos θ, -sin θ), proving cosine is EVEN (cos(-θ) = cos θ) while sine and tangent are ODD (sin(-θ) = -sin θ and tan(-θ) = -tan θ). Adding one full revolution 2π returns to the identical point, giving sine and cosine period 2π; adding a half-turn π moves (x, y) to (-x, -y), preserving y/x and giving tangent period π. Listen or read along; use a key word, tap, or card when ready.",
-    "Unit-circle geometry directly proves the symmetry and periodicity of trigonometric functions. Turning clockwise by -θ reflects (cos θ, sin θ) across the x-axis to (cos θ, -sin θ), proving cosine is EVEN (cos(-θ) = cos θ) while sine and tangent are ODD (sin(-θ) = -sin θ and tan(-θ) = -tan θ). Adding one full revolution 2π returns to the identical point, giving sine and cosine period 2π; adding a half-turn π moves (x, y) to (-x, -y), preserving y/x and giving tangent period π. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Unit-circle geometry directly proves the symmetry and periodicity of trigonometric functions. Turning clockwise by -θ reflects (cos θ, sin θ) across the x-axis to (cos θ, -sin θ), proving cosine is EVEN (cos(-θ) = cos θ) while sine and tangent are ODD (sin(-θ) = -sin θ and tan(-θ) = -tan θ). Adding one full revolution 2π returns to the identical point, giving sine and cosine period 2π; adding a half-turn π moves (x, y) to (-x, -y), preserving y/x and giving tangent period π.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-guided", title: "Explain repeated and reflected trigonometric values: guided practice",
     skillId: S_ccssMathHsfTfA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-4","steps"],
@@ -3259,10 +2762,8 @@ const activities: Activity[] = [
   }, [
     "Given cos(α) = 0.28 and sin(α) = 0.96, apply even and odd unit-circle symmetry to determine cos(-α) and sin(-α). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given cos(α) = 0.28 and sin(α) = 0.96, apply even and odd unit-circle symmetry to determine cos(-α) and sin(-α). Answer with a single key word, number, tap, or card choice.",
-    "Given cos(α) = 0.28 and sin(α) = 0.96, apply even and odd unit-circle symmetry to determine cos(-α) and sin(-α). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, given cos(α) = 0.28 and sin(α) = 0.96, apply even and odd unit-circle symmetry to determine cos(-α) and sin(-α). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-independent", title: "Explain repeated and reflected trigonometric values: independent check",
     skillId: S_ccssMathHsfTfA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-4"],
@@ -3271,10 +2772,8 @@ const activities: Activity[] = [
   }, [
     "Why does tan(θ) have fundamental period π instead of 2π? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does tan(θ) have fundamental period π instead of 2π? Answer with a single key word, number, tap, or card choice.",
-    "Why does tan(θ) have fundamental period π instead of 2π? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, why does tan(θ) have fundamental period π instead of 2π? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-match", title: "Explain repeated and reflected trigonometric values: sort and match",
     skillId: S_ccssMathHsfTfA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-4"],
@@ -3288,10 +2787,8 @@ const activities: Activity[] = [
   }, [
     "Match each trigonometric identity on the left to the geometric unit-circle reason behind it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each trigonometric identity on the left to the geometric unit-circle reason behind it on the right. Tap, slide, or name each matching pair.",
-    "Match each trigonometric identity on the left to the geometric unit-circle reason behind it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, match each trigonometric identity on the left to the geometric unit-circle reason behind it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-check", title: "Explain repeated and reflected trigonometric values: formative check",
     skillId: S_ccssMathHsfTfA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-4","rubric-cards"],
@@ -3300,10 +2797,8 @@ const activities: Activity[] = [
   }, [
     "Use periodicity and odd symmetry to find the exact value of sin(-13π/6). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use periodicity and odd symmetry to find the exact value of sin(-13π/6). Answer with a single key word, number, tap, or card choice.",
-    "Use periodicity and odd symmetry to find the exact value of sin(-13π/6). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, use periodicity and odd symmetry to find the exact value of sin(-13π/6). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-reteach", title: "Explain repeated and reflected trigonometric values: another way in",
     skillId: S_ccssMathHsfTfA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-a-4","steps"],
@@ -3311,10 +2806,8 @@ const activities: Activity[] = [
   }, [
     "Fold a drawn unit circle along the horizontal x-axis so the top and bottom halves meet: +θ lands directly on top of -θ. Because they share the exact same horizontal position, cos(-θ) = cos(θ) never flips sign; because one sits above the axis and the other sits equally far below, sin(-θ) = -sin(θ) always flips sign. For huge angles like -13π/6, add or subtract multiples of 2π (= 12π/6) first to shrink the angle down to -π/6. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fold a drawn unit circle along the horizontal x-axis so the top and bottom halves meet: +θ lands directly on top of -θ. Because they share the exact same horizontal position, cos(-θ) = cos(θ) never flips sign; because one sits above the axis and the other sits equally far below, sin(-θ) = -sin(θ) always flips sign. For huge angles like -13π/6, add or subtract multiples of 2π (= 12π/6) first to shrink the angle down to -π/6. Listen or read along; use a key word, tap, or card when ready.",
-    "Fold a drawn unit circle along the horizontal x-axis so the top and bottom halves meet: +θ lands directly on top of -θ. Because they share the exact same horizontal position, cos(-θ) = cos(θ) never flips sign; because one sits above the axis and the other sits equally far below, sin(-θ) = -sin(θ) always flips sign. For huge angles like -13π/6, add or subtract multiples of 2π (= 12π/6) first to shrink the angle down to -π/6. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Fold a drawn unit circle along the horizontal x-axis so the top and bottom halves meet: +θ lands directly on top of -θ. Because they share the exact same horizontal position, cos(-θ) = cos(θ) never flips sign; because one sits above the axis and the other sits equally far below, sin(-θ) = -sin(θ) always flips sign. For huge angles like -13π/6, add or subtract multiples of 2π (= 12π/6) first to shrink the angle down to -π/6.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-transfer", title: "Explain repeated and reflected trigonometric values: in an alternating-current electronics lab",
     skillId: S_ccssMathHsfTfA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3324,10 +2817,8 @@ const activities: Activity[] = [
   }, [
     "An AC voltage wave V(t) = 12 cos(t) is read at t = π/3, t = -π/3, and t = 7π/3 radians. Using even symmetry and 2π-periodicity, what are all three voltages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An AC voltage wave V(t) = 12 cos(t) is read at t = π/3, t = -π/3, and t = 7π/3 radians. Using even symmetry and 2π-periodicity, what are all three voltages? Answer with a single key word, number, tap, or card choice.",
-    "An AC voltage wave V(t) = 12 cos(t) is read at t = π/3, t = -π/3, and t = 7π/3 radians. Using even symmetry and 2π-periodicity, what are all three voltages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, an AC voltage wave V(t) = 12 cos(t) is read at t = π/3, t = -π/3, and t = 7π/3 radians. Using even symmetry and 2π-periodicity, what are all three voltages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-a-4-show", title: "Explain repeated and reflected trigonometric values: show what you know",
     skillId: S_ccssMathHsfTfA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-a-4","rubric-cards","help-cards"],
@@ -3337,10 +2828,8 @@ const activities: Activity[] = [
   }, [
     "Use periodicity and even/odd symmetry to evaluate cos(9π/4) + tan(-3π/4) exactly, and identify which of sine, cosine, or tangent is even. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use periodicity and even/odd symmetry to evaluate cos(9π/4) + tan(-3π/4) exactly, and identify which of sine, cosine, or tangent is even. Answer with a single key word, number, tap, or card choice.",
-    "Use periodicity and even/odd symmetry to evaluate cos(9π/4) + tan(-3π/4) exactly, and identify which of sine, cosine, or tangent is even. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle folding transparencies, periodic wave strips, even-odd symmetry charts, and graphing calculators on the desk, use periodicity and even/odd symmetry to evaluate cos(9π/4) + tan(-3π/4) exactly, and identify which of sine, cosine, or tangent is even. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-instruction", title: "Build a model for a repeating phenomenon: worked example",
     skillId: S_ccssMathHsfTfB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-5","steps"],
@@ -3348,10 +2837,8 @@ const activities: Activity[] = [
   }, [
     "Repeating real-world cycles are modeled by y = A sin(B(t - C)) + D or y = A cos(B(t - C)) + D. Compute parameters straight from extreme values: midline D = (max + min)/2, amplitude |A| = (max - min)/2, and frequency parameter B = 2π / P where P is the period of one complete cycle. Choose positive cosine when starting at a peak, negative cosine when starting at a trough, and sine when starting on the midline moving upward (+A) or downward (-A). Follow the worked example step by step; replay or pause any part before continuing.",
     "Repeating real-world cycles are modeled by y = A sin(B(t - C)) + D or y = A cos(B(t - C)) + D. Compute parameters straight from extreme values: midline D = (max + min)/2, amplitude |A| = (max - min)/2, and frequency parameter B = 2π / P where P is the period of one complete cycle. Choose positive cosine when starting at a peak, negative cosine when starting at a trough, and sine when starting on the midline moving upward (+A) or downward (-A). Listen or read along; use a key word, tap, or card when ready.",
-    "Repeating real-world cycles are modeled by y = A sin(B(t - C)) + D or y = A cos(B(t - C)) + D. Compute parameters straight from extreme values: midline D = (max + min)/2, amplitude |A| = (max - min)/2, and frequency parameter B = 2π / P where P is the period of one complete cycle. Choose positive cosine when starting at a peak, negative cosine when starting at a trough, and sine when starting on the midline moving upward (+A) or downward (-A). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Repeating real-world cycles are modeled by y = A sin(B(t - C)) + D or y = A cos(B(t - C)) + D. Compute parameters straight from extreme values: midline D = (max + min)/2, amplitude |A| = (max - min)/2, and frequency parameter B = 2π / P where P is the period of one complete cycle. Choose positive cosine when starting at a peak, negative cosine when starting at a trough, and sine when starting on the midline moving upward (+A) or downward (-A).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-guided", title: "Build a model for a repeating phenomenon: guided practice",
     skillId: S_ccssMathHsfTfB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-5","steps"],
@@ -3360,10 +2847,8 @@ const activities: Activity[] = [
   }, [
     "A harbor buoy rises and falls between 2 meters and 10 meters, completing one full cycle every 8 seconds. Find its amplitude A, midline D, and frequency parameter B = 2π / P. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A harbor buoy rises and falls between 2 meters and 10 meters, completing one full cycle every 8 seconds. Find its amplitude A, midline D, and frequency parameter B = 2π / P. Answer with a single key word, number, tap, or card choice.",
-    "A harbor buoy rises and falls between 2 meters and 10 meters, completing one full cycle every 8 seconds. Find its amplitude A, midline D, and frequency parameter B = 2π / P. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, a harbor buoy rises and falls between 2 meters and 10 meters, completing one full cycle every 8 seconds. Find its amplitude A, midline D, and frequency parameter B = 2π / P. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-independent", title: "Build a model for a repeating phenomenon: independent check",
     skillId: S_ccssMathHsfTfB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-5"],
@@ -3372,10 +2857,8 @@ const activities: Activity[] = [
   }, [
     "A Ferris wheel of radius 15 m has its center 18 m above ground and completes one revolution every 40 seconds. If a rider boards at the lowest point (3 m) at t = 0, which cosine function models height h(t)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Ferris wheel of radius 15 m has its center 18 m above ground and completes one revolution every 40 seconds. If a rider boards at the lowest point (3 m) at t = 0, which cosine function models height h(t)? Answer with a single key word, number, tap, or card choice.",
-    "A Ferris wheel of radius 15 m has its center 18 m above ground and completes one revolution every 40 seconds. If a rider boards at the lowest point (3 m) at t = 0, which cosine function models height h(t)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, a Ferris wheel of radius 15 m has its center 18 m above ground and completes one revolution every 40 seconds. If a rider boards at the lowest point (3 m) at t = 0, which cosine function models height h(t)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-match", title: "Build a model for a repeating phenomenon: sort and match",
     skillId: S_ccssMathHsfTfB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-5"],
@@ -3389,10 +2872,8 @@ const activities: Activity[] = [
   }, [
     "Match each periodic cycle description on the left to its exact sinusoidal parameters or formula on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each periodic cycle description on the left to its exact sinusoidal parameters or formula on the right. Tap, slide, or name each matching pair.",
-    "Match each periodic cycle description on the left to its exact sinusoidal parameters or formula on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, match each periodic cycle description on the left to its exact sinusoidal parameters or formula on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-check", title: "Build a model for a repeating phenomenon: formative check",
     skillId: S_ccssMathHsfTfB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-5","rubric-cards"],
@@ -3401,10 +2882,8 @@ const activities: Activity[] = [
   }, [
     "A city's mean temperature cycles from a low of 4°C to a high of 28°C over 12 months, beginning at its midline 16°C and warming upward at t = 0. Which model fits T(t)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city's mean temperature cycles from a low of 4°C to a high of 28°C over 12 months, beginning at its midline 16°C and warming upward at t = 0. Which model fits T(t)? Answer with a single key word, number, tap, or card choice.",
-    "A city's mean temperature cycles from a low of 4°C to a high of 28°C over 12 months, beginning at its midline 16°C and warming upward at t = 0. Which model fits T(t)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, a city's mean temperature cycles from a low of 4°C to a high of 28°C over 12 months, beginning at its midline 16°C and warming upward at t = 0. Which model fits T(t)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-reteach", title: "Build a model for a repeating phenomenon: another way in",
     skillId: S_ccssMathHsfTfB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-5","steps"],
@@ -3412,10 +2891,8 @@ const activities: Activity[] = [
   }, [
     "Always run a three-point sanity check at t = 0, t = P/4, and t = P/2 after writing a sinusoidal model. For the Ferris wheel with P = 40, check h(0) = -15 cos(0) + 18 = 3 m (bottom), h(10) = -15 cos(π/2) + 18 = 18 m (midline climbing), and h(20) = -15 cos(π) + 18 = 33 m (top). That 10-second check catches a wrong sign, wrong B, or doubled amplitude immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always run a three-point sanity check at t = 0, t = P/4, and t = P/2 after writing a sinusoidal model. For the Ferris wheel with P = 40, check h(0) = -15 cos(0) + 18 = 3 m (bottom), h(10) = -15 cos(π/2) + 18 = 18 m (midline climbing), and h(20) = -15 cos(π) + 18 = 33 m (top). That 10-second check catches a wrong sign, wrong B, or doubled amplitude immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Always run a three-point sanity check at t = 0, t = P/4, and t = P/2 after writing a sinusoidal model. For the Ferris wheel with P = 40, check h(0) = -15 cos(0) + 18 = 3 m (bottom), h(10) = -15 cos(π/2) + 18 = 18 m (midline climbing), and h(20) = -15 cos(π) + 18 = 33 m (top). That 10-second check catches a wrong sign, wrong B, or doubled amplitude immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always run a three-point sanity check at t = 0, t = P/4, and t = P/2 after writing a sinusoidal model. For the Ferris wheel with P = 40, check h(0) = -15 cos(0) + 18 = 3 m (bottom), h(10) = -15 cos(π/2) + 18 = 18 m (midline climbing), and h(20) = -15 cos(π) + 18 = 33 m (top). That 10-second check catches a wrong sign, wrong B, or doubled amplitude immediately.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-transfer", title: "Build a model for a repeating phenomenon: at an oceanography tide gauge",
     skillId: S_ccssMathHsfTfB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3425,10 +2902,8 @@ const activities: Activity[] = [
   }, [
     "Channel depth hits high tide 9.4 m at t = 0 hours, drops to low tide 3.4 m at t = 6 hours, and returns to 9.4 m at t = 12 hours. Write d(t) and compute depth at t = 2 hours. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Channel depth hits high tide 9.4 m at t = 0 hours, drops to low tide 3.4 m at t = 6 hours, and returns to 9.4 m at t = 12 hours. Write d(t) and compute depth at t = 2 hours. Answer with a single key word, number, tap, or card choice.",
-    "Channel depth hits high tide 9.4 m at t = 0 hours, drops to low tide 3.4 m at t = 6 hours, and returns to 9.4 m at t = 12 hours. Write d(t) and compute depth at t = 2 hours. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, channel depth hits high tide 9.4 m at t = 0 hours, drops to low tide 3.4 m at t = 6 hours, and returns to 9.4 m at t = 12 hours. Write d(t) and compute depth at t = 2 hours. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-5-show", title: "Build a model for a repeating phenomenon: show what you know",
     skillId: S_ccssMathHsfTfB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-5","rubric-cards","help-cards"],
@@ -3438,10 +2913,8 @@ const activities: Activity[] = [
   }, [
     "An engine piston oscillates with period 0.5 seconds, midline 20 cm, and amplitude 6 cm, starting at its maximum position 26 cm at t = 0. Write y(t) and evaluate y(0.25). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engine piston oscillates with period 0.5 seconds, midline 20 cm, and amplitude 6 cm, starting at its maximum position 26 cm at t = 0. Write y(t) and evaluate y(0.25). Answer with a single key word, number, tap, or card choice.",
-    "An engine piston oscillates with period 0.5 seconds, midline 20 cm, and amplitude 6 cm, starting at its maximum position 26 cm at t = 0. Write y(t) and evaluate y(0.25). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sinusoidal parameter cards (amplitude, midline, period), periodic data charts, and graphing calculators on the desk, an engine piston oscillates with period 0.5 seconds, midline 20 cm, and amplitude 6 cm, starting at its maximum position 26 cm at t = 0. Write y(t) and evaluate y(0.25). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-instruction", title: "Choose a branch for an inverse trigonometric function: worked example",
     skillId: S_ccssMathHsfTfB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-6","steps"],
@@ -3449,10 +2922,8 @@ const activities: Activity[] = [
   }, [
     "Sine, cosine, and tangent repeat values infinitely often, so each must be restricted to a single monotonic interval before defining an inverse function. Sine is restricted to [-π/2, π/2] (strictly increasing from -1 to 1), cosine is restricted to [0, π] (strictly decreasing from 1 to -1), and tangent is restricted to (-π/2, π/2) (strictly increasing across all reals). Those restricted domains become the exact output ranges of arcsin, arccos, and arctan, guaranteeing one unambiguous principal angle for every valid input. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sine, cosine, and tangent repeat values infinitely often, so each must be restricted to a single monotonic interval before defining an inverse function. Sine is restricted to [-π/2, π/2] (strictly increasing from -1 to 1), cosine is restricted to [0, π] (strictly decreasing from 1 to -1), and tangent is restricted to (-π/2, π/2) (strictly increasing across all reals). Those restricted domains become the exact output ranges of arcsin, arccos, and arctan, guaranteeing one unambiguous principal angle for every valid input. Listen or read along; use a key word, tap, or card when ready.",
-    "Sine, cosine, and tangent repeat values infinitely often, so each must be restricted to a single monotonic interval before defining an inverse function. Sine is restricted to [-π/2, π/2] (strictly increasing from -1 to 1), cosine is restricted to [0, π] (strictly decreasing from 1 to -1), and tangent is restricted to (-π/2, π/2) (strictly increasing across all reals). Those restricted domains become the exact output ranges of arcsin, arccos, and arctan, guaranteeing one unambiguous principal angle for every valid input. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Sine, cosine, and tangent repeat values infinitely often, so each must be restricted to a single monotonic interval before defining an inverse function. Sine is restricted to [-π/2, π/2] (strictly increasing from -1 to 1), cosine is restricted to [0, π] (strictly decreasing from 1 to -1), and tangent is restricted to (-π/2, π/2) (strictly increasing across all reals). Those restricted domains become the exact output ranges of arcsin, arccos, and arctan, guaranteeing one unambiguous principal angle for every valid input.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-guided", title: "Choose a branch for an inverse trigonometric function: guided practice",
     skillId: S_ccssMathHsfTfB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-6","steps"],
@@ -3461,10 +2932,8 @@ const activities: Activity[] = [
   }, [
     "Why is cos(x) restricted to [0, π] instead of [-π/2, π/2] when constructing arccos(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is cos(x) restricted to [0, π] instead of [-π/2, π/2] when constructing arccos(x)? Answer with a single key word, number, tap, or card choice.",
-    "Why is cos(x) restricted to [0, π] instead of [-π/2, π/2] when constructing arccos(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, why is cos(x) restricted to [0, π] instead of [-π/2, π/2] when constructing arccos(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-independent", title: "Choose a branch for an inverse trigonometric function: independent check",
     skillId: S_ccssMathHsfTfB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-6"],
@@ -3473,10 +2942,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate both arcsin(-1/2) and arccos(-1/2) within their standard principal ranges. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate both arcsin(-1/2) and arccos(-1/2) within their standard principal ranges. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate both arcsin(-1/2) and arccos(-1/2) within their standard principal ranges. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, evaluate both arcsin(-1/2) and arccos(-1/2) within their standard principal ranges. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-match", title: "Choose a branch for an inverse trigonometric function: sort and match",
     skillId: S_ccssMathHsfTfB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-6"],
@@ -3490,10 +2957,8 @@ const activities: Activity[] = [
   }, [
     "Match each inverse trigonometric function or expression on the left to its exact domain, principal range, or value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each inverse trigonometric function or expression on the left to its exact domain, principal range, or value on the right. Tap, slide, or name each matching pair.",
-    "Match each inverse trigonometric function or expression on the left to its exact domain, principal range, or value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, match each inverse trigonometric function or expression on the left to its exact domain, principal range, or value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-check", title: "Choose a branch for an inverse trigonometric function: formative check",
     skillId: S_ccssMathHsfTfB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-6","rubric-cards"],
@@ -3502,10 +2967,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the nested expression arcsin(sin(5π/6)), respecting the principal range [-π/2, π/2]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the nested expression arcsin(sin(5π/6)), respecting the principal range [-π/2, π/2]. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the nested expression arcsin(sin(5π/6)), respecting the principal range [-π/2, π/2]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, evaluate the nested expression arcsin(sin(5π/6)), respecting the principal range [-π/2, π/2]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-reteach", title: "Choose a branch for an inverse trigonometric function: another way in",
     skillId: S_ccssMathHsfTfB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-6","steps"],
@@ -3513,10 +2976,8 @@ const activities: Activity[] = [
   }, [
     "Picture two shaded halves of the unit circle: arcsin and arctan live on the RIGHT semicircle (-π/2 to π/2, Quadrants IV and I using negative angles below the axis), while arccos lives on the TOP semicircle (0 to π, Quadrants I and II). Whenever you see arcsin(sin(θ)), compute the inner sine number first—sin(5π/6) = 1/2—and then pick the unique angle inside the right semicircle with that sine: π/6. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture two shaded halves of the unit circle: arcsin and arctan live on the RIGHT semicircle (-π/2 to π/2, Quadrants IV and I using negative angles below the axis), while arccos lives on the TOP semicircle (0 to π, Quadrants I and II). Whenever you see arcsin(sin(θ)), compute the inner sine number first—sin(5π/6) = 1/2—and then pick the unique angle inside the right semicircle with that sine: π/6. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture two shaded halves of the unit circle: arcsin and arctan live on the RIGHT semicircle (-π/2 to π/2, Quadrants IV and I using negative angles below the axis), while arccos lives on the TOP semicircle (0 to π, Quadrants I and II). Whenever you see arcsin(sin(θ)), compute the inner sine number first—sin(5π/6) = 1/2—and then pick the unique angle inside the right semicircle with that sine: π/6. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Picture two shaded halves of the unit circle: arcsin and arctan live on the RIGHT semicircle (-π/2 to π/2, Quadrants IV and I using negative angles below the axis), while arccos lives on the TOP semicircle (0 to π, Quadrants I and II). Whenever you see arcsin(sin(θ)), compute the inner sine number first—sin(5π/6) = 1/2—and then pick the unique angle inside the right semicircle with that sine: π/6.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-transfer", title: "Choose a branch for an inverse trigonometric function: in a navigation gyroscope controller",
     skillId: S_ccssMathHsfTfB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3526,10 +2987,8 @@ const activities: Activity[] = [
   }, [
     "A heading sensor receives a cosine ratio of -√3/2 and applies arccos(-√3/2) to output a unique angle in [0, π]. What angle does it return, and why is 7π/6 excluded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A heading sensor receives a cosine ratio of -√3/2 and applies arccos(-√3/2) to output a unique angle in [0, π]. What angle does it return, and why is 7π/6 excluded? Answer with a single key word, number, tap, or card choice.",
-    "A heading sensor receives a cosine ratio of -√3/2 and applies arccos(-√3/2) to output a unique angle in [0, π]. What angle does it return, and why is 7π/6 excluded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, a heading sensor receives a cosine ratio of -√3/2 and applies arccos(-√3/2) to output a unique angle in [0, π]. What angle does it return, and why is 7π/6 excluded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-6-show", title: "Choose a branch for an inverse trigonometric function: show what you know",
     skillId: S_ccssMathHsfTfB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-6","rubric-cards","help-cards"],
@@ -3539,10 +2998,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate both arccos(cos(4π/3)) and arctan(-√3) using standard principal-value intervals. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate both arccos(cos(4π/3)) and arctan(-√3) using standard principal-value intervals. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate both arccos(cos(4π/3)) and arctan(-√3) using standard principal-value intervals. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restricted-branch graph masks for sin/cos/tan, unit-circle semicircle overlays, and scientific calculators on the desk, evaluate both arccos(cos(4π/3)) and arctan(-√3) using standard principal-value intervals. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-instruction", title: "Find all relevant times in a trigonometric model: worked example",
     skillId: S_ccssMathHsfTfB7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-7","steps"],
@@ -3550,10 +3007,8 @@ const activities: Activity[] = [
   }, [
     "Inverse trigonometric functions return only ONE principal angle, yet periodic modeling equations usually cross a target level twice per cycle. To solve A sin(Bt) + D = k over a contextual window: isolate the trig ratio first, apply arcsin or arccos to get a reference angle u_1, and use circle symmetry to get the second angle per cycle (π - u_1 for sine; 2π - u_1 for cosine). Then divide by B and add integer multiples of the period P = 2π/B to capture every solution inside the stated interval. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inverse trigonometric functions return only ONE principal angle, yet periodic modeling equations usually cross a target level twice per cycle. To solve A sin(Bt) + D = k over a contextual window: isolate the trig ratio first, apply arcsin or arccos to get a reference angle u_1, and use circle symmetry to get the second angle per cycle (π - u_1 for sine; 2π - u_1 for cosine). Then divide by B and add integer multiples of the period P = 2π/B to capture every solution inside the stated interval. Listen or read along; use a key word, tap, or card when ready.",
-    "Inverse trigonometric functions return only ONE principal angle, yet periodic modeling equations usually cross a target level twice per cycle. To solve A sin(Bt) + D = k over a contextual window: isolate the trig ratio first, apply arcsin or arccos to get a reference angle u_1, and use circle symmetry to get the second angle per cycle (π - u_1 for sine; 2π - u_1 for cosine). Then divide by B and add integer multiples of the period P = 2π/B to capture every solution inside the stated interval. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Inverse trigonometric functions return only ONE principal angle, yet periodic modeling equations usually cross a target level twice per cycle. To solve A sin(Bt) + D = k over a contextual window: isolate the trig ratio first, apply arcsin or arccos to get a reference angle u_1, and use circle symmetry to get the second angle per cycle (π - u_1 for sine; 2π - u_1 for cosine). Then divide by B and add integer multiples of the period P = 2π/B to capture every solution inside the stated interval.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-guided", title: "Find all relevant times in a trigonometric model: guided practice",
     skillId: S_ccssMathHsfTfB7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-7","steps"],
@@ -3562,10 +3017,8 @@ const activities: Activity[] = [
   }, [
     "Find ALL solutions of 2 sin(x) + 1 = 2 on the interval 0 ≤ x < 2π. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find ALL solutions of 2 sin(x) + 1 = 2 on the interval 0 ≤ x < 2π. Answer with a single key word, number, tap, or card choice.",
-    "Find ALL solutions of 2 sin(x) + 1 = 2 on the interval 0 ≤ x < 2π. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, find ALL solutions of 2 sin(x) + 1 = 2 on the interval 0 ≤ x < 2π. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-independent", title: "Find all relevant times in a trigonometric model: independent check",
     skillId: S_ccssMathHsfTfB7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-7"],
@@ -3574,10 +3027,8 @@ const activities: Activity[] = [
   }, [
     "Isolate the cosine ratio and determine every angle t in [0, 2π) that satisfies 4 cos(t) + 6 = 4. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Isolate the cosine ratio and determine every angle t in [0, 2π) that satisfies 4 cos(t) + 6 = 4. Answer with a single key word, number, tap, or card choice.",
-    "Isolate the cosine ratio and determine every angle t in [0, 2π) that satisfies 4 cos(t) + 6 = 4. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, isolate the cosine ratio and determine every angle t in [0, 2π) that satisfies 4 cos(t) + 6 = 4. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-match", title: "Find all relevant times in a trigonometric model: sort and match",
     skillId: S_ccssMathHsfTfB7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-7"],
@@ -3591,10 +3042,8 @@ const activities: Activity[] = [
   }, [
     "Match each isolated trigonometric equation on the left to its complete solution set on [0, 2π) on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each isolated trigonometric equation on the left to its complete solution set on [0, 2π) on the right. Tap, slide, or name each matching pair.",
-    "Match each isolated trigonometric equation on the left to its complete solution set on [0, 2π) on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, match each isolated trigonometric equation on the left to its complete solution set on [0, 2π) on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-check", title: "Find all relevant times in a trigonometric model: formative check",
     skillId: S_ccssMathHsfTfB7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-7","rubric-cards"],
@@ -3603,10 +3052,8 @@ const activities: Activity[] = [
   }, [
     "A Ferris wheel rider's height in meters is h(t) = -10 cos((π/6)t) + 12 over one 12-minute ride (0 ≤ t ≤ 12). At what times t is the rider at height 17 meters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Ferris wheel rider's height in meters is h(t) = -10 cos((π/6)t) + 12 over one 12-minute ride (0 ≤ t ≤ 12). At what times t is the rider at height 17 meters? Answer with a single key word, number, tap, or card choice.",
-    "A Ferris wheel rider's height in meters is h(t) = -10 cos((π/6)t) + 12 over one 12-minute ride (0 ≤ t ≤ 12). At what times t is the rider at height 17 meters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, a Ferris wheel rider's height in meters is h(t) = -10 cos((π/6)t) + 12 over one 12-minute ride (0 ≤ t ≤ 12). At what times t is the rider at height 17 meters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-reteach", title: "Find all relevant times in a trigonometric model: another way in",
     skillId: S_ccssMathHsfTfB7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-b-7","steps"],
@@ -3614,10 +3061,8 @@ const activities: Activity[] = [
   }, [
     "Treat a trigonometric modeling equation as a two-layer substitution: let u = Bt first so the equation looks simple, such as cos(u) = -1/2. Draw a quick unit circle to spot BOTH angles u in [0, 2π)—for cosine = -1/2, the vertical line x = -1/2 cuts the circle at u = 2π/3 and u = 4π/3. Only after writing BOTH u-values do you solve (π/6)t = u to get t = 4 and t = 8. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a trigonometric modeling equation as a two-layer substitution: let u = Bt first so the equation looks simple, such as cos(u) = -1/2. Draw a quick unit circle to spot BOTH angles u in [0, 2π)—for cosine = -1/2, the vertical line x = -1/2 cuts the circle at u = 2π/3 and u = 4π/3. Only after writing BOTH u-values do you solve (π/6)t = u to get t = 4 and t = 8. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a trigonometric modeling equation as a two-layer substitution: let u = Bt first so the equation looks simple, such as cos(u) = -1/2. Draw a quick unit circle to spot BOTH angles u in [0, 2π)—for cosine = -1/2, the vertical line x = -1/2 cuts the circle at u = 2π/3 and u = 4π/3. Only after writing BOTH u-values do you solve (π/6)t = u to get t = 4 and t = 8. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a trigonometric modeling equation as a two-layer substitution: let u = Bt first so the equation looks simple, such as cos(u) = -1/2. Draw a quick unit circle to spot BOTH angles u in [0, 2π)—for cosine = -1/2, the vertical line x = -1/2 cuts the circle at u = 2π/3 and u = 4π/3. Only after writing BOTH u-values do you solve (π/6)t = u to get t = 4 and t = 8.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-transfer", title: "Find all relevant times in a trigonometric model: in a coastal bridge clearance log",
     skillId: S_ccssMathHsfTfB7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3627,10 +3072,8 @@ const activities: Activity[] = [
   }, [
     "Shipping-channel depth follows d(t) = 3 sin((π/6)t) + 7 meters for 0 ≤ t ≤ 12 hours. A barge needs depth at least 8.5 meters. During which time interval can the barge pass safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Shipping-channel depth follows d(t) = 3 sin((π/6)t) + 7 meters for 0 ≤ t ≤ 12 hours. A barge needs depth at least 8.5 meters. During which time interval can the barge pass safely? Answer with a single key word, number, tap, or card choice.",
-    "Shipping-channel depth follows d(t) = 3 sin((π/6)t) + 7 meters for 0 ≤ t ≤ 12 hours. A barge needs depth at least 8.5 meters. During which time interval can the barge pass safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, shipping-channel depth follows d(t) = 3 sin((π/6)t) + 7 meters for 0 ≤ t ≤ 12 hours. A barge needs depth at least 8.5 meters. During which time interval can the barge pass safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-b-7-show", title: "Find all relevant times in a trigonometric model: show what you know",
     skillId: S_ccssMathHsfTfB7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-b-7","rubric-cards","help-cards"],
@@ -3640,10 +3083,8 @@ const activities: Activity[] = [
   }, [
     "A thermal chamber's temperature obeys T(t) = 8 cos((π/4)t) + 20 (°C) over one 8-hour cycle 0 ≤ t ≤ 8. Using arccos(0.6) ≈ 0.9273 radians, find BOTH times when T(t) = 24.8°C to two decimal places. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A thermal chamber's temperature obeys T(t) = 8 cos((π/4)t) + 20 (°C) over one 8-hour cycle 0 ≤ t ≤ 8. Using arccos(0.6) ≈ 0.9273 radians, find BOTH times when T(t) = 24.8°C to two decimal places. Answer with a single key word, number, tap, or card choice.",
-    "A thermal chamber's temperature obeys T(t) = 8 cos((π/4)t) + 20 (°C) over one 8-hour cycle 0 ≤ t ≤ 8. Using arccos(0.6) ≈ 0.9273 radians, find BOTH times when T(t) = 24.8°C to two decimal places. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle dual-solution finders, periodic window timelines, scientific calculators (radian mode), and dry-erase boards on the desk, a thermal chamber's temperature obeys T(t) = 8 cos((π/4)t) + 20 (°C) over one 8-hour cycle 0 ≤ t ≤ 8. Using arccos(0.6) ≈ 0.9273 radians, find BOTH times when T(t) = 24.8°C to two decimal places. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-instruction", title: "Use the unit circle to link trigonometric ratios: worked example",
     skillId: S_ccssMathHsfTfC8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-8","steps"],
@@ -3651,10 +3092,8 @@ const activities: Activity[] = [
   }, [
     "Because every unit-circle terminal point (cos θ, sin θ) lies at distance 1 from the origin, the Pythagorean theorem x^2 + y^2 = 1 proves the identity sin^2(θ) + cos^2(θ) = 1 for every real number θ. Given one trigonometric value and the angle's quadrant, substitute into sin^2(θ) + cos^2(θ) = 1 to find the missing ratio's magnitude, assign the + or - sign dictated by the quadrant, and compute tan(θ) = sin(θ) / cos(θ). Dividing by cos^2(θ) also yields the companion identity tan^2(θ) + 1 = 1 / cos^2(θ). Follow the worked example step by step; replay or pause any part before continuing.",
     "Because every unit-circle terminal point (cos θ, sin θ) lies at distance 1 from the origin, the Pythagorean theorem x^2 + y^2 = 1 proves the identity sin^2(θ) + cos^2(θ) = 1 for every real number θ. Given one trigonometric value and the angle's quadrant, substitute into sin^2(θ) + cos^2(θ) = 1 to find the missing ratio's magnitude, assign the + or - sign dictated by the quadrant, and compute tan(θ) = sin(θ) / cos(θ). Dividing by cos^2(θ) also yields the companion identity tan^2(θ) + 1 = 1 / cos^2(θ). Listen or read along; use a key word, tap, or card when ready.",
-    "Because every unit-circle terminal point (cos θ, sin θ) lies at distance 1 from the origin, the Pythagorean theorem x^2 + y^2 = 1 proves the identity sin^2(θ) + cos^2(θ) = 1 for every real number θ. Given one trigonometric value and the angle's quadrant, substitute into sin^2(θ) + cos^2(θ) = 1 to find the missing ratio's magnitude, assign the + or - sign dictated by the quadrant, and compute tan(θ) = sin(θ) / cos(θ). Dividing by cos^2(θ) also yields the companion identity tan^2(θ) + 1 = 1 / cos^2(θ). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Because every unit-circle terminal point (cos θ, sin θ) lies at distance 1 from the origin, the Pythagorean theorem x^2 + y^2 = 1 proves the identity sin^2(θ) + cos^2(θ) = 1 for every real number θ. Given one trigonometric value and the angle's quadrant, substitute into sin^2(θ) + cos^2(θ) = 1 to find the missing ratio's magnitude, assign the + or - sign dictated by the quadrant, and compute tan(θ) = sin(θ) / cos(θ). Dividing by cos^2(θ) also yields the companion identity tan^2(θ) + 1 = 1 / cos^2(θ).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-guided", title: "Use the unit circle to link trigonometric ratios: guided practice",
     skillId: S_ccssMathHsfTfC8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-8","steps"],
@@ -3663,10 +3102,8 @@ const activities: Activity[] = [
   }, [
     "Given sin(θ) = 3/5 with θ in Quadrant II, apply the Pythagorean identity to find the exact value of cos(θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given sin(θ) = 3/5 with θ in Quadrant II, apply the Pythagorean identity to find the exact value of cos(θ). Answer with a single key word, number, tap, or card choice.",
-    "Given sin(θ) = 3/5 with θ in Quadrant II, apply the Pythagorean identity to find the exact value of cos(θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, given sin(θ) = 3/5 with θ in Quadrant II, apply the Pythagorean identity to find the exact value of cos(θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-independent", title: "Use the unit circle to link trigonometric ratios: independent check",
     skillId: S_ccssMathHsfTfC8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-8"],
@@ -3675,10 +3112,8 @@ const activities: Activity[] = [
   }, [
     "Suppose cos(θ) = -5/13 and θ lies in Quadrant III. Find the exact values of sin(θ) and tan(θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose cos(θ) = -5/13 and θ lies in Quadrant III. Find the exact values of sin(θ) and tan(θ). Answer with a single key word, number, tap, or card choice.",
-    "Suppose cos(θ) = -5/13 and θ lies in Quadrant III. Find the exact values of sin(θ) and tan(θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, suppose cos(θ) = -5/13 and θ lies in Quadrant III. Find the exact values of sin(θ) and tan(θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-match", title: "Use the unit circle to link trigonometric ratios: sort and match",
     skillId: S_ccssMathHsfTfC8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-8"],
@@ -3692,10 +3127,8 @@ const activities: Activity[] = [
   }, [
     "Match each given trigonometric ratio and quadrant on the left to the exact derived ratio on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each given trigonometric ratio and quadrant on the left to the exact derived ratio on the right. Tap, slide, or name each matching pair.",
-    "Match each given trigonometric ratio and quadrant on the left to the exact derived ratio on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, match each given trigonometric ratio and quadrant on the left to the exact derived ratio on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-check", title: "Use the unit circle to link trigonometric ratios: formative check",
     skillId: S_ccssMathHsfTfC8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-8","rubric-cards"],
@@ -3704,10 +3137,8 @@ const activities: Activity[] = [
   }, [
     "Dividing sin^2(θ) + cos^2(θ) = 1 by cos^2(θ) (for cos θ ≠ 0) yields which identity, and what is cos(θ) when tan(θ) = -3/4 in Quadrant IV? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Dividing sin^2(θ) + cos^2(θ) = 1 by cos^2(θ) (for cos θ ≠ 0) yields which identity, and what is cos(θ) when tan(θ) = -3/4 in Quadrant IV? Answer with a single key word, number, tap, or card choice.",
-    "Dividing sin^2(θ) + cos^2(θ) = 1 by cos^2(θ) (for cos θ ≠ 0) yields which identity, and what is cos(θ) when tan(θ) = -3/4 in Quadrant IV? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, dividing sin^2(θ) + cos^2(θ) = 1 by cos^2(θ) (for cos θ ≠ 0) yields which identity, and what is cos(θ) when tan(θ) = -3/4 in Quadrant IV? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-reteach", title: "Use the unit circle to link trigonometric ratios: another way in",
     skillId: S_ccssMathHsfTfC8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-8","steps"],
@@ -3715,10 +3146,8 @@ const activities: Activity[] = [
   }, [
     "Always square FIRST before subtracting from 1—never do 1 - 3/5 = 2/5! Write 1 as a fraction with the matching squared denominator: for sin(θ) = 3/5, write 25/25 - 9/25 = 16/25, take the square root to get magnitude 4/5, and pause at the end to circle the quadrant on a mini coordinate cross so your plus or minus sign is guaranteed right. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always square FIRST before subtracting from 1—never do 1 - 3/5 = 2/5! Write 1 as a fraction with the matching squared denominator: for sin(θ) = 3/5, write 25/25 - 9/25 = 16/25, take the square root to get magnitude 4/5, and pause at the end to circle the quadrant on a mini coordinate cross so your plus or minus sign is guaranteed right. Listen or read along; use a key word, tap, or card when ready.",
-    "Always square FIRST before subtracting from 1—never do 1 - 3/5 = 2/5! Write 1 as a fraction with the matching squared denominator: for sin(θ) = 3/5, write 25/25 - 9/25 = 16/25, take the square root to get magnitude 4/5, and pause at the end to circle the quadrant on a mini coordinate cross so your plus or minus sign is guaranteed right. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always square FIRST before subtracting from 1—never do 1 - 3/5 = 2/5! Write 1 as a fraction with the matching squared denominator: for sin(θ) = 3/5, write 25/25 - 9/25 = 16/25, take the square root to get magnitude 4/5, and pause at the end to circle the quadrant on a mini coordinate cross so your plus or minus sign is guaranteed right.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-transfer", title: "Use the unit circle to link trigonometric ratios: in a structural truss analysis",
     skillId: S_ccssMathHsfTfC8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3728,10 +3157,8 @@ const activities: Activity[] = [
   }, [
     "A tension cable meets a horizontal beam at acute angle θ (Quadrant I) with cos(θ) = 0.28. Use the Pythagorean identity to compute exact values of sin(θ) and tan(θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tension cable meets a horizontal beam at acute angle θ (Quadrant I) with cos(θ) = 0.28. Use the Pythagorean identity to compute exact values of sin(θ) and tan(θ). Answer with a single key word, number, tap, or card choice.",
-    "A tension cable meets a horizontal beam at acute angle θ (Quadrant I) with cos(θ) = 0.28. Use the Pythagorean identity to compute exact values of sin(θ) and tan(θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, a tension cable meets a horizontal beam at acute angle θ (Quadrant I) with cos(θ) = 0.28. Use the Pythagorean identity to compute exact values of sin(θ) and tan(θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-8-show", title: "Use the unit circle to link trigonometric ratios: show what you know",
     skillId: S_ccssMathHsfTfC8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-8","rubric-cards","help-cards"],
@@ -3741,10 +3168,8 @@ const activities: Activity[] = [
   }, [
     "Given tan(θ) = 5/12 and sin(θ) < 0, determine the quadrant of θ and compute exact values for sin(θ) and cos(θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given tan(θ) = 5/12 and sin(θ) < 0, determine the quadrant of θ and compute exact values for sin(θ) and cos(θ). Answer with a single key word, number, tap, or card choice.",
-    "Given tan(θ) = 5/12 and sin(θ) < 0, determine the quadrant of θ and compute exact values for sin(θ) and cos(θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-circle right-triangle overlays, Pythagorean-triple cards, quadrant-sign grids, and scientific calculators on the desk, given tan(θ) = 5/12 and sin(θ) < 0, determine the quadrant of θ and compute exact values for sin(θ) and cos(θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-instruction", title: "Build and use angle-combination identities: worked example",
     skillId: S_ccssMathHsfTfC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-9","steps"],
@@ -3752,10 +3177,8 @@ const activities: Activity[] = [
   }, [
     "Trigonometric functions do NOT distribute across parentheses—for instance, cos(A + B) ≠ cos A + cos B. Instead, unit-circle chord geometry proves the exact angle-combination identities: sin(A ± B) = sin A cos B ± cos A sin B, cos(A ± B) = cos A cos B ∓ sin A sin B (note the opposite middle sign for cosine), and tan(A ± B) = (tan A ± tan B) / (1 ∓ tan A tan B). Decomposing non-special angles such as 75° = 45° + 30° or 105° = 60° + 45° produces exact radical values immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Trigonometric functions do NOT distribute across parentheses—for instance, cos(A + B) ≠ cos A + cos B. Instead, unit-circle chord geometry proves the exact angle-combination identities: sin(A ± B) = sin A cos B ± cos A sin B, cos(A ± B) = cos A cos B ∓ sin A sin B (note the opposite middle sign for cosine), and tan(A ± B) = (tan A ± tan B) / (1 ∓ tan A tan B). Decomposing non-special angles such as 75° = 45° + 30° or 105° = 60° + 45° produces exact radical values immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Trigonometric functions do NOT distribute across parentheses—for instance, cos(A + B) ≠ cos A + cos B. Instead, unit-circle chord geometry proves the exact angle-combination identities: sin(A ± B) = sin A cos B ± cos A sin B, cos(A ± B) = cos A cos B ∓ sin A sin B (note the opposite middle sign for cosine), and tan(A ± B) = (tan A ± tan B) / (1 ∓ tan A tan B). Decomposing non-special angles such as 75° = 45° + 30° or 105° = 60° + 45° produces exact radical values immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Trigonometric functions do NOT distribute across parentheses—for instance, cos(A + B) ≠ cos A + cos B. Instead, unit-circle chord geometry proves the exact angle-combination identities: sin(A ± B) = sin A cos B ± cos A sin B, cos(A ± B) = cos A cos B ∓ sin A sin B (note the opposite middle sign for cosine), and tan(A ± B) = (tan A ± tan B) / (1 ∓ tan A tan B). Decomposing non-special angles such as 75° = 45° + 30° or 105° = 60° + 45° produces exact radical values immediately.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-guided", title: "Build and use angle-combination identities: guided practice",
     skillId: S_ccssMathHsfTfC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-9","steps"],
@@ -3764,10 +3187,8 @@ const activities: Activity[] = [
   }, [
     "Apply the sine addition formula with 75° = 45° + 30° to calculate the exact value of sin(75°). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the sine addition formula with 75° = 45° + 30° to calculate the exact value of sin(75°). Answer with a single key word, number, tap, or card choice.",
-    "Apply the sine addition formula with 75° = 45° + 30° to calculate the exact value of sin(75°). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, apply the sine addition formula with 75° = 45° + 30° to calculate the exact value of sin(75°). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-independent", title: "Build and use angle-combination identities: independent check",
     skillId: S_ccssMathHsfTfC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-9"],
@@ -3776,10 +3197,8 @@ const activities: Activity[] = [
   }, [
     "Use the cosine addition formula with 105° = 60° + 45° to determine the exact value of cos(105°). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the cosine addition formula with 105° = 60° + 45° to determine the exact value of cos(105°). Answer with a single key word, number, tap, or card choice.",
-    "Use the cosine addition formula with 105° = 60° + 45° to determine the exact value of cos(105°). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, use the cosine addition formula with 105° = 60° + 45° to determine the exact value of cos(105°). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-match", title: "Build and use angle-combination identities: sort and match",
     skillId: S_ccssMathHsfTfC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-9"],
@@ -3793,10 +3212,8 @@ const activities: Activity[] = [
   }, [
     "Match each expanded trigonometric combination on the left to its collapsed single-angle equivalent on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each expanded trigonometric combination on the left to its collapsed single-angle equivalent on the right. Tap, slide, or name each matching pair.",
-    "Match each expanded trigonometric combination on the left to its collapsed single-angle equivalent on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, match each expanded trigonometric combination on the left to its collapsed single-angle equivalent on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-check", title: "Build and use angle-combination identities: formative check",
     skillId: S_ccssMathHsfTfC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-9","rubric-cards"],
@@ -3805,10 +3222,8 @@ const activities: Activity[] = [
   }, [
     "Angles A and B both lie in Quadrant I with sin(A) = 3/5, cos(A) = 4/5, sin(B) = 5/13, and cos(B) = 12/13. Calculate the exact value of sin(A + B). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Angles A and B both lie in Quadrant I with sin(A) = 3/5, cos(A) = 4/5, sin(B) = 5/13, and cos(B) = 12/13. Calculate the exact value of sin(A + B). Answer with a single key word, number, tap, or card choice.",
-    "Angles A and B both lie in Quadrant I with sin(A) = 3/5, cos(A) = 4/5, sin(B) = 5/13, and cos(B) = 12/13. Calculate the exact value of sin(A + B). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, angles A and B both lie in Quadrant I with sin(A) = 3/5, cos(A) = 4/5, sin(B) = 5/13, and cos(B) = 12/13. Calculate the exact value of sin(A + B). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-reteach", title: "Build and use angle-combination identities: another way in",
     skillId: S_ccssMathHsfTfC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsf-tf-c-9","steps"],
@@ -3816,10 +3231,8 @@ const activities: Activity[] = [
   }, [
     "Use a short pattern cue to lock in the formulas: 'Sine mixes (sin cos ± cos sin) and KEEPS the sign; Cosine pairs (cos cos ∓ sin sin) and FLIPS the sign.' Check sign reasonableness right after simplifying—since 105° sits in Quadrant II where cosine is negative, (√2 - √6)/4 < 0 immediately passes the sign check whereas (√6 - √2)/4 > 0 does not. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a short pattern cue to lock in the formulas: 'Sine mixes (sin cos ± cos sin) and KEEPS the sign; Cosine pairs (cos cos ∓ sin sin) and FLIPS the sign.' Check sign reasonableness right after simplifying—since 105° sits in Quadrant II where cosine is negative, (√2 - √6)/4 < 0 immediately passes the sign check whereas (√6 - √2)/4 > 0 does not. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a short pattern cue to lock in the formulas: 'Sine mixes (sin cos ± cos sin) and KEEPS the sign; Cosine pairs (cos cos ∓ sin sin) and FLIPS the sign.' Check sign reasonableness right after simplifying—since 105° sits in Quadrant II where cosine is negative, (√2 - √6)/4 < 0 immediately passes the sign check whereas (√6 - √2)/4 > 0 does not. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Use a short pattern cue to lock in the formulas: 'Sine mixes (sin cos ± cos sin) and KEEPS the sign; Cosine pairs (cos cos ∓ sin sin) and FLIPS the sign.' Check sign reasonableness right after simplifying—since 105° sits in Quadrant II where cosine is negative, (√2 - √6)/4 < 0 immediately passes the sign check whereas (√6 - √2)/4 > 0 does not.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-transfer", title: "Build and use angle-combination identities: in a robotic arm kinematics check",
     skillId: S_ccssMathHsfTfC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3829,10 +3242,8 @@ const activities: Activity[] = [
   }, [
     "A two-link arm bends through acute angles α and β with tan(α) = 1/2 and tan(β) = 1/3. Apply the tangent addition formula to compute tan(α + β) and deduce α + β. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A two-link arm bends through acute angles α and β with tan(α) = 1/2 and tan(β) = 1/3. Apply the tangent addition formula to compute tan(α + β) and deduce α + β. Answer with a single key word, number, tap, or card choice.",
-    "A two-link arm bends through acute angles α and β with tan(α) = 1/2 and tan(β) = 1/3. Apply the tangent addition formula to compute tan(α + β) and deduce α + β. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, a two-link arm bends through acute angles α and β with tan(α) = 1/2 and tan(β) = 1/3. Apply the tangent addition formula to compute tan(α + β) and deduce α + β. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsf-tf-c-9-show", title: "Build and use angle-combination identities: show what you know",
     skillId: S_ccssMathHsfTfC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsf-tf-c-9","rubric-cards","help-cards"],
@@ -3842,9 +3253,7 @@ const activities: Activity[] = [
   }, [
     "Apply cos(A - B) with A = π/2 and B = θ to prove the cofunction identity for cos(π/2 - θ), and apply cos(α + β) with α = β = θ to derive the double-angle formula for cos(2θ). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply cos(A - B) with A = π/2 and B = θ to prove the cofunction identity for cos(π/2 - θ), and apply cos(α + β) with α = β = θ to derive the double-angle formula for cos(2θ). Answer with a single key word, number, tap, or card choice.",
-    "Apply cos(A - B) with A = π/2 and B = θ to prove the cofunction identity for cos(π/2 - θ), and apply cos(α + β) with α = β = θ to derive the double-angle formula for cos(2θ). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful angle-sum and angle-difference identity reference cards, special-angle radical charts, and dry-erase boards on the desk, apply cos(A - B) with A = π/2 and B = θ to prove the cofunction identity for cos(π/2 - θ), and apply cos(α + β) with α = β = θ to derive the double-angle formula for cos(2θ). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
+  ], "9-12", "math-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3864,7 +3273,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 9 · Functions · Skill Lessons · Fall 2026", "9-12", "context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards; function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators; two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 9 · Functions · Skill Lessons · Fall 2026", "9-12", "context-to-rule modeling cards, input-output tables, recursion step strips, and dry-erase boards; function-operation cards, revenue-cost-profit organizers, polynomial tiles, and graphing calculators; two-stage function-machine cards, nested substitution templates, color-coded markers, and dry-erase boards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -32,7 +32,9 @@ from ..services.baseline_schemas import (
 )
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.chat_safety import safe_chat_fallback
+from ..services.content_exclusions import content_exclusion_instruction
 from ..services.curriculum_client import load_curriculum_grounding
+from ..services.generation_support import GENERATION_SUPPORT_GATES, GenerationSupportDenied
 from ..services.homework_answer_withholding import (
     CODE_EXPECTED_ANSWER,
     CODE_HANDOVER,
@@ -54,7 +56,6 @@ from ..services.homework_answer_withholding import (
     normalize_text,
     record_outcome,
 )
-from ..services.content_exclusions import content_exclusion_instruction
 from ..services.iep_drafter import (
     IepDraftAccommodation,
     IepDraftGoal,
@@ -602,6 +603,8 @@ async def generate_content(req: ContentRequest):
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=scope.accommodations or None,
             access_plan=gate_access_plan,
+            support_context=prompt_context.get("support_context"),
+            lesson_objective=req.target_objective.title if req.target_objective else None,
             model_used=result.get("model"),
             learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),
@@ -641,6 +644,16 @@ async def generate_content(req: ContentRequest):
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)
+
+    support_failures = [
+        gate["gate"] for gate in quality.get("gates", [])
+        if gate["gate"] in GENERATION_SUPPORT_GATES and not gate["passed"]
+    ]
+    if support_failures:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": GenerationSupportDenied(support_failures).envelope()},
+        )
 
     # Provenance of the scope both the prompt and the checks used, and what
     # the output boundary established about the required supports.
@@ -1057,6 +1070,8 @@ def _studio_gate_log(quality: dict, reading: studio.ReadingLevel) -> dict[str, A
             entry["details"] = {
                 "types": sorted({str(leak.get("type")) for leak in details.get("leaks", [])})
             }
+        elif gate.get("gate") in GENERATION_SUPPORT_GATES:
+            entry["details"] = {"reason_codes": details.get("reason_codes", [])}
         elif gate.get("gate") == "compliance":
             entry["details"] = {
                 "issues": len(details.get("issues", [])),
@@ -1174,6 +1189,9 @@ async def _generate_lesson_studio(
         )
 
     try:
+        # The caller seals the model kit's canonical messages. ai-svc adds
+        # server-owned curriculum instructions after validating that kit.
+        canonical_messages = studio.build_messages(request)
         system_prompt, user_prompt = build_content_generation_prompt(
             subject=req.subject,
             topic=req.topic,
@@ -1183,6 +1201,7 @@ async def _generate_lesson_studio(
             brain_context=req.brain_context,
             content_type=req.content_type,
             studio_request=request,
+            curriculum_context=req.curriculum_context,
         )
     except studio_protocol.StudioContractDrift as e:
         raise HTTPException(
@@ -1215,17 +1234,20 @@ async def _generate_lesson_studio(
     )
     digest_problems = studio.expected_digest_problems(
         req.studio_message_digests,
-        studio.StudioMessages(system_prompt, user_prompt, turn.system_sha256, turn.user_sha256),
+        canonical_messages,
     )
     if digest_problems:
-        # The caller's builder and this one would not send the same bytes.
+        # The caller and ai-svc must agree on the original kit messages.
         raise HTTPException(
             status_code=422,
             detail={
                 "error": "studio message digest mismatch",
                 "problems": digest_problems,
-                # What this service built, so the two sides can be compared.
-                "prompt": turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                "prompt": {
+                    **turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                    "system_sha256": canonical_messages.system_sha256,
+                    "user_sha256": canonical_messages.user_sha256,
+                },
             },
         )
 
@@ -1401,6 +1423,10 @@ async def _generate_lesson_studio(
         # steps), already checked above; the gate's own choice scan reads
         # LESSON_SHELL JSON and has nothing to read here.
         access_plan=None,
+        support_context=support_context,
+        lesson_objective=(
+            req.target_objective.title if req.target_objective else context["objective"]
+        ),
         model_used=result.get("model"),
         learner_id=req.brain_context.get("learner_id"),
         tenant_id=req.brain_context.get("tenant_id"),
@@ -1574,7 +1600,7 @@ async def _generate_lesson_studio(
 #: the gateway's owned-first policy with the temporary Anthropic flag.
 TUTOR_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
 
-_UNSAFE_GATES = frozenset({"safety", "pii_leak"})
+_UNSAFE_GATES = frozenset({"safety", "pii_leak"}) | GENERATION_SUPPORT_GATES
 # Bound on the learner text forwarded to the responsible-AI evaluator.
 _RAI_INPUT_SUMMARY_CHARS = 2000
 
@@ -2008,6 +2034,7 @@ async def tutor_chat(req: TutorChatRequest):
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=req.brain_context.get("active_accommodations"),
             access_plan=req.brain_context.get("access_plan"),
+            support_context=prompt_context.get("support_context"),
             tutor_sku=req.tutor_sku,
             model_used=res.get("model"),
             learner_id=gate_learner_id,

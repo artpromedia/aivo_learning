@@ -127,6 +127,8 @@ test("S8 (a): the reserve fill stores the real gate verdict; model and reviewer 
     assert.equal(filled.filled, 1, JSON.stringify(filled));
     assert.ok(reviewCalls.length > reviewsBefore, "the WS9 reviewer ran during the fill");
     const [row] = await reserveRows(fam.learnerId);
+    const overviewLevel = row.quality_gate_result.provenance.overviewLevel;
+    assert.deepEqual(overviewLevel, { deliveryLevel: "4", readingDemand: "4", source: "lesson_cell" });
     const receipts = row.quality_gate_result.gateReceipts;
     assert.equal(receipts.status, "passed");
     assert.equal(receipts.allPassed, true);
@@ -146,6 +148,10 @@ test("S8 (a): the reserve fill stores the real gate verdict; model and reviewer 
       const doc = lessonSequenceDocumentSchema.parse(res.body);
       assert.equal(doc.serveState, "reserve");
       assert.equal(doc.generationId, row.generation_id);
+      const [session] = rowsOf(await t.h.db.execute(sql`
+        SELECT session_data FROM lesson_sessions WHERE learner_id = ${fam.learnerId}::uuid
+      `));
+      assert.deepEqual(session.session_data.studio.overviewLevel, overviewLevel);
     } finally {
       reviewerDown = false;
     }

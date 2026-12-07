@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 6 skill(s) in `k12w2-engineering-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -45,8 +44,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-10-transistor-as-switch", "Drive a small motor from a control signal", "STEM and Engineering · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Drive a small motor from a control signal: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-instruction", title: "Balance junction currents and loop voltages: worked example",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws","steps"],
@@ -55,10 +56,8 @@ const activities: Activity[] = [
   }, [
     "When a circuit contains two independent power sources sharing a common branch, simple series-parallel rules no longer reduce the network, so engineers apply Kirchhoff's Current Law (KCL) and Kirchhoff's Voltage Law (KVL). KCL states that charge never piles up at a junction: the sum of currents entering any node equals the sum of currents leaving it. KVL states that energy is conserved around every closed path: adding every voltage rise and subtracting every voltage drop around any loop totals exactly zero volts. Choosing arbitrary reference arrows first is always safe—if algebra yields a negative current, the magnitude is right and real current simply flows opposite to the drawn arrow. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a circuit contains two independent power sources sharing a common branch, simple series-parallel rules no longer reduce the network, so engineers apply Kirchhoff's Current Law (KCL) and Kirchhoff's Voltage Law (KVL). KCL states that charge never piles up at a junction: the sum of currents entering any node equals the sum of currents leaving it. KVL states that energy is conserved around every closed path: adding every voltage rise and subtracting every voltage drop around any loop totals exactly zero volts. Choosing arbitrary reference arrows first is always safe—if algebra yields a negative current, the magnitude is right and real current simply flows opposite to the drawn arrow. Listen or read along; use a key word, tap, or card when ready.",
-    "When a circuit contains two independent power sources sharing a common branch, simple series-parallel rules no longer reduce the network, so engineers apply Kirchhoff's Current Law (KCL) and Kirchhoff's Voltage Law (KVL). KCL states that charge never piles up at a junction: the sum of currents entering any node equals the sum of currents leaving it. KVL states that energy is conserved around every closed path: adding every voltage rise and subtracting every voltage drop around any loop totals exactly zero volts. Choosing arbitrary reference arrows first is always safe—if algebra yields a negative current, the magnitude is right and real current simply flows opposite to the drawn arrow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet mirroring the lesson board while reading aloud; no response is required yet. Say: When a circuit contains two independent power sources sharing a common branch, simple series-parallel rules no longer reduce the network, so engineers apply Kirchhoff's Current Law (KCL) and Kirchhoff's Voltage Law (KVL). KCL states that charge never piles up at a junction: the sum of currents entering any node equals the sum of currents leaving it. KVL states that energy is conserved around every closed path: adding every voltage rise and subtracting every voltage drop around any loop totals exactly zero volts. Choosing arbitrary reference arrows first is always safe—if algebra yields a negative current, the magnitude is right and real current simply flows opposite to the drawn arrow.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-guided", title: "Balance junction currents and loop voltages: guided practice",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws","steps"],
@@ -68,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Two-Loop Shared-Branch Circuit table. How do the meter-verified voltage drops confirm KVL around the left loop (V1, R1, and R3)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Two-Loop Shared-Branch Circuit table. How do the meter-verified voltage drops confirm KVL around the left loop (V1, R1, and R3)? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Two-Loop Shared-Branch Circuit table. How do the meter-verified voltage drops confirm KVL around the left loop (V1, R1, and R3)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, inspect the Two-Loop Shared-Branch Circuit table. How do the meter-verified voltage drops confirm KVL around the left loop (V1, R1, and R3)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-independent", title: "Balance junction currents and loop voltages: independent check",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws"],
@@ -81,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "Now test a second shared-branch circuit: V1 = 15.0 V through R1 = 500 ohm, V2 = 3.0 V through R2 = 500 ohm, and shared R3 = 500 ohm, yielding Junction A at V_A = 6.0 V. With arrows pointing into A from V1 and V2, what is I2 and what does its sign indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now test a second shared-branch circuit: V1 = 15.0 V through R1 = 500 ohm, V2 = 3.0 V through R2 = 500 ohm, and shared R3 = 500 ohm, yielding Junction A at V_A = 6.0 V. With arrows pointing into A from V1 and V2, what is I2 and what does its sign indicate? Answer with a single key word, number, tap, or card choice.",
-    "Now test a second shared-branch circuit: V1 = 15.0 V through R1 = 500 ohm, V2 = 3.0 V through R2 = 500 ohm, and shared R3 = 500 ohm, yielding Junction A at V_A = 6.0 V. With arrows pointing into A from V1 and V2, what is I2 and what does its sign indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, now test a second shared-branch circuit: V1 = 15.0 V through R1 = 500 ohm, V2 = 3.0 V through R2 = 500 ohm, and shared R3 = 500 ohm, yielding Junction A at V_A = 6.0 V. With arrows pointing into A from V1 and V2, what is I2 and what does its sign indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-match", title: "Balance junction currents and loop voltages: sort and match",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws"],
@@ -99,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Match each Kirchhoff circuit concept or verification reading to its physical meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Kirchhoff circuit concept or verification reading to its physical meaning. Tap, slide, or name each matching pair.",
-    "Match each Kirchhoff circuit concept or verification reading to its physical meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, match each Kirchhoff circuit concept or verification reading to its physical meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-check", title: "Balance junction currents and loop voltages: formative check",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws","rubric-cards"],
@@ -112,10 +105,8 @@ const activities: Activity[] = [
   }, [
     "In the original 18.0 V / 12.0 V circuit (V_R1 = 8.0 V, V_R2 = 2.0 V, V_R3 = 10.0 V), trace the outer perimeter loop clockwise from B -> V1 -> R1 -> R2 -> V2 -> B. What signed sum confirms KVL on this outer path? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the original 18.0 V / 12.0 V circuit (V_R1 = 8.0 V, V_R2 = 2.0 V, V_R3 = 10.0 V), trace the outer perimeter loop clockwise from B -> V1 -> R1 -> R2 -> V2 -> B. What signed sum confirms KVL on this outer path? Answer with a single key word, number, tap, or card choice.",
-    "In the original 18.0 V / 12.0 V circuit (V_R1 = 8.0 V, V_R2 = 2.0 V, V_R3 = 10.0 V), trace the outer perimeter loop clockwise from B -> V1 -> R1 -> R2 -> V2 -> B. What signed sum confirms KVL on this outer path? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, in the original 18.0 V / 12.0 V circuit (V_R1 = 8.0 V, V_R2 = 2.0 V, V_R3 = 10.0 V), trace the outer perimeter loop clockwise from B -> V1 -> R1 -> R2 -> V2 -> B. What signed sum confirms KVL on this outer path? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-reteach", title: "Balance junction currents and loop voltages: another way in",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws","steps"],
@@ -124,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Think of KCL like traffic at a three-way intersection: every car entering the junction must exit down one of the outgoing roads, so I1 + I2 = I3. Think of KVL like walking a mountain loop trail back to your car: total elevation gained climbing batteries must equal total elevation lost descending resistors, returning to zero net change. When walking against a branch's current arrow across a resistor, you climb uphill in voltage (+IR) instead of dropping (-IR). Confirming both KCL currents and KVL drops with a real multimeter validates that no hidden short or misread resistor exists. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of KCL like traffic at a three-way intersection: every car entering the junction must exit down one of the outgoing roads, so I1 + I2 = I3. Think of KVL like walking a mountain loop trail back to your car: total elevation gained climbing batteries must equal total elevation lost descending resistors, returning to zero net change. When walking against a branch's current arrow across a resistor, you climb uphill in voltage (+IR) instead of dropping (-IR). Confirming both KCL currents and KVL drops with a real multimeter validates that no hidden short or misread resistor exists. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of KCL like traffic at a three-way intersection: every car entering the junction must exit down one of the outgoing roads, so I1 + I2 = I3. Think of KVL like walking a mountain loop trail back to your car: total elevation gained climbing batteries must equal total elevation lost descending resistors, returning to zero net change. When walking against a branch's current arrow across a resistor, you climb uphill in voltage (+IR) instead of dropping (-IR). Confirming both KCL currents and KVL drops with a real multimeter validates that no hidden short or misread resistor exists. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of KCL like traffic at a three-way intersection: every car entering the junction must exit down one of the outgoing roads, so I1 + I2 = I3. Think of KVL like walking a mountain loop trail back to your car: total elevation gained climbing batteries must equal total elevation lost descending resistors, returning to zero net change. When walking against a branch's current arrow across a resistor, you climb uphill in voltage (+IR) instead of dropping (-IR). Confirming both KCL currents and KVL drops with a real multimeter validates that no hidden short or misread resistor exists.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-transfer", title: "Balance junction currents and loop voltages: dual-battery solar backup bus",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -138,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "On a backup power panel, a 14.0 V solar charger and a 12.0 V battery feed a common inverter node sitting at 13.0 V. Which way does current flow in the battery branch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a backup power panel, a 14.0 V solar charger and a 12.0 V battery feed a common inverter node sitting at 13.0 V. Which way does current flow in the battery branch? Answer with a single key word, number, tap, or card choice.",
-    "On a backup power panel, a 14.0 V solar charger and a 12.0 V battery feed a common inverter node sitting at 13.0 V. Which way does current flow in the battery branch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, on a backup power panel, a 14.0 V solar charger and a 12.0 V battery feed a common inverter node sitting at 13.0 V. Which way does current flow in the battery branch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-kirchhoff-laws-show", title: "Balance junction currents and loop voltages: show what you know",
     skillId: S_aivoEngineering10ApplyKirchhoffLaws, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-kirchhoff-laws","rubric-cards","help-cards"],
@@ -152,10 +139,8 @@ const activities: Activity[] = [
   }, [
     "During bench verification of the 18.0 V / 12.0 V circuit, a student measures I1 = 20.1 mA entering Junction A, I2 = 4.9 mA entering Junction A, and I3 = 15.0 mA leaving down R3. What does KCL immediately reveal about that measurement log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During bench verification of the 18.0 V / 12.0 V circuit, a student measures I1 = 20.1 mA entering Junction A, I2 = 4.9 mA entering Junction A, and I3 = 15.0 mA leaving down R3. What does KCL immediately reveal about that measurement log? Answer with a single key word, number, tap, or card choice.",
-    "During bench verification of the 18.0 V / 12.0 V circuit, a student measures I1 = 20.1 mA entering Junction A, I2 = 4.9 mA entering Junction A, and I3 = 15.0 mA leaving down R3. What does KCL immediately reveal about that measurement log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet on the desk, during bench verification of the 18.0 V / 12.0 V circuit, a student measures I1 = 20.1 mA entering Junction A, I2 = 4.9 mA entering Junction A, and I3 = 15.0 mA leaving down R3. What does KCL immediately reveal about that measurement log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-instruction", title: "Allow a margin above the design load: worked example",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor","steps"],
@@ -164,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Engineers never design a structure to break right at its expected everyday load because real materials vary in strength, craft joints contain slight flaws, and real crowds bounce or crowd unexpectedly. Instead, they enforce a Factor of Safety (FoS): the ratio of a structure's ultimate load capacity to its total expected working load. Computing that working load demands writing down every load assumption explicitly—dead load from the structure's own weight, maximum live load from users or cargo, and dynamic impact allowances for moving weights. Leaving out even a modest dead or impact load inflates the apparent safety factor on paper while leaving the real bridge under-designed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers never design a structure to break right at its expected everyday load because real materials vary in strength, craft joints contain slight flaws, and real crowds bounce or crowd unexpectedly. Instead, they enforce a Factor of Safety (FoS): the ratio of a structure's ultimate load capacity to its total expected working load. Computing that working load demands writing down every load assumption explicitly—dead load from the structure's own weight, maximum live load from users or cargo, and dynamic impact allowances for moving weights. Leaving out even a modest dead or impact load inflates the apparent safety factor on paper while leaving the real bridge under-designed. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers never design a structure to break right at its expected everyday load because real materials vary in strength, craft joints contain slight flaws, and real crowds bounce or crowd unexpectedly. Instead, they enforce a Factor of Safety (FoS): the ratio of a structure's ultimate load capacity to its total expected working load. Computing that working load demands writing down every load assumption explicitly—dead load from the structure's own weight, maximum live load from users or cargo, and dynamic impact allowances for moving weights. Leaving out even a modest dead or impact load inflates the apparent safety factor on paper while leaving the real bridge under-designed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers never design a structure to break right at its expected everyday load because real materials vary in strength, craft joints contain slight flaws, and real crowds bounce or crowd unexpectedly. Instead, they enforce a Factor of Safety (FoS): the ratio of a structure's ultimate load capacity to its total expected working load. Computing that working load demands writing down every load assumption explicitly—dead load from the structure's own weight, maximum live load from users or cargo, and dynamic impact allowances for moving weights. Leaving out even a modest dead or impact load inflates the apparent safety factor on paper while leaving the real bridge under-designed.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-guided", title: "Allow a margin above the design load: guided practice",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor","steps"],
@@ -177,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "Review the Model Footbridge Safety-Factor Brief & Load Assumptions Log. Why does Bridge Beta pass the FoS >= 2.0 target while Bridge Alpha does not? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Model Footbridge Safety-Factor Brief & Load Assumptions Log. Why does Bridge Beta pass the FoS >= 2.0 target while Bridge Alpha does not? Answer with a single key word, number, tap, or card choice.",
-    "Review the Model Footbridge Safety-Factor Brief & Load Assumptions Log. Why does Bridge Beta pass the FoS >= 2.0 target while Bridge Alpha does not? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, review the Model Footbridge Safety-Factor Brief & Load Assumptions Log. Why does Bridge Beta pass the FoS >= 2.0 target while Bridge Alpha does not? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-independent", title: "Allow a margin above the design load: independent check",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor"],
@@ -190,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "A campus footbridge carries an estimated 14.0 kN dead load plus a 26.0 kN peak pedestrian live load. To meet a mandated safety factor of 2.5, what minimum ultimate capacity must the bridge achieve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A campus footbridge carries an estimated 14.0 kN dead load plus a 26.0 kN peak pedestrian live load. To meet a mandated safety factor of 2.5, what minimum ultimate capacity must the bridge achieve? Answer with a single key word, number, tap, or card choice.",
-    "A campus footbridge carries an estimated 14.0 kN dead load plus a 26.0 kN peak pedestrian live load. To meet a mandated safety factor of 2.5, what minimum ultimate capacity must the bridge achieve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, a campus footbridge carries an estimated 14.0 kN dead load plus a 26.0 kN peak pedestrian live load. To meet a mandated safety factor of 2.5, what minimum ultimate capacity must the bridge achieve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-match", title: "Allow a margin above the design load: sort and match",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each load-assumption or safety-factor term to its role in structural bridge design. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each load-assumption or safety-factor term to its role in structural bridge design. Tap, slide, or name each matching pair.",
-    "Match each load-assumption or safety-factor term to its role in structural bridge design. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, match each load-assumption or safety-factor term to its role in structural bridge design. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-check", title: "Allow a margin above the design load: formative check",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor","rubric-cards"],
@@ -221,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Why is an engineering team required to document every load assumption in writing alongside its computed safety factor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is an engineering team required to document every load assumption in writing alongside its computed safety factor? Answer with a single key word, number, tap, or card choice.",
-    "Why is an engineering team required to document every load assumption in writing alongside its computed safety factor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, why is an engineering team required to document every load assumption in writing alongside its computed safety factor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-reteach", title: "Allow a margin above the design load: another way in",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Think of Factor of Safety as your structural margin of error: Ultimate Capacity = FoS * Total Working Load. Before multiplying by 2.0, stack every single force the bridge carries—its own dead weight, the heaviest crowd or carts it might hold, and extra dynamic jolt from movement. If a team forgets to count its own deck weight or moving-load impact, their spreadsheet might advertise FoS = 2.0 even though the built bridge really sits at FoS = 1.5 and risks collapse under ordinary surprises. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of Factor of Safety as your structural margin of error: Ultimate Capacity = FoS * Total Working Load. Before multiplying by 2.0, stack every single force the bridge carries—its own dead weight, the heaviest crowd or carts it might hold, and extra dynamic jolt from movement. If a team forgets to count its own deck weight or moving-load impact, their spreadsheet might advertise FoS = 2.0 even though the built bridge really sits at FoS = 1.5 and risks collapse under ordinary surprises. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of Factor of Safety as your structural margin of error: Ultimate Capacity = FoS * Total Working Load. Before multiplying by 2.0, stack every single force the bridge carries—its own dead weight, the heaviest crowd or carts it might hold, and extra dynamic jolt from movement. If a team forgets to count its own deck weight or moving-load impact, their spreadsheet might advertise FoS = 2.0 even though the built bridge really sits at FoS = 1.5 and risks collapse under ordinary surprises. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of Factor of Safety as your structural margin of error: Ultimate Capacity = FoS * Total Working Load. Before multiplying by 2.0, stack every single force the bridge carries—its own dead weight, the heaviest crowd or carts it might hold, and extra dynamic jolt from movement. If a team forgets to count its own deck weight or moving-load impact, their spreadsheet might advertise FoS = 2.0 even though the built bridge really sits at FoS = 1.5 and risks collapse under ordinary surprises.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-transfer", title: "Allow a margin above the design load: theatrical stage rigging hoist",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -247,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A school auditorium hoist uses steel cable rated for 9,000 N ultimate breaking tension to suspend a 1,200 N aluminum truss carrying 300 N of spotlights. What actual safety factor does the cable provide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school auditorium hoist uses steel cable rated for 9,000 N ultimate breaking tension to suspend a 1,200 N aluminum truss carrying 300 N of spotlights. What actual safety factor does the cable provide? Answer with a single key word, number, tap, or card choice.",
-    "A school auditorium hoist uses steel cable rated for 9,000 N ultimate breaking tension to suspend a 1,200 N aluminum truss carrying 300 N of spotlights. What actual safety factor does the cable provide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, a school auditorium hoist uses steel cable rated for 9,000 N ultimate breaking tension to suspend a 1,200 N aluminum truss carrying 300 N of spotlights. What actual safety factor does the cable provide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-apply-safety-factor-show", title: "Allow a margin above the design load: show what you know",
     skillId: S_aivoEngineering10ApplySafetyFactor, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-apply-safety-factor","rubric-cards","help-cards"],
@@ -261,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "In the Prototype Destructive Test Log, Bridge Gamma broke at 36.0 N and its team reported FoS = 2.0 using only the 18.0 N live load. What is Gamma's actual safety factor against the documented brief, and what must the team revise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Prototype Destructive Test Log, Bridge Gamma broke at 36.0 N and its team reported FoS = 2.0 using only the 18.0 N live load. What is Gamma's actual safety factor against the documented brief, and what must the team revise? Answer with a single key word, number, tap, or card choice.",
-    "In the Prototype Destructive Test Log, Bridge Gamma broke at 36.0 N and its team reported FoS = 2.0 using only the 18.0 N live load. What is Gamma's actual safety factor against the documented brief, and what must the team revise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log on the desk, in the Prototype Destructive Test Log, Bridge Gamma broke at 36.0 N and its team reported FoS = 2.0 using only the 18.0 N live load. What is Gamma's actual safety factor against the documented brief, and what must the team revise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-instruction", title: "Compare column stress with measured failure: worked example",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress","steps"],
@@ -273,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "An engineer begins checking a compression column by computing average axial stress, sigma = F / A, and comparing it with the material's compressive crushing strength. For a short, stocky block, measured failure matches F_crush = sigma_c * A closely because the fibers squash before the post can bend. For a tall, slender column, however, elastic lateral buckling takes over long before average stress approaches crushing strength—governed by Euler's relation F_cr = (pi^2 * E * I) / L^2. Because unbraced length L sits squared in the denominator, doubling a slender column's length cuts its buckling capacity to one-fourth, even though its cross-sectional area and wood species stay identical. Follow the worked example step by step; replay or pause any part before continuing.",
     "An engineer begins checking a compression column by computing average axial stress, sigma = F / A, and comparing it with the material's compressive crushing strength. For a short, stocky block, measured failure matches F_crush = sigma_c * A closely because the fibers squash before the post can bend. For a tall, slender column, however, elastic lateral buckling takes over long before average stress approaches crushing strength—governed by Euler's relation F_cr = (pi^2 * E * I) / L^2. Because unbraced length L sits squared in the denominator, doubling a slender column's length cuts its buckling capacity to one-fourth, even though its cross-sectional area and wood species stay identical. Listen or read along; use a key word, tap, or card when ready.",
-    "An engineer begins checking a compression column by computing average axial stress, sigma = F / A, and comparing it with the material's compressive crushing strength. For a short, stocky block, measured failure matches F_crush = sigma_c * A closely because the fibers squash before the post can bend. For a tall, slender column, however, elastic lateral buckling takes over long before average stress approaches crushing strength—governed by Euler's relation F_cr = (pi^2 * E * I) / L^2. Because unbraced length L sits squared in the denominator, doubling a slender column's length cuts its buckling capacity to one-fourth, even though its cross-sectional area and wood species stay identical. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet mirroring the lesson board while reading aloud; no response is required yet. Say: An engineer begins checking a compression column by computing average axial stress, sigma = F / A, and comparing it with the material's compressive crushing strength. For a short, stocky block, measured failure matches F_crush = sigma_c * A closely because the fibers squash before the post can bend. For a tall, slender column, however, elastic lateral buckling takes over long before average stress approaches crushing strength—governed by Euler's relation F_cr = (pi^2 * E * I) / L^2. Because unbraced length L sits squared in the denominator, doubling a slender column's length cuts its buckling capacity to one-fourth, even though its cross-sectional area and wood species stay identical.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-guided", title: "Compare column stress with measured failure: guided practice",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress","steps"],
@@ -286,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Basswood Compression-Column Test Log. Why did slender Column S3 (300 mm) collapse at just 3.0 MPa average stress—one-tenth of basswood's 30.0 MPa crushing strength? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Basswood Compression-Column Test Log. Why did slender Column S3 (300 mm) collapse at just 3.0 MPa average stress—one-tenth of basswood's 30.0 MPa crushing strength? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Basswood Compression-Column Test Log. Why did slender Column S3 (300 mm) collapse at just 3.0 MPa average stress—one-tenth of basswood's 30.0 MPa crushing strength? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, inspect the Basswood Compression-Column Test Log. Why did slender Column S3 (300 mm) collapse at just 3.0 MPa average stress—one-tenth of basswood's 30.0 MPa crushing strength? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-independent", title: "Compare column stress with measured failure: independent check",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress"],
@@ -299,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "A solid aluminum strut with cross-sectional area 50.0 mm^2 bows sideways and collapses under a 1,250 N axial load. What average compressive stress did it reach, and what failure mode does that prove against aluminum's 240 MPa yield strength? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A solid aluminum strut with cross-sectional area 50.0 mm^2 bows sideways and collapses under a 1,250 N axial load. What average compressive stress did it reach, and what failure mode does that prove against aluminum's 240 MPa yield strength? Answer with a single key word, number, tap, or card choice.",
-    "A solid aluminum strut with cross-sectional area 50.0 mm^2 bows sideways and collapses under a 1,250 N axial load. What average compressive stress did it reach, and what failure mode does that prove against aluminum's 240 MPa yield strength? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, a solid aluminum strut with cross-sectional area 50.0 mm^2 bows sideways and collapses under a 1,250 N axial load. What average compressive stress did it reach, and what failure mode does that prove against aluminum's 240 MPa yield strength? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-match", title: "Compare column stress with measured failure: sort and match",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress"],
@@ -317,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Match each compression-column parameter change to its mechanical effect on failure load. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each compression-column parameter change to its mechanical effect on failure load. Tap, slide, or name each matching pair.",
-    "Match each compression-column parameter change to its mechanical effect on failure load. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, match each compression-column parameter change to its mechanical effect on failure load. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-check", title: "Compare column stress with measured failure: formative check",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress","rubric-cards"],
@@ -330,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "In the test log, doubling column length from S2 (150 mm, 432 N) to S3 (300 mm, 108 N) divided the measured failure load exactly by four. Which term in Euler's buckling formula explains that 4-to-1 drop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the test log, doubling column length from S2 (150 mm, 432 N) to S3 (300 mm, 108 N) divided the measured failure load exactly by four. Which term in Euler's buckling formula explains that 4-to-1 drop? Answer with a single key word, number, tap, or card choice.",
-    "In the test log, doubling column length from S2 (150 mm, 432 N) to S3 (300 mm, 108 N) divided the measured failure load exactly by four. Which term in Euler's buckling formula explains that 4-to-1 drop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, in the test log, doubling column length from S2 (150 mm, 432 N) to S3 (300 mm, 108 N) divided the measured failure load exactly by four. Which term in Euler's buckling formula explains that 4-to-1 drop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-reteach", title: "Compare column stress with measured failure: another way in",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Picture pressing vertically down on a short wooden cube versus a tall wooden ruler of the exact same thickness. You would need a hydraulic press to crush the short cube, yet two fingers easily bow the tall ruler sideways—even though both pieces are the same wood. Always calculate sigma = F / A first to see how close the column came to material crushing; whenever measured failure stress sits well below crushing strength, buckling is the culprit. To strengthen a buckling-limited column, shorten its unbraced length with mid-height cross-braces or spread its material farther from the centerline (like a hollow tube or I-beam). Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture pressing vertically down on a short wooden cube versus a tall wooden ruler of the exact same thickness. You would need a hydraulic press to crush the short cube, yet two fingers easily bow the tall ruler sideways—even though both pieces are the same wood. Always calculate sigma = F / A first to see how close the column came to material crushing; whenever measured failure stress sits well below crushing strength, buckling is the culprit. To strengthen a buckling-limited column, shorten its unbraced length with mid-height cross-braces or spread its material farther from the centerline (like a hollow tube or I-beam). Listen or read along; use a key word, tap, or card when ready.",
-    "Picture pressing vertically down on a short wooden cube versus a tall wooden ruler of the exact same thickness. You would need a hydraulic press to crush the short cube, yet two fingers easily bow the tall ruler sideways—even though both pieces are the same wood. Always calculate sigma = F / A first to see how close the column came to material crushing; whenever measured failure stress sits well below crushing strength, buckling is the culprit. To strengthen a buckling-limited column, shorten its unbraced length with mid-height cross-braces or spread its material farther from the centerline (like a hollow tube or I-beam). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Picture pressing vertically down on a short wooden cube versus a tall wooden ruler of the exact same thickness. You would need a hydraulic press to crush the short cube, yet two fingers easily bow the tall ruler sideways—even though both pieces are the same wood. Always calculate sigma = F / A first to see how close the column came to material crushing; whenever measured failure stress sits well below crushing strength, buckling is the culprit. To strengthen a buckling-limited column, shorten its unbraced length with mid-height cross-braces or spread its material farther from the centerline (like a hollow tube or I-beam).",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-transfer", title: "Compare column stress with measured failure: warehouse pallet-rack upright",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -356,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "An unbraced 3.0 m steel rack upright with area 400 mm^2 buckles at 24 kN (average stress 60 MPa vs. 250 MPa steel yield). If warehouse engineers bolt a rigid horizontal tie bar at mid-height (1.5 m), how does the upright's theoretical buckling capacity change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An unbraced 3.0 m steel rack upright with area 400 mm^2 buckles at 24 kN (average stress 60 MPa vs. 250 MPa steel yield). If warehouse engineers bolt a rigid horizontal tie bar at mid-height (1.5 m), how does the upright's theoretical buckling capacity change? Answer with a single key word, number, tap, or card choice.",
-    "An unbraced 3.0 m steel rack upright with area 400 mm^2 buckles at 24 kN (average stress 60 MPa vs. 250 MPa steel yield). If warehouse engineers bolt a rigid horizontal tie bar at mid-height (1.5 m), how does the upright's theoretical buckling capacity change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, an unbraced 3.0 m steel rack upright with area 400 mm^2 buckles at 24 kN (average stress 60 MPa vs. 250 MPa steel yield). If warehouse engineers bolt a rigid horizontal tie bar at mid-height (1.5 m), how does the upright's theoretical buckling capacity change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-compute-column-stress-show", title: "Compare column stress with measured failure: show what you know",
     skillId: S_aivoEngineering10ComputeColumnStress, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-compute-column-stress","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "A tower leg using the 300 mm basswood stick (buckling load 108 N) needs to carry 320 N safely. Why will swapping to an equally stiff hardwood with double the crushing strength (60 MPa) still buckle near 108 N, and what revision solves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tower leg using the 300 mm basswood stick (buckling load 108 N) needs to carry 320 N safely. Why will swapping to an equally stiff hardwood with double the crushing strength (60 MPa) still buckle near 108 N, and what revision solves it? Answer with a single key word, number, tap, or card choice.",
-    "A tower leg using the 300 mm basswood stick (buckling load 108 N) needs to carry 320 N safely. Why will swapping to an equally stiff hardwood with double the crushing strength (60 MPa) still buckle near 108 N, and what revision solves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet on the desk, a tower leg using the 300 mm basswood stick (buckling load 108 N) needs to carry 320 N safely. Why will swapping to an equally stiff hardwood with double the crushing strength (60 MPa) still buckle near 108 N, and what revision solves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-instruction", title: "Solve how a truss shares a load: worked example",
     skillId: S_aivoEngineering10MethodOfJoints, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-method-of-joints","steps"],
@@ -382,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "The method of joints determines the exact axial force in every bar of a statically determinate truss by isolating one pin joint at a time and applying Sum F_x = 0 and Sum F_y = 0. First, solve the global support reactions from external loads, then start at a pin joint with no more than two unknown member forces so the two equations yield unique numbers. By drawing every unknown bar pulling outward from the joint, positive results automatically identify Tension (pulling) and negative results identify Compression (pushing). Finally, verify your answers physically on the model—a tension member can be swapped for a taut string without collapse, whereas a compression member pushes inward and requires a rigid strut. Follow the worked example step by step; replay or pause any part before continuing.",
     "The method of joints determines the exact axial force in every bar of a statically determinate truss by isolating one pin joint at a time and applying Sum F_x = 0 and Sum F_y = 0. First, solve the global support reactions from external loads, then start at a pin joint with no more than two unknown member forces so the two equations yield unique numbers. By drawing every unknown bar pulling outward from the joint, positive results automatically identify Tension (pulling) and negative results identify Compression (pushing). Finally, verify your answers physically on the model—a tension member can be swapped for a taut string without collapse, whereas a compression member pushes inward and requires a rigid strut. Listen or read along; use a key word, tap, or card when ready.",
-    "The method of joints determines the exact axial force in every bar of a statically determinate truss by isolating one pin joint at a time and applying Sum F_x = 0 and Sum F_y = 0. First, solve the global support reactions from external loads, then start at a pin joint with no more than two unknown member forces so the two equations yield unique numbers. By drawing every unknown bar pulling outward from the joint, positive results automatically identify Tension (pulling) and negative results identify Compression (pushing). Finally, verify your answers physically on the model—a tension member can be swapped for a taut string without collapse, whereas a compression member pushes inward and requires a rigid strut. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: The method of joints determines the exact axial force in every bar of a statically determinate truss by isolating one pin joint at a time and applying Sum F_x = 0 and Sum F_y = 0. First, solve the global support reactions from external loads, then start at a pin joint with no more than two unknown member forces so the two equations yield unique numbers. By drawing every unknown bar pulling outward from the joint, positive results automatically identify Tension (pulling) and negative results identify Compression (pushing). Finally, verify your answers physically on the model—a tension member can be swapped for a taut string without collapse, whereas a compression member pushes inward and requires a rigid strut.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-guided", title: "Solve how a truss shares a load: guided practice",
     skillId: S_aivoEngineering10MethodOfJoints, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-method-of-joints","steps"],
@@ -395,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "Follow Joint A in the Method of Joints Analysis Sheet (P = 120.0 N at C, R_Ay = 60.0 N). Why does solving Sum F_y = 0 at Joint A yield F_AC = -100.0 N and what does the minus sign signify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Follow Joint A in the Method of Joints Analysis Sheet (P = 120.0 N at C, R_Ay = 60.0 N). Why does solving Sum F_y = 0 at Joint A yield F_AC = -100.0 N and what does the minus sign signify? Answer with a single key word, number, tap, or card choice.",
-    "Follow Joint A in the Method of Joints Analysis Sheet (P = 120.0 N at C, R_Ay = 60.0 N). Why does solving Sum F_y = 0 at Joint A yield F_AC = -100.0 N and what does the minus sign signify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, follow Joint A in the Method of Joints Analysis Sheet (P = 120.0 N at C, R_Ay = 60.0 N). Why does solving Sum F_y = 0 at Joint A yield F_AC = -100.0 N and what does the minus sign signify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-independent", title: "Solve how a truss shares a load: independent check",
     skillId: S_aivoEngineering10MethodOfJoints, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-method-of-joints"],
@@ -408,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "If the downward apex load on the exact same 3-4-5 triangular truss increases from 120.0 N to 180.0 N (making R_Ay = 90.0 N), what are the member forces in AC and bottom chord AB? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If the downward apex load on the exact same 3-4-5 triangular truss increases from 120.0 N to 180.0 N (making R_Ay = 90.0 N), what are the member forces in AC and bottom chord AB? Answer with a single key word, number, tap, or card choice.",
-    "If the downward apex load on the exact same 3-4-5 triangular truss increases from 120.0 N to 180.0 N (making R_Ay = 90.0 N), what are the member forces in AC and bottom chord AB? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, if the downward apex load on the exact same 3-4-5 triangular truss increases from 120.0 N to 180.0 N (making R_Ay = 90.0 N), what are the member forces in AC and bottom chord AB? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-match", title: "Solve how a truss shares a load: sort and match",
     skillId: S_aivoEngineering10MethodOfJoints, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-method-of-joints"],
@@ -426,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Match each step or check in the method of joints to its purpose in solving a truss. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step or check in the method of joints to its purpose in solving a truss. Tap, slide, or name each matching pair.",
-    "Match each step or check in the method of joints to its purpose in solving a truss. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, match each step or check in the method of joints to its purpose in solving a truss. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-check", title: "Solve how a truss shares a load: formative check",
     skillId: S_aivoEngineering10MethodOfJoints, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-method-of-joints","rubric-cards"],
@@ -439,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "After solving Joint A (F_AC = -100.0 N) and Joint B (F_BC = -100.0 N) for the 120.0 N load, which vertical equilibrium check at top apex Joint C independently verifies both values? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After solving Joint A (F_AC = -100.0 N) and Joint B (F_BC = -100.0 N) for the 120.0 N load, which vertical equilibrium check at top apex Joint C independently verifies both values? Answer with a single key word, number, tap, or card choice.",
-    "After solving Joint A (F_AC = -100.0 N) and Joint B (F_BC = -100.0 N) for the 120.0 N load, which vertical equilibrium check at top apex Joint C independently verifies both values? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, after solving Joint A (F_AC = -100.0 N) and Joint B (F_BC = -100.0 N) for the 120.0 N load, which vertical equilibrium check at top apex Joint C independently verifies both values? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-reteach", title: "Solve how a truss shares a load: another way in",
     skillId: S_aivoEngineering10MethodOfJoints, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-method-of-joints","steps"],
@@ -451,10 +394,8 @@ const activities: Activity[] = [
   }, [
     "Think of each truss pin as a tiny ring tugged or shoved by the bars bolted to it: because the ring sits motionless, pulls right must match pulls left, and pushes up must match pushes down. Always calculate external support reactions first so your starting joint has only two unknowns. Solve whichever axis contains a single unknown first—at Joint A, horizontal AB has zero vertical component, so Sum F_y = 0 isolates angled bar AC immediately, and then Sum F_x = 0 reveals AB cleanly. Testing tension bars with a string on a physical model makes the algebraic signs unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of each truss pin as a tiny ring tugged or shoved by the bars bolted to it: because the ring sits motionless, pulls right must match pulls left, and pushes up must match pushes down. Always calculate external support reactions first so your starting joint has only two unknowns. Solve whichever axis contains a single unknown first—at Joint A, horizontal AB has zero vertical component, so Sum F_y = 0 isolates angled bar AC immediately, and then Sum F_x = 0 reveals AB cleanly. Testing tension bars with a string on a physical model makes the algebraic signs unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of each truss pin as a tiny ring tugged or shoved by the bars bolted to it: because the ring sits motionless, pulls right must match pulls left, and pushes up must match pushes down. Always calculate external support reactions first so your starting joint has only two unknowns. Solve whichever axis contains a single unknown first—at Joint A, horizontal AB has zero vertical component, so Sum F_y = 0 isolates angled bar AC immediately, and then Sum F_x = 0 reveals AB cleanly. Testing tension bars with a string on a physical model makes the algebraic signs unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of each truss pin as a tiny ring tugged or shoved by the bars bolted to it: because the ring sits motionless, pulls right must match pulls left, and pushes up must match pushes down. Always calculate external support reactions first so your starting joint has only two unknowns. Solve whichever axis contains a single unknown first—at Joint A, horizontal AB has zero vertical component, so Sum F_y = 0 isolates angled bar AC immediately, and then Sum F_x = 0 reveals AB cleanly. Testing tension bars with a string on a physical model makes the algebraic signs unmistakable.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-transfer", title: "Solve how a truss shares a load: wall-mounted crane jib bracket",
     skillId: S_aivoEngineering10MethodOfJoints, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -465,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "A wall jib has horizontal top tie DE (4.0 m) pinned at wall D, diagonal strut FE (5.0 m, 3-4-5 slope) pinned at wall F 3.0 m below D, and a 60.0 N downward hoist load at tip E. Solving Joint E gives which forces? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wall jib has horizontal top tie DE (4.0 m) pinned at wall D, diagonal strut FE (5.0 m, 3-4-5 slope) pinned at wall F 3.0 m below D, and a 60.0 N downward hoist load at tip E. Solving Joint E gives which forces? Answer with a single key word, number, tap, or card choice.",
-    "A wall jib has horizontal top tie DE (4.0 m) pinned at wall D, diagonal strut FE (5.0 m, 3-4-5 slope) pinned at wall F 3.0 m below D, and a 60.0 N downward hoist load at tip E. Solving Joint E gives which forces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, a wall jib has horizontal top tie DE (4.0 m) pinned at wall D, diagonal strut FE (5.0 m, 3-4-5 slope) pinned at wall F 3.0 m below D, and a 60.0 N downward hoist load at tip E. Solving Joint E gives which forces? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-method-of-joints-show", title: "Solve how a truss shares a load: show what you know",
     skillId: S_aivoEngineering10MethodOfJoints, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-method-of-joints","rubric-cards","help-cards"],
@@ -479,10 +418,8 @@ const activities: Activity[] = [
   }, [
     "A student swaps the wooden bottom chord AB of the 3-4-5 truss for a thin nylon cord and observes the truss still holds 120.0 N cleanly, then swaps sloped bar AC for a nylon cord and the truss folds flat immediately. What does that physical test confirm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student swaps the wooden bottom chord AB of the 3-4-5 truss for a thin nylon cord and observes the truss still holds 120.0 N cleanly, then swaps sloped bar AC for a nylon cord and the truss folds flat immediately. What does that physical test confirm? Answer with a single key word, number, tap, or card choice.",
-    "A student swaps the wooden bottom chord AB of the 3-4-5 truss for a thin nylon cord and observes the truss still holds 120.0 N cleanly, then swaps sloped bar AC for a nylon cord and the truss folds flat immediately. What does that physical test confirm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pinned wooden 3-4-5 model truss with removable string bottom chord, spring tension gauges, free-body diagram cards, and joint-equilibrium worksheet on the desk, a student swaps the wooden bottom chord AB of the 3-4-5 truss for a thin nylon cord and observes the truss still holds 120.0 N cleanly, then swaps sloped bar AC for a nylon cord and the truss folds flat immediately. What does that physical test confirm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-instruction", title: "Find every branch current: worked example",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks","steps"],
@@ -491,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Solving a mixed series-parallel resistor network follows a disciplined two-pass workflow: collapse inward to find total current, then expand outward to find every individual voltage and branch current. First, combine parallel blocks using the reciprocal rule (or product-over-sum for two resistors) and add series resistors until one equivalent resistance R_eq remains, yielding I_total = V_S / R_eq. Next, work back across the original diagram: components in series share the same current (giving V = I * R drops), while branches in parallel share the exact same voltage (giving I = V / R branch currents). Checking that parallel branch currents sum back to I_total and confirming each reading with a multimeter proves the network is error-free. Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving a mixed series-parallel resistor network follows a disciplined two-pass workflow: collapse inward to find total current, then expand outward to find every individual voltage and branch current. First, combine parallel blocks using the reciprocal rule (or product-over-sum for two resistors) and add series resistors until one equivalent resistance R_eq remains, yielding I_total = V_S / R_eq. Next, work back across the original diagram: components in series share the same current (giving V = I * R drops), while branches in parallel share the exact same voltage (giving I = V / R branch currents). Checking that parallel branch currents sum back to I_total and confirming each reading with a multimeter proves the network is error-free. Listen or read along; use a key word, tap, or card when ready.",
-    "Solving a mixed series-parallel resistor network follows a disciplined two-pass workflow: collapse inward to find total current, then expand outward to find every individual voltage and branch current. First, combine parallel blocks using the reciprocal rule (or product-over-sum for two resistors) and add series resistors until one equivalent resistance R_eq remains, yielding I_total = V_S / R_eq. Next, work back across the original diagram: components in series share the same current (giving V = I * R drops), while branches in parallel share the exact same voltage (giving I = V / R branch currents). Checking that parallel branch currents sum back to I_total and confirming each reading with a multimeter proves the network is error-free. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Solving a mixed series-parallel resistor network follows a disciplined two-pass workflow: collapse inward to find total current, then expand outward to find every individual voltage and branch current. First, combine parallel blocks using the reciprocal rule (or product-over-sum for two resistors) and add series resistors until one equivalent resistance R_eq remains, yielding I_total = V_S / R_eq. Next, work back across the original diagram: components in series share the same current (giving V = I * R drops), while branches in parallel share the exact same voltage (giving I = V / R branch currents). Checking that parallel branch currents sum back to I_total and confirming each reading with a multimeter proves the network is error-free.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-guided", title: "Find every branch current: guided practice",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks","steps"],
@@ -504,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Series-Parallel Resistor Network log. Why does R3 (300 ohm) carry 20.0 mA while parallel branch R2 (600 ohm) carries 10.0 mA? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Series-Parallel Resistor Network log. Why does R3 (300 ohm) carry 20.0 mA while parallel branch R2 (600 ohm) carries 10.0 mA? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Series-Parallel Resistor Network log. Why does R3 (300 ohm) carry 20.0 mA while parallel branch R2 (600 ohm) carries 10.0 mA? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, inspect the Series-Parallel Resistor Network log. Why does R3 (300 ohm) carry 20.0 mA while parallel branch R2 (600 ohm) carries 10.0 mA? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-independent", title: "Find every branch current: independent check",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks"],
@@ -517,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "What is the total equivalent resistance R_eq and total supply current if R3 in the 12.0 V network is swapped from 300 ohm to 200 ohm (keeping R1 = 200 ohm and R2 = 600 ohm)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the total equivalent resistance R_eq and total supply current if R3 in the 12.0 V network is swapped from 300 ohm to 200 ohm (keeping R1 = 200 ohm and R2 = 600 ohm)? Answer with a single key word, number, tap, or card choice.",
-    "What is the total equivalent resistance R_eq and total supply current if R3 in the 12.0 V network is swapped from 300 ohm to 200 ohm (keeping R1 = 200 ohm and R2 = 600 ohm)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, what is the total equivalent resistance R_eq and total supply current if R3 in the 12.0 V network is swapped from 300 ohm to 200 ohm (keeping R1 = 200 ohm and R2 = 600 ohm)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-match", title: "Find every branch current: sort and match",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks"],
@@ -535,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Match each electrical property of a series-parallel resistor network to its governing circuit rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each electrical property of a series-parallel resistor network to its governing circuit rule. Tap, slide, or name each matching pair.",
-    "Match each electrical property of a series-parallel resistor network to its governing circuit rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, match each electrical property of a series-parallel resistor network to its governing circuit rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-check", title: "Find every branch current: formative check",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks","rubric-cards"],
@@ -548,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "While verifying branch currents on the live breadboard, how must a student connect a digital multimeter to measure I2 through R2 safely without shorting the parallel block? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While verifying branch currents on the live breadboard, how must a student connect a digital multimeter to measure I2 through R2 safely without shorting the parallel block? Answer with a single key word, number, tap, or card choice.",
-    "While verifying branch currents on the live breadboard, how must a student connect a digital multimeter to measure I2 through R2 safely without shorting the parallel block? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, while verifying branch currents on the live breadboard, how must a student connect a digital multimeter to measure I2 through R2 safely without shorting the parallel block? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-reteach", title: "Find every branch current: another way in",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks","steps"],
@@ -560,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "Never add parallel resistors directly—opening a second parallel path gives current an extra lane, which always lowers equivalent resistance below the smallest branch value. Think of the calculation as an accordion: fold the parallel pair into one equivalent resistor R23, add R1 to get R_eq, find total current I_total = V_S / R_eq, and then unfold one step at a time. Subtracting V1 from V_S reveals the shared voltage across the parallel pair, and dividing that shared voltage by each branch's ohms yields every branch current cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never add parallel resistors directly—opening a second parallel path gives current an extra lane, which always lowers equivalent resistance below the smallest branch value. Think of the calculation as an accordion: fold the parallel pair into one equivalent resistor R23, add R1 to get R_eq, find total current I_total = V_S / R_eq, and then unfold one step at a time. Subtracting V1 from V_S reveals the shared voltage across the parallel pair, and dividing that shared voltage by each branch's ohms yields every branch current cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Never add parallel resistors directly—opening a second parallel path gives current an extra lane, which always lowers equivalent resistance below the smallest branch value. Think of the calculation as an accordion: fold the parallel pair into one equivalent resistor R23, add R1 to get R_eq, find total current I_total = V_S / R_eq, and then unfold one step at a time. Subtracting V1 from V_S reveals the shared voltage across the parallel pair, and dividing that shared voltage by each branch's ohms yields every branch current cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Never add parallel resistors directly—opening a second parallel path gives current an extra lane, which always lowers equivalent resistance below the smallest branch value. Think of the calculation as an accordion: fold the parallel pair into one equivalent resistor R23, add R1 to get R_eq, find total current I_total = V_S / R_eq, and then unfold one step at a time. Subtracting V1 from V_S reveals the shared voltage across the parallel pair, and dividing that shared voltage by each branch's ohms yields every branch current cleanly.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-transfer", title: "Find every branch current: automotive sensor-bias board",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -574,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "A 24.0 V vehicle module routes power through a 100 ohm series resistor R_A into two identical 400 ohm parallel bias branches R_B and R_C. What are V_A across the series resistor and the current in branch R_B? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 24.0 V vehicle module routes power through a 100 ohm series resistor R_A into two identical 400 ohm parallel bias branches R_B and R_C. What are V_A across the series resistor and the current in branch R_B? Answer with a single key word, number, tap, or card choice.",
-    "A 24.0 V vehicle module routes power through a 100 ohm series resistor R_A into two identical 400 ohm parallel bias branches R_B and R_C. What are V_A across the series resistor and the current in branch R_B? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, a 24.0 V vehicle module routes power through a 100 ohm series resistor R_A into two identical 400 ohm parallel bias branches R_B and R_C. What are V_A across the series resistor and the current in branch R_B? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-solve-resistor-networks-show", title: "Find every branch current: show what you know",
     skillId: S_aivoEngineering10SolveResistorNetworks, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-solve-resistor-networks","rubric-cards","help-cards"],
@@ -588,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "On the original 12.0 V bench network (R1 = 200 ohm, R2 = 600 ohm || R3 = 300 ohm), a student measures I_total = 15.0 mA, V1 = 3.0 V, and V23 = 9.0 V instead of the predicted 30.0 mA and 6.0 V. Which single open-circuit fault reproduces all three readings exactly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the original 12.0 V bench network (R1 = 200 ohm, R2 = 600 ohm || R3 = 300 ohm), a student measures I_total = 15.0 mA, V1 = 3.0 V, and V23 = 9.0 V instead of the predicted 30.0 mA and 6.0 V. Which single open-circuit fault reproduces all three readings exactly? Answer with a single key word, number, tap, or card choice.",
-    "On the original 12.0 V bench network (R1 = 200 ohm, R2 = 600 ohm || R3 = 300 ohm), a student measures I_total = 15.0 mA, V1 = 3.0 V, and V23 = 9.0 V instead of the predicted 30.0 mA and 6.0 V. Which single open-circuit fault reproduces all three readings exactly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12.0 V DC bench supply, 200 ohm, 300 ohm, and 600 ohm precision resistors, breadboard, digital multimeter, and series-parallel reduction worksheet on the desk, on the original 12.0 V bench network (R1 = 200 ohm, R2 = 600 ohm || R3 = 300 ohm), a student measures I_total = 15.0 mA, V1 = 3.0 V, and V23 = 9.0 V instead of the predicted 30.0 mA and 6.0 V. Which single open-circuit fault reproduces all three readings exactly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-instruction", title: "Drive a small motor from a control signal: worked example",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Microcontroller output pins deliver low voltage (3.3 V or 5.0 V) and tiny currents (around 20 mA), so wiring a 12 V, 200 mA DC motor directly to a control pin will damage the chip immediately. Using an NPN bipolar transistor as a low-side switch solves both limits: a small base current I_B (10 mA here, sized via R_B = (V_GPIO - 0.7 V) / I_B) drives the transistor deep into saturation so its collector-emitter path acts like a closed switch with only 0.2 V drop. Because the spinning motor coil is inductive, shutting current off abruptly tries to create a huge reverse voltage spike unless a reverse-biased flyback diode across the motor provides a safe circulating loop. Finally, both the 5 V logic ground and 12 V motor ground must tie together at the emitter so base control current can return to its source. Follow the worked example step by step; replay or pause any part before continuing.",
     "Microcontroller output pins deliver low voltage (3.3 V or 5.0 V) and tiny currents (around 20 mA), so wiring a 12 V, 200 mA DC motor directly to a control pin will damage the chip immediately. Using an NPN bipolar transistor as a low-side switch solves both limits: a small base current I_B (10 mA here, sized via R_B = (V_GPIO - 0.7 V) / I_B) drives the transistor deep into saturation so its collector-emitter path acts like a closed switch with only 0.2 V drop. Because the spinning motor coil is inductive, shutting current off abruptly tries to create a huge reverse voltage spike unless a reverse-biased flyback diode across the motor provides a safe circulating loop. Finally, both the 5 V logic ground and 12 V motor ground must tie together at the emitter so base control current can return to its source. Listen or read along; use a key word, tap, or card when ready.",
-    "Microcontroller output pins deliver low voltage (3.3 V or 5.0 V) and tiny currents (around 20 mA), so wiring a 12 V, 200 mA DC motor directly to a control pin will damage the chip immediately. Using an NPN bipolar transistor as a low-side switch solves both limits: a small base current I_B (10 mA here, sized via R_B = (V_GPIO - 0.7 V) / I_B) drives the transistor deep into saturation so its collector-emitter path acts like a closed switch with only 0.2 V drop. Because the spinning motor coil is inductive, shutting current off abruptly tries to create a huge reverse voltage spike unless a reverse-biased flyback diode across the motor provides a safe circulating loop. Finally, both the 5 V logic ground and 12 V motor ground must tie together at the emitter so base control current can return to its source. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter mirroring the lesson board while reading aloud; no response is required yet. Say: Microcontroller output pins deliver low voltage (3.3 V or 5.0 V) and tiny currents (around 20 mA), so wiring a 12 V, 200 mA DC motor directly to a control pin will damage the chip immediately. Using an NPN bipolar transistor as a low-side switch solves both limits: a small base current I_B (10 mA here, sized via R_B = (V_GPIO - 0.7 V) / I_B) drives the transistor deep into saturation so its collector-emitter path acts like a closed switch with only 0.2 V drop. Because the spinning motor coil is inductive, shutting current off abruptly tries to create a huge reverse voltage spike unless a reverse-biased flyback diode across the motor provides a safe circulating loop. Finally, both the 5 V logic ground and 12 V motor ground must tie together at the emitter so base control current can return to its source.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-guided", title: "Drive a small motor from a control signal: guided practice",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch","steps"],
@@ -613,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Examine the NPN Low-Side Transistor Motor-Switch Spec Sheet. How does the 430 ohm base resistor protect the 5.0 V control pin while ensuring the motor receives nearly the full 12.0 V supply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the NPN Low-Side Transistor Motor-Switch Spec Sheet. How does the 430 ohm base resistor protect the 5.0 V control pin while ensuring the motor receives nearly the full 12.0 V supply? Answer with a single key word, number, tap, or card choice.",
-    "Examine the NPN Low-Side Transistor Motor-Switch Spec Sheet. How does the 430 ohm base resistor protect the 5.0 V control pin while ensuring the motor receives nearly the full 12.0 V supply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, examine the NPN Low-Side Transistor Motor-Switch Spec Sheet. How does the 430 ohm base resistor protect the 5.0 V control pin while ensuring the motor receives nearly the full 12.0 V supply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-independent", title: "Drive a small motor from a control signal: independent check",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch"],
@@ -626,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "A 3.3 V microcontroller drives an NPN switch (V_BE = 0.7 V, forced saturation gain 20) controlling a 12.0 V, 130 mA solenoid valve. What base current I_B and base resistor R_B are required? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 3.3 V microcontroller drives an NPN switch (V_BE = 0.7 V, forced saturation gain 20) controlling a 12.0 V, 130 mA solenoid valve. What base current I_B and base resistor R_B are required? Answer with a single key word, number, tap, or card choice.",
-    "A 3.3 V microcontroller drives an NPN switch (V_BE = 0.7 V, forced saturation gain 20) controlling a 12.0 V, 130 mA solenoid valve. What base current I_B and base resistor R_B are required? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, a 3.3 V microcontroller drives an NPN switch (V_BE = 0.7 V, forced saturation gain 20) controlling a 12.0 V, 130 mA solenoid valve. What base current I_B and base resistor R_B are required? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-match", title: "Drive a small motor from a control signal: sort and match",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch"],
@@ -644,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Match each component in the NPN motor-switch circuit to its essential electrical protection or switching role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component in the NPN motor-switch circuit to its essential electrical protection or switching role. Tap, slide, or name each matching pair.",
-    "Match each component in the NPN motor-switch circuit to its essential electrical protection or switching role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, match each component in the NPN motor-switch circuit to its essential electrical protection or switching role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-check", title: "Drive a small motor from a control signal: formative check",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch","rubric-cards"],
@@ -657,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "Why must the 1N4001 flyback diode be oriented in reverse-bias (cathode toward +12 V, anode toward collector) across the motor rather than forward-bias? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must the 1N4001 flyback diode be oriented in reverse-bias (cathode toward +12 V, anode toward collector) across the motor rather than forward-bias? Answer with a single key word, number, tap, or card choice.",
-    "Why must the 1N4001 flyback diode be oriented in reverse-bias (cathode toward +12 V, anode toward collector) across the motor rather than forward-bias? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, why must the 1N4001 flyback diode be oriented in reverse-bias (cathode toward +12 V, anode toward collector) across the motor rather than forward-bias? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-reteach", title: "Drive a small motor from a control signal: another way in",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch","steps"],
@@ -669,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Think of a switching transistor like a hydraulic relay valve: a light fingertip press on the base lever (10 mA from a 5 V pin) opens a wide main gate carrying 200 mA from a separate 12 V supply. Always size R_B using the voltage actually across the resistor—V_GPIO minus the 0.7 V diode drop at the base-emitter junction—and force a conservative gain like 20 so the transistor snaps fully ON instead of lingering halfway. Never skip two silent safeguards: a shared ground wire linking the control and motor supplies, and a reverse-wired flyback diode across any motor or solenoid coil. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a switching transistor like a hydraulic relay valve: a light fingertip press on the base lever (10 mA from a 5 V pin) opens a wide main gate carrying 200 mA from a separate 12 V supply. Always size R_B using the voltage actually across the resistor—V_GPIO minus the 0.7 V diode drop at the base-emitter junction—and force a conservative gain like 20 so the transistor snaps fully ON instead of lingering halfway. Never skip two silent safeguards: a shared ground wire linking the control and motor supplies, and a reverse-wired flyback diode across any motor or solenoid coil. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a switching transistor like a hydraulic relay valve: a light fingertip press on the base lever (10 mA from a 5 V pin) opens a wide main gate carrying 200 mA from a separate 12 V supply. Always size R_B using the voltage actually across the resistor—V_GPIO minus the 0.7 V diode drop at the base-emitter junction—and force a conservative gain like 20 so the transistor snaps fully ON instead of lingering halfway. Never skip two silent safeguards: a shared ground wire linking the control and motor supplies, and a reverse-wired flyback diode across any motor or solenoid coil. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a switching transistor like a hydraulic relay valve: a light fingertip press on the base lever (10 mA from a 5 V pin) opens a wide main gate carrying 200 mA from a separate 12 V supply. Always size R_B using the voltage actually across the resistor—V_GPIO minus the 0.7 V diode drop at the base-emitter junction—and force a conservative gain like 20 so the transistor snaps fully ON instead of lingering halfway. Never skip two silent safeguards: a shared ground wire linking the control and motor supplies, and a reverse-wired flyback diode across any motor or solenoid coil.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-transfer", title: "Drive a small motor from a control signal: automated greenhouse vent fan",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g10-transfer","band:9-12"],
@@ -683,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "A 5.0 V temperature module controls a 12.0 V, 300 mA vent fan through an NPN low-side switch, yet the fan stays motionless even when the module outputs 5.0 V. Inspection shows the 5.0 V sensor GND and 12.0 V supply GND are completely separate. What single fix restores switching? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 5.0 V temperature module controls a 12.0 V, 300 mA vent fan through an NPN low-side switch, yet the fan stays motionless even when the module outputs 5.0 V. Inspection shows the 5.0 V sensor GND and 12.0 V supply GND are completely separate. What single fix restores switching? Answer with a single key word, number, tap, or card choice.",
-    "A 5.0 V temperature module controls a 12.0 V, 300 mA vent fan through an NPN low-side switch, yet the fan stays motionless even when the module outputs 5.0 V. Inspection shows the 5.0 V sensor GND and 12.0 V supply GND are completely separate. What single fix restores switching? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, a 5.0 V temperature module controls a 12.0 V, 300 mA vent fan through an NPN low-side switch, yet the fan stays motionless even when the module outputs 5.0 V. Inspection shows the 5.0 V sensor GND and 12.0 V supply GND are completely separate. What single fix restores switching? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
-  remActivity({
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g10-aivo-engineering-10-transistor-as-switch-show", title: "Drive a small motor from a control signal: show what you know",
     skillId: S_aivoEngineering10TransistorAsSwitch, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-10-transistor-as-switch","rubric-cards","help-cards"],
@@ -697,9 +604,7 @@ const activities: Activity[] = [
   }, [
     "Compare transistor heat dissipation when saturated (V_CE = 0.2 V, I_C = 200 mA) versus under-driven in the active region (V_CE = 6.0 V, I_C = 120 mA). Why must switching circuits avoid the active region? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare transistor heat dissipation when saturated (V_CE = 0.2 V, I_C = 200 mA) versus under-driven in the active region (V_CE = 6.0 V, I_C = 120 mA). Why must switching circuits avoid the active region? Answer with a single key word, number, tap, or card choice.",
-    "Compare transistor heat dissipation when saturated (V_CE = 0.2 V, I_C = 200 mA) versus under-driven in the active region (V_CE = 6.0 V, I_C = 120 mA). Why must switching circuits avoid the active region? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V logic control source (20 mA pin max), 12.0 V DC supply, 2N2222A NPN BJT, 430 ohm base resistor, 1N4001 flyback diode, 12 V / 200 mA DC motor, and multimeter on the desk, compare transistor heat dissipation when saturated (V_CE = 0.2 V, I_C = 200 mA) versus under-driven in the active region (V_CE = 6.0 V, I_C = 120 mA). Why must switching circuits avoid the active region? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g10"),
+  ], "9-12", "stem-engineering-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -719,7 +624,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 10 · Skill Lessons · Fall 2026", "9-12", "dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet; model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log; square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 10 · Skill Lessons · Fall 2026", "9-12", "dual-channel DC bench power supply, three 400 ohm 0.5 W resistors, digital multimeter (ammeter and voltmeter modes), breadboard, and two-loop Kirchhoff analysis sheet; model footbridge design brief, load-assumptions ledger, 100 N digital hanging scale, slotted loading masses, and prototype failure-test log; square 6 mm x 6 mm basswood columns of lengths 25 mm, 150 mm, and 300 mm, digital compression load cell, calipers, and Euler buckling reference sheet", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

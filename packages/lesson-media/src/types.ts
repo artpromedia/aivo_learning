@@ -144,6 +144,8 @@ export interface ExplainerRendition {
   durationMs?: number;
   /** Language of the narration/captions actually encoded. */
   language?: string;
+  /** Whether this rendition includes generated video. Older descriptors may omit this. */
+  containsGeneratedClips?: boolean;
 }
 
 /**
@@ -305,8 +307,31 @@ export const GENERATED_CLIP_GATE_CHECKS = [
   "no_realistic_people_or_children_faces",
   "on_screen_text_script_match",
   "ws9_vision_review_agent",
+  "photosensitivity_flash_check",
 ] as const;
 export type GeneratedClipGateCheckName = (typeof GENERATED_CLIP_GATE_CHECKS)[number];
+
+/**
+ * CX10 (HM1): the result of the WCAG 2.3.1 flash check run on every decoded
+ * frame of a generated clip (`checkClipPhotosensitivity` in
+ * @aivo/lesson-media-render). A clip without `passed: true` here is never
+ * inserted into a scene; the slideshow frame is served instead.
+ */
+export interface GeneratedClipPhotosensitivity {
+  passed: boolean;
+  /** The analysis method and its version, so a receipt says what it checked. */
+  method: string;
+  methodVersion: number;
+  analyzedFrameCount: number;
+  /** Present when the method reports it; the per-pixel file check does not. */
+  frameRateHz?: number;
+  /** Most general flashes found in any one-second period within one 10-degree field (frame check only). */
+  maxGeneralFlashesPerSecond?: number;
+  /** Most red flashes found in any one-second period within one 10-degree field (frame check only). */
+  maxRedFlashesPerSecond?: number;
+  /** Why it failed: general_flash, red_flash, or incomplete or unusable frames. Empty when passed. */
+  failures: string[];
+}
 
 export interface GeneratedClipGateCheckResult {
   check: GeneratedClipGateCheckName;
@@ -330,6 +355,11 @@ export interface GeneratedClipGateReceipt {
   safetyClassifierVersion: string;
   visionReviewerModelId: string;
   visionReviewerVerdict: "approved" | "rejected" | "error";
+  /**
+   * CX10: the flash check. Optional only so receipts stored before it existed
+   * still parse; such a clip is not eligible for a scene until it is re-checked.
+   */
+  photosensitivity?: GeneratedClipPhotosensitivity;
   rejectionReasons: string[];
 }
 
@@ -369,13 +399,7 @@ export const EXPLAINER_MODES = [
 ] as const;
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
-/**
- * Modes actually implemented. `deterministic_video` renders narrated slideshow
- * video via the render worker; `deterministic_plus_generated_clips` inserts
- * gate-verified, WS9-reviewed short clips (5–10 s) into matching scenes while
- * keeping the deterministic slideshow as the spine and falling back cleanly to
- * slideshow-only when budget caps or gates reject clips.
- */
+/** Modes the lesson service and render worker can currently serve. */
 export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = [
   "off",
   "storyboard_only",
@@ -403,6 +427,16 @@ export interface TranscriptBlock {
  * (the ready stage renders byte-identical to a build without the feature).
  * The server owns every field; clients never mutate a descriptor.
  */
+export type ExplainerOfferFallbackReason =
+  | "overview_not_applicable"
+  | "overview_unavailable"
+  | "overview_render_pending"
+  | "overview_render_unavailable"
+  | "pacing_support"
+  | "presentation_preference";
+
+export type ExplainerUnavailableReason = "language_unsupported";
+
 export interface LessonExplainerDescriptor {
   schemaVersion: ExplainerSchemaVersion;
   /** Opaque asset id — never enumerable, never a storage reference. */
@@ -447,6 +481,11 @@ export interface LessonExplainerDescriptor {
   /** Effective playback mode (e.g. storyboard_client_tts after render timeout). */
   playbackMode?: ExplainerPlaybackMode;
   staleReason?: "lesson_updated" | "profile_updated";
+  /** The existing descriptor is the short preview. The full overview is additive. */
+  overview?: ExpandedExplainerDescriptor;
+  firstOffer?: "overview" | "preview";
+  firstOfferReason?: ExplainerOfferFallbackReason;
+  presentationPace?: "standard" | "slower";
 }
 
 /**
@@ -468,6 +507,7 @@ export interface ExplainerScriptShape {
   tutorName: string;
   tutorEmoji: string;
   locale: string;
+  narrationPace?: "early_reader";
   targetDurationMs: number;
   totalDurationMs: number;
   scenes: ExplainerSceneShape[];
@@ -593,6 +633,8 @@ export interface ExpandedExplainerDescriptor {
   purpose: "preview" | "recap" | "reteach";
   /** ready | not_applicable (honest: too little reviewed content, never padded) | unavailable. */
   status: "ready" | "not_applicable" | "unavailable";
+  /** POST the expanded request before playing a preview that contains keyed examples. */
+  requiresRequest?: true;
   reasonCode?: string;
   /** Present when ready. Opaque asset id (events reference it). */
   explainerId?: string;
@@ -609,7 +651,7 @@ export interface ExpandedExplainerDescriptor {
   /** Language the narration/captions/transcript are actually in. */
   language?: string;
   /** Review status of the extension content used, when any (adult/operator data). */
-  extensionReview?: "reviewed" | "draft_pending_review" | null;
+  extensionReview?: "reviewed" | "draft_pending_review" | "verified_generated" | null;
   /** Keyed lesson items this explanation narrates: guided practice from now on. */
   narratedStepIds?: string[];
   media?: ExplainerRendition[];

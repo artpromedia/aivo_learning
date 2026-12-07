@@ -95,6 +95,31 @@ The notice wording (owner's answer, 2026-12-06: "Approve with corrections"):
 
 Work: CC17 (rule set; migrations 0501 and 0502, erasure that keeps safety records), AG19 (the corrected wording on both pages), CX13 (check `us-family-coppa-retention.v1` once the wording is merged).
 
+### 2026-12-07: D14, AIVO's published limit covers every family safety record
+
+The owner handed this decision to the lead on 2026-12-07. Codex had asked what policy basis backs the seven-year family promise for families outside COPPA, and the owner answered "claude fix these". Recorded by Claude Code. It is an AIVO policy decision, not legal advice.
+
+The gap: both published pages promise that every family safety record is destroyed within 7 years of the account or the child's profile being deleted. The only rule behind that promise was COPPA's, which covers a US child under 13 with a recorded date of birth. A record of a child who is 13 or older, has no recorded date of birth, lives outside the US or has no recorded country resolved unruled, so it was kept with no limit.
+
+What it changes:
+- The basis is AIVO's own published policy. The owner gave the 7 years on 2026-12-06 in answer to the COPPA timeframe question, but in words about family accounts in general ("We keep family accounts deleted but data will be stored for 7years before being completely destroyed"), then limited it to safety records. The owner's corrections to the notice wording removed any claim of a legal duty from the safety-record paragraphs. A new rule, `aivo-family-published-retention.v1`, applies it to every family safety record: any age, any place, and an unknown age or place. It cites the Delete Your Account page and the COPPA notice, not a law, and the table marks its basis as `aivo_policy`. Only an `aivo_policy` rule may apply everywhere (`*`), and the validator refuses an `aivo_policy` rule for school records.
+- Law for the place applies beside it. A shorter legal limit wins, because the earliest limit applies. A longer legal minimum keeps the record: the retention job reports the conflict, destroys nothing, and the safety moderator decides. Where no checked law rule applies to the record, because none for the place is in the table or the ones there do not cover the learner, the published limit still applies, and the decision says so (`lawStatus`).
+- Seven years means seven calendar years: the record is destroyed by the seventh anniversary of the account or profile closing, or 28 February when that day was 29 February. The old count of 2,557 days could run one day past the anniversary. The COPPA rule counts years too and is now `us-family-coppa-retention.v2`.
+- The FERPA rule states all three conditions of 34 CFR 99.31(a)(1)(i)(B) and keeps AIVO's choice to leave retention to the school apart from what the provision requires (Codex's review). It is now `us-school-ferpa-school-official.v2`.
+
+What it does not change:
+- An abuse disclosure is never destroyed automatically. A parent can ask for earlier destruction, and a safety moderator decides. Only safety moderators read a kept family record.
+- School records stay with the school as custodian. The validator refuses a policy rule for them, and a school record in an unknown place is still kept unruled.
+- D14's gate stands. No rule applies until a separate run checks it against its cited text, and comms-svc applies only rules that Codex has checked. The policy rule and the three federal rules wait for that check.
+
+What is still open:
+- The safety moderator has no action for a parent's earlier-destruction request. The database already accepts a moderator's instruction for a family record (`aivo_destroy_safety_alert`), but no comms-svc route calls it. Until one does, a request sent to the published address cannot be carried out in the product.
+- No law outside the US is in the table. A country's rule joins it, with its citation, when AIVO serves families there.
+- State rules wait for the owner to name the launch states.
+- Section 4 of the Delete Your Account page still counts family safety records among the categories "we are required to retain" and says the retained categories go "on their own legally defined schedules". That claims a legal duty for these records, against the owner's correction. Antigravity owns the page; the fix is wording only.
+
+Work: CX13 (Claude Code: the rule, resolver and comms-svc job), the moderator action (open).
+
 ## Decisions from the mobile-launch effort that this plan respects
 
 - **Mobile-launch D3 (keep Special Needs and fix it to launch quality).** The Special Needs page stays. D10's "remove the page if nothing remains" does not apply; wave 2 routes each tab to the real lesson path.

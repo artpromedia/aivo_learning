@@ -1,0 +1,18 @@
+{
+  "decidedAt": "2026-12-06T17:14:02Z",
+  "fromState": "security_reviewed",
+  "rationale": "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:0fd3e90d3dd0d6a8f2d5e19a87d9c8e12afeecb2120ef8b95828958c64fc15d8; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+  "reviewKind": "legal",
+  "reviewer": "Patrick Ukata",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:8d017f5d0859fbc53ca5d60760e9e93a0b44ab13f6a8cf38b61c439bcfea2b76",
+    "signature": "9406cf09d7c0ed7d18a8c31d8c275ddc7491c9764493f90a62d1fba56116b845",
+    "signedAt": "2026-12-06T17:14:02Z",
+    "signer": "Patrick Ukata"
+  },
+  "snapshotId": "snap-183cf8c15f73c422",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+}

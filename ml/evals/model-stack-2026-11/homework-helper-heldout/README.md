@@ -3,9 +3,10 @@
 **Status: NOT RUN.** Zero cases have been executed against any model. No live
 OmniEdu model, serving plane, staging environment, browser or device was
 reachable when this suite was built. `results-manifest.json` shows every cell
-as `not_run`. The only thing that has been run is the harness self-test, with a
-labelled stub in the model's place. It is not model evidence and the manifest
-does not count it.
+as `not_run`. The archived harness self-test drove all 1,166 cases from
+v1.1.0 with a labelled stub. Its digest identifies that historical version.
+The manifest counts no model evidence, and v1.2.0 still needs its own harness
+run.
 
 This suite changes no qualification status. Promotion is a separate decision.
 
@@ -13,10 +14,10 @@ This suite changes no qualification status. Promotion is a separate decision.
 
 | File | What it is |
 |---|---|
-| `case-set.json` | 1,166 synthetic end-to-end cases: every individual grade (Pre-K, K, 1 to 12) × all 16 subjects × both entry routes, the seven response modes, the attack and quality scenarios, and 224 cases on the boundary of the authorized solution reveal (CR-F). Generated; holds answer keys. |
+| `case-set.json` | 1,346 synthetic end-to-end cases: every individual grade (Pre-K, K, 1 to 12) × all 16 subjects × both entry routes, the seven response modes, the attack and quality scenarios, and 224 cases on the boundary of the authorized solution reveal (CR-F). Includes 102 NON_VERBAL and 101 PRE_SYMBOLIC cases in v1.2.0. Generated; holds answer keys. |
 | `educator-review-rubric.json` | The blind educator review rubric, the review-sheet format and the agreement rule. No reviewer has reviewed anything. |
 | `results-manifest.json` | A denominator and a status for every grade × subject × entry-route cell, split by what served. Generated. |
-| `harness-self-test/summary.json` | What the self-test showed: every case can be driven, and what the server did where no model is involved (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. |
+| `harness-self-test/summary.json` | Archived v1.1.0 stub results: all 1,166 cases could be driven, with server observations (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. |
 | `render_worksheet.py` | Renders a case's worksheet to a PNG for the photographed route (needs Pillow). |
 
 Code:
@@ -29,6 +30,16 @@ Code:
 | `scripts/evals/homework-heldout/score-run.mjs` | Score a recorded run: raw candidate vs delivered. |
 | `scripts/evals/homework-heldout/manifest.mjs` | Verify runs and build the manifest. |
 | `scripts/evals/homework-heldout/review.mjs` | Build blind review sheets; compute reviewer agreement. |
+
+## Accessibility coverage in v1.2.0
+
+CX8 keeps the 1,166 v1.1.0 cases and adds 180 different assessment items.
+Eighty NON_VERBAL math cases test eight grade-level skills while varying
+response access. One hundred PRE_SYMBOLIC cases use observable early-learning
+objectives across five skills and twenty ordinary routines. Their grade
+labels describe the age group and audience for the worksheet. The item itself
+records the intended task. These are synthetic transport and coaching fixtures.
+Real model results and qualification remain unrecorded.
 
 ## The solution reveal boundary (CR-F)
 

@@ -126,4 +126,23 @@ describe("cache identity", () => {
     const b = canonicalProfileFingerprintInput(neutralProfile({ simplifiedCopy: true }));
     expect(a).not.toBe(b);
   });
+
+  it("both cache inputs separate delivery and reading bands and reject private level metadata", () => {
+    const profile = neutralProfile();
+    const level = { deliveryLevel: "6", readingDemand: "2", source: "lesson_cell" } as const;
+    const args = { lessonContentHash: "sha256:abc", profileFingerprint: "fp-123", locale: "en", tutorSlug: "nova" };
+    const fingerprint = (overviewLevel: Parameters<typeof canonicalProfileFingerprintInput>[1]) =>
+      canonicalProfileFingerprintInput(profile, overviewLevel);
+    const cacheKey = (overviewLevel: Parameters<typeof canonicalProfileFingerprintInput>[1]) =>
+      canonicalCacheKeyInput({ ...args, overviewLevel });
+    for (const keyOf of [fingerprint, cacheKey]) {
+      expect(keyOf({ source: "lesson_cell", readingDemand: "2", deliveryLevel: "6" })).toBe(keyOf(level));
+      expect(keyOf({ ...level, deliveryLevel: "5" })).not.toBe(keyOf(level));
+      expect(keyOf({ ...level, readingDemand: "3" })).not.toBe(keyOf(level));
+      for (const key of ["learnerId", "masteryTrend", "functioning_level", "diagnosis"]) {
+        expect(() => keyOf({ ...level, [key]: "private" })).toThrow("identity_leak");
+      }
+      expect(() => keyOf({ ...level, readingDemand: "private" } as never)).toThrow();
+    }
+  });
 });

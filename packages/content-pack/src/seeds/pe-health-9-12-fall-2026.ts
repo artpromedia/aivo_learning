@@ -1,5 +1,5 @@
 /** Vigor Grades 9–12. Four scenario-based lessons for curriculum-owner review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const RISKS = "aivo.physical-education.9.assess-activity-risks";
@@ -459,7 +459,7 @@ const draft: Omit<ContentPack, "review"> = {
   activities,
 };
 
-export const peHealth912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const peHealth912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

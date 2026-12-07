@@ -15,7 +15,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const FEELING_FACES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 240'><circle cx='60' cy='55' r='36' fill='#ffd94d' stroke='#c9a227' stroke-width='2'/><circle cx='48' cy='47' r='4' fill='#333'/><circle cx='72' cy='47' r='4' fill='#333'/><path d='M44 66 q16 14 32 0' stroke='#333' stroke-width='3' fill='none'/><text x='42' y='108' font-size='12' fill='#555'>HAPPY</text><circle cx='170' cy='55' r='36' fill='#ffd94d' stroke='#c9a227' stroke-width='2'/><circle cx='158' cy='47' r='4' fill='#333'/><circle cx='182' cy='47' r='4' fill='#333'/><path d='M154 74 q16 -14 32 0' stroke='#333' stroke-width='3' fill='none'/><path d='M186 54 q3 6 0 10' stroke='#4a90d9' stroke-width='3' fill='none'/><text x='158' y='108' font-size='12' fill='#555'>SAD</text><circle cx='60' cy='165' r='36' fill='#ffd94d' stroke='#c9a227' stroke-width='2'/><line x1='42' y1='150' x2='56' y2='157' stroke='#333' stroke-width='3'/><line x1='78' y1='150' x2='64' y2='157' stroke='#333' stroke-width='3'/><circle cx='48' cy='161' r='3' fill='#333'/><circle cx='72' cy='161' r='3' fill='#333'/><path d='M46 184 q14 -10 28 0' stroke='#333' stroke-width='3' fill='none'/><text x='40' y='222' font-size='12' fill='#555'>ANGRY</text><circle cx='170' cy='165' r='36' fill='#ffd94d' stroke='#c9a227' stroke-width='2'/><circle cx='158' cy='157' r='6' fill='#fff' stroke='#333' stroke-width='2'/><circle cx='158' cy='157' r='2.5' fill='#333'/><circle cx='182' cy='157' r='6' fill='#fff' stroke='#333' stroke-width='2'/><circle cx='182' cy='157' r='2.5' fill='#333'/><ellipse cx='170' cy='183' rx='6' ry='8' fill='#333'/><text x='146' y='222' font-size='12' fill='#555'>SCARED</text></svg>`;
 const BODY_CLUES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 210'><circle cx='85' cy='32' r='20' fill='#f2c9a0' stroke='#b98a5e' stroke-width='2'/><rect x='61' y='54' width='48' height='74' rx='16' fill='#9fc3e8' stroke='#5a8fd6' stroke-width='2'/><rect x='35' y='62' width='24' height='12' rx='6' fill='#9fc3e8'/><rect x='111' y='62' width='24' height='12' rx='6' fill='#9fc3e8'/><circle cx='30' cy='68' r='9' fill='#f2c9a0' stroke='#d43a2f' stroke-width='3'/><circle cx='140' cy='68' r='9' fill='#f2c9a0' stroke='#d43a2f' stroke-width='3'/><path d='M85 78 l-8 -8 a5.5 5.5 0 1 1 8 -7 a5.5 5.5 0 1 1 8 7 z' fill='#d65a7a'/><circle cx='85' cy='108' r='12' fill='none' stroke='#f4a532' stroke-width='2' stroke-dasharray='4 3'/><rect x='65' y='128' width='16' height='48' rx='6' fill='#7a8ba8'/><rect x='89' y='128' width='16' height='48' rx='6' fill='#7a8ba8'/><text x='4' y='94' font-size='9' fill='#a8332f'>tight fists</text><text x='104' y='94' font-size='9' fill='#c15d5a'>fast heart</text><text x='104' y='114' font-size='9' fill='#b07a1c'>butterflies</text></svg>`;
@@ -798,7 +798,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const selKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const selKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

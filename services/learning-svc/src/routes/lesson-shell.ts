@@ -18,6 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { enqueueLessonMisconception, readLessonLearnerHistory } from "../services/lesson-learner-history.js";
 import { assignmentPlannerTarget } from "../services/teacher-assignment-objective.js";
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
@@ -68,6 +69,7 @@ import {
   lessonSessionSummaries,
   lessonShellPlanRevisions,
   lessonSessionExplainers,
+  lessonSessionExplanationRequests,
   lessonPreparationRequests,
   idempotencyKeys,
   adaptiveMasteryEvidence,
@@ -344,7 +346,6 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
-  emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
   type MasteryMovement,
@@ -363,8 +364,8 @@ import {
   placementDeferralWire,
   placementFreeAlignment,
   readPlacementDeferralMarker,
-  writePlacementDeferralMarker,
 } from "../services/placement-deferral.js";
+import { resolveServedLessonPlacement } from "../services/served-lesson-level.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -488,7 +489,7 @@ import {
   generationCurrentMastery,
   masteredSkillIdsFrom,
 } from "../services/skill-evidence-state.js";
-import { deriveRecommendationSignalContext, rewardBandsFor } from "../services/lesson-completion-effects.js";
+import { deriveRecommendationSignalContext, emitCompletionMasterySignals, rewardBandsFor } from "../services/lesson-completion-effects.js";
 import { loadBaselinePrerequisiteEvidence } from "../services/baseline-skill-evidence.js";
 import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
@@ -511,7 +512,6 @@ import {
 } from "../services/lesson-script-generator.js";
 import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal, recordParticipationAdvisory } from "../lib/metrics.js";
 import {
-  ensureExplainerForSession,
   explainerAdultRollupForSession,
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
@@ -522,9 +522,26 @@ import {
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
+import { resolveServedShellOverviewCell, resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
+import { OVERVIEW_PREWARM_SERVICE, prewarmNeutralOverview, requestCompletionOverviewPrewarm } from "../services/lesson-overview-prewarm.js";
 import { learnerEnrolledCourses } from "../services/course-enrollment.js";
-import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
-import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
+import {
+  explainerEventRequestSchema,
+  type ExpandedExplainerDescriptor,
+  type LessonExplainerDescriptor,
+} from "@aivo/lesson-media";
+import {
+  getExpandedExplanation,
+  recordExpandedExplanationEvent,
+  renderInfoFor,
+} from "../services/lesson-explanations.js";
+import {
+  generatedExplainerLanguageUnsupported,
+  lessonExplainerOffer,
+  prepareSessionExplainerOffer,
+  type PreparedExplainerOffer,
+} from "../services/lesson-explainer-offer.js";
+import { readExplainerPresentationPreference } from "../services/explainer-presentation.js";
 import {
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_GENERATION_PAUSED_REASON,
@@ -587,10 +604,6 @@ import { answerNumeralLocale } from "../services/answer-locale.js";
 import { effortRewardFor, rapidGuessExemptAtServe, rapidGuessSlowdown } from "../services/answer-pace.js";
 import {
   type ActiveAppliedVariation,
-  activeAppliedVariation,
-  alignmentWithAppliedVariation,
-  appliedVariationRecordedAt,
-  completedLessonsSince,
   renderProfileWithAppliedVariation,
 } from "../services/applied-variations.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
@@ -600,6 +613,8 @@ import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 import { fetchTeacherMaterial } from "../services/teacher-material.js";
+import type { LearnerSupportProfile } from "@aivo/pedagogy";
+import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -664,6 +679,8 @@ export interface ShellSessionData {
     mode: "lesson" | "homework";
     templateId: string;
     lessonVersion: number;
+    /** Locale of the lesson content this session actually served. */
+    contentLocale?: string;
     composer: { name: string; version: string };
     selectionRationale: string;
     /**
@@ -865,6 +882,7 @@ async function fetchAdaptationProfile(args: {
   brainRow: Record<string, unknown> | null;
   baseline: { baselineAssessmentId: string | null; baselineCompletedAt: string | null; subjectThetas: Record<string, number> | null } | null;
   gradeLevel: string | null;
+  supportProfile?: LearnerSupportProfile | null;
   log: { warn: (obj: unknown, msg: string) => void };
 }): Promise<TutorAdaptationProfile> {
   const token = process.env.INTERNAL_SERVICE_TOKEN;
@@ -888,6 +906,7 @@ async function fetchAdaptationProfile(args: {
     brain: args.brainRow as never,
     baseline: args.baseline,
     gradeLevel: args.gradeLevel,
+    supportProfile: args.supportProfile ?? null,
   });
 }
 
@@ -988,6 +1007,7 @@ interface LockedSessionRow {
   learnerId: string;
   status: string;
   sessionData: unknown;
+  contentHash?: string | null;
   /** The serve's provenance, incl. `languageContext` (read by K-T3 answer locale). */
   qualityGateResult?: unknown;
 }
@@ -1015,6 +1035,64 @@ export async function withLockedShell<T>(
     const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
     return fn(tx, (locked as LockedSessionRow | undefined) ?? null, locked ? shellOf(locked) : null);
   });
+}
+
+/** Record worked-example exposure before returning the bound script. */
+export async function applyExpandedExplanationExposure(
+  db: any,
+  sessionId: string,
+  expanded: ExpandedExplainerDescriptor,
+  focusStepId: string | null = null,
+): Promise<boolean> {
+  const narrated = expanded.narratedStepIds ?? [];
+  if (expanded.status !== "ready" || narrated.length === 0) return true;
+  return withLockedShell(db, sessionId, async (tx, locked, current) => {
+    if (!locked || !current || locked.contentHash !== expanded.contentHash || !expanded.explainerId) return false;
+    const stamped = await tx
+      .update(lessonSessionExplanationRequests)
+      .set({ exposureAppliedAt: new Date() })
+      .where(and(
+        eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
+        eq(lessonSessionExplanationRequests.purpose, expanded.purpose),
+        eq(lessonSessionExplanationRequests.focusStepId, focusStepId ?? ""),
+        eq(lessonSessionExplanationRequests.assetId, expanded.explainerId),
+        eq(lessonSessionExplanationRequests.lessonContentHash, expanded.contentHash),
+      ))
+      .returning({ id: lessonSessionExplanationRequests.id });
+    if (stamped.length === 0) return false;
+
+    const ledger = current.state.adaptive ?? { planVersion: 0, exposedItemIds: [], items: {}, reteachesInSession: 0, lastAction: null };
+    const exposedItemIds = [...new Set([...ledger.exposedItemIds, ...narrated])];
+    if (exposedItemIds.length !== ledger.exposedItemIds.length) {
+      await saveShell(tx, sessionId, locked, { ...current, state: { ...current.state, adaptive: { ...ledger, exposedItemIds } } });
+    }
+    return true;
+  });
+}
+
+async function readWelcomeExplainer(
+  db: any,
+  input: {
+    lessonSessionId: string;
+    tenantId: string;
+    learnerId: string;
+    visualsFirst: boolean;
+    pacingSupport: boolean;
+  },
+): Promise<LessonExplainerDescriptor | null> {
+  const preview = await getExplainerForSession(db, input);
+  if (preview?.status !== "ready") return preview;
+  const readyPreview = { ...preview, ...(await renderInfoFor(db, {
+    lessonSessionId: input.lessonSessionId, assetId: preview.explainerId, tenantId: input.tenantId, request: false,
+  })) };
+  const preference = await readExplainerPresentationPreference(db, input).catch(() => undefined);
+  try {
+    const overview = await getExpandedExplanation(db, { ...input, purpose: "preview", focusStepId: null, offerOnly: true });
+    return lessonExplainerOffer(readyPreview, overview, { ...input, preference });
+  } catch (err) {
+    learningRouteLog.logger.warn({ event: "lesson_overview.fetch_failed", err }, "overview unavailable on read");
+    return lessonExplainerOffer(readyPreview, null, { ...input, preference });
+  }
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -2221,6 +2299,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       access.relationship === "service" &&
       request.headers["x-internal-service"] === RESERVE_FILL_SERVICE_NAME &&
       !body.todayCommandId && !body.entrySource && !body.resumeSessionId;
+    const overviewPrewarmRequest =
+      (request.body as { overviewPrewarm?: unknown }).overviewPrewarm === true &&
+      access.relationship === "service" &&
+      request.headers["x-internal-service"] === OVERVIEW_PREWARM_SERVICE &&
+      mode === "lesson" && !body.todayCommandId && !body.entrySource && !body.resumeSessionId && !body.startFresh;
     const reserveFillTrigger = (((request.body as { reserveFillTrigger?: unknown }).reserveFillTrigger as ReserveFillTrigger | undefined) ?? "nightly");
     // The filler's plan lookahead (lesson-reserve-runner.ts), honoured ONLY
     // for a reserve fill: `reserveShare` names which share of the store this
@@ -2772,7 +2855,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
-      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment, supportProfile: learners.supportProfile })
       .from(learners)
       .where(eq(learners.id, learnerId));
     if (!learnerRow) return state("learner_inactive");
@@ -2815,39 +2898,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // bank covers the grade. Placement is deferred only on assessment-svc's
     // own verdict (no answer keeps baseline_required); the teach / consent
     // gate above has already run and is unchanged.
-    const baselineCompleted = Boolean(release.active_revision_id || profileRow?.baselineCompletedAt);
-    const baselineGate = decideBaselineGate({
+    const { baselineGate, alignment, appliedVariation } = await resolveServedLessonPlacement(db, {
+      learnerId,
+      subject: identity.subject,
       mode,
-      baselineCompleted,
-      enrolledGrade: learnerRow.gradeLevel ?? null,
-      coverage:
-        mode === "lesson" && !baselineCompleted ? await fetchBaselineBankCoverage(learnerRow.gradeLevel ?? null) : null,
-      existingMarker: readPlacementDeferralMarker(learnerRow.curriculumAlignment),
-      now: new Date(),
+      learner: learnerRow,
+      brainAlignment: brainRow.curriculumAlignment,
+      baselineCompleted: Boolean(release.active_revision_id || profileRow?.baselineCompletedAt),
+      recordMarker: true,
     });
-    if (baselineGate.markerWrite) {
-      const marker = baselineGate.markerWrite;
-      const logMarker = () =>
-        learningRouteLog.logger.info(
-          { event: "lesson_shell.placement_deferral", learnerId, status: marker.status, bankVersion: marker.bank?.version ?? null },
-          "placement deferral marker written",
-        );
-      if (baselineGate.kind === "placement_deferred") {
-        // The deferral is recorded BEFORE the lesson serves (never a serve
-        // without its durable marker).
-        if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
-      } else {
-        // baseline_due / resolved are bookkeeping: never block the gate.
-        try {
-          if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
-        } catch (err) {
-          learningRouteLog.logger.warn(
-            { event: "lesson_shell.placement_deferral_write_failed", learnerId, status: marker.status, err },
-            "placement deferral marker transition not written (retried on the next prepare)",
-          );
-        }
-      }
-    }
     if (baselineGate.kind === "baseline_required") {
       return state("baseline_required", { stateContext: { subject: identity.subject } });
     }
@@ -2860,24 +2919,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? ("placement_deferred" as const)
         : ("ready" as const);
 
-    // Curriculum: a resolvable grade context is the minimum unit of alignment.
-    // A deferred placement plans placement-free at the enrolled grade's entry
-    // level: no delivery band (nothing measured one) and no placement probe.
-    const storedAlignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    // D-08: an approved difficulty variation decides this subject's served band.
-    const variationSubject = canonicalSubjectKey(identity.subject);
-    const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
-    const appliedVariation = placementDeferral
-      ? null
-      : activeAppliedVariation(
-          learnerRow.curriculumAlignment,
-          variationSubject,
-          new Date(),
-          variationRecordedAt ? await completedLessonsSince(db, learnerId, identity.subject, variationRecordedAt) : null,
-        );
-    const alignment = placementDeferral
-      ? placementFreeAlignment(storedAlignment, placementDeferral)
-      : alignmentWithAppliedVariation(storedAlignment, appliedVariation);
     // BX02 item 5: a subject the baseline could not measure (status
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
@@ -2886,7 +2927,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // mirror lands when brain-svc applies the inbox command (J4.2).
     const learnerPending = ((learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>).placement_probe_pending;
     const brainPending = alignment.placement_probe_pending;
-    const placementProbe = placementProbeFor(
+    const placementProbe = placementDeferral ? null : placementProbeFor(
       {
         ...alignment,
         placement_probe_pending: {
@@ -3163,7 +3204,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let sessionAccess: Awaited<ReturnType<typeof resolveSessionAccess>>["access"] | null = null;
     // The reserve filler is a service caller, but a reserve is only made for a
     // learner the entitlement would serve: it is gated like the learner.
-    if ((callerRole !== "service" || reserveFillRequest) && !allowUngated) {
+    if ((callerRole !== "service" || reserveFillRequest || overviewPrewarmRequest) && !allowUngated) {
       const subjectId = getSubjectsForTutor(tutorSlug)[0] ?? null;
       if (subjectId) {
         const { access: a } = await resolveSessionAccess(db, {
@@ -3312,15 +3353,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Resumed sessions keep their explainer reachable (watch-again /
         // I'm-stuck support) but the client never re-offers a settled gate —
         // the server ledger inside the descriptor carries that state.
-        let resumedExplainer: LessonExplainerDescriptor | null = null;
+        let resumedOffer: PreparedExplainerOffer = {};
         if (await lessonExplainersEnabledForTenant(db, tenantId)) {
           try {
-            resumedExplainer = await getExplainerForSession(db, {
-              lessonSessionId: row.id,
-              visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
-            });
-            if (resumedExplainer?.status === "ready") {
-              resumedExplainer = { ...resumedExplainer, ...(await renderInfoFor(db, { lessonSessionId: row.id, assetId: resumedExplainer.explainerId, tenantId, request: false })) };
+            const generated = row.contentSource === "generated" || row.contentSource === "generated_reviewed";
+            const locale = resumed.contentLocale ?? (generated ? (await resolveServedShellOverviewCell(db, row))?.locale : undefined);
+            if (generated && generatedExplainerLanguageUnsupported(locale)) {
+              resumedOffer = { explainerUnavailableReason: "language_unsupported" };
+            } else {
+              const explainer = await readWelcomeExplainer(db, {
+                lessonSessionId: row.id,
+                tenantId,
+                learnerId,
+                visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
+                pacingSupport: resumed.adaptation.pacing === "slow" || Boolean(resumed.renderProfile?.chunking),
+              });
+              if (explainer) resumedOffer = { explainer };
             }
           } catch (err) {
             learningRouteLog.logger.warn({ event: "lesson_explainer.resume_fetch_failed", err }, "explainer fetch failed on resume (non-fatal)");
@@ -3353,7 +3401,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : { serving: true, quarantined: false },
           // The session comes back the way the learner left it (D1).
           ...(resumed.state.responseMethod ? { responseMethod: resumed.state.responseMethod } : {}),
-          ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
+          ...resumedOffer,
           // R5: the CURRENT governing revision is reconciled before new
           // scored work; a changed revision is reported with the required
           // accommodations now in force (saved work is kept).
@@ -3395,7 +3443,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
         return reply.code(409).send(refusal);
       }
-    } else if (resumable && !body.startFresh && !todayOccurrence && !reserveFillRequest) {
+    } else if (resumable && !body.startFresh && !todayOccurrence && !reserveFillRequest && !overviewPrewarmRequest) {
       const s = shellOf(resumable)!;
       return state("resume", {
         resume: {
@@ -3463,9 +3511,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     }
 
-    // Adaptation profile (brain-svc model → deterministic fallback).
+    // Adaptation profile (brain-svc model → deterministic fallback). The
+    // fallback reads the stored support profile as brain-svc does (CC5).
+    const storedSupportProfile = readStoredSupportProfile(learnerRow.supportProfile, learnerId);
+    if (storedSupportProfile.state === "invalid") {
+      learningRouteLog.logger.warn(
+        { learnerId, reason: storedSupportProfile.reason },
+        "learners.support_profile does not validate; the adaptation fallback ignores it",
+      );
+    }
+    const shellSupportProfile = supportProfileOrNull(storedSupportProfile);
     const adaptation = await fetchAdaptationProfile({
       learnerId, tenantId, tutorSlug,
+      supportProfile: shellSupportProfile,
       brainRow: normalizeRow(brainRow),
       baseline: profileRow
         ? {
@@ -3706,6 +3764,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let servedEvidenceRole: "graph" | "practice_only" = "graph";
     /** sha256:<hex> over the SERVED template (generated or authored). */
     let servedContentHash: string | null = null;
+    let overviewPrewarmLesson: Lesson | null = null;
     /** Certified authored-variant serve facts (authored_only gate, 0232). */
     let servedVariant: { contentVersion: string; actualReadability: number | null } | null = null;
     let provenance: ServeProvenance = {
@@ -3921,6 +3980,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          supportProfile: shellSupportProfile,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           // activeAccommodations (brain + required), accessProfile,
           // cognitiveProfile, profileRevision — shared with the preview (D-C).
@@ -4054,6 +4114,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          supportProfile: shellSupportProfile,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
           difficultyBand: adaptation.difficultyBand,
@@ -4320,6 +4381,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      const lessonHistoryFor = (skillId: string | undefined, enrolledBand: string) =>
+        readLessonLearnerHistory(db, {
+          tenantId,
+          learnerId,
+          subject: identity.subject,
+          enrolledBand,
+          fallbackMastery: reserveAssumeMastered.length === 0
+            ? generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId })
+            : undefined,
+        });
+
       // ---- BX03 item 7: open-topic serve --------------------------------
       // Any subject the learner presents gets a lesson: generated on demand
       // through the SAME generator and per-request gates, served as
@@ -4352,6 +4424,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
         const slug = openTopicSlug(openTopicText);
+        const openHistory = await lessonHistoryFor(undefined, adaptivePlan.targets.gradeTarget);
         const openCell = {
           tutorSlug,
           subject: identity.subject,
@@ -4371,6 +4444,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           instructionContract: null,
           pinnedSources: [],
           readingDemand: adaptivePlan.accessPlan.readingDemand,
+          learnerHistory: openHistory,
+          masteryTrend: openHistory?.masteryTrend,
           brainContext: {
             learner_id: learnerId,
             tenant_id: tenantId,
@@ -4742,6 +4817,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             cellDecision.readinessV2.inventory === "certified"
           ) {
             const nextSkill = adaptivePlan.skill;
+            const learnerHistory = await lessonHistoryFor(nextSkill.skillId, adaptivePlan.targets.gradeTarget);
             const emptyCell = {
               tutorSlug,
               subject: identity.subject,
@@ -4763,9 +4839,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 tenant_id: tenantId,
                 access_plan: adaptivePlan.accessPlan,
               },
-              // D-B: masteryBySkill is family-keyed (never a skill id); read
-              // it, and the skill's own evidence, through the one helper.
-              currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
+              learnerHistory,
+              masteryTrend: learnerHistory?.masteryTrend,
               learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
@@ -4774,7 +4849,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
             const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
-            const emptyUsesReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
+            const emptyUsesReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
             if (reserveFillRequest) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
               return reply.send(await reserveFillAnswer(emptyReserveCtx, { planned: true, certified: Boolean(certifiedEmpty) }));
@@ -5045,7 +5120,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           selection.context.objectiveBinding === "bridge";
         // CC6: the teacher's material for the unit objective this lesson
         // teaches (off unless LEARNING_TEACHER_MATERIAL=on; [] on any failure).
-        const teacherMaterial = await fetchTeacherMaterial({ tenantId, contract: instructionContract });
+        const [teacherMaterial, learnerHistory] = await Promise.all([
+          fetchTeacherMaterial({ tenantId, contract: instructionContract }),
+          lessonHistoryFor(skillCode, targets.gradeTarget),
+        ]);
         const generationCell = {
             tutorSlug,
             subject: identity.subject,
@@ -5079,9 +5157,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               tenant_id: tenantId,
               access_plan: adaptivePlan.accessPlan,
             },
-            // D-B: masteryBySkill is family-keyed (never a skill id); read
-            // it, and the skill's own evidence, through the one helper.
-            currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
+            learnerHistory,
+            masteryTrend: learnerHistory?.masteryTrend,
             learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             // CR-E: the concept bundle's reviewed distinctions, corrections
             // and glossary, as quoted source material under its pinned id.
@@ -5106,7 +5183,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // is cached by the resolver as an artifact; it is never swapped into a
         // session opened from the reserve.
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
-        const usesDeadlineAndReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
+        const usesDeadlineAndReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
         // Owner direction 2026-12-03: where lessons are generated-only, a
         // lesson stored ahead for this learner, plan and profile is served
         // FIRST, so a start never waits on the network or the model. The
@@ -5374,6 +5451,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 measuredReadability: measured,
               });
               if (decision === "refuse") {
+                if (overviewPrewarmRequest) {
+                  return reply.send({ status: "overview_prewarm", renderStatus: "unavailable" });
+                }
                 // Refusal, honestly typed. No session row is created (same
                 // contract as the llm_required 503 above); the queue row is
                 // idempotent per open matrix key so retries never duplicate.
@@ -5545,6 +5625,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         scaffold: { level: scaffoldLevel },
         objective: boundObjective,
       });
+      if (overviewPrewarmRequest) overviewPrewarmLesson = template.lesson;
       // teaching-attachment/v1: what attached and why, by safe identifiers
       // only (no keys, no learner text). Logged for the delivery evidence
       // and persisted with the serve so coverage is read from what was
@@ -5724,7 +5805,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         { event: "lesson_shell.required_support_unavailable", learnerId, tutorSlug, reasonCodes: supportReadiness.reasonCodes, blocked: supportReadiness.supports.filter((x) => x.level === "required" && x.state === "unavailable").map((x) => x.key) },
         "a required support cannot be delivered by this task/client; recoverable refusal (no session created)",
       );
-      await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
+      if (!overviewPrewarmRequest) {
+        await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
+      }
       return state("support_unavailable", {
         supports: projectSupportsForClient(supportLedger),
         profileStatus: governedLookup.status,
@@ -6401,6 +6484,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         mode,
         templateId: composed.templateId,
         lessonVersion: composed.lessonVersion,
+        contentLocale: servedContentLocale,
         composer: composed.composer,
         selectionRationale: selection.context.rationale,
         instructionContractDigest: instructionContract?.digest ?? null,
@@ -6544,7 +6628,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : false;
           if (withdrawn) scriptRetired = true;
           else await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
-        } else if (!reserveClaim && gateFailure.contentRejected && provenance.contentSource === "generated" && provenance.generatedScriptId) {
+        } else if (!overviewPrewarmRequest && !reserveClaim && gateFailure.contentRejected && provenance.contentSource === "generated" && provenance.generatedScriptId) {
           const retired = await retireRejectedGeneratedScript(db, {
             scriptId: provenance.generatedScriptId,
             reason: `${gateTelemetry?.verdictId ?? "no_verdict"}:${[...gate.failedGates, ...gateFailure.reviewFailureReasons].join(",")}`,
@@ -6625,6 +6709,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       servedEnvelope = gate.envelope;
     }
     const gateMs = Date.now() - gateStartedAt;
+
+    // The completion lookahead uses the ordinary next-lesson planner and its
+    // content gates. This internal request stops before creating a session,
+    // marking exposure, spending lesson minutes or publishing serve events.
+    if (overviewPrewarmRequest) {
+      const scope = instructionContract?.sources.authorizationScope;
+      const warm = servedContentHash && overviewPrewarmLesson
+        ? await prewarmNeutralOverview(db, {
+            tenantId,
+            contentScope: scope === "tenant" ? "tenant:" + tenantId : "global",
+            lesson: overviewPrewarmLesson,
+            lessonTemplateId: composed.templateId,
+            lessonVersion: composed.lessonVersion,
+            lessonContentHash: servedContentHash,
+            overviewLevel: await resolveServedShellOverviewLevel(db, provenance),
+            locale: servedContentLocale,
+            tutorSlug,
+          })
+        : null;
+      return reply.send({ status: "overview_prewarm", renderStatus: warm?.status ?? "unavailable" });
+    }
 
     // Session insert + the mandatory lesson.source_served outbox event +
     // Idempotency-Key `"ready"` publication share ONE transaction (ADR 0011 §6),
@@ -7014,30 +7119,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
-    // ---- Personalized Lesson Explainer (ADR 0017): best-effort, additive.
-    // Composed from the EXACT served lesson + the learner-safe render
-    // profile; any failure attaches nothing and the lesson serves as
-    // before. Never a step, never blocking, never mastery-coupled.
-    let explainer: LessonExplainerDescriptor | null = null;
+    // Compose against the exact served lesson. An unavailable explainer never
+    // changes whether the learner may start the lesson.
+    let preparedExplainer: PreparedExplainerOffer = {};
     if (await lessonExplainersEnabledForTenant(db, tenantId)) {
       try {
-        // Composition-relevant accessibility pref (design §19): audioFirst
-        // selects the described-narration variant. Stored canonical profile,
-        // best-effort read — absent row means the standard variant.
-        // A REQUIRED audio-description support selects it too (read above).
-        const audioDescriptionPreferred = describedVariant;
-        // GL-A2-4: the explainer's freshness contract is an EXACT SHA-256
-        // binding. Without a real content hash there is nothing truthful to
-        // bind an asset to, so the session gets no preview — the former
-        // `unhashed:<templateId>` sentinel could bind one composed variant's
-        // storyboard to every future variant of the template.
         if (!contentHash) {
           learningRouteLog.logger.warn(
             { event: "lesson_explainer.no_content_hash", templateId: composed.templateId },
             "lesson served without a content hash; explainer skipped (exact binding required)",
           );
         } else {
-          explainer = await ensureExplainerForSession(db, {
+          preparedExplainer = await prepareSessionExplainerOffer(db, {
             tenantId,
             learnerId,
             lessonSessionId: session.id,
@@ -7045,35 +7138,34 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonTemplateId: composed.templateId,
             lessonVersion: composed.lessonVersion,
             lessonContentHash: contentHash,
+            overviewLevel: await resolveServedShellOverviewLevel(db, provenance),
+            generatedLesson: provenance.contentSource === "generated",
+            contentScope: instructionContract?.sources.authorizationScope === "tenant" ? `tenant:${tenantId}` : "global",
             renderProfile: servedRenderProfile,
             pacing: adaptation.pacing,
-            // Storyboard composition is English-only; passing the SERVED
-            // locale keeps the asset row's locale column truthful about the
-            // language of the narration it stores.
             locale: servedContentLocale,
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
-            accessibility: { audioDescriptionPreferred },
+            accessibility: { audioDescriptionPreferred: describedVariant },
+            pacingSupport: adaptation.pacing === "slow" || Boolean(servedRenderProfile.chunking),
+            preference: await readExplainerPresentationPreference(db, {
+              lessonSessionId: session.id, tenantId, learnerId,
+            }).catch(() => undefined),
             log: learningRouteLog.logger,
           });
-          // Video mode: request the shared render (async; the lesson never
-          // waits) and report its honest state beside the storyboard.
-          if (explainer?.status === "ready") {
-            explainer = { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: session.id, assetId: explainer.explainerId, tenantId, request: true })) };
-          }
         }
       } catch (err) {
-        learningRouteLog.logger.warn({ event: "lesson_explainer.ensure_failed", err }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
+        learningRouteLog.logger.warn({ event: "lesson_explainer.ensure_failed", err }, "lesson served without an explainer");
       }
     }
 
     // The readiness verdict was taken with the explainer PLANNED; when the
     // descriptor did not attach (compose failure, retired cell) the media
     // supports are re-judged on what was actually served.
-    if (Boolean(explainer) !== explainerPlanned) {
+    if (Boolean(preparedExplainer.explainer) !== explainerPlanned) {
       supportReadiness = reevaluateReadiness({
         supports: taskSupports.supports,
         renderProfile: servedRenderProfile,
-        explainerServed: Boolean(explainer),
+        explainerServed: Boolean(preparedExplainer.explainer),
         describedVariant,
         clientCapabilities,
         adultAttestations,
@@ -7229,7 +7321,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // not an authored lesson.
       servedStage: servedStageKind(mode),
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
-      ...(explainer ? { explainer } : {}),
+      ...preparedExplainer,
       // Child-Profile Adaptive Teaching pack: qualification label (adult /
       // operator data), the governing-profile outcome, the concept request
       // with its code-renderable diagrams, and the adaptive plan version.
@@ -8674,6 +8766,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         await answerFaultPoint("after_verdict_event");
 
+        const observedMisconception = subjectCheck?.misconceptionCode ??
+          ("misconceptionId" in outcome ? outcome.misconceptionId : null);
+        if (outcome.result === "incorrect" && observedMisconception && !practice &&
+            access.relationship === "self" && !rapidGuess && !isItemExposed(prior, step.id) &&
+            prior.attempts === 0 && Math.max(prior.hintLevel, body.hintsUsed) === 0) {
+          await enqueueLessonMisconception(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            subject: row.subject,
+            sessionId,
+            skillId: stepConstructSkill,
+            code: observedMisconception,
+            evidenceId: verdictRow.id,
+            observedAt: isoOf(verdictRow.createdAt),
+            detectorVersion: subjectCheck ? "subject-checker/1" : "lesson-shell-answer/1",
+          });
+        }
+
         // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
         // support ladder: `scaffold_applied · auto hint`), logged distinctly from
         // the solve-together scaffold above.
@@ -9732,14 +9842,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { explainer: null };
     const shellData = shellOf(row);
     try {
-      const explainer = await getExplainerForSession(db, {
-        lessonSessionId: sessionId,
-        visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
-      });
-      // Encoded media (video mode): current render state; never a fabricated rendition.
-      if (explainer?.status === "ready") {
-        return { explainer: { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: sessionId, assetId: explainer.explainerId, tenantId: access.tenantId, request: false })) } };
+      if (shellData && (row.contentSource === "generated" || row.contentSource === "generated_reviewed")) {
+        const locale = shellData.contentLocale ?? (await resolveServedShellOverviewCell(db, row))?.locale;
+        if (generatedExplainerLanguageUnsupported(locale)) {
+          return { explainer: null, explainerUnavailableReason: "language_unsupported" };
+        }
       }
+      const explainer = await readWelcomeExplainer(db, {
+        lessonSessionId: sessionId,
+        tenantId: access.tenantId,
+        learnerId: row.learnerId,
+        visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
+        pacingSupport: shellData?.adaptation.pacing === "slow" || Boolean(shellData?.renderProfile?.chunking),
+      });
       return { explainer };
     } catch (err) {
       learningRouteLog.logger.warn({ event: "lesson_explainer.fetch_failed", err }, "explainer fetch failed (non-fatal)");
@@ -10625,30 +10740,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         learningRouteLog.logger.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length, practiceOnly: evidenceKeying.practiceOnly }, "mastery/progress persisted from lesson session");
 
-        // Durable evidence hops (ADR 0011): both emitters enqueue
-        // transactional-outbox rows in THIS tx — the drain worker delivers
-        // with service auth + response inspection + bounded retry. An
-        // enqueue failure aborts the claim, so a retry re-runs everything
-        // instead of silently losing the signals.
-        at("mastery_signals");
-        // BX01: practice_only sessions emit no level movement signals — the
-        // graph-keyed movements above are the signal; nothing here invents
-        // one from a display code. B11: nor does a session with no
-        // INDEPENDENT evidence — the subject-movement fallback below is
-        // reached only when at least one independent outcome exists
-        // (completion-reconciler expectedOutboxKeys mirrors this gate).
-        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0) await emitMasterySignals({
-          db: tx,
-          tenantId: row.tenantId,
-          learnerId: row.learnerId,
-          sessionId,
-          movements:
-            signalMovements.length > 0
-              ? signalMovements
-              : movements.map((m) => ({ ...m, subjectKey })),
-          snapshots,
-          currentProfile: rampCurrentProfile,
-        });
         at("mastery_observations");
         // B11: observations need GRADED steps (guided ones ride as
         // `supported`); with none, the emitter would degrade to one
@@ -10838,6 +10929,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
 
+        // Capture the scored evidence from this completion before enqueuing
+        // its recommendation signals. A rollback keeps both writes together.
+        // Practice-only or wholly guided work supplies no level evidence.
+        at("mastery_signals");
+        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0) await emitCompletionMasterySignals({
+          db: tx,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          sessionId,
+          movements:
+            signalMovements.length > 0
+              ? signalMovements
+              : movements.map((m) => ({ ...m, subjectKey })),
+          snapshots,
+          currentProfile: rampCurrentProfile,
+        });
+
         // BX02 item 5: a completed placement probe writes the subject's
         // starting band (coarse, source-labelled placement_probe; see
         // services/placement-probe.ts). Same tx as the claim; the helper
@@ -11026,6 +11134,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // idempotent endpoint so the client can render rewards NOW. A failure
         // leaves rewards off the response (drain worker still lands the award).
         if (!completionQuarantine && !txOut.occurrenceSettledElsewhere) {
+          requestCompletionOverviewPrewarm(app, db, { ...row, status: "COMPLETED" });
           try {
             const echo = await deliverLessonCompletedNow(
               lessonCompletedPayload,

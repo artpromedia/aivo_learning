@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 12 skill(s) in `k12w2-engineering-k-8`, `ngss-engineering-design-3-5`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -57,8 +56,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-eng-3-5-ets1-3-iterate", "Improve a design from test results", "STEM and Engineering · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Improve a design from test results: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-instruction", title: "Make a paperclip control: worked example",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch","steps"],
@@ -66,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "A switch lets an engineer turn a circuit on or off safely without unhooking wires every time. Push two brass fasteners into a cardboard base about two centimeters apart and connect each fastener to a wire in a low-voltage battery-and-bulb loop. Slip a bare metal paperclip onto one fastener so it can swing like a tiny gate. When the paperclip swings across to touch the second fastener, the loop closes completely and the bulb glows; swinging it clear opens an air gap and the bulb goes dark. Follow the worked example step by step; replay or pause any part before continuing.",
     "A switch lets an engineer turn a circuit on or off safely without unhooking wires every time. Push two brass fasteners into a cardboard base about two centimeters apart and connect each fastener to a wire in a low-voltage battery-and-bulb loop. Slip a bare metal paperclip onto one fastener so it can swing like a tiny gate. When the paperclip swings across to touch the second fastener, the loop closes completely and the bulb glows; swinging it clear opens an air gap and the bulb goes dark. Listen or read along; use a key word, tap, or card when ready.",
-    "A switch lets an engineer turn a circuit on or off safely without unhooking wires every time. Push two brass fasteners into a cardboard base about two centimeters apart and connect each fastener to a wire in a low-voltage battery-and-bulb loop. Slip a bare metal paperclip onto one fastener so it can swing like a tiny gate. When the paperclip swings across to touch the second fastener, the loop closes completely and the bulb glows; swinging it clear opens an air gap and the bulb goes dark. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip mirroring the lesson board while reading aloud; no response is required yet. Say: A switch lets an engineer turn a circuit on or off safely without unhooking wires every time. Push two brass fasteners into a cardboard base about two centimeters apart and connect each fastener to a wire in a low-voltage battery-and-bulb loop. Slip a bare metal paperclip onto one fastener so it can swing like a tiny gate. When the paperclip swings across to touch the second fastener, the loop closes completely and the bulb glows; swinging it clear opens an air gap and the bulb goes dark.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-guided", title: "Make a paperclip control: guided practice",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch","steps"],
@@ -78,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "You mounted a bare metal paperclip on fastener A inside a working low-voltage bulb loop, and fastener B sits two centimeters away. What must you do with the paperclip so the lamp turns on? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You mounted a bare metal paperclip on fastener A inside a working low-voltage bulb loop, and fastener B sits two centimeters away. What must you do with the paperclip so the lamp turns on? Answer with a single key word, number, tap, or card choice.",
-    "You mounted a bare metal paperclip on fastener A inside a working low-voltage bulb loop, and fastener B sits two centimeters away. What must you do with the paperclip so the lamp turns on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, you mounted a bare metal paperclip on fastener A inside a working low-voltage bulb loop, and fastener B sits two centimeters away. What must you do with the paperclip so the lamp turns on? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-independent", title: "Make a paperclip control: independent check",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch"],
@@ -90,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "A builder tests their cardboard switch twice. In position 1 the bare metal clip rests firmly on both brass fasteners, and in position 2 the clip points off to the side with an open air gap. Which observation matches both trials? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A builder tests their cardboard switch twice. In position 1 the bare metal clip rests firmly on both brass fasteners, and in position 2 the clip points off to the side with an open air gap. Which observation matches both trials? Answer with a single key word, number, tap, or card choice.",
-    "A builder tests their cardboard switch twice. In position 1 the bare metal clip rests firmly on both brass fasteners, and in position 2 the clip points off to the side with an open air gap. Which observation matches both trials? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, a builder tests their cardboard switch twice. In position 1 the bare metal clip rests firmly on both brass fasteners, and in position 2 the clip points off to the side with an open air gap. Which observation matches both trials? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-match", title: "Make a paperclip control: sort and match",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch"],
@@ -107,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Match each cardboard switch setup to whether it creates a closed circuit or an open circuit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cardboard switch setup to whether it creates a closed circuit or an open circuit. Tap, slide, or name each matching pair.",
-    "Match each cardboard switch setup to whether it creates a closed circuit or an open circuit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, match each cardboard switch setup to whether it creates a closed circuit or an open circuit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-check", title: "Make a paperclip control: formative check",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch","rubric-cards"],
@@ -119,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "During a bench test, a student swings their paperclip so it touches the second brass fastener, yet the bulb stays off even though the battery and bulb both work. Inspecting closely, they notice the paperclip is covered in smooth vinyl plastic. Why did the switch stay open? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a bench test, a student swings their paperclip so it touches the second brass fastener, yet the bulb stays off even though the battery and bulb both work. Inspecting closely, they notice the paperclip is covered in smooth vinyl plastic. Why did the switch stay open? Answer with a single key word, number, tap, or card choice.",
-    "During a bench test, a student swings their paperclip so it touches the second brass fastener, yet the bulb stays off even though the battery and bulb both work. Inspecting closely, they notice the paperclip is covered in smooth vinyl plastic. Why did the switch stay open? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, during a bench test, a student swings their paperclip so it touches the second brass fastener, yet the bulb stays off even though the battery and bulb both work. Inspecting closely, they notice the paperclip is covered in smooth vinyl plastic. Why did the switch stay open? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-reteach", title: "Make a paperclip control: another way in",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch","steps"],
@@ -130,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Think of a paperclip switch as a drawbridge over a river. Cars represent electric current moving around a closed road loop from the battery to the bulb and back. When the metal drawbridge lowers and touches the opposite bank—the second brass fastener—traffic crosses smoothly and the lamp lights. The moment the bridge swings open and leaves an air gap, the path breaks and the lamp turns off immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a paperclip switch as a drawbridge over a river. Cars represent electric current moving around a closed road loop from the battery to the bulb and back. When the metal drawbridge lowers and touches the opposite bank—the second brass fastener—traffic crosses smoothly and the lamp lights. The moment the bridge swings open and leaves an air gap, the path breaks and the lamp turns off immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a paperclip switch as a drawbridge over a river. Cars represent electric current moving around a closed road loop from the battery to the bulb and back. When the metal drawbridge lowers and touches the opposite bank—the second brass fastener—traffic crosses smoothly and the lamp lights. The moment the bridge swings open and leaves an air gap, the path breaks and the lamp turns off immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a paperclip switch as a drawbridge over a river. Cars represent electric current moving around a closed road loop from the battery to the bulb and back. When the metal drawbridge lowers and touches the opposite bank—the second brass fastener—traffic crosses smoothly and the lamp lights. The moment the bridge swings open and leaves an air gap, the path breaks and the lamp turns off immediately.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-transfer", title: "Make a paperclip control: hallway reading-nook lamp",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -143,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "Your class builds a battery-powered reading-nook marker light that should glow only while a student flips a hinged metal tab down onto a copper contact pad. Why does lifting that metal tab shut the light off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class builds a battery-powered reading-nook marker light that should glow only while a student flips a hinged metal tab down onto a copper contact pad. Why does lifting that metal tab shut the light off? Answer with a single key word, number, tap, or card choice.",
-    "Your class builds a battery-powered reading-nook marker light that should glow only while a student flips a hinged metal tab down onto a copper contact pad. Why does lifting that metal tab shut the light off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, your class builds a battery-powered reading-nook marker light that should glow only while a student flips a hinged metal tab down onto a copper contact pad. Why does lifting that metal tab shut the light off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-build-paperclip-switch-show", title: "Make a paperclip control: show what you know",
     skillId: S_aivoEngineering3BuildPaperclipSwitch, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-build-paperclip-switch","rubric-cards","help-cards"],
@@ -156,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "A student records two switch trials in their notebook: Trial X (metal clip separated from second terminal) and Trial Y (metal clip pressed snugly against both terminals). Which log entry accurately matches the circuit behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student records two switch trials in their notebook: Trial X (metal clip separated from second terminal) and Trial Y (metal clip pressed snugly against both terminals). Which log entry accurately matches the circuit behavior? Answer with a single key word, number, tap, or card choice.",
-    "A student records two switch trials in their notebook: Trial X (metal clip separated from second terminal) and Trial Y (metal clip pressed snugly against both terminals). Which log entry accurately matches the circuit behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip on the desk, a student records two switch trials in their notebook: Trial X (metal clip separated from second terminal) and Trial Y (metal clip pressed snugly against both terminals). Which log entry accurately matches the circuit behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-instruction", title: "Find simple machines inside tools: worked example",
     skillId: S_aivoEngineering3LabelSixMachines, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-label-six-machines","steps"],
@@ -167,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Engineers group basic force-changing parts into six simple machines: lever, wheel and axle, inclined plane, pulley, wedge, and screw. Everyday tools often hide one or two of these machines inside their working ends. A pry bar pivots over a fulcrum as a lever, a bicycle wheel turns around its central axle, a loading ramp acts as an inclined plane, a flagpole wheel guides rope as a pulley, an axe head splits wood as a wedge, and jar-lid ridges twist tight as a screw. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers group basic force-changing parts into six simple machines: lever, wheel and axle, inclined plane, pulley, wedge, and screw. Everyday tools often hide one or two of these machines inside their working ends. A pry bar pivots over a fulcrum as a lever, a bicycle wheel turns around its central axle, a loading ramp acts as an inclined plane, a flagpole wheel guides rope as a pulley, an axe head splits wood as a wedge, and jar-lid ridges twist tight as a screw. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers group basic force-changing parts into six simple machines: lever, wheel and axle, inclined plane, pulley, wedge, and screw. Everyday tools often hide one or two of these machines inside their working ends. A pry bar pivots over a fulcrum as a lever, a bicycle wheel turns around its central axle, a loading ramp acts as an inclined plane, a flagpole wheel guides rope as a pulley, an axe head splits wood as a wedge, and jar-lid ridges twist tight as a screw. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers group basic force-changing parts into six simple machines: lever, wheel and axle, inclined plane, pulley, wedge, and screw. Everyday tools often hide one or two of these machines inside their working ends. A pry bar pivots over a fulcrum as a lever, a bicycle wheel turns around its central axle, a loading ramp acts as an inclined plane, a flagpole wheel guides rope as a pulley, an axe head splits wood as a wedge, and jar-lid ridges twist tight as a screw.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-guided", title: "Find simple machines inside tools: guided practice",
     skillId: S_aivoEngineering3LabelSixMachines, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-label-six-machines","steps"],
@@ -179,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "Look at a wooden doorstop pushed under the bottom edge of a classroom door to hold it open. Which simple machine describes the sloped splitting shape of the doorstop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a wooden doorstop pushed under the bottom edge of a classroom door to hold it open. Which simple machine describes the sloped splitting shape of the doorstop? Answer with a single key word, number, tap, or card choice.",
-    "Look at a wooden doorstop pushed under the bottom edge of a classroom door to hold it open. Which simple machine describes the sloped splitting shape of the doorstop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, look at a wooden doorstop pushed under the bottom edge of a classroom door to hold it open. Which simple machine describes the sloped splitting shape of the doorstop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-independent", title: "Find simple machines inside tools: independent check",
     skillId: S_aivoEngineering3LabelSixMachines, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-label-six-machines"],
@@ -191,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "An engineer inspects a metal jar lid with spiral ridges inside the rim that tighten smoothly onto a glass jar. Which simple machine does that threaded rim represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer inspects a metal jar lid with spiral ridges inside the rim that tighten smoothly onto a glass jar. Which simple machine does that threaded rim represent? Answer with a single key word, number, tap, or card choice.",
-    "An engineer inspects a metal jar lid with spiral ridges inside the rim that tighten smoothly onto a glass jar. Which simple machine does that threaded rim represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, an engineer inspects a metal jar lid with spiral ridges inside the rim that tighten smoothly onto a glass jar. Which simple machine does that threaded rim represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-match", title: "Find simple machines inside tools: sort and match",
     skillId: S_aivoEngineering3LabelSixMachines, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-label-six-machines"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday tool's main working part to the simple machine type it uses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday tool's main working part to the simple machine type it uses. Tap, slide, or name each matching pair.",
-    "Match each everyday tool's main working part to the simple machine type it uses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, match each everyday tool's main working part to the simple machine type it uses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-check", title: "Find simple machines inside tools: formative check",
     skillId: S_aivoEngineering3LabelSixMachines, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-label-six-machines","rubric-cards"],
@@ -220,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "Pair of classroom scissors are built from two metal handles joined by a center rivet and two sharpened cutting blades. Which combination of two simple machines works together inside scissors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Pair of classroom scissors are built from two metal handles joined by a center rivet and two sharpened cutting blades. Which combination of two simple machines works together inside scissors? Answer with a single key word, number, tap, or card choice.",
-    "Pair of classroom scissors are built from two metal handles joined by a center rivet and two sharpened cutting blades. Which combination of two simple machines works together inside scissors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, pair of classroom scissors are built from two metal handles joined by a center rivet and two sharpened cutting blades. Which combination of two simple machines works together inside scissors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-reteach", title: "Find simple machines inside tools: another way in",
     skillId: S_aivoEngineering3LabelSixMachines, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-label-six-machines","steps"],
@@ -231,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Sort the six simple machines by the motion each one performs. Levers rock around a pivot point like a pry bar; wheels and axles spin together like a doorknob or bicycle hub; pulleys redirect a rope over a grooved wheel like a flagpole; inclined planes stay still while loads slide up their slope like a truck ramp; wedges move into material to split or hold like an axe or doorstop; and screws twist a spiral slope around a cylinder like a jar lid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort the six simple machines by the motion each one performs. Levers rock around a pivot point like a pry bar; wheels and axles spin together like a doorknob or bicycle hub; pulleys redirect a rope over a grooved wheel like a flagpole; inclined planes stay still while loads slide up their slope like a truck ramp; wedges move into material to split or hold like an axe or doorstop; and screws twist a spiral slope around a cylinder like a jar lid. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort the six simple machines by the motion each one performs. Levers rock around a pivot point like a pry bar; wheels and axles spin together like a doorknob or bicycle hub; pulleys redirect a rope over a grooved wheel like a flagpole; inclined planes stay still while loads slide up their slope like a truck ramp; wedges move into material to split or hold like an axe or doorstop; and screws twist a spiral slope around a cylinder like a jar lid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors mirroring the lesson board while reading aloud; no response is required yet. Say: Sort the six simple machines by the motion each one performs. Levers rock around a pivot point like a pry bar; wheels and axles spin together like a doorknob or bicycle hub; pulleys redirect a rope over a grooved wheel like a flagpole; inclined planes stay still while loads slide up their slope like a truck ramp; wedges move into material to split or hold like an axe or doorstop; and screws twist a spiral slope around a cylinder like a jar lid.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-transfer", title: "Find simple machines inside tools: school stage curtain rigging",
     skillId: S_aivoEngineering3LabelSixMachines, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -244,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "Backstage helpers pull down on a braided cord threaded over a grooved wheel bolted to the ceiling beam to lift a heavy cloth banner. Which simple machine is bolted to the ceiling beam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Backstage helpers pull down on a braided cord threaded over a grooved wheel bolted to the ceiling beam to lift a heavy cloth banner. Which simple machine is bolted to the ceiling beam? Answer with a single key word, number, tap, or card choice.",
-    "Backstage helpers pull down on a braided cord threaded over a grooved wheel bolted to the ceiling beam to lift a heavy cloth banner. Which simple machine is bolted to the ceiling beam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, backstage helpers pull down on a braided cord threaded over a grooved wheel bolted to the ceiling beam to lift a heavy cloth banner. Which simple machine is bolted to the ceiling beam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-label-six-machines-show", title: "Find simple machines inside tools: show what you know",
     skillId: S_aivoEngineering3LabelSixMachines, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-label-six-machines","rubric-cards","help-cards"],
@@ -257,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "You examine three workshop tools: a metal carpenter's crowbar, a sharp wood-splitting axe head, and a sloped wooden truck ramp. Which list names those three tools' simple machines in the same order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You examine three workshop tools: a metal carpenter's crowbar, a sharp wood-splitting axe head, and a sloped wooden truck ramp. Which list names those three tools' simple machines in the same order? Answer with a single key word, number, tap, or card choice.",
-    "You examine three workshop tools: a metal carpenter's crowbar, a sharp wood-splitting axe head, and a sloped wooden truck ramp. Which list names those three tools' simple machines in the same order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors on the desk, you examine three workshop tools: a metal carpenter's crowbar, a sharp wood-splitting axe head, and a sloped wooden truck ramp. Which list names those three tools' simple machines in the same order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-instruction", title: "Find the two bulb contacts: worked example",
     skillId: S_aivoEngineering3LightFirstBulb, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb","steps"],
@@ -268,10 +237,8 @@ const activities: Activity[] = [
   }, [
     "Lighting a miniature bulb takes more than just touching metal to glass—electric current must enter the bulb at one specific contact point, travel through the glowing filament, and exit at a second contact point. Look closely at the base of a miniature bulb: a dark insulating ring separates the shiny silver tip at the very bottom from the threaded metal side collar. To light the bulb safely with a 1.5-volt cell, one wire connects the positive battery terminal to one contact point, and the second wire connects the negative battery terminal to the other contact point. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lighting a miniature bulb takes more than just touching metal to glass—electric current must enter the bulb at one specific contact point, travel through the glowing filament, and exit at a second contact point. Look closely at the base of a miniature bulb: a dark insulating ring separates the shiny silver tip at the very bottom from the threaded metal side collar. To light the bulb safely with a 1.5-volt cell, one wire connects the positive battery terminal to one contact point, and the second wire connects the negative battery terminal to the other contact point. Listen or read along; use a key word, tap, or card when ready.",
-    "Lighting a miniature bulb takes more than just touching metal to glass—electric current must enter the bulb at one specific contact point, travel through the glowing filament, and exit at a second contact point. Look closely at the base of a miniature bulb: a dark insulating ring separates the shiny silver tip at the very bottom from the threaded metal side collar. To light the bulb safely with a 1.5-volt cell, one wire connects the positive battery terminal to one contact point, and the second wire connects the negative battery terminal to the other contact point. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb mirroring the lesson board while reading aloud; no response is required yet. Say: Lighting a miniature bulb takes more than just touching metal to glass—electric current must enter the bulb at one specific contact point, travel through the glowing filament, and exit at a second contact point. Look closely at the base of a miniature bulb: a dark insulating ring separates the shiny silver tip at the very bottom from the threaded metal side collar. To light the bulb safely with a 1.5-volt cell, one wire connects the positive battery terminal to one contact point, and the second wire connects the negative battery terminal to the other contact point.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-guided", title: "Find the two bulb contacts: guided practice",
     skillId: S_aivoEngineering3LightFirstBulb, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb","steps"],
@@ -280,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "You clipped wire 1 from the battery's positive end to the shiny bottom tip of a mini-bulb. Where must wire 2 from the battery's negative end touch so the bulb lights? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You clipped wire 1 from the battery's positive end to the shiny bottom tip of a mini-bulb. Where must wire 2 from the battery's negative end touch so the bulb lights? Answer with a single key word, number, tap, or card choice.",
-    "You clipped wire 1 from the battery's positive end to the shiny bottom tip of a mini-bulb. Where must wire 2 from the battery's negative end touch so the bulb lights? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, you clipped wire 1 from the battery's positive end to the shiny bottom tip of a mini-bulb. Where must wire 2 from the battery's negative end touch so the bulb lights? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-independent", title: "Find the two bulb contacts: independent check",
     skillId: S_aivoEngineering3LightFirstBulb, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb"],
@@ -292,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "A student hooks both wires to the positive and negative ends of a fresh 1.5-volt battery, then touches both free wire ends to the threaded metal side of the mini-bulb. What happens and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student hooks both wires to the positive and negative ends of a fresh 1.5-volt battery, then touches both free wire ends to the threaded metal side of the mini-bulb. What happens and why? Answer with a single key word, number, tap, or card choice.",
-    "A student hooks both wires to the positive and negative ends of a fresh 1.5-volt battery, then touches both free wire ends to the threaded metal side of the mini-bulb. What happens and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, a student hooks both wires to the positive and negative ends of a fresh 1.5-volt battery, then touches both free wire ends to the threaded metal side of the mini-bulb. What happens and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-match", title: "Find the two bulb contacts: sort and match",
     skillId: S_aivoEngineering3LightFirstBulb, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb"],
@@ -309,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Sort each low-voltage battery-and-bulb wiring setup by whether the bulb will glow or remain dark. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each low-voltage battery-and-bulb wiring setup by whether the bulb will glow or remain dark. Tap, slide, or name each matching pair.",
-    "Sort each low-voltage battery-and-bulb wiring setup by whether the bulb will glow or remain dark. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, sort each low-voltage battery-and-bulb wiring setup by whether the bulb will glow or remain dark. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-check", title: "Find the two bulb contacts: formative check",
     skillId: S_aivoEngineering3LightFirstBulb, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb","rubric-cards"],
@@ -321,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Why does a manufacturer place a dark ceramic or glass ring between the bulb's bottom tip and its threaded metal collar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a manufacturer place a dark ceramic or glass ring between the bulb's bottom tip and its threaded metal collar? Answer with a single key word, number, tap, or card choice.",
-    "Why does a manufacturer place a dark ceramic or glass ring between the bulb's bottom tip and its threaded metal collar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, why does a manufacturer place a dark ceramic or glass ring between the bulb's bottom tip and its threaded metal collar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-reteach", title: "Find the two bulb contacts: another way in",
     skillId: S_aivoEngineering3LightFirstBulb, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb","steps"],
@@ -332,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Trace the invisible loop inside the bulb with your finger on a diagram. One tiny support wire runs from the bottom metal tip up into the coiled filament, and the other support wire runs back down from the filament to the metal threaded side. If both battery leads touch the same metal spot—or if one lead rests on insulating glass—current never climbs up through the filament. Always pair opposite battery terminals (+ and −) with opposite bulb contacts (bottom tip and threaded side). Follow the worked example step by step; replay or pause any part before continuing.",
     "Trace the invisible loop inside the bulb with your finger on a diagram. One tiny support wire runs from the bottom metal tip up into the coiled filament, and the other support wire runs back down from the filament to the metal threaded side. If both battery leads touch the same metal spot—or if one lead rests on insulating glass—current never climbs up through the filament. Always pair opposite battery terminals (+ and −) with opposite bulb contacts (bottom tip and threaded side). Listen or read along; use a key word, tap, or card when ready.",
-    "Trace the invisible loop inside the bulb with your finger on a diagram. One tiny support wire runs from the bottom metal tip up into the coiled filament, and the other support wire runs back down from the filament to the metal threaded side. If both battery leads touch the same metal spot—or if one lead rests on insulating glass—current never climbs up through the filament. Always pair opposite battery terminals (+ and −) with opposite bulb contacts (bottom tip and threaded side). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb mirroring the lesson board while reading aloud; no response is required yet. Say: Trace the invisible loop inside the bulb with your finger on a diagram. One tiny support wire runs from the bottom metal tip up into the coiled filament, and the other support wire runs back down from the filament to the metal threaded side. If both battery leads touch the same metal spot—or if one lead rests on insulating glass—current never climbs up through the filament. Always pair opposite battery terminals (+ and −) with opposite bulb contacts (bottom tip and threaded side).",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-transfer", title: "Find the two bulb contacts: inspecting a pocket flashlight",
     skillId: S_aivoEngineering3LightFirstBulb, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -345,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "When you unscrew a pocket flashlight, a brass spring presses against the negative flat bottom of the battery while the bulb's bottom metal tip touches the positive bump on top. What metal path completes the loop back to the bulb's threaded side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When you unscrew a pocket flashlight, a brass spring presses against the negative flat bottom of the battery while the bulb's bottom metal tip touches the positive bump on top. What metal path completes the loop back to the bulb's threaded side? Answer with a single key word, number, tap, or card choice.",
-    "When you unscrew a pocket flashlight, a brass spring presses against the negative flat bottom of the battery while the bulb's bottom metal tip touches the positive bump on top. What metal path completes the loop back to the bulb's threaded side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, when you unscrew a pocket flashlight, a brass spring presses against the negative flat bottom of the battery while the bulb's bottom metal tip touches the positive bump on top. What metal path completes the loop back to the bulb's threaded side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-light-first-bulb-show", title: "Find the two bulb contacts: show what you know",
     skillId: S_aivoEngineering3LightFirstBulb, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-light-first-bulb","rubric-cards","help-cards"],
@@ -358,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "A partner wants to test a fresh mini-bulb using a 1.5-volt cell holder and two wires. Which connection plan completes the circuit through the filament safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner wants to test a fresh mini-bulb using a 1.5-volt cell holder and two wires. Which connection plan completes the circuit through the filament safely? Answer with a single key word, number, tap, or card choice.",
-    "A partner wants to test a fresh mini-bulb using a 1.5-volt cell holder and two wires. Which connection plan completes the circuit through the filament safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb on the desk, a partner wants to test a fresh mini-bulb using a 1.5-volt cell holder and two wires. Which connection plan completes the circuit through the filament safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-instruction", title: "Measure the pull along a ramp: worked example",
     skillId: S_aivoEngineering3MeasureRampForce, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force","steps"],
@@ -369,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "Engineers measure force in newtons (N) with a spring scale so they can prove—not just guess—how much a ramp helps. Before pulling, check that the unloaded scale pointer sits cleanly at 0 N. To run a fair comparison, move the exact same block to the exact same 25-centimeter shelf height twice: first lifting it straight up vertically, then pulling it steadily along the smooth ramp with the scale lined up parallel to the slope. Comparing the two steady readings shows how much less pulling force the ramp requires. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers measure force in newtons (N) with a spring scale so they can prove—not just guess—how much a ramp helps. Before pulling, check that the unloaded scale pointer sits cleanly at 0 N. To run a fair comparison, move the exact same block to the exact same 25-centimeter shelf height twice: first lifting it straight up vertically, then pulling it steadily along the smooth ramp with the scale lined up parallel to the slope. Comparing the two steady readings shows how much less pulling force the ramp requires. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers measure force in newtons (N) with a spring scale so they can prove—not just guess—how much a ramp helps. Before pulling, check that the unloaded scale pointer sits cleanly at 0 N. To run a fair comparison, move the exact same block to the exact same 25-centimeter shelf height twice: first lifting it straight up vertically, then pulling it steadily along the smooth ramp with the scale lined up parallel to the slope. Comparing the two steady readings shows how much less pulling force the ramp requires. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers measure force in newtons (N) with a spring scale so they can prove—not just guess—how much a ramp helps. Before pulling, check that the unloaded scale pointer sits cleanly at 0 N. To run a fair comparison, move the exact same block to the exact same 25-centimeter shelf height twice: first lifting it straight up vertically, then pulling it steadily along the smooth ramp with the scale lined up parallel to the slope. Comparing the two steady readings shows how much less pulling force the ramp requires.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-guided", title: "Measure the pull along a ramp: guided practice",
     skillId: S_aivoEngineering3MeasureRampForce, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force","steps"],
@@ -381,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "You are about to record the steady pulling force needed to drag a weighted block up a smooth ramp. How should you hold the spring scale while pulling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are about to record the steady pulling force needed to drag a weighted block up a smooth ramp. How should you hold the spring scale while pulling? Answer with a single key word, number, tap, or card choice.",
-    "You are about to record the steady pulling force needed to drag a weighted block up a smooth ramp. How should you hold the spring scale while pulling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, you are about to record the steady pulling force needed to drag a weighted block up a smooth ramp. How should you hold the spring scale while pulling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-independent", title: "Measure the pull along a ramp: independent check",
     skillId: S_aivoEngineering3MeasureRampForce, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force"],
@@ -393,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "A team checks the force needed to raise one small brass weight onto a 20-centimeter wooden platform. Lifting straight up reads 6 N on the spring scale, while sliding steadily up a smooth ramp to that same 20-centimeter height reads 3 N. What do these measurements show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team checks the force needed to raise one small brass weight onto a 20-centimeter wooden platform. Lifting straight up reads 6 N on the spring scale, while sliding steadily up a smooth ramp to that same 20-centimeter height reads 3 N. What do these measurements show? Answer with a single key word, number, tap, or card choice.",
-    "A team checks the force needed to raise one small brass weight onto a 20-centimeter wooden platform. Lifting straight up reads 6 N on the spring scale, while sliding steadily up a smooth ramp to that same 20-centimeter height reads 3 N. What do these measurements show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, a team checks the force needed to raise one small brass weight onto a 20-centimeter wooden platform. Lifting straight up reads 6 N on the spring scale, while sliding steadily up a smooth ramp to that same 20-centimeter height reads 3 N. What do these measurements show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-match", title: "Measure the pull along a ramp: sort and match",
     skillId: S_aivoEngineering3MeasureRampForce, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force"],
@@ -410,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Sort each spring-scale habit into whether it gives an accurate force measurement or introduces measurement error. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each spring-scale habit into whether it gives an accurate force measurement or introduces measurement error. Tap, slide, or name each matching pair.",
-    "Sort each spring-scale habit into whether it gives an accurate force measurement or introduces measurement error. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, sort each spring-scale habit into whether it gives an accurate force measurement or introduces measurement error. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-check", title: "Measure the pull along a ramp: formative check",
     skillId: S_aivoEngineering3MeasureRampForce, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force","rubric-cards"],
@@ -422,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "Two partners compare a vertical lift and a ramp pull, but they raise the block 30 centimeters straight up and only 15 centimeters up the ramp. Why is their comparison unfair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two partners compare a vertical lift and a ramp pull, but they raise the block 30 centimeters straight up and only 15 centimeters up the ramp. Why is their comparison unfair? Answer with a single key word, number, tap, or card choice.",
-    "Two partners compare a vertical lift and a ramp pull, but they raise the block 30 centimeters straight up and only 15 centimeters up the ramp. Why is their comparison unfair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, two partners compare a vertical lift and a ramp pull, but they raise the block 30 centimeters straight up and only 15 centimeters up the ramp. Why is their comparison unfair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-reteach", title: "Measure the pull along a ramp: another way in",
     skillId: S_aivoEngineering3MeasureRampForce, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force","steps"],
@@ -433,10 +376,8 @@ const activities: Activity[] = [
   }, [
     "Think of a spring scale as a ruler that measures stretch. When a block hangs straight down in midair, the spring holds 100% of its weight—say, 4 N. When that same block rests on a slanted ramp, the wooden board pushes up and shares part of the weight, so the spring only stretches to about 2 N as you glide it steadily to the same shelf height. Keeping the load identical, the shelf height identical, and the scale lined up with motion makes the numbers trustworthy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a spring scale as a ruler that measures stretch. When a block hangs straight down in midair, the spring holds 100% of its weight—say, 4 N. When that same block rests on a slanted ramp, the wooden board pushes up and shares part of the weight, so the spring only stretches to about 2 N as you glide it steadily to the same shelf height. Keeping the load identical, the shelf height identical, and the scale lined up with motion makes the numbers trustworthy. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a spring scale as a ruler that measures stretch. When a block hangs straight down in midair, the spring holds 100% of its weight—say, 4 N. When that same block rests on a slanted ramp, the wooden board pushes up and shares part of the weight, so the spring only stretches to about 2 N as you glide it steadily to the same shelf height. Keeping the load identical, the shelf height identical, and the scale lined up with motion makes the numbers trustworthy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a spring scale as a ruler that measures stretch. When a block hangs straight down in midair, the spring holds 100% of its weight—say, 4 N. When that same block rests on a slanted ramp, the wooden board pushes up and shares part of the weight, so the spring only stretches to about 2 N as you glide it steadily to the same shelf height. Keeping the load identical, the shelf height identical, and the scale lined up with motion makes the numbers trustworthy.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-transfer", title: "Measure the pull along a ramp: equipment ramp at a community garden",
     skillId: S_aivoEngineering3MeasureRampForce, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -446,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Garden volunteers test two ways to raise a 10 N bag of potting soil into a raised wagon bed: lifting it straight up reads 10 N, and pulling it steadily up a 1-meter plank reads 5 N. Why is the plank easier on volunteers' arms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Garden volunteers test two ways to raise a 10 N bag of potting soil into a raised wagon bed: lifting it straight up reads 10 N, and pulling it steadily up a 1-meter plank reads 5 N. Why is the plank easier on volunteers' arms? Answer with a single key word, number, tap, or card choice.",
-    "Garden volunteers test two ways to raise a 10 N bag of potting soil into a raised wagon bed: lifting it straight up reads 10 N, and pulling it steadily up a 1-meter plank reads 5 N. Why is the plank easier on volunteers' arms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, garden volunteers test two ways to raise a 10 N bag of potting soil into a raised wagon bed: lifting it straight up reads 10 N, and pulling it steadily up a 1-meter plank reads 5 N. Why is the plank easier on volunteers' arms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-measure-ramp-force-show", title: "Measure the pull along a ramp: show what you know",
     skillId: S_aivoEngineering3MeasureRampForce, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-measure-ramp-force","rubric-cards","help-cards"],
@@ -459,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "A student records steady spring-scale trials for the same wooden cart reaching a 25 cm shelf: Direct vertical lift = 8 N; Smooth ramp pull = 4 N. Which conclusion matches the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student records steady spring-scale trials for the same wooden cart reaching a 25 cm shelf: Direct vertical lift = 8 N; Smooth ramp pull = 4 N. Which conclusion matches the evidence? Answer with a single key word, number, tap, or card choice.",
-    "A student records steady spring-scale trials for the same wooden cart reaching a 25 cm shelf: Direct vertical lift = 8 N; Smooth ramp pull = 4 N. Which conclusion matches the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a calibrated spring scale reading in newtons, a smooth wooden ramp, a 25 cm shelf stack, and a hooked 600-gram wooden block on the desk, a student records steady spring-scale trials for the same wooden cart reaching a 25 cm shelf: Direct vertical lift = 8 N; Smooth ramp pull = 4 N. Which conclusion matches the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-instruction", title: "Use a plan while stacking: worked example",
     skillId: S_aivoEngineering3PlanThenBuild, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-plan-then-build","steps"],
@@ -470,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "Structural engineers draw a labeled plan before stacking a single beam so builders know exactly where each piece belongs. A clear tower plan names three essential regions: a wide base that anchors the tower on the desk, an upright support column that carries the height, and a top cap that finishes the structure. Once the sketch is labeled, building directly from the drawing—and checking each stacked part against its matching label—prevents surprise collapses and helps teams spot missing pieces early. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structural engineers draw a labeled plan before stacking a single beam so builders know exactly where each piece belongs. A clear tower plan names three essential regions: a wide base that anchors the tower on the desk, an upright support column that carries the height, and a top cap that finishes the structure. Once the sketch is labeled, building directly from the drawing—and checking each stacked part against its matching label—prevents surprise collapses and helps teams spot missing pieces early. Listen or read along; use a key word, tap, or card when ready.",
-    "Structural engineers draw a labeled plan before stacking a single beam so builders know exactly where each piece belongs. A clear tower plan names three essential regions: a wide base that anchors the tower on the desk, an upright support column that carries the height, and a top cap that finishes the structure. Once the sketch is labeled, building directly from the drawing—and checking each stacked part against its matching label—prevents surprise collapses and helps teams spot missing pieces early. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards mirroring the lesson board while reading aloud; no response is required yet. Say: Structural engineers draw a labeled plan before stacking a single beam so builders know exactly where each piece belongs. A clear tower plan names three essential regions: a wide base that anchors the tower on the desk, an upright support column that carries the height, and a top cap that finishes the structure. Once the sketch is labeled, building directly from the drawing—and checking each stacked part against its matching label—prevents surprise collapses and helps teams spot missing pieces early.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-guided", title: "Use a plan while stacking: guided practice",
     skillId: S_aivoEngineering3PlanThenBuild, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-plan-then-build","steps"],
@@ -482,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Before stacking wooden blocks, you sketch your tower on grid paper. Which three structural sections should you draw and label so a partner can build your exact design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before stacking wooden blocks, you sketch your tower on grid paper. Which three structural sections should you draw and label so a partner can build your exact design? Answer with a single key word, number, tap, or card choice.",
-    "Before stacking wooden blocks, you sketch your tower on grid paper. Which three structural sections should you draw and label so a partner can build your exact design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, before stacking wooden blocks, you sketch your tower on grid paper. Which three structural sections should you draw and label so a partner can build your exact design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-independent", title: "Use a plan while stacking: independent check",
     skillId: S_aivoEngineering3PlanThenBuild, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-plan-then-build"],
@@ -494,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Maya's labeled blueprint shows two wide blocks side by side for the base, three stacked vertical blocks for the column, and one flat square cap on top. When she checks her finished tower, she sees only one narrow block at the bottom. What should she do so the build matches the plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya's labeled blueprint shows two wide blocks side by side for the base, three stacked vertical blocks for the column, and one flat square cap on top. When she checks her finished tower, she sees only one narrow block at the bottom. What should she do so the build matches the plan? Answer with a single key word, number, tap, or card choice.",
-    "Maya's labeled blueprint shows two wide blocks side by side for the base, three stacked vertical blocks for the column, and one flat square cap on top. When she checks her finished tower, she sees only one narrow block at the bottom. What should she do so the build matches the plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, maya's labeled blueprint shows two wide blocks side by side for the base, three stacked vertical blocks for the column, and one flat square cap on top. When she checks her finished tower, she sees only one narrow block at the bottom. What should she do so the build matches the plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-match", title: "Use a plan while stacking: sort and match",
     skillId: S_aivoEngineering3PlanThenBuild, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-plan-then-build"],
@@ -511,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "Match each labeled part of a tower blueprint to its structural job in the finished build. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each labeled part of a tower blueprint to its structural job in the finished build. Tap, slide, or name each matching pair.",
-    "Match each labeled part of a tower blueprint to its structural job in the finished build. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, match each labeled part of a tower blueprint to its structural job in the finished build. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-check", title: "Use a plan while stacking: formative check",
     skillId: S_aivoEngineering3PlanThenBuild, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-plan-then-build","rubric-cards"],
@@ -523,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Why do engineers check each part of a finished tower against their labeled sketch instead of building first and sketching afterward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do engineers check each part of a finished tower against their labeled sketch instead of building first and sketching afterward? Answer with a single key word, number, tap, or card choice.",
-    "Why do engineers check each part of a finished tower against their labeled sketch instead of building first and sketching afterward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, why do engineers check each part of a finished tower against their labeled sketch instead of building first and sketching afterward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-reteach", title: "Use a plan while stacking: another way in",
     skillId: S_aivoEngineering3PlanThenBuild, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-plan-then-build","steps"],
@@ -534,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Imagine baking a layered cake or assembling a brick kit without looking at the diagram—you might put the skinny decorative piece at the bottom and watch the whole stack tip over. A labeled tower sketch acts as your visual checklist: Base at the bottom (wide and steady), Column in the middle (straight and centered), and Cap on top. Point to one label on your drawing, place those exact blocks, and check it off before moving up to the next section. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine baking a layered cake or assembling a brick kit without looking at the diagram—you might put the skinny decorative piece at the bottom and watch the whole stack tip over. A labeled tower sketch acts as your visual checklist: Base at the bottom (wide and steady), Column in the middle (straight and centered), and Cap on top. Point to one label on your drawing, place those exact blocks, and check it off before moving up to the next section. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine baking a layered cake or assembling a brick kit without looking at the diagram—you might put the skinny decorative piece at the bottom and watch the whole stack tip over. A labeled tower sketch acts as your visual checklist: Base at the bottom (wide and steady), Column in the middle (straight and centered), and Cap on top. Point to one label on your drawing, place those exact blocks, and check it off before moving up to the next section. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine baking a layered cake or assembling a brick kit without looking at the diagram—you might put the skinny decorative piece at the bottom and watch the whole stack tip over. A labeled tower sketch acts as your visual checklist: Base at the bottom (wide and steady), Column in the middle (straight and centered), and Cap on top. Point to one label on your drawing, place those exact blocks, and check it off before moving up to the next section.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-transfer", title: "Use a plan while stacking: display stand for the science fair",
     skillId: S_aivoEngineering3PlanThenBuild, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -547,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Your class needs to build a cardboard stand to display a model volcano at eye level. Before cutting cardboard, your teammate sketches a wide square base, four vertical corner tubes, and a flat top tray. How does that sketch help the build team? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class needs to build a cardboard stand to display a model volcano at eye level. Before cutting cardboard, your teammate sketches a wide square base, four vertical corner tubes, and a flat top tray. How does that sketch help the build team? Answer with a single key word, number, tap, or card choice.",
-    "Your class needs to build a cardboard stand to display a model volcano at eye level. Before cutting cardboard, your teammate sketches a wide square base, four vertical corner tubes, and a flat top tray. How does that sketch help the build team? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, your class needs to build a cardboard stand to display a model volcano at eye level. Before cutting cardboard, your teammate sketches a wide square base, four vertical corner tubes, and a flat top tray. How does that sketch help the build team? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-plan-then-build-show", title: "Use a plan while stacking: show what you know",
     skillId: S_aivoEngineering3PlanThenBuild, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-plan-then-build","rubric-cards","help-cards"],
@@ -560,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "Look at Leo's blueprint: Base = 4 flat blocks in a square; Column = 2 tall upright prisms centered over the base; Cap = 1 flat triangle roof. Which finished tower accurately matches Leo's labeled plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Leo's blueprint: Base = 4 flat blocks in a square; Column = 2 tall upright prisms centered over the base; Cap = 1 flat triangle roof. Which finished tower accurately matches Leo's labeled plan? Answer with a single key word, number, tap, or card choice.",
-    "Look at Leo's blueprint: Base = 4 flat blocks in a square; Column = 2 tall upright prisms centered over the base; Cap = 1 flat triangle roof. Which finished tower accurately matches Leo's labeled plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid sketch paper, colored pencils, wooden building blocks of mixed lengths, and ruler cards on the desk, look at Leo's blueprint: Base = 4 flat blocks in a square; Column = 2 tall upright prisms centered over the base; Cap = 1 flat triangle roof. Which finished tower accurately matches Leo's labeled plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-instruction", title: "Map load position to lever effort: worked example",
     skillId: S_aivoEngineering3RecordLeverForce, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-record-lever-force","steps"],
@@ -571,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "With a lever, where you place the load dramatically changes how hard you must pull to lift it. Set a ruler bar over a fixed pivot and hook your spring scale at one fixed effort mark—say, 30 centimeters to the right of the pivot. Now place a 6-newton load at three marked spots on the left side: 10 cm, 20 cm, and 30 cm from the pivot, and record the scale reading right as the load barely rises. Plotting effort force against load distance reveals a clear rule: moving the load closer to the pivot cuts the lifting effort, while sliding it farther away demands a larger pull. Follow the worked example step by step; replay or pause any part before continuing.",
     "With a lever, where you place the load dramatically changes how hard you must pull to lift it. Set a ruler bar over a fixed pivot and hook your spring scale at one fixed effort mark—say, 30 centimeters to the right of the pivot. Now place a 6-newton load at three marked spots on the left side: 10 cm, 20 cm, and 30 cm from the pivot, and record the scale reading right as the load barely rises. Plotting effort force against load distance reveals a clear rule: moving the load closer to the pivot cuts the lifting effort, while sliding it farther away demands a larger pull. Listen or read along; use a key word, tap, or card when ready.",
-    "With a lever, where you place the load dramatically changes how hard you must pull to lift it. Set a ruler bar over a fixed pivot and hook your spring scale at one fixed effort mark—say, 30 centimeters to the right of the pivot. Now place a 6-newton load at three marked spots on the left side: 10 cm, 20 cm, and 30 cm from the pivot, and record the scale reading right as the load barely rises. Plotting effort force against load distance reveals a clear rule: moving the load closer to the pivot cuts the lifting effort, while sliding it farther away demands a larger pull. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks mirroring the lesson board while reading aloud; no response is required yet. Say: With a lever, where you place the load dramatically changes how hard you must pull to lift it. Set a ruler bar over a fixed pivot and hook your spring scale at one fixed effort mark—say, 30 centimeters to the right of the pivot. Now place a 6-newton load at three marked spots on the left side: 10 cm, 20 cm, and 30 cm from the pivot, and record the scale reading right as the load barely rises. Plotting effort force against load distance reveals a clear rule: moving the load closer to the pivot cuts the lifting effort, while sliding it farther away demands a larger pull.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-guided", title: "Map load position to lever effort: guided practice",
     skillId: S_aivoEngineering3RecordLeverForce, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-record-lever-force","steps"],
@@ -583,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Your group keeps the pivot fixed and keeps the spring scale hooked at the 30 cm mark on the right side. When you slide the 6 N load from 30 cm left of the pivot closer to 10 cm left of the pivot, what happens to the effort reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your group keeps the pivot fixed and keeps the spring scale hooked at the 30 cm mark on the right side. When you slide the 6 N load from 30 cm left of the pivot closer to 10 cm left of the pivot, what happens to the effort reading? Answer with a single key word, number, tap, or card choice.",
-    "Your group keeps the pivot fixed and keeps the spring scale hooked at the 30 cm mark on the right side. When you slide the 6 N load from 30 cm left of the pivot closer to 10 cm left of the pivot, what happens to the effort reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, your group keeps the pivot fixed and keeps the spring scale hooked at the 30 cm mark on the right side. When you slide the 6 N load from 30 cm left of the pivot closer to 10 cm left of the pivot, what happens to the effort reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-independent", title: "Map load position to lever effort: independent check",
     skillId: S_aivoEngineering3RecordLeverForce, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-record-lever-force"],
@@ -595,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's fair-test table with the effort scale fixed at 30 cm from the pivot and a 6 N load tested at three distances: 10 cm → 2 N; 20 cm → 4 N; 30 cm → 6 N. Which pattern describes how effort changes as load distance increases? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a student's fair-test table with the effort scale fixed at 30 cm from the pivot and a 6 N load tested at three distances: 10 cm → 2 N; 20 cm → 4 N; 30 cm → 6 N. Which pattern describes how effort changes as load distance increases? Answer with a single key word, number, tap, or card choice.",
-    "Look at a student's fair-test table with the effort scale fixed at 30 cm from the pivot and a 6 N load tested at three distances: 10 cm → 2 N; 20 cm → 4 N; 30 cm → 6 N. Which pattern describes how effort changes as load distance increases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, look at a student's fair-test table with the effort scale fixed at 30 cm from the pivot and a 6 N load tested at three distances: 10 cm → 2 N; 20 cm → 4 N; 30 cm → 6 N. Which pattern describes how effort changes as load distance increases? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-match", title: "Map load position to lever effort: sort and match",
     skillId: S_aivoEngineering3RecordLeverForce, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-record-lever-force"],
@@ -612,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Match each lever setup (with the effort point fixed at 30 cm from the pivot and a 6 N load) to the expected effort reading. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each lever setup (with the effort point fixed at 30 cm from the pivot and a 6 N load) to the expected effort reading. Tap, slide, or name each matching pair.",
-    "Match each lever setup (with the effort point fixed at 30 cm from the pivot and a 6 N load) to the expected effort reading. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, match each lever setup (with the effort point fixed at 30 cm from the pivot and a 6 N load) to the expected effort reading. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-check", title: "Map load position to lever effort: formative check",
     skillId: S_aivoEngineering3RecordLeverForce, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-record-lever-force","rubric-cards"],
@@ -624,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "To plot an accurate graph of effort force against load distance from the pivot, which two parts of the lever setup must stay fixed across all three trials? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To plot an accurate graph of effort force against load distance from the pivot, which two parts of the lever setup must stay fixed across all three trials? Answer with a single key word, number, tap, or card choice.",
-    "To plot an accurate graph of effort force against load distance from the pivot, which two parts of the lever setup must stay fixed across all three trials? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, to plot an accurate graph of effort force against load distance from the pivot, which two parts of the lever setup must stay fixed across all three trials? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-reteach", title: "Map load position to lever effort: another way in",
     skillId: S_aivoEngineering3RecordLeverForce, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-record-lever-force","steps"],
@@ -635,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Picture trying to pry up a heavy garden stone with a long wooden plank resting over a small brick pivot. If you jam the brick pivot close to the heavy stone, your hands sit far out on the long end of the plank and the stone pops up with a gentle push. If the stone sits far away from the brick pivot, you have to push much harder. On your desk lever, holding the pivot and spring scale still lets you measure that exact jump in effort step by step as the load moves outward. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture trying to pry up a heavy garden stone with a long wooden plank resting over a small brick pivot. If you jam the brick pivot close to the heavy stone, your hands sit far out on the long end of the plank and the stone pops up with a gentle push. If the stone sits far away from the brick pivot, you have to push much harder. On your desk lever, holding the pivot and spring scale still lets you measure that exact jump in effort step by step as the load moves outward. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture trying to pry up a heavy garden stone with a long wooden plank resting over a small brick pivot. If you jam the brick pivot close to the heavy stone, your hands sit far out on the long end of the plank and the stone pops up with a gentle push. If the stone sits far away from the brick pivot, you have to push much harder. On your desk lever, holding the pivot and spring scale still lets you measure that exact jump in effort step by step as the load moves outward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks mirroring the lesson board while reading aloud; no response is required yet. Say: Picture trying to pry up a heavy garden stone with a long wooden plank resting over a small brick pivot. If you jam the brick pivot close to the heavy stone, your hands sit far out on the long end of the plank and the stone pops up with a gentle push. If the stone sits far away from the brick pivot, you have to push much harder. On your desk lever, holding the pivot and spring scale still lets you measure that exact jump in effort step by step as the load moves outward.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-transfer", title: "Map load position to lever effort: opening a stuck paint-can lid",
     skillId: S_aivoEngineering3RecordLeverForce, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -648,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "A set designer uses a flat metal key to pry up a paint-can lid, resting the middle of the key on the metal rim as the pivot. To pry with the least hand force, where should the lid edge (the load) sit relative to the rim pivot? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A set designer uses a flat metal key to pry up a paint-can lid, resting the middle of the key on the metal rim as the pivot. To pry with the least hand force, where should the lid edge (the load) sit relative to the rim pivot? Answer with a single key word, number, tap, or card choice.",
-    "A set designer uses a flat metal key to pry up a paint-can lid, resting the middle of the key on the metal rim as the pivot. To pry with the least hand force, where should the lid edge (the load) sit relative to the rim pivot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, a set designer uses a flat metal key to pry up a paint-can lid, resting the middle of the key on the metal rim as the pivot. To pry with the least hand force, where should the lid edge (the load) sit relative to the rim pivot? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-record-lever-force-show", title: "Map load position to lever effort: show what you know",
     skillId: S_aivoEngineering3RecordLeverForce, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-record-lever-force","rubric-cards","help-cards"],
@@ -661,10 +568,8 @@ const activities: Activity[] = [
   }, [
     "A student plots three fair-test trials on a graph with Load Distance from Pivot (cm) across the bottom and Effort Force (N) going up the side: (10 cm, 2 N), (20 cm, 4 N), (30 cm, 6 N). What does the upward-sloping line prove? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student plots three fair-test trials on a graph with Load Distance from Pivot (cm) across the bottom and Effort Force (N) going up the side: (10 cm, 2 N), (20 cm, 4 N), (30 cm, 6 N). What does the upward-sloping line prove? Answer with a single key word, number, tap, or card choice.",
-    "A student plots three fair-test trials on a graph with Load Distance from Pivot (cm) across the bottom and Effort Force (N) going up the side: (10 cm, 2 N), (20 cm, 4 N), (30 cm, 6 N). What does the upward-sloping line prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff 40-centimeter wooden lever bar, a taped triangular fulcrum block, a 6 N hooked load mass, a spring scale, and centimeter tape marks on the desk, a student plots three fair-test trials on a graph with Load Distance from Pivot (cm) across the bottom and Effort Force (N) going up the side: (10 cm, 2 N), (20 cm, 4 N), (30 cm, 6 N). What does the upward-sloping line prove? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-instruction", title: "Strengthen the first part that bends: worked example",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point","steps"],
@@ -672,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Real structural engineers learn the most by watching a prototype at the exact moment it starts to bend. Place your straw tower behind a clear safety shield and add equal 50-gram washers one step at a time while watching every straw and taped joint closely. The instant one straw bows or a corner joint twists, stop loading and wrap a colored marker flag around that weak point. Adding a targeted local brace—like a triangular straw brace or doubled sleeve right at the flagged spot—lets you run a fair repeat test and measure how many extra washers the structure holds before bending. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real structural engineers learn the most by watching a prototype at the exact moment it starts to bend. Place your straw tower behind a clear safety shield and add equal 50-gram washers one step at a time while watching every straw and taped joint closely. The instant one straw bows or a corner joint twists, stop loading and wrap a colored marker flag around that weak point. Adding a targeted local brace—like a triangular straw brace or doubled sleeve right at the flagged spot—lets you run a fair repeat test and measure how many extra washers the structure holds before bending. Listen or read along; use a key word, tap, or card when ready.",
-    "Real structural engineers learn the most by watching a prototype at the exact moment it starts to bend. Place your straw tower behind a clear safety shield and add equal 50-gram washers one step at a time while watching every straw and taped joint closely. The instant one straw bows or a corner joint twists, stop loading and wrap a colored marker flag around that weak point. Adding a targeted local brace—like a triangular straw brace or doubled sleeve right at the flagged spot—lets you run a fair repeat test and measure how many extra washers the structure holds before bending. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags mirroring the lesson board while reading aloud; no response is required yet. Say: Real structural engineers learn the most by watching a prototype at the exact moment it starts to bend. Place your straw tower behind a clear safety shield and add equal 50-gram washers one step at a time while watching every straw and taped joint closely. The instant one straw bows or a corner joint twists, stop loading and wrap a colored marker flag around that weak point. Adding a targeted local brace—like a triangular straw brace or doubled sleeve right at the flagged spot—lets you run a fair repeat test and measure how many extra washers the structure holds before bending.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-guided", title: "Strengthen the first part that bends: guided practice",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point","steps"],
@@ -684,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "During an equal-step load test behind the clear shield, your straw frame holds 150 grams smoothly, then the upper-left corner joint begins to twist at 200 grams. What is the best next engineering step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an equal-step load test behind the clear shield, your straw frame holds 150 grams smoothly, then the upper-left corner joint begins to twist at 200 grams. What is the best next engineering step? Answer with a single key word, number, tap, or card choice.",
-    "During an equal-step load test behind the clear shield, your straw frame holds 150 grams smoothly, then the upper-left corner joint begins to twist at 200 grams. What is the best next engineering step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, during an equal-step load test behind the clear shield, your straw frame holds 150 grams smoothly, then the upper-left corner joint begins to twist at 200 grams. What is the best next engineering step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-independent", title: "Strengthen the first part that bends: independent check",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point"],
@@ -696,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Before reinforcing, Team A's straw arch starts to bow along its right vertical leg at 250 grams. After taping a double-straw splint onto that right leg, Team A runs a repeat test using the same 50-gram washer steps and sees first bending at 400 grams. What does this repeat trial demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before reinforcing, Team A's straw arch starts to bow along its right vertical leg at 250 grams. After taping a double-straw splint onto that right leg, Team A runs a repeat test using the same 50-gram washer steps and sees first bending at 400 grams. What does this repeat trial demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Before reinforcing, Team A's straw arch starts to bow along its right vertical leg at 250 grams. After taping a double-straw splint onto that right leg, Team A runs a repeat test using the same 50-gram washer steps and sees first bending at 400 grams. What does this repeat trial demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, before reinforcing, Team A's straw arch starts to bow along its right vertical leg at 250 grams. After taping a double-straw splint onto that right leg, Team A runs a repeat test using the same 50-gram washer steps and sees first bending at 400 grams. What does this repeat trial demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-match", title: "Strengthen the first part that bends: sort and match",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point"],
@@ -713,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in weak-point structural testing to its engineering purpose. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in weak-point structural testing to its engineering purpose. Tap, slide, or name each matching pair.",
-    "Match each step in weak-point structural testing to its engineering purpose. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, match each step in weak-point structural testing to its engineering purpose. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-check", title: "Strengthen the first part that bends: formative check",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point","rubric-cards"],
@@ -725,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "After spotting a buckled middle straw at 300 grams, a builder adds a local splint AND switches from 50-gram metal washers to lightweight cotton balls for Trial 2. Why can they not compare Trial 1 and Trial 2 fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After spotting a buckled middle straw at 300 grams, a builder adds a local splint AND switches from 50-gram metal washers to lightweight cotton balls for Trial 2. Why can they not compare Trial 1 and Trial 2 fairly? Answer with a single key word, number, tap, or card choice.",
-    "After spotting a buckled middle straw at 300 grams, a builder adds a local splint AND switches from 50-gram metal washers to lightweight cotton balls for Trial 2. Why can they not compare Trial 1 and Trial 2 fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, after spotting a buckled middle straw at 300 grams, a builder adds a local splint AND switches from 50-gram metal washers to lightweight cotton balls for Trial 2. Why can they not compare Trial 1 and Trial 2 fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-reteach", title: "Strengthen the first part that bends: another way in",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point","steps"],
@@ -736,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Think of a chain made of ten links: if link number four stretches open first, wrapping heavy tape around link number nine will not make the chain hold more weight. Structures behave the exact same way—they start to give way at their single weakest straw or corner joint. By loading slowly in equal steps, flagging the first spot that moves, bracing that exact spot, and testing again with the same weights, you verify that your fix actually solved the real bottleneck. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a chain made of ten links: if link number four stretches open first, wrapping heavy tape around link number nine will not make the chain hold more weight. Structures behave the exact same way—they start to give way at their single weakest straw or corner joint. By loading slowly in equal steps, flagging the first spot that moves, bracing that exact spot, and testing again with the same weights, you verify that your fix actually solved the real bottleneck. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a chain made of ten links: if link number four stretches open first, wrapping heavy tape around link number nine will not make the chain hold more weight. Structures behave the exact same way—they start to give way at their single weakest straw or corner joint. By loading slowly in equal steps, flagging the first spot that moves, bracing that exact spot, and testing again with the same weights, you verify that your fix actually solved the real bottleneck. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a chain made of ten links: if link number four stretches open first, wrapping heavy tape around link number nine will not make the chain hold more weight. Structures behave the exact same way—they start to give way at their single weakest straw or corner joint. By loading slowly in equal steps, flagging the first spot that moves, bracing that exact spot, and testing again with the same weights, you verify that your fix actually solved the real bottleneck.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-transfer", title: "Strengthen the first part that bends: classroom bookshelf rack",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -749,10 +642,8 @@ const activities: Activity[] = [
   }, [
     "A cardboard magazine rack tilts sideways toward the right whenever six thick binders are placed inside, while its cardboard floor stays completely flat. Where should the student repair team add a cardboard triangle gusset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cardboard magazine rack tilts sideways toward the right whenever six thick binders are placed inside, while its cardboard floor stays completely flat. Where should the student repair team add a cardboard triangle gusset? Answer with a single key word, number, tap, or card choice.",
-    "A cardboard magazine rack tilts sideways toward the right whenever six thick binders are placed inside, while its cardboard floor stays completely flat. Where should the student repair team add a cardboard triangle gusset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, a cardboard magazine rack tilts sideways toward the right whenever six thick binders are placed inside, while its cardboard floor stays completely flat. Where should the student repair team add a cardboard triangle gusset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-reinforce-weak-point-show", title: "Strengthen the first part that bends: show what you know",
     skillId: S_aivoEngineering3ReinforceWeakPoint, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-reinforce-weak-point","rubric-cards","help-cards"],
@@ -762,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "Trial 1 log: Straw bridge began sagging at its center joint under 300 g. Trial 2 log (after adding a center triangle brace, same 50 g steps): Bridge stayed straight through 450 g and first bent at 500 g. Which summary uses the evidence accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trial 1 log: Straw bridge began sagging at its center joint under 300 g. Trial 2 log (after adding a center triangle brace, same 50 g steps): Bridge stayed straight through 450 g and first bent at 500 g. Which summary uses the evidence accurately? Answer with a single key word, number, tap, or card choice.",
-    "Trial 1 log: Straw bridge began sagging at its center joint under 300 g. Trial 2 log (after adding a center triangle brace, same 50 g steps): Bridge stayed straight through 450 g and first bent at 500 g. Which summary uses the evidence accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plastic drinking straws, masking tape, paper gusset strips, 50-gram test washers, a clear plastic safety shield, and colored marker flags on the desk, trial 1 log: Straw bridge began sagging at its center joint under 300 g. Trial 2 log (after adding a center triangle brace, same 50 g steps): Bridge stayed straight through 450 g and first bent at 500 g. Which summary uses the evidence accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-instruction", title: "Find which objects complete a circuit: worked example",
     skillId: S_aivoEngineering3SortConductors, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-sort-conductors","steps"],
@@ -773,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "An electrical conductor allows electric current to flow through it easily, while an insulator blocks current flow. You can build a low-voltage tester using one battery, one bulb, and two open test clips—just remember to check the tester first by bridging the two clips across a known metal link so you confirm the bulb lights! Once your tester is verified, clip one dry object at a time across the gap: bare metals like copper, steel, and aluminum light the bulb as conductors, while dry wood, plastic, and rubber keep the bulb dark as insulators. Follow the worked example step by step; replay or pause any part before continuing.",
     "An electrical conductor allows electric current to flow through it easily, while an insulator blocks current flow. You can build a low-voltage tester using one battery, one bulb, and two open test clips—just remember to check the tester first by bridging the two clips across a known metal link so you confirm the bulb lights! Once your tester is verified, clip one dry object at a time across the gap: bare metals like copper, steel, and aluminum light the bulb as conductors, while dry wood, plastic, and rubber keep the bulb dark as insulators. Listen or read along; use a key word, tap, or card when ready.",
-    "An electrical conductor allows electric current to flow through it easily, while an insulator blocks current flow. You can build a low-voltage tester using one battery, one bulb, and two open test clips—just remember to check the tester first by bridging the two clips across a known metal link so you confirm the bulb lights! Once your tester is verified, clip one dry object at a time across the gap: bare metals like copper, steel, and aluminum light the bulb as conductors, while dry wood, plastic, and rubber keep the bulb dark as insulators. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) mirroring the lesson board while reading aloud; no response is required yet. Say: An electrical conductor allows electric current to flow through it easily, while an insulator blocks current flow. You can build a low-voltage tester using one battery, one bulb, and two open test clips—just remember to check the tester first by bridging the two clips across a known metal link so you confirm the bulb lights! Once your tester is verified, clip one dry object at a time across the gap: bare metals like copper, steel, and aluminum light the bulb as conductors, while dry wood, plastic, and rubber keep the bulb dark as insulators.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-guided", title: "Find which objects complete a circuit: guided practice",
     skillId: S_aivoEngineering3SortConductors, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-sort-conductors","steps"],
@@ -785,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "Before testing a tray of six mystery classroom items, you clip the two open tester leads onto a known bare brass key. Why is this first check necessary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before testing a tray of six mystery classroom items, you clip the two open tester leads onto a known bare brass key. Why is this first check necessary? Answer with a single key word, number, tap, or card choice.",
-    "Before testing a tray of six mystery classroom items, you clip the two open tester leads onto a known bare brass key. Why is this first check necessary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, before testing a tray of six mystery classroom items, you clip the two open tester leads onto a known bare brass key. Why is this first check necessary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-independent", title: "Find which objects complete a circuit: independent check",
     skillId: S_aivoEngineering3SortConductors, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-sort-conductors"],
@@ -797,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "After confirming their tester glows with a metal clip, a group tests four dry items across the gap: an aluminum foil strip, a pink rubber eraser, a wooden craft stick, and a plastic spoon. Which item will light the test bulb? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After confirming their tester glows with a metal clip, a group tests four dry items across the gap: an aluminum foil strip, a pink rubber eraser, a wooden craft stick, and a plastic spoon. Which item will light the test bulb? Answer with a single key word, number, tap, or card choice.",
-    "After confirming their tester glows with a metal clip, a group tests four dry items across the gap: an aluminum foil strip, a pink rubber eraser, a wooden craft stick, and a plastic spoon. Which item will light the test bulb? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, after confirming their tester glows with a metal clip, a group tests four dry items across the gap: an aluminum foil strip, a pink rubber eraser, a wooden craft stick, and a plastic spoon. Which item will light the test bulb? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-match", title: "Find which objects complete a circuit: sort and match",
     skillId: S_aivoEngineering3SortConductors, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-sort-conductors"],
@@ -814,10 +697,8 @@ const activities: Activity[] = [
   }, [
     "Sort each dry classroom object by the outcome it produces in a verified low-voltage bulb tester. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each dry classroom object by the outcome it produces in a verified low-voltage bulb tester. Tap, slide, or name each matching pair.",
-    "Sort each dry classroom object by the outcome it produces in a verified low-voltage bulb tester. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, sort each dry classroom object by the outcome it produces in a verified low-voltage bulb tester. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-check", title: "Find which objects complete a circuit: formative check",
     skillId: S_aivoEngineering3SortConductors, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-sort-conductors","rubric-cards"],
@@ -826,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "A student forgets to check their tester first, tests a copper coin and a steel nail, and notices the bulb stays dark for both. What is the most reasonable conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student forgets to check their tester first, tests a copper coin and a steel nail, and notices the bulb stays dark for both. What is the most reasonable conclusion? Answer with a single key word, number, tap, or card choice.",
-    "A student forgets to check their tester first, tests a copper coin and a steel nail, and notices the bulb stays dark for both. What is the most reasonable conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, a student forgets to check their tester first, tests a copper coin and a steel nail, and notices the bulb stays dark for both. What is the most reasonable conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-reteach", title: "Find which objects complete a circuit: another way in",
     skillId: S_aivoEngineering3SortConductors, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-sort-conductors","steps"],
@@ -837,10 +716,8 @@ const activities: Activity[] = [
   }, [
     "Think of your verified battery-and-bulb tester as a tiny bridge detector. Touching the two clips to a known metal link first proves the bridge lights are working. Then each dry object takes a turn spanning the open gap. Bare metals act like solid metal roads that let current cross and glow the lamp (conductors); dry plastic, wood, and rubber act like roadblocks that stop current in its tracks (insulators). That is why real electrical cords put copper metal inside and rubber insulation on the outside! Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your verified battery-and-bulb tester as a tiny bridge detector. Touching the two clips to a known metal link first proves the bridge lights are working. Then each dry object takes a turn spanning the open gap. Bare metals act like solid metal roads that let current cross and glow the lamp (conductors); dry plastic, wood, and rubber act like roadblocks that stop current in its tracks (insulators). That is why real electrical cords put copper metal inside and rubber insulation on the outside! Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your verified battery-and-bulb tester as a tiny bridge detector. Touching the two clips to a known metal link first proves the bridge lights are working. Then each dry object takes a turn spanning the open gap. Bare metals act like solid metal roads that let current cross and glow the lamp (conductors); dry plastic, wood, and rubber act like roadblocks that stop current in its tracks (insulators). That is why real electrical cords put copper metal inside and rubber insulation on the outside! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your verified battery-and-bulb tester as a tiny bridge detector. Touching the two clips to a known metal link first proves the bridge lights are working. Then each dry object takes a turn spanning the open gap. Bare metals act like solid metal roads that let current cross and glow the lamp (conductors); dry plastic, wood, and rubber act like roadblocks that stop current in its tracks (insulators). That is why real electrical cords put copper metal inside and rubber insulation on the outside!",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-transfer", title: "Find which objects complete a circuit: selecting safe tool handles",
     skillId: S_aivoEngineering3SortConductors, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -850,10 +727,8 @@ const activities: Activity[] = [
   }, [
     "An electrician's wire-stripper tool has steel cutting jaws at the tip and thick molded rubber grips covering the handles. Why are those two different materials chosen for the two parts of the tool? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An electrician's wire-stripper tool has steel cutting jaws at the tip and thick molded rubber grips covering the handles. Why are those two different materials chosen for the two parts of the tool? Answer with a single key word, number, tap, or card choice.",
-    "An electrician's wire-stripper tool has steel cutting jaws at the tip and thick molded rubber grips covering the handles. Why are those two different materials chosen for the two parts of the tool? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, an electrician's wire-stripper tool has steel cutting jaws at the tip and thick molded rubber grips covering the handles. Why are those two different materials chosen for the two parts of the tool? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-sort-conductors-show", title: "Find which objects complete a circuit: show what you know",
     skillId: S_aivoEngineering3SortConductors, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-sort-conductors","rubric-cards","help-cards"],
@@ -863,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Look at a lab table recorded after a verified tester check: Brass washer → Lamp ON; Plastic comb → Lamp OFF; Dry cotton string → Lamp OFF; Aluminum foil → Lamp ON. Which grouping sorts every tested object accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a lab table recorded after a verified tester check: Brass washer → Lamp ON; Plastic comb → Lamp OFF; Dry cotton string → Lamp OFF; Aluminum foil → Lamp ON. Which grouping sorts every tested object accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at a lab table recorded after a verified tester check: Brass washer → Lamp ON; Plastic comb → Lamp OFF; Dry cotton string → Lamp OFF; Aluminum foil → Lamp ON. Which grouping sorts every tested object accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 1.5-volt battery tester with mini-bulb and two open alligator leads, a known metal test link, plus dry test objects (copper coin, rubber eraser, aluminum foil, wooden stick, steel paperclip, plastic ruler) on the desk, look at a lab table recorded after a verified tester check: Brass washer → Lamp ON; Plastic comb → Lamp OFF; Dry cotton string → Lamp OFF; Aluminum foil → Lamp ON. Which grouping sorts every tested object accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-instruction", title: "Carry a test weight across a gap: worked example",
     skillId: S_aivoEngineering3SpanStickBridge, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge","steps"],
@@ -874,10 +747,8 @@ const activities: Activity[] = [
   }, [
     "Spanning a real gap requires matching exact design measurements. Here, two support blocks stand 30 centimeters apart over a safety catch tray, and your craft-stick bridge must carry a 200-gram test weight placed right at the center mark. Because a 30-centimeter bridge would slip straight down between the blocks, engineers make the deck longer—about 36 to 40 centimeters—so both ends rest firmly on the supports. Adding doubled deck layers or side rails stops the middle sticks from bowing downward under the 200-gram load. Follow the worked example step by step; replay or pause any part before continuing.",
     "Spanning a real gap requires matching exact design measurements. Here, two support blocks stand 30 centimeters apart over a safety catch tray, and your craft-stick bridge must carry a 200-gram test weight placed right at the center mark. Because a 30-centimeter bridge would slip straight down between the blocks, engineers make the deck longer—about 36 to 40 centimeters—so both ends rest firmly on the supports. Adding doubled deck layers or side rails stops the middle sticks from bowing downward under the 200-gram load. Listen or read along; use a key word, tap, or card when ready.",
-    "Spanning a real gap requires matching exact design measurements. Here, two support blocks stand 30 centimeters apart over a safety catch tray, and your craft-stick bridge must carry a 200-gram test weight placed right at the center mark. Because a 30-centimeter bridge would slip straight down between the blocks, engineers make the deck longer—about 36 to 40 centimeters—so both ends rest firmly on the supports. Adding doubled deck layers or side rails stops the middle sticks from bowing downward under the 200-gram load. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass mirroring the lesson board while reading aloud; no response is required yet. Say: Spanning a real gap requires matching exact design measurements. Here, two support blocks stand 30 centimeters apart over a safety catch tray, and your craft-stick bridge must carry a 200-gram test weight placed right at the center mark. Because a 30-centimeter bridge would slip straight down between the blocks, engineers make the deck longer—about 36 to 40 centimeters—so both ends rest firmly on the supports. Adding doubled deck layers or side rails stops the middle sticks from bowing downward under the 200-gram load.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-guided", title: "Carry a test weight across a gap: guided practice",
     skillId: S_aivoEngineering3SpanStickBridge, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge","steps"],
@@ -886,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Your two wooden bridge supports are taped exactly 30 centimeters apart. How long should you build your craft-stick deck so both ends sit safely on the supports? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your two wooden bridge supports are taped exactly 30 centimeters apart. How long should you build your craft-stick deck so both ends sit safely on the supports? Answer with a single key word, number, tap, or card choice.",
-    "Your two wooden bridge supports are taped exactly 30 centimeters apart. How long should you build your craft-stick deck so both ends sit safely on the supports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, your two wooden bridge supports are taped exactly 30 centimeters apart. How long should you build your craft-stick deck so both ends sit safely on the supports? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-independent", title: "Carry a test weight across a gap: independent check",
     skillId: S_aivoEngineering3SpanStickBridge, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge"],
@@ -898,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "During testing over the catch tray, a single flat row of taped craft sticks reaches across the 30-centimeter gap, yet dips down onto the tray as soon as the 200-gram weight sits at the center. Which structural redesign makes the deck stiffer across the span? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During testing over the catch tray, a single flat row of taped craft sticks reaches across the 30-centimeter gap, yet dips down onto the tray as soon as the 200-gram weight sits at the center. Which structural redesign makes the deck stiffer across the span? Answer with a single key word, number, tap, or card choice.",
-    "During testing over the catch tray, a single flat row of taped craft sticks reaches across the 30-centimeter gap, yet dips down onto the tray as soon as the 200-gram weight sits at the center. Which structural redesign makes the deck stiffer across the span? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, during testing over the catch tray, a single flat row of taped craft sticks reaches across the 30-centimeter gap, yet dips down onto the tray as soon as the 200-gram weight sits at the center. Which structural redesign makes the deck stiffer across the span? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-match", title: "Carry a test weight across a gap: sort and match",
     skillId: S_aivoEngineering3SpanStickBridge, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge"],
@@ -915,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Match each requirement of the 30-centimeter bridge challenge to its engineering role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each requirement of the 30-centimeter bridge challenge to its engineering role. Tap, slide, or name each matching pair.",
-    "Match each requirement of the 30-centimeter bridge challenge to its engineering role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, match each requirement of the 30-centimeter bridge challenge to its engineering role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-check", title: "Carry a test weight across a gap: formative check",
     skillId: S_aivoEngineering3SpanStickBridge, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge","rubric-cards"],
@@ -927,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Two teams test their bridges over the 30-centimeter gap. Team 1 places the 200-gram weight at the marked midpoint; Team 2 places the 200-gram weight directly on top of the left wooden support block. Why did only Team 1 run a valid bridge test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two teams test their bridges over the 30-centimeter gap. Team 1 places the 200-gram weight at the marked midpoint; Team 2 places the 200-gram weight directly on top of the left wooden support block. Why did only Team 1 run a valid bridge test? Answer with a single key word, number, tap, or card choice.",
-    "Two teams test their bridges over the 30-centimeter gap. Team 1 places the 200-gram weight at the marked midpoint; Team 2 places the 200-gram weight directly on top of the left wooden support block. Why did only Team 1 run a valid bridge test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, two teams test their bridges over the 30-centimeter gap. Team 1 places the 200-gram weight at the marked midpoint; Team 2 places the 200-gram weight directly on top of the left wooden support block. Why did only Team 1 run a valid bridge test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-reteach", title: "Carry a test weight across a gap: another way in",
     skillId: S_aivoEngineering3SpanStickBridge, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge","steps"],
@@ -938,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Lay a single flat ruler across two books and press your finger gently on the center—it bends easily because a flat strip is thin up and down. Now stand a second ruler up on its narrow edge like a tiny wall and press again—it resists bending dramatically! Craft-stick bridges follow that exact same geometry: overlap both support blocks securely, place the catch tray underneath, and build upright side beams or stacked layers so the center holds 200 grams high above the tray. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay a single flat ruler across two books and press your finger gently on the center—it bends easily because a flat strip is thin up and down. Now stand a second ruler up on its narrow edge like a tiny wall and press again—it resists bending dramatically! Craft-stick bridges follow that exact same geometry: overlap both support blocks securely, place the catch tray underneath, and build upright side beams or stacked layers so the center holds 200 grams high above the tray. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay a single flat ruler across two books and press your finger gently on the center—it bends easily because a flat strip is thin up and down. Now stand a second ruler up on its narrow edge like a tiny wall and press again—it resists bending dramatically! Craft-stick bridges follow that exact same geometry: overlap both support blocks securely, place the catch tray underneath, and build upright side beams or stacked layers so the center holds 200 grams high above the tray. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass mirroring the lesson board while reading aloud; no response is required yet. Say: Lay a single flat ruler across two books and press your finger gently on the center—it bends easily because a flat strip is thin up and down. Now stand a second ruler up on its narrow edge like a tiny wall and press again—it resists bending dramatically! Craft-stick bridges follow that exact same geometry: overlap both support blocks securely, place the catch tray underneath, and build upright side beams or stacked layers so the center holds 200 grams high above the tray.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-transfer", title: "Carry a test weight across a gap: park creek footbridge plank",
     skillId: S_aivoEngineering3SpanStickBridge, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -951,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Park builders need a wooden footbridge across a 3-meter stream channel so hikers can cross safely. Why must the wooden stringer beams be cut longer than 3 meters before installation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Park builders need a wooden footbridge across a 3-meter stream channel so hikers can cross safely. Why must the wooden stringer beams be cut longer than 3 meters before installation? Answer with a single key word, number, tap, or card choice.",
-    "Park builders need a wooden footbridge across a 3-meter stream channel so hikers can cross safely. Why must the wooden stringer beams be cut longer than 3 meters before installation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, park builders need a wooden footbridge across a 3-meter stream channel so hikers can cross safely. Why must the wooden stringer beams be cut longer than 3 meters before installation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-aivo-engineering-3-span-stick-bridge-show", title: "Carry a test weight across a gap: show what you know",
     skillId: S_aivoEngineering3SpanStickBridge, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-3-span-stick-bridge","rubric-cards","help-cards"],
@@ -964,10 +823,8 @@ const activities: Activity[] = [
   }, [
     "Three prototypes are checked against the challenge (span 30 cm gap on marked supports, hold 200 g at center over catch tray). Bridge A is 29 cm long and drops into the gap; Bridge B is 38 cm long and sags onto the tray at 100 g; Bridge C is 38 cm long with side rails and holds 200 g cleanly above the tray. Which prototype meets every requirement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three prototypes are checked against the challenge (span 30 cm gap on marked supports, hold 200 g at center over catch tray). Bridge A is 29 cm long and drops into the gap; Bridge B is 38 cm long and sags onto the tray at 100 g; Bridge C is 38 cm long with side rails and holds 200 g cleanly above the tray. Which prototype meets every requirement? Answer with a single key word, number, tap, or card choice.",
-    "Three prototypes are checked against the challenge (span 30 cm gap on marked supports, hold 200 g at center over catch tray). Bridge A is 29 cm long and drops into the gap; Bridge B is 38 cm long and sags onto the tray at 100 g; Bridge C is 38 cm long with side rails and holds 200 g cleanly above the tray. Which prototype meets every requirement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wooden craft sticks, masking tape, a metric ruler, two support blocks spaced 30 cm apart over a catch tray, and a 200-gram test mass on the desk, three prototypes are checked against the challenge (span 30 cm gap on marked supports, hold 200 g at center over catch tray). Bridge A is 29 cm long and drops into the gap; Bridge B is 38 cm long and sags onto the tray at 100 g; Bridge C is 38 cm long with side rails and holds 200 g cleanly above the tray. Which prototype meets every requirement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-instruction", title: "Define a design problem with constraints: worked example",
     skillId: S_ngssEng35Ets11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-1","steps"],
@@ -975,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "Every strong engineering project begins by writing a crisp design problem before anyone sketches a solution. A complete design brief names three pieces: the user's real obstacle, the success criteria (measurable features that prove the solution works), and the constraints (strict limits on materials, budget, space, or available class sessions). Confusing what a solution must do with the limits you must stay inside causes teams to build clever gadgets that still miss the user's real need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every strong engineering project begins by writing a crisp design problem before anyone sketches a solution. A complete design brief names three pieces: the user's real obstacle, the success criteria (measurable features that prove the solution works), and the constraints (strict limits on materials, budget, space, or available class sessions). Confusing what a solution must do with the limits you must stay inside causes teams to build clever gadgets that still miss the user's real need. Listen or read along; use a key word, tap, or card when ready.",
-    "Every strong engineering project begins by writing a crisp design problem before anyone sketches a solution. A complete design brief names three pieces: the user's real obstacle, the success criteria (measurable features that prove the solution works), and the constraints (strict limits on materials, budget, space, or available class sessions). Confusing what a solution must do with the limits you must stay inside causes teams to build clever gadgets that still miss the user's real need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Every strong engineering project begins by writing a crisp design problem before anyone sketches a solution. A complete design brief names three pieces: the user's real obstacle, the success criteria (measurable features that prove the solution works), and the constraints (strict limits on materials, budget, space, or available class sessions). Confusing what a solution must do with the limits you must stay inside causes teams to build clever gadgets that still miss the user's real need.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-guided", title: "Define a design problem with constraints: guided practice",
     skillId: S_ngssEng35Ets11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-1","steps"],
@@ -987,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "A school playground team reads this request: 'Wheelchair and walker users get stuck crossing the loose woodchips to reach the raised garden box. We need a smooth pathway that supports 120 kilograms using no more than $40 of recycled boards.' Which detail is a constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school playground team reads this request: 'Wheelchair and walker users get stuck crossing the loose woodchips to reach the raised garden box. We need a smooth pathway that supports 120 kilograms using no more than $40 of recycled boards.' Which detail is a constraint? Answer with a single key word, number, tap, or card choice.",
-    "A school playground team reads this request: 'Wheelchair and walker users get stuck crossing the loose woodchips to reach the raised garden box. We need a smooth pathway that supports 120 kilograms using no more than $40 of recycled boards.' Which detail is a constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, a school playground team reads this request: 'Wheelchair and walker users get stuck crossing the loose woodchips to reach the raised garden box. We need a smooth pathway that supports 120 kilograms using no more than $40 of recycled boards.' Which detail is a constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-independent", title: "Define a design problem with constraints: independent check",
     skillId: S_ngssEng35Ets11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-1"],
@@ -999,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Students design a rain cover for the school's outdoor recess ball bin. Their brief says: (1) Keeps all six basketballs dry during a spray test; (2) Lid opens easily with one hand; (3) Built using only one cardboard sheet and two plastic garbage bags. Which statement names a success criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design a rain cover for the school's outdoor recess ball bin. Their brief says: (1) Keeps all six basketballs dry during a spray test; (2) Lid opens easily with one hand; (3) Built using only one cardboard sheet and two plastic garbage bags. Which statement names a success criterion? Answer with a single key word, number, tap, or card choice.",
-    "Students design a rain cover for the school's outdoor recess ball bin. Their brief says: (1) Keeps all six basketballs dry during a spray test; (2) Lid opens easily with one hand; (3) Built using only one cardboard sheet and two plastic garbage bags. Which statement names a success criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, students design a rain cover for the school's outdoor recess ball bin. Their brief says: (1) Keeps all six basketballs dry during a spray test; (2) Lid opens easily with one hand; (3) Built using only one cardboard sheet and two plastic garbage bags. Which statement names a success criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-match", title: "Define a design problem with constraints: sort and match",
     skillId: S_ngssEng35Ets11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-1"],
@@ -1016,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Sort each line from a playground shade-shelter design brief into User Obstacle, Success Criterion, or Design Constraint. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each line from a playground shade-shelter design brief into User Obstacle, Success Criterion, or Design Constraint. Tap, slide, or name each matching pair.",
-    "Sort each line from a playground shade-shelter design brief into User Obstacle, Success Criterion, or Design Constraint. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, sort each line from a playground shade-shelter design brief into User Obstacle, Success Criterion, or Design Constraint. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-check", title: "Define a design problem with constraints: formative check",
     skillId: S_ngssEng35Ets11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-1","rubric-cards"],
@@ -1028,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "An engineering partner writes this problem statement: 'Make a cool plastic box.' Why is this statement NOT ready for design testing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineering partner writes this problem statement: 'Make a cool plastic box.' Why is this statement NOT ready for design testing? Answer with a single key word, number, tap, or card choice.",
-    "An engineering partner writes this problem statement: 'Make a cool plastic box.' Why is this statement NOT ready for design testing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, an engineering partner writes this problem statement: 'Make a cool plastic box.' Why is this statement NOT ready for design testing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-reteach", title: "Define a design problem with constraints: another way in",
     skillId: S_ngssEng35Ets11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-1","steps"],
@@ -1039,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "Use three quick questions to unpack any engineering request. Question 1—What is the obstacle? (Who is stuck and why?) Question 2—How will we test success? Those measurable 'must-do' checks are your criteria. Question 3—What are the limits we cannot cross? Caps on money, materials, space, or class sessions are your constraints. Putting those three boxes side by side on a brief or AAC board keeps every builder focused on the exact problem. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use three quick questions to unpack any engineering request. Question 1—What is the obstacle? (Who is stuck and why?) Question 2—How will we test success? Those measurable 'must-do' checks are your criteria. Question 3—What are the limits we cannot cross? Caps on money, materials, space, or class sessions are your constraints. Putting those three boxes side by side on a brief or AAC board keeps every builder focused on the exact problem. Listen or read along; use a key word, tap, or card when ready.",
-    "Use three quick questions to unpack any engineering request. Question 1—What is the obstacle? (Who is stuck and why?) Question 2—How will we test success? Those measurable 'must-do' checks are your criteria. Question 3—What are the limits we cannot cross? Caps on money, materials, space, or class sessions are your constraints. Putting those three boxes side by side on a brief or AAC board keeps every builder focused on the exact problem. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Use three quick questions to unpack any engineering request. Question 1—What is the obstacle? (Who is stuck and why?) Question 2—How will we test success? Those measurable 'must-do' checks are your criteria. Question 3—What are the limits we cannot cross? Caps on money, materials, space, or class sessions are your constraints. Putting those three boxes side by side on a brief or AAC board keeps every builder focused on the exact problem.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-transfer", title: "Define a design problem with constraints: library book-return cart",
     skillId: S_ngssEng35Ets11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -1052,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "The school librarian says returned picture books slide off the angled cart shelf and fall onto the hallway floor, and the repair must cost under $15 while still fitting through a 75-centimeter doorway. Which pair separates a success criterion from a constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school librarian says returned picture books slide off the angled cart shelf and fall onto the hallway floor, and the repair must cost under $15 while still fitting through a 75-centimeter doorway. Which pair separates a success criterion from a constraint? Answer with a single key word, number, tap, or card choice.",
-    "The school librarian says returned picture books slide off the angled cart shelf and fall onto the hallway floor, and the repair must cost under $15 while still fitting through a 75-centimeter doorway. Which pair separates a success criterion from a constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, the school librarian says returned picture books slide off the angled cart shelf and fall onto the hallway floor, and the repair must cost under $15 while still fitting through a 75-centimeter doorway. Which pair separates a success criterion from a constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-1-show", title: "Define a design problem with constraints: show what you know",
     skillId: S_ngssEng35Ets11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-1","rubric-cards","help-cards"],
@@ -1065,10 +908,8 @@ const activities: Activity[] = [
   }, [
     "A play-space brief states: 'Kids using seated scooters cannot roll over the 6-centimeter curb beside the sand table. Build a ramp that stays steady under a 45-kilogram load without tipping, using only school wood scraps and costing $0.' Which summary accurately labels all three parts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A play-space brief states: 'Kids using seated scooters cannot roll over the 6-centimeter curb beside the sand table. Build a ramp that stays steady under a 45-kilogram load without tipping, using only school wood scraps and costing $0.' Which summary accurately labels all three parts? Answer with a single key word, number, tap, or card choice.",
-    "A play-space brief states: 'Kids using seated scooters cannot roll over the 6-centimeter curb beside the sand table. Build a ramp that stays steady under a 45-kilogram load without tipping, using only school wood scraps and costing $0.' Which summary accurately labels all three parts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community play-space user briefs, criteria-and-constraints sorting cards, and labeled design-problem graphic organizers on the desk, a play-space brief states: 'Kids using seated scooters cannot roll over the 6-centimeter curb beside the sand table. Build a ramp that stays steady under a 45-kilogram load without tipping, using only school wood scraps and costing $0.' Which summary accurately labels all three parts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-instruction", title: "Generate and compare possible solutions: worked example",
     skillId: S_ngssEng35Ets12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-2","steps"],
@@ -1076,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Great engineers rarely fall in love with their very first idea—they brainstorm at least two genuinely different solutions and compare them side by side against the exact same yardsticks. Suppose you must ship a fragile plaster fossil inside a small box that survives a 1-meter drop, opens cleanly without tearing, and uses no more than 10 foam peanuts and 30 cm of tape. Putting Design A and Design B into one comparison chart lets you see objectively which solution meets every criterion and stays inside every constraint before you build. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great engineers rarely fall in love with their very first idea—they brainstorm at least two genuinely different solutions and compare them side by side against the exact same yardsticks. Suppose you must ship a fragile plaster fossil inside a small box that survives a 1-meter drop, opens cleanly without tearing, and uses no more than 10 foam peanuts and 30 cm of tape. Putting Design A and Design B into one comparison chart lets you see objectively which solution meets every criterion and stays inside every constraint before you build. Listen or read along; use a key word, tap, or card when ready.",
-    "Great engineers rarely fall in love with their very first idea—they brainstorm at least two genuinely different solutions and compare them side by side against the exact same yardsticks. Suppose you must ship a fragile plaster fossil inside a small box that survives a 1-meter drop, opens cleanly without tearing, and uses no more than 10 foam peanuts and 30 cm of tape. Putting Design A and Design B into one comparison chart lets you see objectively which solution meets every criterion and stays inside every constraint before you build. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters mirroring the lesson board while reading aloud; no response is required yet. Say: Great engineers rarely fall in love with their very first idea—they brainstorm at least two genuinely different solutions and compare them side by side against the exact same yardsticks. Suppose you must ship a fragile plaster fossil inside a small box that survives a 1-meter drop, opens cleanly without tearing, and uses no more than 10 foam peanuts and 30 cm of tape. Putting Design A and Design B into one comparison chart lets you see objectively which solution meets every criterion and stays inside every constraint before you build.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-guided", title: "Generate and compare possible solutions: guided practice",
     skillId: S_ngssEng35Ets12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-2","steps"],
@@ -1088,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Your team brainstorms two packages to protect a model clay egg in transit, with a limit of 40 cm of tape and two criteria: (1) egg stays uncracked after a 1-meter drop, (2) lid opens cleanly. Design A uses 35 cm of tape and padded walls; Design B uses 65 cm of tape and double bubble wrap. Why must you check both against the same chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your team brainstorms two packages to protect a model clay egg in transit, with a limit of 40 cm of tape and two criteria: (1) egg stays uncracked after a 1-meter drop, (2) lid opens cleanly. Design A uses 35 cm of tape and padded walls; Design B uses 65 cm of tape and double bubble wrap. Why must you check both against the same chart? Answer with a single key word, number, tap, or card choice.",
-    "Your team brainstorms two packages to protect a model clay egg in transit, with a limit of 40 cm of tape and two criteria: (1) egg stays uncracked after a 1-meter drop, (2) lid opens cleanly. Design A uses 35 cm of tape and padded walls; Design B uses 65 cm of tape and double bubble wrap. Why must you check both against the same chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, your team brainstorms two packages to protect a model clay egg in transit, with a limit of 40 cm of tape and two criteria: (1) egg stays uncracked after a 1-meter drop, (2) lid opens cleanly. Design A uses 35 cm of tape and padded walls; Design B uses 65 cm of tape and double bubble wrap. Why must you check both against the same chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-independent", title: "Generate and compare possible solutions: independent check",
     skillId: S_ngssEng35Ets12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-2"],
@@ -1100,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Examine the comparison chart for shipping a model glass marble (limit: 8 craft sticks max; criteria: stops rolling and stays unbroken in a drop): Plan X uses 6 sticks, cushions on all sides, and holds the marble snug; Plan Y uses 10 sticks and cushions on all sides; Plan Z uses 5 sticks with open sides where the marble rolls out. Which plan best satisfies both criteria and the constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the comparison chart for shipping a model glass marble (limit: 8 craft sticks max; criteria: stops rolling and stays unbroken in a drop): Plan X uses 6 sticks, cushions on all sides, and holds the marble snug; Plan Y uses 10 sticks and cushions on all sides; Plan Z uses 5 sticks with open sides where the marble rolls out. Which plan best satisfies both criteria and the constraint? Answer with a single key word, number, tap, or card choice.",
-    "Examine the comparison chart for shipping a model glass marble (limit: 8 craft sticks max; criteria: stops rolling and stays unbroken in a drop): Plan X uses 6 sticks, cushions on all sides, and holds the marble snug; Plan Y uses 10 sticks and cushions on all sides; Plan Z uses 5 sticks with open sides where the marble rolls out. Which plan best satisfies both criteria and the constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, examine the comparison chart for shipping a model glass marble (limit: 8 craft sticks max; criteria: stops rolling and stays unbroken in a drop): Plan X uses 6 sticks, cushions on all sides, and holds the marble snug; Plan Y uses 10 sticks and cushions on all sides; Plan Z uses 5 sticks with open sides where the marble rolls out. Which plan best satisfies both criteria and the constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-match", title: "Generate and compare possible solutions: sort and match",
     skillId: S_ngssEng35Ets12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-2"],
@@ -1117,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Sort each engineering design habit by whether it strengthens solution comparison or weakens it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each engineering design habit by whether it strengthens solution comparison or weakens it. Tap, slide, or name each matching pair.",
-    "Sort each engineering design habit by whether it strengthens solution comparison or weakens it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, sort each engineering design habit by whether it strengthens solution comparison or weakens it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-check", title: "Generate and compare possible solutions: formative check",
     skillId: S_ngssEng35Ets12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-2","rubric-cards"],
@@ -1129,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "During brainstorming for a spill-proof seed-cup carrier, a student draws two versions of the exact same cardboard tray, changing only whether the handle is blue or green. How can the team generate a stronger pair of solutions to compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During brainstorming for a spill-proof seed-cup carrier, a student draws two versions of the exact same cardboard tray, changing only whether the handle is blue or green. How can the team generate a stronger pair of solutions to compare? Answer with a single key word, number, tap, or card choice.",
-    "During brainstorming for a spill-proof seed-cup carrier, a student draws two versions of the exact same cardboard tray, changing only whether the handle is blue or green. How can the team generate a stronger pair of solutions to compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, during brainstorming for a spill-proof seed-cup carrier, a student draws two versions of the exact same cardboard tray, changing only whether the handle is blue or green. How can the team generate a stronger pair of solutions to compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-reteach", title: "Generate and compare possible solutions: another way in",
     skillId: S_ngssEng35Ets12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-2","steps"],
@@ -1140,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Think of comparing two designs like choosing a backpack for a rainy hike. You would not judge Backpack 1 only by its pockets and Backpack 2 only by its straps—you check BOTH backpacks against the same checklist: waterproof fabric, padded straps, and under $30. An engineering comparison chart works the same way: list the same criteria and constraints down the left side, score Design A and Design B honestly across the columns, and pick (or combine!) the features that pass every check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of comparing two designs like choosing a backpack for a rainy hike. You would not judge Backpack 1 only by its pockets and Backpack 2 only by its straps—you check BOTH backpacks against the same checklist: waterproof fabric, padded straps, and under $30. An engineering comparison chart works the same way: list the same criteria and constraints down the left side, score Design A and Design B honestly across the columns, and pick (or combine!) the features that pass every check. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of comparing two designs like choosing a backpack for a rainy hike. You would not judge Backpack 1 only by its pockets and Backpack 2 only by its straps—you check BOTH backpacks against the same checklist: waterproof fabric, padded straps, and under $30. An engineering comparison chart works the same way: list the same criteria and constraints down the left side, score Design A and Design B honestly across the columns, and pick (or combine!) the features that pass every check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters mirroring the lesson board while reading aloud; no response is required yet. Say: Think of comparing two designs like choosing a backpack for a rainy hike. You would not judge Backpack 1 only by its pockets and Backpack 2 only by its straps—you check BOTH backpacks against the same checklist: waterproof fabric, padded straps, and under $30. An engineering comparison chart works the same way: list the same criteria and constraints down the left side, score Design A and Design B honestly across the columns, and pick (or combine!) the features that pass every check.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-transfer", title: "Generate and compare possible solutions: designing a school garden bird feeder",
     skillId: S_ngssEng35Ets12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -1153,10 +982,8 @@ const activities: Activity[] = [
   }, [
     "Students compare two weatherproof bird feeders (constraint: uses 1 recycled carton max; criteria: keeps seeds dry and lets small sparrows perch). Feeder 1 uses 1 carton with an overhanging roof flap and dowel perch; Feeder 2 uses 2 cartons glued together with a deeper tray. Which feeder fits the full brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students compare two weatherproof bird feeders (constraint: uses 1 recycled carton max; criteria: keeps seeds dry and lets small sparrows perch). Feeder 1 uses 1 carton with an overhanging roof flap and dowel perch; Feeder 2 uses 2 cartons glued together with a deeper tray. Which feeder fits the full brief? Answer with a single key word, number, tap, or card choice.",
-    "Students compare two weatherproof bird feeders (constraint: uses 1 recycled carton max; criteria: keeps seeds dry and lets small sparrows perch). Feeder 1 uses 1 carton with an overhanging roof flap and dowel perch; Feeder 2 uses 2 cartons glued together with a deeper tray. Which feeder fits the full brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, students compare two weatherproof bird feeders (constraint: uses 1 recycled carton max; criteria: keeps seeds dry and lets small sparrows perch). Feeder 1 uses 1 carton with an overhanging roof flap and dowel perch; Feeder 2 uses 2 cartons glued together with a deeper tray. Which feeder fits the full brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-2-show", title: "Generate and compare possible solutions: show what you know",
     skillId: S_ngssEng35Ets12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-2","rubric-cards","help-cards"],
@@ -1166,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "Transit-box brief: Protect a clay seashell in a 1-meter drop, keep package weight under 150 g, and use at most 1 cardboard tube and 20 cm of tape. Option 1: 1 tube, 18 cm tape, crinkled paper nest inside, 110 g total. Option 2: 2 tubes, 20 cm tape, foam padding, 140 g total. Option 3: 1 tube, 15 cm tape, bare seashell rattling loose, 85 g total. Which option is the strongest candidate to build and test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Transit-box brief: Protect a clay seashell in a 1-meter drop, keep package weight under 150 g, and use at most 1 cardboard tube and 20 cm of tape. Option 1: 1 tube, 18 cm tape, crinkled paper nest inside, 110 g total. Option 2: 2 tubes, 20 cm tape, foam padding, 140 g total. Option 3: 1 tube, 15 cm tape, bare seashell rattling loose, 85 g total. Which option is the strongest candidate to build and test? Answer with a single key word, number, tap, or card choice.",
-    "Transit-box brief: Protect a clay seashell in a 1-meter drop, keep package weight under 150 g, and use at most 1 cardboard tube and 20 cm of tape. Option 1: 1 tube, 18 cm tape, crinkled paper nest inside, 110 g total. Option 2: 2 tubes, 20 cm tape, foam padding, 140 g total. Option 3: 1 tube, 15 cm tape, bare seashell rattling loose, 85 g total. Which option is the strongest candidate to build and test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype sketches for a fragile transit package, a side-by-side comparison matrix chart, and material-limit counters on the desk, transit-box brief: Protect a clay seashell in a 1-meter drop, keep package weight under 150 g, and use at most 1 cardboard tube and 20 cm of tape. Option 1: 1 tube, 18 cm tape, crinkled paper nest inside, 110 g total. Option 2: 2 tubes, 20 cm tape, foam padding, 140 g total. Option 3: 1 tube, 15 cm tape, bare seashell rattling loose, 85 g total. Which option is the strongest candidate to build and test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-instruction", title: "Improve a design from test results: worked example",
     skillId: S_ngssEng35Ets13Iterate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate","steps"],
@@ -1177,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "A prototype's first test is data, not a final grade—engineers run fair tests specifically to uncover failure points they can fix. In a fair test, you change only ONE design feature at a time while holding the span, test weights, and placement method identical. When you review two bridge test logs side by side, match your revision directly to the recorded failure point: if the paper deck split along its center crease, reinforce the center deck rather than randomly repainting the end ramps. Follow the worked example step by step; replay or pause any part before continuing.",
     "A prototype's first test is data, not a final grade—engineers run fair tests specifically to uncover failure points they can fix. In a fair test, you change only ONE design feature at a time while holding the span, test weights, and placement method identical. When you review two bridge test logs side by side, match your revision directly to the recorded failure point: if the paper deck split along its center crease, reinforce the center deck rather than randomly repainting the end ramps. Listen or read along; use a key word, tap, or card when ready.",
-    "A prototype's first test is data, not a final grade—engineers run fair tests specifically to uncover failure points they can fix. In a fair test, you change only ONE design feature at a time while holding the span, test weights, and placement method identical. When you review two bridge test logs side by side, match your revision directly to the recorded failure point: if the paper deck split along its center crease, reinforce the center deck rather than randomly repainting the end ramps. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates mirroring the lesson board while reading aloud; no response is required yet. Say: A prototype's first test is data, not a final grade—engineers run fair tests specifically to uncover failure points they can fix. In a fair test, you change only ONE design feature at a time while holding the span, test weights, and placement method identical. When you review two bridge test logs side by side, match your revision directly to the recorded failure point: if the paper deck split along its center crease, reinforce the center deck rather than randomly repainting the end ramps.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-guided", title: "Improve a design from test results: guided practice",
     skillId: S_ngssEng35Ets13Iterate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate","steps"],
@@ -1189,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Look at two bridge test records for a 25-centimeter span: Prototype 1 buckled sideways at the middle deck under 300 g; Prototype 2 tore at its left tape anchor under 250 g while its middle deck stayed straight. To improve Prototype 1 in one fair test, what single change should you make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two bridge test records for a 25-centimeter span: Prototype 1 buckled sideways at the middle deck under 300 g; Prototype 2 tore at its left tape anchor under 250 g while its middle deck stayed straight. To improve Prototype 1 in one fair test, what single change should you make? Answer with a single key word, number, tap, or card choice.",
-    "Look at two bridge test records for a 25-centimeter span: Prototype 1 buckled sideways at the middle deck under 300 g; Prototype 2 tore at its left tape anchor under 250 g while its middle deck stayed straight. To improve Prototype 1 in one fair test, what single change should you make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, look at two bridge test records for a 25-centimeter span: Prototype 1 buckled sideways at the middle deck under 300 g; Prototype 2 tore at its left tape anchor under 250 g while its middle deck stayed straight. To improve Prototype 1 in one fair test, what single change should you make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-independent", title: "Improve a design from test results: independent check",
     skillId: S_ngssEng35Ets13Iterate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate"],
@@ -1201,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "After Prototype A's cardboard canopy leaked water along its taped center seam, a team widens the canopy, swaps cardboard for plastic sheeting, AND tilts the roof steeper all before Trial 2. Why is it hard for the team to know which change stopped the leak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Prototype A's cardboard canopy leaked water along its taped center seam, a team widens the canopy, swaps cardboard for plastic sheeting, AND tilts the roof steeper all before Trial 2. Why is it hard for the team to know which change stopped the leak? Answer with a single key word, number, tap, or card choice.",
-    "After Prototype A's cardboard canopy leaked water along its taped center seam, a team widens the canopy, swaps cardboard for plastic sheeting, AND tilts the roof steeper all before Trial 2. Why is it hard for the team to know which change stopped the leak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, after Prototype A's cardboard canopy leaked water along its taped center seam, a team widens the canopy, swaps cardboard for plastic sheeting, AND tilts the roof steeper all before Trial 2. Why is it hard for the team to know which change stopped the leak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-match", title: "Improve a design from test results: sort and match",
     skillId: S_ngssEng35Ets13Iterate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate"],
@@ -1218,10 +1037,8 @@ const activities: Activity[] = [
   }, [
     "Match each recorded prototype failure point to the most targeted engineering revision. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each recorded prototype failure point to the most targeted engineering revision. Tap, slide, or name each matching pair.",
-    "Match each recorded prototype failure point to the most targeted engineering revision. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, match each recorded prototype failure point to the most targeted engineering revision. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-check", title: "Improve a design from test results: formative check",
     skillId: S_ngssEng35Ets13Iterate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate","rubric-cards"],
@@ -1230,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Two bridge test records are handed to your engineering group: Record 1 shows a flat strip bridge collapsed in the center at 150 g; Record 2 shows an accordion-folded bridge held 400 g until its left support block slipped outward. Which redesign tackles Record 2's specific weak point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two bridge test records are handed to your engineering group: Record 1 shows a flat strip bridge collapsed in the center at 150 g; Record 2 shows an accordion-folded bridge held 400 g until its left support block slipped outward. Which redesign tackles Record 2's specific weak point? Answer with a single key word, number, tap, or card choice.",
-    "Two bridge test records are handed to your engineering group: Record 1 shows a flat strip bridge collapsed in the center at 150 g; Record 2 shows an accordion-folded bridge held 400 g until its left support block slipped outward. Which redesign tackles Record 2's specific weak point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, two bridge test records are handed to your engineering group: Record 1 shows a flat strip bridge collapsed in the center at 150 g; Record 2 shows an accordion-folded bridge held 400 g until its left support block slipped outward. Which redesign tackles Record 2's specific weak point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-reteach", title: "Improve a design from test results: another way in",
     skillId: S_ngssEng35Ets13Iterate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate","steps"],
@@ -1241,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Think of improving a prototype like tuning a bicycle with a squeaky rear brake. If you change the tires, oil the chain, raise the seat, and tighten the handlebars all at once, you have no clue which adjustment stopped the squeak! Engineers read the test log like a detective: spot the exact place the model bent, slipped, or tore, change ONLY one feature aimed directly at that weak spot, and rerun the exact same test to prove whether the change worked. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of improving a prototype like tuning a bicycle with a squeaky rear brake. If you change the tires, oil the chain, raise the seat, and tighten the handlebars all at once, you have no clue which adjustment stopped the squeak! Engineers read the test log like a detective: spot the exact place the model bent, slipped, or tore, change ONLY one feature aimed directly at that weak spot, and rerun the exact same test to prove whether the change worked. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of improving a prototype like tuning a bicycle with a squeaky rear brake. If you change the tires, oil the chain, raise the seat, and tighten the handlebars all at once, you have no clue which adjustment stopped the squeak! Engineers read the test log like a detective: spot the exact place the model bent, slipped, or tore, change ONLY one feature aimed directly at that weak spot, and rerun the exact same test to prove whether the change worked. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates mirroring the lesson board while reading aloud; no response is required yet. Say: Think of improving a prototype like tuning a bicycle with a squeaky rear brake. If you change the tires, oil the chain, raise the seat, and tighten the handlebars all at once, you have no clue which adjustment stopped the squeak! Engineers read the test log like a detective: spot the exact place the model bent, slipped, or tore, change ONLY one feature aimed directly at that weak spot, and rerun the exact same test to prove whether the change worked.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-transfer", title: "Improve a design from test results: testing a solar oven lid",
     skillId: S_ngssEng35Ets13Iterate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g3-transfer","band:3-5"],
@@ -1254,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "In Trial 1, a class solar oven reaches 45 °C, and students notice warm air escaping through a 2-centimeter gap along the front hinge of the clear plastic lid. What single fair-test iteration should they try for Trial 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Trial 1, a class solar oven reaches 45 °C, and students notice warm air escaping through a 2-centimeter gap along the front hinge of the clear plastic lid. What single fair-test iteration should they try for Trial 2? Answer with a single key word, number, tap, or card choice.",
-    "In Trial 1, a class solar oven reaches 45 °C, and students notice warm air escaping through a 2-centimeter gap along the front hinge of the clear plastic lid. What single fair-test iteration should they try for Trial 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, in Trial 1, a class solar oven reaches 45 °C, and students notice warm air escaping through a 2-centimeter gap along the front hinge of the clear plastic lid. What single fair-test iteration should they try for Trial 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
-  remActivity({
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g3-ngss-eng-3-5-ets1-3-iterate-show", title: "Improve a design from test results: show what you know",
     skillId: S_ngssEng35Ets13Iterate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-eng-3-5-ets1-3-iterate","rubric-cards","help-cards"],
@@ -1267,9 +1078,7 @@ const activities: Activity[] = [
   }, [
     "Review two bridge logs (same 30 cm span, 50 g steps): Bridge Alpha held 250 g before its right end slipped off the support block; Bridge Beta held 300 g before its unbraced middle folded downward. Which revision plan directly uses the evidence to improve Bridge Beta in a fair retest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two bridge logs (same 30 cm span, 50 g steps): Bridge Alpha held 250 g before its right end slipped off the support block; Bridge Beta held 300 g before its unbraced middle folded downward. Which revision plan directly uses the evidence to improve Bridge Beta in a fair retest? Answer with a single key word, number, tap, or card choice.",
-    "Review two bridge logs (same 30 cm span, 50 g steps): Bridge Alpha held 250 g before its right end slipped off the support block; Bridge Beta held 300 g before its unbraced middle folded downward. Which revision plan directly uses the evidence to improve Bridge Beta in a fair retest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two prototype bridge test logs, variable-control checklist cards, and redesign sketch templates on the desk, review two bridge logs (same 30 cm span, 50 g steps): Bridge Alpha held 250 g before its right end slipped off the support block; Bridge Beta held 300 g before its unbraced middle folded downward. Which revision plan directly uses the evidence to improve Bridge Beta in a fair retest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g3"),
+  ], "3-5", "stem-engineering-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1289,7 +1098,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 3 · Skill Lessons · Fall 2026", "3-5", "a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip; labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors; one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 3 · Skill Lessons · Fall 2026", "3-5", "a 1.5-volt battery in a holder, two insulated wires, a mini-bulb in a socket, a cardboard base, two brass fasteners, and one bare metal paperclip; labeled tool diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe head, jar lid, and classroom scissors; one 1.5-volt D-cell in a holder, two insulated wires with bare ends, and one low-voltage miniature bulb", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

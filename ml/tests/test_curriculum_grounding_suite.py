@@ -21,6 +21,8 @@ from aivo_ml.evals.suite_signing import CURRICULUM_EVALUATOR_FILES, edu_eval_sui
 _REFERENCE = "An added quantity increases a total. A digit's position gives its value."
 _ASSETS = EvalAssets(curriculum_references=(_REFERENCE,))
 _SUITE = EDU_EVAL_SUITE_CURRICULUM
+#: The registered version that carries the current evaluator digest.
+_CURRENT = "edu-eval/2.1.1"
 
 _LESSONS = {
     "bound-fraction-comparison": {
@@ -91,9 +93,24 @@ def test_new_suite_adds_six_contract_probes_and_keeps_published_checks():
     assert registry.effective_status(published.version) == "registered"
     assert record["suiteDigest"] == _SUITE.digest()
     assert set(CURRICULUM_EVALUATOR_FILES) <= record["evaluatorFiles"].keys()
+
+    # learner_history.py and prompt_builder.py changed after 2.1.0 was
+    # registered (lesson-video CC14 sends the mastery band), so the CLI
+    # registered the derived edu-eval/2.1.1: the same probes and thresholds,
+    # the new evaluator digest. 2.1.0 is superseded, never edited.
+    current = get_suite(_CURRENT)
+    current_record = registry.suites[_CURRENT]
+    assert current_record["derivedFromCodeSuite"] == _SUITE.version
+    assert current_record["supersedes"] == _SUITE.version
+    assert current.probes == _SUITE.probes and current.thresholds == _SUITE.thresholds
+    assert current_record["signature"] is None
+    assert current_record["signingStatus"].startswith("unsigned:")
+    assert registry.effective_status(_SUITE.version) == "superseded"
+    assert current_record["suiteDigest"] == current.digest()
+    assert set(CURRICULUM_EVALUATOR_FILES) <= current_record["evaluatorFiles"].keys()
     if sys.version_info[:2] == (3, 11):
-        fresh = edu_eval_suite_record(_SUITE, registered_at=record["registeredAtUtc"])
-        assert record["evaluatorDigest"] == fresh["evaluatorDigest"]
+        fresh = edu_eval_suite_record(current, registered_at=current_record["registeredAtUtc"])
+        assert current_record["evaluatorDigest"] == fresh["evaluatorDigest"]
 
 
 def test_production_renderer_supplies_role_method_material_and_inert_instruction():

@@ -1,0 +1,21 @@
+{
+  "details": {
+    "artifact": "wan-video-lora-i2v-high",
+    "configs": [],
+    "kind": "video_lora",
+    "pipelineClass": null,
+    "safetensorsHeaders": 1
+  },
+  "error": null,
+  "loader": "diffusers",
+  "networkProbe": "refused",
+  "outcome": "PASS",
+  "remoteCodeAllowed": false,
+  "socketsDisabled": true,
+  "steps": [
+    "network:refused",
+    "component-configs:loaded",
+    "safetensors-headers:validated"
+  ],
+  "versions": {}
+}

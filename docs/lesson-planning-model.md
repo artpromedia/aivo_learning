@@ -23,7 +23,13 @@ A CI gate (`pnpm adaptive:no-bypass`) forbids any lesson-mode prepare that skips
 ## Selection → (generation) → composition
 
 1. **Selector v1** (`select.ts`, `lesson-selector/1`): authored template by tutor + band match + no-immediate-repeat; returns internal + learner-safe rationale.
-2. **Leveled generation** (primary gate `AIVO_LESSON_SCRIPT_MODE`, plus `AIVO_FEATURE_GENERATED_LESSONS`): **in production, `AIVO_LESSON_SCRIPT_MODE` is pinned to `"authored_only"` and `AIVO_FEATURE_GENERATED_LESSONS` is `"false"`** (`infra/helm/aivo-service/values-production-learning-svc.yaml` and `infra/k8s/base/enterprise/feature-flags-configmap.yaml`), so live learners receive authored or deterministically compiled content. Only when `AIVO_LESSON_SCRIPT_MODE` allows LLM generation and `AIVO_FEATURE_GENERATED_LESSONS=true` in a certified environment may a generated script substitute (cache → generate → triple gate: quality gates, strict `lessonSchema`, cache status → persist; **any failure serves the authored template**, `fallback_lesson_used`). `skillCode` is always forced to the planned skill.
+2. **Leveled generation.** The production learning-svc values enable
+   `AIVO_FEATURE_GENERATED_LESSONS` in `llm_test_bridge` mode. The bridge
+   requires a permitted tenant, guardian consent and an active provider
+   window. The generator validates usable cached and fresh scripts against
+   the lesson schema and serving gates, and pins `skillCode` to the planned
+   skill. Production values allow authored fallback when the bridge cannot
+   serve and a qualified reserve lesson is unavailable.
 3. **Composer v1** (`compose.ts`, `lesson-composer/1`): difficulty-band shaping, scaffold-rung morphing (supports withdraw as independence is earned), `anotherWay` guarantee on slow pacing, `brainWhy` floor — then `lessonSchema.parse` re-validation (fails loudly → `tutor_unavailable`).
 
 ## Closure

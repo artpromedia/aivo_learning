@@ -38,6 +38,7 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey, gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
 import { resolveAccessLevel } from "./access-plan.js";
+import type { LearnerSupportProfile } from "./support-presentation.js";
 import { resolveGradeTargets } from "./grade-target.js";
 import type {
   AccessPlan,
@@ -76,8 +77,13 @@ export interface ResolveInstructionalContextInput {
   governingRevision?: GoverningProfileRevisionInput | null;
   /** Active accommodation tokens from the brain state. */
   activeAccommodations?: readonly string[];
-  /** Neurodiverse functioning tier from the brain state. */
+  /** Neurodiverse functioning tier from the brain state. Legacy: it never
+   *  caps choices or reading load (CC5, D1). */
   functioningLevel?: string | null;
+  /** The validated learner support profile (CC5). Only its early-stage
+   *  communication evidence, on a subject with no academic placement,
+   *  shortens the presentation; access methods never change the plan. */
+  supportProfile?: LearnerSupportProfile | null;
   /** Baseline learning-profile evidence (modality, reading difficulty…). */
   baseline?: {
     readingDifficulty?: boolean;
@@ -350,6 +356,7 @@ export function resolveSubjectInstructionalContext(
       accessProfile: rev.accessProfile,
       cognitiveProfile: rev.cognitiveProfile,
       functioningLevel: input.functioningLevel ?? undefined,
+      supportProfile: input.supportProfile ?? null,
       activeAccommodations: input.activeAccommodations,
       baseline: input.baseline,
       scaffoldRung: input.scaffoldRung,

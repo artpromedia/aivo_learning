@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../wire/base", () => ({
   apiUrl: (path: string) => path,
   authHeaders: () => ({ "x-session": "session" }),
+  // RT-27: the transport asks for a 401 handler; web installs none.
+  currentUnauthorizedHandler: () => null,
 }));
 
 import { familyRead, learningRead, learningWrite, newIdempotencyKey } from "./transport";

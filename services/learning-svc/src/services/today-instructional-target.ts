@@ -42,6 +42,7 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import { instructionalTargetResponseSchema } from "@aivo/aivo-intelligence-contracts/schema";
 import { PROGRESSION_POLICY, type PrerequisiteEvidenceStatus } from "@aivo/pedagogy";
+import { readStoredSupportProfile, supportProfileOrNull } from "./learner-support-profile.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   canonicalFocusSets,
@@ -348,6 +349,17 @@ async function planLikePrepare(
   const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
 
   const functioning = (brainRow?.functioningLevelProfile as { level?: unknown } | null)?.level;
+  // CC5 (D1): the support profile decides choice and reading load; the
+  // legacy level is read only without one.
+  const [profileSource] = await db
+    .select({ supportProfile: learners.supportProfile })
+    .from(learners)
+    .where(eq(learners.id, learnerId))
+    .limit(1);
+  const storedSupportProfile = readStoredSupportProfile(profileSource?.supportProfile, learnerId);
+  if (storedSupportProfile.state === "invalid") {
+    log.warn({ event: "instructional_target.support_profile_invalid", reason: storedSupportProfile.reason }, "learners.support_profile does not validate; planning without it");
+  }
   const planInput: PlanInput = {
     learnerId,
     tenantId,
@@ -362,6 +374,7 @@ async function planLikePrepare(
     schoolingMode: (a.bundle.provenance.schoolingMode as PlanInput["schoolingMode"]) ?? undefined,
     learnerGradeLevel: learnerRow.gradeLevel ?? null,
     functioningLevel: typeof functioning === "string" ? functioning : "STANDARD",
+    supportProfile: supportProfileOrNull(storedSupportProfile),
     scaffoldLevels: (brainRow?.scaffoldLevels ?? null) as ScaffoldLevels | null,
     ...governed.plannerInputs,
     baseline: profileRow

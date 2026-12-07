@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
 import { registerAuthHook } from "../src/lib/tenant.js";
 import { registerLessonReserveRoutes } from "../src/routes/lesson-reserve.js";
+import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 
 const TENANT_A = "11111111-1111-4111-8111-111111111111";
 const TENANT_B = "22222222-2222-4222-8222-222222222222";
@@ -27,9 +28,9 @@ function makeReserveRow(overrides: Record<string, unknown> = {}) {
     format: "lesson_shell",
     skillCode: "MATH.4.NF.A.1",
     objectiveId: "obj-fractions-1",
-    gradeTarget: "grade-4",
+    gradeTarget: "4",
     rubricVersion: "lesson-v1",
-    profileRevision: "rev-1",
+    profileRevision: "brain:brain-fixture:v1",
     learnerContextDigest: "ctx-digest-abc",
     planDay: "2026-11-28",
     generationId: "gen-env-1",
@@ -41,7 +42,7 @@ function makeReserveRow(overrides: Record<string, unknown> = {}) {
     qualityGateResult: { passed: true },
     safetyGateResult: { passed: true },
     groundingReceipt: { passed: true },
-    activityPlan: { deliveryLevel: "grade-4", accommodationsApplied: ["read_aloud", "extended_time"] },
+    activityPlan: { deliveryLevel: "4", accommodationsApplied: ["read_aloud", "extended_time"] },
     script: {
       title: "Equivalent Fractions on the Soccer Field",
       steps: [
@@ -76,26 +77,26 @@ function makeFakeReserveDb(
 ) {
   const audits: Array<Record<string, unknown>> = [];
   const updates: Array<Record<string, unknown>> = [];
-  const learnerRows = opts.learnerRows ?? [{ id: LEARNER_A, tenantId: TENANT_A, userId: LEARNER_A }];
+  const learnerRows = opts.learnerRows ?? [{ id: LEARNER_A, tenantId: TENANT_A, userId: LEARNER_A, gradeLevel: "4" }];
+  const liveRows: Record<string, unknown[]> = {
+    learners: learnerRows,
+    lesson_reserve_items: rows,
+    brain_states: [{ id: "brain-fixture", version: 1, approvalStatus: "approved", curriculumAlignment: { grade_band: "4", delivery_level: "4" } }],
+    learner_profiles: [{ baselineCompletedAt: new Date() }],
+  };
 
   const db: any = {
     async transaction(fn: (tx: any) => Promise<unknown>) {
       return fn(db);
     },
-    async execute() {
-      return { rows: [] };
-    },
+    execute: withUnmanagedDiscovery(() => ({ rows: [] })),
     select() {
       return {
         from(table: any) {
           const tableName = String(table?.[Symbol.for("drizzle:Name")] ?? table?.name ?? "");
           return {
             where() {
-              const result = tableName.includes("reserve")
-                ? rows
-                : tableName.includes("audit")
-                  ? []
-                  : learnerRows;
+              const result = liveRows[tableName] ?? [];
               return Object.assign(Promise.resolve(result), {
                 orderBy() {
                   return Object.assign(Promise.resolve(result), {

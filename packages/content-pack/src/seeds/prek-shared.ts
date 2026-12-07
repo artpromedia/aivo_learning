@@ -18,7 +18,7 @@
  * `math-prek-fall-2026` predates this module and carries the same contract
  * inline; `k12-5-prek-pack.test.ts` checks both forms.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 export const PREK_DATE = "2026-11-08T00:00:00Z";
@@ -185,7 +185,7 @@ export function prekLevelAdaptations(routine: string, materials: string): NonNul
 }
 
 export function sealPreKPack(draft: Omit<ContentPack, "review">, standards: string[], releaseNotes: string): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: PREK_DATE,

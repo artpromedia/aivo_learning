@@ -1,0 +1,6 @@
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video"
+  ]
+}

@@ -1111,6 +1111,11 @@ def compile_release_target(
         raise ReleaseTargetError(f"environment-unknown:{environment!r}")
     template_path = Path(template_path)
     raw, config, extensions = load_template(template_path)
+    if config.runtime_kind == "video":
+        raise ReleaseTargetError(
+            "video-runtime-text-compiler-refused: use deploy.py verify/create with the "
+            "reviewed video template; video gateway release bindings remain separately gated"
+        )
     issues: list[str] = []
     unresolved: list[dict[str, str]] = []
 

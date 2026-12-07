@@ -40,7 +40,7 @@
  * `sealAuthoredPack` computes their checksums.
  */
 import type { Activity, AdaptationProfile, ContentPack, LevelVariant, ResponseMode, Rubric } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const CIV = "c3.depth.2.Civ.1";
 const HIS2 = "c3.depth.2.His.2";
@@ -1602,7 +1602,7 @@ const draft: Omit<ContentPack, "review"> = {
   ] satisfies Activity[],
 };
 
-export const socialStudies2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const socialStudies2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

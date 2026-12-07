@@ -61,7 +61,7 @@ test("a learner with a safety_concern alert is reported; other alerts go with th
 test("direct account and learner deletes send family-only safety cases to the deletion request flow", { skip: SKIP }, async () => {
   const Fastify = (await import("fastify")).default;
   const argon2 = (await import("argon2")).default;
-  const { createDb, closeDb, tenants, users, learners, learnerAdultAlerts } = await import("@aivo/db");
+  const { createDb, closeDb, tenants, users, learners, learnerAdultAlerts, schools, classrooms, classroomEnrollments } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const { initKeys, signJWT } = await import("@aivo/security");
   const { registerAuthRoutes } = await import("../src/routes/auth");
@@ -76,7 +76,18 @@ test("direct account and learner deletes send family-only safety cases to the de
       await registerAuthRoutes(app);
       const [tenant] = await tx.insert(tenants).values({ name: "Direct deletion fixture", type: "B2C_FAMILY" }).returning();
       const passwordHash = await argon2.hash(password);
-      for (const contexts of [["family"], ["school"], [null], ["family", "school"]] as const) {
+      const [school] = await tx.insert(schools).values({ tenantId: tenant!.id, name: "Fixture school" } as any).returning();
+      const [room] = await tx.insert(classrooms).values({ tenantId: tenant!.id, schoolId: school!.id, name: "Room 1" } as any).returning();
+      // An unknown-context record is a family record here only for a learner
+      // with no school and no active enrollment (0501's placement test).
+      const cases = [
+        { contexts: ["family"], enrolled: false, familyOnly: true },
+        { contexts: ["school"], enrolled: false, familyOnly: false },
+        { contexts: [null], enrolled: false, familyOnly: true },
+        { contexts: [null], enrolled: true, familyOnly: false },
+        { contexts: ["family", "school"], enrolled: false, familyOnly: false },
+      ] as const;
+      for (const { contexts, enrolled, familyOnly } of cases) {
         const [parent] = await tx.insert(users).values({
           tenantId: tenant!.id, role: "PARENT", name: "Parent", email: `${crypto.randomUUID()}@example.test`, passwordHash,
         }).returning();
@@ -84,13 +95,14 @@ test("direct account and learner deletes send family-only safety cases to the de
         const [learner] = await tx.insert(learners).values({
           tenantId: tenant!.id, userId: childLogin!.id, parentId: parent!.id, name: "Child",
         }).returning();
+        if (enrolled) await tx.insert(classroomEnrollments).values({ classroomId: room!.id, learnerId: learner!.id } as any);
         await tx.insert(learnerAdultAlerts).values(contexts.map((serviceContext) => ({
           tenantId: tenant!.id, learnerId: learner!.id, requestKey: crypto.randomUUID(), reason: "safety_concern",
           urgency: "immediate", context: "home", safetyCategory: "distress", sourceService: "test", serviceContext,
         })));
         const token = await signJWT({ sub: parent!.id, tenantId: tenant!.id, role: "PARENT" });
         const headers = { authorization: `Bearer ${token}` };
-        const expected = contexts.length === 1 && contexts[0] === "family" ? {
+        const expected = familyOnly ? {
           error: "deletion_request_required",
           detail: "Submit a deletion request in Privacy settings to continue.",
           deletionRequestPath: "/parent/privacy/delete",

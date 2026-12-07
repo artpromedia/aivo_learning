@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { composeExplainerScript, deriveExplainerProfile, type ExplainerScene } from "@aivo/lesson-media";
 import {
   alignCaptionsToSpeech,
   auditPaletteContrast,
   contrastRatio,
   layoutScene,
+  LibfliteLocalFallbackProvider,
   renderExplainerVideo,
+  renderNarrationCaptionsAndTranscript,
   RenderRefusal,
   speechIntervalsFrom,
 } from "../src/index.js";
@@ -111,6 +113,27 @@ describe("language integrity", () => {
 });
 
 describe.skipIf(!FFMPEG)("real deterministic render (FFmpeg + libflite present)", () => {
+  it("slows the measured narration and its caption when the storyboard specifies early-reader pace", async () => {
+    const script = novaScript();
+    const scene = script.scenes.find((scene) => scene.kind === "concept")!;
+    const cue = scene.cues.find((cue) => cue.text.split(/\s+/).length > 8)!;
+    const oneCue = { ...script, scenes: [{ ...scene, cues: [cue] }] };
+    const narrationProvider = new LibfliteLocalFallbackProvider();
+    const runs = await Promise.all([
+      renderNarrationCaptionsAndTranscript(oneCue, { narrationProvider }),
+      renderNarrationCaptionsAndTranscript({ ...oneCue, narrationPace: "early_reader" }, { narrationProvider }),
+    ]);
+    try {
+      const [standard, early] = runs;
+      const standardCue = standard!.timeline.scenes[0]!.cues[0]!;
+      const earlyCue = early!.timeline.scenes[0]!.cues[0]!;
+      expect(earlyCue.text).toBe(standardCue.text);
+      expect(earlyCue.endMs).toBeGreaterThan(standardCue.endMs);
+    } finally {
+      await Promise.all(runs.map(({ outDir }) => rm(outDir, { recursive: true, force: true })));
+    }
+  });
+
   it("produces playable renditions whose captions match the actual narration audio", async () => {
     const script = novaScript();
     const result = await renderExplainerVideo(script, { stepTimeoutMs: 60_000, encodeTimeoutMs: 240_000 });

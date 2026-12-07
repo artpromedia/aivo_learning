@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session
 
 from brain_svc.internal_secret import internal_sender_secret
 from brain_svc.models.schemas import BrainCloneRequest
+from brain_svc.services.adaptation_profile import support_profile_accommodations
+from brain_svc.services.plan_tutor_entitlements import fetch_plan_tutor_entitlements
 
 LEARNING_SVC_URL = os.environ.get("LEARNING_SVC_URL", "http://localhost:3005")
 
@@ -24,38 +26,14 @@ def _utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
-SEED_TEMPLATES: dict[str, dict[str, Any]] = {
-    "STANDARD": {
+def neutral_seed_template() -> dict[str, Any]:
+    """The DB-16 fallback seed, independent of the historical level label."""
+    return {
         "mastery_levels": {"math": 0.0, "ela": 0.0, "science": 0.0, "history": 0.0, "coding": 0.0},
         "active_accommodations": [],
         "active_tutors": ["nova", "sage", "spark", "chrono", "pixel", "echo", "harmony"],
         "functional_curriculum": {},
-    },
-    "SUPPORTED": {
-        "mastery_levels": {"math": 0.0, "ela": 0.0, "science": 0.0, "history": 0.0},
-        "active_accommodations": ["extended_time", "text_to_speech", "simplified_language"],
-        "active_tutors": ["nova", "sage", "spark", "echo", "harmony"],
-        "functional_curriculum": {},
-    },
-    "LOW_VERBAL": {
-        "mastery_levels": {"math": 0.0, "ela": 0.0, "science": 0.0},
-        "active_accommodations": ["picture_supports", "reduced_text", "visual_schedules", "choice_boards"],
-        "active_tutors": ["nova", "sage", "echo", "harmony"],
-        "functional_curriculum": {"focus": "academic_modified"},
-    },
-    "NON_VERBAL": {
-        "mastery_levels": {"communication": 0.0, "daily_living": 0.0, "social": 0.0},
-        "active_accommodations": ["switch_scanning", "aac_integration", "visual_supports", "partner_assisted"],
-        "active_tutors": ["echo", "harmony", "compass"],
-        "functional_curriculum": {"focus": "functional_academic"},
-    },
-    "PRE_SYMBOLIC": {
-        "mastery_levels": {"cause_effect": 0.0, "sensory_engagement": 0.0, "social_awareness": 0.0},
-        "active_accommodations": ["cause_effect_activities", "sensory_stimulation", "partner_assisted_scanning", "microswitches"],
-        "active_tutors": ["echo", "harmony"],
-        "functional_curriculum": {"focus": "developmental"},
-    },
-}
+    }
 
 DOMAIN_TO_MASTERY = {
     "ela": "ela",
@@ -73,10 +51,11 @@ VALID_FUNCTIONING_LEVELS = {
     "NON_VERBAL",
     "PRE_SYMBOLIC",
 }
+SEED_TEMPLATES = {level: neutral_seed_template() for level in sorted(VALID_FUNCTIONING_LEVELS)}
 
 
 def derive_functioning_level(parent_data, requested_level):
-    """Resolve the functioning level used to seed the brain.
+    """Resolve the legacy presentation label kept for existing readers.
 
     The level is normally determined by assessment-svc when the parent
     assessment is submitted (services/assessment-svc level-router.ts) and
@@ -85,8 +64,8 @@ def derive_functioning_level(parent_data, requested_level):
     still the ``STANDARD`` default (e.g. the parent assessment was recorded
     through a path that never ran the router). In that case we back-stop by
     deriving the level from the parent assessment signals using the SAME rules
-    as level-router.ts, so a learner with clear support needs never silently
-    gets a STANDARD brain.
+    as level-router.ts. The label records compatibility, independently of
+    the seed's domains, tutor catalogue and mastery defaults.
 
     Returns ``(level, source)`` where ``source`` explains the decision for the
     XAI/transparency record.
@@ -141,8 +120,8 @@ DIFFICULTY_MULTIPLIER = {
 
 # Collaborator-insight folding (parity with web-v2 buildBrainProfile, Sprint 4).
 # A perspective contributed by an accepted teacher / caregiver / therapist
-# (stored in brain_insights, domain-tagged) raises the matching accommodation
-# and keeps a coordinating tutor active. Slugs mirror web-v2 so the two stacks
+# (stored in brain_insights, domain-tagged) raises the matching accommodation.
+# Slugs mirror web-v2 so the two stacks
 # name accommodations consistently.
 INSIGHT_DOMAIN_ACCOMMODATION = {
     "communication": ("aac_communication_support", "AAC / communication support"),
@@ -156,20 +135,6 @@ INSIGHT_DOMAIN_ACCOMMODATION = {
     "writing": ("speech_to_text", "Speech-to-text"),
     "motor": ("speech_to_text", "Speech-to-text"),
 }
-
-INSIGHT_DOMAIN_TUTOR = {
-    "communication": "echo",
-    "aac": "echo",
-    "speech": "echo",
-    "sensory": "harmony",
-    "attention": "harmony",
-    "focus": "harmony",
-    "reading": "sage",
-    "literacy": "sage",
-    "writing": "sage",
-    "math": "nova",
-}
-
 
 def _load_collaborator_insights(db: Session, learner_id: str) -> list:
     """Accepted-collaborator insights for the learner (best-effort).
@@ -195,17 +160,16 @@ def _load_collaborator_insights(db: Session, learner_id: str) -> list:
 
 
 def _fold_collaborator_insights(insights: list, accommodations: list, tutors: list, xai_explanation: dict):
-    """Fold collaborator insights into accommodations + tutors + the XAI record.
+    """Fold collaborator insights into accommodations and the XAI record.
 
     Mirrors web-v2: a therapist communication insight raises AAC/communication
     support and pins it non-removable (a clinician flagged it); a teacher /
-    caregiver insight raises the same support but leaves it removable. Returns
-    the (possibly extended) accommodations + tutors; mutates xai in place.
+    caregiver insight raises the same support but leaves it removable.
+    The tutor list is independent of collaborator observations.
     """
     accommodations = list(accommodations)
     tutors = list(tutors)
     acc_decisions = xai_explanation.setdefault("accommodation_decisions", [])
-    tutor_decisions = xai_explanation.setdefault("tutor_decisions", [])
     seen_acc = {d.get("accommodation") for d in acc_decisions}
     for ins in insights:
         domain = (ins.get("domain") or "").strip().lower()
@@ -231,14 +195,6 @@ def _fold_collaborator_insights(insights: list, accommodations: list, tutors: li
             for d in acc_decisions:
                 if d.get("accommodation") == acc:
                     d["removable"] = False
-        tutor = INSIGHT_DOMAIN_TUTOR.get(domain)
-        if tutor and tutor not in tutors:
-            tutors.append(tutor)
-            tutor_decisions.append({
-                "tutor_key": tutor,
-                "reasoning": f"Kept active to coordinate with a {role}'s {domain} insight.",
-                "source": f"collaborator:{role}",
-            })
     return accommodations, tutors
 
 
@@ -291,7 +247,7 @@ def _compute_mastery_from_discovery(discovery_results, template_mastery: dict) -
         adjusted = min(1.0, raw_score * multiplier)
 
         mastery_key = DOMAIN_TO_MASTERY.get(ch.domain, ch.domain)
-        if mastery_key in mastery:
+        if mastery_key in mastery or ch.domain in DOMAIN_TO_MASTERY:
             mastery[mastery_key] = round(adjusted, 3)
         else:
             for key in mastery:
@@ -317,14 +273,14 @@ def _build_disability_signals(parent_data) -> dict:
             signals["preferred_response"] = parent_data.responseMethod
     return signals
 
-def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, template: dict, discovery_results, parent_data, functioning_level: str) -> dict:
+def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, template: dict, discovery_results, parent_data) -> dict:
     explanation: dict[str, Any] = {
-        "summary": f"Brain clone created based on Discovery Adventure performance and parent-provided context for a {functioning_level.replace('_', ' ').title()} functioning level learner.",
+        "summary": "Brain clone prepared from the common curriculum seed and available learner evidence.",
         "rai_compliance": {
             "data_sources": [],
             "bias_mitigations": [
                 "Mastery scores derived from learner's own performance, not demographic data",
-                "Accommodations selected from evidence-based templates, not assumptions",
+                "Accommodations follow recorded presentation and access needs",
                 "Parent context treated as supplementary—never overrides learner-demonstrated ability",
             ],
             "transparency": "All decisions below include the reasoning and source data that informed them.",
@@ -340,7 +296,7 @@ def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, templ
         explanation["rai_compliance"]["data_sources"].append("Learner Discovery Adventure (baseline assessment)")
     if parent_data:
         explanation["rai_compliance"]["data_sources"].append("Parent/caregiver assessment questionnaire")
-    explanation["rai_compliance"]["data_sources"].append(f"Seed template for {functioning_level} functioning level")
+    explanation["rai_compliance"]["data_sources"].append("Common curriculum seed template")
 
     for domain, score in mastery_levels.items():
         decision = {
@@ -367,10 +323,10 @@ def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, templ
                 decision["raw_score"] = f"{ch_match.correct}/{ch_match.total}"
                 decision["difficulty"] = ch_match.difficulty
             else:
-                decision["reasoning"] = f"No direct assessment data. Set to template default ({score:.1%}) for {functioning_level} level."
+                decision["reasoning"] = "No direct assessment evidence for this domain in the submitted baseline."
                 decision["source"] = "template_default"
         else:
-            decision["reasoning"] = f"Template default for {functioning_level} level."
+            decision["reasoning"] = "No new assessment evidence for this domain."
             decision["source"] = "template_default"
         explanation["mastery_decisions"].append(decision)
 
@@ -378,8 +334,8 @@ def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, templ
         decision = {
             "accommodation": acc,
             "display_label": acc.replace("_", " ").title(),
-            "reasoning": f"Standard accommodation for {functioning_level.replace('_', ' ')} functioning level learners based on evidence-based practice.",
-            "source": "functioning_level_template",
+            "reasoning": "Recorded presentation or access support.",
+            "source": "learner_support_profile" if acc in template.get("profile_accommodations", []) else "parent_assessment",
             "removable": True,
         }
         explanation["accommodation_decisions"].append(decision)
@@ -387,8 +343,8 @@ def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, templ
     for tutor_key in template["active_tutors"]:
         decision = {
             "tutor_key": tutor_key,
-            "reasoning": f"Included in the {functioning_level.replace('_', ' ')} curriculum template as appropriate for this functioning level.",
-            "source": "functioning_level_template",
+            "reasoning": "Included in the curriculum catalogue, subject to plan access.",
+            "source": "curriculum_catalogue",
         }
         explanation["tutor_decisions"].append(decision)
 
@@ -666,7 +622,7 @@ def _fold_iep_accommodations(accommodations: list, iep_accommodations: list, xai
     first build. They are team-agreed, so they are not removable here."""
     accommodations = list(accommodations)
     decisions = xai_explanation.setdefault("accommodation_decisions", [])
-    seen = {d.get("accommodation") for d in decisions}
+    seen = {d.get("accommodation") for d in decisions if d.get("source") == "iep_profile"}
     for acc in iep_accommodations or []:
         if not isinstance(acc, str) or not acc.strip():
             continue
@@ -693,6 +649,26 @@ def _fold_evidence_supports(request: BrainCloneRequest, accommodations: list, xa
     return accommodations
 
 
+def _profile_or_intake_accommodations(profile: object, parent_data) -> dict[str, list[str]]:
+    if isinstance(profile, str):
+        with contextlib.suppress(json.JSONDecodeError):
+            profile = json.loads(profile)
+    if isinstance(profile, dict) and profile:
+        accommodations = support_profile_accommodations(profile)
+        return {"active_accommodations": accommodations, "profile_accommodations": accommodations}
+    if not parent_data:
+        return {"active_accommodations": []}
+    access = {
+        "eye_gaze": "eye_gaze", "switch_access": "switch_scanning", "switch_scan": "switch_scanning",
+        "partner_assisted": "partner_assisted", "hand_over_hand": "partner_assisted",
+    }
+    communication = {"aac_device": "aac_integration", "sign_language": "sign_language"}
+    return {"active_accommodations": list(dict.fromkeys(value for value in (
+        access.get(parent_data.deviceInteraction), access.get(parent_data.responseMethod),
+        communication.get(parent_data.communicationMode),
+    ) if value is not None))}
+
+
 def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     existing = db.execute(
         text("SELECT id FROM brain_states WHERE learner_id = :lid"),
@@ -702,9 +678,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     if existing:
         return {"error": "Brain state already exists", "brain_state_id": existing[0]}
 
-    # Resolve the functioning level: trust an explicit non-STANDARD value,
-    # otherwise back-stop by deriving from the parent assessment signals so a
-    # learner with clear support needs never gets a STANDARD brain by default.
+    # Preserve the old label for compatibility. It doesn't select curriculum.
     functioning_level, functioning_level_source = derive_functioning_level(
         request.parent_assessment_data, request.functioning_level
     )
@@ -716,16 +690,25 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         load_master_template,
     )
 
-    store_template, master_version = load_master_template(db, functioning_level)
-    template: dict[str, Any] = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
+    store_template, master_version = load_master_template(db, "STANDARD")
+    template = dict(store_template or neutral_seed_template())
+    if request.tenant_id:
+        entitled = fetch_plan_tutor_entitlements(str(request.tenant_id), request.learner_id)
+        if entitled is not None:
+            common_tutors = template["active_tutors"]
+            template["active_tutors"] = [key for key in common_tutors if key in entitled] + sorted(
+                entitled.difference(common_tutors)
+            )
 
     brain_state_id = str(uuid.uuid4())
     now = _utcnow()
 
     learner_row = db.execute(
-        text("SELECT curriculum_alignment, curriculum_framework, district_name, district_id, zip_code, country FROM learners WHERE id = :lid"),
+        text("SELECT curriculum_alignment, curriculum_framework, district_name, district_id, zip_code, country, support_profile FROM learners WHERE id = :lid"),
         {"lid": request.learner_id}
     ).first()
+    support_profile = learner_row[6] if learner_row and len(learner_row) > 6 else None
+    template.update(_profile_or_intake_accommodations(support_profile, request.parent_assessment_data))
 
     # Accepted-collaborator perspectives (best-effort) — folded below so the
     # pre-build invite step measurably shapes the brain.
@@ -738,7 +721,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         except (json.JSONDecodeError, TypeError):
             curriculum_alignment = {}
 
-    mastery_levels = dict(template["mastery_levels"])
+    mastery_levels = dict.fromkeys(template["mastery_levels"], 0.0)
     if request.discovery_results:
         mastery_levels = _compute_mastery_from_discovery(request.discovery_results, mastery_levels)
 
@@ -751,11 +734,9 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     xai_explanation = _build_xai_explanation(
         mastery_levels, disability_signals, template,
         request.discovery_results, request.parent_assessment_data,
-        request.functioning_level
     )
 
-    # Fold accepted-collaborator insights into the template accommodations +
-    # tutors and the XAI record (parity with web-v2 buildBrainProfile).
+    # Accepted collaborator observations add presentation supports only.
     active_accommodations, active_tutors = _fold_collaborator_insights(
         collaborator_insights,
         template["active_accommodations"],
@@ -792,6 +773,8 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             "determined_at": now.isoformat(),
             "source": functioning_level_source,
             "master_brain_version": master_version,  # P3 lineage (None until the master store is seeded)
+            "seed_generation": "support_profile_v1",
+            "seed_level": "STANDARD",
             **({"baseline": request.baseline_placement} if request.baseline_placement else {}),
             "interests": _build_interests(request.parent_assessment_data, request.interest_signals),
         },
@@ -922,8 +905,9 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
     """
     existing = db.execute(
         text(
-            """SELECT * FROM brain_states WHERE learner_id = :lid
-               ORDER BY version DESC LIMIT 1"""
+            """SELECT b.*, l.support_profile FROM brain_states b
+               JOIN learners l ON l.id = b.learner_id AND l.tenant_id = b.tenant_id
+               WHERE b.learner_id = :lid ORDER BY b.version DESC LIMIT 1"""
         ),
         {"lid": request.learner_id},
     ).mappings().first()
@@ -937,12 +921,14 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
     )
     request.functioning_level = functioning_level
 
-    from brain_svc.services.master_brain import load_master_template
-
-    store_template, master_version = load_master_template(db, functioning_level)
-    template: dict[str, Any] = store_template or SEED_TEMPLATES.get(
-        functioning_level, SEED_TEMPLATES["STANDARD"]
-    )
+    template = neutral_seed_template()
+    # Governed restoration of older brains goes through D12 approval.
+    prior_tutors = existing.get("active_tutors") or []
+    if isinstance(prior_tutors, str):
+        with contextlib.suppress(json.JSONDecodeError):
+            prior_tutors = json.loads(prior_tutors)
+    template["active_tutors"] = prior_tutors if isinstance(prior_tutors, list) else []
+    template.update(_profile_or_intake_accommodations(existing.get("support_profile"), request.parent_assessment_data))
 
     collaborator_insights = _load_collaborator_insights(db, request.learner_id)
 
@@ -962,7 +948,6 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
     xai_explanation = _build_xai_explanation(
         live_mastery, disability_signals, template,
         request.discovery_results, request.parent_assessment_data,
-        request.functioning_level,
     )
     xai_explanation["summary"] = (
         "Rebuilt from newly approved evidence "
@@ -982,11 +967,17 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
     active_accommodations = _fold_evidence_supports(request, active_accommodations, xai_explanation)
 
     new_version = int(existing["version"] or 0) + 1
+    prior_profile = existing.get("functioning_level_profile") or {}
+    if isinstance(prior_profile, str):
+        with contextlib.suppress(json.JSONDecodeError):
+            prior_profile = json.loads(prior_profile)
+    prior_profile = prior_profile if isinstance(prior_profile, dict) else {}
     functioning_level_profile = {
+        **prior_profile,
+        "seed_level": prior_profile.get("seed_level") or prior_profile.get("level"),
         "level": functioning_level,
         "determined_at": now.isoformat(),
         "source": functioning_level_source,
-        "master_brain_version": master_version,
     }
     iep_profile = _build_iep_profile(
         request.parent_assessment_data, functioning_level, active_accommodations

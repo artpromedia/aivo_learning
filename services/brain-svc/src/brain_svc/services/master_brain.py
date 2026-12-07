@@ -22,6 +22,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from brain_svc.services.clone_pipeline import SEED_TEMPLATES
+from brain_svc.services.legacy_seed_amendments import RESTORATION_SOURCE
+from brain_svc.services.plan_tutor_entitlements import fetch_plan_tutor_entitlements
 
 
 def _utcnow() -> datetime:
@@ -117,7 +119,9 @@ def load_master_template(db: Session, functioning_level: str):
         row = db.execute(
             text(
                 "SELECT template, version FROM brain_seed_templates "
-                "WHERE functioning_level = :fl ORDER BY version DESC LIMIT 1"
+                "WHERE functioning_level = :fl "
+                "AND to_jsonb(brain_seed_templates)->>'seed_generation' = 'support_profile_v1' "
+                "ORDER BY version DESC LIMIT 1"
             ),
             {"fl": functioning_level},
         ).mappings().first()
@@ -149,8 +153,8 @@ def seed_master_brain(db: Session) -> int:
             continue
         db.execute(
             text(
-                "INSERT INTO brain_seed_templates (id, name, grade_band, functioning_level, template, version, kt_priors, created_at) "
-                "VALUES (:id, :name, :gb, :fl, :tpl, 1, :kt, :now)"
+                "INSERT INTO brain_seed_templates (id, name, grade_band, functioning_level, template, version, kt_priors, seed_generation, created_at) "
+                "VALUES (:id, :name, :gb, :fl, :tpl, 1, :kt, 'support_profile_v1', :now)"
             ),
             {
                 "id": str(uuid.uuid4()),
@@ -187,8 +191,8 @@ def propagate_upgrade(
 
     db.execute(
         text(
-            "INSERT INTO brain_seed_templates (id, name, grade_band, functioning_level, template, version, kt_priors, created_at) "
-            "VALUES (:id, :name, 'ALL', :fl, :tpl, :ver, :kt, :now)"
+            "INSERT INTO brain_seed_templates (id, name, grade_band, functioning_level, template, version, kt_priors, seed_generation, created_at) "
+            "VALUES (:id, :name, 'ALL', :fl, :tpl, :ver, :kt, 'support_profile_v1', :now)"
         ),
         {
             "id": str(uuid.uuid4()),
@@ -254,14 +258,26 @@ def propagate_upgrade(
     }
 
 
-def _apply_delta_to_learner(db: Session, learner_id: str, delta: dict, master_version: int, *, basis: str) -> bool:
+def _apply_delta_to_learner(
+    db: Session,
+    learner_id: str,
+    delta: dict,
+    master_version: int | None,
+    *,
+    basis: str,
+    expected_brain_id: str | None = None,
+    tenant_id: str | None = None,
+    approved_by: str | None = None,
+) -> bool:
     """Apply an upgrade delta to one learner's latest brain_states row + write a main_brain_upgrade
     snapshot carrying the master-version lineage. Returns True when applied."""
     brain = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
-        {"lid": learner_id},
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+              AND (CAST(:tenant AS uuid) IS NULL OR tenant_id = :tenant)
+              ORDER BY version DESC, created_at DESC, id DESC LIMIT 1 FOR UPDATE"""),
+        {"lid": learner_id, "tenant": tenant_id},
     ).mappings().first()
-    if not brain:
+    if not brain or (expected_brain_id is not None and str(brain["id"]) != expected_brain_id):
         return False
 
     def _as_dict(v):
@@ -281,7 +297,8 @@ def _apply_delta_to_learner(db: Session, learner_id: str, delta: dict, master_ve
     updated = apply_delta_to_brain(content, delta)
 
     flp = _as_dict(brain.get("functioning_level_profile"))
-    flp["master_brain_version"] = master_version  # lineage
+    if master_version is not None:
+        flp["master_brain_version"] = master_version
     new_version = int(brain.get("version") or 1) + 1
     now = _utcnow()
 
@@ -312,7 +329,12 @@ def _apply_delta_to_learner(db: Session, learner_id: str, delta: dict, master_ve
             "bsid": brain["id"],
             "lid": learner_id,
             "ver": new_version,
-            "snap": json.dumps({**updated, "master_brain_version": master_version, "basis": basis}),
+            "snap": json.dumps({
+                **updated,
+                "master_brain_version": flp.get("master_brain_version"),
+                "basis": basis,
+                **({"approved_by": approved_by} if approved_by else {}),
+            }),
             "now": now,
         },
     )
@@ -324,7 +346,8 @@ def apply_master_upgrade(db: Session, recommendation_id: str) -> dict:
     main_brain_upgrade snapshot, and mark the recommendation APPLIED. This is the parent-approval path
     (never auto-applied)."""
     rec = db.execute(
-        text("SELECT id, learner_id, payload, status, type, applied_at FROM brain_recommendations WHERE id = :id FOR UPDATE"),
+        text("""SELECT id, tenant_id, learner_id, payload, status, type, applied_at, resolved_by
+              FROM brain_recommendations WHERE id = :id FOR UPDATE"""),
         {"id": recommendation_id},
     ).mappings().first()
     if not rec:
@@ -338,9 +361,30 @@ def apply_master_upgrade(db: Session, recommendation_id: str) -> dict:
         payload = json.loads(payload)
     payload = payload or {}
     delta = payload.get("delta") or {}
-    master_version = int(payload.get("master_version") or 1)
-
-    applied = _apply_delta_to_learner(db, str(rec["learner_id"]), delta, master_version, basis="parent_approved")
+    learner_id = str(rec["learner_id"])
+    restoration = payload.get("source") == RESTORATION_SOURCE
+    if restoration:
+        if not rec["resolved_by"] or not payload.get("brain_state_id"):
+            return {"applied": False, "reason": "not_parent_approved"}
+        tenant_id = str(rec["tenant_id"])
+        tutors = set(delta.get("added_tutors") or [])
+        if tutors:
+            eligible = fetch_plan_tutor_entitlements(tenant_id, learner_id)
+            if eligible is None:
+                return {"applied": False, "reason": "plan_tutor_entitlements_unavailable"}
+            if not tutors.issubset(eligible):
+                return {"applied": False, "reason": "plan_tutor_entitlements_changed"}
+        master_version = None
+        applied = _apply_delta_to_learner(
+            db, learner_id, delta, master_version, basis=RESTORATION_SOURCE,
+            expected_brain_id=payload["brain_state_id"], tenant_id=tenant_id,
+            approved_by=str(rec["resolved_by"]),
+        )
+    else:
+        master_version = int(payload.get("master_version") or 1)
+        applied = _apply_delta_to_learner(db, learner_id, delta, master_version, basis="parent_approved")
+    if not applied:
+        return {"applied": False, "reason": "brain_changed"}
     db.execute(
         text("""UPDATE brain_recommendations SET status = coalesce(
              (SELECT value FROM unnest(enum_range(NULL::recommendation_status)) value WHERE value::text='APPLIED'), status),

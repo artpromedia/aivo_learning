@@ -1488,6 +1488,16 @@
           "minCases": 10
         },
         {
+          "file": "tests/lesson-video-learner-history.integration.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
+          "file": "tests/lesson-video-served-level.integration.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
           "file": "tests/cc9-reserve-curriculum-check.test.ts",
           "shard": 3,
           "minCases": 10
@@ -1633,9 +1643,19 @@
           "minCases": 3
         },
         {
+          "file": "tests/generated-clip-persistence.test.ts",
+          "shard": 2,
+          "minCases": 6
+        },
+        {
           "file": "tests/generated-lessons-resilience.test.ts",
           "shard": 1,
           "minCases": 3
+        },
+        {
+          "file": "tests/generated-overview-extensions.integration.test.ts",
+          "shard": 2,
+          "minCases": 2
         },
         {
           "file": "tests/generation-current-mastery.integration.test.ts",
@@ -1765,7 +1785,7 @@
         {
           "file": "tests/lesson-explainer.test.ts",
           "shard": 3,
-          "minCases": 11
+          "minCases": 14
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",
@@ -1915,7 +1935,7 @@
         {
           "file": "tests/ls3-studio-generation.integration.test.ts",
           "shard": 1,
-          "minCases": 13
+          "minCases": 14
         },
         {
           "file": "tests/ls3-studio-journey.integration.test.ts",
@@ -2038,10 +2058,16 @@
           "minCases": 4
         },
         {
+          "file": "tests/lesson-video-clips.integration.test.ts",
+          "shard": 1,
+          "tools": ["ffmpeg", "openssl"],
+          "minCases": 5
+        },
+        {
           "file": "tests/pv-media.integration.test.ts",
           "shard": 1,
           "tools": ["ffmpeg"],
-          "minCases": 8
+          "minCases": 11
         },
         {
           "file": "tests/pv-oversight.integration.test.ts",

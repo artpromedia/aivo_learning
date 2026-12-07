@@ -34,11 +34,15 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
 import type { StudioCompletionRecord } from "./lesson-completion-effects.js";
+import { learnerHistoryWire } from "./lesson-learner-history.js";
 import { studioCurriculumColumns } from "./lesson-studio-provenance.js";
+import { queuePublishedStudioOverview } from "./lesson-studio-overview-prewarm.js";
+import { overviewLevelForLessonCell, readStoredOverviewLevel } from "./lesson-overview-level.js";
 import { groundStudioResolution, studioClassGroundingContext, studioClassGroundingProvenance, studioGroundingPassages, type StudioClassGrounding } from "./studio-class-grounding.js";
 import { timingSafeEqualString } from "@aivo/security";
 import {
@@ -66,7 +70,7 @@ import {
 } from "./generated-studio-v1/index.js";
 import type { GeneratedLesson } from "./generated-studio-v1/model-kit/validate.js";
 import { systemPrompt as STUDIO_SYSTEM_PROMPT } from "./generated-studio-v1/model-kit/prompt.js";
-import { generateLessonStudioTurn, type LessonStudioBlock } from "./content-generator.js";
+import { generateLessonStudioTurn, type GenerationServing, type LessonStudioBlock } from "./content-generator.js";
 import { buildLessonServingDecisionReceipt, type LessonServingDecisionReceipt } from "./lesson-serving-receipt.js";
 import {
   isTestBridgeTenant,
@@ -409,6 +413,7 @@ export interface StudioGenerationContext {
   decision: LessonServingDecision;
   calls: StudioAiCall[];
   accepted: LessonStudioBlock | null;
+  acceptedServing?: GenerationServing | null;
   reviews: Array<{ receipt: string; decision: "accepted" | "rejected"; coverage: StudioSiblingCoverage["coverage"] }>;
   /** Set by publishOnce: the lesson session that holds the learner's work. */
   lessonSessionId: string | null;
@@ -479,6 +484,7 @@ function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unkn
       hintPolicy: facts.access.hintPolicy,
     },
     instructionLanguage: instructionLanguageOf(ctx.resolved.context.language),
+    ...(ctx.resolved.server.learnerHistory ? { learner_history: learnerHistoryWire(ctx.resolved.server.learnerHistory) } : {}),
     // CC6: the Lesson Shell's unit, class-objective and class-source blocks.
     ...studioClassGroundingContext(ctx.classGrounding ?? null),
   };
@@ -512,7 +518,7 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
     subject: ctx.resolved.plan.subject,
     topic: (ctx.assignment.objective as StudioObjective).text.slice(0, 200),
     gradeTarget: ctx.resolved.server.targetGrade,
-    deliveryLevel: ctx.resolved.presentation.access.readingDemand,
+    deliveryLevel: ctx.resolved.server.deliveryLevel,
     functioningLevel: ctx.resolved.server.functioningLevel,
     brainContext: {},
     curriculumContext: curriculumContextFor(ctx),
@@ -524,6 +530,7 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
   if (turn.status === "accepted") {
     ctx.calls.push(aiCallOf(attempt, 200, turn.studio, "accepted"));
     ctx.accepted = turn.studio;
+    ctx.acceptedServing = turn.serving;
     return {
       json: turn.content,
       modelVersion: turn.studio.modelVersion ?? turn.studio.model ?? "",
@@ -631,6 +638,9 @@ export interface StudioSessionData {
     version: 1;
     assignmentRowId: string;
     generationId: string;
+    /** The immutable generation winner's served level. Absent on older sessions. */
+    overviewLevel?: OverviewLevelInput;
+    contentLocale?: string;
     stepOccurrences: string[];
     cursor: { stepIndex: number; complete: boolean };
     /** Per step occurrence: the learner-work/v1 ledger of the step (revision, digests, receipts, attempts). */
@@ -650,6 +660,17 @@ function studioProvenanceOf(ctx: StudioGenerationContext, candidate: StoredGener
   const evidence = stepEvidenceCeilings(planRecord, tools);
   const accepted = ctx.accepted;
   const review = ctx.reviews.find((r) => r.receipt === candidate.reviewReceipt) ?? null;
+  const overviewLevel = overviewLevelForLessonCell({
+    deliveryLevel: resolved.server.deliveryLevel,
+    readingDemand: resolved.presentation.access.readingDemand,
+  });
+  const mode = ctx.decision.generationMode;
+  const serving = ctx.acceptedServing;
+  const eligibleOverviewWriter = (mode === "llm_required" || mode === "llm_preferred") &&
+    serving?.mode === "aivo_self_hosted" && /^sha256:[0-9a-f]{64}$/.test(serving.artifactDigest ?? "") &&
+    Boolean(serving.deploymentId && serving.receiptId) &&
+    (serving.servingStage === "canary" || serving.servingStage === "production") &&
+    !resolved.iepInForce && resolved.goalStatements.length === 0 && !ctx.classGrounding;
   return {
     format: LESSON_STUDIO_FORMAT,
     calls: ctx.calls,
@@ -672,6 +693,9 @@ function studioProvenanceOf(ctx: StudioGenerationContext, candidate: StoredGener
     planAssets: resolved.plan.assets ?? {},
     profileRevision: resolved.plan.request.profileRevision,
     learnerContextFingerprint: resolved.server.learnerContextFingerprint,
+    contentLocale: studioLocaleCode(resolved.context.language),
+    ...(overviewLevel ? { overviewLevel } : {}),
+    ...(eligibleOverviewWriter ? { overviewWriterMode: mode } : {}),
     ...(ctx.classGrounding ? { classGrounding: studioClassGroundingProvenance(ctx.classGrounding) } : {}),
   };
 }
@@ -686,7 +710,8 @@ const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candid
   }
   const { assignment } = ctx;
   const accepted = ctx.accepted;
-  return ctx.db.transaction(async (tx: any) => {
+  const provenance = studioProvenanceOf(ctx, candidate);
+  const published = await ctx.db.transaction(async (tx: any) => {
     const inserted = await tx
       .insert(lessonStudioGenerations)
       .values({
@@ -705,7 +730,7 @@ const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candid
         reviewReceipt: candidate.reviewReceipt,
         repairCount: Math.max(0, ctx.calls.length - 1),
         servingReceiptId: accepted?.receiptId ?? null,
-        provenance: studioProvenanceOf(ctx, candidate),
+        provenance,
       })
       .onConflictDoNothing({ target: lessonStudioGenerations.scope })
       .returning();
@@ -717,6 +742,8 @@ const publishPort: GenerationPorts["publishOnce"] = async (scope: string, candid
     await bindAssignmentToGeneration(tx, ctx, winner);
     return winner.record as StoredGeneratedLesson;
   });
+  if (ctx.published) queuePublishedStudioOverview(ctx.db, { tenantId: assignment.tenantId, tutorSlug: assignment.tutorSlug, stored: published, provenance });
+  return published;
 };
 
 /**
@@ -740,12 +767,16 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
   // CC4 (I1): the curriculum objective the assignment was made for, so the
   // teacher's objective coverage counts the Studio lesson (null: not a curriculum objective).
   const curriculum = await studioCurriculumColumns(tx, { tenantId: current.tenantId, learnerId: current.learnerId, objective });
+  const provenance = winner.provenance as { overviewLevel?: unknown; contentLocale?: string } | null;
+  const overviewLevel = readStoredOverviewLevel(provenance?.overviewLevel);
   const sessionData: StudioSessionData = {
     format: LESSON_STUDIO_FORMAT,
     studio: {
       version: 1,
       assignmentRowId: current.id,
       generationId: winner.generationId,
+      ...(overviewLevel ? { overviewLevel } : {}),
+      ...(provenance?.contentLocale ? { contentLocale: provenance.contentLocale } : {}),
       stepOccurrences: ctx.resolved.plan.stepOccurrences.slice(0, record.lesson.steps.length),
       cursor: { stepIndex: 0, complete: false },
       steps: {},
@@ -845,6 +876,8 @@ export interface StudioGenerationResult {
   stored: StoredGeneratedLesson;
   evidence: StudioEvidenceCeiling[];
   lessonSessionId: string | null;
+  overviewLevel: OverviewLevelInput | null;
+  contentLocale: string | null;
   published: boolean;
   calls: StudioAiCall[];
 }
@@ -886,12 +919,14 @@ export function createLessonStudioGenerationService() {
     const stored = row?.record as StoredGeneratedLesson;
     const evidence = ((row?.provenance as { evidence?: StudioEvidenceCeiling[] } | null)?.evidence ??
       stepEvidenceCeilings(input.assignment.plan as StudioPlanRecord, compiled.steps.map((s) => s.studio.tool))) as StudioEvidenceCeiling[];
+    const provenance = row?.provenance as { overviewLevel?: unknown; contentLocale?: string } | null;
+    const overviewLevel = readStoredOverviewLevel(provenance?.overviewLevel);
     let lessonSessionId = ctx.lessonSessionId;
     if (!lessonSessionId || !ctx.published) {
       const [current] = await input.db.select({ lessonSessionId: lessonStudioAssignments.lessonSessionId }).from(lessonStudioAssignments).where(eq(lessonStudioAssignments.id, input.assignment.id)).limit(1);
       lessonSessionId = current?.lessonSessionId ?? lessonSessionId;
     }
-    return { compiled, stored, evidence, lessonSessionId, published: ctx.published, calls: ctx.calls };
+    return { compiled, stored, evidence, lessonSessionId, overviewLevel, contentLocale: provenance?.contentLocale ?? null, published: ctx.published, calls: ctx.calls };
   }
 
   return { run };

@@ -590,14 +590,14 @@ export const lessons = {
     materials:
       "16-bar rhythm-section cue chart, metronome with visual flash/haptic option, visual cue cards (Enter, Drop, Cutoff), and hand-drum or digital-pad setup",
     stimulus:
-      "Rhythm-Section Cue Plan (4/4 meter, Tempo = 108 BPM, 16-Bar Layered Groove):\n• Pre-entry Count-in: Leader establishes 108 BPM with 1 silent subdivided bar, then delivers 4 unmistakable preparatory beats (gesture, vocal count, or switch-triggered light pulse).\n• Bars 1–4: Timekeeper layer (hi-hat/shaker + bass drum steady pulse).\n• Bar 4, beat 3: Leader makes eye contact and gives a 2-beat pickup signal so Congas/Hand Drums enter cleanly on Bar 5, beat 1.\n• Bar 8, beat 4: Leader gives an upward preparatory breath/lift cue so Clave/Cowbell enters together on Bar 9, beat 1.\n• Bar 12, beat 3–4: Lowering palm/visual card signals dynamic drop from f to mp for Bar 13.\n• Bar 15, beats 1–4: Four-beat unison cadence cue prepares a crisp collective stop on Bar 16, beat 1.",
+      "Rhythm-Section Cue Plan (4/4 meter, Tempo = 108 BPM, 16-Bar Layered Groove):\n• Pre-entry Count-in: Leader establishes 108 BPM with 1 silent subdivided bar, then delivers 4 unmistakable preparatory beats (gesture, vocal count, or switch-triggered light pulse).\n• Bars 1–4: Timekeeper layer (hi-hat/shaker + bass drum steady pulse).\n• Bar 4, beat 3: Leader gives a 2-beat pickup signal (gesture, vocal count, or light pulse) so Congas/Hand Drums enter cleanly on Bar 5, beat 1.\n• Bar 8, beat 4: Leader gives an upward preparatory breath/lift cue so Clave/Cowbell enters together on Bar 9, beat 1.\n• Bar 12, beat 3–4: Lowering palm/visual card signals dynamic drop from f to mp for Bar 13.\n• Bar 15, beats 1–4: Four-beat unison cadence cue prepares a crisp collective stop on Bar 16, beat 1.",
     teach:
-      "Leading a drum circle or rhythm section means signaling time before events occur rather than reacting after downbeats slip. Every unified start begins with a clear count-in or preparatory beat set squarely at the target tempo so players lock onto the subdivision before beat 1. Once the groove rolls, strong leaders cue entries with advance eye contact and a pickup gesture, shape volume shifts with clear visual or light signals, and frame stops with a full cadence bar. Pairing clear spatial gestures with visual beat flashes or AAC cue cards ensures seated, d/Deaf, hard-of-hearing, and nonspeaking musicians can lead and follow equally.",
+      "Leading a drum circle or rhythm section means signaling time before events occur rather than reacting after downbeats slip. Every unified start begins with a clear count-in or preparatory beat set squarely at the target tempo so players lock onto the subdivision before beat 1. Once the groove rolls, strong leaders cue entries in advance with a pickup gesture, count, or light signal, shape volume shifts with clear visual or light signals, and frame stops with a full cadence bar. Pairing clear spatial gestures with visual beat flashes or AAC cue cards ensures seated, d/Deaf, hard-of-hearing, and nonspeaking musicians can lead and follow equally.",
     guided: {
       prompt:
         "Using the Rhythm-Section Cue Plan, when must the leader signal Clave and Cowbell so they lock onto Bar 9, beat 1?",
       choices: [
-        "On Bar 8, beat 4—giving advance eye contact and a clear preparatory lift right in the 108 BPM pulse",
+        "On Bar 8, beat 4—giving a clear advance preparatory lift right in the 108 BPM pulse",
         "Just after Bar 9, beat 1 sounds—letting players jump in once they hear the timekeeper hit the downbeat",
         "Halfway through Bar 10—allowing the clave to enter unannounced while the hand drums adjust their groove",
       ],
@@ -624,7 +624,7 @@ export const lessons = {
         ],
         [
           "Layering seated hand drums on Bar 5 without rushing",
-          "Make eye contact in Bar 4 and cue a 2-beat pickup in tempo",
+          "Cue a 2-beat pickup on Bar 4, beat 3, in tempo",
         ],
         [
           "Dropping ensemble volume from forte to mezzo-piano",

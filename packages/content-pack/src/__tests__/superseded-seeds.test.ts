@@ -18,6 +18,24 @@ import {
   validateContentPack,
 } from "../index.js";
 import { compareSemver } from "../semver.js";
+import { SEED_ACTIVITY_TOPICS } from "../seeds/activity-topics.js";
+import type { Activity } from "../types.js";
+
+/**
+ * The current version is sealed through `sealSeedPack`, which adds the D16
+ * topic tags from the generated map (CX11); the retained version keeps the
+ * digest stored plans pinned, so it has none. Strip exactly those topics,
+ * after checking they are the map's, and compare everything else.
+ */
+function withoutSealedTopics(oldActivity: Activity, next: Activity): Activity {
+  const expected = SEED_ACTIVITY_TOPICS[next.id];
+  if (!expected) return next;
+  expect(next.topics, `${next.id}: topics are the generated D16 tags`).toEqual(
+    Array.from(new Set([...(oldActivity.topics ?? []), ...expected])),
+  );
+  const { topics: _topics, ...rest } = next;
+  return oldActivity.topics ? { ...rest, topics: oldActivity.topics } : rest;
+}
 
 /** Review digests of the versions on main at d4c36e9e (the K12-7 integration base). */
 const PINNED: Record<string, string> = {
@@ -97,7 +115,7 @@ describe("superseded seed versions", () => {
           expect(next!.phase).toBe(activity.phase);
           expect(next!.type).toBe(activity.type);
         } else {
-          expect(next, `${old.id}: ${activity.id} is unchanged`).toEqual(activity);
+          expect(withoutSealedTopics(activity, next!), `${old.id}: ${activity.id} is unchanged apart from its D16 topics`).toEqual(activity);
         }
       }
       const assets = new Map(current.assets.map((a) => [a.id, a]));

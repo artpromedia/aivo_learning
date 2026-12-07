@@ -48,16 +48,29 @@ test("a processing family deletion erases the profile but keeps the safety recor
         return { child, alertId: alert!.id };
       };
       const { child, alertId } = await seed("family");
-      await tx.execute(sql`INSERT INTO account_deletion_requests(id,tenant_id,user_id,learner_id,scope,status,requested_at,next_check_at)
-        VALUES(${request},${tenant},${parent},${child},'learner','pending','2000-01-01','2000-01-01')`);
-      await tx.execute(sql`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,disposition)
-        VALUES(${request},${child},'learner','erase')`);
+      // A learner whose record's context was never set: in this family tenant,
+      // with no school and no enrollment, 0501 places it as a family record.
+      const { child: unplaced, alertId: unplacedAlertId } = await seed(null);
+      const unplacedRequest = randomUUID();
+      for (const [requestId, learnerId] of [[request, child], [unplacedRequest, unplaced]]) {
+        await tx.execute(sql`INSERT INTO account_deletion_requests(id,tenant_id,user_id,learner_id,scope,status,requested_at,next_check_at)
+          VALUES(${requestId},${tenant},${parent},${learnerId},'learner','pending','2000-01-01','2000-01-01')`);
+        await tx.execute(sql`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,disposition)
+          VALUES(${requestId},${learnerId},'learner','erase')`);
+      }
       const billing = async () => ({ requestId: request, status: "no_subscription" as const, stores: [] });
       assert.equal(await advanceFamilyDeletion(tx, billing), true);
+      assert.equal(await advanceFamilyDeletion(tx, async () => ({ ...(await billing()), requestId: unplacedRequest })), true);
       const [state] = await tx.execute(sql`SELECT q.status,a.account_closed_at IS NOT NULL AS dated FROM account_deletion_requests q
         JOIN learner_adult_alerts a ON a.id=${alertId}::uuid WHERE q.id=${request}::uuid`);
       assert.equal(state?.status, "processing");
       assert.equal(state?.dated, true);
+      const [placed] = await tx.execute(sql`SELECT q.status,a.service_context,a.account_closed_at IS NOT NULL AS dated
+        FROM account_deletion_requests q JOIN learner_adult_alerts a ON a.id=${unplacedAlertId}::uuid
+        WHERE q.id=${unplacedRequest}::uuid`);
+      assert.deepEqual({ ...placed }, { status: "processing", service_context: "family", dated: true },
+        "the worker hands an unknown-context record to the function, which places and dates it");
+      assert.equal((await tx.execute(sql`DELETE FROM learners WHERE id=${unplaced}::uuid RETURNING id`))[0]?.id, unplaced);
       assert.equal((await tx.execute(sql`DELETE FROM learners WHERE id=${child}::uuid RETURNING id`))[0]?.id, child);
       const [kept] = await tx.execute(sql`SELECT reason, learner_id FROM learner_adult_alerts WHERE id=${alertId}::uuid`);
       assert.deepEqual(kept, { reason: "safety_concern", learner_id: child });

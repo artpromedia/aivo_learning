@@ -16,6 +16,7 @@ import {
   evaluatePackageReadiness,
   type OfflineAsset,
 } from "@aivo/aivo-intelligence-contracts";
+import { auditLearnerVisibleStrings, expandedExplainerScriptSchema, explainerScriptSchema } from "@aivo/lesson-media";
 import { redactStagePlanForClient } from "../stageplan-builder.js";
 import { servedContentVersion } from "../mastery-observation-contract.js";
 import { canonicalJson } from "./signing.js";
@@ -65,6 +66,25 @@ function strings(value: unknown, re: RegExp, max: number): string[] | null {
     if (!out.includes(v)) out.push(v);
   }
   return out;
+}
+
+/** An offline storyboard is optional and must never expose an item the offline player would grade. */
+function offlineStoryboardLanguage(content: Buffer): string | null {
+  let payload: unknown;
+  try {
+    payload = JSON.parse(content.toString("utf8"));
+  } catch {
+    return null;
+  }
+  const quick = explainerScriptSchema.safeParse(payload);
+  const expanded = quick.success ? null : expandedExplainerScriptSchema.safeParse(payload);
+  const script = quick.success ? quick.data : expanded?.success ? expanded.data : null;
+  if (!script || script.scenes.some((scene) => scene.narratedStepId) ||
+      (expanded?.success && expanded.data.narratedStepIds.length > 0)) return null;
+  const { scenes, transcript, keyIdeas, vocabulary, lessonTitle, objective } = script;
+  return auditLearnerVisibleStrings({ scenes, transcript, keyIdeas, vocabulary, lessonTitle, objective }).length === 0
+    ? script.locale
+    : null;
 }
 
 /** Strict validation; returns field errors instead of guessing. */
@@ -131,11 +151,20 @@ export function normalizePackageInput(body: unknown): { ok: true; value: Normali
         break;
       }
       const modes = strings(a.servesAccessModes ?? [], MODE_RE, 12);
-      const language = a.language === undefined || a.language === null ? null : typeof a.language === "string" && LANG_RE.test(a.language) ? a.language : undefined;
+      let language = a.language === undefined || a.language === null ? null : typeof a.language === "string" && LANG_RE.test(a.language) ? a.language : undefined;
       const content = Buffer.from(a.contentBase64, "base64");
       if (!modes || language === undefined || content.length === 0 || content.length > MAX_ASSET_BYTES) {
         fields.push(content.length > MAX_ASSET_BYTES ? "assets.size" : "assets");
         break;
+      }
+      if (kind === "explainer") {
+        const narrationLanguage = offlineStoryboardLanguage(content);
+        if (!narrationLanguage || a.mime !== "application/json" || a.required || modes.length > 0 ||
+            (language && language.toLowerCase() !== narrationLanguage.toLowerCase())) {
+          fields.push("assets.explainer");
+          break;
+        }
+        language = narrationLanguage;
       }
       assets.push({ assetId: a.assetId, kind, mime: a.mime, required: a.required, servesAccessModes: modes, language, content });
     }

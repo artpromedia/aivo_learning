@@ -19,6 +19,9 @@ from .routes.health import root_router as health_root_router, router as health_r
 from .routes.homework import router as homework_router
 from .routes.homework_solution import router as homework_solution_router
 from .routes.iep_agent import router as iep_agent_router
+from .routes.lesson_overview import router as lesson_overview_router
+from .routes.lesson_overview_verification import router as lesson_overview_verification_router
+from .routes.lesson_video_shots import router as lesson_video_shots_router
 from .routes.monitor_evaluate import router as monitor_evaluate_router
 from .routes.multimodal import router as multimodal_router
 from .routes.planning_assistant import router as planning_assistant_router
@@ -30,6 +33,8 @@ from .routes.speech_tts import router as speech_tts_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
+from .routes.video_clip_gates import router as video_clip_gates_router
+from .routes.video_clips import router as video_clips_router
 from .services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
@@ -233,6 +238,8 @@ app.include_router(term_syllabus_router)
 app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
 app.include_router(speech_tts_router)
+app.include_router(video_clips_router)
+app.include_router(video_clip_gates_router)
 app.include_router(budget_admin_router)
 # ADR 0024: dual-model routing status + the human review queue (internal auth).
 app.include_router(routing_admin_router)
@@ -240,5 +247,8 @@ app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
 app.include_router(discovery_studio_router)
 app.include_router(redteam_review_router)
+app.include_router(lesson_overview_router)
+app.include_router(lesson_overview_verification_router)
+app.include_router(lesson_video_shots_router)
 app.include_router(multimodal_router)
 app.include_router(monitor_evaluate_router)

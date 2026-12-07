@@ -1,0 +1,96 @@
+{
+  "acquiredByOperator": "Ofem Ofem",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-12-06T17:13:10Z",
+      "fromState": "metadata_unverified",
+      "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+      "reviewKind": "security",
+      "reviewer": "Nnamdi Uzokwe",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07",
+        "signature": "ecace8eedf4a0ecd1a91d0c5f4ba8bca38a140eb4f0eda064ca9f372b2f2941d",
+        "signedAt": "2026-12-06T17:13:10Z",
+        "signer": "Nnamdi Uzokwe"
+      },
+      "snapshotId": "snap-93b0ba5128791163",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+    },
+    {
+      "decidedAt": "2026-12-06T17:14:22Z",
+      "fromState": "security_reviewed",
+      "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+      "reviewKind": "legal",
+      "reviewer": "Patrick Ukata",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:033ee5b531474e5d6d6de0ce9e267a2a1aa81cb9eea7e44959b7f2c3c7522903",
+        "signature": "bcbf0d6bd17f072e49f4a215b4f3002662205a6bd3b8ebcf91c86ca80bf07fec",
+        "signedAt": "2026-12-06T17:14:22Z",
+        "signer": "Patrick Ukata"
+      },
+      "snapshotId": "snap-93b0ba5128791163",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+    }
+  ],
+  "candidateId": "wan-video-lora-t2v-low",
+  "capturedAt": "2026-12-06T15:25:11Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "60d21e5604e1793bdfc18392f35d7f0e5d5b7dba",
+  "configDigest": null,
+  "containerDigest": "not-recorded:bare-host-run",
+  "dependentOn": {
+    "candidateId": "wan-video-t2v",
+    "fileManifestDigest": "sha256:24f3c8f50a075f822a2ae6c7e4a808a89ce8deef034a0b747ee0ba22ab9d580e",
+    "immutableRevision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+    "snapshotId": "snap-d31041695b0dee57",
+    "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
+  },
+  "fileManifest": [
+    {
+      "byteSize": 19309,
+      "path": "README.md",
+      "sha256": "64b4ea3438f4712e9a58c31e1cde57bb5a0bf6dee825d7a4ef63f75dbb78303c"
+    },
+    {
+      "byteSize": 1226977424,
+      "lfsOid": "ec95216e614b3c132c11bfb387b11feedf62163150ccc9068bca8a189771e75a",
+      "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/low_noise_model.safetensors",
+      "sha256": "ec95216e614b3c132c11bfb387b11feedf62163150ccc9068bca8a189771e75a"
+    }
+  ],
+  "fileManifestDigest": "sha256:96eb41b6e1875b741dd07f58b965187e08c499ae111a4fde21a6e18bcdf97fae",
+  "immutableRevision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+  "licenseDeclaration": {
+    "identifier": "apache-2.0",
+    "note": "No standalone LICENSE file ships in this repository. The declaration above is read from the FROZEN model card in this snapshot; legal review covers the canonical SPDX text of the declared license plus the frozen card.",
+    "source": "README.md:front-matter"
+  },
+  "licenseTextDigest": null,
+  "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+  "modelRef": "hf:lightx2v/Wan2.2-Lightning",
+  "noticeDigest": null,
+  "policyDigest": "sha256:28128f58ea130af88b1cefe9449c92ccf817908d9bccbde992b707f37c16f558",
+  "processorDigest": null,
+  "provider": "huggingface",
+  "sbomDigest": "sha256:580c702033ac5d43071f3b2d33799cbdceca5eda718836a702f5d398106ef78b",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:9bdcaafca54485c78ceaa4280bd441099b876bf3b5dff75a5163b9580c29827a",
+    "signature": "b60a3d4f1c0c10c9deef9397473aedfbb1523e57369274e119ce22ce77509207",
+    "signedAt": "2026-12-06T15:25:13Z",
+    "signer": "ml/src/aivo_ml/acquisition/service.py"
+  },
+  "snapshotId": "snap-93b0ba5128791163",
+  "tokenizerDigest": null,
+  "upstreamCommit": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+  "videoArtifact": "wan-video-lora-t2v-low",
+  "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+}

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 36 skill(s) in `ccss-math-1-8`, `k12w1-math-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -105,8 +104,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-7-sp-c-8c", "Simulate a compound event", "Math · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Simulate a compound event: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-instruction", title: "Work with linear expressions: worked example",
     skillId: S_ccssMath7EeA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-1","steps"],
@@ -114,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Linear expressions with rational coefficients follow the same commutative, associative, and distributive properties as whole-number expressions. To expand and simplify (-2/3)(6x - 9) + 5x, distribute -2/3 to BOTH terms inside the parentheses: (-2/3)(6x) = -4x and (-2/3)(-9) = +6, then combine -4x + 5x to reach x + 6. When subtracting a parenthesized expression, distribute -1 across every term inside so each sign flips cleanly. Factoring works in reverse by pulling out a common rational factor, such as rewriting 1.5y - 4.5 as 1.5(y - 3). Follow the worked example step by step; replay or pause any part before continuing.",
     "Linear expressions with rational coefficients follow the same commutative, associative, and distributive properties as whole-number expressions. To expand and simplify (-2/3)(6x - 9) + 5x, distribute -2/3 to BOTH terms inside the parentheses: (-2/3)(6x) = -4x and (-2/3)(-9) = +6, then combine -4x + 5x to reach x + 6. When subtracting a parenthesized expression, distribute -1 across every term inside so each sign flips cleanly. Factoring works in reverse by pulling out a common rational factor, such as rewriting 1.5y - 4.5 as 1.5(y - 3). Listen or read along; use a key word, tap, or card when ready.",
-    "Linear expressions with rational coefficients follow the same commutative, associative, and distributive properties as whole-number expressions. To expand and simplify (-2/3)(6x - 9) + 5x, distribute -2/3 to BOTH terms inside the parentheses: (-2/3)(6x) = -4x and (-2/3)(-9) = +6, then combine -4x + 5x to reach x + 6. When subtracting a parenthesized expression, distribute -1 across every term inside so each sign flips cleanly. Factoring works in reverse by pulling out a common rational factor, such as rewriting 1.5y - 4.5 as 1.5(y - 3). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Linear expressions with rational coefficients follow the same commutative, associative, and distributive properties as whole-number expressions. To expand and simplify (-2/3)(6x - 9) + 5x, distribute -2/3 to BOTH terms inside the parentheses: (-2/3)(6x) = -4x and (-2/3)(-9) = +6, then combine -4x + 5x to reach x + 6. When subtracting a parenthesized expression, distribute -1 across every term inside so each sign flips cleanly. Factoring works in reverse by pulling out a common rational factor, such as rewriting 1.5y - 4.5 as 1.5(y - 3).",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-guided", title: "Work with linear expressions: guided practice",
     skillId: S_ccssMath7EeA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-1","steps"],
@@ -126,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Expand the parentheses and combine like terms to simplify (1/2)(8x - 6) + 3x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand the parentheses and combine like terms to simplify (1/2)(8x - 6) + 3x. Answer with a single key word, number, tap, or card choice.",
-    "Expand the parentheses and combine like terms to simplify (1/2)(8x - 6) + 3x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, expand the parentheses and combine like terms to simplify (1/2)(8x - 6) + 3x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-independent", title: "Work with linear expressions: independent check",
     skillId: S_ccssMath7EeA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-1"],
@@ -138,10 +135,8 @@ const activities: Activity[] = [
   }, [
     "Subtract the two linear expressions and write the simplified result: (5.4m - 2.1) - (1.8m - 4.5). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Subtract the two linear expressions and write the simplified result: (5.4m - 2.1) - (1.8m - 4.5). Answer with a single key word, number, tap, or card choice.",
-    "Subtract the two linear expressions and write the simplified result: (5.4m - 2.1) - (1.8m - 4.5). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, subtract the two linear expressions and write the simplified result: (5.4m - 2.1) - (1.8m - 4.5). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-match", title: "Work with linear expressions: sort and match",
     skillId: S_ccssMath7EeA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-1"],
@@ -155,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "Match each linear expression on the left to its equivalent expanded or factored form on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each linear expression on the left to its equivalent expanded or factored form on the right. Tap, slide, or name each matching pair.",
-    "Match each linear expression on the left to its equivalent expanded or factored form on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, match each linear expression on the left to its equivalent expanded or factored form on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-check", title: "Work with linear expressions: formative check",
     skillId: S_ccssMath7EeA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-1","rubric-cards"],
@@ -167,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "Factor out 4/5 from the expression (4/5)k - 12/5 to write an equivalent product. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor out 4/5 from the expression (4/5)k - 12/5 to write an equivalent product. Answer with a single key word, number, tap, or card choice.",
-    "Factor out 4/5 from the expression (4/5)k - 12/5 to write an equivalent product. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, factor out 4/5 from the expression (4/5)k - 12/5 to write an equivalent product. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-reteach", title: "Work with linear expressions: another way in",
     skillId: S_ccssMath7EeA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-1","steps"],
@@ -178,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "Picture an area-model rectangle divided into two rooms when expanding a rational multiplier: place the outside factor along the left edge and each term inside the parentheses across the top with its own sign attached. For -3(2n - 5), the left room holds (-3)(2n) = -6n and the right room holds (-3)(-5) = +15, preventing dropped negatives. Before combining like terms, box every variable term together with the sign immediately in front of it, and circle every constant term separately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture an area-model rectangle divided into two rooms when expanding a rational multiplier: place the outside factor along the left edge and each term inside the parentheses across the top with its own sign attached. For -3(2n - 5), the left room holds (-3)(2n) = -6n and the right room holds (-3)(-5) = +15, preventing dropped negatives. Before combining like terms, box every variable term together with the sign immediately in front of it, and circle every constant term separately. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture an area-model rectangle divided into two rooms when expanding a rational multiplier: place the outside factor along the left edge and each term inside the parentheses across the top with its own sign attached. For -3(2n - 5), the left room holds (-3)(2n) = -6n and the right room holds (-3)(-5) = +15, preventing dropped negatives. Before combining like terms, box every variable term together with the sign immediately in front of it, and circle every constant term separately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture an area-model rectangle divided into two rooms when expanding a rational multiplier: place the outside factor along the left edge and each term inside the parentheses across the top with its own sign attached. For -3(2n - 5), the left room holds (-3)(2n) = -6n and the right room holds (-3)(-5) = +15, preventing dropped negatives. Before combining like terms, box every variable term together with the sign immediately in front of it, and circle every constant term separately.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-transfer", title: "Work with linear expressions: in a woodworking shop",
     skillId: S_ccssMath7EeA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -191,10 +180,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular tabletop has length 3.5w + 4 inches and width 1.5w - 1 inches. Which simplified expression represents the tabletop's perimeter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular tabletop has length 3.5w + 4 inches and width 1.5w - 1 inches. Which simplified expression represents the tabletop's perimeter? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular tabletop has length 3.5w + 4 inches and width 1.5w - 1 inches. Which simplified expression represents the tabletop's perimeter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, a rectangular tabletop has length 3.5w + 4 inches and width 1.5w - 1 inches. Which simplified expression represents the tabletop's perimeter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-1-show", title: "Work with linear expressions: show what you know",
     skillId: S_ccssMath7EeA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-1","rubric-cards","help-cards"],
@@ -204,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "Expand and combine like terms to write (-3/2)(4n + 10) + 8n - 1 in simplest linear form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand and combine like terms to write (-3/2)(4n + 10) + 8n - 1 in simplest linear form. Answer with a single key word, number, tap, or card choice.",
-    "Expand and combine like terms to write (-3/2)(4n + 10) + 8n - 1 in simplest linear form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards on the desk, expand and combine like terms to write (-3/2)(4n + 10) + 8n - 1 in simplest linear form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-instruction", title: "Rewrite to reveal: worked example",
     skillId: S_ccssMath7EeA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-2","steps"],
@@ -215,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Rewriting an expression in an equivalent form reveals how the quantities in a problem truly relate. Suppose a jacket priced at p dollars goes on sale for 15% off, modeled by p - 0.15p. Factoring out p turns p - 0.15p into (1 - 0.15)p = 0.85p, immediately revealing that a 15% discount means paying 85% of the original price in a single multiplication. Likewise, rewriting subtotal plus 8% sales tax from a + 0.08a into 1.08a shows that an 8% increase multiplies the original value by 1.08. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rewriting an expression in an equivalent form reveals how the quantities in a problem truly relate. Suppose a jacket priced at p dollars goes on sale for 15% off, modeled by p - 0.15p. Factoring out p turns p - 0.15p into (1 - 0.15)p = 0.85p, immediately revealing that a 15% discount means paying 85% of the original price in a single multiplication. Likewise, rewriting subtotal plus 8% sales tax from a + 0.08a into 1.08a shows that an 8% increase multiplies the original value by 1.08. Listen or read along; use a key word, tap, or card when ready.",
-    "Rewriting an expression in an equivalent form reveals how the quantities in a problem truly relate. Suppose a jacket priced at p dollars goes on sale for 15% off, modeled by p - 0.15p. Factoring out p turns p - 0.15p into (1 - 0.15)p = 0.85p, immediately revealing that a 15% discount means paying 85% of the original price in a single multiplication. Likewise, rewriting subtotal plus 8% sales tax from a + 0.08a into 1.08a shows that an 8% increase multiplies the original value by 1.08. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Rewriting an expression in an equivalent form reveals how the quantities in a problem truly relate. Suppose a jacket priced at p dollars goes on sale for 15% off, modeled by p - 0.15p. Factoring out p turns p - 0.15p into (1 - 0.15)p = 0.85p, immediately revealing that a 15% discount means paying 85% of the original price in a single multiplication. Likewise, rewriting subtotal plus 8% sales tax from a + 0.08a into 1.08a shows that an 8% increase multiplies the original value by 1.08.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-guided", title: "Rewrite to reveal: guided practice",
     skillId: S_ccssMath7EeA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-2","steps"],
@@ -227,10 +210,8 @@ const activities: Activity[] = [
   }, [
     "A bookstore increases the price b of a hardcover novel by 12%, written as b + 0.12b. Which equivalent expression shows the single multiplier applied to b? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bookstore increases the price b of a hardcover novel by 12%, written as b + 0.12b. Which equivalent expression shows the single multiplier applied to b? Answer with a single key word, number, tap, or card choice.",
-    "A bookstore increases the price b of a hardcover novel by 12%, written as b + 0.12b. Which equivalent expression shows the single multiplier applied to b? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, a bookstore increases the price b of a hardcover novel by 12%, written as b + 0.12b. Which equivalent expression shows the single multiplier applied to b? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-independent", title: "Rewrite to reveal: independent check",
     skillId: S_ccssMath7EeA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-2"],
@@ -239,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "An electronics shop marks down an item priced at c dollars by 25%, represented by c - 0.25c. What relationship becomes immediately clear when this expression is rewritten as 0.75c? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An electronics shop marks down an item priced at c dollars by 25%, represented by c - 0.25c. What relationship becomes immediately clear when this expression is rewritten as 0.75c? Answer with a single key word, number, tap, or card choice.",
-    "An electronics shop marks down an item priced at c dollars by 25%, represented by c - 0.25c. What relationship becomes immediately clear when this expression is rewritten as 0.75c? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, an electronics shop marks down an item priced at c dollars by 25%, represented by c - 0.25c. What relationship becomes immediately clear when this expression is rewritten as 0.75c? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-match", title: "Rewrite to reveal: sort and match",
     skillId: S_ccssMath7EeA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-2"],
@@ -256,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "Match each rewritten expression to the real-world relationship its form makes transparent. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each rewritten expression to the real-world relationship its form makes transparent. Tap, slide, or name each matching pair.",
-    "Match each rewritten expression to the real-world relationship its form makes transparent. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, match each rewritten expression to the real-world relationship its form makes transparent. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-check", title: "Rewrite to reveal: formative check",
     skillId: S_ccssMath7EeA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-2","rubric-cards"],
@@ -268,10 +245,8 @@ const activities: Activity[] = [
   }, [
     "Each side of a square garden of length s is extended by 3 feet, giving perimeter (s + 3) + (s + 3) + (s + 3) + (s + 3) = 4s + 12. What fact does the form 4s + 12 highlight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Each side of a square garden of length s is extended by 3 feet, giving perimeter (s + 3) + (s + 3) + (s + 3) + (s + 3) = 4s + 12. What fact does the form 4s + 12 highlight? Answer with a single key word, number, tap, or card choice.",
-    "Each side of a square garden of length s is extended by 3 feet, giving perimeter (s + 3) + (s + 3) + (s + 3) + (s + 3) = 4s + 12. What fact does the form 4s + 12 highlight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, each side of a square garden of length s is extended by 3 feet, giving perimeter (s + 3) + (s + 3) + (s + 3) + (s + 3) = 4s + 12. What fact does the form 4s + 12 highlight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-reteach", title: "Rewrite to reveal: another way in",
     skillId: S_ccssMath7EeA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-a-2","steps"],
@@ -279,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "Treat a lone variable like x as 1x, or 100% of the starting quantity, whenever percents enter an expression. Draw a 100% tape diagram split into parts: adding 0.18x attaches an 18% block to make a 118% bar (1.18x), while subtracting 0.30x trims off a 30% block to leave a 70% bar (0.70x). Two equivalent expressions always produce the exact same number for any test value you plug in, yet one form often exposes the shortcut or rate at a glance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a lone variable like x as 1x, or 100% of the starting quantity, whenever percents enter an expression. Draw a 100% tape diagram split into parts: adding 0.18x attaches an 18% block to make a 118% bar (1.18x), while subtracting 0.30x trims off a 30% block to leave a 70% bar (0.70x). Two equivalent expressions always produce the exact same number for any test value you plug in, yet one form often exposes the shortcut or rate at a glance. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a lone variable like x as 1x, or 100% of the starting quantity, whenever percents enter an expression. Draw a 100% tape diagram split into parts: adding 0.18x attaches an 18% block to make a 118% bar (1.18x), while subtracting 0.30x trims off a 30% block to leave a 70% bar (0.70x). Two equivalent expressions always produce the exact same number for any test value you plug in, yet one form often exposes the shortcut or rate at a glance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a lone variable like x as 1x, or 100% of the starting quantity, whenever percents enter an expression. Draw a 100% tape diagram split into parts: adding 0.18x attaches an 18% block to make a 118% bar (1.18x), while subtracting 0.30x trims off a 30% block to leave a 70% bar (0.70x). Two equivalent expressions always produce the exact same number for any test value you plug in, yet one form often exposes the shortcut or rate at a glance.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-transfer", title: "Rewrite to reveal: at a neighborhood cafe",
     skillId: S_ccssMath7EeA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -292,10 +265,8 @@ const activities: Activity[] = [
   }, [
     "A receipt models a dinner bill t plus an 18% gratuity as t + 0.18t. Which equivalent form calculates the final amount in one multiplication? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A receipt models a dinner bill t plus an 18% gratuity as t + 0.18t. Which equivalent form calculates the final amount in one multiplication? Answer with a single key word, number, tap, or card choice.",
-    "A receipt models a dinner bill t plus an 18% gratuity as t + 0.18t. Which equivalent form calculates the final amount in one multiplication? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, a receipt models a dinner bill t plus an 18% gratuity as t + 0.18t. Which equivalent form calculates the final amount in one multiplication? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-a-2-show", title: "Rewrite to reveal: show what you know",
     skillId: S_ccssMath7EeA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-a-2","rubric-cards","help-cards"],
@@ -305,10 +276,8 @@ const activities: Activity[] = [
   }, [
     "A bike shop discounts a helmet priced at h dollars by 30% and then applies 10% tax to the sale price, modeled by 1.10(0.70h). When simplified to 0.77h, what single net change from the initial price does 0.77h reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bike shop discounts a helmet priced at h dollars by 30% and then applies 10% tax to the sale price, modeled by 1.10(0.70h). When simplified to 0.77h, what single net change from the initial price does 0.77h reveal? Answer with a single key word, number, tap, or card choice.",
-    "A bike shop discounts a helmet priced at h dollars by 30% and then applies 10% tax to the sale price, modeled by 1.10(0.70h). When simplified to 0.77h, what single net change from the initial price does 0.77h reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards on the desk, a bike shop discounts a helmet priced at h dollars by 30% and then applies 10% tax to the sale price, modeled by 1.10(0.70h). When simplified to 0.77h, what single net change from the initial price does 0.77h reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-instruction", title: "Multi-step problems in any number form: worked example",
     skillId: S_ccssMath7EeB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-3","steps"],
@@ -316,10 +285,8 @@ const activities: Activity[] = [
   }, [
     "Multi-step problems often mix fractions, decimals, percents, and negative numbers, so choosing a single convenient form keeps every step clean. Suppose a technician earns $24.50 per hour, receives a 10% raise, and works 4 1/2 hours. Convert 4 1/2 to 4.5, compute the new wage $24.50 × 1.10 = $26.95, and multiply 26.95 × 4.5 = $121.275 (rounding to $121.28). Always run a quick mental estimate—here $27 × 4.5 = $121.50—to verify the decimal point and sign before locking in an answer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multi-step problems often mix fractions, decimals, percents, and negative numbers, so choosing a single convenient form keeps every step clean. Suppose a technician earns $24.50 per hour, receives a 10% raise, and works 4 1/2 hours. Convert 4 1/2 to 4.5, compute the new wage $24.50 × 1.10 = $26.95, and multiply 26.95 × 4.5 = $121.275 (rounding to $121.28). Always run a quick mental estimate—here $27 × 4.5 = $121.50—to verify the decimal point and sign before locking in an answer. Listen or read along; use a key word, tap, or card when ready.",
-    "Multi-step problems often mix fractions, decimals, percents, and negative numbers, so choosing a single convenient form keeps every step clean. Suppose a technician earns $24.50 per hour, receives a 10% raise, and works 4 1/2 hours. Convert 4 1/2 to 4.5, compute the new wage $24.50 × 1.10 = $26.95, and multiply 26.95 × 4.5 = $121.275 (rounding to $121.28). Always run a quick mental estimate—here $27 × 4.5 = $121.50—to verify the decimal point and sign before locking in an answer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification mirroring the lesson board while reading aloud; no response is required yet. Say: Multi-step problems often mix fractions, decimals, percents, and negative numbers, so choosing a single convenient form keeps every step clean. Suppose a technician earns $24.50 per hour, receives a 10% raise, and works 4 1/2 hours. Convert 4 1/2 to 4.5, compute the new wage $24.50 × 1.10 = $26.95, and multiply 26.95 × 4.5 = $121.275 (rounding to $121.28). Always run a quick mental estimate—here $27 × 4.5 = $121.50—to verify the decimal point and sign before locking in an answer.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-guided", title: "Multi-step problems in any number form: guided practice",
     skillId: S_ccssMath7EeB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-3","steps"],
@@ -328,10 +295,8 @@ const activities: Activity[] = [
   }, [
     "A plumber cuts three equal sections of copper tubing, each 1 3/4 feet long, from an 8.5-foot pipe. How many feet of pipe remain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A plumber cuts three equal sections of copper tubing, each 1 3/4 feet long, from an 8.5-foot pipe. How many feet of pipe remain? Answer with a single key word, number, tap, or card choice.",
-    "A plumber cuts three equal sections of copper tubing, each 1 3/4 feet long, from an 8.5-foot pipe. How many feet of pipe remain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, a plumber cuts three equal sections of copper tubing, each 1 3/4 feet long, from an 8.5-foot pipe. How many feet of pipe remain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-independent", title: "Multi-step problems in any number form: independent check",
     skillId: S_ccssMath7EeB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-3"],
@@ -340,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "A pastry chef buys 2 1/2 pounds of sliced almonds at $6.40 per pound and applies a 15% discount coupon to the almond subtotal. What is the discounted total? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A pastry chef buys 2 1/2 pounds of sliced almonds at $6.40 per pound and applies a 15% discount coupon to the almond subtotal. What is the discounted total? Answer with a single key word, number, tap, or card choice.",
-    "A pastry chef buys 2 1/2 pounds of sliced almonds at $6.40 per pound and applies a 15% discount coupon to the almond subtotal. What is the discounted total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, a pastry chef buys 2 1/2 pounds of sliced almonds at $6.40 per pound and applies a 15% discount coupon to the almond subtotal. What is the discounted total? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-match", title: "Multi-step problems in any number form: sort and match",
     skillId: S_ccssMath7EeB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-3"],
@@ -357,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "Match each mixed-form expression on the left to its exact decimal value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mixed-form expression on the left to its exact decimal value on the right. Tap, slide, or name each matching pair.",
-    "Match each mixed-form expression on the left to its exact decimal value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, match each mixed-form expression on the left to its exact decimal value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-check", title: "Multi-step problems in any number form: formative check",
     skillId: S_ccssMath7EeB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-3","rubric-cards"],
@@ -369,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "A canyon trail begins at -12.5 meters relative to a ranger station, climbs 18 3/4 meters to a ridge, and then descends 4.5 meters to a campsite. What is the campsite's elevation relative to the station? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A canyon trail begins at -12.5 meters relative to a ranger station, climbs 18 3/4 meters to a ridge, and then descends 4.5 meters to a campsite. What is the campsite's elevation relative to the station? Answer with a single key word, number, tap, or card choice.",
-    "A canyon trail begins at -12.5 meters relative to a ranger station, climbs 18 3/4 meters to a ridge, and then descends 4.5 meters to a campsite. What is the campsite's elevation relative to the station? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, a canyon trail begins at -12.5 meters relative to a ranger station, climbs 18 3/4 meters to a ridge, and then descends 4.5 meters to a campsite. What is the campsite's elevation relative to the station? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-reteach", title: "Multi-step problems in any number form: another way in",
     skillId: S_ccssMath7EeB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-3","steps"],
@@ -380,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "Before calculating a long problem, scan all numbers and convert them into the friendliest shared form—usually decimals when money or percents appear, or common fractions when repeating decimals like 1/3 show up. Break the story into numbered micro-steps with units written beside each intermediate answer. Finish by rounding every input to a friendly benchmark and checking whether your exact result sits in the right ballpark with the right positive or negative sign. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before calculating a long problem, scan all numbers and convert them into the friendliest shared form—usually decimals when money or percents appear, or common fractions when repeating decimals like 1/3 show up. Break the story into numbered micro-steps with units written beside each intermediate answer. Finish by rounding every input to a friendly benchmark and checking whether your exact result sits in the right ballpark with the right positive or negative sign. Listen or read along; use a key word, tap, or card when ready.",
-    "Before calculating a long problem, scan all numbers and convert them into the friendliest shared form—usually decimals when money or percents appear, or common fractions when repeating decimals like 1/3 show up. Break the story into numbered micro-steps with units written beside each intermediate answer. Finish by rounding every input to a friendly benchmark and checking whether your exact result sits in the right ballpark with the right positive or negative sign. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification mirroring the lesson board while reading aloud; no response is required yet. Say: Before calculating a long problem, scan all numbers and convert them into the friendliest shared form—usually decimals when money or percents appear, or common fractions when repeating decimals like 1/3 show up. Break the story into numbered micro-steps with units written beside each intermediate answer. Finish by rounding every input to a friendly benchmark and checking whether your exact result sits in the right ballpark with the right positive or negative sign.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-transfer", title: "Multi-step problems in any number form: in a school print shop",
     skillId: S_ccssMath7EeB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -393,10 +350,8 @@ const activities: Activity[] = [
   }, [
     "A newsletter page is 11.5 inches wide with a 3/4-inch margin on both the left and right edges. The remaining printable space is divided into 2 equal columns. How wide is each column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A newsletter page is 11.5 inches wide with a 3/4-inch margin on both the left and right edges. The remaining printable space is divided into 2 equal columns. How wide is each column? Answer with a single key word, number, tap, or card choice.",
-    "A newsletter page is 11.5 inches wide with a 3/4-inch margin on both the left and right edges. The remaining printable space is divided into 2 equal columns. How wide is each column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, a newsletter page is 11.5 inches wide with a 3/4-inch margin on both the left and right edges. The remaining printable space is divided into 2 equal columns. How wide is each column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-3-show", title: "Multi-step problems in any number form: show what you know",
     skillId: S_ccssMath7EeB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-3","rubric-cards","help-cards"],
@@ -406,10 +361,8 @@ const activities: Activity[] = [
   }, [
     "A cross-country runner logs 16 miles in Week 1, raises that total by 25% in Week 2, and then trims Week 2's total by 1/4 during recovery Week 3. How many miles does the runner cover in Week 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cross-country runner logs 16 miles in Week 1, raises that total by 25% in Week 2, and then trims Week 2's total by 1/4 during recovery Week 3. How many miles does the runner cover in Week 3? Answer with a single key word, number, tap, or card choice.",
-    "A cross-country runner logs 16 miles in Week 1, raises that total by 25% in Week 2, and then trims Week 2's total by 1/4 during recovery Week 3. How many miles does the runner cover in Week 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification on the desk, a cross-country runner logs 16 miles in Week 1, raises that total by 25% in Week 2, and then trims Week 2's total by 1/4 during recovery Week 3. How many miles does the runner cover in Week 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-instruction", title: "Two-step equations from stories: worked example",
     skillId: S_ccssMath7EeB4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4a","steps"],
@@ -417,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "Real-world totals built from a repeating rate and a fixed fee translate cleanly into two-step equations of the forms px + q = r or p(x + q) = r. Suppose a robotics club rents a workshop for $45 plus $12.50 per kit and spends $195 total: write 12.5k + 45 = 195, subtract 45 to get 12.5k = 150, and divide by 12.5 to find k = 12 kits. Notice this mirrors the arithmetic sequence (195 - 45) ÷ 12.5 = 12—the exact same inverse operations. For grouped forms like 3(x + 4) = 27, dividing both sides by 3 first gives x + 4 = 9, leading straight to x = 5. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real-world totals built from a repeating rate and a fixed fee translate cleanly into two-step equations of the forms px + q = r or p(x + q) = r. Suppose a robotics club rents a workshop for $45 plus $12.50 per kit and spends $195 total: write 12.5k + 45 = 195, subtract 45 to get 12.5k = 150, and divide by 12.5 to find k = 12 kits. Notice this mirrors the arithmetic sequence (195 - 45) ÷ 12.5 = 12—the exact same inverse operations. For grouped forms like 3(x + 4) = 27, dividing both sides by 3 first gives x + 4 = 9, leading straight to x = 5. Listen or read along; use a key word, tap, or card when ready.",
-    "Real-world totals built from a repeating rate and a fixed fee translate cleanly into two-step equations of the forms px + q = r or p(x + q) = r. Suppose a robotics club rents a workshop for $45 plus $12.50 per kit and spends $195 total: write 12.5k + 45 = 195, subtract 45 to get 12.5k = 150, and divide by 12.5 to find k = 12 kits. Notice this mirrors the arithmetic sequence (195 - 45) ÷ 12.5 = 12—the exact same inverse operations. For grouped forms like 3(x + 4) = 27, dividing both sides by 3 first gives x + 4 = 9, leading straight to x = 5. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Real-world totals built from a repeating rate and a fixed fee translate cleanly into two-step equations of the forms px + q = r or p(x + q) = r. Suppose a robotics club rents a workshop for $45 plus $12.50 per kit and spends $195 total: write 12.5k + 45 = 195, subtract 45 to get 12.5k = 150, and divide by 12.5 to find k = 12 kits. Notice this mirrors the arithmetic sequence (195 - 45) ÷ 12.5 = 12—the exact same inverse operations. For grouped forms like 3(x + 4) = 27, dividing both sides by 3 first gives x + 4 = 9, leading straight to x = 5.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-guided", title: "Two-step equations from stories: guided practice",
     skillId: S_ccssMath7EeB4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4a","steps"],
@@ -429,10 +380,8 @@ const activities: Activity[] = [
   }, [
     "A music service charges a $14 setup fee plus $8.50 per month. If Devon spent $82 in all, which equation models the number of months m, and what is m? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A music service charges a $14 setup fee plus $8.50 per month. If Devon spent $82 in all, which equation models the number of months m, and what is m? Answer with a single key word, number, tap, or card choice.",
-    "A music service charges a $14 setup fee plus $8.50 per month. If Devon spent $82 in all, which equation models the number of months m, and what is m? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, a music service charges a $14 setup fee plus $8.50 per month. If Devon spent $82 in all, which equation models the number of months m, and what is m? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-independent", title: "Two-step equations from stories: independent check",
     skillId: S_ccssMath7EeB4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4a"],
@@ -441,10 +390,8 @@ const activities: Activity[] = [
   }, [
     "Solve the grouped two-step equation 4(n - 3.5) = 22 for the variable n. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the grouped two-step equation 4(n - 3.5) = 22 for the variable n. Answer with a single key word, number, tap, or card choice.",
-    "Solve the grouped two-step equation 4(n - 3.5) = 22 for the variable n. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, solve the grouped two-step equation 4(n - 3.5) = 22 for the variable n. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-match", title: "Two-step equations from stories: sort and match",
     skillId: S_ccssMath7EeB4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4a"],
@@ -458,10 +405,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-step linear equation on the left to the exact value of x that balances both sides. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-step linear equation on the left to the exact value of x that balances both sides. Tap, slide, or name each matching pair.",
-    "Match each two-step linear equation on the left to the exact value of x that balances both sides. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, match each two-step linear equation on the left to the exact value of x that balances both sides. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-check", title: "Two-step equations from stories: formative check",
     skillId: S_ccssMath7EeB4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4a","rubric-cards"],
@@ -470,10 +415,8 @@ const activities: Activity[] = [
   }, [
     "Four friends split a cabin rental equally, and each person also buys a $15 park pass, making their combined cost $260. Using 4(c + 15) = 260, what is one person's cabin share c? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four friends split a cabin rental equally, and each person also buys a $15 park pass, making their combined cost $260. Using 4(c + 15) = 260, what is one person's cabin share c? Answer with a single key word, number, tap, or card choice.",
-    "Four friends split a cabin rental equally, and each person also buys a $15 park pass, making their combined cost $260. Using 4(c + 15) = 260, what is one person's cabin share c? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, four friends split a cabin rental equally, and each person also buys a $15 park pass, making their combined cost $260. Using 4(c + 15) = 260, what is one person's cabin share c? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-reteach", title: "Two-step equations from stories: another way in",
     skillId: S_ccssMath7EeB4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4a","steps"],
@@ -481,10 +424,8 @@ const activities: Activity[] = [
   }, [
     "Draw a tape diagram to compare the two structures: for px + q = r, sketch p equal boxes labeled x plus one extra box labeled q spanning total r; remove the extra box q first, then split what remains into p equal shares. For p(x + q) = r, sketch p identical bundled boxes each holding (x + q) spanning total r; divide the total r into p equal bundles first, then take away q from one bundle. Always plug your answer back into the original story to confirm every dollar or unit matches. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a tape diagram to compare the two structures: for px + q = r, sketch p equal boxes labeled x plus one extra box labeled q spanning total r; remove the extra box q first, then split what remains into p equal shares. For p(x + q) = r, sketch p identical bundled boxes each holding (x + q) spanning total r; divide the total r into p equal bundles first, then take away q from one bundle. Always plug your answer back into the original story to confirm every dollar or unit matches. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a tape diagram to compare the two structures: for px + q = r, sketch p equal boxes labeled x plus one extra box labeled q spanning total r; remove the extra box q first, then split what remains into p equal shares. For p(x + q) = r, sketch p identical bundled boxes each holding (x + q) spanning total r; divide the total r into p equal bundles first, then take away q from one bundle. Always plug your answer back into the original story to confirm every dollar or unit matches. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a tape diagram to compare the two structures: for px + q = r, sketch p equal boxes labeled x plus one extra box labeled q spanning total r; remove the extra box q first, then split what remains into p equal shares. For p(x + q) = r, sketch p identical bundled boxes each holding (x + q) spanning total r; divide the total r into p equal bundles first, then take away q from one bundle. Always plug your answer back into the original story to confirm every dollar or unit matches.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-transfer", title: "Two-step equations from stories: planning a class banquet",
     skillId: S_ccssMath7EeB4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -494,10 +435,8 @@ const activities: Activity[] = [
   }, [
     "A caterer charges a $120 setup fee plus $9.75 per guest, and the class treasury has $432 budgeted. How many guests can the class invite? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A caterer charges a $120 setup fee plus $9.75 per guest, and the class treasury has $432 budgeted. How many guests can the class invite? Answer with a single key word, number, tap, or card choice.",
-    "A caterer charges a $120 setup fee plus $9.75 per guest, and the class treasury has $432 budgeted. How many guests can the class invite? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, a caterer charges a $120 setup fee plus $9.75 per guest, and the class treasury has $432 budgeted. How many guests can the class invite? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4a-show", title: "Two-step equations from stories: show what you know",
     skillId: S_ccssMath7EeB4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4a","rubric-cards","help-cards"],
@@ -507,10 +446,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular community plot has length 14 meters, width w + 2.5 meters, and perimeter 45 meters. Solve 2(14) + 2(w + 2.5) = 45 to determine w. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular community plot has length 14 meters, width w + 2.5 meters, and perimeter 45 meters. Solve 2(14) + 2(w + 2.5) = 45 to determine w. Answer with a single key word, number, tap, or card choice.",
-    "A rectangular community plot has length 14 meters, width w + 2.5 meters, and perimeter 45 meters. Solve 2(14) + 2(w + 2.5) = 45 to determine w. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tape-diagram strips, two-step balance mats, algebraic-versus-arithmetic comparison cards, and dry-erase boards on the desk, a rectangular community plot has length 14 meters, width w + 2.5 meters, and perimeter 45 meters. Solve 2(14) + 2(w + 2.5) = 45 to determine w. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-instruction", title: "Two-step inequalities from stories: worked example",
     skillId: S_ccssMath7EeB4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4b","steps"],
@@ -518,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Two-step inequalities model real-world limits such as budgets ('at most', <=) or fundraising targets ('more than', >). Suppose an organizer has $250 to spend on $15 posters after paying $40 for mounting supplies: 15p + 40 <= 250 gives 15p <= 210, so p <= 14. On a number line, plot a closed circle at 14 (since 14 is included) and shade left; in context, up to 14 whole posters fit the budget. Watch the critical sign-flip rule: multiplying or dividing both sides by a negative number reverses the inequality symbol—for instance, -3x + 6 > 18 gives -3x > 12, so x < -4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two-step inequalities model real-world limits such as budgets ('at most', <=) or fundraising targets ('more than', >). Suppose an organizer has $250 to spend on $15 posters after paying $40 for mounting supplies: 15p + 40 <= 250 gives 15p <= 210, so p <= 14. On a number line, plot a closed circle at 14 (since 14 is included) and shade left; in context, up to 14 whole posters fit the budget. Watch the critical sign-flip rule: multiplying or dividing both sides by a negative number reverses the inequality symbol—for instance, -3x + 6 > 18 gives -3x > 12, so x < -4. Listen or read along; use a key word, tap, or card when ready.",
-    "Two-step inequalities model real-world limits such as budgets ('at most', <=) or fundraising targets ('more than', >). Suppose an organizer has $250 to spend on $15 posters after paying $40 for mounting supplies: 15p + 40 <= 250 gives 15p <= 210, so p <= 14. On a number line, plot a closed circle at 14 (since 14 is included) and shade left; in context, up to 14 whole posters fit the budget. Watch the critical sign-flip rule: multiplying or dividing both sides by a negative number reverses the inequality symbol—for instance, -3x + 6 > 18 gives -3x > 12, so x < -4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Two-step inequalities model real-world limits such as budgets ('at most', <=) or fundraising targets ('more than', >). Suppose an organizer has $250 to spend on $15 posters after paying $40 for mounting supplies: 15p + 40 <= 250 gives 15p <= 210, so p <= 14. On a number line, plot a closed circle at 14 (since 14 is included) and shade left; in context, up to 14 whole posters fit the budget. Watch the critical sign-flip rule: multiplying or dividing both sides by a negative number reverses the inequality symbol—for instance, -3x + 6 > 18 gives -3x > 12, so x < -4.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-guided", title: "Two-step inequalities from stories: guided practice",
     skillId: S_ccssMath7EeB4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4b","steps"],
@@ -530,10 +465,8 @@ const activities: Activity[] = [
   }, [
     "A rideshare charges a $3.50 base fare plus $2.25 per mile, and Lena can spend at most $21.50. Which inequality and solution give the miles m she can ride? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rideshare charges a $3.50 base fare plus $2.25 per mile, and Lena can spend at most $21.50. Which inequality and solution give the miles m she can ride? Answer with a single key word, number, tap, or card choice.",
-    "A rideshare charges a $3.50 base fare plus $2.25 per mile, and Lena can spend at most $21.50. Which inequality and solution give the miles m she can ride? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, a rideshare charges a $3.50 base fare plus $2.25 per mile, and Lena can spend at most $21.50. Which inequality and solution give the miles m she can ride? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-independent", title: "Two-step inequalities from stories: independent check",
     skillId: S_ccssMath7EeB4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4b"],
@@ -542,10 +475,8 @@ const activities: Activity[] = [
   }, [
     "Solve the inequality -4x + 9 > 29 and select the matching number-line graph description. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the inequality -4x + 9 > 29 and select the matching number-line graph description. Answer with a single key word, number, tap, or card choice.",
-    "Solve the inequality -4x + 9 > 29 and select the matching number-line graph description. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, solve the inequality -4x + 9 > 29 and select the matching number-line graph description. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-match", title: "Two-step inequalities from stories: sort and match",
     skillId: S_ccssMath7EeB4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4b"],
@@ -559,10 +490,8 @@ const activities: Activity[] = [
   }, [
     "Match each inequality solution set on the left to its exact number-line graph description on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each inequality solution set on the left to its exact number-line graph description on the right. Tap, slide, or name each matching pair.",
-    "Match each inequality solution set on the left to its exact number-line graph description on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, match each inequality solution set on the left to its exact number-line graph description on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-check", title: "Two-step inequalities from stories: formative check",
     skillId: S_ccssMath7EeB4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4b","rubric-cards"],
@@ -571,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "A sales rep earns $180 weekly base pay plus $12 per phone sold and wants to exceed $360 this week. Solving 12s + 180 > 360 gives s > 15. What is the smallest whole number of phones she must sell? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sales rep earns $180 weekly base pay plus $12 per phone sold and wants to exceed $360 this week. Solving 12s + 180 > 360 gives s > 15. What is the smallest whole number of phones she must sell? Answer with a single key word, number, tap, or card choice.",
-    "A sales rep earns $180 weekly base pay plus $12 per phone sold and wants to exceed $360 this week. Solving 12s + 180 > 360 gives s > 15. What is the smallest whole number of phones she must sell? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, a sales rep earns $180 weekly base pay plus $12 per phone sold and wants to exceed $360 this week. Solving 12s + 180 > 360 gives s > 15. What is the smallest whole number of phones she must sell? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-reteach", title: "Two-step inequalities from stories: another way in",
     skillId: S_ccssMath7EeB4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ee-b-4b","steps"],
@@ -582,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Test why dividing by a negative flips an inequality using plain numbers: 2 < 5 is true, yet multiplying both sides by -1 turns them into -2 and -5, where -2 > -5 because -2 sits farther right on the number line! After solving any inequality, pick one test number from your shaded region (like 0 when available) and substitute it into the ORIGINAL inequality. If the test value makes the original statement true, your shading direction is locked in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test why dividing by a negative flips an inequality using plain numbers: 2 < 5 is true, yet multiplying both sides by -1 turns them into -2 and -5, where -2 > -5 because -2 sits farther right on the number line! After solving any inequality, pick one test number from your shaded region (like 0 when available) and substitute it into the ORIGINAL inequality. If the test value makes the original statement true, your shading direction is locked in. Listen or read along; use a key word, tap, or card when ready.",
-    "Test why dividing by a negative flips an inequality using plain numbers: 2 < 5 is true, yet multiplying both sides by -1 turns them into -2 and -5, where -2 > -5 because -2 sits farther right on the number line! After solving any inequality, pick one test number from your shaded region (like 0 when available) and substitute it into the ORIGINAL inequality. If the test value makes the original statement true, your shading direction is locked in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Test why dividing by a negative flips an inequality using plain numbers: 2 < 5 is true, yet multiplying both sides by -1 turns them into -2 and -5, where -2 > -5 because -2 sits farther right on the number line! After solving any inequality, pick one test number from your shaded region (like 0 when available) and substitute it into the ORIGINAL inequality. If the test value makes the original statement true, your shading direction is locked in.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-transfer", title: "Two-step inequalities from stories: loading a cargo elevator",
     skillId: S_ccssMath7EeB4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -595,10 +520,8 @@ const activities: Activity[] = [
   }, [
     "A freight elevator carries at most 1,200 pounds. With a 165-pound operator inside, how many 45-pound crates can ride safely at once? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A freight elevator carries at most 1,200 pounds. With a 165-pound operator inside, how many 45-pound crates can ride safely at once? Answer with a single key word, number, tap, or card choice.",
-    "A freight elevator carries at most 1,200 pounds. With a 165-pound operator inside, how many 45-pound crates can ride safely at once? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, a freight elevator carries at most 1,200 pounds. With a 165-pound operator inside, how many 45-pound crates can ride safely at once? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ee-b-4b-show", title: "Two-step inequalities from stories: show what you know",
     skillId: S_ccssMath7EeB4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ee-b-4b","rubric-cards","help-cards"],
@@ -608,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "A school print card holds $20 and deducts $0.40 per color sheet. To keep at least $6 on the card, solve 20 - 0.40c >= 6 to describe the allowed sheet counts c. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school print card holds $20 and deducts $0.40 per color sheet. To keep at least $6 on the card, solve 20 - 0.40c >= 6 to describe the allowed sheet counts c. Answer with a single key word, number, tap, or card choice.",
-    "A school print card holds $20 and deducts $0.40 per color sheet. To keep at least $6 on the card, solve 20 - 0.40c >= 6 to describe the allowed sheet counts c. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful number-line graphing strips, open-and-closed dot counters, inequality constraint cards, and dry-erase boards on the desk, a school print card holds $20 and deducts $0.40 per color sheet. To keep at least $6 on the card, solve 20 - 0.40c >= 6 to describe the allowed sheet counts c. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-instruction", title: "Scale drawings: worked example",
     skillId: S_ccssMath7GA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-1","steps"],
@@ -619,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "A scale drawing keeps every angle unchanged and multiplies every linear dimension by one constant scale factor. On a blueprint with scale 1 cm : 4 m, a room drawn 5 cm by 3 cm has actual dimensions 20 m by 12 m and an actual area of 20 × 12 = 240 square meters. Notice that the drawing area is 15 square centimeters, and 15 × 4^2 = 15 × 16 = 240 because area scales by the SQUARE of the linear scale factor. To redraw that same 20 m wall at a new scale of 1 cm : 5 m, divide the actual length by the new scale: 20 ÷ 5 = 4 cm. Follow the worked example step by step; replay or pause any part before continuing.",
     "A scale drawing keeps every angle unchanged and multiplies every linear dimension by one constant scale factor. On a blueprint with scale 1 cm : 4 m, a room drawn 5 cm by 3 cm has actual dimensions 20 m by 12 m and an actual area of 20 × 12 = 240 square meters. Notice that the drawing area is 15 square centimeters, and 15 × 4^2 = 15 × 16 = 240 because area scales by the SQUARE of the linear scale factor. To redraw that same 20 m wall at a new scale of 1 cm : 5 m, divide the actual length by the new scale: 20 ÷ 5 = 4 cm. Listen or read along; use a key word, tap, or card when ready.",
-    "A scale drawing keeps every angle unchanged and multiplies every linear dimension by one constant scale factor. On a blueprint with scale 1 cm : 4 m, a room drawn 5 cm by 3 cm has actual dimensions 20 m by 12 m and an actual area of 20 × 12 = 240 square meters. Notice that the drawing area is 15 square centimeters, and 15 × 4^2 = 15 × 16 = 240 because area scales by the SQUARE of the linear scale factor. To redraw that same 20 m wall at a new scale of 1 cm : 5 m, divide the actual length by the new scale: 20 ÷ 5 = 4 cm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: A scale drawing keeps every angle unchanged and multiplies every linear dimension by one constant scale factor. On a blueprint with scale 1 cm : 4 m, a room drawn 5 cm by 3 cm has actual dimensions 20 m by 12 m and an actual area of 20 × 12 = 240 square meters. Notice that the drawing area is 15 square centimeters, and 15 × 4^2 = 15 × 16 = 240 because area scales by the SQUARE of the linear scale factor. To redraw that same 20 m wall at a new scale of 1 cm : 5 m, divide the actual length by the new scale: 20 ÷ 5 = 4 cm.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-guided", title: "Scale drawings: guided practice",
     skillId: S_ccssMath7GA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-1","steps"],
@@ -631,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "On a regional trail map with scale 2 inches : 5 miles, a cycling loop measures 6 inches long. What is the actual length of the loop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a regional trail map with scale 2 inches : 5 miles, a cycling loop measures 6 inches long. What is the actual length of the loop? Answer with a single key word, number, tap, or card choice.",
-    "On a regional trail map with scale 2 inches : 5 miles, a cycling loop measures 6 inches long. What is the actual length of the loop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, on a regional trail map with scale 2 inches : 5 miles, a cycling loop measures 6 inches long. What is the actual length of the loop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-independent", title: "Scale drawings: independent check",
     skillId: S_ccssMath7GA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-1"],
@@ -643,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "An architectural floor plan uses the scale 1 cm : 3 m, and a rectangular library measures 6 cm by 4 cm on the plan. What is the actual floor area of the library? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An architectural floor plan uses the scale 1 cm : 3 m, and a rectangular library measures 6 cm by 4 cm on the plan. What is the actual floor area of the library? Answer with a single key word, number, tap, or card choice.",
-    "An architectural floor plan uses the scale 1 cm : 3 m, and a rectangular library measures 6 cm by 4 cm on the plan. What is the actual floor area of the library? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, an architectural floor plan uses the scale 1 cm : 3 m, and a rectangular library measures 6 cm by 4 cm on the plan. What is the actual floor area of the library? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-match", title: "Scale drawings: sort and match",
     skillId: S_ccssMath7GA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-1"],
@@ -660,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "A 24-foot classroom wall is redrawn at four different scales. Match each drawing scale to the length of the wall on paper. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A 24-foot classroom wall is redrawn at four different scales. Match each drawing scale to the length of the wall on paper. Tap, slide, or name each matching pair.",
-    "A 24-foot classroom wall is redrawn at four different scales. Match each drawing scale to the length of the wall on paper. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, a 24-foot classroom wall is redrawn at four different scales. Match each drawing scale to the length of the wall on paper. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-check", title: "Scale drawings: formative check",
     skillId: S_ccssMath7GA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-1","rubric-cards"],
@@ -672,10 +585,8 @@ const activities: Activity[] = [
   }, [
     "A courtyard measures 8 cm long on a drawing with scale 1 cm : 5 m. If an architect redraws the same courtyard at a scale of 1 cm : 4 m, how long is the courtyard in the new drawing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A courtyard measures 8 cm long on a drawing with scale 1 cm : 5 m. If an architect redraws the same courtyard at a scale of 1 cm : 4 m, how long is the courtyard in the new drawing? Answer with a single key word, number, tap, or card choice.",
-    "A courtyard measures 8 cm long on a drawing with scale 1 cm : 5 m. If an architect redraws the same courtyard at a scale of 1 cm : 4 m, how long is the courtyard in the new drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, a courtyard measures 8 cm long on a drawing with scale 1 cm : 5 m. If an architect redraws the same courtyard at a scale of 1 cm : 4 m, how long is the courtyard in the new drawing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-reteach", title: "Scale drawings: another way in",
     skillId: S_ccssMath7GA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-1","steps"],
@@ -683,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Always convert lengths to actual sizes BEFORE computing actual area, and draw a quick sketch showing both width and length being multiplied. If each side of a 1 cm by 1 cm grid square represents 3 m by 3 m in real life, one grid square holds 3 × 3 = 9 actual square meters—never just 3! When changing from one scale drawing to a second scale drawing, treat the actual real-world size as the bridge: multiply by the first scale to reach actual size, then divide by the second scale to draw the new plan. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always convert lengths to actual sizes BEFORE computing actual area, and draw a quick sketch showing both width and length being multiplied. If each side of a 1 cm by 1 cm grid square represents 3 m by 3 m in real life, one grid square holds 3 × 3 = 9 actual square meters—never just 3! When changing from one scale drawing to a second scale drawing, treat the actual real-world size as the bridge: multiply by the first scale to reach actual size, then divide by the second scale to draw the new plan. Listen or read along; use a key word, tap, or card when ready.",
-    "Always convert lengths to actual sizes BEFORE computing actual area, and draw a quick sketch showing both width and length being multiplied. If each side of a 1 cm by 1 cm grid square represents 3 m by 3 m in real life, one grid square holds 3 × 3 = 9 actual square meters—never just 3! When changing from one scale drawing to a second scale drawing, treat the actual real-world size as the bridge: multiply by the first scale to reach actual size, then divide by the second scale to draw the new plan. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always convert lengths to actual sizes BEFORE computing actual area, and draw a quick sketch showing both width and length being multiplied. If each side of a 1 cm by 1 cm grid square represents 3 m by 3 m in real life, one grid square holds 3 × 3 = 9 actual square meters—never just 3! When changing from one scale drawing to a second scale drawing, treat the actual real-world size as the bridge: multiply by the first scale to reach actual size, then divide by the second scale to draw the new plan.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-transfer", title: "Scale drawings: designing a stage set",
     skillId: S_ccssMath7GA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -696,10 +605,8 @@ const activities: Activity[] = [
   }, [
     "On a theater blueprint with scale 1 inch : 6 feet, a triangular painted backdrop has base 4 inches and height 3 inches. What is the actual area of the backdrop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a theater blueprint with scale 1 inch : 6 feet, a triangular painted backdrop has base 4 inches and height 3 inches. What is the actual area of the backdrop? Answer with a single key word, number, tap, or card choice.",
-    "On a theater blueprint with scale 1 inch : 6 feet, a triangular painted backdrop has base 4 inches and height 3 inches. What is the actual area of the backdrop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, on a theater blueprint with scale 1 inch : 6 feet, a triangular painted backdrop has base 4 inches and height 3 inches. What is the actual area of the backdrop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-1-show", title: "Scale drawings: show what you know",
     skillId: S_ccssMath7GA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-1","rubric-cards","help-cards"],
@@ -709,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "A community pool plan uses scale 1 cm : 2.5 m and depicts the pool as a 10 cm by 6 cm rectangle. What are the pool's dimensions on a new diagram drawn at scale 1 cm : 5 m? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A community pool plan uses scale 1 cm : 2.5 m and depicts the pool as a 10 cm by 6 cm rectangle. What are the pool's dimensions on a new diagram drawn at scale 1 cm : 5 m? Answer with a single key word, number, tap, or card choice.",
-    "A community pool plan uses scale 1 cm : 2.5 m and depicts the pool as a 10 cm by 6 cm rectangle. What are the pool's dimensions on a new diagram drawn at scale 1 cm : 5 m? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metric and inch rulers, grid-paper blueprint sheets, scale-factor reference strips, and dry-erase boards on the desk, a community pool plan uses scale 1 cm : 2.5 m and depicts the pool as a 10 cm by 6 cm rectangle. What are the pool's dimensions on a new diagram drawn at scale 1 cm : 5 m? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-instruction", title: "When measures make a triangle: worked example",
     skillId: S_ccssMath7GA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-2","steps"],
@@ -720,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Given side and angle measurements can lock in exactly one unique triangle, allow infinitely many triangles, or make no triangle at all. By the Triangle Inequality Theorem, three side lengths form a triangle if and only if the two shorter sides add up to STRICTLY MORE than the longest side: 5 cm, 7 cm, and 11 cm work (5 + 7 = 12 > 11) and lock into one unique triangle, while 4 cm, 5 cm, and 9 cm lie flat (4 + 5 = 9) and form no triangle. Three angle measures form a triangle only if their sum equals 180°, and when they do (like 40°, 60°, and 80°), scaling produces infinitely many similar triangles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Given side and angle measurements can lock in exactly one unique triangle, allow infinitely many triangles, or make no triangle at all. By the Triangle Inequality Theorem, three side lengths form a triangle if and only if the two shorter sides add up to STRICTLY MORE than the longest side: 5 cm, 7 cm, and 11 cm work (5 + 7 = 12 > 11) and lock into one unique triangle, while 4 cm, 5 cm, and 9 cm lie flat (4 + 5 = 9) and form no triangle. Three angle measures form a triangle only if their sum equals 180°, and when they do (like 40°, 60°, and 80°), scaling produces infinitely many similar triangles. Listen or read along; use a key word, tap, or card when ready.",
-    "Given side and angle measurements can lock in exactly one unique triangle, allow infinitely many triangles, or make no triangle at all. By the Triangle Inequality Theorem, three side lengths form a triangle if and only if the two shorter sides add up to STRICTLY MORE than the longest side: 5 cm, 7 cm, and 11 cm work (5 + 7 = 12 > 11) and lock into one unique triangle, while 4 cm, 5 cm, and 9 cm lie flat (4 + 5 = 9) and form no triangle. Three angle measures form a triangle only if their sum equals 180°, and when they do (like 40°, 60°, and 80°), scaling produces infinitely many similar triangles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Given side and angle measurements can lock in exactly one unique triangle, allow infinitely many triangles, or make no triangle at all. By the Triangle Inequality Theorem, three side lengths form a triangle if and only if the two shorter sides add up to STRICTLY MORE than the longest side: 5 cm, 7 cm, and 11 cm work (5 + 7 = 12 > 11) and lock into one unique triangle, while 4 cm, 5 cm, and 9 cm lie flat (4 + 5 = 9) and form no triangle. Three angle measures form a triangle only if their sum equals 180°, and when they do (like 40°, 60°, and 80°), scaling produces infinitely many similar triangles.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-guided", title: "When measures make a triangle: guided practice",
     skillId: S_ccssMath7GA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-2","steps"],
@@ -732,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "Can three metal rods measuring 6 cm, 8 cm, and 15 cm be joined end to end to build a triangle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Can three metal rods measuring 6 cm, 8 cm, and 15 cm be joined end to end to build a triangle? Answer with a single key word, number, tap, or card choice.",
-    "Can three metal rods measuring 6 cm, 8 cm, and 15 cm be joined end to end to build a triangle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, can three metal rods measuring 6 cm, 8 cm, and 15 cm be joined end to end to build a triangle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-independent", title: "When measures make a triangle: independent check",
     skillId: S_ccssMath7GA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-2"],
@@ -744,10 +645,8 @@ const activities: Activity[] = [
   }, [
     "How many distinct non-congruent triangles can be drawn with interior angle measures of 50°, 60°, and 70°? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How many distinct non-congruent triangles can be drawn with interior angle measures of 50°, 60°, and 70°? Answer with a single key word, number, tap, or card choice.",
-    "How many distinct non-congruent triangles can be drawn with interior angle measures of 50°, 60°, and 70°? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, how many distinct non-congruent triangles can be drawn with interior angle measures of 50°, 60°, and 70°? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-match", title: "When measures make a triangle: sort and match",
     skillId: S_ccssMath7GA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-2"],
@@ -761,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "Match each set of geometric conditions on the left to the number of triangles it determines on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each set of geometric conditions on the left to the number of triangles it determines on the right. Tap, slide, or name each matching pair.",
-    "Match each set of geometric conditions on the left to the number of triangles it determines on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, match each set of geometric conditions on the left to the number of triangles it determines on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-check", title: "When measures make a triangle: formative check",
     skillId: S_ccssMath7GA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-2","rubric-cards"],
@@ -773,10 +670,8 @@ const activities: Activity[] = [
   }, [
     "Two beams of a triangular wooden truss measure 9 inches and 14 inches. Which measurement could be the length of the third beam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two beams of a triangular wooden truss measure 9 inches and 14 inches. Which measurement could be the length of the third beam? Answer with a single key word, number, tap, or card choice.",
-    "Two beams of a triangular wooden truss measure 9 inches and 14 inches. Which measurement could be the length of the third beam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, two beams of a triangular wooden truss measure 9 inches and 14 inches. Which measurement could be the length of the third beam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-reteach", title: "When measures make a triangle: another way in",
     skillId: S_ccssMath7GA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-2","steps"],
@@ -784,10 +679,8 @@ const activities: Activity[] = [
   }, [
     "Test three side lengths physically by laying the longest strip flat on a table and attaching the two shorter strips to its ends like swinging doors. If the two doors cannot reach each other—or barely touch straight across the bottom—no triangle rises off the table; only when their combined reach beats the base do they meet above it at one locked vertex. For angles, check the 180° sum first, and remember that knowing only angles sets the shape (like zooming a photo in and out) without pinning down the size. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test three side lengths physically by laying the longest strip flat on a table and attaching the two shorter strips to its ends like swinging doors. If the two doors cannot reach each other—or barely touch straight across the bottom—no triangle rises off the table; only when their combined reach beats the base do they meet above it at one locked vertex. For angles, check the 180° sum first, and remember that knowing only angles sets the shape (like zooming a photo in and out) without pinning down the size. Listen or read along; use a key word, tap, or card when ready.",
-    "Test three side lengths physically by laying the longest strip flat on a table and attaching the two shorter strips to its ends like swinging doors. If the two doors cannot reach each other—or barely touch straight across the bottom—no triangle rises off the table; only when their combined reach beats the base do they meet above it at one locked vertex. For angles, check the 180° sum first, and remember that knowing only angles sets the shape (like zooming a photo in and out) without pinning down the size. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Test three side lengths physically by laying the longest strip flat on a table and attaching the two shorter strips to its ends like swinging doors. If the two doors cannot reach each other—or barely touch straight across the bottom—no triangle rises off the table; only when their combined reach beats the base do they meet above it at one locked vertex. For angles, check the 180° sum first, and remember that knowing only angles sets the shape (like zooming a photo in and out) without pinning down the size.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-transfer", title: "When measures make a triangle: in a drafting studio",
     skillId: S_ccssMath7GA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -797,10 +690,8 @@ const activities: Activity[] = [
   }, [
     "A mechanical blueprint specifies two edges of 10 cm and 12 cm meeting at a 45° included angle between them. How many unique triangles fit these specifications? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mechanical blueprint specifies two edges of 10 cm and 12 cm meeting at a 45° included angle between them. How many unique triangles fit these specifications? Answer with a single key word, number, tap, or card choice.",
-    "A mechanical blueprint specifies two edges of 10 cm and 12 cm meeting at a 45° included angle between them. How many unique triangles fit these specifications? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, a mechanical blueprint specifies two edges of 10 cm and 12 cm meeting at a 45° included angle between them. How many unique triangles fit these specifications? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-2-show", title: "When measures make a triangle: show what you know",
     skillId: S_ccssMath7GA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-2","rubric-cards","help-cards"],
@@ -810,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A construction plan fixes a 6 cm base segment between a 40° angle on its left endpoint and a 75° angle on its right endpoint. Which statement accurately describes the resulting triangle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A construction plan fixes a 6 cm base segment between a 40° angle on its left endpoint and a 75° angle on its right endpoint. Which statement accurately describes the resulting triangle? Answer with a single key word, number, tap, or card choice.",
-    "A construction plan fixes a 6 cm base segment between a 40° angle on its left endpoint and a 75° angle on its right endpoint. Which statement accurately describes the resulting triangle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged straw-and-fastener side strips, protractors, metric rulers, and triangle-condition sorting cards on the desk, a construction plan fixes a 6 cm base segment between a 40° angle on its left endpoint and a 75° angle on its right endpoint. Which statement accurately describes the resulting triangle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-instruction", title: "Slice a solid: worked example",
     skillId: S_ccssMath7GA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-3","steps"],
@@ -821,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "A cross-section is the flat 2-D polygon exposed when a straight plane slices cleanly through a 3-D solid. Slicing a right rectangular prism parallel to its base produces a rectangle congruent to the base, and slicing perpendicular to its base also reveals a rectangle. Slicing a right square pyramid works differently because its four triangular faces taper toward the apex: a horizontal slice parallel to the square base exposes a smaller square, whereas a vertical slice straight down through the apex perpendicular to the base exposes an isosceles triangle. Follow the worked example step by step; replay or pause any part before continuing.",
     "A cross-section is the flat 2-D polygon exposed when a straight plane slices cleanly through a 3-D solid. Slicing a right rectangular prism parallel to its base produces a rectangle congruent to the base, and slicing perpendicular to its base also reveals a rectangle. Slicing a right square pyramid works differently because its four triangular faces taper toward the apex: a horizontal slice parallel to the square base exposes a smaller square, whereas a vertical slice straight down through the apex perpendicular to the base exposes an isosceles triangle. Listen or read along; use a key word, tap, or card when ready.",
-    "A cross-section is the flat 2-D polygon exposed when a straight plane slices cleanly through a 3-D solid. Slicing a right rectangular prism parallel to its base produces a rectangle congruent to the base, and slicing perpendicular to its base also reveals a rectangle. Slicing a right square pyramid works differently because its four triangular faces taper toward the apex: a horizontal slice parallel to the square base exposes a smaller square, whereas a vertical slice straight down through the apex perpendicular to the base exposes an isosceles triangle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards mirroring the lesson board while reading aloud; no response is required yet. Say: A cross-section is the flat 2-D polygon exposed when a straight plane slices cleanly through a 3-D solid. Slicing a right rectangular prism parallel to its base produces a rectangle congruent to the base, and slicing perpendicular to its base also reveals a rectangle. Slicing a right square pyramid works differently because its four triangular faces taper toward the apex: a horizontal slice parallel to the square base exposes a smaller square, whereas a vertical slice straight down through the apex perpendicular to the base exposes an isosceles triangle.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-guided", title: "Slice a solid: guided practice",
     skillId: S_ccssMath7GA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-3","steps"],
@@ -833,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "A right rectangular prism is cut by a flat plane parallel to its rectangular base. What 2-D cross-section is exposed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right rectangular prism is cut by a flat plane parallel to its rectangular base. What 2-D cross-section is exposed? Answer with a single key word, number, tap, or card choice.",
-    "A right rectangular prism is cut by a flat plane parallel to its rectangular base. What 2-D cross-section is exposed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, a right rectangular prism is cut by a flat plane parallel to its rectangular base. What 2-D cross-section is exposed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-independent", title: "Slice a solid: independent check",
     skillId: S_ccssMath7GA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-3"],
@@ -845,10 +730,8 @@ const activities: Activity[] = [
   }, [
     "A right square pyramid is sliced horizontally, parallel to its square base, halfway between the base and the top apex. What flat 2-D figure appears on the cut face? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right square pyramid is sliced horizontally, parallel to its square base, halfway between the base and the top apex. What flat 2-D figure appears on the cut face? Answer with a single key word, number, tap, or card choice.",
-    "A right square pyramid is sliced horizontally, parallel to its square base, halfway between the base and the top apex. What flat 2-D figure appears on the cut face? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, a right square pyramid is sliced horizontally, parallel to its square base, halfway between the base and the top apex. What flat 2-D figure appears on the cut face? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-match", title: "Slice a solid: sort and match",
     skillId: S_ccssMath7GA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-3"],
@@ -862,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "Match each straight-plane cut of a 3-D solid on the left to the 2-D cross-section formed on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each straight-plane cut of a 3-D solid on the left to the 2-D cross-section formed on the right. Tap, slide, or name each matching pair.",
-    "Match each straight-plane cut of a 3-D solid on the left to the 2-D cross-section formed on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, match each straight-plane cut of a 3-D solid on the left to the 2-D cross-section formed on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-check", title: "Slice a solid: formative check",
     skillId: S_ccssMath7GA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-3","rubric-cards"],
@@ -874,10 +755,8 @@ const activities: Activity[] = [
   }, [
     "A right rectangular pyramid is sliced straight down perpendicular to its base, passing through the apex and cutting opposite edges of the rectangular base. What cross-section appears? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right rectangular pyramid is sliced straight down perpendicular to its base, passing through the apex and cutting opposite edges of the rectangular base. What cross-section appears? Answer with a single key word, number, tap, or card choice.",
-    "A right rectangular pyramid is sliced straight down perpendicular to its base, passing through the apex and cutting opposite edges of the rectangular base. What cross-section appears? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, a right rectangular pyramid is sliced straight down perpendicular to its base, passing through the apex and cutting opposite edges of the rectangular base. What cross-section appears? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-reteach", title: "Slice a solid: another way in",
     skillId: S_ccssMath7GA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-a-3","steps"],
@@ -885,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "Count how many flat faces of the 3-D solid your slicing plane cuts through—each intersected face contributes one straight edge to the 2-D cross-section! In a rectangular prism, slicing straight across four parallel side faces always gives a 4-sided rectangle. In a square pyramid, a vertical slice through the apex hits the base plus two opposite sloped faces (3 edges → triangle), whereas sliding that same vertical cut off-center misses the apex and hits the base plus three sloped faces (4 edges, with top and bottom edges parallel → trapezoid). Follow the worked example step by step; replay or pause any part before continuing.",
     "Count how many flat faces of the 3-D solid your slicing plane cuts through—each intersected face contributes one straight edge to the 2-D cross-section! In a rectangular prism, slicing straight across four parallel side faces always gives a 4-sided rectangle. In a square pyramid, a vertical slice through the apex hits the base plus two opposite sloped faces (3 edges → triangle), whereas sliding that same vertical cut off-center misses the apex and hits the base plus three sloped faces (4 edges, with top and bottom edges parallel → trapezoid). Listen or read along; use a key word, tap, or card when ready.",
-    "Count how many flat faces of the 3-D solid your slicing plane cuts through—each intersected face contributes one straight edge to the 2-D cross-section! In a rectangular prism, slicing straight across four parallel side faces always gives a 4-sided rectangle. In a square pyramid, a vertical slice through the apex hits the base plus two opposite sloped faces (3 edges → triangle), whereas sliding that same vertical cut off-center misses the apex and hits the base plus three sloped faces (4 edges, with top and bottom edges parallel → trapezoid). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards mirroring the lesson board while reading aloud; no response is required yet. Say: Count how many flat faces of the 3-D solid your slicing plane cuts through—each intersected face contributes one straight edge to the 2-D cross-section! In a rectangular prism, slicing straight across four parallel side faces always gives a 4-sided rectangle. In a square pyramid, a vertical slice through the apex hits the base plus two opposite sloped faces (3 edges → triangle), whereas sliding that same vertical cut off-center misses the apex and hits the base plus three sloped faces (4 edges, with top and bottom edges parallel → trapezoid).",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-transfer", title: "Slice a solid: in a culinary arts lab",
     skillId: S_ccssMath7GA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -898,10 +775,8 @@ const activities: Activity[] = [
   }, [
     "A chef cuts a rectangular block of tofu diagonally from one top edge straight to the opposite bottom edge, staying parallel to the front-to-back edges. What flat shape is the cut surface? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chef cuts a rectangular block of tofu diagonally from one top edge straight to the opposite bottom edge, staying parallel to the front-to-back edges. What flat shape is the cut surface? Answer with a single key word, number, tap, or card choice.",
-    "A chef cuts a rectangular block of tofu diagonally from one top edge straight to the opposite bottom edge, staying parallel to the front-to-back edges. What flat shape is the cut surface? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, a chef cuts a rectangular block of tofu diagonally from one top edge straight to the opposite bottom edge, staying parallel to the front-to-back edges. What flat shape is the cut surface? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-a-3-show", title: "Slice a solid: show what you know",
     skillId: S_ccssMath7GA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-a-3","rubric-cards","help-cards"],
@@ -911,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "A flat vertical plane slices a right square pyramid perpendicular to the base and parallel to one base edge, offset to the side so it misses the apex. What 2-D cross-section does the cut reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A flat vertical plane slices a right square pyramid perpendicular to the base and parallel to one base edge, offset to the side so it misses the apex. What 2-D cross-section does the cut reveal? Answer with a single key word, number, tap, or card choice.",
-    "A flat vertical plane slices a right square pyramid perpendicular to the base and parallel to one base edge, offset to the side so it misses the apex. What 2-D cross-section does the cut reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modeling-clay prisms and pyramids, dental-floss slicing wires, transparent 3-D shells, and cross-section cards on the desk, a flat vertical plane slices a right square pyramid perpendicular to the base and parallel to one base edge, offset to the side so it misses the apex. What 2-D cross-section does the cut reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-instruction", title: "Circumference and circle area: worked example",
     skillId: S_ccssMath7GB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-4","steps"],
@@ -922,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "Every circle obeys two connected formulas built on pi (π ≈ 3.14 or 22/7): circumference C = πd = 2πr measures the distance around, and area A = πr^2 measures the interior space. To see why area equals πr^2, slice a circle into many equal pie wedges and interlock them alternating up and down to form a near-rectangle: its height is the radius r, and its base uses half the outer rim (1/2 × 2πr = πr), so Area = (πr) × r = πr^2. For a circle of diameter 10 cm, r = 5 cm, giving C = 10π ≈ 31.4 cm and A = 25π ≈ 78.5 cm^2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every circle obeys two connected formulas built on pi (π ≈ 3.14 or 22/7): circumference C = πd = 2πr measures the distance around, and area A = πr^2 measures the interior space. To see why area equals πr^2, slice a circle into many equal pie wedges and interlock them alternating up and down to form a near-rectangle: its height is the radius r, and its base uses half the outer rim (1/2 × 2πr = πr), so Area = (πr) × r = πr^2. For a circle of diameter 10 cm, r = 5 cm, giving C = 10π ≈ 31.4 cm and A = 25π ≈ 78.5 cm^2. Listen or read along; use a key word, tap, or card when ready.",
-    "Every circle obeys two connected formulas built on pi (π ≈ 3.14 or 22/7): circumference C = πd = 2πr measures the distance around, and area A = πr^2 measures the interior space. To see why area equals πr^2, slice a circle into many equal pie wedges and interlock them alternating up and down to form a near-rectangle: its height is the radius r, and its base uses half the outer rim (1/2 × 2πr = πr), so Area = (πr) × r = πr^2. For a circle of diameter 10 cm, r = 5 cm, giving C = 10π ≈ 31.4 cm and A = 25π ≈ 78.5 cm^2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every circle obeys two connected formulas built on pi (π ≈ 3.14 or 22/7): circumference C = πd = 2πr measures the distance around, and area A = πr^2 measures the interior space. To see why area equals πr^2, slice a circle into many equal pie wedges and interlock them alternating up and down to form a near-rectangle: its height is the radius r, and its base uses half the outer rim (1/2 × 2πr = πr), so Area = (πr) × r = πr^2. For a circle of diameter 10 cm, r = 5 cm, giving C = 10π ≈ 31.4 cm and A = 25π ≈ 78.5 cm^2.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-guided", title: "Circumference and circle area: guided practice",
     skillId: S_ccssMath7GB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-4","steps"],
@@ -934,10 +805,8 @@ const activities: Activity[] = [
   }, [
     "A circular courtyard fountain has a radius of 6 meters. Using π ≈ 3.14, what is its circumference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circular courtyard fountain has a radius of 6 meters. Using π ≈ 3.14, what is its circumference? Answer with a single key word, number, tap, or card choice.",
-    "A circular courtyard fountain has a radius of 6 meters. Using π ≈ 3.14, what is its circumference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, a circular courtyard fountain has a radius of 6 meters. Using π ≈ 3.14, what is its circumference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-independent", title: "Circumference and circle area: independent check",
     skillId: S_ccssMath7GB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-4"],
@@ -946,10 +815,8 @@ const activities: Activity[] = [
   }, [
     "A round flatbread pizza has a diameter of 14 inches. Using π ≈ 22/7, what is the area of the pizza? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A round flatbread pizza has a diameter of 14 inches. Using π ≈ 22/7, what is the area of the pizza? Answer with a single key word, number, tap, or card choice.",
-    "A round flatbread pizza has a diameter of 14 inches. Using π ≈ 22/7, what is the area of the pizza? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, a round flatbread pizza has a diameter of 14 inches. Using π ≈ 22/7, what is the area of the pizza? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-match", title: "Circumference and circle area: sort and match",
     skillId: S_ccssMath7GB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-4"],
@@ -963,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Match each circle description on the left to its exact circumference or area in terms of π on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each circle description on the left to its exact circumference or area in terms of π on the right. Tap, slide, or name each matching pair.",
-    "Match each circle description on the left to its exact circumference or area in terms of π on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, match each circle description on the left to its exact circumference or area in terms of π on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-check", title: "Circumference and circle area: formative check",
     skillId: S_ccssMath7GB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-4","rubric-cards"],
@@ -975,10 +840,8 @@ const activities: Activity[] = [
   }, [
     "When a circle of radius r is sliced into many equal wedges and rearranged into an approximate rectangle, what are the base and height of that rectangle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When a circle of radius r is sliced into many equal wedges and rearranged into an approximate rectangle, what are the base and height of that rectangle? Answer with a single key word, number, tap, or card choice.",
-    "When a circle of radius r is sliced into many equal wedges and rearranged into an approximate rectangle, what are the base and height of that rectangle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, when a circle of radius r is sliced into many equal wedges and rearranged into an approximate rectangle, what are the base and height of that rectangle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-reteach", title: "Circumference and circle area: another way in",
     skillId: S_ccssMath7GB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-4","steps"],
@@ -986,10 +849,8 @@ const activities: Activity[] = [
   }, [
     "Always check first whether a problem gives the RADIUS (center to edge) or the DIAMETER (edge through center to edge), and write both r = ___ and d = ___ before touching a formula. Keep the two formulas separated by their units: circumference is a 1-D length using r to the first power (2πr), while area is 2-D square units using r squared (πr^2). Remember that 6^2 means 6 × 6 = 36—never 6 × 2 = 12. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check first whether a problem gives the RADIUS (center to edge) or the DIAMETER (edge through center to edge), and write both r = ___ and d = ___ before touching a formula. Keep the two formulas separated by their units: circumference is a 1-D length using r to the first power (2πr), while area is 2-D square units using r squared (πr^2). Remember that 6^2 means 6 × 6 = 36—never 6 × 2 = 12. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check first whether a problem gives the RADIUS (center to edge) or the DIAMETER (edge through center to edge), and write both r = ___ and d = ___ before touching a formula. Keep the two formulas separated by their units: circumference is a 1-D length using r to the first power (2πr), while area is 2-D square units using r squared (πr^2). Remember that 6^2 means 6 × 6 = 36—never 6 × 2 = 12. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards mirroring the lesson board while reading aloud; no response is required yet. Say: Always check first whether a problem gives the RADIUS (center to edge) or the DIAMETER (edge through center to edge), and write both r = ___ and d = ___ before touching a formula. Keep the two formulas separated by their units: circumference is a 1-D length using r to the first power (2πr), while area is 2-D square units using r squared (πr^2). Remember that 6^2 means 6 × 6 = 36—never 6 × 2 = 12.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-transfer", title: "Circumference and circle area: landscaping a civic plaza",
     skillId: S_ccssMath7GB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "A circular flower bed has a stone border circumference of 62.8 feet. Using π ≈ 3.14, what is the area of soil inside the bed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circular flower bed has a stone border circumference of 62.8 feet. Using π ≈ 3.14, what is the area of soil inside the bed? Answer with a single key word, number, tap, or card choice.",
-    "A circular flower bed has a stone border circumference of 62.8 feet. Using π ≈ 3.14, what is the area of soil inside the bed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, a circular flower bed has a stone border circumference of 62.8 feet. Using π ≈ 3.14, what is the area of soil inside the bed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-4-show", title: "Circumference and circle area: show what you know",
     skillId: S_ccssMath7GB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-4","rubric-cards","help-cards"],
@@ -1012,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "A circular wall clock face has a diameter of 16 cm. Using π ≈ 3.14, calculate both its circumference and its area. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circular wall clock face has a diameter of 16 cm. Using π ≈ 3.14, calculate both its circumference and its area. Answer with a single key word, number, tap, or card choice.",
-    "A circular wall clock face has a diameter of 16 cm. Using π ≈ 3.14, calculate both its circumference and its area. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circular lids, string and centimeter rulers, paper sector-wedge cutouts for area rearrangement, and formula anchor cards on the desk, a circular wall clock face has a diameter of 16 cm. Using π ≈ 3.14, calculate both its circumference and its area. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-instruction", title: "Angle facts as equations: worked example",
     skillId: S_ccssMath7GB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-5","steps"],
@@ -1023,10 +880,8 @@ const activities: Activity[] = [
   }, [
     "Special angle relationships let you write and solve algebraic equations for unknown measures without measuring every corner by hand. Complementary angles sum to 90°, supplementary angles sum to 180°, and vertical angles opposite each other at an intersection are always congruent. For example, if two supplementary angles measure (3x + 12)° and 63°, write 3x + 12 + 63 = 180, simplify to 3x + 75 = 180, subtract 75 to get 3x = 105, and divide by 3 to find x = 35 (giving a 117° angle alongside 63°). Follow the worked example step by step; replay or pause any part before continuing.",
     "Special angle relationships let you write and solve algebraic equations for unknown measures without measuring every corner by hand. Complementary angles sum to 90°, supplementary angles sum to 180°, and vertical angles opposite each other at an intersection are always congruent. For example, if two supplementary angles measure (3x + 12)° and 63°, write 3x + 12 + 63 = 180, simplify to 3x + 75 = 180, subtract 75 to get 3x = 105, and divide by 3 to find x = 35 (giving a 117° angle alongside 63°). Listen or read along; use a key word, tap, or card when ready.",
-    "Special angle relationships let you write and solve algebraic equations for unknown measures without measuring every corner by hand. Complementary angles sum to 90°, supplementary angles sum to 180°, and vertical angles opposite each other at an intersection are always congruent. For example, if two supplementary angles measure (3x + 12)° and 63°, write 3x + 12 + 63 = 180, simplify to 3x + 75 = 180, subtract 75 to get 3x = 105, and divide by 3 to find x = 35 (giving a 117° angle alongside 63°). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Special angle relationships let you write and solve algebraic equations for unknown measures without measuring every corner by hand. Complementary angles sum to 90°, supplementary angles sum to 180°, and vertical angles opposite each other at an intersection are always congruent. For example, if two supplementary angles measure (3x + 12)° and 63°, write 3x + 12 + 63 = 180, simplify to 3x + 75 = 180, subtract 75 to get 3x = 105, and divide by 3 to find x = 35 (giving a 117° angle alongside 63°).",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-guided", title: "Angle facts as equations: guided practice",
     skillId: S_ccssMath7GB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-5","steps"],
@@ -1035,10 +890,8 @@ const activities: Activity[] = [
   }, [
     "Two complementary angles measure (2x + 14)° and 36°. Write and solve an equation to find the value of x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two complementary angles measure (2x + 14)° and 36°. Write and solve an equation to find the value of x. Answer with a single key word, number, tap, or card choice.",
-    "Two complementary angles measure (2x + 14)° and 36°. Write and solve an equation to find the value of x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, two complementary angles measure (2x + 14)° and 36°. Write and solve an equation to find the value of x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-independent", title: "Angle facts as equations: independent check",
     skillId: S_ccssMath7GB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-5"],
@@ -1047,10 +900,8 @@ const activities: Activity[] = [
   }, [
     "Two straight roads intersect so that a pair of vertical angles measure (4x - 8)° and 68°. What is the value of x? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two straight roads intersect so that a pair of vertical angles measure (4x - 8)° and 68°. What is the value of x? Answer with a single key word, number, tap, or card choice.",
-    "Two straight roads intersect so that a pair of vertical angles measure (4x - 8)° and 68°. What is the value of x? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, two straight roads intersect so that a pair of vertical angles measure (4x - 8)° and 68°. What is the value of x? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-match", title: "Angle facts as equations: sort and match",
     skillId: S_ccssMath7GB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-5"],
@@ -1064,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Match each geometric angle diagram description on the left to the equation that solves for x on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geometric angle diagram description on the left to the equation that solves for x on the right. Tap, slide, or name each matching pair.",
-    "Match each geometric angle diagram description on the left to the equation that solves for x on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, match each geometric angle diagram description on the left to the equation that solves for x on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-check", title: "Angle facts as equations: formative check",
     skillId: S_ccssMath7GB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-5","rubric-cards"],
@@ -1076,10 +925,8 @@ const activities: Activity[] = [
   }, [
     "Two adjacent angles lie along a straight line (180°) and measure (2x + 10)° and (3x + 20)°. What is the measure of the LARGER angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two adjacent angles lie along a straight line (180°) and measure (2x + 10)° and (3x + 20)°. What is the measure of the LARGER angle? Answer with a single key word, number, tap, or card choice.",
-    "Two adjacent angles lie along a straight line (180°) and measure (2x + 10)° and (3x + 20)°. What is the measure of the LARGER angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, two adjacent angles lie along a straight line (180°) and measure (2x + 10)° and (3x + 20)°. What is the measure of the LARGER angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-reteach", title: "Angle facts as equations: another way in",
     skillId: S_ccssMath7GB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-5","steps"],
@@ -1087,10 +934,8 @@ const activities: Activity[] = [
   }, [
     "Use two quick visual anchors before writing your equation: the letter C in Complementary turns into the corner of a 90° box, and the letter S in Supplementary turns into the 180° straight line. Vertical angles form an X across the vertex like opposite scissor blades, so set them EQUAL instead of adding them. Always re-read the final question to see whether it asks for the variable x alone or for the actual angle measure after plugging x back in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use two quick visual anchors before writing your equation: the letter C in Complementary turns into the corner of a 90° box, and the letter S in Supplementary turns into the 180° straight line. Vertical angles form an X across the vertex like opposite scissor blades, so set them EQUAL instead of adding them. Always re-read the final question to see whether it asks for the variable x alone or for the actual angle measure after plugging x back in. Listen or read along; use a key word, tap, or card when ready.",
-    "Use two quick visual anchors before writing your equation: the letter C in Complementary turns into the corner of a 90° box, and the letter S in Supplementary turns into the 180° straight line. Vertical angles form an X across the vertex like opposite scissor blades, so set them EQUAL instead of adding them. Always re-read the final question to see whether it asks for the variable x alone or for the actual angle measure after plugging x back in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Use two quick visual anchors before writing your equation: the letter C in Complementary turns into the corner of a 90° box, and the letter S in Supplementary turns into the 180° straight line. Vertical angles form an X across the vertex like opposite scissor blades, so set them EQUAL instead of adding them. Always re-read the final question to see whether it asks for the variable x alone or for the actual angle measure after plugging x back in.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-transfer", title: "Angle facts as equations: framing a roof truss",
     skillId: S_ccssMath7GB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1100,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "A diagonal brace meets a straight horizontal beam, creating two adjacent supplementary angles of (4n + 5)° and (n + 25)°. What is the measure of the smaller angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A diagonal brace meets a straight horizontal beam, creating two adjacent supplementary angles of (4n + 5)° and (n + 25)°. What is the measure of the smaller angle? Answer with a single key word, number, tap, or card choice.",
-    "A diagonal brace meets a straight horizontal beam, creating two adjacent supplementary angles of (4n + 5)° and (n + 25)°. What is the measure of the smaller angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, a diagonal brace meets a straight horizontal beam, creating two adjacent supplementary angles of (4n + 5)° and (n + 25)°. What is the measure of the smaller angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-5-show", title: "Angle facts as equations: show what you know",
     skillId: S_ccssMath7GB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-5","rubric-cards","help-cards"],
@@ -1113,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Three adjacent rays split a straight 180° angle into measures of 42°, (2k - 6)°, and (3k + 14)°. Solve for k. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three adjacent rays split a straight 180° angle into measures of 42°, (2k - 6)°, and (3k + 14)°. Solve for k. Answer with a single key word, number, tap, or card choice.",
-    "Three adjacent rays split a straight 180° angle into measures of 42°, (2k - 6)°, and (3k + 14)°. Solve for k. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent protractors, intersecting-line hinged sticks, angle-relationship equation cards, and dry-erase boards on the desk, three adjacent rays split a straight 180° angle into measures of 42°, (2k - 6)°, and (3k + 14)°. Solve for k. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-instruction", title: "Solve area, surface area, and volume problems: worked example",
     skillId: S_ccssMath7GB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-6","steps"],
@@ -1124,10 +965,8 @@ const activities: Activity[] = [
   }, [
     "For any right prism, volume measures 3-D interior capacity using V = B × h (base area times prism height), while surface area measures the 2-D sum of every exposed outer face. Consider a right triangular prism whose triangular end has base 6 cm, triangle height 4 cm, side lengths 5 cm, 5 cm, and 6 cm, and prism length 10 cm. Its base area is B = (1/2)(6)(4) = 12 cm^2, so volume is 12 × 10 = 120 cm^3. Its surface area combines the two triangular bases (2 × 12 = 24 cm^2) with the three rectangular sides ((5 + 5 + 6) × 10 = 160 cm^2), totaling 184 cm^2. Follow the worked example step by step; replay or pause any part before continuing.",
     "For any right prism, volume measures 3-D interior capacity using V = B × h (base area times prism height), while surface area measures the 2-D sum of every exposed outer face. Consider a right triangular prism whose triangular end has base 6 cm, triangle height 4 cm, side lengths 5 cm, 5 cm, and 6 cm, and prism length 10 cm. Its base area is B = (1/2)(6)(4) = 12 cm^2, so volume is 12 × 10 = 120 cm^3. Its surface area combines the two triangular bases (2 × 12 = 24 cm^2) with the three rectangular sides ((5 + 5 + 6) × 10 = 160 cm^2), totaling 184 cm^2. Listen or read along; use a key word, tap, or card when ready.",
-    "For any right prism, volume measures 3-D interior capacity using V = B × h (base area times prism height), while surface area measures the 2-D sum of every exposed outer face. Consider a right triangular prism whose triangular end has base 6 cm, triangle height 4 cm, side lengths 5 cm, 5 cm, and 6 cm, and prism length 10 cm. Its base area is B = (1/2)(6)(4) = 12 cm^2, so volume is 12 × 10 = 120 cm^3. Its surface area combines the two triangular bases (2 × 12 = 24 cm^2) with the three rectangular sides ((5 + 5 + 6) × 10 = 160 cm^2), totaling 184 cm^2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists mirroring the lesson board while reading aloud; no response is required yet. Say: For any right prism, volume measures 3-D interior capacity using V = B × h (base area times prism height), while surface area measures the 2-D sum of every exposed outer face. Consider a right triangular prism whose triangular end has base 6 cm, triangle height 4 cm, side lengths 5 cm, 5 cm, and 6 cm, and prism length 10 cm. Its base area is B = (1/2)(6)(4) = 12 cm^2, so volume is 12 × 10 = 120 cm^3. Its surface area combines the two triangular bases (2 × 12 = 24 cm^2) with the three rectangular sides ((5 + 5 + 6) × 10 = 160 cm^2), totaling 184 cm^2.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-guided", title: "Solve area, surface area, and volume problems: guided practice",
     skillId: S_ccssMath7GB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-6","steps"],
@@ -1136,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "A right triangular prism has a right-triangle base with legs 6 cm and 8 cm and a prism length of 12 cm. What is its volume? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right triangular prism has a right-triangle base with legs 6 cm and 8 cm and a prism length of 12 cm. What is its volume? Answer with a single key word, number, tap, or card choice.",
-    "A right triangular prism has a right-triangle base with legs 6 cm and 8 cm and a prism length of 12 cm. What is its volume? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, a right triangular prism has a right-triangle base with legs 6 cm and 8 cm and a prism length of 12 cm. What is its volume? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-independent", title: "Solve area, surface area, and volume problems: independent check",
     skillId: S_ccssMath7GB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-6"],
@@ -1148,10 +985,8 @@ const activities: Activity[] = [
   }, [
     "A shipping carton is a right rectangular prism measuring 10 inches long, 6 inches wide, and 4 inches tall. What is its total surface area? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A shipping carton is a right rectangular prism measuring 10 inches long, 6 inches wide, and 4 inches tall. What is its total surface area? Answer with a single key word, number, tap, or card choice.",
-    "A shipping carton is a right rectangular prism measuring 10 inches long, 6 inches wide, and 4 inches tall. What is its total surface area? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, a shipping carton is a right rectangular prism measuring 10 inches long, 6 inches wide, and 4 inches tall. What is its total surface area? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-match", title: "Solve area, surface area, and volume problems: sort and match",
     skillId: S_ccssMath7GB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-6"],
@@ -1165,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Match each 2-D or 3-D geometric calculation on the left to its exact numerical measure on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 2-D or 3-D geometric calculation on the left to its exact numerical measure on the right. Tap, slide, or name each matching pair.",
-    "Match each 2-D or 3-D geometric calculation on the left to its exact numerical measure on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, match each 2-D or 3-D geometric calculation on the left to its exact numerical measure on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-check", title: "Solve area, surface area, and volume problems: formative check",
     skillId: S_ccssMath7GB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-6","rubric-cards"],
@@ -1177,10 +1010,8 @@ const activities: Activity[] = [
   }, [
     "An L-shaped stone patio consists of a 12 m by 5 m rectangle joined seamlessly along one edge to a 4 m by 4 m square. What is the patio's total area? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An L-shaped stone patio consists of a 12 m by 5 m rectangle joined seamlessly along one edge to a 4 m by 4 m square. What is the patio's total area? Answer with a single key word, number, tap, or card choice.",
-    "An L-shaped stone patio consists of a 12 m by 5 m rectangle joined seamlessly along one edge to a 4 m by 4 m square. What is the patio's total area? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, an L-shaped stone patio consists of a 12 m by 5 m rectangle joined seamlessly along one edge to a 4 m by 4 m square. What is the patio's total area? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-reteach", title: "Solve area, surface area, and volume problems: another way in",
     skillId: S_ccssMath7GB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-g-b-6","steps"],
@@ -1188,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "Unfold any prism into a flat net and list every face in a quick face inventory—for example, 'top, bottom, front, back, left, right' for a closed box, or omit 'top' if a bin has no lid! That habit prevents missing half the faces or accidentally computing volume when a problem asks how much material covers the outside. Remember that the base of a triangular prism is ALWAYS the triangle—even when the prism rests flat on a rectangular side. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unfold any prism into a flat net and list every face in a quick face inventory—for example, 'top, bottom, front, back, left, right' for a closed box, or omit 'top' if a bin has no lid! That habit prevents missing half the faces or accidentally computing volume when a problem asks how much material covers the outside. Remember that the base of a triangular prism is ALWAYS the triangle—even when the prism rests flat on a rectangular side. Listen or read along; use a key word, tap, or card when ready.",
-    "Unfold any prism into a flat net and list every face in a quick face inventory—for example, 'top, bottom, front, back, left, right' for a closed box, or omit 'top' if a bin has no lid! That habit prevents missing half the faces or accidentally computing volume when a problem asks how much material covers the outside. Remember that the base of a triangular prism is ALWAYS the triangle—even when the prism rests flat on a rectangular side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Unfold any prism into a flat net and list every face in a quick face inventory—for example, 'top, bottom, front, back, left, right' for a closed box, or omit 'top' if a bin has no lid! That habit prevents missing half the faces or accidentally computing volume when a problem asks how much material covers the outside. Remember that the base of a triangular prism is ALWAYS the triangle—even when the prism rests flat on a rectangular side.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-transfer", title: "Solve area, surface area, and volume problems: building a camping tent",
     skillId: S_ccssMath7GB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1201,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "A right triangular prism tent has triangular ends with base 8 ft, height 3 ft, and sloped sides of 5 ft each, plus a length of 9 ft. Including the rectangular floor, what is the tent's total surface area? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right triangular prism tent has triangular ends with base 8 ft, height 3 ft, and sloped sides of 5 ft each, plus a length of 9 ft. Including the rectangular floor, what is the tent's total surface area? Answer with a single key word, number, tap, or card choice.",
-    "A right triangular prism tent has triangular ends with base 8 ft, height 3 ft, and sloped sides of 5 ft each, plus a length of 9 ft. Including the rectangular floor, what is the tent's total surface area? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, a right triangular prism tent has triangular ends with base 8 ft, height 3 ft, and sloped sides of 5 ft each, plus a length of 9 ft. Including the rectangular floor, what is the tent's total surface area? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-g-b-6-show", title: "Solve area, surface area, and volume problems: show what you know",
     skillId: S_ccssMath7GB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-g-b-6","rubric-cards","help-cards"],
@@ -1214,10 +1041,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular plastic storage bin has an open top (no lid) and measures 15 inches long, 8 inches wide, and 6 inches high. How many square inches of plastic make up its bottom and four walls? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular plastic storage bin has an open top (no lid) and measures 15 inches long, 8 inches wide, and 6 inches high. How many square inches of plastic make up its bottom and four walls? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular plastic storage bin has an open top (no lid) and measures 15 inches long, 8 inches wide, and 6 inches high. How many square inches of plastic make up its bottom and four walls? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foldable prism nets, centimeter cubes, composite-polygon grid sheets, and face-inventory checklists on the desk, a rectangular plastic storage bin has an open top (no lid) and measures 15 inches long, 8 inches wide, and 6 inches high. How many square inches of plastic make up its bottom and four walls? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-instruction", title: "Opposites cancel to zero: worked example",
     skillId: S_ccssMath7NsA1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1a","steps"],
@@ -1225,10 +1050,8 @@ const activities: Activity[] = [
   }, [
     "Two numbers located the exact same distance from 0 on opposite sides of the number line—such as +14 and -14, or -3.75 and +3.75—are additive inverses (opposites), and their sum is always 0. In real contexts, opposites cancel whenever a gain is matched by an equal loss: depositing $18.50 and spending $18.50, climbing 240 feet and descending 240 feet, or pairing 6 positive charges (+6) with 6 negative charges (-6) yields a net change of 0. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two numbers located the exact same distance from 0 on opposite sides of the number line—such as +14 and -14, or -3.75 and +3.75—are additive inverses (opposites), and their sum is always 0. In real contexts, opposites cancel whenever a gain is matched by an equal loss: depositing $18.50 and spending $18.50, climbing 240 feet and descending 240 feet, or pairing 6 positive charges (+6) with 6 negative charges (-6) yields a net change of 0. Listen or read along; use a key word, tap, or card when ready.",
-    "Two numbers located the exact same distance from 0 on opposite sides of the number line—such as +14 and -14, or -3.75 and +3.75—are additive inverses (opposites), and their sum is always 0. In real contexts, opposites cancel whenever a gain is matched by an equal loss: depositing $18.50 and spending $18.50, climbing 240 feet and descending 240 feet, or pairing 6 positive charges (+6) with 6 negative charges (-6) yields a net change of 0. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards mirroring the lesson board while reading aloud; no response is required yet. Say: Two numbers located the exact same distance from 0 on opposite sides of the number line—such as +14 and -14, or -3.75 and +3.75—are additive inverses (opposites), and their sum is always 0. In real contexts, opposites cancel whenever a gain is matched by an equal loss: depositing $18.50 and spending $18.50, climbing 240 feet and descending 240 feet, or pairing 6 positive charges (+6) with 6 negative charges (-6) yields a net change of 0.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-guided", title: "Opposites cancel to zero: guided practice",
     skillId: S_ccssMath7NsA1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1a","steps"],
@@ -1237,10 +1060,8 @@ const activities: Activity[] = [
   }, [
     "A research submersible dives 135 meters below sea level from the surface. Which vertical move brings its net elevation change back to 0 meters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A research submersible dives 135 meters below sea level from the surface. Which vertical move brings its net elevation change back to 0 meters? Answer with a single key word, number, tap, or card choice.",
-    "A research submersible dives 135 meters below sea level from the surface. Which vertical move brings its net elevation change back to 0 meters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, a research submersible dives 135 meters below sea level from the surface. Which vertical move brings its net elevation change back to 0 meters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-independent", title: "Opposites cancel to zero: independent check",
     skillId: S_ccssMath7NsA1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1a"],
@@ -1249,10 +1070,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of real-world transactions combines to produce a net balance change of $0? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of real-world transactions combines to produce a net balance change of $0? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of real-world transactions combines to produce a net balance change of $0? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, which pair of real-world transactions combines to produce a net balance change of $0? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-match", title: "Opposites cancel to zero: sort and match",
     skillId: S_ccssMath7NsA1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1a"],
@@ -1266,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "Match each signed real-world change on the left to the opposite change that cancels it to zero on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each signed real-world change on the left to the opposite change that cancels it to zero on the right. Tap, slide, or name each matching pair.",
-    "Match each signed real-world change on the left to the opposite change that cancels it to zero on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, match each signed real-world change on the left to the opposite change that cancels it to zero on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-check", title: "Opposites cancel to zero: formative check",
     skillId: S_ccssMath7NsA1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1a","rubric-cards"],
@@ -1278,10 +1095,8 @@ const activities: Activity[] = [
   }, [
     "At dawn a mountain thermometer reads -8.4°F, and by noon the temperature climbs to exactly 0°F. What signed temperature change occurred? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At dawn a mountain thermometer reads -8.4°F, and by noon the temperature climbs to exactly 0°F. What signed temperature change occurred? Answer with a single key word, number, tap, or card choice.",
-    "At dawn a mountain thermometer reads -8.4°F, and by noon the temperature climbs to exactly 0°F. What signed temperature change occurred? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, at dawn a mountain thermometer reads -8.4°F, and by noon the temperature climbs to exactly 0°F. What signed temperature change occurred? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-reteach", title: "Opposites cancel to zero: another way in",
     skillId: S_ccssMath7NsA1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1a","steps"],
@@ -1289,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Model opposites with red (-1) and yellow (+1) counters: every red-and-yellow chip together makes a 'zero pair' that can be swept off the mat without changing the total. On a number line, draw an arrow from 0 to +9.5 and a second arrow of identical length pointing backward from +9.5 right back to 0. Whenever two actions have equal size and opposite direction, they always sum to zero. Follow the worked example step by step; replay or pause any part before continuing.",
     "Model opposites with red (-1) and yellow (+1) counters: every red-and-yellow chip together makes a 'zero pair' that can be swept off the mat without changing the total. On a number line, draw an arrow from 0 to +9.5 and a second arrow of identical length pointing backward from +9.5 right back to 0. Whenever two actions have equal size and opposite direction, they always sum to zero. Listen or read along; use a key word, tap, or card when ready.",
-    "Model opposites with red (-1) and yellow (+1) counters: every red-and-yellow chip together makes a 'zero pair' that can be swept off the mat without changing the total. On a number line, draw an arrow from 0 to +9.5 and a second arrow of identical length pointing backward from +9.5 right back to 0. Whenever two actions have equal size and opposite direction, they always sum to zero. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards mirroring the lesson board while reading aloud; no response is required yet. Say: Model opposites with red (-1) and yellow (+1) counters: every red-and-yellow chip together makes a 'zero pair' that can be swept off the mat without changing the total. On a number line, draw an arrow from 0 to +9.5 and a second arrow of identical length pointing backward from +9.5 right back to 0. Whenever two actions have equal size and opposite direction, they always sum to zero.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-transfer", title: "Opposites cancel to zero: managing a club treasury",
     skillId: S_ccssMath7NsA1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1302,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "A robotics club starts a fundraiser at $0, spends $64.50 on circuit kits (-$64.50), and then sells snacks. What signed revenue returns the club's net balance to $0? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics club starts a fundraiser at $0, spends $64.50 on circuit kits (-$64.50), and then sells snacks. What signed revenue returns the club's net balance to $0? Answer with a single key word, number, tap, or card choice.",
-    "A robotics club starts a fundraiser at $0, spends $64.50 on circuit kits (-$64.50), and then sells snacks. What signed revenue returns the club's net balance to $0? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, a robotics club starts a fundraiser at $0, spends $64.50 on circuit kits (-$64.50), and then sells snacks. What signed revenue returns the club's net balance to $0? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1a-show", title: "Opposites cancel to zero: show what you know",
     skillId: S_ccssMath7NsA1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1a","rubric-cards","help-cards"],
@@ -1315,10 +1126,8 @@ const activities: Activity[] = [
   }, [
     "A quadcopter lifts off a rooftop pad (0 m), climbs 18.6 meters, descends 7.2 meters, and makes one final vertical move to land back at 0 m. What is that final move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A quadcopter lifts off a rooftop pad (0 m), climbs 18.6 meters, descends 7.2 meters, and makes one final vertical move to land back at 0 m. What is that final move? Answer with a single key word, number, tap, or card choice.",
-    "A quadcopter lifts off a rooftop pad (0 m), climbs 18.6 meters, descends 7.2 meters, and makes one final vertical move to land back at 0 m. What is that final move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-color integer chips, vertical elevation thermometers, accounting ledger strips, and number-line boards on the desk, a quadcopter lifts off a rooftop pad (0 m), climbs 18.6 meters, descends 7.2 meters, and makes one final vertical move to land back at 0 m. What is that final move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-instruction", title: "Adding means moving a signed distance: worked example",
     skillId: S_ccssMath7NsA1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1b","steps"],
@@ -1326,10 +1135,8 @@ const activities: Activity[] = [
   }, [
     "Adding two rational numbers p + q means starting at p on a number line and moving a distance of |q|—right (or upward) when q is positive, and left (or downward) when q is negative. To compute -4.5 + 7, start at -4.5 and walk 7 units right: the first 4.5 units reach 0, and the remaining 2.5 units land on +2.5. To compute -3 1/4 + (-2 1/2), start at -3 1/4 and move 2 1/2 units farther left to reach -5 3/4. Notice the sum's sign always matches whichever addend lies farther from 0. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding two rational numbers p + q means starting at p on a number line and moving a distance of |q|—right (or upward) when q is positive, and left (or downward) when q is negative. To compute -4.5 + 7, start at -4.5 and walk 7 units right: the first 4.5 units reach 0, and the remaining 2.5 units land on +2.5. To compute -3 1/4 + (-2 1/2), start at -3 1/4 and move 2 1/2 units farther left to reach -5 3/4. Notice the sum's sign always matches whichever addend lies farther from 0. Listen or read along; use a key word, tap, or card when ready.",
-    "Adding two rational numbers p + q means starting at p on a number line and moving a distance of |q|—right (or upward) when q is positive, and left (or downward) when q is negative. To compute -4.5 + 7, start at -4.5 and walk 7 units right: the first 4.5 units reach 0, and the remaining 2.5 units land on +2.5. To compute -3 1/4 + (-2 1/2), start at -3 1/4 and move 2 1/2 units farther left to reach -5 3/4. Notice the sum's sign always matches whichever addend lies farther from 0. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers mirroring the lesson board while reading aloud; no response is required yet. Say: Adding two rational numbers p + q means starting at p on a number line and moving a distance of |q|—right (or upward) when q is positive, and left (or downward) when q is negative. To compute -4.5 + 7, start at -4.5 and walk 7 units right: the first 4.5 units reach 0, and the remaining 2.5 units land on +2.5. To compute -3 1/4 + (-2 1/2), start at -3 1/4 and move 2 1/2 units farther left to reach -5 3/4. Notice the sum's sign always matches whichever addend lies farther from 0.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-guided", title: "Adding means moving a signed distance: guided practice",
     skillId: S_ccssMath7NsA1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1b","steps"],
@@ -1338,10 +1145,8 @@ const activities: Activity[] = [
   }, [
     "Start at -6.5 on a horizontal number line and move in the direction of +4.25. Where do you land? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Start at -6.5 on a horizontal number line and move in the direction of +4.25. Where do you land? Answer with a single key word, number, tap, or card choice.",
-    "Start at -6.5 on a horizontal number line and move in the direction of +4.25. Where do you land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, start at -6.5 on a horizontal number line and move in the direction of +4.25. Where do you land? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-independent", title: "Adding means moving a signed distance: independent check",
     skillId: S_ccssMath7NsA1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1b"],
@@ -1350,10 +1155,8 @@ const activities: Activity[] = [
   }, [
     "Compute the signed fraction sum -5/6 + 1/3 by tracking its movement on a number line. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the signed fraction sum -5/6 + 1/3 by tracking its movement on a number line. Answer with a single key word, number, tap, or card choice.",
-    "Compute the signed fraction sum -5/6 + 1/3 by tracking its movement on a number line. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, compute the signed fraction sum -5/6 + 1/3 by tracking its movement on a number line. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-match", title: "Adding means moving a signed distance: sort and match",
     skillId: S_ccssMath7NsA1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1b"],
@@ -1367,10 +1170,8 @@ const activities: Activity[] = [
   }, [
     "Match each signed addition expression on the left to its exact landing point on the number line on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each signed addition expression on the left to its exact landing point on the number line on the right. Tap, slide, or name each matching pair.",
-    "Match each signed addition expression on the left to its exact landing point on the number line on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, match each signed addition expression on the left to its exact landing point on the number line on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-check", title: "Adding means moving a signed distance: formative check",
     skillId: S_ccssMath7NsA1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1b","rubric-cards"],
@@ -1379,10 +1180,8 @@ const activities: Activity[] = [
   }, [
     "A parking-garage elevator starts at level -2, travels down 3 levels, and then rises 7 levels. Which level does it reach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A parking-garage elevator starts at level -2, travels down 3 levels, and then rises 7 levels. Which level does it reach? Answer with a single key word, number, tap, or card choice.",
-    "A parking-garage elevator starts at level -2, travels down 3 levels, and then rises 7 levels. Which level does it reach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, a parking-garage elevator starts at level -2, travels down 3 levels, and then rises 7 levels. Which level does it reach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-reteach", title: "Adding means moving a signed distance: another way in",
     skillId: S_ccssMath7NsA1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1b","steps"],
@@ -1390,10 +1189,8 @@ const activities: Activity[] = [
   }, [
     "Split every mixed-sign addition into two clean jumps using 0 as a stepping-stone! For -4.5 + 7, jump +4.5 first to hit 0, ask how much of the +7 jump is left (7 - 4.5 = 2.5), and finish at +2.5. When both numbers share the same sign, both arrows push in the same direction, so add their sizes and keep their shared sign. When signs disagree, the two arrows pull against each other, so subtract the smaller distance from the larger and keep the larger arrow's sign. Follow the worked example step by step; replay or pause any part before continuing.",
     "Split every mixed-sign addition into two clean jumps using 0 as a stepping-stone! For -4.5 + 7, jump +4.5 first to hit 0, ask how much of the +7 jump is left (7 - 4.5 = 2.5), and finish at +2.5. When both numbers share the same sign, both arrows push in the same direction, so add their sizes and keep their shared sign. When signs disagree, the two arrows pull against each other, so subtract the smaller distance from the larger and keep the larger arrow's sign. Listen or read along; use a key word, tap, or card when ready.",
-    "Split every mixed-sign addition into two clean jumps using 0 as a stepping-stone! For -4.5 + 7, jump +4.5 first to hit 0, ask how much of the +7 jump is left (7 - 4.5 = 2.5), and finish at +2.5. When both numbers share the same sign, both arrows push in the same direction, so add their sizes and keep their shared sign. When signs disagree, the two arrows pull against each other, so subtract the smaller distance from the larger and keep the larger arrow's sign. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers mirroring the lesson board while reading aloud; no response is required yet. Say: Split every mixed-sign addition into two clean jumps using 0 as a stepping-stone! For -4.5 + 7, jump +4.5 first to hit 0, ask how much of the +7 jump is left (7 - 4.5 = 2.5), and finish at +2.5. When both numbers share the same sign, both arrows push in the same direction, so add their sizes and keep their shared sign. When signs disagree, the two arrows pull against each other, so subtract the smaller distance from the larger and keep the larger arrow's sign.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-transfer", title: "Adding means moving a signed distance: tracking an arctic weather station",
     skillId: S_ccssMath7NsA1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1403,10 +1200,8 @@ const activities: Activity[] = [
   }, [
     "At midnight a polar station logs -11.8°C. By mid-afternoon the temperature rises by 6.3°C. What is the afternoon reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At midnight a polar station logs -11.8°C. By mid-afternoon the temperature rises by 6.3°C. What is the afternoon reading? Answer with a single key word, number, tap, or card choice.",
-    "At midnight a polar station logs -11.8°C. By mid-afternoon the temperature rises by 6.3°C. What is the afternoon reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, at midnight a polar station logs -11.8°C. By mid-afternoon the temperature rises by 6.3°C. What is the afternoon reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1b-show", title: "Adding means moving a signed distance: show what you know",
     skillId: S_ccssMath7NsA1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1b","rubric-cards","help-cards"],
@@ -1416,10 +1211,8 @@ const activities: Activity[] = [
   }, [
     "On a vertical number line, point p sits at -3 3/4. Adding q shifts the point 5 1/4 units upward. What is the value of p + q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a vertical number line, point p sits at -3 3/4. Adding q shifts the point 5 1/4 units upward. What is the value of p + q? Answer with a single key word, number, tap, or card choice.",
-    "On a vertical number line, point p sits at -3 3/4. Adding q shifts the point 5 1/4 units upward. What is the value of p + q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal and vertical laminated number lines, signed-arrow cards, fraction strips, and dry-erase markers on the desk, on a vertical number line, point p sits at -3 3/4. Adding q shifts the point 5 1/4 units upward. What is the value of p + q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-instruction", title: "Subtracting is adding the opposite: worked example",
     skillId: S_ccssMath7NsA1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1c","steps"],
@@ -1427,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "Subtracting any rational number q is identical to adding its opposite: p - q = p + (-q). For example, 4 - (-6.5) becomes 4 + 6.5 = 10.5 because taking away a debt of $6.50 raises your balance, and -3 - 5.2 becomes -3 + (-5.2) = -8.2. Moreover, the distance between any two numbers p and q on a number line is always non-negative and equals |p - q|: the gap between -7 and 4 is |-7 - 4| = |-11| = 11 units, the same as |4 - (-7)| = 11. Follow the worked example step by step; replay or pause any part before continuing.",
     "Subtracting any rational number q is identical to adding its opposite: p - q = p + (-q). For example, 4 - (-6.5) becomes 4 + 6.5 = 10.5 because taking away a debt of $6.50 raises your balance, and -3 - 5.2 becomes -3 + (-5.2) = -8.2. Moreover, the distance between any two numbers p and q on a number line is always non-negative and equals |p - q|: the gap between -7 and 4 is |-7 - 4| = |-11| = 11 units, the same as |4 - (-7)| = 11. Listen or read along; use a key word, tap, or card when ready.",
-    "Subtracting any rational number q is identical to adding its opposite: p - q = p + (-q). For example, 4 - (-6.5) becomes 4 + 6.5 = 10.5 because taking away a debt of $6.50 raises your balance, and -3 - 5.2 becomes -3 + (-5.2) = -8.2. Moreover, the distance between any two numbers p and q on a number line is always non-negative and equals |p - q|: the gap between -7 and 4 is |-7 - 4| = |-11| = 11 units, the same as |4 - (-7)| = 11. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars mirroring the lesson board while reading aloud; no response is required yet. Say: Subtracting any rational number q is identical to adding its opposite: p - q = p + (-q). For example, 4 - (-6.5) becomes 4 + 6.5 = 10.5 because taking away a debt of $6.50 raises your balance, and -3 - 5.2 becomes -3 + (-5.2) = -8.2. Moreover, the distance between any two numbers p and q on a number line is always non-negative and equals |p - q|: the gap between -7 and 4 is |-7 - 4| = |-11| = 11 units, the same as |4 - (-7)| = 11.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-guided", title: "Subtracting is adding the opposite: guided practice",
     skillId: S_ccssMath7NsA1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1c","steps"],
@@ -1439,10 +1230,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite -9 - (-4.5) as an addition expression and find its exact value. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite -9 - (-4.5) as an addition expression and find its exact value. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite -9 - (-4.5) as an addition expression and find its exact value. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, rewrite -9 - (-4.5) as an addition expression and find its exact value. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-independent", title: "Subtracting is adding the opposite: independent check",
     skillId: S_ccssMath7NsA1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1c"],
@@ -1451,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the number-line distance between -6 1/4 and 2 3/4. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the number-line distance between -6 1/4 and 2 3/4. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the number-line distance between -6 1/4 and 2 3/4. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, calculate the number-line distance between -6 1/4 and 2 3/4. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-match", title: "Subtracting is adding the opposite: sort and match",
     skillId: S_ccssMath7NsA1c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1c"],
@@ -1468,10 +1255,8 @@ const activities: Activity[] = [
   }, [
     "Match each subtraction or distance expression on the left to its exact numerical value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each subtraction or distance expression on the left to its exact numerical value on the right. Tap, slide, or name each matching pair.",
-    "Match each subtraction or distance expression on the left to its exact numerical value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, match each subtraction or distance expression on the left to its exact numerical value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-check", title: "Subtracting is adding the opposite: formative check",
     skillId: S_ccssMath7NsA1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1c","rubric-cards"],
@@ -1480,10 +1265,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate -3/4 - 5/8 by rewriting subtraction as adding the opposite with a common denominator. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate -3/4 - 5/8 by rewriting subtraction as adding the opposite with a common denominator. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate -3/4 - 5/8 by rewriting subtraction as adding the opposite with a common denominator. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, evaluate -3/4 - 5/8 by rewriting subtraction as adding the opposite with a common denominator. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-reteach", title: "Subtracting is adding the opposite: another way in",
     skillId: S_ccssMath7NsA1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1c","steps"],
@@ -1491,10 +1274,8 @@ const activities: Activity[] = [
   }, [
     "Follow a three-word checkpoint whenever you see a minus sign: 'Keep, Change, Opposite'—keep the first number's sign untouched, change the subtraction sign to plus, and flip the second number to its additive inverse. Remember that distance between two points can never be negative: if one point is below 0 (at -86 m) and another is above 0 (at +414 m), you must travel 86 m just to reach 0 and 414 m more to the top, giving |414 - (-86)| = 500 m. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a three-word checkpoint whenever you see a minus sign: 'Keep, Change, Opposite'—keep the first number's sign untouched, change the subtraction sign to plus, and flip the second number to its additive inverse. Remember that distance between two points can never be negative: if one point is below 0 (at -86 m) and another is above 0 (at +414 m), you must travel 86 m just to reach 0 and 414 m more to the top, giving |414 - (-86)| = 500 m. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a three-word checkpoint whenever you see a minus sign: 'Keep, Change, Opposite'—keep the first number's sign untouched, change the subtraction sign to plus, and flip the second number to its additive inverse. Remember that distance between two points can never be negative: if one point is below 0 (at -86 m) and another is above 0 (at +414 m), you must travel 86 m just to reach 0 and 414 m more to the top, giving |414 - (-86)| = 500 m. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a three-word checkpoint whenever you see a minus sign: 'Keep, Change, Opposite'—keep the first number's sign untouched, change the subtraction sign to plus, and flip the second number to its additive inverse. Remember that distance between two points can never be negative: if one point is below 0 (at -86 m) and another is above 0 (at +414 m), you must travel 86 m just to reach 0 and 414 m more to the top, giving |414 - (-86)| = 500 m.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-transfer", title: "Subtracting is adding the opposite: comparing valley and ridge heights",
     skillId: S_ccssMath7NsA1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1504,10 +1285,8 @@ const activities: Activity[] = [
   }, [
     "Death Valley's Badwater Basin sits at -86 meters while a nearby desert overlook stands at +414 meters. What is the vertical distance between the two spots? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Death Valley's Badwater Basin sits at -86 meters while a nearby desert overlook stands at +414 meters. What is the vertical distance between the two spots? Answer with a single key word, number, tap, or card choice.",
-    "Death Valley's Badwater Basin sits at -86 meters while a nearby desert overlook stands at +414 meters. What is the vertical distance between the two spots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, death Valley's Badwater Basin sits at -86 meters while a nearby desert overlook stands at +414 meters. What is the vertical distance between the two spots? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1c-show", title: "Subtracting is adding the opposite: show what you know",
     skillId: S_ccssMath7NsA1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1c","rubric-cards","help-cards"],
@@ -1517,10 +1296,8 @@ const activities: Activity[] = [
   }, [
     "Which absolute-value expression gives the distance between -14.2 and -3.7 on a number line, and what is that distance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which absolute-value expression gives the distance between -14.2 and -3.7 on a number line, and what is that distance? Answer with a single key word, number, tap, or card choice.",
-    "Which absolute-value expression gives the distance between -14.2 and -3.7 on a number line, and what is that distance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful additive-inverse flip cards, horizontal and vertical number lines, elevation charts, and absolute-value bars on the desk, which absolute-value expression gives the distance between -14.2 and -3.7 on a number line, and what is that distance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-instruction", title: "Reorganize signed sums: worked example",
     skillId: S_ccssMath7NsA1d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1d","steps"],
@@ -1528,10 +1305,8 @@ const activities: Activity[] = [
   }, [
     "Once every subtraction in a long string is viewed as adding the opposite, the commutative and associative properties let you reorder and regroup terms so friendly pairs combine first. In -7.4 + 3.9 + 7.4 - 1.9, group opposites and matching tenths: (-7.4 + 7.4) + (3.9 + (-1.9)) = 0 + 2 = 2. With fractions, group terms that share a denominator before finding a giant common denominator: 3/5 - 1/4 + 7/5 - 3/4 = (3/5 + 7/5) + (-1/4 + (-3/4)) = 2 + (-1) = 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Once every subtraction in a long string is viewed as adding the opposite, the commutative and associative properties let you reorder and regroup terms so friendly pairs combine first. In -7.4 + 3.9 + 7.4 - 1.9, group opposites and matching tenths: (-7.4 + 7.4) + (3.9 + (-1.9)) = 0 + 2 = 2. With fractions, group terms that share a denominator before finding a giant common denominator: 3/5 - 1/4 + 7/5 - 3/4 = (3/5 + 7/5) + (-1/4 + (-3/4)) = 2 + (-1) = 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Once every subtraction in a long string is viewed as adding the opposite, the commutative and associative properties let you reorder and regroup terms so friendly pairs combine first. In -7.4 + 3.9 + 7.4 - 1.9, group opposites and matching tenths: (-7.4 + 7.4) + (3.9 + (-1.9)) = 0 + 2 = 2. With fractions, group terms that share a denominator before finding a giant common denominator: 3/5 - 1/4 + 7/5 - 3/4 = (3/5 + 7/5) + (-1/4 + (-3/4)) = 2 + (-1) = 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Once every subtraction in a long string is viewed as adding the opposite, the commutative and associative properties let you reorder and regroup terms so friendly pairs combine first. In -7.4 + 3.9 + 7.4 - 1.9, group opposites and matching tenths: (-7.4 + 7.4) + (3.9 + (-1.9)) = 0 + 2 = 2. With fractions, group terms that share a denominator before finding a giant common denominator: 3/5 - 1/4 + 7/5 - 3/4 = (3/5 + 7/5) + (-1/4 + (-3/4)) = 2 + (-1) = 1.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-guided", title: "Reorganize signed sums: guided practice",
     skillId: S_ccssMath7NsA1d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1d","steps"],
@@ -1540,10 +1315,8 @@ const activities: Activity[] = [
   }, [
     "Reorder and regroup -4.8 + 6.3 + 4.8 - 2.3 so opposites and matching tenths combine first. What is the value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reorder and regroup -4.8 + 6.3 + 4.8 - 2.3 so opposites and matching tenths combine first. What is the value? Answer with a single key word, number, tap, or card choice.",
-    "Reorder and regroup -4.8 + 6.3 + 4.8 - 2.3 so opposites and matching tenths combine first. What is the value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, reorder and regroup -4.8 + 6.3 + 4.8 - 2.3 so opposites and matching tenths combine first. What is the value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-independent", title: "Reorganize signed sums: independent check",
     skillId: S_ccssMath7NsA1d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1d"],
@@ -1552,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Use commutative and associative grouping to evaluate 2/7 - 5/9 + 5/7 - 1/9 cleanly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use commutative and associative grouping to evaluate 2/7 - 5/9 + 5/7 - 1/9 cleanly. Answer with a single key word, number, tap, or card choice.",
-    "Use commutative and associative grouping to evaluate 2/7 - 5/9 + 5/7 - 1/9 cleanly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, use commutative and associative grouping to evaluate 2/7 - 5/9 + 5/7 - 1/9 cleanly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-match", title: "Reorganize signed sums: sort and match",
     skillId: S_ccssMath7NsA1d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1d"],
@@ -1569,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-term signed expression on the left to its exact simplified value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-term signed expression on the left to its exact simplified value on the right. Tap, slide, or name each matching pair.",
-    "Match each multi-term signed expression on the left to its exact simplified value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, match each multi-term signed expression on the left to its exact simplified value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-check", title: "Reorganize signed sums: formative check",
     skillId: S_ccssMath7NsA1d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1d","rubric-cards"],
@@ -1581,10 +1350,8 @@ const activities: Activity[] = [
   }, [
     "Pair fractions with matching denominators to evaluate -3 5/8 + 4 1/3 - 1 3/8 + 1 2/3. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Pair fractions with matching denominators to evaluate -3 5/8 + 4 1/3 - 1 3/8 + 1 2/3. Answer with a single key word, number, tap, or card choice.",
-    "Pair fractions with matching denominators to evaluate -3 5/8 + 4 1/3 - 1 3/8 + 1 2/3. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, pair fractions with matching denominators to evaluate -3 5/8 + 4 1/3 - 1 3/8 + 1 2/3. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-reteach", title: "Reorganize signed sums: another way in",
     skillId: S_ccssMath7NsA1d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-1d","steps"],
@@ -1592,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "Before moving any term in a string of additions and subtractions, glue the sign directly in front of each number onto that number's card so it travels with it—for instance, -6.4 - 3.6 + 15.2 becomes three movable cards: (-6.4), (-3.6), and (+15.2). Scan for three golden shortcuts: exact opposites that cancel to 0, decimals whose tenths/hundredths add to a whole number, and fractions sharing the same denominator. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before moving any term in a string of additions and subtractions, glue the sign directly in front of each number onto that number's card so it travels with it—for instance, -6.4 - 3.6 + 15.2 becomes three movable cards: (-6.4), (-3.6), and (+15.2). Scan for three golden shortcuts: exact opposites that cancel to 0, decimals whose tenths/hundredths add to a whole number, and fractions sharing the same denominator. Listen or read along; use a key word, tap, or card when ready.",
-    "Before moving any term in a string of additions and subtractions, glue the sign directly in front of each number onto that number's card so it travels with it—for instance, -6.4 - 3.6 + 15.2 becomes three movable cards: (-6.4), (-3.6), and (+15.2). Scan for three golden shortcuts: exact opposites that cancel to 0, decimals whose tenths/hundredths add to a whole number, and fractions sharing the same denominator. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Before moving any term in a string of additions and subtractions, glue the sign directly in front of each number onto that number's card so it travels with it—for instance, -6.4 - 3.6 + 15.2 becomes three movable cards: (-6.4), (-3.6), and (+15.2). Scan for three golden shortcuts: exact opposites that cancel to 0, decimals whose tenths/hundredths add to a whole number, and fractions sharing the same denominator.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-transfer", title: "Reorganize signed sums: auditing a snack-stand cash box",
     skillId: S_ccssMath7NsA1d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1605,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Over four transactions, a student club logs -$18.25, +$27.60, +$18.25, and -$11.60. What is the net change in the cash box? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over four transactions, a student club logs -$18.25, +$27.60, +$18.25, and -$11.60. What is the net change in the cash box? Answer with a single key word, number, tap, or card choice.",
-    "Over four transactions, a student club logs -$18.25, +$27.60, +$18.25, and -$11.60. What is the net change in the cash box? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, over four transactions, a student club logs -$18.25, +$27.60, +$18.25, and -$11.60. What is the net change in the cash box? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-1d-show", title: "Reorganize signed sums: show what you know",
     skillId: S_ccssMath7NsA1d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-1d","rubric-cards","help-cards"],
@@ -1618,10 +1381,8 @@ const activities: Activity[] = [
   }, [
     "Reorganize -9.35 + 4.8 + (-0.65) + 5.2 - 3.4 into compatible pairs to find its exact sum. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reorganize -9.35 + 4.8 + (-0.65) + 5.2 - 3.4 into compatible pairs to find its exact sum. Answer with a single key word, number, tap, or card choice.",
-    "Reorganize -9.35 + 4.8 + (-0.65) + 5.2 - 3.4 into compatible pairs to find its exact sum. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded signed term cards, fraction-pairing strips, associative grouping brackets, and dry-erase boards on the desk, reorganize -9.35 + 4.8 + (-0.65) + 5.2 - 3.4 into compatible pairs to find its exact sum. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-instruction", title: "Why the sign rules work: worked example",
     skillId: S_ccssMath7NsA2a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2a","steps"],
@@ -1629,10 +1390,8 @@ const activities: Activity[] = [
   }, [
     "The sign rules for multiplying rational numbers are not arbitrary—they are required so the distributive property stays consistent across all numbers! Because 3 + (-3) = 0, multiplying by -4 must give -4 × (3 + (-3)) = 0. Distributing yields (-4)(3) + (-4)(-3) = 0, or -12 + (-4)(-3) = 0. The only number that adds to -12 to make 0 is +12, proving (-4)(-3) = +12. Therefore, factors with the same sign have a positive product and factors with opposite signs have a negative product—extending directly to fractions and decimals such as (-2/3)(-9/4) = +3/2. Follow the worked example step by step; replay or pause any part before continuing.",
     "The sign rules for multiplying rational numbers are not arbitrary—they are required so the distributive property stays consistent across all numbers! Because 3 + (-3) = 0, multiplying by -4 must give -4 × (3 + (-3)) = 0. Distributing yields (-4)(3) + (-4)(-3) = 0, or -12 + (-4)(-3) = 0. The only number that adds to -12 to make 0 is +12, proving (-4)(-3) = +12. Therefore, factors with the same sign have a positive product and factors with opposite signs have a negative product—extending directly to fractions and decimals such as (-2/3)(-9/4) = +3/2. Listen or read along; use a key word, tap, or card when ready.",
-    "The sign rules for multiplying rational numbers are not arbitrary—they are required so the distributive property stays consistent across all numbers! Because 3 + (-3) = 0, multiplying by -4 must give -4 × (3 + (-3)) = 0. Distributing yields (-4)(3) + (-4)(-3) = 0, or -12 + (-4)(-3) = 0. The only number that adds to -12 to make 0 is +12, proving (-4)(-3) = +12. Therefore, factors with the same sign have a positive product and factors with opposite signs have a negative product—extending directly to fractions and decimals such as (-2/3)(-9/4) = +3/2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: The sign rules for multiplying rational numbers are not arbitrary—they are required so the distributive property stays consistent across all numbers! Because 3 + (-3) = 0, multiplying by -4 must give -4 × (3 + (-3)) = 0. Distributing yields (-4)(3) + (-4)(-3) = 0, or -12 + (-4)(-3) = 0. The only number that adds to -12 to make 0 is +12, proving (-4)(-3) = +12. Therefore, factors with the same sign have a positive product and factors with opposite signs have a negative product—extending directly to fractions and decimals such as (-2/3)(-9/4) = +3/2.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-guided", title: "Why the sign rules work: guided practice",
     skillId: S_ccssMath7NsA2a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2a","steps"],
@@ -1641,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "To prove why (-5)(-2) = 10, start with -5 × (2 + (-2)) = 0 and distribute to write -10 + (-5)(-2) = 0. What must (-5)(-2) equal so the sum stays 0? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To prove why (-5)(-2) = 10, start with -5 × (2 + (-2)) = 0 and distribute to write -10 + (-5)(-2) = 0. What must (-5)(-2) equal so the sum stays 0? Answer with a single key word, number, tap, or card choice.",
-    "To prove why (-5)(-2) = 10, start with -5 × (2 + (-2)) = 0 and distribute to write -10 + (-5)(-2) = 0. What must (-5)(-2) equal so the sum stays 0? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, to prove why (-5)(-2) = 10, start with -5 × (2 + (-2)) = 0 and distribute to write -10 + (-5)(-2) = 0. What must (-5)(-2) equal so the sum stays 0? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-independent", title: "Why the sign rules work: independent check",
     skillId: S_ccssMath7NsA2a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2a"],
@@ -1653,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "Multiply (-3/4) × (-8/9) and simplify the resulting fraction completely. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Multiply (-3/4) × (-8/9) and simplify the resulting fraction completely. Answer with a single key word, number, tap, or card choice.",
-    "Multiply (-3/4) × (-8/9) and simplify the resulting fraction completely. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, multiply (-3/4) × (-8/9) and simplify the resulting fraction completely. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-match", title: "Why the sign rules work: sort and match",
     skillId: S_ccssMath7NsA2a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2a"],
@@ -1670,10 +1425,8 @@ const activities: Activity[] = [
   }, [
     "Match each signed multiplication expression on the left to its exact product on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each signed multiplication expression on the left to its exact product on the right. Tap, slide, or name each matching pair.",
-    "Match each signed multiplication expression on the left to its exact product on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, match each signed multiplication expression on the left to its exact product on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-check", title: "Why the sign rules work: formative check",
     skillId: S_ccssMath7NsA2a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2a","rubric-cards"],
@@ -1682,10 +1435,8 @@ const activities: Activity[] = [
   }, [
     "Without multiplying out the numerators and denominators, what is the sign of (-1/2) × (-2/3) × (-3/4) × (-4/5) and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Without multiplying out the numerators and denominators, what is the sign of (-1/2) × (-2/3) × (-3/4) × (-4/5) and why? Answer with a single key word, number, tap, or card choice.",
-    "Without multiplying out the numerators and denominators, what is the sign of (-1/2) × (-2/3) × (-3/4) × (-4/5) and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, without multiplying out the numerators and denominators, what is the sign of (-1/2) × (-2/3) × (-3/4) × (-4/5) and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-reteach", title: "Why the sign rules work: another way in",
     skillId: S_ccssMath7NsA2a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2a","steps"],
@@ -1693,10 +1444,8 @@ const activities: Activity[] = [
   }, [
     "Watch a steady pattern step down by one each row: (-3)(2) = -6, (-3)(1) = -3, (-3)(0) = 0. Each time the second factor drops by 1, the product INCREASES by +3—so continuing one step below zero gives (-3)(-1) = +3 and (-3)(-2) = +6! For a chain of several non-zero factors, simply count the negative signs: an even number of negatives pairs off into positives, while an odd number leaves one unmatched negative. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watch a steady pattern step down by one each row: (-3)(2) = -6, (-3)(1) = -3, (-3)(0) = 0. Each time the second factor drops by 1, the product INCREASES by +3—so continuing one step below zero gives (-3)(-1) = +3 and (-3)(-2) = +6! For a chain of several non-zero factors, simply count the negative signs: an even number of negatives pairs off into positives, while an odd number leaves one unmatched negative. Listen or read along; use a key word, tap, or card when ready.",
-    "Watch a steady pattern step down by one each row: (-3)(2) = -6, (-3)(1) = -3, (-3)(0) = 0. Each time the second factor drops by 1, the product INCREASES by +3—so continuing one step below zero gives (-3)(-1) = +3 and (-3)(-2) = +6! For a chain of several non-zero factors, simply count the negative signs: an even number of negatives pairs off into positives, while an odd number leaves one unmatched negative. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Watch a steady pattern step down by one each row: (-3)(2) = -6, (-3)(1) = -3, (-3)(0) = 0. Each time the second factor drops by 1, the product INCREASES by +3—so continuing one step below zero gives (-3)(-1) = +3 and (-3)(-2) = +6! For a chain of several non-zero factors, simply count the negative signs: an even number of negatives pairs off into positives, while an odd number leaves one unmatched negative.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-transfer", title: "Why the sign rules work: monitoring a freezer test",
     skillId: S_ccssMath7NsA2a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1706,10 +1455,8 @@ const activities: Activity[] = [
   }, [
     "A lab chamber lowers a specimen's temperature at -2.4°C per minute. Relative to right now (t = 0), what was the temperature difference 5 minutes ago (t = -5)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab chamber lowers a specimen's temperature at -2.4°C per minute. Relative to right now (t = 0), what was the temperature difference 5 minutes ago (t = -5)? Answer with a single key word, number, tap, or card choice.",
-    "A lab chamber lowers a specimen's temperature at -2.4°C per minute. Relative to right now (t = 0), what was the temperature difference 5 minutes ago (t = -5)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, a lab chamber lowers a specimen's temperature at -2.4°C per minute. Relative to right now (t = 0), what was the temperature difference 5 minutes ago (t = -5)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2a-show", title: "Why the sign rules work: show what you know",
     skillId: S_ccssMath7NsA2a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2a","rubric-cards","help-cards"],
@@ -1719,10 +1466,8 @@ const activities: Activity[] = [
   }, [
     "Compute the product (-2 1/2) × 1.6 by converting to one rational form and applying the multiplication sign rule. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the product (-2 1/2) × 1.6 by converting to one rational form and applying the multiplication sign rule. Answer with a single key word, number, tap, or card choice.",
-    "Compute the product (-2 1/2) × 1.6 by converting to one rational form and applying the multiplication sign rule. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful distributive-proof tiles, signed multiplication pattern charts, fraction cards, and dry-erase boards on the desk, compute the product (-2 1/2) × 1.6 by converting to one rational form and applying the multiplication sign rule. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-instruction", title: "Divide signed numbers: worked example",
     skillId: S_ccssMath7NsA2b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2b","steps"],
@@ -1730,10 +1475,8 @@ const activities: Activity[] = [
   }, [
     "Division is the inverse of multiplication, so dividing any two integers p and q (with q ≠ 0) always produces a rational number following the same sign rule: (-24) ÷ 6 = -4 because 6 × (-4) = -24, and (-24) ÷ (-6) = +4 because (-6) × 4 = -24. When a fraction is negative, its single minus sign can live in three equivalent positions: -(p/q) = (-p)/q = p/(-q)—all three represent the exact same point on the number line, whereas (-p)/(-q) simplifies to positive p/q. Dividing by 0 is always undefined because no quotient multiplied by 0 can recover a non-zero dividend. Follow the worked example step by step; replay or pause any part before continuing.",
     "Division is the inverse of multiplication, so dividing any two integers p and q (with q ≠ 0) always produces a rational number following the same sign rule: (-24) ÷ 6 = -4 because 6 × (-4) = -24, and (-24) ÷ (-6) = +4 because (-6) × 4 = -24. When a fraction is negative, its single minus sign can live in three equivalent positions: -(p/q) = (-p)/q = p/(-q)—all three represent the exact same point on the number line, whereas (-p)/(-q) simplifies to positive p/q. Dividing by 0 is always undefined because no quotient multiplied by 0 can recover a non-zero dividend. Listen or read along; use a key word, tap, or card when ready.",
-    "Division is the inverse of multiplication, so dividing any two integers p and q (with q ≠ 0) always produces a rational number following the same sign rule: (-24) ÷ 6 = -4 because 6 × (-4) = -24, and (-24) ÷ (-6) = +4 because (-6) × 4 = -24. When a fraction is negative, its single minus sign can live in three equivalent positions: -(p/q) = (-p)/q = p/(-q)—all three represent the exact same point on the number line, whereas (-p)/(-q) simplifies to positive p/q. Dividing by 0 is always undefined because no quotient multiplied by 0 can recover a non-zero dividend. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Division is the inverse of multiplication, so dividing any two integers p and q (with q ≠ 0) always produces a rational number following the same sign rule: (-24) ÷ 6 = -4 because 6 × (-4) = -24, and (-24) ÷ (-6) = +4 because (-6) × 4 = -24. When a fraction is negative, its single minus sign can live in three equivalent positions: -(p/q) = (-p)/q = p/(-q)—all three represent the exact same point on the number line, whereas (-p)/(-q) simplifies to positive p/q. Dividing by 0 is always undefined because no quotient multiplied by 0 can recover a non-zero dividend.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-guided", title: "Divide signed numbers: guided practice",
     skillId: S_ccssMath7NsA2b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2b","steps"],
@@ -1742,10 +1485,8 @@ const activities: Activity[] = [
   }, [
     "Which rational expression is NOT equivalent to -(5/8)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which rational expression is NOT equivalent to -(5/8)? Answer with a single key word, number, tap, or card choice.",
-    "Which rational expression is NOT equivalent to -(5/8)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, which rational expression is NOT equivalent to -(5/8)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-independent", title: "Divide signed numbers: independent check",
     skillId: S_ccssMath7NsA2b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2b"],
@@ -1754,10 +1495,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the signed quotient (-63) ÷ (-9) and check your answer using multiplication. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the signed quotient (-63) ÷ (-9) and check your answer using multiplication. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the signed quotient (-63) ÷ (-9) and check your answer using multiplication. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, evaluate the signed quotient (-63) ÷ (-9) and check your answer using multiplication. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-match", title: "Divide signed numbers: sort and match",
     skillId: S_ccssMath7NsA2b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2b"],
@@ -1771,10 +1510,8 @@ const activities: Activity[] = [
   }, [
     "Match each signed division expression on the left to its exact rational quotient on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each signed division expression on the left to its exact rational quotient on the right. Tap, slide, or name each matching pair.",
-    "Match each signed division expression on the left to its exact rational quotient on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, match each signed division expression on the left to its exact rational quotient on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-check", title: "Divide signed numbers: formative check",
     skillId: S_ccssMath7NsA2b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2b","rubric-cards"],
@@ -1783,10 +1520,8 @@ const activities: Activity[] = [
   }, [
     "Why is the expression (-12) ÷ 0 undefined among rational numbers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is the expression (-12) ÷ 0 undefined among rational numbers? Answer with a single key word, number, tap, or card choice.",
-    "Why is the expression (-12) ÷ 0 undefined among rational numbers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, why is the expression (-12) ÷ 0 undefined among rational numbers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-reteach", title: "Divide signed numbers: another way in",
     skillId: S_ccssMath7NsA2b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2b","steps"],
@@ -1794,10 +1529,8 @@ const activities: Activity[] = [
   }, [
     "Turn every division problem a ÷ b = ? into a missing-factor multiplication question: b × ? = a. For (-35) ÷ (-5) = ?, ask '(-5) times what equals -35?' Since (-5) × (+7) = -35, the quotient must be +7. For fraction sign placement, remember that a single negative sign can sit in front, on top, or on bottom without changing the value—just like -(3/4) = (-3)/4 = 3/(-4) = -0.75. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn every division problem a ÷ b = ? into a missing-factor multiplication question: b × ? = a. For (-35) ÷ (-5) = ?, ask '(-5) times what equals -35?' Since (-5) × (+7) = -35, the quotient must be +7. For fraction sign placement, remember that a single negative sign can sit in front, on top, or on bottom without changing the value—just like -(3/4) = (-3)/4 = 3/(-4) = -0.75. Listen or read along; use a key word, tap, or card when ready.",
-    "Turn every division problem a ÷ b = ? into a missing-factor multiplication question: b × ? = a. For (-35) ÷ (-5) = ?, ask '(-5) times what equals -35?' Since (-5) × (+7) = -35, the quotient must be +7. For fraction sign placement, remember that a single negative sign can sit in front, on top, or on bottom without changing the value—just like -(3/4) = (-3)/4 = 3/(-4) = -0.75. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Turn every division problem a ÷ b = ? into a missing-factor multiplication question: b × ? = a. For (-35) ÷ (-5) = ?, ask '(-5) times what equals -35?' Since (-5) × (+7) = -35, the quotient must be +7. For fraction sign placement, remember that a single negative sign can sit in front, on top, or on bottom without changing the value—just like -(3/4) = (-3)/4 = 3/(-4) = -0.75.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-transfer", title: "Divide signed numbers: reviewing glacier melt data",
     skillId: S_ccssMath7NsA2b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1807,10 +1540,8 @@ const activities: Activity[] = [
   }, [
     "Over 6 consecutive years, a glacier's thickness changed by -21.6 meters in total. What was the mean yearly thickness change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over 6 consecutive years, a glacier's thickness changed by -21.6 meters in total. What was the mean yearly thickness change? Answer with a single key word, number, tap, or card choice.",
-    "Over 6 consecutive years, a glacier's thickness changed by -21.6 meters in total. What was the mean yearly thickness change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, over 6 consecutive years, a glacier's thickness changed by -21.6 meters in total. What was the mean yearly thickness change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2b-show", title: "Divide signed numbers: show what you know",
     skillId: S_ccssMath7NsA2b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2b","rubric-cards","help-cards"],
@@ -1820,10 +1551,8 @@ const activities: Activity[] = [
   }, [
     "A diver descends 45 feet (-45 ft) at a steady vertical velocity of -7.5 feet per minute. Which division expression and value give the time elapsed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A diver descends 45 feet (-45 ft) at a steady vertical velocity of -7.5 feet per minute. Which division expression and value give the time elapsed? Answer with a single key word, number, tap, or card choice.",
-    "A diver descends 45 feet (-45 ft) at a steady vertical velocity of -7.5 feet per minute. Which division expression and value give the time elapsed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inverse-operation fact-family cards, rational fraction sign-placement strips, and dry-erase boards on the desk, a diver descends 45 feet (-45 ft) at a steady vertical velocity of -7.5 feet per minute. Which division expression and value give the time elapsed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-instruction", title: "Shortcut signed products and quotients: worked example",
     skillId: S_ccssMath7NsA2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2c","steps"],
@@ -1831,10 +1560,8 @@ const activities: Activity[] = [
   }, [
     "Properties of operations turn messy signed products and quotients into clean, accurate mental steps. In (-0.25) × 19 × (-4), reorder and regroup to pair (-0.25) × (-4) = +1 first, leaving 1 × 19 = 19. In (-3/7) × 18 × (7/3), pair the opposite reciprocals (-3/7)(7/3) = -1 so the result drops right out as -18. And for multiplying a mixed number like (-6) × (5 1/3), distribute across the sum: (-6)(5) + (-6)(1/3) = -30 + (-2) = -32. Follow the worked example step by step; replay or pause any part before continuing.",
     "Properties of operations turn messy signed products and quotients into clean, accurate mental steps. In (-0.25) × 19 × (-4), reorder and regroup to pair (-0.25) × (-4) = +1 first, leaving 1 × 19 = 19. In (-3/7) × 18 × (7/3), pair the opposite reciprocals (-3/7)(7/3) = -1 so the result drops right out as -18. And for multiplying a mixed number like (-6) × (5 1/3), distribute across the sum: (-6)(5) + (-6)(1/3) = -30 + (-2) = -32. Listen or read along; use a key word, tap, or card when ready.",
-    "Properties of operations turn messy signed products and quotients into clean, accurate mental steps. In (-0.25) × 19 × (-4), reorder and regroup to pair (-0.25) × (-4) = +1 first, leaving 1 × 19 = 19. In (-3/7) × 18 × (7/3), pair the opposite reciprocals (-3/7)(7/3) = -1 so the result drops right out as -18. And for multiplying a mixed number like (-6) × (5 1/3), distribute across the sum: (-6)(5) + (-6)(1/3) = -30 + (-2) = -32. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Properties of operations turn messy signed products and quotients into clean, accurate mental steps. In (-0.25) × 19 × (-4), reorder and regroup to pair (-0.25) × (-4) = +1 first, leaving 1 × 19 = 19. In (-3/7) × 18 × (7/3), pair the opposite reciprocals (-3/7)(7/3) = -1 so the result drops right out as -18. And for multiplying a mixed number like (-6) × (5 1/3), distribute across the sum: (-6)(5) + (-6)(1/3) = -30 + (-2) = -32.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-guided", title: "Shortcut signed products and quotients: guided practice",
     skillId: S_ccssMath7NsA2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2c","steps"],
@@ -1843,10 +1570,8 @@ const activities: Activity[] = [
   }, [
     "Use the commutative and associative properties to evaluate (-0.5) × (-13) × (-2) cleanly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the commutative and associative properties to evaluate (-0.5) × (-13) × (-2) cleanly. Answer with a single key word, number, tap, or card choice.",
-    "Use the commutative and associative properties to evaluate (-0.5) × (-13) × (-2) cleanly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, use the commutative and associative properties to evaluate (-0.5) × (-13) × (-2) cleanly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-independent", title: "Shortcut signed products and quotients: independent check",
     skillId: S_ccssMath7NsA2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2c"],
@@ -1855,10 +1580,8 @@ const activities: Activity[] = [
   }, [
     "Apply the distributive property to evaluate (-8) × (4 3/4) by splitting 4 3/4 into 4 + 3/4. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the distributive property to evaluate (-8) × (4 3/4) by splitting 4 3/4 into 4 + 3/4. Answer with a single key word, number, tap, or card choice.",
-    "Apply the distributive property to evaluate (-8) × (4 3/4) by splitting 4 3/4 into 4 + 3/4. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, apply the distributive property to evaluate (-8) × (4 3/4) by splitting 4 3/4 into 4 + 3/4. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-match", title: "Shortcut signed products and quotients: sort and match",
     skillId: S_ccssMath7NsA2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2c"],
@@ -1872,10 +1595,8 @@ const activities: Activity[] = [
   }, [
     "Match each signed product or quotient on the left to its exact value found via properties of operations on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each signed product or quotient on the left to its exact value found via properties of operations on the right. Tap, slide, or name each matching pair.",
-    "Match each signed product or quotient on the left to its exact value found via properties of operations on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, match each signed product or quotient on the left to its exact value found via properties of operations on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-check", title: "Shortcut signed products and quotients: formative check",
     skillId: S_ccssMath7NsA2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2c","rubric-cards"],
@@ -1884,10 +1605,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate (-4/9) × (-15) × (9/4) by pairing multiplicative inverses first. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate (-4/9) × (-15) × (9/4) by pairing multiplicative inverses first. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate (-4/9) × (-15) × (9/4) by pairing multiplicative inverses first. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, evaluate (-4/9) × (-15) × (9/4) by pairing multiplicative inverses first. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-reteach", title: "Shortcut signed products and quotients: another way in",
     skillId: S_ccssMath7NsA2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2c","steps"],
@@ -1895,10 +1614,8 @@ const activities: Activity[] = [
   }, [
     "Before multiplying left to right on a long signed product, scan the whole row for 'friendly pairs' that collapse to 1, -1, or a power of 10—such as (-0.25) with (-4), (-0.5) with 2, or any fraction with its reciprocal. When multiplying a signed whole number by a mixed number like -12 × (2 3/4), rewrite the mixed number as (2 + 3/4) and distribute -12 to BOTH pieces, remembering that both pieces become negative. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before multiplying left to right on a long signed product, scan the whole row for 'friendly pairs' that collapse to 1, -1, or a power of 10—such as (-0.25) with (-4), (-0.5) with 2, or any fraction with its reciprocal. When multiplying a signed whole number by a mixed number like -12 × (2 3/4), rewrite the mixed number as (2 + 3/4) and distribute -12 to BOTH pieces, remembering that both pieces become negative. Listen or read along; use a key word, tap, or card when ready.",
-    "Before multiplying left to right on a long signed product, scan the whole row for 'friendly pairs' that collapse to 1, -1, or a power of 10—such as (-0.25) with (-4), (-0.5) with 2, or any fraction with its reciprocal. When multiplying a signed whole number by a mixed number like -12 × (2 3/4), rewrite the mixed number as (2 + 3/4) and distribute -12 to BOTH pieces, remembering that both pieces become negative. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Before multiplying left to right on a long signed product, scan the whole row for 'friendly pairs' that collapse to 1, -1, or a power of 10—such as (-0.25) with (-4), (-0.5) with 2, or any fraction with its reciprocal. When multiplying a signed whole number by a mixed number like -12 × (2 3/4), rewrite the mixed number as (2 + 3/4) and distribute -12 to BOTH pieces, remembering that both pieces become negative.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-transfer", title: "Shortcut signed products and quotients: balancing a lumber order",
     skillId: S_ccssMath7NsA2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -1908,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "A carpenter trims 2 3/4 feet off each of 12 stock boards (a change of -2 3/4 ft per board). Using 12 × (-2 - 3/4), what is the total signed length removed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A carpenter trims 2 3/4 feet off each of 12 stock boards (a change of -2 3/4 ft per board). Using 12 × (-2 - 3/4), what is the total signed length removed? Answer with a single key word, number, tap, or card choice.",
-    "A carpenter trims 2 3/4 feet off each of 12 stock boards (a change of -2 3/4 ft per board). Using 12 × (-2 - 3/4), what is the total signed length removed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, a carpenter trims 2 3/4 feet off each of 12 stock boards (a change of -2 3/4 ft per board). Using 12 × (-2 - 3/4), what is the total signed length removed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2c-show", title: "Shortcut signed products and quotients: show what you know",
     skillId: S_ccssMath7NsA2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2c","rubric-cards","help-cards"],
@@ -1921,10 +1636,8 @@ const activities: Activity[] = [
   }, [
     "Use the distributive property in reverse by factoring out -3.5 to evaluate (-3.5)(16) + (-3.5)(-6). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the distributive property in reverse by factoring out -3.5 to evaluate (-3.5)(16) + (-3.5)(-6). Answer with a single key word, number, tap, or card choice.",
-    "Use the distributive property in reverse by factoring out -3.5 to evaluate (-3.5)(16) + (-3.5)(-6). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reciprocal-pair cards, distributive split mats, signed factor strips, and dry-erase boards on the desk, use the distributive property in reverse by factoring out -3.5 to evaluate (-3.5)(16) + (-3.5)(-6). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-instruction", title: "Every fraction becomes a decimal: worked example",
     skillId: S_ccssMath7NsA2d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2d","steps"],
@@ -1932,10 +1645,8 @@ const activities: Activity[] = [
   }, [
     "Every rational number p/q can be converted to a decimal by dividing numerator by denominator (p ÷ q). Because dividing by q leaves only q possible remainders (0 through q - 1), long division must eventually hit remainder 0—producing a terminating decimal such as 5/8 = 0.625—or repeat an earlier remainder, locking the quotient digits into an endless repeating cycle such as 5/12 = 0.416 with the digit 6 repeating forever (written 0.416̄). In lowest terms, a fraction terminates if and only if its denominator's prime factors consist solely of 2s and 5s. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every rational number p/q can be converted to a decimal by dividing numerator by denominator (p ÷ q). Because dividing by q leaves only q possible remainders (0 through q - 1), long division must eventually hit remainder 0—producing a terminating decimal such as 5/8 = 0.625—or repeat an earlier remainder, locking the quotient digits into an endless repeating cycle such as 5/12 = 0.416 with the digit 6 repeating forever (written 0.416̄). In lowest terms, a fraction terminates if and only if its denominator's prime factors consist solely of 2s and 5s. Listen or read along; use a key word, tap, or card when ready.",
-    "Every rational number p/q can be converted to a decimal by dividing numerator by denominator (p ÷ q). Because dividing by q leaves only q possible remainders (0 through q - 1), long division must eventually hit remainder 0—producing a terminating decimal such as 5/8 = 0.625—or repeat an earlier remainder, locking the quotient digits into an endless repeating cycle such as 5/12 = 0.416 with the digit 6 repeating forever (written 0.416̄). In lowest terms, a fraction terminates if and only if its denominator's prime factors consist solely of 2s and 5s. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every rational number p/q can be converted to a decimal by dividing numerator by denominator (p ÷ q). Because dividing by q leaves only q possible remainders (0 through q - 1), long division must eventually hit remainder 0—producing a terminating decimal such as 5/8 = 0.625—or repeat an earlier remainder, locking the quotient digits into an endless repeating cycle such as 5/12 = 0.416 with the digit 6 repeating forever (written 0.416̄). In lowest terms, a fraction terminates if and only if its denominator's prime factors consist solely of 2s and 5s.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-guided", title: "Every fraction becomes a decimal: guided practice",
     skillId: S_ccssMath7NsA2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2d","steps"],
@@ -1944,10 +1655,8 @@ const activities: Activity[] = [
   }, [
     "Use long division to convert the fraction 7/8 into a decimal and classify its decimal behavior. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use long division to convert the fraction 7/8 into a decimal and classify its decimal behavior. Answer with a single key word, number, tap, or card choice.",
-    "Use long division to convert the fraction 7/8 into a decimal and classify its decimal behavior. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, use long division to convert the fraction 7/8 into a decimal and classify its decimal behavior. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-independent", title: "Every fraction becomes a decimal: independent check",
     skillId: S_ccssMath7NsA2d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2d"],
@@ -1956,10 +1665,8 @@ const activities: Activity[] = [
   }, [
     "Divide 5 by 6 using long division. Which decimal accurately represents 5/6? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide 5 by 6 using long division. Which decimal accurately represents 5/6? Answer with a single key word, number, tap, or card choice.",
-    "Divide 5 by 6 using long division. Which decimal accurately represents 5/6? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, divide 5 by 6 using long division. Which decimal accurately represents 5/6? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-match", title: "Every fraction becomes a decimal: sort and match",
     skillId: S_ccssMath7NsA2d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2d"],
@@ -1973,10 +1680,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction in simplest form on the left to its exact decimal representation on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction in simplest form on the left to its exact decimal representation on the right. Tap, slide, or name each matching pair.",
-    "Match each fraction in simplest form on the left to its exact decimal representation on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, match each fraction in simplest form on the left to its exact decimal representation on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-check", title: "Every fraction becomes a decimal: formative check",
     skillId: S_ccssMath7NsA2d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2d","rubric-cards"],
@@ -1985,10 +1690,8 @@ const activities: Activity[] = [
   }, [
     "Which fraction in lowest terms produces a repeating decimal when converted through long division? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which fraction in lowest terms produces a repeating decimal when converted through long division? Answer with a single key word, number, tap, or card choice.",
-    "Which fraction in lowest terms produces a repeating decimal when converted through long division? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, which fraction in lowest terms produces a repeating decimal when converted through long division? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-reteach", title: "Every fraction becomes a decimal: another way in",
     skillId: S_ccssMath7NsA2d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-2d","steps"],
@@ -1996,10 +1699,8 @@ const activities: Activity[] = [
   }, [
     "Watch the REMAINDERS during long division rather than guessing from the quotient digits! Circle each remainder after subtracting: the moment a remainder hits 0, the decimal terminates cleanly. The moment a non-zero remainder matches a remainder you already circled earlier, everything between those two steps repeats forever, so place the repeating bar strictly over the digits generated after that first matching remainder. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watch the REMAINDERS during long division rather than guessing from the quotient digits! Circle each remainder after subtracting: the moment a remainder hits 0, the decimal terminates cleanly. The moment a non-zero remainder matches a remainder you already circled earlier, everything between those two steps repeats forever, so place the repeating bar strictly over the digits generated after that first matching remainder. Listen or read along; use a key word, tap, or card when ready.",
-    "Watch the REMAINDERS during long division rather than guessing from the quotient digits! Circle each remainder after subtracting: the moment a remainder hits 0, the decimal terminates cleanly. The moment a non-zero remainder matches a remainder you already circled earlier, everything between those two steps repeats forever, so place the repeating bar strictly over the digits generated after that first matching remainder. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Watch the REMAINDERS during long division rather than guessing from the quotient digits! Circle each remainder after subtracting: the moment a remainder hits 0, the decimal terminates cleanly. The moment a non-zero remainder matches a remainder you already circled earlier, everything between those two steps repeats forever, so place the repeating bar strictly over the digits generated after that first matching remainder.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-transfer", title: "Every fraction becomes a decimal: reading digital caliper specs",
     skillId: S_ccssMath7NsA2d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2009,10 +1710,8 @@ const activities: Activity[] = [
   }, [
     "A machinist converts -11/15 inch into decimal format for a readout. Which decimal equals -11/15? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A machinist converts -11/15 inch into decimal format for a readout. Which decimal equals -11/15? Answer with a single key word, number, tap, or card choice.",
-    "A machinist converts -11/15 inch into decimal format for a readout. Which decimal equals -11/15? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, a machinist converts -11/15 inch into decimal format for a readout. Which decimal equals -11/15? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-2d-show", title: "Every fraction becomes a decimal: show what you know",
     skillId: S_ccssMath7NsA2d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-2d","rubric-cards","help-cards"],
@@ -2022,10 +1721,8 @@ const activities: Activity[] = [
   }, [
     "Convert 2/11 to a decimal using long division and identify which digit block repeats. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert 2/11 to a decimal using long division and identify which digit block repeats. Answer with a single key word, number, tap, or card choice.",
-    "Convert 2/11 to a decimal using long division and identify which digit block repeats. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long-division place-value grids, repeating-bar notation cards, prime-factor strips, and dry-erase boards on the desk, convert 2/11 to a decimal using long division and identify which digit block repeats. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-instruction", title: "Rational-number problem solving: worked example",
     skillId: S_ccssMath7NsA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-3","steps"],
@@ -2033,10 +1730,8 @@ const activities: Activity[] = [
   }, [
     "Real-world problems frequently combine all four operations across positive and negative fractions and decimals. Suppose a checking account holds $45.20, processes 3 automatic charges of -$18.50 each, and then receives a +$25.00 deposit. Multiply first: 3 × (-18.50) = -55.50. Next combine left to right: 45.20 - 55.50 + 25.00 = -10.30 + 25.00 = +$14.70. Labeling units and tracking whether each intermediate step moves upward or downward keeps complex rational calculations grounded in reality. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real-world problems frequently combine all four operations across positive and negative fractions and decimals. Suppose a checking account holds $45.20, processes 3 automatic charges of -$18.50 each, and then receives a +$25.00 deposit. Multiply first: 3 × (-18.50) = -55.50. Next combine left to right: 45.20 - 55.50 + 25.00 = -10.30 + 25.00 = +$14.70. Labeling units and tracking whether each intermediate step moves upward or downward keeps complex rational calculations grounded in reality. Listen or read along; use a key word, tap, or card when ready.",
-    "Real-world problems frequently combine all four operations across positive and negative fractions and decimals. Suppose a checking account holds $45.20, processes 3 automatic charges of -$18.50 each, and then receives a +$25.00 deposit. Multiply first: 3 × (-18.50) = -55.50. Next combine left to right: 45.20 - 55.50 + 25.00 = -10.30 + 25.00 = +$14.70. Labeling units and tracking whether each intermediate step moves upward or downward keeps complex rational calculations grounded in reality. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Real-world problems frequently combine all four operations across positive and negative fractions and decimals. Suppose a checking account holds $45.20, processes 3 automatic charges of -$18.50 each, and then receives a +$25.00 deposit. Multiply first: 3 × (-18.50) = -55.50. Next combine left to right: 45.20 - 55.50 + 25.00 = -10.30 + 25.00 = +$14.70. Labeling units and tracking whether each intermediate step moves upward or downward keeps complex rational calculations grounded in reality.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-guided", title: "Rational-number problem solving: guided practice",
     skillId: S_ccssMath7NsA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-3","steps"],
@@ -2045,10 +1740,8 @@ const activities: Activity[] = [
   }, [
     "A cold-storage vault starts at 4.5°C and cools at -1.75°C per hour for 6 hours. What is the temperature after 6 hours? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cold-storage vault starts at 4.5°C and cools at -1.75°C per hour for 6 hours. What is the temperature after 6 hours? Answer with a single key word, number, tap, or card choice.",
-    "A cold-storage vault starts at 4.5°C and cools at -1.75°C per hour for 6 hours. What is the temperature after 6 hours? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, a cold-storage vault starts at 4.5°C and cools at -1.75°C per hour for 6 hours. What is the temperature after 6 hours? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-independent", title: "Rational-number problem solving: independent check",
     skillId: S_ccssMath7NsA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-3"],
@@ -2057,10 +1750,8 @@ const activities: Activity[] = [
   }, [
     "Four trivia teammates split a -14.4-point penalty equally, and then each teammate earns +6.25 bonus points. What is each teammate's net point change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four trivia teammates split a -14.4-point penalty equally, and then each teammate earns +6.25 bonus points. What is each teammate's net point change? Answer with a single key word, number, tap, or card choice.",
-    "Four trivia teammates split a -14.4-point penalty equally, and then each teammate earns +6.25 bonus points. What is each teammate's net point change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, four trivia teammates split a -14.4-point penalty equally, and then each teammate earns +6.25 bonus points. What is each teammate's net point change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-match", title: "Rational-number problem solving: sort and match",
     skillId: S_ccssMath7NsA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-3"],
@@ -2074,10 +1765,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-step rational scenario on the left to its exact final value on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-step rational scenario on the left to its exact final value on the right. Tap, slide, or name each matching pair.",
-    "Match each multi-step rational scenario on the left to its exact final value on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, match each multi-step rational scenario on the left to its exact final value on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-check", title: "Rational-number problem solving: formative check",
     skillId: S_ccssMath7NsA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-3","rubric-cards"],
@@ -2086,10 +1775,8 @@ const activities: Activity[] = [
   }, [
     "An ocean probe cruises at -15 1/2 meters, ascends 6 1/4 meters, and then dives twice as far as that ascent (12 1/2 meters). What is its new elevation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An ocean probe cruises at -15 1/2 meters, ascends 6 1/4 meters, and then dives twice as far as that ascent (12 1/2 meters). What is its new elevation? Answer with a single key word, number, tap, or card choice.",
-    "An ocean probe cruises at -15 1/2 meters, ascends 6 1/4 meters, and then dives twice as far as that ascent (12 1/2 meters). What is its new elevation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, an ocean probe cruises at -15 1/2 meters, ascends 6 1/4 meters, and then dives twice as far as that ascent (12 1/2 meters). What is its new elevation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-reteach", title: "Rational-number problem solving: another way in",
     skillId: S_ccssMath7NsA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-ns-a-3","steps"],
@@ -2097,10 +1784,8 @@ const activities: Activity[] = [
   }, [
     "Turn every word problem into a clean step-by-step ledger before calculating: write 'Start = ___', list each signed change with its operation ('Step 1: × 6', 'Step 2: + 4.5'), and convert mixed fractions to decimals (or vice versa) so every number speaks the same language. After finishing, run a direction sanity check—for instance, if a probe starts below sea level and drops farther than it rose, its final elevation MUST sit deeper (more negative) than where it started. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn every word problem into a clean step-by-step ledger before calculating: write 'Start = ___', list each signed change with its operation ('Step 1: × 6', 'Step 2: + 4.5'), and convert mixed fractions to decimals (or vice versa) so every number speaks the same language. After finishing, run a direction sanity check—for instance, if a probe starts below sea level and drops farther than it rose, its final elevation MUST sit deeper (more negative) than where it started. Listen or read along; use a key word, tap, or card when ready.",
-    "Turn every word problem into a clean step-by-step ledger before calculating: write 'Start = ___', list each signed change with its operation ('Step 1: × 6', 'Step 2: + 4.5'), and convert mixed fractions to decimals (or vice versa) so every number speaks the same language. After finishing, run a direction sanity check—for instance, if a probe starts below sea level and drops farther than it rose, its final elevation MUST sit deeper (more negative) than where it started. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Turn every word problem into a clean step-by-step ledger before calculating: write 'Start = ___', list each signed change with its operation ('Step 1: × 6', 'Step 2: + 4.5'), and convert mixed fractions to decimals (or vice versa) so every number speaks the same language. After finishing, run a direction sanity check—for instance, if a probe starts below sea level and drops farther than it rose, its final elevation MUST sit deeper (more negative) than where it started.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-transfer", title: "Rational-number problem solving: tracking daily stock changes",
     skillId: S_ccssMath7NsA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2110,10 +1795,8 @@ const activities: Activity[] = [
   }, [
     "Over 5 trading days, a share price changes by +$1.40, -$2.15, -$0.85, +$1.90, and -$1.30. What is the mean daily change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over 5 trading days, a share price changes by +$1.40, -$2.15, -$0.85, +$1.90, and -$1.30. What is the mean daily change? Answer with a single key word, number, tap, or card choice.",
-    "Over 5 trading days, a share price changes by +$1.40, -$2.15, -$0.85, +$1.90, and -$1.30. What is the mean daily change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, over 5 trading days, a share price changes by +$1.40, -$2.15, -$0.85, +$1.90, and -$1.30. What is the mean daily change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-ns-a-3-show", title: "Rational-number problem solving: show what you know",
     skillId: S_ccssMath7NsA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-ns-a-3","rubric-cards","help-cards"],
@@ -2123,10 +1806,8 @@ const activities: Activity[] = [
   }, [
     "A cabinetmaker starts with a 7 1/2-foot oak plank, trims 3/8 foot off both ends, and cuts the remaining board into 3 equal shelves. How long is each shelf? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cabinetmaker starts with a 7 1/2-foot oak plank, trims 3/8 foot off both ends, and cuts the remaining board into 3 equal shelves. How long is each shelf? Answer with a single key word, number, tap, or card choice.",
-    "A cabinetmaker starts with a 7 1/2-foot oak plank, trims 3/8 foot off both ends, and cuts the remaining board into 3 equal shelves. How long is each shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem-solving checklists, elevation and ledger number lines, fraction-decimal mats, and dry-erase boards on the desk, a cabinetmaker starts with a 7 1/2-foot oak plank, trims 3/8 foot off both ends, and cuts the remaining board into 3 equal shelves. How long is each shelf? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-instruction", title: "Unit rates from fraction ratios: worked example",
     skillId: S_ccssMath7RpA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-1","steps"],
@@ -2134,10 +1815,8 @@ const activities: Activity[] = [
   }, [
     "A unit rate expresses how much of one quantity matches exactly 1 unit of another quantity—even when both given measurements are fractions. Suppose a cyclist covers 3/4 mile in 1/6 hour. Place distance over time and divide: (3/4) ÷ (1/6) = (3/4) × (6/1) = 18/4 = 4 1/2 miles per hour. Always check the target phrase 'A per B' so quantity B sits in the denominator as the divisor, guaranteeing your answer carries the exact requested unit. Follow the worked example step by step; replay or pause any part before continuing.",
     "A unit rate expresses how much of one quantity matches exactly 1 unit of another quantity—even when both given measurements are fractions. Suppose a cyclist covers 3/4 mile in 1/6 hour. Place distance over time and divide: (3/4) ÷ (1/6) = (3/4) × (6/1) = 18/4 = 4 1/2 miles per hour. Always check the target phrase 'A per B' so quantity B sits in the denominator as the divisor, guaranteeing your answer carries the exact requested unit. Listen or read along; use a key word, tap, or card when ready.",
-    "A unit rate expresses how much of one quantity matches exactly 1 unit of another quantity—even when both given measurements are fractions. Suppose a cyclist covers 3/4 mile in 1/6 hour. Place distance over time and divide: (3/4) ÷ (1/6) = (3/4) × (6/1) = 18/4 = 4 1/2 miles per hour. Always check the target phrase 'A per B' so quantity B sits in the denominator as the divisor, guaranteeing your answer carries the exact requested unit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards mirroring the lesson board while reading aloud; no response is required yet. Say: A unit rate expresses how much of one quantity matches exactly 1 unit of another quantity—even when both given measurements are fractions. Suppose a cyclist covers 3/4 mile in 1/6 hour. Place distance over time and divide: (3/4) ÷ (1/6) = (3/4) × (6/1) = 18/4 = 4 1/2 miles per hour. Always check the target phrase 'A per B' so quantity B sits in the denominator as the divisor, guaranteeing your answer carries the exact requested unit.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-guided", title: "Unit rates from fraction ratios: guided practice",
     skillId: S_ccssMath7RpA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-1","steps"],
@@ -2146,10 +1825,8 @@ const activities: Activity[] = [
   }, [
     "A trail hiker walks 5/6 mile in 1/3 hour at a steady pace. What is the hiker's unit rate in miles per hour? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A trail hiker walks 5/6 mile in 1/3 hour at a steady pace. What is the hiker's unit rate in miles per hour? Answer with a single key word, number, tap, or card choice.",
-    "A trail hiker walks 5/6 mile in 1/3 hour at a steady pace. What is the hiker's unit rate in miles per hour? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, a trail hiker walks 5/6 mile in 1/3 hour at a steady pace. What is the hiker's unit rate in miles per hour? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-independent", title: "Unit rates from fraction ratios: independent check",
     skillId: S_ccssMath7RpA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-1"],
@@ -2158,10 +1835,8 @@ const activities: Activity[] = [
   }, [
     "A wide-format printer uses 3/8 ounce of cyan ink to print 1/4 of a vinyl banner. At this constant rate, how many ounces of ink are needed per full banner? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wide-format printer uses 3/8 ounce of cyan ink to print 1/4 of a vinyl banner. At this constant rate, how many ounces of ink are needed per full banner? Answer with a single key word, number, tap, or card choice.",
-    "A wide-format printer uses 3/8 ounce of cyan ink to print 1/4 of a vinyl banner. At this constant rate, how many ounces of ink are needed per full banner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, a wide-format printer uses 3/8 ounce of cyan ink to print 1/4 of a vinyl banner. At this constant rate, how many ounces of ink are needed per full banner? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-match", title: "Unit rates from fraction ratios: sort and match",
     skillId: S_ccssMath7RpA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-1"],
@@ -2175,10 +1850,8 @@ const activities: Activity[] = [
   }, [
     "Match each fractional ratio on the left to its exact unit rate on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fractional ratio on the left to its exact unit rate on the right. Tap, slide, or name each matching pair.",
-    "Match each fractional ratio on the left to its exact unit rate on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, match each fractional ratio on the left to its exact unit rate on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-check", title: "Unit rates from fraction ratios: formative check",
     skillId: S_ccssMath7RpA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-1","rubric-cards"],
@@ -2187,10 +1860,8 @@ const activities: Activity[] = [
   }, [
     "Painter A covers 1/2 wall in 2/5 hour, while Painter B covers 3/4 wall in 1/2 hour. Which painter achieves the higher constant rate in walls per hour, and what is that rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Painter A covers 1/2 wall in 2/5 hour, while Painter B covers 3/4 wall in 1/2 hour. Which painter achieves the higher constant rate in walls per hour, and what is that rate? Answer with a single key word, number, tap, or card choice.",
-    "Painter A covers 1/2 wall in 2/5 hour, while Painter B covers 3/4 wall in 1/2 hour. Which painter achieves the higher constant rate in walls per hour, and what is that rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, painter A covers 1/2 wall in 2/5 hour, while Painter B covers 3/4 wall in 1/2 hour. Which painter achieves the higher constant rate in walls per hour, and what is that rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-reteach", title: "Unit rates from fraction ratios: another way in",
     skillId: S_ccssMath7RpA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-1","steps"],
@@ -2198,10 +1869,8 @@ const activities: Activity[] = [
   }, [
     "Draw a double number line to verify fractional unit rates visually before multiplying by reciprocals! If a hiker walks 5/6 mile in 1/3 hour, mark 1/3 hour on the bottom line and 5/6 mile right above it. Since three thirds make 1 whole hour, step forward three equal jumps on both lines: 3 × (1/3) = 1 hour aligns with 3 × (5/6) = 15/6 = 2 1/2 miles—matching the division rule exactly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a double number line to verify fractional unit rates visually before multiplying by reciprocals! If a hiker walks 5/6 mile in 1/3 hour, mark 1/3 hour on the bottom line and 5/6 mile right above it. Since three thirds make 1 whole hour, step forward three equal jumps on both lines: 3 × (1/3) = 1 hour aligns with 3 × (5/6) = 15/6 = 2 1/2 miles—matching the division rule exactly. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a double number line to verify fractional unit rates visually before multiplying by reciprocals! If a hiker walks 5/6 mile in 1/3 hour, mark 1/3 hour on the bottom line and 5/6 mile right above it. Since three thirds make 1 whole hour, step forward three equal jumps on both lines: 3 × (1/3) = 1 hour aligns with 3 × (5/6) = 15/6 = 2 1/2 miles—matching the division rule exactly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a double number line to verify fractional unit rates visually before multiplying by reciprocals! If a hiker walks 5/6 mile in 1/3 hour, mark 1/3 hour on the bottom line and 5/6 mile right above it. Since three thirds make 1 whole hour, step forward three equal jumps on both lines: 3 × (1/3) = 1 hour aligns with 3 × (5/6) = 15/6 = 2 1/2 miles—matching the division rule exactly.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-transfer", title: "Unit rates from fraction ratios: mixing mortar on a job site",
     skillId: S_ccssMath7RpA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2211,10 +1880,8 @@ const activities: Activity[] = [
   }, [
     "A mason blends 2 1/4 buckets of sand with 3/4 bucket of cement. What is the unit rate in buckets of sand per bucket of cement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mason blends 2 1/4 buckets of sand with 3/4 bucket of cement. What is the unit rate in buckets of sand per bucket of cement? Answer with a single key word, number, tap, or card choice.",
-    "A mason blends 2 1/4 buckets of sand with 3/4 bucket of cement. What is the unit rate in buckets of sand per bucket of cement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, a mason blends 2 1/4 buckets of sand with 3/4 bucket of cement. What is the unit rate in buckets of sand per bucket of cement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-1-show", title: "Unit rates from fraction ratios: show what you know",
     skillId: S_ccssMath7RpA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-1","rubric-cards","help-cards"],
@@ -2224,10 +1891,8 @@ const activities: Activity[] = [
   }, [
     "A garden valve drips 5/12 liter of water every 5/6 hour. Calculate the leak rate in liters per hour. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A garden valve drips 5/12 liter of water every 5/6 hour. Calculate the leak rate in liters per hour. Answer with a single key word, number, tap, or card choice.",
-    "A garden valve drips 5/12 liter of water every 5/6 hour. Calculate the leak rate in liters per hour. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful double number lines, fraction-bar strips, complex-fraction mats, and unit-rate label cards on the desk, a garden valve drips 5/12 liter of water every 5/6 hour. Calculate the leak rate in liters per hour. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-instruction", title: "Recognize and represent proportional relationships: worked example",
     skillId: S_ccssMath7RpA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2","steps"],
@@ -2235,10 +1900,8 @@ const activities: Activity[] = [
   }, [
     "Two quantities x and y form a proportional relationship if and only if every non-zero pair shares the exact same ratio k = y / x, called the constant of proportionality. In the table (2, 7), (4, 14), and (6, 21), every ratio y / x equals 3.5, confirming proportionality with k = 3.5. Visually on a coordinate plane, every proportional relationship graphs as a straight line passing directly through the origin (0, 0). A straight line that misses the origin—such as y = 3x + 5—is linear but NOT proportional because its ratios y / x keep changing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two quantities x and y form a proportional relationship if and only if every non-zero pair shares the exact same ratio k = y / x, called the constant of proportionality. In the table (2, 7), (4, 14), and (6, 21), every ratio y / x equals 3.5, confirming proportionality with k = 3.5. Visually on a coordinate plane, every proportional relationship graphs as a straight line passing directly through the origin (0, 0). A straight line that misses the origin—such as y = 3x + 5—is linear but NOT proportional because its ratios y / x keep changing. Listen or read along; use a key word, tap, or card when ready.",
-    "Two quantities x and y form a proportional relationship if and only if every non-zero pair shares the exact same ratio k = y / x, called the constant of proportionality. In the table (2, 7), (4, 14), and (6, 21), every ratio y / x equals 3.5, confirming proportionality with k = 3.5. Visually on a coordinate plane, every proportional relationship graphs as a straight line passing directly through the origin (0, 0). A straight line that misses the origin—such as y = 3x + 5—is linear but NOT proportional because its ratios y / x keep changing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards mirroring the lesson board while reading aloud; no response is required yet. Say: Two quantities x and y form a proportional relationship if and only if every non-zero pair shares the exact same ratio k = y / x, called the constant of proportionality. In the table (2, 7), (4, 14), and (6, 21), every ratio y / x equals 3.5, confirming proportionality with k = 3.5. Visually on a coordinate plane, every proportional relationship graphs as a straight line passing directly through the origin (0, 0). A straight line that misses the origin—such as y = 3x + 5—is linear but NOT proportional because its ratios y / x keep changing.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-guided", title: "Recognize and represent proportional relationships: guided practice",
     skillId: S_ccssMath7RpA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2","steps"],
@@ -2247,10 +1910,8 @@ const activities: Activity[] = [
   }, [
     "Examine the table of pairs (2, 9), (4, 18), (6, 27), and (10, 45). Is y proportional to x, and if so, what is the constant of proportionality k? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the table of pairs (2, 9), (4, 18), (6, 27), and (10, 45). Is y proportional to x, and if so, what is the constant of proportionality k? Answer with a single key word, number, tap, or card choice.",
-    "Examine the table of pairs (2, 9), (4, 18), (6, 27), and (10, 45). Is y proportional to x, and if so, what is the constant of proportionality k? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, examine the table of pairs (2, 9), (4, 18), (6, 27), and (10, 45). Is y proportional to x, and if so, what is the constant of proportionality k? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-independent", title: "Recognize and represent proportional relationships: independent check",
     skillId: S_ccssMath7RpA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2"],
@@ -2259,10 +1920,8 @@ const activities: Activity[] = [
   }, [
     "Which collection of ordered pairs lies on the graph of a proportional relationship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which collection of ordered pairs lies on the graph of a proportional relationship? Answer with a single key word, number, tap, or card choice.",
-    "Which collection of ordered pairs lies on the graph of a proportional relationship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, which collection of ordered pairs lies on the graph of a proportional relationship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-match", title: "Recognize and represent proportional relationships: sort and match",
     skillId: S_ccssMath7RpA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2"],
@@ -2276,10 +1935,8 @@ const activities: Activity[] = [
   }, [
     "Match each table, graph, or equation on the left to whether it is proportional (with its constant k) or non-proportional on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each table, graph, or equation on the left to whether it is proportional (with its constant k) or non-proportional on the right. Tap, slide, or name each matching pair.",
-    "Match each table, graph, or equation on the left to whether it is proportional (with its constant k) or non-proportional on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, match each table, graph, or equation on the left to whether it is proportional (with its constant k) or non-proportional on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-check", title: "Recognize and represent proportional relationships: formative check",
     skillId: S_ccssMath7RpA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2","rubric-cards"],
@@ -2288,10 +1945,8 @@ const activities: Activity[] = [
   }, [
     "A climbing gym charges a $25 membership fee plus $15 per month, giving total costs of $40 for 1 month, $55 for 2 months, and $70 for 3 months. Why is total cost NOT proportional to months? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A climbing gym charges a $25 membership fee plus $15 per month, giving total costs of $40 for 1 month, $55 for 2 months, and $70 for 3 months. Why is total cost NOT proportional to months? Answer with a single key word, number, tap, or card choice.",
-    "A climbing gym charges a $25 membership fee plus $15 per month, giving total costs of $40 for 1 month, $55 for 2 months, and $70 for 3 months. Why is total cost NOT proportional to months? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, a climbing gym charges a $25 membership fee plus $15 per month, giving total costs of $40 for 1 month, $55 for 2 months, and $70 for 3 months. Why is total cost NOT proportional to months? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-reteach", title: "Recognize and represent proportional relationships: another way in",
     skillId: S_ccssMath7RpA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2","steps"],
@@ -2299,10 +1954,8 @@ const activities: Activity[] = [
   }, [
     "Run a two-part proportional test on any table or graph: first check the 'Zero Test'—when x is 0, must y also be 0? If a fixed signup fee or starting balance makes y non-zero at x = 0, the relationship fails proportionality immediately. Second, run the 'Constant Ratio Test' by adding a third column labeled y ÷ x beside the table: only when EVERY row yields the exact same number k is the relationship proportional. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a two-part proportional test on any table or graph: first check the 'Zero Test'—when x is 0, must y also be 0? If a fixed signup fee or starting balance makes y non-zero at x = 0, the relationship fails proportionality immediately. Second, run the 'Constant Ratio Test' by adding a third column labeled y ÷ x beside the table: only when EVERY row yields the exact same number k is the relationship proportional. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a two-part proportional test on any table or graph: first check the 'Zero Test'—when x is 0, must y also be 0? If a fixed signup fee or starting balance makes y non-zero at x = 0, the relationship fails proportionality immediately. Second, run the 'Constant Ratio Test' by adding a third column labeled y ÷ x beside the table: only when EVERY row yields the exact same number k is the relationship proportional. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run a two-part proportional test on any table or graph: first check the 'Zero Test'—when x is 0, must y also be 0? If a fixed signup fee or starting balance makes y non-zero at x = 0, the relationship fails proportionality immediately. Second, run the 'Constant Ratio Test' by adding a third column labeled y ÷ x beside the table: only when EVERY row yields the exact same number k is the relationship proportional.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-transfer", title: "Recognize and represent proportional relationships: comparing orchard stand prices",
     skillId: S_ccssMath7RpA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2312,10 +1965,8 @@ const activities: Activity[] = [
   }, [
     "At a local farm market, 3 pounds of Honeycrisp apples cost $5.40, 5 pounds cost $9.00, and 8 pounds cost $14.40. What is the constant of proportionality k in dollars per pound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a local farm market, 3 pounds of Honeycrisp apples cost $5.40, 5 pounds cost $9.00, and 8 pounds cost $14.40. What is the constant of proportionality k in dollars per pound? Answer with a single key word, number, tap, or card choice.",
-    "At a local farm market, 3 pounds of Honeycrisp apples cost $5.40, 5 pounds cost $9.00, and 8 pounds cost $14.40. What is the constant of proportionality k in dollars per pound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, at a local farm market, 3 pounds of Honeycrisp apples cost $5.40, 5 pounds cost $9.00, and 8 pounds cost $14.40. What is the constant of proportionality k in dollars per pound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2-show", title: "Recognize and represent proportional relationships: show what you know",
     skillId: S_ccssMath7RpA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2","rubric-cards","help-cards"],
@@ -2325,10 +1976,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph forms a straight ray starting at (0, 0) and passing through (5, 16). Determine the constant of proportionality k and the value of y when x = 15. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph forms a straight ray starting at (0, 0) and passing through (5, 16). Determine the constant of proportionality k and the value of y when x = 15. Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph forms a straight ray starting at (0, 0) and passing through (5, 16). Determine the constant of proportionality k and the value of y when x = 15. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate grids, ratio-testing tables, straightedges, and constant-of-proportionality cards on the desk, a proportional graph forms a straight ray starting at (0, 0) and passing through (5, 16). Determine the constant of proportionality k and the value of y when x = 15. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-instruction", title: "Equations for proportional relationships: worked example",
     skillId: S_ccssMath7RpA2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2c","steps"],
@@ -2336,10 +1985,8 @@ const activities: Activity[] = [
   }, [
     "Every proportional relationship is captured compactly by the equation y = kx, where k = y / x is the constant of proportionality. Suppose a 3-D printer builds 18 millimeters of height in 4 minutes at a steady rate. First compute k = 18 ÷ 4 = 4.5 millimeters per minute, then write h = 4.5t. Because the equation holds for every valid pair (t, h), substituting t = 12 minutes immediately predicts h = 4.5(12) = 54 millimeters. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every proportional relationship is captured compactly by the equation y = kx, where k = y / x is the constant of proportionality. Suppose a 3-D printer builds 18 millimeters of height in 4 minutes at a steady rate. First compute k = 18 ÷ 4 = 4.5 millimeters per minute, then write h = 4.5t. Because the equation holds for every valid pair (t, h), substituting t = 12 minutes immediately predicts h = 4.5(12) = 54 millimeters. Listen or read along; use a key word, tap, or card when ready.",
-    "Every proportional relationship is captured compactly by the equation y = kx, where k = y / x is the constant of proportionality. Suppose a 3-D printer builds 18 millimeters of height in 4 minutes at a steady rate. First compute k = 18 ÷ 4 = 4.5 millimeters per minute, then write h = 4.5t. Because the equation holds for every valid pair (t, h), substituting t = 12 minutes immediately predicts h = 4.5(12) = 54 millimeters. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every proportional relationship is captured compactly by the equation y = kx, where k = y / x is the constant of proportionality. Suppose a 3-D printer builds 18 millimeters of height in 4 minutes at a steady rate. First compute k = 18 ÷ 4 = 4.5 millimeters per minute, then write h = 4.5t. Because the equation holds for every valid pair (t, h), substituting t = 12 minutes immediately predicts h = 4.5(12) = 54 millimeters.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-guided", title: "Equations for proportional relationships: guided practice",
     skillId: S_ccssMath7RpA2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2c","steps"],
@@ -2348,10 +1995,8 @@ const activities: Activity[] = [
   }, [
     "A bakery recipe calls for 6 cups of rolled oats for every 4 batches of granola bars. Which equation expresses total cups of oats c in terms of batches b? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bakery recipe calls for 6 cups of rolled oats for every 4 batches of granola bars. Which equation expresses total cups of oats c in terms of batches b? Answer with a single key word, number, tap, or card choice.",
-    "A bakery recipe calls for 6 cups of rolled oats for every 4 batches of granola bars. Which equation expresses total cups of oats c in terms of batches b? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, a bakery recipe calls for 6 cups of rolled oats for every 4 batches of granola bars. Which equation expresses total cups of oats c in terms of batches b? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-independent", title: "Equations for proportional relationships: independent check",
     skillId: S_ccssMath7RpA2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2c"],
@@ -2360,10 +2005,8 @@ const activities: Activity[] = [
   }, [
     "An electric commuter scooter travels 21 miles in 1.5 hours at a constant proportional pace. Which equation relates distance d in miles to time t in hours? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An electric commuter scooter travels 21 miles in 1.5 hours at a constant proportional pace. Which equation relates distance d in miles to time t in hours? Answer with a single key word, number, tap, or card choice.",
-    "An electric commuter scooter travels 21 miles in 1.5 hours at a constant proportional pace. Which equation relates distance d in miles to time t in hours? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, an electric commuter scooter travels 21 miles in 1.5 hours at a constant proportional pace. Which equation relates distance d in miles to time t in hours? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-match", title: "Equations for proportional relationships: sort and match",
     skillId: S_ccssMath7RpA2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2c"],
@@ -2377,10 +2020,8 @@ const activities: Activity[] = [
   }, [
     "Match each proportional relationship on the left to the equation that models it accurately on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each proportional relationship on the left to the equation that models it accurately on the right. Tap, slide, or name each matching pair.",
-    "Match each proportional relationship on the left to the equation that models it accurately on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, match each proportional relationship on the left to the equation that models it accurately on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-check", title: "Equations for proportional relationships: formative check",
     skillId: S_ccssMath7RpA2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2c","rubric-cards"],
@@ -2389,10 +2030,8 @@ const activities: Activity[] = [
   }, [
     "The price y of bulk trail mix is proportional to its weight x in pounds, and 2.5 pounds cost $11.25. Which equation models the relationship, and how much do 6 pounds cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The price y of bulk trail mix is proportional to its weight x in pounds, and 2.5 pounds cost $11.25. Which equation models the relationship, and how much do 6 pounds cost? Answer with a single key word, number, tap, or card choice.",
-    "The price y of bulk trail mix is proportional to its weight x in pounds, and 2.5 pounds cost $11.25. Which equation models the relationship, and how much do 6 pounds cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, the price y of bulk trail mix is proportional to its weight x in pounds, and 2.5 pounds cost $11.25. Which equation models the relationship, and how much do 6 pounds cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-reteach", title: "Equations for proportional relationships: another way in",
     skillId: S_ccssMath7RpA2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2c","steps"],
@@ -2400,10 +2039,8 @@ const activities: Activity[] = [
   }, [
     "Prevent swapping the two variables by testing your written equation with the original pair of numbers from the story! If 6 cups of oats make 4 batches, test c = 1.5b with b = 4: c = 1.5(4) = 6 cups—match! Testing the swapped equation b = 1.5c with c = 6 would give b = 9 batches instead of 4, immediately flagging the flip before you move on. Follow the worked example step by step; replay or pause any part before continuing.",
     "Prevent swapping the two variables by testing your written equation with the original pair of numbers from the story! If 6 cups of oats make 4 batches, test c = 1.5b with b = 4: c = 1.5(4) = 6 cups—match! Testing the swapped equation b = 1.5c with c = 6 would give b = 9 batches instead of 4, immediately flagging the flip before you move on. Listen or read along; use a key word, tap, or card when ready.",
-    "Prevent swapping the two variables by testing your written equation with the original pair of numbers from the story! If 6 cups of oats make 4 batches, test c = 1.5b with b = 4: c = 1.5(4) = 6 cups—match! Testing the swapped equation b = 1.5c with c = 6 would give b = 9 batches instead of 4, immediately flagging the flip before you move on. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Prevent swapping the two variables by testing your written equation with the original pair of numbers from the story! If 6 cups of oats make 4 batches, test c = 1.5b with b = 4: c = 1.5(4) = 6 cups—match! Testing the swapped equation b = 1.5c with c = 6 would give b = 9 batches instead of 4, immediately flagging the flip before you move on.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-transfer", title: "Equations for proportional relationships: programming a solar water pump",
     skillId: S_ccssMath7RpA2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2413,10 +2050,8 @@ const activities: Activity[] = [
   }, [
     "A garden pump transfers 45 liters of water every 12 minutes at a constant rate. Which equation gives total liters w pumped in m minutes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A garden pump transfers 45 liters of water every 12 minutes at a constant rate. Which equation gives total liters w pumped in m minutes? Answer with a single key word, number, tap, or card choice.",
-    "A garden pump transfers 45 liters of water every 12 minutes at a constant rate. Which equation gives total liters w pumped in m minutes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, a garden pump transfers 45 liters of water every 12 minutes at a constant rate. Which equation gives total liters w pumped in m minutes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2c-show", title: "Equations for proportional relationships: show what you know",
     skillId: S_ccssMath7RpA2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2c","rubric-cards","help-cards"],
@@ -2426,10 +2061,8 @@ const activities: Activity[] = [
   }, [
     "On a topographic hiking map, 3/4 inch represents 15 actual miles. Write the proportional equation giving actual miles M from map inches i. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a topographic hiking map, 3/4 inch represents 15 actual miles. Write the proportional equation giving actual miles M from map inches i. Answer with a single key word, number, tap, or card choice.",
-    "On a topographic hiking map, 3/4 inch represents 15 actual miles. Write the proportional equation giving actual miles M from map inches i. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output function cards, unit-rate tables, equation-building strips, and dry-erase boards on the desk, on a topographic hiking map, 3/4 inch represents 15 actual miles. Write the proportional equation giving actual miles M from map inches i. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-instruction", title: "What points on a proportional graph say: worked example",
     skillId: S_ccssMath7RpA2d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2d","steps"],
@@ -2437,10 +2070,8 @@ const activities: Activity[] = [
   }, [
     "Every point (x, y) on a proportional graph states a concrete relationship anchored to the axis titles: x units of the horizontal quantity pair with y units of the vertical quantity. Suppose a graph plots hours worked (x) against dollars earned (y) through (0, 0), (1, 14.5), and (4, 58). The origin (0, 0) means 0 hours worked earn $0; the special point (1, 14.5) directly reveals the unit rate of $14.50 per hour; and (4, 58) shows that 4 hours earn $58. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every point (x, y) on a proportional graph states a concrete relationship anchored to the axis titles: x units of the horizontal quantity pair with y units of the vertical quantity. Suppose a graph plots hours worked (x) against dollars earned (y) through (0, 0), (1, 14.5), and (4, 58). The origin (0, 0) means 0 hours worked earn $0; the special point (1, 14.5) directly reveals the unit rate of $14.50 per hour; and (4, 58) shows that 4 hours earn $58. Listen or read along; use a key word, tap, or card when ready.",
-    "Every point (x, y) on a proportional graph states a concrete relationship anchored to the axis titles: x units of the horizontal quantity pair with y units of the vertical quantity. Suppose a graph plots hours worked (x) against dollars earned (y) through (0, 0), (1, 14.5), and (4, 58). The origin (0, 0) means 0 hours worked earn $0; the special point (1, 14.5) directly reveals the unit rate of $14.50 per hour; and (4, 58) shows that 4 hours earn $58. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every point (x, y) on a proportional graph states a concrete relationship anchored to the axis titles: x units of the horizontal quantity pair with y units of the vertical quantity. Suppose a graph plots hours worked (x) against dollars earned (y) through (0, 0), (1, 14.5), and (4, 58). The origin (0, 0) means 0 hours worked earn $0; the special point (1, 14.5) directly reveals the unit rate of $14.50 per hour; and (4, 58) shows that 4 hours earn $58.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-guided", title: "What points on a proportional graph say: guided practice",
     skillId: S_ccssMath7RpA2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2d","steps"],
@@ -2449,10 +2080,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph plots gallons of paint (x) on the horizontal axis against square feet covered (y) on the vertical axis, passing through (1, 350) and (3, 1050). What does (1, 350) represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph plots gallons of paint (x) on the horizontal axis against square feet covered (y) on the vertical axis, passing through (1, 350) and (3, 1050). What does (1, 350) represent? Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph plots gallons of paint (x) on the horizontal axis against square feet covered (y) on the vertical axis, passing through (1, 350) and (3, 1050). What does (1, 350) represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, a proportional graph plots gallons of paint (x) on the horizontal axis against square feet covered (y) on the vertical axis, passing through (1, 350) and (3, 1050). What does (1, 350) represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-independent", title: "What points on a proportional graph say: independent check",
     skillId: S_ccssMath7RpA2d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2d"],
@@ -2461,10 +2090,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph of cups of flour (x) versus muffins baked (y) passes through the point (4, 24). Which ordered pair on the same line shows the unit rate per 1 cup of flour? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph of cups of flour (x) versus muffins baked (y) passes through the point (4, 24). Which ordered pair on the same line shows the unit rate per 1 cup of flour? Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph of cups of flour (x) versus muffins baked (y) passes through the point (4, 24). Which ordered pair on the same line shows the unit rate per 1 cup of flour? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, a proportional graph of cups of flour (x) versus muffins baked (y) passes through the point (4, 24). Which ordered pair on the same line shows the unit rate per 1 cup of flour? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-match", title: "What points on a proportional graph say: sort and match",
     skillId: S_ccssMath7RpA2d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2d"],
@@ -2478,10 +2105,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph relates minutes climbing (x) to meters gained (y) via y = 12x. Match each plotted point on the left to its exact meaning on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A proportional graph relates minutes climbing (x) to meters gained (y) via y = 12x. Match each plotted point on the left to its exact meaning on the right. Tap, slide, or name each matching pair.",
-    "A proportional graph relates minutes climbing (x) to meters gained (y) via y = 12x. Match each plotted point on the left to its exact meaning on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, a proportional graph relates minutes climbing (x) to meters gained (y) via y = 12x. Match each plotted point on the left to its exact meaning on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-check", title: "What points on a proportional graph say: formative check",
     skillId: S_ccssMath7RpA2d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2d","rubric-cards"],
@@ -2490,10 +2115,8 @@ const activities: Activity[] = [
   }, [
     "On a proportional graph linking pounds of coffee beans (x) to total cost in dollars (y), the ray passes through (4, 34). What do (0, 0) and the unit-rate point (1, r) represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a proportional graph linking pounds of coffee beans (x) to total cost in dollars (y), the ray passes through (4, 34). What do (0, 0) and the unit-rate point (1, r) represent? Answer with a single key word, number, tap, or card choice.",
-    "On a proportional graph linking pounds of coffee beans (x) to total cost in dollars (y), the ray passes through (4, 34). What do (0, 0) and the unit-rate point (1, r) represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, on a proportional graph linking pounds of coffee beans (x) to total cost in dollars (y), the ray passes through (4, 34). What do (0, 0) and the unit-rate point (1, r) represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-reteach", title: "What points on a proportional graph say: another way in",
     skillId: S_ccssMath7RpA2d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-2d","steps"],
@@ -2501,10 +2124,8 @@ const activities: Activity[] = [
   }, [
     "Write the axis units directly above the two numbers in an ordered pair before interpreting it: for (x = minutes, y = liters), label (8, 20) as (8 minutes, 20 liters). To slide straight to the unit-rate point (1, r), divide BOTH coordinates by the x-value: (8 ÷ 8, 20 ÷ 8) = (1, 2.5), immediately reading '1 minute dispenses 2.5 liters.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Write the axis units directly above the two numbers in an ordered pair before interpreting it: for (x = minutes, y = liters), label (8, 20) as (8 minutes, 20 liters). To slide straight to the unit-rate point (1, r), divide BOTH coordinates by the x-value: (8 ÷ 8, 20 ÷ 8) = (1, 2.5), immediately reading '1 minute dispenses 2.5 liters.' Listen or read along; use a key word, tap, or card when ready.",
-    "Write the axis units directly above the two numbers in an ordered pair before interpreting it: for (x = minutes, y = liters), label (8, 20) as (8 minutes, 20 liters). To slide straight to the unit-rate point (1, r), divide BOTH coordinates by the x-value: (8 ÷ 8, 20 ÷ 8) = (1, 2.5), immediately reading '1 minute dispenses 2.5 liters.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Write the axis units directly above the two numbers in an ordered pair before interpreting it: for (x = minutes, y = liters), label (8, 20) as (8 minutes, 20 liters). To slide straight to the unit-rate point (1, r), divide BOTH coordinates by the x-value: (8 ÷ 8, 20 ÷ 8) = (1, 2.5), immediately reading '1 minute dispenses 2.5 liters.'",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-transfer", title: "What points on a proportional graph say: reading a greenhouse chart",
     skillId: S_ccssMath7RpA2d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2514,10 +2135,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph displays minutes of drip irrigation (x) against liters of water dispensed (y) and passes through (8, 20). Which statement accurately interprets (1, 2.5) on that line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph displays minutes of drip irrigation (x) against liters of water dispensed (y) and passes through (8, 20). Which statement accurately interprets (1, 2.5) on that line? Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph displays minutes of drip irrigation (x) against liters of water dispensed (y) and passes through (8, 20). Which statement accurately interprets (1, 2.5) on that line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, a proportional graph displays minutes of drip irrigation (x) against liters of water dispensed (y) and passes through (8, 20). Which statement accurately interprets (1, 2.5) on that line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-2d-show", title: "What points on a proportional graph say: show what you know",
     skillId: S_ccssMath7RpA2d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-2d","rubric-cards","help-cards"],
@@ -2527,10 +2146,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph of crates loaded (x) versus total mass in kilograms (y) passes through (6, 27). Which other point lies on the line, and what does it mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph of crates loaded (x) versus total mass in kilograms (y) passes through (6, 27). Which other point lies on the line, and what does it mean? Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph of crates loaded (x) versus total mass in kilograms (y) passes through (6, 27). Which other point lies on the line, and what does it mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled first-quadrant proportional graphs, point-interpretation sentence frames, coordinate rulers, and dry-erase boards on the desk, a proportional graph of crates loaded (x) versus total mass in kilograms (y) passes through (6, 27). Which other point lies on the line, and what does it mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-instruction", title: "Multistep percent problems: worked example",
     skillId: S_ccssMath7RpA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-3","steps"],
@@ -2538,10 +2155,8 @@ const activities: Activity[] = [
   }, [
     "Multistep percent problems chain proportional relationships one step at a time, applying each percent strictly to the CURRENT amount rather than combining percents blindly. Suppose a $60 jacket is discounted 20% and then taxed 8%. First find the sale price: $60 × 0.80 = $48.00; then apply 8% tax to $48.00: $48.00 × 1.08 = $51.84. For percent change or percent error, always divide the absolute difference by the ORIGINAL (or ACTUAL) reference value: measuring 19.2 cm on a 20 cm rod yields |19.2 - 20| ÷ 20 = 0.8 ÷ 20 = 0.04 = 4% error. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multistep percent problems chain proportional relationships one step at a time, applying each percent strictly to the CURRENT amount rather than combining percents blindly. Suppose a $60 jacket is discounted 20% and then taxed 8%. First find the sale price: $60 × 0.80 = $48.00; then apply 8% tax to $48.00: $48.00 × 1.08 = $51.84. For percent change or percent error, always divide the absolute difference by the ORIGINAL (or ACTUAL) reference value: measuring 19.2 cm on a 20 cm rod yields |19.2 - 20| ÷ 20 = 0.8 ÷ 20 = 0.04 = 4% error. Listen or read along; use a key word, tap, or card when ready.",
-    "Multistep percent problems chain proportional relationships one step at a time, applying each percent strictly to the CURRENT amount rather than combining percents blindly. Suppose a $60 jacket is discounted 20% and then taxed 8%. First find the sale price: $60 × 0.80 = $48.00; then apply 8% tax to $48.00: $48.00 × 1.08 = $51.84. For percent change or percent error, always divide the absolute difference by the ORIGINAL (or ACTUAL) reference value: measuring 19.2 cm on a 20 cm rod yields |19.2 - 20| ÷ 20 = 0.8 ÷ 20 = 0.04 = 4% error. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Multistep percent problems chain proportional relationships one step at a time, applying each percent strictly to the CURRENT amount rather than combining percents blindly. Suppose a $60 jacket is discounted 20% and then taxed 8%. First find the sale price: $60 × 0.80 = $48.00; then apply 8% tax to $48.00: $48.00 × 1.08 = $51.84. For percent change or percent error, always divide the absolute difference by the ORIGINAL (or ACTUAL) reference value: measuring 19.2 cm on a 20 cm rod yields |19.2 - 20| ÷ 20 = 0.8 ÷ 20 = 0.04 = 4% error.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-guided", title: "Multistep percent problems: guided practice",
     skillId: S_ccssMath7RpA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-3","steps"],
@@ -2550,10 +2165,8 @@ const activities: Activity[] = [
   }, [
     "An $80 backpack is discounted 25%, and 6% sales tax is added to the discounted price. What is the final checkout total? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An $80 backpack is discounted 25%, and 6% sales tax is added to the discounted price. What is the final checkout total? Answer with a single key word, number, tap, or card choice.",
-    "An $80 backpack is discounted 25%, and 6% sales tax is added to the discounted price. What is the final checkout total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, an $80 backpack is discounted 25%, and 6% sales tax is added to the discounted price. What is the final checkout total? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-independent", title: "Multistep percent problems: independent check",
     skillId: S_ccssMath7RpA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-3"],
@@ -2562,10 +2175,8 @@ const activities: Activity[] = [
   }, [
     "A chemistry student estimates a mineral sample's mass as 46 grams, whereas a digital balance measures its actual mass as 50 grams. What is the percent error of the estimate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chemistry student estimates a mineral sample's mass as 46 grams, whereas a digital balance measures its actual mass as 50 grams. What is the percent error of the estimate? Answer with a single key word, number, tap, or card choice.",
-    "A chemistry student estimates a mineral sample's mass as 46 grams, whereas a digital balance measures its actual mass as 50 grams. What is the percent error of the estimate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, a chemistry student estimates a mineral sample's mass as 46 grams, whereas a digital balance measures its actual mass as 50 grams. What is the percent error of the estimate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-match", title: "Multistep percent problems: sort and match",
     skillId: S_ccssMath7RpA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-3"],
@@ -2579,10 +2190,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world percent problem on the left to its exact numerical result on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world percent problem on the left to its exact numerical result on the right. Tap, slide, or name each matching pair.",
-    "Match each real-world percent problem on the left to its exact numerical result on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, match each real-world percent problem on the left to its exact numerical result on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-check", title: "Multistep percent problems: formative check",
     skillId: S_ccssMath7RpA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-3","rubric-cards"],
@@ -2591,10 +2200,8 @@ const activities: Activity[] = [
   }, [
     "A dinner subtotal is $45.00 before tax. Sales tax is 8%, and the customer leaves a 20% tip computed on the pre-tax $45.00 subtotal. What is the total paid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A dinner subtotal is $45.00 before tax. Sales tax is 8%, and the customer leaves a 20% tip computed on the pre-tax $45.00 subtotal. What is the total paid? Answer with a single key word, number, tap, or card choice.",
-    "A dinner subtotal is $45.00 before tax. Sales tax is 8%, and the customer leaves a 20% tip computed on the pre-tax $45.00 subtotal. What is the total paid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, a dinner subtotal is $45.00 before tax. Sales tax is 8%, and the customer leaves a 20% tip computed on the pre-tax $45.00 subtotal. What is the total paid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-reteach", title: "Multistep percent problems: another way in",
     skillId: S_ccssMath7RpA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-rp-a-3","steps"],
@@ -2602,10 +2209,8 @@ const activities: Activity[] = [
   }, [
     "Anchor every percent problem to the question 'Percent OF WHAT?' On a discount followed by tax, the discount is a percent of the original sticker price, whereas the sales tax is a percent of the NEW discounted price. On percent change or percent error, write the ratio (|New - Original| ÷ Original) or (|Measured - Actual| ÷ Actual) before dividing—the denominator is ALWAYS the starting or true actual quantity, never the estimate or ending quantity. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor every percent problem to the question 'Percent OF WHAT?' On a discount followed by tax, the discount is a percent of the original sticker price, whereas the sales tax is a percent of the NEW discounted price. On percent change or percent error, write the ratio (|New - Original| ÷ Original) or (|Measured - Actual| ÷ Actual) before dividing—the denominator is ALWAYS the starting or true actual quantity, never the estimate or ending quantity. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor every percent problem to the question 'Percent OF WHAT?' On a discount followed by tax, the discount is a percent of the original sticker price, whereas the sales tax is a percent of the NEW discounted price. On percent change or percent error, write the ratio (|New - Original| ÷ Original) or (|Measured - Actual| ÷ Actual) before dividing—the denominator is ALWAYS the starting or true actual quantity, never the estimate or ending quantity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor every percent problem to the question 'Percent OF WHAT?' On a discount followed by tax, the discount is a percent of the original sticker price, whereas the sales tax is a percent of the NEW discounted price. On percent change or percent error, write the ratio (|New - Original| ÷ Original) or (|Measured - Actual| ÷ Actual) before dividing—the denominator is ALWAYS the starting or true actual quantity, never the estimate or ending quantity.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-transfer", title: "Multistep percent problems: managing a sports shop",
     skillId: S_ccssMath7RpA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2615,10 +2220,8 @@ const activities: Activity[] = [
   }, [
     "A shop buys tennis rackets wholesale for $40 each, applies a 60% retail markup, and later puts them on a 25% off clearance sale. What is the clearance price? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A shop buys tennis rackets wholesale for $40 each, applies a 60% retail markup, and later puts them on a 25% off clearance sale. What is the clearance price? Answer with a single key word, number, tap, or card choice.",
-    "A shop buys tennis rackets wholesale for $40 each, applies a 60% retail markup, and later puts them on a 25% off clearance sale. What is the clearance price? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, a shop buys tennis rackets wholesale for $40 each, applies a 60% retail markup, and later puts them on a 25% off clearance sale. What is the clearance price? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-rp-a-3-show", title: "Multistep percent problems: show what you know",
     skillId: S_ccssMath7RpA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-rp-a-3","rubric-cards","help-cards"],
@@ -2628,10 +2231,8 @@ const activities: Activity[] = [
   }, [
     "Last semester a middle-school robotics league enrolled 32 students; this semester it enrolls 40 students. What is the percent increase in enrollment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Last semester a middle-school robotics league enrolled 32 students; this semester it enrolls 40 students. What is the percent increase in enrollment? Answer with a single key word, number, tap, or card choice.",
-    "Last semester a middle-school robotics league enrolled 32 students; this semester it enrolls 40 students. What is the percent increase in enrollment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful percent double number lines, retail receipt cards, simple-interest formula cards, and four-function calculators on the desk, last semester a middle-school robotics league enrolled 32 students; this semester it enrolls 40 students. What is the percent increase in enrollment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-instruction", title: "Why random samples work: worked example",
     skillId: S_ccssMath7SpA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-1","steps"],
@@ -2639,10 +2240,8 @@ const activities: Activity[] = [
   }, [
     "When measuring every individual in a large population is impractical, statisticians study a smaller subset called a sample. Sample statistics support valid generalizations about the entire population ONLY when the sample is representative—meaning random selection gives every member of the population a fair, known chance of being chosen. Drawing 60 student IDs at random from the complete school roster creates a representative sample, whereas surveying only students exiting basketball practice introduces bias because athletes are overrepresented. Follow the worked example step by step; replay or pause any part before continuing.",
     "When measuring every individual in a large population is impractical, statisticians study a smaller subset called a sample. Sample statistics support valid generalizations about the entire population ONLY when the sample is representative—meaning random selection gives every member of the population a fair, known chance of being chosen. Drawing 60 student IDs at random from the complete school roster creates a representative sample, whereas surveying only students exiting basketball practice introduces bias because athletes are overrepresented. Listen or read along; use a key word, tap, or card when ready.",
-    "When measuring every individual in a large population is impractical, statisticians study a smaller subset called a sample. Sample statistics support valid generalizations about the entire population ONLY when the sample is representative—meaning random selection gives every member of the population a fair, known chance of being chosen. Drawing 60 student IDs at random from the complete school roster creates a representative sample, whereas surveying only students exiting basketball practice introduces bias because athletes are overrepresented. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When measuring every individual in a large population is impractical, statisticians study a smaller subset called a sample. Sample statistics support valid generalizations about the entire population ONLY when the sample is representative—meaning random selection gives every member of the population a fair, known chance of being chosen. Drawing 60 student IDs at random from the complete school roster creates a representative sample, whereas surveying only students exiting basketball practice introduces bias because athletes are overrepresented.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-guided", title: "Why random samples work: guided practice",
     skillId: S_ccssMath7SpA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-1","steps"],
@@ -2651,10 +2250,8 @@ const activities: Activity[] = [
   }, [
     "A middle-school principal wants to learn which new cafeteria side dish all 840 students prefer. Which sampling plan is most likely to represent the full student body? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A middle-school principal wants to learn which new cafeteria side dish all 840 students prefer. Which sampling plan is most likely to represent the full student body? Answer with a single key word, number, tap, or card choice.",
-    "A middle-school principal wants to learn which new cafeteria side dish all 840 students prefer. Which sampling plan is most likely to represent the full student body? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, a middle-school principal wants to learn which new cafeteria side dish all 840 students prefer. Which sampling plan is most likely to represent the full student body? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-independent", title: "Why random samples work: independent check",
     skillId: S_ccssMath7SpA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-1"],
@@ -2663,10 +2260,8 @@ const activities: Activity[] = [
   }, [
     "A parks planner interviews 40 dog owners inside a fenced dog park to gauge whether town residents prefer funding a skate plaza or a second dog run. Why do these results fail to represent all town residents? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A parks planner interviews 40 dog owners inside a fenced dog park to gauge whether town residents prefer funding a skate plaza or a second dog run. Why do these results fail to represent all town residents? Answer with a single key word, number, tap, or card choice.",
-    "A parks planner interviews 40 dog owners inside a fenced dog park to gauge whether town residents prefer funding a skate plaza or a second dog run. Why do these results fail to represent all town residents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, a parks planner interviews 40 dog owners inside a fenced dog park to gauge whether town residents prefer funding a skate plaza or a second dog run. Why do these results fail to represent all town residents? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-match", title: "Why random samples work: sort and match",
     skillId: S_ccssMath7SpA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-1"],
@@ -2680,10 +2275,8 @@ const activities: Activity[] = [
   }, [
     "Match each survey plan on the left to whether it produces a random representative sample or a biased sample on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each survey plan on the left to whether it produces a random representative sample or a biased sample on the right. Tap, slide, or name each matching pair.",
-    "Match each survey plan on the left to whether it produces a random representative sample or a biased sample on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, match each survey plan on the left to whether it produces a random representative sample or a biased sample on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-check", title: "Why random samples work: formative check",
     skillId: S_ccssMath7SpA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-1","rubric-cards"],
@@ -2692,10 +2285,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately explains why a random sample of 80 students from a 900-student school supports valid inferences about the school? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately explains why a random sample of 80 students from a 900-student school supports valid inferences about the school? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately explains why a random sample of 80 students from a 900-student school supports valid inferences about the school? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, which statement accurately explains why a random sample of 80 students from a 900-student school supports valid inferences about the school? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-reteach", title: "Why random samples work: another way in",
     skillId: S_ccssMath7SpA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-1","steps"],
@@ -2703,10 +2294,8 @@ const activities: Activity[] = [
   }, [
     "Ask two diagnostic questions whenever you audit a survey: 'Who is in the target population?' and 'Who was left out—or over-included—by how the respondents were chosen?' Convenience sampling (asking whoever walks by one location) and voluntary-response sampling (only hearing from people motivated to call or click) both skew results toward strong opinions or specific groups. Putting every population member on an equal footing through random selection is what earns the right to generalize. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask two diagnostic questions whenever you audit a survey: 'Who is in the target population?' and 'Who was left out—or over-included—by how the respondents were chosen?' Convenience sampling (asking whoever walks by one location) and voluntary-response sampling (only hearing from people motivated to call or click) both skew results toward strong opinions or specific groups. Putting every population member on an equal footing through random selection is what earns the right to generalize. Listen or read along; use a key word, tap, or card when ready.",
-    "Ask two diagnostic questions whenever you audit a survey: 'Who is in the target population?' and 'Who was left out—or over-included—by how the respondents were chosen?' Convenience sampling (asking whoever walks by one location) and voluntary-response sampling (only hearing from people motivated to call or click) both skew results toward strong opinions or specific groups. Putting every population member on an equal footing through random selection is what earns the right to generalize. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Ask two diagnostic questions whenever you audit a survey: 'Who is in the target population?' and 'Who was left out—or over-included—by how the respondents were chosen?' Convenience sampling (asking whoever walks by one location) and voluntary-response sampling (only hearing from people motivated to call or click) both skew results toward strong opinions or specific groups. Putting every population member on an equal footing through random selection is what earns the right to generalize.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-transfer", title: "Why random samples work: checking quality at a bakery",
     skillId: S_ccssMath7SpA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2716,10 +2305,8 @@ const activities: Activity[] = [
   }, [
     "A bakery produces 2,000 granola bars daily and wants to verify average bar weight without opening every box. Which sampling plan gives the most reliable check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bakery produces 2,000 granola bars daily and wants to verify average bar weight without opening every box. Which sampling plan gives the most reliable check? Answer with a single key word, number, tap, or card choice.",
-    "A bakery produces 2,000 granola bars daily and wants to verify average bar weight without opening every box. Which sampling plan gives the most reliable check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, a bakery produces 2,000 granola bars daily and wants to verify average bar weight without opening every box. Which sampling plan gives the most reliable check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-1-show", title: "Why random samples work: show what you know",
     skillId: S_ccssMath7SpA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-1","rubric-cards","help-cards"],
@@ -2729,10 +2316,8 @@ const activities: Activity[] = [
   }, [
     "Seventh-grade student council officers poll every student seated at the front cafeteria table about extending library hours. Which redesign corrects the sampling bias? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Seventh-grade student council officers poll every student seated at the front cafeteria table about extending library hours. Which redesign corrects the sampling bias? Answer with a single key word, number, tap, or card choice.",
-    "Seventh-grade student council officers poll every student seated at the front cafeteria table about extending library hours. Which redesign corrects the sampling bias? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population-vs-sample scenario cards, random-number table strips, survey-design critique checklists, and dry-erase boards on the desk, seventh-grade student council officers poll every student seated at the front cafeteria table about extending library hours. Which redesign corrects the sampling bias? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-instruction", title: "Estimate a population from samples: worked example",
     skillId: S_ccssMath7SpA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-2","steps"],
@@ -2740,10 +2325,8 @@ const activities: Activity[] = [
   }, [
     "Once a random sample is collected, proportional reasoning scales the sample statistic up to estimate a population quantity. If 18 of 50 randomly selected students in a 600-student school ride bikes, estimate (18 ÷ 50) × 600 = 216 bike riders. Because different random samples from the exact same population naturally fluctuate a little, generating multiple same-size random samples (producing estimates like 204, 216, 228, and 212) lets you locate a reliable central estimate near 215 while gauging typical sampling variability. Follow the worked example step by step; replay or pause any part before continuing.",
     "Once a random sample is collected, proportional reasoning scales the sample statistic up to estimate a population quantity. If 18 of 50 randomly selected students in a 600-student school ride bikes, estimate (18 ÷ 50) × 600 = 216 bike riders. Because different random samples from the exact same population naturally fluctuate a little, generating multiple same-size random samples (producing estimates like 204, 216, 228, and 212) lets you locate a reliable central estimate near 215 while gauging typical sampling variability. Listen or read along; use a key word, tap, or card when ready.",
-    "Once a random sample is collected, proportional reasoning scales the sample statistic up to estimate a population quantity. If 18 of 50 randomly selected students in a 600-student school ride bikes, estimate (18 ÷ 50) × 600 = 216 bike riders. Because different random samples from the exact same population naturally fluctuate a little, generating multiple same-size random samples (producing estimates like 204, 216, 228, and 212) lets you locate a reliable central estimate near 215 while gauging typical sampling variability. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips mirroring the lesson board while reading aloud; no response is required yet. Say: Once a random sample is collected, proportional reasoning scales the sample statistic up to estimate a population quantity. If 18 of 50 randomly selected students in a 600-student school ride bikes, estimate (18 ÷ 50) × 600 = 216 bike riders. Because different random samples from the exact same population naturally fluctuate a little, generating multiple same-size random samples (producing estimates like 204, 216, 228, and 212) lets you locate a reliable central estimate near 215 while gauging typical sampling variability.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-guided", title: "Estimate a population from samples: guided practice",
     skillId: S_ccssMath7SpA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-2","steps"],
@@ -2752,10 +2335,8 @@ const activities: Activity[] = [
   }, [
     "In a random inspection of 40 LED bulbs from a warehouse crate of 1,200 bulbs, 3 bulbs are defective. About how many defective bulbs should be expected in the entire crate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a random inspection of 40 LED bulbs from a warehouse crate of 1,200 bulbs, 3 bulbs are defective. About how many defective bulbs should be expected in the entire crate? Answer with a single key word, number, tap, or card choice.",
-    "In a random inspection of 40 LED bulbs from a warehouse crate of 1,200 bulbs, 3 bulbs are defective. About how many defective bulbs should be expected in the entire crate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, in a random inspection of 40 LED bulbs from a warehouse crate of 1,200 bulbs, 3 bulbs are defective. About how many defective bulbs should be expected in the entire crate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-independent", title: "Estimate a population from samples: independent check",
     skillId: S_ccssMath7SpA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-2"],
@@ -2764,10 +2345,8 @@ const activities: Activity[] = [
   }, [
     "Five separate random samples of 50 seventh graders find these percents preferring digital textbooks: 58%, 62%, 60%, 56%, and 64%. Combining all five samples, what is the strongest population estimate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five separate random samples of 50 seventh graders find these percents preferring digital textbooks: 58%, 62%, 60%, 56%, and 64%. Combining all five samples, what is the strongest population estimate? Answer with a single key word, number, tap, or card choice.",
-    "Five separate random samples of 50 seventh graders find these percents preferring digital textbooks: 58%, 62%, 60%, 56%, and 64%. Combining all five samples, what is the strongest population estimate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, five separate random samples of 50 seventh graders find these percents preferring digital textbooks: 58%, 62%, 60%, 56%, and 64%. Combining all five samples, what is the strongest population estimate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-match", title: "Estimate a population from samples: sort and match",
     skillId: S_ccssMath7SpA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-2"],
@@ -2781,10 +2360,8 @@ const activities: Activity[] = [
   }, [
     "Match each random-sample result on the left to the proportional population estimate on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each random-sample result on the left to the proportional population estimate on the right. Tap, slide, or name each matching pair.",
-    "Match each random-sample result on the left to the proportional population estimate on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, match each random-sample result on the left to the proportional population estimate on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-check", title: "Estimate a population from samples: formative check",
     skillId: S_ccssMath7SpA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-2","rubric-cards"],
@@ -2793,10 +2370,8 @@ const activities: Activity[] = [
   }, [
     "Four random samples of 30 backpacks each from one middle school yield sample mean weights of 8.4 lb, 8.9 lb, 8.6 lb, and 9.1 lb. Why do these four estimates differ slightly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four random samples of 30 backpacks each from one middle school yield sample mean weights of 8.4 lb, 8.9 lb, 8.6 lb, and 9.1 lb. Why do these four estimates differ slightly? Answer with a single key word, number, tap, or card choice.",
-    "Four random samples of 30 backpacks each from one middle school yield sample mean weights of 8.4 lb, 8.9 lb, 8.6 lb, and 9.1 lb. Why do these four estimates differ slightly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, four random samples of 30 backpacks each from one middle school yield sample mean weights of 8.4 lb, 8.9 lb, 8.6 lb, and 9.1 lb. Why do these four estimates differ slightly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-reteach", title: "Estimate a population from samples: another way in",
     skillId: S_ccssMath7SpA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-a-2","steps"],
@@ -2804,10 +2379,8 @@ const activities: Activity[] = [
   }, [
     "Set up a labeled proportion to scale any random sample up to the population: (Part in Sample) / (Sample Size) = (Estimated Part in Population) / (Population Size). Check the scaling factor between sample size and population size—if the full population is 30 times larger than the sample (1,200 ÷ 40 = 30), multiply the sample count by 30 as well. When several same-size samples are available, plotting their estimates on a quick dot plot reveals both the center and how tightly the estimates cluster. Follow the worked example step by step; replay or pause any part before continuing.",
     "Set up a labeled proportion to scale any random sample up to the population: (Part in Sample) / (Sample Size) = (Estimated Part in Population) / (Population Size). Check the scaling factor between sample size and population size—if the full population is 30 times larger than the sample (1,200 ÷ 40 = 30), multiply the sample count by 30 as well. When several same-size samples are available, plotting their estimates on a quick dot plot reveals both the center and how tightly the estimates cluster. Listen or read along; use a key word, tap, or card when ready.",
-    "Set up a labeled proportion to scale any random sample up to the population: (Part in Sample) / (Sample Size) = (Estimated Part in Population) / (Population Size). Check the scaling factor between sample size and population size—if the full population is 30 times larger than the sample (1,200 ÷ 40 = 30), multiply the sample count by 30 as well. When several same-size samples are available, plotting their estimates on a quick dot plot reveals both the center and how tightly the estimates cluster. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips mirroring the lesson board while reading aloud; no response is required yet. Say: Set up a labeled proportion to scale any random sample up to the population: (Part in Sample) / (Sample Size) = (Estimated Part in Population) / (Population Size). Check the scaling factor between sample size and population size—if the full population is 30 times larger than the sample (1,200 ÷ 40 = 30), multiply the sample count by 30 as well. When several same-size samples are available, plotting their estimates on a quick dot plot reveals both the center and how tightly the estimates cluster.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-transfer", title: "Estimate a population from samples: surveying trees in a reserve",
     skillId: S_ccssMath7SpA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2817,10 +2390,8 @@ const activities: Activity[] = [
   }, [
     "Foresters draw three random samples of 50 trees each from a 2,000-tree preserve and count 14, 16, and 15 maples. Pooling the three samples (45 maples out of 150 trees), about how many maples grow in the preserve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Foresters draw three random samples of 50 trees each from a 2,000-tree preserve and count 14, 16, and 15 maples. Pooling the three samples (45 maples out of 150 trees), about how many maples grow in the preserve? Answer with a single key word, number, tap, or card choice.",
-    "Foresters draw three random samples of 50 trees each from a 2,000-tree preserve and count 14, 16, and 15 maples. Pooling the three samples (45 maples out of 150 trees), about how many maples grow in the preserve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, foresters draw three random samples of 50 trees each from a 2,000-tree preserve and count 14, 16, and 15 maples. Pooling the three samples (45 maples out of 150 trees), about how many maples grow in the preserve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-a-2-show", title: "Estimate a population from samples: show what you know",
     skillId: S_ccssMath7SpA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-a-2","rubric-cards","help-cards"],
@@ -2830,10 +2401,8 @@ const activities: Activity[] = [
   }, [
     "A random poll of 75 commuters out of 1,500 office-park employees finds that 27 commute by train. Estimate how many employees in the office park commute by train. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random poll of 75 commuters out of 1,500 office-park employees finds that 27 commute by train. Estimate how many employees in the office park commute by train. Answer with a single key word, number, tap, or card choice.",
-    "A random poll of 75 commuters out of 1,500 office-park employees finds that 27 commute by train. Estimate how many employees in the office park commute by train. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful colored bead population jars, random-sampling scoops, dot-plot boards for repeated sample estimates, and proportion strips on the desk, a random poll of 75 commuters out of 1,500 office-park employees finds that 27 commute by train. Estimate how many employees in the office park commute by train. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-instruction", title: "How far apart are two distributions?: worked example",
     skillId: S_ccssMath7SpB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-3","steps"],
@@ -2841,10 +2410,8 @@ const activities: Activity[] = [
   }, [
     "Judging how far apart two data distributions truly sit requires measuring the gap between their centers IN UNITS OF THEIR SPREAD—either mean absolute deviation (MAD) or interquartile range (IQR). Suppose Track Team A averages a 4.8 m long jump (MAD 0.4 m) and Track Team B averages 6.0 m (MAD 0.4 m). The difference between means is 6.0 - 4.8 = 1.2 m, and dividing by the common MAD gives 1.2 ÷ 0.4 = 3 MADs apart. A gap of 2 or more MADs (or IQRs) signals very little overlap, whereas a gap under 1 MAD signals heavy overlap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Judging how far apart two data distributions truly sit requires measuring the gap between their centers IN UNITS OF THEIR SPREAD—either mean absolute deviation (MAD) or interquartile range (IQR). Suppose Track Team A averages a 4.8 m long jump (MAD 0.4 m) and Track Team B averages 6.0 m (MAD 0.4 m). The difference between means is 6.0 - 4.8 = 1.2 m, and dividing by the common MAD gives 1.2 ÷ 0.4 = 3 MADs apart. A gap of 2 or more MADs (or IQRs) signals very little overlap, whereas a gap under 1 MAD signals heavy overlap. Listen or read along; use a key word, tap, or card when ready.",
-    "Judging how far apart two data distributions truly sit requires measuring the gap between their centers IN UNITS OF THEIR SPREAD—either mean absolute deviation (MAD) or interquartile range (IQR). Suppose Track Team A averages a 4.8 m long jump (MAD 0.4 m) and Track Team B averages 6.0 m (MAD 0.4 m). The difference between means is 6.0 - 4.8 = 1.2 m, and dividing by the common MAD gives 1.2 ÷ 0.4 = 3 MADs apart. A gap of 2 or more MADs (or IQRs) signals very little overlap, whereas a gap under 1 MAD signals heavy overlap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards mirroring the lesson board while reading aloud; no response is required yet. Say: Judging how far apart two data distributions truly sit requires measuring the gap between their centers IN UNITS OF THEIR SPREAD—either mean absolute deviation (MAD) or interquartile range (IQR). Suppose Track Team A averages a 4.8 m long jump (MAD 0.4 m) and Track Team B averages 6.0 m (MAD 0.4 m). The difference between means is 6.0 - 4.8 = 1.2 m, and dividing by the common MAD gives 1.2 ÷ 0.4 = 3 MADs apart. A gap of 2 or more MADs (or IQRs) signals very little overlap, whereas a gap under 1 MAD signals heavy overlap.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-guided", title: "How far apart are two distributions?: guided practice",
     skillId: S_ccssMath7SpB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-3","steps"],
@@ -2853,10 +2420,8 @@ const activities: Activity[] = [
   }, [
     "Class A's quiz scores have mean 78 and MAD 4, while Class B's scores have mean 86 and MAD 4. Express the separation between their means as a multiple of the MAD. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Class A's quiz scores have mean 78 and MAD 4, while Class B's scores have mean 86 and MAD 4. Express the separation between their means as a multiple of the MAD. Answer with a single key word, number, tap, or card choice.",
-    "Class A's quiz scores have mean 78 and MAD 4, while Class B's scores have mean 86 and MAD 4. Express the separation between their means as a multiple of the MAD. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, class A's quiz scores have mean 78 and MAD 4, while Class B's scores have mean 86 and MAD 4. Express the separation between their means as a multiple of the MAD. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-independent", title: "How far apart are two distributions?: independent check",
     skillId: S_ccssMath7SpB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-3"],
@@ -2865,10 +2430,8 @@ const activities: Activity[] = [
   }, [
     "Two heirloom tomato varieties reach median heights of 64 cm and 79 cm, and both share an interquartile range (IQR) of 5 cm. How many IQRs separate the medians, and what does this indicate about visual overlap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two heirloom tomato varieties reach median heights of 64 cm and 79 cm, and both share an interquartile range (IQR) of 5 cm. How many IQRs separate the medians, and what does this indicate about visual overlap? Answer with a single key word, number, tap, or card choice.",
-    "Two heirloom tomato varieties reach median heights of 64 cm and 79 cm, and both share an interquartile range (IQR) of 5 cm. How many IQRs separate the medians, and what does this indicate about visual overlap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, two heirloom tomato varieties reach median heights of 64 cm and 79 cm, and both share an interquartile range (IQR) of 5 cm. How many IQRs separate the medians, and what does this indicate about visual overlap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-match", title: "How far apart are two distributions?: sort and match",
     skillId: S_ccssMath7SpB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-3"],
@@ -2882,10 +2445,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of similar-spread data sets on the left to the distance between their centers measured in MAD units on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of similar-spread data sets on the left to the distance between their centers measured in MAD units on the right. Tap, slide, or name each matching pair.",
-    "Match each pair of similar-spread data sets on the left to the distance between their centers measured in MAD units on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, match each pair of similar-spread data sets on the left to the distance between their centers measured in MAD units on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-check", title: "How far apart are two distributions?: formative check",
     skillId: S_ccssMath7SpB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-3","rubric-cards"],
@@ -2894,10 +2455,8 @@ const activities: Activity[] = [
   }, [
     "Dataset X has mean 32 with MAD 6, and Dataset Y has mean 35 with MAD 6, putting their centers (35 - 32) ÷ 6 = 0.5 MAD apart. What does this ratio reveal about the two dot plots? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Dataset X has mean 32 with MAD 6, and Dataset Y has mean 35 with MAD 6, putting their centers (35 - 32) ÷ 6 = 0.5 MAD apart. What does this ratio reveal about the two dot plots? Answer with a single key word, number, tap, or card choice.",
-    "Dataset X has mean 32 with MAD 6, and Dataset Y has mean 35 with MAD 6, putting their centers (35 - 32) ÷ 6 = 0.5 MAD apart. What does this ratio reveal about the two dot plots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, dataset X has mean 32 with MAD 6, and Dataset Y has mean 35 with MAD 6, putting their centers (35 - 32) ÷ 6 = 0.5 MAD apart. What does this ratio reveal about the two dot plots? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-reteach", title: "How far apart are two distributions?: another way in",
     skillId: S_ccssMath7SpB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-3","steps"],
@@ -2905,10 +2464,8 @@ const activities: Activity[] = [
   }, [
     "Think of MAD or IQR as the custom ruler for comparing two dot plots: a 6-point gap between means looks huge when the MAD is only 2 points (6 ÷ 2 = 3 MADs, tiny overlap), yet that exact same 6-point gap looks tiny when the MAD is 12 points (6 ÷ 12 = 0.5 MAD, massive overlap). Always follow two steps: subtract the two centers first, then divide by the shared measure of variability. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of MAD or IQR as the custom ruler for comparing two dot plots: a 6-point gap between means looks huge when the MAD is only 2 points (6 ÷ 2 = 3 MADs, tiny overlap), yet that exact same 6-point gap looks tiny when the MAD is 12 points (6 ÷ 12 = 0.5 MAD, massive overlap). Always follow two steps: subtract the two centers first, then divide by the shared measure of variability. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of MAD or IQR as the custom ruler for comparing two dot plots: a 6-point gap between means looks huge when the MAD is only 2 points (6 ÷ 2 = 3 MADs, tiny overlap), yet that exact same 6-point gap looks tiny when the MAD is 12 points (6 ÷ 12 = 0.5 MAD, massive overlap). Always follow two steps: subtract the two centers first, then divide by the shared measure of variability. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of MAD or IQR as the custom ruler for comparing two dot plots: a 6-point gap between means looks huge when the MAD is only 2 points (6 ÷ 2 = 3 MADs, tiny overlap), yet that exact same 6-point gap looks tiny when the MAD is 12 points (6 ÷ 12 = 0.5 MAD, massive overlap). Always follow two steps: subtract the two centers first, then divide by the shared measure of variability.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-transfer", title: "How far apart are two distributions?: testing battery runtimes",
     skillId: S_ccssMath7SpB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -2918,10 +2475,8 @@ const activities: Activity[] = [
   }, [
     "Brand P rechargeable cells last an average of 14.5 hours (MAD 1.5 hours), while Brand Q cells average 19.0 hours (MAD 1.5 hours). How many MADs separate the two brand averages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Brand P rechargeable cells last an average of 14.5 hours (MAD 1.5 hours), while Brand Q cells average 19.0 hours (MAD 1.5 hours). How many MADs separate the two brand averages? Answer with a single key word, number, tap, or card choice.",
-    "Brand P rechargeable cells last an average of 14.5 hours (MAD 1.5 hours), while Brand Q cells average 19.0 hours (MAD 1.5 hours). How many MADs separate the two brand averages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, brand P rechargeable cells last an average of 14.5 hours (MAD 1.5 hours), while Brand Q cells average 19.0 hours (MAD 1.5 hours). How many MADs separate the two brand averages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-3-show", title: "How far apart are two distributions?: show what you know",
     skillId: S_ccssMath7SpB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-3","rubric-cards","help-cards"],
@@ -2931,10 +2486,8 @@ const activities: Activity[] = [
   }, [
     "Two seventh-grade swim squads post mean 50-meter times of 36.2 seconds and 39.7 seconds, each with a MAD of 1.4 seconds. Express the gap between their means as a multiple of the MAD. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seventh-grade swim squads post mean 50-meter times of 36.2 seconds and 39.7 seconds, each with a MAD of 1.4 seconds. Express the gap between their means as a multiple of the MAD. Answer with a single key word, number, tap, or card choice.",
-    "Two seventh-grade swim squads post mean 50-meter times of 36.2 seconds and 39.7 seconds, each with a MAD of 1.4 seconds. Express the gap between their means as a multiple of the MAD. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful aligned dual dot-plot boards, box-plot overlays, MAD and IQR calculation strips, and variability ruler cards on the desk, two seventh-grade swim squads post mean 50-meter times of 36.2 seconds and 39.7 seconds, each with a MAD of 1.4 seconds. Express the gap between their means as a multiple of the MAD. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-instruction", title: "Compare two groups with samples: worked example",
     skillId: S_ccssMath7SpB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-4","steps"],
@@ -2942,10 +2495,8 @@ const activities: Activity[] = [
   }, [
     "Drawing informal comparative inferences about two populations requires examining BOTH a measure of center (mean or median) AND a measure of variability (MAD or IQR) from random samples. Use mean with MAD for symmetric data without outliers, and median with IQR whenever data are skewed or contain extreme outliers. If random samples show 7th graders read a median of 25 minutes/night (IQR 8) while 8th graders read a median of 38 minutes/night (IQR 8), the 13-minute gap (over 1.6 IQRs) supports inferring that 8th graders generally read longer each night. Follow the worked example step by step; replay or pause any part before continuing.",
     "Drawing informal comparative inferences about two populations requires examining BOTH a measure of center (mean or median) AND a measure of variability (MAD or IQR) from random samples. Use mean with MAD for symmetric data without outliers, and median with IQR whenever data are skewed or contain extreme outliers. If random samples show 7th graders read a median of 25 minutes/night (IQR 8) while 8th graders read a median of 38 minutes/night (IQR 8), the 13-minute gap (over 1.6 IQRs) supports inferring that 8th graders generally read longer each night. Listen or read along; use a key word, tap, or card when ready.",
-    "Drawing informal comparative inferences about two populations requires examining BOTH a measure of center (mean or median) AND a measure of variability (MAD or IQR) from random samples. Use mean with MAD for symmetric data without outliers, and median with IQR whenever data are skewed or contain extreme outliers. If random samples show 7th graders read a median of 25 minutes/night (IQR 8) while 8th graders read a median of 38 minutes/night (IQR 8), the 13-minute gap (over 1.6 IQRs) supports inferring that 8th graders generally read longer each night. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Drawing informal comparative inferences about two populations requires examining BOTH a measure of center (mean or median) AND a measure of variability (MAD or IQR) from random samples. Use mean with MAD for symmetric data without outliers, and median with IQR whenever data are skewed or contain extreme outliers. If random samples show 7th graders read a median of 25 minutes/night (IQR 8) while 8th graders read a median of 38 minutes/night (IQR 8), the 13-minute gap (over 1.6 IQRs) supports inferring that 8th graders generally read longer each night.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-guided", title: "Compare two groups with samples: guided practice",
     skillId: S_ccssMath7SpB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-4","steps"],
@@ -2954,10 +2505,8 @@ const activities: Activity[] = [
   }, [
     "Random samples of daily step counts give Group A median 7,200 (IQR 1,200) and Group B median 9,600 (IQR 1,200). Which comparative inference is best supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Random samples of daily step counts give Group A median 7,200 (IQR 1,200) and Group B median 9,600 (IQR 1,200). Which comparative inference is best supported? Answer with a single key word, number, tap, or card choice.",
-    "Random samples of daily step counts give Group A median 7,200 (IQR 1,200) and Group B median 9,600 (IQR 1,200). Which comparative inference is best supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, random samples of daily step counts give Group A median 7,200 (IQR 1,200) and Group B median 9,600 (IQR 1,200). Which comparative inference is best supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-independent", title: "Compare two groups with samples: independent check",
     skillId: S_ccssMath7SpB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-4"],
@@ -2966,10 +2515,8 @@ const activities: Activity[] = [
   }, [
     "Random samples of backpack weights show West Middle has mean 9.4 lb (MAD 0.8 lb) and East Middle has mean 9.5 lb (MAD 2.4 lb). Which comparison captures BOTH center and spread accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Random samples of backpack weights show West Middle has mean 9.4 lb (MAD 0.8 lb) and East Middle has mean 9.5 lb (MAD 2.4 lb). Which comparison captures BOTH center and spread accurately? Answer with a single key word, number, tap, or card choice.",
-    "Random samples of backpack weights show West Middle has mean 9.4 lb (MAD 0.8 lb) and East Middle has mean 9.5 lb (MAD 2.4 lb). Which comparison captures BOTH center and spread accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, random samples of backpack weights show West Middle has mean 9.4 lb (MAD 0.8 lb) and East Middle has mean 9.5 lb (MAD 2.4 lb). Which comparison captures BOTH center and spread accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-match", title: "Compare two groups with samples: sort and match",
     skillId: S_ccssMath7SpB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-4"],
@@ -2983,10 +2530,8 @@ const activities: Activity[] = [
   }, [
     "Match each paired random-sample summary on the left to the strongest statistical conclusion on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each paired random-sample summary on the left to the strongest statistical conclusion on the right. Tap, slide, or name each matching pair.",
-    "Match each paired random-sample summary on the left to the strongest statistical conclusion on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, match each paired random-sample summary on the left to the strongest statistical conclusion on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-check", title: "Compare two groups with samples: formative check",
     skillId: S_ccssMath7SpB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-4","rubric-cards"],
@@ -2995,10 +2540,8 @@ const activities: Activity[] = [
   }, [
     "Random samples of monthly rainfall (in inches) for City R and City S each contain one extreme hurricane month. Which pair of statistics provides the fairest comparison of typical rainfall and spread? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Random samples of monthly rainfall (in inches) for City R and City S each contain one extreme hurricane month. Which pair of statistics provides the fairest comparison of typical rainfall and spread? Answer with a single key word, number, tap, or card choice.",
-    "Random samples of monthly rainfall (in inches) for City R and City S each contain one extreme hurricane month. Which pair of statistics provides the fairest comparison of typical rainfall and spread? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, random samples of monthly rainfall (in inches) for City R and City S each contain one extreme hurricane month. Which pair of statistics provides the fairest comparison of typical rainfall and spread? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-reteach", title: "Compare two groups with samples: another way in",
     skillId: S_ccssMath7SpB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-b-4","steps"],
@@ -3006,10 +2549,8 @@ const activities: Activity[] = [
   }, [
     "Always build comparative statements with cautious statistical language—phrases like 'tends to be higher' or 'generally shows more variability'—because samples overlap and never guarantee that every individual in one group beats every individual in the other. Check center first ('Which group typically sits higher?'), check spread second ('Which group is more consistent vs. widely scattered?'), and check shape third ('Do outliers require median + IQR instead of mean + MAD?'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Always build comparative statements with cautious statistical language—phrases like 'tends to be higher' or 'generally shows more variability'—because samples overlap and never guarantee that every individual in one group beats every individual in the other. Check center first ('Which group typically sits higher?'), check spread second ('Which group is more consistent vs. widely scattered?'), and check shape third ('Do outliers require median + IQR instead of mean + MAD?'). Listen or read along; use a key word, tap, or card when ready.",
-    "Always build comparative statements with cautious statistical language—phrases like 'tends to be higher' or 'generally shows more variability'—because samples overlap and never guarantee that every individual in one group beats every individual in the other. Check center first ('Which group typically sits higher?'), check spread second ('Which group is more consistent vs. widely scattered?'), and check shape third ('Do outliers require median + IQR instead of mean + MAD?'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always build comparative statements with cautious statistical language—phrases like 'tends to be higher' or 'generally shows more variability'—because samples overlap and never guarantee that every individual in one group beats every individual in the other. Check center first ('Which group typically sits higher?'), check spread second ('Which group is more consistent vs. widely scattered?'), and check shape third ('Do outliers require median + IQR instead of mean + MAD?').",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-transfer", title: "Compare two groups with samples: comparing bike-share stations",
     skillId: S_ccssMath7SpB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3019,10 +2560,8 @@ const activities: Activity[] = [
   }, [
     "Random samples of ride durations show Downtown Station has median 14 min (IQR 6 min) and Riverfront Station has median 23 min (IQR 6 min). What can a transit planner reasonably infer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Random samples of ride durations show Downtown Station has median 14 min (IQR 6 min) and Riverfront Station has median 23 min (IQR 6 min). What can a transit planner reasonably infer? Answer with a single key word, number, tap, or card choice.",
-    "Random samples of ride durations show Downtown Station has median 14 min (IQR 6 min) and Riverfront Station has median 23 min (IQR 6 min). What can a transit planner reasonably infer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, random samples of ride durations show Downtown Station has median 14 min (IQR 6 min) and Riverfront Station has median 23 min (IQR 6 min). What can a transit planner reasonably infer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-b-4-show", title: "Compare two groups with samples: show what you know",
     skillId: S_ccssMath7SpB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-b-4","rubric-cards","help-cards"],
@@ -3032,10 +2571,8 @@ const activities: Activity[] = [
   }, [
     "Random samples of science quiz scores yield Section 1 mean 84 (MAD 2.5) and Section 2 mean 81 (MAD 7.5). Which comparative inference addresses both center and variability accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Random samples of science quiz scores yield Section 1 mean 84 (MAD 2.5) and Section 2 mean 81 (MAD 7.5). Which comparative inference addresses both center and variability accurately? Answer with a single key word, number, tap, or card choice.",
-    "Random samples of science quiz scores yield Section 1 mean 84 (MAD 2.5) and Section 2 mean 81 (MAD 7.5). Which comparative inference addresses both center and variability accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful side-by-side box plots, paired sample summary tables, center-and-spread comparison frames, and dry-erase boards on the desk, random samples of science quiz scores yield Section 1 mean 84 (MAD 2.5) and Section 2 mean 81 (MAD 7.5). Which comparative inference addresses both center and variability accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-instruction", title: "Probability lives between 0 and 1: worked example",
     skillId: S_ccssMath7SpC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-5","steps"],
@@ -3043,10 +2580,8 @@ const activities: Activity[] = [
   }, [
     "The probability of any chance event is a number between 0 and 1 (equivalently 0% to 100%) that quantifies how likely the event is to happen. A probability of 0 means impossible, 1 means certain, and 1/2 (0.5 or 50%) means as likely to happen as not. Values close to 0 (like 0.08) indicate unlikely events, while values close to 1 (like 0.92) indicate likely events—and no valid probability can ever be negative or exceed 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "The probability of any chance event is a number between 0 and 1 (equivalently 0% to 100%) that quantifies how likely the event is to happen. A probability of 0 means impossible, 1 means certain, and 1/2 (0.5 or 50%) means as likely to happen as not. Values close to 0 (like 0.08) indicate unlikely events, while values close to 1 (like 0.92) indicate likely events—and no valid probability can ever be negative or exceed 1. Listen or read along; use a key word, tap, or card when ready.",
-    "The probability of any chance event is a number between 0 and 1 (equivalently 0% to 100%) that quantifies how likely the event is to happen. A probability of 0 means impossible, 1 means certain, and 1/2 (0.5 or 50%) means as likely to happen as not. Values close to 0 (like 0.08) indicate unlikely events, while values close to 1 (like 0.92) indicate likely events—and no valid probability can ever be negative or exceed 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: The probability of any chance event is a number between 0 and 1 (equivalently 0% to 100%) that quantifies how likely the event is to happen. A probability of 0 means impossible, 1 means certain, and 1/2 (0.5 or 50%) means as likely to happen as not. Values close to 0 (like 0.08) indicate unlikely events, while values close to 1 (like 0.92) indicate likely events—and no valid probability can ever be negative or exceed 1.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-guided", title: "Probability lives between 0 and 1: guided practice",
     skillId: S_ccssMath7SpC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-5","steps"],
@@ -3055,10 +2590,8 @@ const activities: Activity[] = [
   }, [
     "A regional weather forecast lists a 0.85 probability of rain tomorrow afternoon. How should that chance be classified on the 0-to-1 scale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional weather forecast lists a 0.85 probability of rain tomorrow afternoon. How should that chance be classified on the 0-to-1 scale? Answer with a single key word, number, tap, or card choice.",
-    "A regional weather forecast lists a 0.85 probability of rain tomorrow afternoon. How should that chance be classified on the 0-to-1 scale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, a regional weather forecast lists a 0.85 probability of rain tomorrow afternoon. How should that chance be classified on the 0-to-1 scale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-independent", title: "Probability lives between 0 and 1: independent check",
     skillId: S_ccssMath7SpC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-5"],
@@ -3067,10 +2600,8 @@ const activities: Activity[] = [
   }, [
     "Which value CANNOT represent the probability of any chance event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which value CANNOT represent the probability of any chance event? Answer with a single key word, number, tap, or card choice.",
-    "Which value CANNOT represent the probability of any chance event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, which value CANNOT represent the probability of any chance event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-match", title: "Probability lives between 0 and 1: sort and match",
     skillId: S_ccssMath7SpC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-5"],
@@ -3084,10 +2615,8 @@ const activities: Activity[] = [
   }, [
     "Match each probability number on the left to its corresponding likelihood label on the 0-to-1 scale on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each probability number on the left to its corresponding likelihood label on the 0-to-1 scale on the right. Tap, slide, or name each matching pair.",
-    "Match each probability number on the left to its corresponding likelihood label on the 0-to-1 scale on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, match each probability number on the left to its corresponding likelihood label on the 0-to-1 scale on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-check", title: "Probability lives between 0 and 1: formative check",
     skillId: S_ccssMath7SpC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-5","rubric-cards"],
@@ -3096,10 +2625,8 @@ const activities: Activity[] = [
   }, [
     "An opaque pouch holds 10 blue marbles, 9 green marbles, and 1 yellow marble. Drawing one marble at random, which probability and description match pulling yellow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An opaque pouch holds 10 blue marbles, 9 green marbles, and 1 yellow marble. Drawing one marble at random, which probability and description match pulling yellow? Answer with a single key word, number, tap, or card choice.",
-    "An opaque pouch holds 10 blue marbles, 9 green marbles, and 1 yellow marble. Drawing one marble at random, which probability and description match pulling yellow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, an opaque pouch holds 10 blue marbles, 9 green marbles, and 1 yellow marble. Drawing one marble at random, which probability and description match pulling yellow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-reteach", title: "Probability lives between 0 and 1: another way in",
     skillId: S_ccssMath7SpC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-5","steps"],
@@ -3107,10 +2634,8 @@ const activities: Activity[] = [
   }, [
     "Picture a horizontal number line running strictly from 0 on the left to 1 on the right, with 1/2 (0.5) right in the exact middle. Convert any fraction or percent to a decimal before placing it on the line: 1/20 = 0.05 sits right next to 0 (unlikely), 1/2 = 0.50 sits dead center (neither likely nor unlikely), and 9/10 = 0.90 sits near 1 (likely). Anything off the ends of the segment (below 0 or above 1) is mathematically impossible as a probability. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a horizontal number line running strictly from 0 on the left to 1 on the right, with 1/2 (0.5) right in the exact middle. Convert any fraction or percent to a decimal before placing it on the line: 1/20 = 0.05 sits right next to 0 (unlikely), 1/2 = 0.50 sits dead center (neither likely nor unlikely), and 9/10 = 0.90 sits near 1 (likely). Anything off the ends of the segment (below 0 or above 1) is mathematically impossible as a probability. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a horizontal number line running strictly from 0 on the left to 1 on the right, with 1/2 (0.5) right in the exact middle. Convert any fraction or percent to a decimal before placing it on the line: 1/20 = 0.05 sits right next to 0 (unlikely), 1/2 = 0.50 sits dead center (neither likely nor unlikely), and 9/10 = 0.90 sits near 1 (likely). Anything off the ends of the segment (below 0 or above 1) is mathematically impossible as a probability. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a horizontal number line running strictly from 0 on the left to 1 on the right, with 1/2 (0.5) right in the exact middle. Convert any fraction or percent to a decimal before placing it on the line: 1/20 = 0.05 sits right next to 0 (unlikely), 1/2 = 0.50 sits dead center (neither likely nor unlikely), and 9/10 = 0.90 sits near 1 (likely). Anything off the ends of the segment (below 0 or above 1) is mathematically impossible as a probability.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-transfer", title: "Probability lives between 0 and 1: running a school raffle",
     skillId: S_ccssMath7SpC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3120,10 +2645,8 @@ const activities: Activity[] = [
   }, [
     "Out of 100 raffle tickets sold, Maya bought 4 tickets and Leo bought 50 tickets. How do their winning probabilities compare on the 0-to-1 scale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Out of 100 raffle tickets sold, Maya bought 4 tickets and Leo bought 50 tickets. How do their winning probabilities compare on the 0-to-1 scale? Answer with a single key word, number, tap, or card choice.",
-    "Out of 100 raffle tickets sold, Maya bought 4 tickets and Leo bought 50 tickets. How do their winning probabilities compare on the 0-to-1 scale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, out of 100 raffle tickets sold, Maya bought 4 tickets and Leo bought 50 tickets. How do their winning probabilities compare on the 0-to-1 scale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-5-show", title: "Probability lives between 0 and 1: show what you know",
     skillId: S_ccssMath7SpC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-5","rubric-cards","help-cards"],
@@ -3133,10 +2656,8 @@ const activities: Activity[] = [
   }, [
     "A standard six-sided die numbered 1 through 6 is rolled once. What is the probability of rolling a number less than 7, and what does that number signify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A standard six-sided die numbered 1 through 6 is rolled once. What is the probability of rolling a number less than 7, and what does that number signify? Answer with a single key word, number, tap, or card choice.",
-    "A standard six-sided die numbered 1 through 6 is rolled once. What is the probability of rolling a number less than 7, and what does that number signify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 0-to-1 probability number-line strips, likelihood benchmark cards, color-tile bags, and dry-erase boards on the desk, a standard six-sided die numbered 1 through 6 is rolled once. What is the probability of rolling a number less than 7, and what does that number signify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-instruction", title: "Probability from long-run data: worked example",
     skillId: S_ccssMath7SpC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-6","steps"],
@@ -3144,10 +2665,8 @@ const activities: Activity[] = [
   }, [
     "Experimental probability estimates an event's chance from its long-run relative frequency: (number of times the event occurred) ÷ (total number of trials). If a thumbtack lands point-up 114 times in 300 tosses, its estimated probability is 114 ÷ 300 = 0.38. In reverse, knowing a probability p lets you predict approximate counts across N future trials by multiplying p × N: a 0.38 chance across 500 tosses predicts about 0.38 × 500 = 190 point-up landings. Larger numbers of trials produce steadier relative frequencies closer to the true probability. Follow the worked example step by step; replay or pause any part before continuing.",
     "Experimental probability estimates an event's chance from its long-run relative frequency: (number of times the event occurred) ÷ (total number of trials). If a thumbtack lands point-up 114 times in 300 tosses, its estimated probability is 114 ÷ 300 = 0.38. In reverse, knowing a probability p lets you predict approximate counts across N future trials by multiplying p × N: a 0.38 chance across 500 tosses predicts about 0.38 × 500 = 190 point-up landings. Larger numbers of trials produce steadier relative frequencies closer to the true probability. Listen or read along; use a key word, tap, or card when ready.",
-    "Experimental probability estimates an event's chance from its long-run relative frequency: (number of times the event occurred) ÷ (total number of trials). If a thumbtack lands point-up 114 times in 300 tosses, its estimated probability is 114 ÷ 300 = 0.38. In reverse, knowing a probability p lets you predict approximate counts across N future trials by multiplying p × N: a 0.38 chance across 500 tosses predicts about 0.38 × 500 = 190 point-up landings. Larger numbers of trials produce steadier relative frequencies closer to the true probability. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Experimental probability estimates an event's chance from its long-run relative frequency: (number of times the event occurred) ÷ (total number of trials). If a thumbtack lands point-up 114 times in 300 tosses, its estimated probability is 114 ÷ 300 = 0.38. In reverse, knowing a probability p lets you predict approximate counts across N future trials by multiplying p × N: a 0.38 chance across 500 tosses predicts about 0.38 × 500 = 190 point-up landings. Larger numbers of trials produce steadier relative frequencies closer to the true probability.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-guided", title: "Probability from long-run data: guided practice",
     skillId: S_ccssMath7SpC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-6","steps"],
@@ -3156,10 +2675,8 @@ const activities: Activity[] = [
   }, [
     "A classroom spinner lands on teal 42 times in 120 spins. What is the experimental probability of teal, and about how many teal landings are predicted in 200 spins? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom spinner lands on teal 42 times in 120 spins. What is the experimental probability of teal, and about how many teal landings are predicted in 200 spins? Answer with a single key word, number, tap, or card choice.",
-    "A classroom spinner lands on teal 42 times in 120 spins. What is the experimental probability of teal, and about how many teal landings are predicted in 200 spins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, a classroom spinner lands on teal 42 times in 120 spins. What is the experimental probability of teal, and about how many teal landings are predicted in 200 spins? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-independent", title: "Probability from long-run data: independent check",
     skillId: S_ccssMath7SpC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-6"],
@@ -3168,10 +2685,8 @@ const activities: Activity[] = [
   }, [
     "A fair six-sided number cube is rolled 450 times. Approximately how many rolls are predicted to show a multiple of 3 (either 3 or 6)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fair six-sided number cube is rolled 450 times. Approximately how many rolls are predicted to show a multiple of 3 (either 3 or 6)? Answer with a single key word, number, tap, or card choice.",
-    "A fair six-sided number cube is rolled 450 times. Approximately how many rolls are predicted to show a multiple of 3 (either 3 or 6)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, a fair six-sided number cube is rolled 450 times. Approximately how many rolls are predicted to show a multiple of 3 (either 3 or 6)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-match", title: "Probability from long-run data: sort and match",
     skillId: S_ccssMath7SpC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-6"],
@@ -3185,10 +2700,8 @@ const activities: Activity[] = [
   }, [
     "Match each probability or experimental record on the left to its predicted count on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each probability or experimental record on the left to its predicted count on the right. Tap, slide, or name each matching pair.",
-    "Match each probability or experimental record on the left to its predicted count on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, match each probability or experimental record on the left to its predicted count on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-check", title: "Probability from long-run data: formative check",
     skillId: S_ccssMath7SpC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-6","rubric-cards"],
@@ -3197,10 +2710,8 @@ const activities: Activity[] = [
   }, [
     "Maya flips a fair coin 10 times and records 7 heads (0.70), while Devon flips the same coin 1,000 times and records 512 heads (0.512). Why is Devon's relative frequency closer to 0.50? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya flips a fair coin 10 times and records 7 heads (0.70), while Devon flips the same coin 1,000 times and records 512 heads (0.512). Why is Devon's relative frequency closer to 0.50? Answer with a single key word, number, tap, or card choice.",
-    "Maya flips a fair coin 10 times and records 7 heads (0.70), while Devon flips the same coin 1,000 times and records 512 heads (0.512). Why is Devon's relative frequency closer to 0.50? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, maya flips a fair coin 10 times and records 7 heads (0.70), while Devon flips the same coin 1,000 times and records 512 heads (0.512). Why is Devon's relative frequency closer to 0.50? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-reteach", title: "Probability from long-run data: another way in",
     skillId: S_ccssMath7SpC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-6","steps"],
@@ -3208,10 +2719,8 @@ const activities: Activity[] = [
   }, [
     "Keep the two directions of experimental probability crystal clear: moving FROM data TO probability means dividing (successes ÷ trials), whereas moving FROM probability TO predicted count means multiplying (probability × planned trials). Remember that a prediction like 'about 150 times in 450 rolls' is an approximate center—actual counts will bounce a little above or below 150 due to chance, yet the FRACTION of successes tightens around 1/3 as the trial count climbs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep the two directions of experimental probability crystal clear: moving FROM data TO probability means dividing (successes ÷ trials), whereas moving FROM probability TO predicted count means multiplying (probability × planned trials). Remember that a prediction like 'about 150 times in 450 rolls' is an approximate center—actual counts will bounce a little above or below 150 due to chance, yet the FRACTION of successes tightens around 1/3 as the trial count climbs. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep the two directions of experimental probability crystal clear: moving FROM data TO probability means dividing (successes ÷ trials), whereas moving FROM probability TO predicted count means multiplying (probability × planned trials). Remember that a prediction like 'about 150 times in 450 rolls' is an approximate center—actual counts will bounce a little above or below 150 due to chance, yet the FRACTION of successes tightens around 1/3 as the trial count climbs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Keep the two directions of experimental probability crystal clear: moving FROM data TO probability means dividing (successes ÷ trials), whereas moving FROM probability TO predicted count means multiplying (probability × planned trials). Remember that a prediction like 'about 150 times in 450 rolls' is an approximate center—actual counts will bounce a little above or below 150 due to chance, yet the FRACTION of successes tightens around 1/3 as the trial count climbs.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-transfer", title: "Probability from long-run data: tracking basketball free throws",
     skillId: S_ccssMath7SpC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3221,10 +2730,8 @@ const activities: Activity[] = [
   }, [
     "Over several weeks of practice, Jordan makes 108 out of 150 free throws. Based on this long-run frequency, about how many free throws is Jordan expected to make in the next 25 attempts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over several weeks of practice, Jordan makes 108 out of 150 free throws. Based on this long-run frequency, about how many free throws is Jordan expected to make in the next 25 attempts? Answer with a single key word, number, tap, or card choice.",
-    "Over several weeks of practice, Jordan makes 108 out of 150 free throws. Based on this long-run frequency, about how many free throws is Jordan expected to make in the next 25 attempts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, over several weeks of practice, Jordan makes 108 out of 150 free throws. Based on this long-run frequency, about how many free throws is Jordan expected to make in the next 25 attempts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-6-show", title: "Probability from long-run data: show what you know",
     skillId: S_ccssMath7SpC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-6","rubric-cards","help-cards"],
@@ -3234,10 +2741,8 @@ const activities: Activity[] = [
   }, [
     "An optical inspection sensor flags 28 scratched lenses out of 800 checked. Using this relative frequency, about how many scratched lenses should the plant expect in a production run of 2,000 lenses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An optical inspection sensor flags 28 scratched lenses out of 800 checked. Using this relative frequency, about how many scratched lenses should the plant expect in a production run of 2,000 lenses? Answer with a single key word, number, tap, or card choice.",
-    "An optical inspection sensor flags 28 scratched lenses out of 800 checked. Using this relative frequency, about how many scratched lenses should the plant expect in a production run of 2,000 lenses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coins, thumbtacks, multi-trial tally sheets, relative-frequency graphs, and four-function calculators on the desk, an optical inspection sensor flags 28 scratched lenses out of 800 checked. Using this relative frequency, about how many scratched lenses should the plant expect in a production run of 2,000 lenses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-instruction", title: "Equal-chance models: worked example",
     skillId: S_ccssMath7SpC7a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7a","steps"],
@@ -3245,10 +2750,8 @@ const activities: Activity[] = [
   }, [
     "A uniform probability model assigns the exact same probability 1/n to each of n equally likely outcomes—for instance, 1/8 to every equal wedge of an 8-section spinner numbered 1 through 8. Under a uniform model, an event's theoretical probability equals (number of favorable outcomes) ÷ (total outcomes): spinning a number greater than 5 matches {6, 7, 8}, giving 3/8 = 0.375. When real data differ slightly from a uniform prediction (say 27 instead of 30 in 80 spins), ordinary random variation explains the gap; a massive discrepancy (like 58 out of 80) suggests the physical device is not truly uniform. Follow the worked example step by step; replay or pause any part before continuing.",
     "A uniform probability model assigns the exact same probability 1/n to each of n equally likely outcomes—for instance, 1/8 to every equal wedge of an 8-section spinner numbered 1 through 8. Under a uniform model, an event's theoretical probability equals (number of favorable outcomes) ÷ (total outcomes): spinning a number greater than 5 matches {6, 7, 8}, giving 3/8 = 0.375. When real data differ slightly from a uniform prediction (say 27 instead of 30 in 80 spins), ordinary random variation explains the gap; a massive discrepancy (like 58 out of 80) suggests the physical device is not truly uniform. Listen or read along; use a key word, tap, or card when ready.",
-    "A uniform probability model assigns the exact same probability 1/n to each of n equally likely outcomes—for instance, 1/8 to every equal wedge of an 8-section spinner numbered 1 through 8. Under a uniform model, an event's theoretical probability equals (number of favorable outcomes) ÷ (total outcomes): spinning a number greater than 5 matches {6, 7, 8}, giving 3/8 = 0.375. When real data differ slightly from a uniform prediction (say 27 instead of 30 in 80 spins), ordinary random variation explains the gap; a massive discrepancy (like 58 out of 80) suggests the physical device is not truly uniform. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets mirroring the lesson board while reading aloud; no response is required yet. Say: A uniform probability model assigns the exact same probability 1/n to each of n equally likely outcomes—for instance, 1/8 to every equal wedge of an 8-section spinner numbered 1 through 8. Under a uniform model, an event's theoretical probability equals (number of favorable outcomes) ÷ (total outcomes): spinning a number greater than 5 matches {6, 7, 8}, giving 3/8 = 0.375. When real data differ slightly from a uniform prediction (say 27 instead of 30 in 80 spins), ordinary random variation explains the gap; a massive discrepancy (like 58 out of 80) suggests the physical device is not truly uniform.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-guided", title: "Equal-chance models: guided practice",
     skillId: S_ccssMath7SpC7a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7a","steps"],
@@ -3257,10 +2760,8 @@ const activities: Activity[] = [
   }, [
     "A cloth bag holds 12 identical numbered tiles from 1 to 12. Under a uniform probability model, what is the probability of drawing a multiple of 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cloth bag holds 12 identical numbered tiles from 1 to 12. Under a uniform probability model, what is the probability of drawing a multiple of 4? Answer with a single key word, number, tap, or card choice.",
-    "A cloth bag holds 12 identical numbered tiles from 1 to 12. Under a uniform probability model, what is the probability of drawing a multiple of 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, a cloth bag holds 12 identical numbered tiles from 1 to 12. Under a uniform probability model, what is the probability of drawing a multiple of 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-independent", title: "Equal-chance models: independent check",
     skillId: S_ccssMath7SpC7a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7a"],
@@ -3269,10 +2770,8 @@ const activities: Activity[] = [
   }, [
     "Eight identical letter tiles spelling T-R-I-A-N-G-L-E are mixed face down and one tile is drawn at random. Under a uniform model, what is the probability of drawing a vowel (A, E, or I)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eight identical letter tiles spelling T-R-I-A-N-G-L-E are mixed face down and one tile is drawn at random. Under a uniform model, what is the probability of drawing a vowel (A, E, or I)? Answer with a single key word, number, tap, or card choice.",
-    "Eight identical letter tiles spelling T-R-I-A-N-G-L-E are mixed face down and one tile is drawn at random. Under a uniform model, what is the probability of drawing a vowel (A, E, or I)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, eight identical letter tiles spelling T-R-I-A-N-G-L-E are mixed face down and one tile is drawn at random. Under a uniform model, what is the probability of drawing a vowel (A, E, or I)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-match", title: "Equal-chance models: sort and match",
     skillId: S_ccssMath7SpC7a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7a"],
@@ -3286,10 +2785,8 @@ const activities: Activity[] = [
   }, [
     "A fair spinner has 10 equal wedges numbered 1 through 10. Match each event on the left to its exact theoretical probability on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A fair spinner has 10 equal wedges numbered 1 through 10. Match each event on the left to its exact theoretical probability on the right. Tap, slide, or name each matching pair.",
-    "A fair spinner has 10 equal wedges numbered 1 through 10. Match each event on the left to its exact theoretical probability on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, a fair spinner has 10 equal wedges numbered 1 through 10. Match each event on the left to its exact theoretical probability on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-check", title: "Equal-chance models: formative check",
     skillId: S_ccssMath7SpC7a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7a","rubric-cards"],
@@ -3298,10 +2795,8 @@ const activities: Activity[] = [
   }, [
     "A uniform model predicts a fair six-sided die will land on 5 about 20 times in 120 rolls. In an experiment, the die lands on 5 a total of 52 times in 120 rolls. What is the most reasonable conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A uniform model predicts a fair six-sided die will land on 5 about 20 times in 120 rolls. In an experiment, the die lands on 5 a total of 52 times in 120 rolls. What is the most reasonable conclusion? Answer with a single key word, number, tap, or card choice.",
-    "A uniform model predicts a fair six-sided die will land on 5 about 20 times in 120 rolls. In an experiment, the die lands on 5 a total of 52 times in 120 rolls. What is the most reasonable conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, a uniform model predicts a fair six-sided die will land on 5 about 20 times in 120 rolls. In an experiment, the die lands on 5 a total of 52 times in 120 rolls. What is the most reasonable conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-reteach", title: "Equal-chance models: another way in",
     skillId: S_ccssMath7SpC7a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7a","steps"],
@@ -3309,10 +2804,8 @@ const activities: Activity[] = [
   }, [
     "Write out the complete list of equally likely outcomes before counting favorable matches—listing {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} and circling factors of 12 ({1, 2, 3, 4, 6, 12}) prevents missing 1 or 12 itself! Remember the complement shortcut too: P(not E) = 1 - P(E), so if 5 of 20 tokens are red (1/4), then non-red tokens make up 1 - 1/4 = 3/4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write out the complete list of equally likely outcomes before counting favorable matches—listing {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} and circling factors of 12 ({1, 2, 3, 4, 6, 12}) prevents missing 1 or 12 itself! Remember the complement shortcut too: P(not E) = 1 - P(E), so if 5 of 20 tokens are red (1/4), then non-red tokens make up 1 - 1/4 = 3/4. Listen or read along; use a key word, tap, or card when ready.",
-    "Write out the complete list of equally likely outcomes before counting favorable matches—listing {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} and circling factors of 12 ({1, 2, 3, 4, 6, 12}) prevents missing 1 or 12 itself! Remember the complement shortcut too: P(not E) = 1 - P(E), so if 5 of 20 tokens are red (1/4), then non-red tokens make up 1 - 1/4 = 3/4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Write out the complete list of equally likely outcomes before counting favorable matches—listing {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} and circling factors of 12 ({1, 2, 3, 4, 6, 12}) prevents missing 1 or 12 itself! Remember the complement shortcut too: P(not E) = 1 - P(E), so if 5 of 20 tokens are red (1/4), then non-red tokens make up 1 - 1/4 = 3/4.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-transfer", title: "Equal-chance models: running a tabletop game club",
     skillId: S_ccssMath7SpC7a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3322,10 +2815,8 @@ const activities: Activity[] = [
   }, [
     "A fair 12-sided die numbered 1 through 12 is rolled once. Under a uniform probability model, what is the probability of rolling a factor of 12? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fair 12-sided die numbered 1 through 12 is rolled once. Under a uniform probability model, what is the probability of rolling a factor of 12? Answer with a single key word, number, tap, or card choice.",
-    "A fair 12-sided die numbered 1 through 12 is rolled once. Under a uniform probability model, what is the probability of rolling a factor of 12? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, a fair 12-sided die numbered 1 through 12 is rolled once. Under a uniform probability model, what is the probability of rolling a factor of 12? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7a-show", title: "Equal-chance models: show what you know",
     skillId: S_ccssMath7SpC7a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7a","rubric-cards","help-cards"],
@@ -3335,10 +2826,8 @@ const activities: Activity[] = [
   }, [
     "A prize jar contains 5 red, 5 blue, 5 green, and 5 gold identical tokens (20 total). Under a uniform model, what is the probability of drawing a token that is NOT red, and how many non-red draws are predicted across 80 draws with replacement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A prize jar contains 5 red, 5 blue, 5 green, and 5 gold identical tokens (20 total). Under a uniform model, what is the probability of drawing a token that is NOT red, and how many non-red draws are predicted across 80 draws with replacement? Answer with a single key word, number, tap, or card choice.",
-    "A prize jar contains 5 red, 5 blue, 5 green, and 5 gold identical tokens (20 total). Under a uniform model, what is the probability of drawing a token that is NOT red, and how many non-red draws are predicted across 80 draws with replacement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful uniform spinners, numbered tile bags, 12-sided polyhedral dice, and theoretical-versus-observed tally sheets on the desk, a prize jar contains 5 red, 5 blue, 5 green, and 5 gold identical tokens (20 total). Under a uniform model, what is the probability of drawing a token that is NOT red, and how many non-red draws are predicted across 80 draws with replacement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-instruction", title: "Models built from observed data: worked example",
     skillId: S_ccssMath7SpC7b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7b","steps"],
@@ -3346,10 +2835,8 @@ const activities: Activity[] = [
   }, [
     "Many real chance processes—like tossing a paper cup, dropping a bottle cap, or tracking menu selections—do NOT produce equally likely outcomes, so we build a non-uniform probability model directly from observed data. If 200 paper-cup tosses land 124 times on its side, 52 times rim-down, and 24 times rim-up, the empirical model assigns P(side) = 124/200 = 0.62, P(rim-down) = 52/200 = 0.26, and P(rim-up) = 24/200 = 0.12. In every valid probability model, all mutually exclusive outcome probabilities must add up to exactly 1 (0.62 + 0.26 + 0.12 = 1.00). Follow the worked example step by step; replay or pause any part before continuing.",
     "Many real chance processes—like tossing a paper cup, dropping a bottle cap, or tracking menu selections—do NOT produce equally likely outcomes, so we build a non-uniform probability model directly from observed data. If 200 paper-cup tosses land 124 times on its side, 52 times rim-down, and 24 times rim-up, the empirical model assigns P(side) = 124/200 = 0.62, P(rim-down) = 52/200 = 0.26, and P(rim-up) = 24/200 = 0.12. In every valid probability model, all mutually exclusive outcome probabilities must add up to exactly 1 (0.62 + 0.26 + 0.12 = 1.00). Listen or read along; use a key word, tap, or card when ready.",
-    "Many real chance processes—like tossing a paper cup, dropping a bottle cap, or tracking menu selections—do NOT produce equally likely outcomes, so we build a non-uniform probability model directly from observed data. If 200 paper-cup tosses land 124 times on its side, 52 times rim-down, and 24 times rim-up, the empirical model assigns P(side) = 124/200 = 0.62, P(rim-down) = 52/200 = 0.26, and P(rim-up) = 24/200 = 0.12. In every valid probability model, all mutually exclusive outcome probabilities must add up to exactly 1 (0.62 + 0.26 + 0.12 = 1.00). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Many real chance processes—like tossing a paper cup, dropping a bottle cap, or tracking menu selections—do NOT produce equally likely outcomes, so we build a non-uniform probability model directly from observed data. If 200 paper-cup tosses land 124 times on its side, 52 times rim-down, and 24 times rim-up, the empirical model assigns P(side) = 124/200 = 0.62, P(rim-down) = 52/200 = 0.26, and P(rim-up) = 24/200 = 0.12. In every valid probability model, all mutually exclusive outcome probabilities must add up to exactly 1 (0.62 + 0.26 + 0.12 = 1.00).",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-guided", title: "Models built from observed data: guided practice",
     skillId: S_ccssMath7SpC7b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7b","steps"],
@@ -3358,10 +2845,8 @@ const activities: Activity[] = [
   }, [
     "In 250 spins of an unequal spinner, the pointer lands on red 105 times, blue 95 times, and yellow 50 times. Which probability model represents these observed frequencies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 250 spins of an unequal spinner, the pointer lands on red 105 times, blue 95 times, and yellow 50 times. Which probability model represents these observed frequencies? Answer with a single key word, number, tap, or card choice.",
-    "In 250 spins of an unequal spinner, the pointer lands on red 105 times, blue 95 times, and yellow 50 times. Which probability model represents these observed frequencies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, in 250 spins of an unequal spinner, the pointer lands on red 105 times, blue 95 times, and yellow 50 times. Which probability model represents these observed frequencies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-independent", title: "Models built from observed data: independent check",
     skillId: S_ccssMath7SpC7b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7b"],
@@ -3370,10 +2855,8 @@ const activities: Activity[] = [
   }, [
     "An empirical model for a weighted 4-sided die assigns P(1) = 0.15, P(2) = 0.30, and P(3) = 0.22. What must P(4) equal so the model is valid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An empirical model for a weighted 4-sided die assigns P(1) = 0.15, P(2) = 0.30, and P(3) = 0.22. What must P(4) equal so the model is valid? Answer with a single key word, number, tap, or card choice.",
-    "An empirical model for a weighted 4-sided die assigns P(1) = 0.15, P(2) = 0.30, and P(3) = 0.22. What must P(4) equal so the model is valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, an empirical model for a weighted 4-sided die assigns P(1) = 0.15, P(2) = 0.30, and P(3) = 0.22. What must P(4) equal so the model is valid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-match", title: "Models built from observed data: sort and match",
     skillId: S_ccssMath7SpC7b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7b"],
@@ -3387,10 +2870,8 @@ const activities: Activity[] = [
   }, [
     "Over 400 orders at a taco stand, customers ordered 180 veggie, 120 chicken, 60 fish, and 40 bean tacos. Match each outcome on the left to its model probability on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Over 400 orders at a taco stand, customers ordered 180 veggie, 120 chicken, 60 fish, and 40 bean tacos. Match each outcome on the left to its model probability on the right. Tap, slide, or name each matching pair.",
-    "Over 400 orders at a taco stand, customers ordered 180 veggie, 120 chicken, 60 fish, and 40 bean tacos. Match each outcome on the left to its model probability on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, over 400 orders at a taco stand, customers ordered 180 veggie, 120 chicken, 60 fish, and 40 bean tacos. Match each outcome on the left to its model probability on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-check", title: "Models built from observed data: formative check",
     skillId: S_ccssMath7SpC7b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7b","rubric-cards"],
@@ -3399,10 +2880,8 @@ const activities: Activity[] = [
   }, [
     "Using an observed paper-cup model with P(side) = 0.64, Maya predicts 64 side landings in 100 new tosses, yet observes 61. What best explains this small difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using an observed paper-cup model with P(side) = 0.64, Maya predicts 64 side landings in 100 new tosses, yet observes 61. What best explains this small difference? Answer with a single key word, number, tap, or card choice.",
-    "Using an observed paper-cup model with P(side) = 0.64, Maya predicts 64 side landings in 100 new tosses, yet observes 61. What best explains this small difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, using an observed paper-cup model with P(side) = 0.64, Maya predicts 64 side landings in 100 new tosses, yet observes 61. What best explains this small difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-reteach", title: "Models built from observed data: another way in",
     skillId: S_ccssMath7SpC7b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-7b","steps"],
@@ -3410,10 +2889,8 @@ const activities: Activity[] = [
   }, [
     "Always check two non-negotiable rules when building an empirical probability model: first, compute each outcome's relative frequency by dividing its observed count by the grand total of all trials (never force 1/3 or 1/4 when outcomes are physically uneven); second, sum all outcome probabilities in your table to confirm they total exactly 1.00. To find the probability of 'Outcome A OR Outcome B' for disjoint outcomes, simply add their model probabilities together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check two non-negotiable rules when building an empirical probability model: first, compute each outcome's relative frequency by dividing its observed count by the grand total of all trials (never force 1/3 or 1/4 when outcomes are physically uneven); second, sum all outcome probabilities in your table to confirm they total exactly 1.00. To find the probability of 'Outcome A OR Outcome B' for disjoint outcomes, simply add their model probabilities together. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check two non-negotiable rules when building an empirical probability model: first, compute each outcome's relative frequency by dividing its observed count by the grand total of all trials (never force 1/3 or 1/4 when outcomes are physically uneven); second, sum all outcome probabilities in your table to confirm they total exactly 1.00. To find the probability of 'Outcome A OR Outcome B' for disjoint outcomes, simply add their model probabilities together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always check two non-negotiable rules when building an empirical probability model: first, compute each outcome's relative frequency by dividing its observed count by the grand total of all trials (never force 1/3 or 1/4 when outcomes are physically uneven); second, sum all outcome probabilities in your table to confirm they total exactly 1.00. To find the probability of 'Outcome A OR Outcome B' for disjoint outcomes, simply add their model probabilities together.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-transfer", title: "Models built from observed data: forecasting cafeteria demand",
     skillId: S_ccssMath7SpC7b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3423,10 +2900,8 @@ const activities: Activity[] = [
   }, [
     "Across 500 lunches, students picked pasta 215 times, salad 135 times, and soup 150 times. Under this observed model, what is P(pasta or soup) for the next student? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Across 500 lunches, students picked pasta 215 times, salad 135 times, and soup 150 times. Under this observed model, what is P(pasta or soup) for the next student? Answer with a single key word, number, tap, or card choice.",
-    "Across 500 lunches, students picked pasta 215 times, salad 135 times, and soup 150 times. Under this observed model, what is P(pasta or soup) for the next student? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, across 500 lunches, students picked pasta 215 times, salad 135 times, and soup 150 times. Under this observed model, what is P(pasta or soup) for the next student? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-7b-show", title: "Models built from observed data: show what you know",
     skillId: S_ccssMath7SpC7b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-7b","rubric-cards","help-cards"],
@@ -3436,10 +2911,8 @@ const activities: Activity[] = [
   }, [
     "A curved bottle cap is tossed 160 times, landing top-up 56 times, top-down 88 times, and on its rim 16 times. Using this observed probability model, how many top-down landings are predicted across 400 future tosses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A curved bottle cap is tossed 160 times, landing top-up 56 times, top-down 88 times, and on its rim 16 times. Using this observed probability model, how many top-down landings are predicted across 400 future tosses? Answer with a single key word, number, tap, or card choice.",
-    "A curved bottle cap is tossed 160 times, landing top-up 56 times, top-down 88 times, and on its rim 16 times. Using this observed probability model, how many top-down landings are predicted across 400 future tosses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper cups and bottle caps for asymmetric toss trials, frequency-table mats, unequal spinners, and calculators on the desk, a curved bottle cap is tossed 160 times, landing top-up 56 times, top-down 88 times, and on its rim 16 times. Using this observed probability model, how many top-down landings are predicted across 400 future tosses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-instruction", title: "Compound events as outcome fractions: worked example",
     skillId: S_ccssMath7SpC8a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8a","steps"],
@@ -3447,10 +2920,8 @@ const activities: Activity[] = [
   }, [
     "A compound event joins two or more simple chance actions—such as flipping a coin AND rolling a six-sided die. Just like simple events, the probability of a compound event is the fraction of all equally likely outcomes in the compound sample space that match the event. Flipping a fair coin (2 outcomes) and rolling a fair die (6 outcomes) creates 2 × 6 = 12 equally likely outcomes. Getting Heads AND an even number matches 3 outcomes (H2, H4, H6), so its probability is 3/12 = 1/4. Follow the worked example step by step; replay or pause any part before continuing.",
     "A compound event joins two or more simple chance actions—such as flipping a coin AND rolling a six-sided die. Just like simple events, the probability of a compound event is the fraction of all equally likely outcomes in the compound sample space that match the event. Flipping a fair coin (2 outcomes) and rolling a fair die (6 outcomes) creates 2 × 6 = 12 equally likely outcomes. Getting Heads AND an even number matches 3 outcomes (H2, H4, H6), so its probability is 3/12 = 1/4. Listen or read along; use a key word, tap, or card when ready.",
-    "A compound event joins two or more simple chance actions—such as flipping a coin AND rolling a six-sided die. Just like simple events, the probability of a compound event is the fraction of all equally likely outcomes in the compound sample space that match the event. Flipping a fair coin (2 outcomes) and rolling a fair die (6 outcomes) creates 2 × 6 = 12 equally likely outcomes. Getting Heads AND an even number matches 3 outcomes (H2, H4, H6), so its probability is 3/12 = 1/4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards mirroring the lesson board while reading aloud; no response is required yet. Say: A compound event joins two or more simple chance actions—such as flipping a coin AND rolling a six-sided die. Just like simple events, the probability of a compound event is the fraction of all equally likely outcomes in the compound sample space that match the event. Flipping a fair coin (2 outcomes) and rolling a fair die (6 outcomes) creates 2 × 6 = 12 equally likely outcomes. Getting Heads AND an even number matches 3 outcomes (H2, H4, H6), so its probability is 3/12 = 1/4.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-guided", title: "Compound events as outcome fractions: guided practice",
     skillId: S_ccssMath7SpC8a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8a","steps"],
@@ -3459,10 +2930,8 @@ const activities: Activity[] = [
   }, [
     "You flip a fair coin (H or T) and spin an equal 4-section spinner numbered 1 through 4. What is the probability of getting Tails AND a number greater than 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You flip a fair coin (H or T) and spin an equal 4-section spinner numbered 1 through 4. What is the probability of getting Tails AND a number greater than 2? Answer with a single key word, number, tap, or card choice.",
-    "You flip a fair coin (H or T) and spin an equal 4-section spinner numbered 1 through 4. What is the probability of getting Tails AND a number greater than 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, you flip a fair coin (H or T) and spin an equal 4-section spinner numbered 1 through 4. What is the probability of getting Tails AND a number greater than 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-independent", title: "Compound events as outcome fractions: independent check",
     skillId: S_ccssMath7SpC8a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8a"],
@@ -3471,10 +2940,8 @@ const activities: Activity[] = [
   }, [
     "Two fair six-sided number cubes are rolled together, producing 36 equally likely ordered pairs. What is the probability that the sum of the two faces equals 7? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two fair six-sided number cubes are rolled together, producing 36 equally likely ordered pairs. What is the probability that the sum of the two faces equals 7? Answer with a single key word, number, tap, or card choice.",
-    "Two fair six-sided number cubes are rolled together, producing 36 equally likely ordered pairs. What is the probability that the sum of the two faces equals 7? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, two fair six-sided number cubes are rolled together, producing 36 equally likely ordered pairs. What is the probability that the sum of the two faces equals 7? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-match", title: "Compound events as outcome fractions: sort and match",
     skillId: S_ccssMath7SpC8a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8a"],
@@ -3488,10 +2955,8 @@ const activities: Activity[] = [
   }, [
     "A fair coin is flipped 3 times (8 equally likely outcomes from HHH to TTT). Match each compound event on the left to its exact probability on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A fair coin is flipped 3 times (8 equally likely outcomes from HHH to TTT). Match each compound event on the left to its exact probability on the right. Tap, slide, or name each matching pair.",
-    "A fair coin is flipped 3 times (8 equally likely outcomes from HHH to TTT). Match each compound event on the left to its exact probability on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, a fair coin is flipped 3 times (8 equally likely outcomes from HHH to TTT). Match each compound event on the left to its exact probability on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-check", title: "Compound events as outcome fractions: formative check",
     skillId: S_ccssMath7SpC8a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8a","rubric-cards"],
@@ -3500,10 +2965,8 @@ const activities: Activity[] = [
   }, [
     "Pouch A holds 1 red, 1 blue, and 1 green marble, and Pouch B holds 1 striped and 1 polka-dot marble. Drawing one marble at random from each pouch, what is the probability of drawing blue AND striped? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Pouch A holds 1 red, 1 blue, and 1 green marble, and Pouch B holds 1 striped and 1 polka-dot marble. Drawing one marble at random from each pouch, what is the probability of drawing blue AND striped? Answer with a single key word, number, tap, or card choice.",
-    "Pouch A holds 1 red, 1 blue, and 1 green marble, and Pouch B holds 1 striped and 1 polka-dot marble. Drawing one marble at random from each pouch, what is the probability of drawing blue AND striped? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, pouch A holds 1 red, 1 blue, and 1 green marble, and Pouch B holds 1 striped and 1 polka-dot marble. Drawing one marble at random from each pouch, what is the probability of drawing blue AND striped? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-reteach", title: "Compound events as outcome fractions: another way in",
     skillId: S_ccssMath7SpC8a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8a","steps"],
@@ -3511,10 +2974,8 @@ const activities: Activity[] = [
   }, [
     "Never add the outcome counts of separate stages—MULTIPLY them! A 3-marble pouch paired with a 2-marble pouch creates 3 × 2 = 6 ordered combinations, not 3 + 2 = 5. Once you have the exact denominator (total equally likely outcomes), systematically list or check off every pair that satisfies ALL parts of the event to get the numerator, then simplify the fraction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never add the outcome counts of separate stages—MULTIPLY them! A 3-marble pouch paired with a 2-marble pouch creates 3 × 2 = 6 ordered combinations, not 3 + 2 = 5. Once you have the exact denominator (total equally likely outcomes), systematically list or check off every pair that satisfies ALL parts of the event to get the numerator, then simplify the fraction. Listen or read along; use a key word, tap, or card when ready.",
-    "Never add the outcome counts of separate stages—MULTIPLY them! A 3-marble pouch paired with a 2-marble pouch creates 3 × 2 = 6 ordered combinations, not 3 + 2 = 5. Once you have the exact denominator (total equally likely outcomes), systematically list or check off every pair that satisfies ALL parts of the event to get the numerator, then simplify the fraction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards mirroring the lesson board while reading aloud; no response is required yet. Say: Never add the outcome counts of separate stages—MULTIPLY them! A 3-marble pouch paired with a 2-marble pouch creates 3 × 2 = 6 ordered combinations, not 3 + 2 = 5. Once you have the exact denominator (total equally likely outcomes), systematically list or check off every pair that satisfies ALL parts of the event to get the numerator, then simplify the fraction.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-transfer", title: "Compound events as outcome fractions: selecting a lunch combo",
     skillId: S_ccssMath7SpC8a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3524,10 +2985,8 @@ const activities: Activity[] = [
   }, [
     "A cafeteria offers 3 main dishes (wrap, pasta, chili) and 4 drinks (water, milk, apple juice, lemonade), all equally likely in a surprise meal box. What is the probability a box holds pasta paired with either water or milk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cafeteria offers 3 main dishes (wrap, pasta, chili) and 4 drinks (water, milk, apple juice, lemonade), all equally likely in a surprise meal box. What is the probability a box holds pasta paired with either water or milk? Answer with a single key word, number, tap, or card choice.",
-    "A cafeteria offers 3 main dishes (wrap, pasta, chili) and 4 drinks (water, milk, apple juice, lemonade), all equally likely in a surprise meal box. What is the probability a box holds pasta paired with either water or milk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, a cafeteria offers 3 main dishes (wrap, pasta, chili) and 4 drinks (water, milk, apple juice, lemonade), all equally likely in a surprise meal box. What is the probability a box holds pasta paired with either water or milk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8a-show", title: "Compound events as outcome fractions: show what you know",
     skillId: S_ccssMath7SpC8a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8a","rubric-cards","help-cards"],
@@ -3537,10 +2996,8 @@ const activities: Activity[] = [
   }, [
     "Two fair 5-section spinners each numbered 1 through 5 are spun together, forming 25 equally likely ordered pairs. What is the probability that BOTH spinners land on an odd number? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two fair 5-section spinners each numbered 1 through 5 are spun together, forming 25 equally likely ordered pairs. What is the probability that BOTH spinners land on an odd number? Answer with a single key word, number, tap, or card choice.",
-    "Two fair 5-section spinners each numbered 1 through 5 are spun together, forming 25 equally likely ordered pairs. What is the probability that BOTH spinners land on an odd number? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired coins and polyhedral dice, two-way outcome grids, colored marble bags, and fraction-simplification cards on the desk, two fair 5-section spinners each numbered 1 through 5 are spun together, forming 25 equally likely ordered pairs. What is the probability that BOTH spinners land on an odd number? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-instruction", title: "Map every outcome: worked example",
     skillId: S_ccssMath7SpC8b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8b","steps"],
@@ -3548,10 +3005,8 @@ const activities: Activity[] = [
   }, [
     "Organized lists, two-way tables, and tree diagrams map every outcome in a compound sample space systematically so nothing gets skipped or counted twice. A two-way table is ideal for two-stage events—pairing 3 shirt colors (Navy, Gray, White) with 2 pant styles (Jeans, Shorts) fills 3 × 2 = 6 neat cells. For three or more stages—like picking bread (2 choices), filling (3 choices), and fruit (2 choices)—a tree diagram branches 2 → 3 → 2 from left to right, displaying all 2 × 3 × 2 = 12 complete paths so matching events can be circled directly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Organized lists, two-way tables, and tree diagrams map every outcome in a compound sample space systematically so nothing gets skipped or counted twice. A two-way table is ideal for two-stage events—pairing 3 shirt colors (Navy, Gray, White) with 2 pant styles (Jeans, Shorts) fills 3 × 2 = 6 neat cells. For three or more stages—like picking bread (2 choices), filling (3 choices), and fruit (2 choices)—a tree diagram branches 2 → 3 → 2 from left to right, displaying all 2 × 3 × 2 = 12 complete paths so matching events can be circled directly. Listen or read along; use a key word, tap, or card when ready.",
-    "Organized lists, two-way tables, and tree diagrams map every outcome in a compound sample space systematically so nothing gets skipped or counted twice. A two-way table is ideal for two-stage events—pairing 3 shirt colors (Navy, Gray, White) with 2 pant styles (Jeans, Shorts) fills 3 × 2 = 6 neat cells. For three or more stages—like picking bread (2 choices), filling (3 choices), and fruit (2 choices)—a tree diagram branches 2 → 3 → 2 from left to right, displaying all 2 × 3 × 2 = 12 complete paths so matching events can be circled directly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Organized lists, two-way tables, and tree diagrams map every outcome in a compound sample space systematically so nothing gets skipped or counted twice. A two-way table is ideal for two-stage events—pairing 3 shirt colors (Navy, Gray, White) with 2 pant styles (Jeans, Shorts) fills 3 × 2 = 6 neat cells. For three or more stages—like picking bread (2 choices), filling (3 choices), and fruit (2 choices)—a tree diagram branches 2 → 3 → 2 from left to right, displaying all 2 × 3 × 2 = 12 complete paths so matching events can be circled directly.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-guided", title: "Map every outcome: guided practice",
     skillId: S_ccssMath7SpC8b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8b","steps"],
@@ -3560,10 +3015,8 @@ const activities: Activity[] = [
   }, [
     "A tree diagram maps custom bicycle orders across 2 frame sizes, 3 paint colors, and 2 handlebar styles. How many complete bike outcomes appear at the right end of the tree? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tree diagram maps custom bicycle orders across 2 frame sizes, 3 paint colors, and 2 handlebar styles. How many complete bike outcomes appear at the right end of the tree? Answer with a single key word, number, tap, or card choice.",
-    "A tree diagram maps custom bicycle orders across 2 frame sizes, 3 paint colors, and 2 handlebar styles. How many complete bike outcomes appear at the right end of the tree? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, a tree diagram maps custom bicycle orders across 2 frame sizes, 3 paint colors, and 2 handlebar styles. How many complete bike outcomes appear at the right end of the tree? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-independent", title: "Map every outcome: independent check",
     skillId: S_ccssMath7SpC8b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8b"],
@@ -3572,10 +3025,8 @@ const activities: Activity[] = [
   }, [
     "An organized list for rolling a 4-sided die (1–4) and flipping a coin (H, T) gives 1H, 1T, 2H, 2T, 3H, 3T, 4H, 4T. Which subset matches the event 'even number OR Tails'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An organized list for rolling a 4-sided die (1–4) and flipping a coin (H, T) gives 1H, 1T, 2H, 2T, 3H, 3T, 4H, 4T. Which subset matches the event 'even number OR Tails'? Answer with a single key word, number, tap, or card choice.",
-    "An organized list for rolling a 4-sided die (1–4) and flipping a coin (H, T) gives 1H, 1T, 2H, 2T, 3H, 3T, 4H, 4T. Which subset matches the event 'even number OR Tails'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, an organized list for rolling a 4-sided die (1–4) and flipping a coin (H, T) gives 1H, 1T, 2H, 2T, 3H, 3T, 4H, 4T. Which subset matches the event 'even number OR Tails'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-match", title: "Map every outcome: sort and match",
     skillId: S_ccssMath7SpC8b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8b"],
@@ -3589,10 +3040,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-stage chance setup on the left to the exact total number of outcomes in its sample space on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-stage chance setup on the left to the exact total number of outcomes in its sample space on the right. Tap, slide, or name each matching pair.",
-    "Match each multi-stage chance setup on the left to the exact total number of outcomes in its sample space on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, match each multi-stage chance setup on the left to the exact total number of outcomes in its sample space on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-check", title: "Map every outcome: formative check",
     skillId: S_ccssMath7SpC8b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8b","rubric-cards"],
@@ -3601,10 +3050,8 @@ const activities: Activity[] = [
   }, [
     "In a 6-by-6 two-way table for rolling two fair six-sided dice, rows represent Die 1 (1–6) and columns represent Die 2 (1–6). How many table cells satisfy 'the two numbers differ by exactly 1'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 6-by-6 two-way table for rolling two fair six-sided dice, rows represent Die 1 (1–6) and columns represent Die 2 (1–6). How many table cells satisfy 'the two numbers differ by exactly 1'? Answer with a single key word, number, tap, or card choice.",
-    "In a 6-by-6 two-way table for rolling two fair six-sided dice, rows represent Die 1 (1–6) and columns represent Die 2 (1–6). How many table cells satisfy 'the two numbers differ by exactly 1'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, in a 6-by-6 two-way table for rolling two fair six-sided dice, rows represent Die 1 (1–6) and columns represent Die 2 (1–6). How many table cells satisfy 'the two numbers differ by exactly 1'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-reteach", title: "Map every outcome: another way in",
     skillId: S_ccssMath7SpC8b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8b","steps"],
@@ -3612,10 +3059,8 @@ const activities: Activity[] = [
   }, [
     "Pay close attention to the connector word in an event description when highlighting cells or tree branches: 'AND' means an outcome must satisfy BOTH conditions simultaneously (smaller set), whereas 'OR' means satisfying the first condition, the second condition, or both—being careful never to count overlapping outcomes twice! For two dice, remember that (2, 3) and (3, 2) occupy two separate cells in the 6 × 6 grid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pay close attention to the connector word in an event description when highlighting cells or tree branches: 'AND' means an outcome must satisfy BOTH conditions simultaneously (smaller set), whereas 'OR' means satisfying the first condition, the second condition, or both—being careful never to count overlapping outcomes twice! For two dice, remember that (2, 3) and (3, 2) occupy two separate cells in the 6 × 6 grid. Listen or read along; use a key word, tap, or card when ready.",
-    "Pay close attention to the connector word in an event description when highlighting cells or tree branches: 'AND' means an outcome must satisfy BOTH conditions simultaneously (smaller set), whereas 'OR' means satisfying the first condition, the second condition, or both—being careful never to count overlapping outcomes twice! For two dice, remember that (2, 3) and (3, 2) occupy two separate cells in the 6 × 6 grid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Pay close attention to the connector word in an event description when highlighting cells or tree branches: 'AND' means an outcome must satisfy BOTH conditions simultaneously (smaller set), whereas 'OR' means satisfying the first condition, the second condition, or both—being careful never to count overlapping outcomes twice! For two dice, remember that (2, 3) and (3, 2) occupy two separate cells in the 6 × 6 grid.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-transfer", title: "Map every outcome: selecting school electives",
     skillId: S_ccssMath7SpC8b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3625,10 +3070,8 @@ const activities: Activity[] = [
   }, [
     "A 3-by-3 table maps choosing 1 arts elective (Band, Choir, Theater) and 1 tech elective (Coding, Robotics, Design). How many of the 9 outcomes include Band, Coding, or both? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 3-by-3 table maps choosing 1 arts elective (Band, Choir, Theater) and 1 tech elective (Coding, Robotics, Design). How many of the 9 outcomes include Band, Coding, or both? Answer with a single key word, number, tap, or card choice.",
-    "A 3-by-3 table maps choosing 1 arts elective (Band, Choir, Theater) and 1 tech elective (Coding, Robotics, Design). How many of the 9 outcomes include Band, Coding, or both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, a 3-by-3 table maps choosing 1 arts elective (Band, Choir, Theater) and 1 tech elective (Coding, Robotics, Design). How many of the 9 outcomes include Band, Coding, or both? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8b-show", title: "Map every outcome: show what you know",
     skillId: S_ccssMath7SpC8b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8b","rubric-cards","help-cards"],
@@ -3638,10 +3081,8 @@ const activities: Activity[] = [
   }, [
     "A tree diagram branches across 3 morning skies (Sunny, Cloudy, Rainy), 2 afternoon winds (Calm, Breezy), and 2 evening temperatures (Mild, Cool). How many total paths exist, and how many begin with Sunny and end with Mild? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tree diagram branches across 3 morning skies (Sunny, Cloudy, Rainy), 2 afternoon winds (Calm, Breezy), and 2 evening temperatures (Mild, Cool). How many total paths exist, and how many begin with Sunny and end with Mild? Answer with a single key word, number, tap, or card choice.",
-    "A tree diagram branches across 3 morning skies (Sunny, Cloudy, Rainy), 2 afternoon winds (Calm, Breezy), and 2 evening temperatures (Mild, Cool). How many total paths exist, and how many begin with Sunny and end with Mild? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tree-diagram templates, two-way grid sheets, organized-list checklists, and color highlighters on the desk, a tree diagram branches across 3 morning skies (Sunny, Cloudy, Rainy), 2 afternoon winds (Calm, Breezy), and 2 evening temperatures (Mild, Cool). How many total paths exist, and how many begin with Sunny and end with Mild? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-instruction", title: "Simulate a compound event: worked example",
     skillId: S_ccssMath7SpC8c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8c","steps"],
@@ -3649,10 +3090,8 @@ const activities: Activity[] = [
   }, [
     "A simulation models a complex compound chance process using a convenient random device—such as coins, dice, spinners, or random digits 0–9—whose probabilities match the real situation exactly. Suppose a basketball player makes 70% of free throws and takes 2 shots. Assign digits 0–6 (7 of 10 digits = 70%) to a 'make' and 7–9 (30%) to a 'miss.' One trial reads a 2-digit pair (like 28 = make, miss). Running many trials and counting how many pairs have both digits in 0–6 estimates the compound probability of making both shots. Follow the worked example step by step; replay or pause any part before continuing.",
     "A simulation models a complex compound chance process using a convenient random device—such as coins, dice, spinners, or random digits 0–9—whose probabilities match the real situation exactly. Suppose a basketball player makes 70% of free throws and takes 2 shots. Assign digits 0–6 (7 of 10 digits = 70%) to a 'make' and 7–9 (30%) to a 'miss.' One trial reads a 2-digit pair (like 28 = make, miss). Running many trials and counting how many pairs have both digits in 0–6 estimates the compound probability of making both shots. Listen or read along; use a key word, tap, or card when ready.",
-    "A simulation models a complex compound chance process using a convenient random device—such as coins, dice, spinners, or random digits 0–9—whose probabilities match the real situation exactly. Suppose a basketball player makes 70% of free throws and takes 2 shots. Assign digits 0–6 (7 of 10 digits = 70%) to a 'make' and 7–9 (30%) to a 'miss.' One trial reads a 2-digit pair (like 28 = make, miss). Running many trials and counting how many pairs have both digits in 0–6 estimates the compound probability of making both shots. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets mirroring the lesson board while reading aloud; no response is required yet. Say: A simulation models a complex compound chance process using a convenient random device—such as coins, dice, spinners, or random digits 0–9—whose probabilities match the real situation exactly. Suppose a basketball player makes 70% of free throws and takes 2 shots. Assign digits 0–6 (7 of 10 digits = 70%) to a 'make' and 7–9 (30%) to a 'miss.' One trial reads a 2-digit pair (like 28 = make, miss). Running many trials and counting how many pairs have both digits in 0–6 estimates the compound probability of making both shots.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-guided", title: "Simulate a compound event: guided practice",
     skillId: S_ccssMath7SpC8c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8c","steps"],
@@ -3661,10 +3100,8 @@ const activities: Activity[] = [
   }, [
     "Each cereal box holds 1 of 4 equally likely collector cards. Which simulation setup accurately models one trial of opening 5 boxes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Each cereal box holds 1 of 4 equally likely collector cards. Which simulation setup accurately models one trial of opening 5 boxes? Answer with a single key word, number, tap, or card choice.",
-    "Each cereal box holds 1 of 4 equally likely collector cards. Which simulation setup accurately models one trial of opening 5 boxes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, each cereal box holds 1 of 4 equally likely collector cards. Which simulation setup accurately models one trial of opening 5 boxes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-independent", title: "Simulate a compound event: independent check",
     skillId: S_ccssMath7SpC8c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8c"],
@@ -3673,10 +3110,8 @@ const activities: Activity[] = [
   }, [
     "An archer hits the bullseye 60% of the time. Using random digits 0–9 where 0–5 represent a hit and 6–9 a miss, review these 10 simulated 2-shot trials: 14, 72, 05, 89, 36, 41, 60, 23, 58, 98. What is the simulated probability of hitting BOTH shots? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An archer hits the bullseye 60% of the time. Using random digits 0–9 where 0–5 represent a hit and 6–9 a miss, review these 10 simulated 2-shot trials: 14, 72, 05, 89, 36, 41, 60, 23, 58, 98. What is the simulated probability of hitting BOTH shots? Answer with a single key word, number, tap, or card choice.",
-    "An archer hits the bullseye 60% of the time. Using random digits 0–9 where 0–5 represent a hit and 6–9 a miss, review these 10 simulated 2-shot trials: 14, 72, 05, 89, 36, 41, 60, 23, 58, 98. What is the simulated probability of hitting BOTH shots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, an archer hits the bullseye 60% of the time. Using random digits 0–9 where 0–5 represent a hit and 6–9 a miss, review these 10 simulated 2-shot trials: 14, 72, 05, 89, 36, 41, 60, 23, 58, 98. What is the simulated probability of hitting BOTH shots? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-match", title: "Simulate a compound event: sort and match",
     skillId: S_ccssMath7SpC8c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8c"],
@@ -3690,10 +3125,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world compound situation on the left to a valid random-device simulation design on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world compound situation on the left to a valid random-device simulation design on the right. Tap, slide, or name each matching pair.",
-    "Match each real-world compound situation on the left to a valid random-device simulation design on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, match each real-world compound situation on the left to a valid random-device simulation design on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-check", title: "Simulate a compound event: formative check",
     skillId: S_ccssMath7SpC8c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8c","rubric-cards"],
@@ -3702,10 +3135,8 @@ const activities: Activity[] = [
   }, [
     "A city bus arrives late 20% of mornings. To simulate 5 school mornings with random digits 0–9, which digit assignment accurately represents the 20% late rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city bus arrives late 20% of mornings. To simulate 5 school mornings with random digits 0–9, which digit assignment accurately represents the 20% late rate? Answer with a single key word, number, tap, or card choice.",
-    "A city bus arrives late 20% of mornings. To simulate 5 school mornings with random digits 0–9, which digit assignment accurately represents the 20% late rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, a city bus arrives late 20% of mornings. To simulate 5 school mornings with random digits 0–9, which digit assignment accurately represents the 20% late rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-reteach", title: "Simulate a compound event: another way in",
     skillId: S_ccssMath7SpC8c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-7-sp-c-8c","steps"],
@@ -3713,10 +3144,8 @@ const activities: Activity[] = [
   }, [
     "Every solid simulation has three crisp parts: (1) Probability match—count carefully from 0! Digits 0–9 include TEN equally likely digits, so 0–1 is 2/10 = 20%, 0–2 is 3/10 = 30%, and 0–5 is 6/10 = 60%. (2) Trial definition—state clearly how many spins, rolls, or digits equal ONE complete trial (e.g., 3 digits for 3 at-bats). (3) Tally and divide—count how many complete trials meet the target condition, then divide by the total number of trials run. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every solid simulation has three crisp parts: (1) Probability match—count carefully from 0! Digits 0–9 include TEN equally likely digits, so 0–1 is 2/10 = 20%, 0–2 is 3/10 = 30%, and 0–5 is 6/10 = 60%. (2) Trial definition—state clearly how many spins, rolls, or digits equal ONE complete trial (e.g., 3 digits for 3 at-bats). (3) Tally and divide—count how many complete trials meet the target condition, then divide by the total number of trials run. Listen or read along; use a key word, tap, or card when ready.",
-    "Every solid simulation has three crisp parts: (1) Probability match—count carefully from 0! Digits 0–9 include TEN equally likely digits, so 0–1 is 2/10 = 20%, 0–2 is 3/10 = 30%, and 0–5 is 6/10 = 60%. (2) Trial definition—state clearly how many spins, rolls, or digits equal ONE complete trial (e.g., 3 digits for 3 at-bats). (3) Tally and divide—count how many complete trials meet the target condition, then divide by the total number of trials run. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Every solid simulation has three crisp parts: (1) Probability match—count carefully from 0! Digits 0–9 include TEN equally likely digits, so 0–1 is 2/10 = 20%, 0–2 is 3/10 = 30%, and 0–5 is 6/10 = 60%. (2) Trial definition—state clearly how many spins, rolls, or digits equal ONE complete trial (e.g., 3 digits for 3 at-bats). (3) Tally and divide—count how many complete trials meet the target condition, then divide by the total number of trials run.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-transfer", title: "Simulate a compound event: running a science-fair booth",
     skillId: S_ccssMath7SpC8c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g7-transfer","band:6-8"],
@@ -3726,10 +3155,8 @@ const activities: Activity[] = [
   }, [
     "A booth awards a prize if at least 2 of 3 independent 50%-chance coin stations succeed. Across 20 simulated 3-coin trials, 11 trials produce at least two Heads. What is the estimated winning probability? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A booth awards a prize if at least 2 of 3 independent 50%-chance coin stations succeed. Across 20 simulated 3-coin trials, 11 trials produce at least two Heads. What is the estimated winning probability? Answer with a single key word, number, tap, or card choice.",
-    "A booth awards a prize if at least 2 of 3 independent 50%-chance coin stations succeed. Across 20 simulated 3-coin trials, 11 trials produce at least two Heads. What is the estimated winning probability? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, a booth awards a prize if at least 2 of 3 independent 50%-chance coin stations succeed. Across 20 simulated 3-coin trials, 11 trials produce at least two Heads. What is the estimated winning probability? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
-  remActivity({
+  ], "6-8", "math-g7", unclaimedLevels),
+  remWaveActivity({
     id: "math-g7-ccss-math-7-sp-c-8c-show", title: "Simulate a compound event: show what you know",
     skillId: S_ccssMath7SpC8c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-7-sp-c-8c","rubric-cards","help-cards"],
@@ -3739,9 +3166,7 @@ const activities: Activity[] = [
   }, [
     "A softball player gets a hit 30% of at-bats. In 12 simulated 3-at-bat games using digits 0–2 for hits and 3–9 for outs, the trials read: 472, 819, 305, 664, 129, 738, 047, 551, 290, 883, 617, 945. In what fraction of these simulated games did the player get NO hits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A softball player gets a hit 30% of at-bats. In 12 simulated 3-at-bat games using digits 0–2 for hits and 3–9 for outs, the trials read: 472, 819, 305, 664, 129, 738, 047, 551, 290, 883, 617, 945. In what fraction of these simulated games did the player get NO hits? Answer with a single key word, number, tap, or card choice.",
-    "A softball player gets a hit 30% of at-bats. In 12 simulated 3-at-bat games using digits 0–2 for hits and 3–9 for outs, the trials read: 472, 819, 305, 664, 129, 738, 047, 551, 290, 883, 617, 945. In what fraction of these simulated games did the player get NO hits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful random-digit tables (0–9), equal-sector spinners, fair dice and coins, and simulation trial-recording sheets on the desk, a softball player gets a hit 30% of at-bats. In 12 simulated 3-at-bat games using digits 0–2 for hits and 3–9 for outs, the trials read: 472, 819, 305, 664, 129, 738, 047, 551, 290, 883, 617, 945. In what fraction of these simulated games did the player get NO hits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g7"),
+  ], "6-8", "math-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3761,7 +3186,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 7 · Skill Lessons · Fall 2026", "6-8", "rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards; percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards; fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 7 · Skill Lessons · Fall 2026", "6-8", "rational-coefficient algebra tiles, area-model mats, fraction-decimal conversion strips, and dry-erase boards; percent-multiplier bar models, price-tag expression cards, perimeter sketches, and dry-erase boards; fraction-decimal-percent reference charts, number lines, estimation check cards, and four-function calculators for verification", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

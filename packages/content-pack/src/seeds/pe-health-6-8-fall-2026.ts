@@ -38,7 +38,7 @@
  * participation. Inline-SVG assets are checksum-verified by the floor.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 /** Dev's one-week activity log: day, activity, minutes, RPE, and a minutes bar against a 60-minute line. */
 const WEEK_LOG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect x='1' y='1' width='298' height='198' rx='6' fill='#f7f9fc' stroke='#3d6ea5'/><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='15' font-size='11' text-anchor='middle' fill='#1d3f61'>Dev's week · Move Club log</text><text x='10' y='32' fill='#555'>Day</text><text x='38' y='32' fill='#555'>Activity</text><text x='178' y='32' text-anchor='end' fill='#555'>Min</text><text x='202' y='32' text-anchor='end' fill='#555'>RPE</text><text x='272' y='32' text-anchor='middle' fill='#555'>60-min line</text><line x1='272' y1='36' x2='272' y2='162' stroke='#d3387f' stroke-dasharray='3 2'/><text x='10' y='48'>Mon</text><text x='38' y='48'>Soccer practice</text><text x='178' y='48' text-anchor='end'>60</text><text x='202' y='48' text-anchor='end'>7</text><rect x='212' y='40' width='60' height='10' fill='#2a7de1'/><text x='10' y='66'>Tue</text><text x='38' y='66'>Brisk dog walk</text><text x='178' y='66' text-anchor='end'>25</text><text x='202' y='66' text-anchor='end'>5</text><rect x='212' y='58' width='25' height='10' fill='#2a7de1'/><text x='10' y='84'>Wed</text><text x='38' y='84'>Soccer practice</text><text x='178' y='84' text-anchor='end'>60</text><text x='202' y='84' text-anchor='end'>7</text><rect x='212' y='76' width='60' height='10' fill='#2a7de1'/><text x='10' y='102'>Thu</text><text x='38' y='102'>Stretching (light)</text><text x='178' y='102' text-anchor='end'>10</text><text x='202' y='102' text-anchor='end'>2</text><rect x='212' y='94' width='10' height='10' fill='#9aa5b1'/><text x='10' y='120'>Fri</text><text x='38' y='120'>Bike to a friend's</text><text x='178' y='120' text-anchor='end'>20</text><text x='202' y='120' text-anchor='end'>5</text><rect x='212' y='112' width='20' height='10' fill='#2a7de1'/><text x='10' y='138'>Sat</text><text x='38' y='138'>Soccer game</text><text x='178' y='138' text-anchor='end'>50</text><text x='202' y='138' text-anchor='end'>8</text><rect x='212' y='130' width='50' height='10' fill='#2a7de1'/><text x='10' y='156'>Sun</text><text x='38' y='156'>Basketball shoot-around</text><text x='178' y='156' text-anchor='end'>35</text><text x='202' y='156' text-anchor='end'>6</text><rect x='212' y='148' width='35' height='10' fill='#2a7de1'/><text x='10' y='178' font-size='8' fill='#1d3f61'>RPE 5 or more = moderate-to-vigorous (counts toward the guideline)</text><text x='10' y='192' font-size='8' fill='#1d3f61'>Guideline: 60+ min moderate-to-vigorous EVERY day (7 × 60 = 420)</text></g></svg>`;
@@ -1023,7 +1023,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const peHealth68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const peHealth68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

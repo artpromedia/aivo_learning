@@ -148,6 +148,12 @@ def compile_target(template: Path, **kwargs):
     return compile_release_target(template, **defaults)
 
 
+def test_text_release_compiler_cannot_launch_a_video_template(tmp_path):
+    template = planted(tmp_path, runtimeKind="video")
+    with pytest.raises(ReleaseTargetError, match="video-runtime-text-compiler-refused"):
+        compile_target(template)
+
+
 @pytest.fixture
 def signed_snapshot(monkeypatch):
     """A synthetic ladder over the REAL tutor snapshot bytes, signed under

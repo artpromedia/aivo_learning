@@ -31,6 +31,7 @@ import {
   withReserveTenantContext,
 } from "../services/lesson-reserve.js";
 import { entitledReserveTutors, requestReserveFill } from "../services/lesson-reserve-runner.js";
+import { matchingOfflineReserveBands } from "../services/reserve-level-check.js";
 import { liveReserveCurriculumPin } from "../services/reserve-curriculum-check.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
@@ -109,10 +110,6 @@ function projectReserveRowToEnvelope(row: typeof lessonReserveItems.$inferSelect
     (typeof scriptObj.title === "string" && scriptObj.title.trim()) ||
     (typeof scriptObj.lessonTitle === "string" && scriptObj.lessonTitle.trim()) ||
     row.objectiveId;
-  const deliveryLevel =
-    (typeof activityPlan.deliveryLevel === "string" && activityPlan.deliveryLevel.trim()) ||
-    row.gradeTarget;
-
   return {
     envelopeId: row.generationId || row.id,
     reserveItemId: row.id,
@@ -121,7 +118,6 @@ function projectReserveRowToEnvelope(row: typeof lessonReserveItems.$inferSelect
     tutorSlug: row.tutorSlug,
     subject: row.subject,
     objectiveId: row.objectiveId,
-    deliveryLevel,
     gradeTarget: row.gradeTarget,
     learnerContextDigest: row.learnerContextDigest ?? null,
     title,
@@ -316,16 +312,24 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
       );
     }
 
+    const verified = candidates.flatMap((row) => {
+      if (staleIds.has(row.id) || notYetDueIds.has(row.id)) return [];
+      const envelope = projectReserveRowToEnvelope(row);
+      return envelope ? [{ row, envelope }] : [];
+    });
+    const bands = await matchingOfflineReserveBands(
+      db,
+      { tenantId: caller.tenantId, learnerId },
+      verified.map(({ row }) => row),
+    );
     const perTutorCount = new Map<string, number>();
     const envelopes = [];
-    for (const row of candidates) {
-      if (staleIds.has(row.id) || notYetDueIds.has(row.id)) continue;
+    for (const { row, envelope } of verified) {
+      const deliveryLevel = bands.get(row.id);
       const count = perTutorCount.get(row.tutorSlug) ?? 0;
-      if (count >= perTutorCap) continue;
-      const projected = projectReserveRowToEnvelope(row);
-      if (!projected) continue;
+      if (!deliveryLevel || count >= perTutorCap) continue;
       perTutorCount.set(row.tutorSlug, count + 1);
-      envelopes.push(projected);
+      envelopes.push({ ...envelope, deliveryLevel });
     }
 
     return {

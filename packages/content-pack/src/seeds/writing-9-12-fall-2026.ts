@@ -1,5 +1,5 @@
 /** Sage high-school writing candidate. The curriculum owner's PR review is the review of record. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, DifficultyLevel, Rubric } from "../types.js";
 
 const argument = "ccss-writing.9.W.1";
@@ -693,7 +693,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const writing912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const writing912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

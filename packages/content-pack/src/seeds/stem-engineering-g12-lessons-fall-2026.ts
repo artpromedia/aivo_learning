@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 6 skill(s) in `k12w2-engineering-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -45,8 +44,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-12-program-microcontroller-io", "Connect a sensor to a programmed output", "STEM and Engineering · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Connect a sensor to a programmed output: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-instruction", title: "Build and verify a sensing device: worked example",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device","steps"],
@@ -55,10 +56,8 @@ const activities: Activity[] = [
   }, [
     "A complete capstone electronic device integrates three cleanly separated stages—Sense, Decide, and Drive—backed by quantitative documentation so another engineer can build, verify, and maintain it. The Sense stage translates a physical variable like temperature into a calibrated voltage; the Decide stage compares that voltage against thresholds using hysteresis (separate turn-on and turn-off points) so sensor noise never makes actuators chatter; and the Drive stage uses a power transistor or MOSFET plus flyback protection so fragile logic pins safely switch high-current loads. Professional capstone sign-off pairs the working prototype with an annotated schematic, a rated bill of materials, a power budget with headroom, and a bench verification matrix proving every requirement. Follow the worked example step by step; replay or pause any part before continuing.",
     "A complete capstone electronic device integrates three cleanly separated stages—Sense, Decide, and Drive—backed by quantitative documentation so another engineer can build, verify, and maintain it. The Sense stage translates a physical variable like temperature into a calibrated voltage; the Decide stage compares that voltage against thresholds using hysteresis (separate turn-on and turn-off points) so sensor noise never makes actuators chatter; and the Drive stage uses a power transistor or MOSFET plus flyback protection so fragile logic pins safely switch high-current loads. Professional capstone sign-off pairs the working prototype with an annotated schematic, a rated bill of materials, a power budget with headroom, and a bench verification matrix proving every requirement. Listen or read along; use a key word, tap, or card when ready.",
-    "A complete capstone electronic device integrates three cleanly separated stages—Sense, Decide, and Drive—backed by quantitative documentation so another engineer can build, verify, and maintain it. The Sense stage translates a physical variable like temperature into a calibrated voltage; the Decide stage compares that voltage against thresholds using hysteresis (separate turn-on and turn-off points) so sensor noise never makes actuators chatter; and the Drive stage uses a power transistor or MOSFET plus flyback protection so fragile logic pins safely switch high-current loads. Professional capstone sign-off pairs the working prototype with an annotated schematic, a rated bill of materials, a power budget with headroom, and a bench verification matrix proving every requirement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix mirroring the lesson board while reading aloud; no response is required yet. Say: A complete capstone electronic device integrates three cleanly separated stages—Sense, Decide, and Drive—backed by quantitative documentation so another engineer can build, verify, and maintain it. The Sense stage translates a physical variable like temperature into a calibrated voltage; the Decide stage compares that voltage against thresholds using hysteresis (separate turn-on and turn-off points) so sensor noise never makes actuators chatter; and the Drive stage uses a power transistor or MOSFET plus flyback protection so fragile logic pins safely switch high-current loads. Professional capstone sign-off pairs the working prototype with an annotated schematic, a rated bill of materials, a power budget with headroom, and a bench verification matrix proving every requirement.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-guided", title: "Build and verify a sensing device: guided practice",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device","steps"],
@@ -68,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "Compare Step 2 (29.0 deg C warming -> Fan OFF) and Step 4 (29.0 deg C cooling -> Fan ON) in the Acceptance Bench Trace. Why is having two different outputs at the same temperature intentional engineering? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Step 2 (29.0 deg C warming -> Fan OFF) and Step 4 (29.0 deg C cooling -> Fan ON) in the Acceptance Bench Trace. Why is having two different outputs at the same temperature intentional engineering? Answer with a single key word, number, tap, or card choice.",
-    "Compare Step 2 (29.0 deg C warming -> Fan OFF) and Step 4 (29.0 deg C cooling -> Fan ON) in the Acceptance Bench Trace. Why is having two different outputs at the same temperature intentional engineering? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, compare Step 2 (29.0 deg C warming -> Fan OFF) and Step 4 (29.0 deg C cooling -> Fan ON) in the Acceptance Bench Trace. Why is having two different outputs at the same temperature intentional engineering? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-independent", title: "Build and verify a sensing device: independent check",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device"],
@@ -81,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the peak combined electrical power of the 5.0 V control stage (40 mA) and the 12.0 V exhaust fan (450 mA). Should the capstone use a 12 V, 0.50 A (6.0 W) adapter or a 12 V, 1.0 A (12.0 W) supply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the peak combined electrical power of the 5.0 V control stage (40 mA) and the 12.0 V exhaust fan (450 mA). Should the capstone use a 12 V, 0.50 A (6.0 W) adapter or a 12 V, 1.0 A (12.0 W) supply? Answer with a single key word, number, tap, or card choice.",
-    "Calculate the peak combined electrical power of the 5.0 V control stage (40 mA) and the 12.0 V exhaust fan (450 mA). Should the capstone use a 12 V, 0.50 A (6.0 W) adapter or a 12 V, 1.0 A (12.0 W) supply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, calculate the peak combined electrical power of the 5.0 V control stage (40 mA) and the 12.0 V exhaust fan (450 mA). Should the capstone use a 12 V, 0.50 A (6.0 W) adapter or a 12 V, 1.0 A (12.0 W) supply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-match", title: "Build and verify a sensing device: sort and match",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device"],
@@ -99,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Match each electronic capstone documentation artifact to the engineering review question it answers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each electronic capstone documentation artifact to the engineering review question it answers. Tap, slide, or name each matching pair.",
-    "Match each electronic capstone documentation artifact to the engineering review question it answers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, match each electronic capstone documentation artifact to the engineering review question it answers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-check", title: "Build and verify a sensing device: formative check",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device","rubric-cards"],
@@ -112,10 +105,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Drive stage place a logic-level MOSFET rated at 30 V / 2.0 A between the control board and the 12.0 V / 450 mA fan instead of connecting the fan straight to a 5.0 V logic output? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Drive stage place a logic-level MOSFET rated at 30 V / 2.0 A between the control board and the 12.0 V / 450 mA fan instead of connecting the fan straight to a 5.0 V logic output? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Drive stage place a logic-level MOSFET rated at 30 V / 2.0 A between the control board and the 12.0 V / 450 mA fan instead of connecting the fan straight to a 5.0 V logic output? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, why does the Drive stage place a logic-level MOSFET rated at 30 V / 2.0 A between the control board and the 12.0 V / 450 mA fan instead of connecting the fan straight to a 5.0 V logic output? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-reteach", title: "Build and verify a sensing device: another way in",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device","steps"],
@@ -124,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "When architecting any sensing device, separate low-power brains from high-power muscle cleanly: Sensor -> Conditioned Voltage -> Hysteresis Decision -> Protected Power Switch -> Load. Adding a deliberate gap between turn-on and turn-off (hysteresis) keeps motors, fans, and relays from buzzing rapidly when readings sit right on the boundary. Remember that a working gadget without documentation is only half a capstone—schematics, power budgets with start-up headroom, accessible status alerts, and boundary test tables prove your design is reliable and repeatable. Follow the worked example step by step; replay or pause any part before continuing.",
     "When architecting any sensing device, separate low-power brains from high-power muscle cleanly: Sensor -> Conditioned Voltage -> Hysteresis Decision -> Protected Power Switch -> Load. Adding a deliberate gap between turn-on and turn-off (hysteresis) keeps motors, fans, and relays from buzzing rapidly when readings sit right on the boundary. Remember that a working gadget without documentation is only half a capstone—schematics, power budgets with start-up headroom, accessible status alerts, and boundary test tables prove your design is reliable and repeatable. Listen or read along; use a key word, tap, or card when ready.",
-    "When architecting any sensing device, separate low-power brains from high-power muscle cleanly: Sensor -> Conditioned Voltage -> Hysteresis Decision -> Protected Power Switch -> Load. Adding a deliberate gap between turn-on and turn-off (hysteresis) keeps motors, fans, and relays from buzzing rapidly when readings sit right on the boundary. Remember that a working gadget without documentation is only half a capstone—schematics, power budgets with start-up headroom, accessible status alerts, and boundary test tables prove your design is reliable and repeatable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix mirroring the lesson board while reading aloud; no response is required yet. Say: When architecting any sensing device, separate low-power brains from high-power muscle cleanly: Sensor -> Conditioned Voltage -> Hysteresis Decision -> Protected Power Switch -> Load. Adding a deliberate gap between turn-on and turn-off (hysteresis) keeps motors, fans, and relays from buzzing rapidly when readings sit right on the boundary. Remember that a working gadget without documentation is only half a capstone—schematics, power budgets with start-up headroom, accessible status alerts, and boundary test tables prove your design is reliable and repeatable.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-transfer", title: "Build and verify a sensing device: accessible rainwater-cistern pump monitor",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -138,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A community-garden capstone senses cistern level to run a 12 V transfer pump and sounds an accessible audio-visual low-water alert. During rain testing, surface ripples cause the single-threshold sensor to click the pump on and off every few seconds. What decision-stage change fixes that behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A community-garden capstone senses cistern level to run a 12 V transfer pump and sounds an accessible audio-visual low-water alert. During rain testing, surface ripples cause the single-threshold sensor to click the pump on and off every few seconds. What decision-stage change fixes that behavior? Answer with a single key word, number, tap, or card choice.",
-    "A community-garden capstone senses cistern level to run a 12 V transfer pump and sounds an accessible audio-visual low-water alert. During rain testing, surface ripples cause the single-threshold sensor to click the pump on and off every few seconds. What decision-stage change fixes that behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, a community-garden capstone senses cistern level to run a 12 V transfer pump and sounds an accessible audio-visual low-water alert. During rain testing, surface ripples cause the single-threshold sensor to click the pump on and off every few seconds. What decision-stage change fixes that behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-electronic-device-show", title: "Build and verify a sensing device: show what you know",
     skillId: S_aivoEngineering12CapstoneElectronicDevice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-electronic-device","rubric-cards","help-cards"],
@@ -152,10 +139,8 @@ const activities: Activity[] = [
   }, [
     "A capstone team demonstrates a working cabinet fan prototype with attractive enclosure photos, yet their submission omits the wiring schematic, boundary temperature trace, and behavior if the thermistor wire unplugs. Why cannot reviewers grant acceptance sign-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A capstone team demonstrates a working cabinet fan prototype with attractive enclosure photos, yet their submission omits the wiring schematic, boundary temperature trace, and behavior if the thermistor wire unplugs. Why cannot reviewers grant acceptance sign-off? Answer with a single key word, number, tap, or card choice.",
-    "A capstone team demonstrates a working cabinet fan prototype with attractive enclosure photos, yet their submission omits the wiring schematic, boundary temperature trace, and behavior if the thermistor wire unplugs. Why cannot reviewers grant acceptance sign-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix on the desk, a capstone team demonstrates a working cabinet fan prototype with attractive enclosure photos, yet their submission omits the wiring schematic, boundary temperature trace, and behavior if the thermistor wire unplugs. Why cannot reviewers grant acceptance sign-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-instruction", title: "Build and test a structure from a brief: worked example",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build","steps"],
@@ -164,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Taking a structure from written brief to verified load test follows four disciplined stage gates: brief audit, pre-build analysis, fabrication quality inspection, and safe staged load testing with post-mortem diagnosis. Pre-build calculations predict member forces and expected failure modes before cutting wood; fabrication inspection checks real dimensions, squareness, and mass against every tolerance before loading. During testing, loading incrementally while wearing eye protection and placing a catch block beneath the hanging bucket captures clean elastic deflection curves while containing sudden elastic snap-back energy. When actual fracture happens below calculated chord capacity, inspecting the broken artifact pinpoints whether connections, alignment, or member buckling formed the true weakest link. Follow the worked example step by step; replay or pause any part before continuing.",
     "Taking a structure from written brief to verified load test follows four disciplined stage gates: brief audit, pre-build analysis, fabrication quality inspection, and safe staged load testing with post-mortem diagnosis. Pre-build calculations predict member forces and expected failure modes before cutting wood; fabrication inspection checks real dimensions, squareness, and mass against every tolerance before loading. During testing, loading incrementally while wearing eye protection and placing a catch block beneath the hanging bucket captures clean elastic deflection curves while containing sudden elastic snap-back energy. When actual fracture happens below calculated chord capacity, inspecting the broken artifact pinpoints whether connections, alignment, or member buckling formed the true weakest link. Listen or read along; use a key word, tap, or card when ready.",
-    "Taking a structure from written brief to verified load test follows four disciplined stage gates: brief audit, pre-build analysis, fabrication quality inspection, and safe staged load testing with post-mortem diagnosis. Pre-build calculations predict member forces and expected failure modes before cutting wood; fabrication inspection checks real dimensions, squareness, and mass against every tolerance before loading. During testing, loading incrementally while wearing eye protection and placing a catch block beneath the hanging bucket captures clean elastic deflection curves while containing sudden elastic snap-back energy. When actual fracture happens below calculated chord capacity, inspecting the broken artifact pinpoints whether connections, alignment, or member buckling formed the true weakest link. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge mirroring the lesson board while reading aloud; no response is required yet. Say: Taking a structure from written brief to verified load test follows four disciplined stage gates: brief audit, pre-build analysis, fabrication quality inspection, and safe staged load testing with post-mortem diagnosis. Pre-build calculations predict member forces and expected failure modes before cutting wood; fabrication inspection checks real dimensions, squareness, and mass against every tolerance before loading. During testing, loading incrementally while wearing eye protection and placing a catch block beneath the hanging bucket captures clean elastic deflection curves while containing sudden elastic snap-back energy. When actual fracture happens below calculated chord capacity, inspecting the broken artifact pinpoints whether connections, alignment, or member buckling formed the true weakest link.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-guided", title: "Build and test a structure from a brief: guided practice",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build","steps"],
@@ -177,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "Compare the Stage-Gate Log against the Written Brief Requirements. Which criteria did the 164.0 g prototype meet, and which specific criterion fell short? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the Stage-Gate Log against the Written Brief Requirements. Which criteria did the 164.0 g prototype meet, and which specific criterion fell short? Answer with a single key word, number, tap, or card choice.",
-    "Compare the Stage-Gate Log against the Written Brief Requirements. Which criteria did the 164.0 g prototype meet, and which specific criterion fell short? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, compare the Stage-Gate Log against the Written Brief Requirements. Which criteria did the 164.0 g prototype meet, and which specific criterion fell short? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-independent", title: "Build and test a structure from a brief: independent check",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build"],
@@ -190,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "In the post-mortem inspection, all basswood chords survived unbroken while adhesive gusset joint J3 sheared free at 76.0 N (well below the 100.0 N predicted chord limit). What targeted revision does that evidence direct? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the post-mortem inspection, all basswood chords survived unbroken while adhesive gusset joint J3 sheared free at 76.0 N (well below the 100.0 N predicted chord limit). What targeted revision does that evidence direct? Answer with a single key word, number, tap, or card choice.",
-    "In the post-mortem inspection, all basswood chords survived unbroken while adhesive gusset joint J3 sheared free at 76.0 N (well below the 100.0 N predicted chord limit). What targeted revision does that evidence direct? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, in the post-mortem inspection, all basswood chords survived unbroken while adhesive gusset joint J3 sheared free at 76.0 N (well below the 100.0 N predicted chord limit). What targeted revision does that evidence direct? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-match", title: "Build and test a structure from a brief: sort and match",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural capstone stage gate to the documented deliverable required before moving forward. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural capstone stage gate to the documented deliverable required before moving forward. Tap, slide, or name each matching pair.",
-    "Match each structural capstone stage gate to the documented deliverable required before moving forward. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, match each structural capstone stage gate to the documented deliverable required before moving forward. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-check", title: "Build and test a structure from a brief: formative check",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build","rubric-cards"],
@@ -221,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Why does the test protocol mandate adding load in measured 10 N increments with eye protection and a catch block positioned just beneath the hanging bucket? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the test protocol mandate adding load in measured 10 N increments with eye protection and a catch block positioned just beneath the hanging bucket? Answer with a single key word, number, tap, or card choice.",
-    "Why does the test protocol mandate adding load in measured 10 N increments with eye protection and a catch block positioned just beneath the hanging bucket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, why does the test protocol mandate adding load in measured 10 N increments with eye protection and a catch block positioned just beneath the hanging bucket? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-reteach", title: "Build and test a structure from a brief: another way in",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "A chain breaks at its weakest link—and on model and full-scale trusses alike, connections often govern before the main bars ever reach their calculated material limit. Document every stage in order: prove your numbers on paper first, verify your built geometry and weight before testing, measure deflection at the stated working load (40 N here, not near rupture), and photograph the fracture zone immediately after testing. That closed evidence loop lets you spend a few grams right at the weak joint instead of guessing blindly. Follow the worked example step by step; replay or pause any part before continuing.",
     "A chain breaks at its weakest link—and on model and full-scale trusses alike, connections often govern before the main bars ever reach their calculated material limit. Document every stage in order: prove your numbers on paper first, verify your built geometry and weight before testing, measure deflection at the stated working load (40 N here, not near rupture), and photograph the fracture zone immediately after testing. That closed evidence loop lets you spend a few grams right at the weak joint instead of guessing blindly. Listen or read along; use a key word, tap, or card when ready.",
-    "A chain breaks at its weakest link—and on model and full-scale trusses alike, connections often govern before the main bars ever reach their calculated material limit. Document every stage in order: prove your numbers on paper first, verify your built geometry and weight before testing, measure deflection at the stated working load (40 N here, not near rupture), and photograph the fracture zone immediately after testing. That closed evidence loop lets you spend a few grams right at the weak joint instead of guessing blindly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge mirroring the lesson board while reading aloud; no response is required yet. Say: A chain breaks at its weakest link—and on model and full-scale trusses alike, connections often govern before the main bars ever reach their calculated material limit. Document every stage in order: prove your numbers on paper first, verify your built geometry and weight before testing, measure deflection at the stated working load (40 N here, not near rupture), and photograph the fracture zone immediately after testing. That closed evidence loop lets you spend a few grams right at the weak joint instead of guessing blindly.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-transfer", title: "Build and test a structure from a brief: modular wheelchair-ramp stage prototype",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -247,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A civil-engineering team designs a portable aluminum accessibility ramp (300 kg working load, required FoS = 2.5 -> 750 kg ultimate). Before fabrication, analysis rates the main deck beams at 880 kg but the welded end tabs at only 620 kg in shear. What is the right stage-gate action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A civil-engineering team designs a portable aluminum accessibility ramp (300 kg working load, required FoS = 2.5 -> 750 kg ultimate). Before fabrication, analysis rates the main deck beams at 880 kg but the welded end tabs at only 620 kg in shear. What is the right stage-gate action? Answer with a single key word, number, tap, or card choice.",
-    "A civil-engineering team designs a portable aluminum accessibility ramp (300 kg working load, required FoS = 2.5 -> 750 kg ultimate). Before fabrication, analysis rates the main deck beams at 880 kg but the welded end tabs at only 620 kg in shear. What is the right stage-gate action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, a civil-engineering team designs a portable aluminum accessibility ramp (300 kg working load, required FoS = 2.5 -> 750 kg ultimate). Before fabrication, analysis rates the main deck beams at 880 kg but the welded end tabs at only 620 kg in shear. What is the right stage-gate action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-capstone-structure-build-show", title: "Build and test a structure from a brief: show what you know",
     skillId: S_aivoEngineering12CapstoneStructureBuild, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-capstone-structure-build","rubric-cards","help-cards"],
@@ -261,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "Reinforcing gusset joints J2–J4 adds 8.0 g (new mass = 172.0 g) and raises ultimate test capacity to 92.0 N with 3.2 mm deflection at 40.0 N. Verify full brief compliance for this revised capstone structure. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reinforcing gusset joints J2–J4 adds 8.0 g (new mass = 172.0 g) and raises ultimate test capacity to 92.0 N with 3.2 mm deflection at 40.0 N. Verify full brief compliance for this revised capstone structure. Answer with a single key word, number, tap, or card choice.",
-    "Reinforcing gusset joints J2–J4 adds 8.0 g (new mass = 172.0 g) and raises ultimate test capacity to 92.0 N with 3.2 mm deflection at 40.0 N. Verify full brief compliance for this revised capstone structure. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge on the desk, reinforcing gusset joints J2–J4 adds 8.0 g (new mass = 172.0 g) and raises ultimate test capacity to 92.0 N with 3.2 mm deflection at 40.0 N. Verify full brief compliance for this revised capstone structure. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-instruction", title: "Test the most likely circuit fault first: worked example",
     skillId: S_aivoEngineering12DebugSystematically, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-debug-systematically","steps"],
@@ -273,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "Systematic circuit debugging treats a broken board like a scientific investigation rather than a guessing game. Always start with the highest-leverage global check—verifying DC supply rails and ground continuity—because a dead rail disables every downstream stage at once. Next, apply binary half-splitting along the signal chain with an oscilloscope: probing midpoint TP2 instantly eliminates half of the circuit in one reading, telling you whether to march upstream toward the source or downstream toward the output. Logging each hypothesis, predicted reading, and single-variable measurement prevents the costly trap of replacing three components simultaneously and never learning what caused the defect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Systematic circuit debugging treats a broken board like a scientific investigation rather than a guessing game. Always start with the highest-leverage global check—verifying DC supply rails and ground continuity—because a dead rail disables every downstream stage at once. Next, apply binary half-splitting along the signal chain with an oscilloscope: probing midpoint TP2 instantly eliminates half of the circuit in one reading, telling you whether to march upstream toward the source or downstream toward the output. Logging each hypothesis, predicted reading, and single-variable measurement prevents the costly trap of replacing three components simultaneously and never learning what caused the defect. Listen or read along; use a key word, tap, or card when ready.",
-    "Systematic circuit debugging treats a broken board like a scientific investigation rather than a guessing game. Always start with the highest-leverage global check—verifying DC supply rails and ground continuity—because a dead rail disables every downstream stage at once. Next, apply binary half-splitting along the signal chain with an oscilloscope: probing midpoint TP2 instantly eliminates half of the circuit in one reading, telling you whether to march upstream toward the source or downstream toward the output. Logging each hypothesis, predicted reading, and single-variable measurement prevents the costly trap of replacing three components simultaneously and never learning what caused the defect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log mirroring the lesson board while reading aloud; no response is required yet. Say: Systematic circuit debugging treats a broken board like a scientific investigation rather than a guessing game. Always start with the highest-leverage global check—verifying DC supply rails and ground continuity—because a dead rail disables every downstream stage at once. Next, apply binary half-splitting along the signal chain with an oscilloscope: probing midpoint TP2 instantly eliminates half of the circuit in one reading, telling you whether to march upstream toward the source or downstream toward the output. Logging each hypothesis, predicted reading, and single-variable measurement prevents the costly trap of replacing three components simultaneously and never learning what caused the defect.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-guided", title: "Test the most likely circuit fault first: guided practice",
     skillId: S_aivoEngineering12DebugSystematically, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-debug-systematically","steps"],
@@ -286,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Tests 1 and 2 in the Fault-Isolation Diagnostic Log. Why is checking power rails first and then probing midpoint TP2 more effective than replacing the speaker and driver right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Tests 1 and 2 in the Fault-Isolation Diagnostic Log. Why is checking power rails first and then probing midpoint TP2 more effective than replacing the speaker and driver right away? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Tests 1 and 2 in the Fault-Isolation Diagnostic Log. Why is checking power rails first and then probing midpoint TP2 more effective than replacing the speaker and driver right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, inspect Tests 1 and 2 in the Fault-Isolation Diagnostic Log. Why is checking power rails first and then probing midpoint TP2 more effective than replacing the speaker and driver right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-independent", title: "Test the most likely circuit fault first: independent check",
     skillId: S_aivoEngineering12DebugSystematically, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-debug-systematically"],
@@ -299,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "After Test 2 shows a flat 0.00 V line at TP2 and Test 3 confirms a clean 2.02 V_pp, 1.0 kHz sine wave at TP1, which exact section of the circuit must contain the fault? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Test 2 shows a flat 0.00 V line at TP2 and Test 3 confirms a clean 2.02 V_pp, 1.0 kHz sine wave at TP1, which exact section of the circuit must contain the fault? Answer with a single key word, number, tap, or card choice.",
-    "After Test 2 shows a flat 0.00 V line at TP2 and Test 3 confirms a clean 2.02 V_pp, 1.0 kHz sine wave at TP1, which exact section of the circuit must contain the fault? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, after Test 2 shows a flat 0.00 V line at TP2 and Test 3 confirms a clean 2.02 V_pp, 1.0 kHz sine wave at TP1, which exact section of the circuit must contain the fault? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-match", title: "Test the most likely circuit fault first: sort and match",
     skillId: S_aivoEngineering12DebugSystematically, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-debug-systematically"],
@@ -317,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Match each troubleshooting measurement or habit to the logical diagnostic conclusion it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each troubleshooting measurement or habit to the logical diagnostic conclusion it supports. Tap, slide, or name each matching pair.",
-    "Match each troubleshooting measurement or habit to the logical diagnostic conclusion it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, match each troubleshooting measurement or habit to the logical diagnostic conclusion it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-check", title: "Test the most likely circuit fault first: formative check",
     skillId: S_aivoEngineering12DebugSystematically, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-debug-systematically","rubric-cards"],
@@ -330,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "A technician encounters the silent board, immediately swaps the speaker, the op-amp, and the oscillator IC together without taking readings, and the board remains silent. What diagnostic flaw kept the cold solder joint on C2 hidden? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A technician encounters the silent board, immediately swaps the speaker, the op-amp, and the oscillator IC together without taking readings, and the board remains silent. What diagnostic flaw kept the cold solder joint on C2 hidden? Answer with a single key word, number, tap, or card choice.",
-    "A technician encounters the silent board, immediately swaps the speaker, the op-amp, and the oscillator IC together without taking readings, and the board remains silent. What diagnostic flaw kept the cold solder joint on C2 hidden? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, a technician encounters the silent board, immediately swaps the speaker, the op-amp, and the oscillator IC together without taking readings, and the board remains silent. What diagnostic flaw kept the cold solder joint on C2 hidden? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-reteach", title: "Test the most likely circuit fault first: another way in",
     skillId: S_aivoEngineering12DebugSystematically, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-debug-systematically","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Think of debugging a multi-stage circuit like finding a blocked garden hose along a 100-meter line: check that the spigot is turned on first (power rails), then crack the hose right at the 50-meter midpoint (half-split). If water shoots out at 50 meters, the clog lies downstream; if it is dry at 50 meters, the clog lies upstream. Keep a clean two-column log—'Hypothesis & Expected Reading' beside 'Measured Result'—and change only one variable at a time so every test shrinks your search zone definitively. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of debugging a multi-stage circuit like finding a blocked garden hose along a 100-meter line: check that the spigot is turned on first (power rails), then crack the hose right at the 50-meter midpoint (half-split). If water shoots out at 50 meters, the clog lies downstream; if it is dry at 50 meters, the clog lies upstream. Keep a clean two-column log—'Hypothesis & Expected Reading' beside 'Measured Result'—and change only one variable at a time so every test shrinks your search zone definitively. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of debugging a multi-stage circuit like finding a blocked garden hose along a 100-meter line: check that the spigot is turned on first (power rails), then crack the hose right at the 50-meter midpoint (half-split). If water shoots out at 50 meters, the clog lies downstream; if it is dry at 50 meters, the clog lies upstream. Keep a clean two-column log—'Hypothesis & Expected Reading' beside 'Measured Result'—and change only one variable at a time so every test shrinks your search zone definitively. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of debugging a multi-stage circuit like finding a blocked garden hose along a 100-meter line: check that the spigot is turned on first (power rails), then crack the hose right at the 50-meter midpoint (half-split). If water shoots out at 50 meters, the clog lies downstream; if it is dry at 50 meters, the clog lies upstream. Keep a clean two-column log—'Hypothesis & Expected Reading' beside 'Measured Result'—and change only one variable at a time so every test shrinks your search zone definitively.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-transfer", title: "Test the most likely circuit fault first: robotic telemetry link board",
     skillId: S_aivoEngineering12DebugSystematically, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -356,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "A 4-stage robot link (Sensor -> Pre-amp -> ADC -> Radio) transmits all zeros. Power rails measure 3.30 V, a scope trace at the Pre-amp output (midpoint) shows a clean analog sensor signal, and the Radio's data input from the ADC reads flat 0 V. Where should the engineer measure next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 4-stage robot link (Sensor -> Pre-amp -> ADC -> Radio) transmits all zeros. Power rails measure 3.30 V, a scope trace at the Pre-amp output (midpoint) shows a clean analog sensor signal, and the Radio's data input from the ADC reads flat 0 V. Where should the engineer measure next? Answer with a single key word, number, tap, or card choice.",
-    "A 4-stage robot link (Sensor -> Pre-amp -> ADC -> Radio) transmits all zeros. Power rails measure 3.30 V, a scope trace at the Pre-amp output (midpoint) shows a clean analog sensor signal, and the Radio's data input from the ADC reads flat 0 V. Where should the engineer measure next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, a 4-stage robot link (Sensor -> Pre-amp -> ADC -> Radio) transmits all zeros. Power rails measure 3.30 V, a scope trace at the Pre-amp output (midpoint) shows a clean analog sensor signal, and the Radio's data input from the ADC reads flat 0 V. Where should the engineer measure next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-debug-systematically-show", title: "Test the most likely circuit fault first: show what you know",
     skillId: S_aivoEngineering12DebugSystematically, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-debug-systematically","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "After reflowing the cracked solder joint on C2, which pair of bench confirmation checks properly closes out the fault-isolation log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reflowing the cracked solder joint on C2, which pair of bench confirmation checks properly closes out the fault-isolation log? Answer with a single key word, number, tap, or card choice.",
-    "After reflowing the cracked solder joint on C2, which pair of bench confirmation checks properly closes out the fault-isolation log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log on the desk, after reflowing the cracked solder joint on C2, which pair of bench confirmation checks properly closes out the fault-isolation log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-instruction", title: "Revise a structure after critique: worked example",
     skillId: S_aivoEngineering12DefendDesignReview, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-defend-design-review","steps"],
@@ -382,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "A formal structural design review tests whether a team's calculations, drawings, and prototype measurements hold up under rigorous multidisciplinary scrutiny before money is spent on fabrication. Presenting effectively means separating what your evidence proves from what remains vulnerable—for instance, showing a huge vertical gravity safety factor cannot excuse excessive horizontal wind sway on an unbraced frame. Strong engineers treat peer critique as free early risk reduction: they log every structural, accessibility, and manufacturing comment into an action register, evaluate candidate revisions against ALL stakeholders' constraints simultaneously, and close each item with updated numbers, drawings, and re-test data. Follow the worked example step by step; replay or pause any part before continuing.",
     "A formal structural design review tests whether a team's calculations, drawings, and prototype measurements hold up under rigorous multidisciplinary scrutiny before money is spent on fabrication. Presenting effectively means separating what your evidence proves from what remains vulnerable—for instance, showing a huge vertical gravity safety factor cannot excuse excessive horizontal wind sway on an unbraced frame. Strong engineers treat peer critique as free early risk reduction: they log every structural, accessibility, and manufacturing comment into an action register, evaluate candidate revisions against ALL stakeholders' constraints simultaneously, and close each item with updated numbers, drawings, and re-test data. Listen or read along; use a key word, tap, or card when ready.",
-    "A formal structural design review tests whether a team's calculations, drawings, and prototype measurements hold up under rigorous multidisciplinary scrutiny before money is spent on fabrication. Presenting effectively means separating what your evidence proves from what remains vulnerable—for instance, showing a huge vertical gravity safety factor cannot excuse excessive horizontal wind sway on an unbraced frame. Strong engineers treat peer critique as free early risk reduction: they log every structural, accessibility, and manufacturing comment into an action register, evaluate candidate revisions against ALL stakeholders' constraints simultaneously, and close each item with updated numbers, drawings, and re-test data. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register mirroring the lesson board while reading aloud; no response is required yet. Say: A formal structural design review tests whether a team's calculations, drawings, and prototype measurements hold up under rigorous multidisciplinary scrutiny before money is spent on fabrication. Presenting effectively means separating what your evidence proves from what remains vulnerable—for instance, showing a huge vertical gravity safety factor cannot excuse excessive horizontal wind sway on an unbraced frame. Strong engineers treat peer critique as free early risk reduction: they log every structural, accessibility, and manufacturing comment into an action register, evaluate candidate revisions against ALL stakeholders' constraints simultaneously, and close each item with updated numbers, drawings, and re-test data.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-guided", title: "Revise a structure after critique: guided practice",
     skillId: S_aivoEngineering12DefendDesignReview, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-defend-design-review","steps"],
@@ -395,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "During the Rev A review, the presenter cites FoS_gravity = 13.9 to argue the canopy is already safe. Why did Structural Critique C1 still block approval? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the Rev A review, the presenter cites FoS_gravity = 13.9 to argue the canopy is already safe. Why did Structural Critique C1 still block approval? Answer with a single key word, number, tap, or card choice.",
-    "During the Rev A review, the presenter cites FoS_gravity = 13.9 to argue the canopy is already safe. Why did Structural Critique C1 still block approval? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, during the Rev A review, the presenter cites FoS_gravity = 13.9 to argue the canopy is already safe. Why did Structural Critique C1 still block approval? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-independent", title: "Revise a structure after critique: independent check",
     skillId: S_aivoEngineering12DefendDesignReview, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-defend-design-review"],
@@ -408,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate Rev B1, Rev B2, and Rev B3 against all three review-panel critiques (C1, C2, and C3). Why does Rev B2 achieve full review sign-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate Rev B1, Rev B2, and Rev B3 against all three review-panel critiques (C1, C2, and C3). Why does Rev B2 achieve full review sign-off? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate Rev B1, Rev B2, and Rev B3 against all three review-panel critiques (C1, C2, and C3). Why does Rev B2 achieve full review sign-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, evaluate Rev B1, Rev B2, and Rev B3 against all three review-panel critiques (C1, C2, and C3). Why does Rev B2 achieve full review sign-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-match", title: "Revise a structure after critique: sort and match",
     skillId: S_aivoEngineering12DefendDesignReview, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-defend-design-review"],
@@ -426,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Match each design-review critique to the concrete engineering deliverable required to close that action item. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each design-review critique to the concrete engineering deliverable required to close that action item. Tap, slide, or name each matching pair.",
-    "Match each design-review critique to the concrete engineering deliverable required to close that action item. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, match each design-review critique to the concrete engineering deliverable required to close that action item. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-check", title: "Revise a structure after critique: formative check",
     skillId: S_aivoEngineering12DefendDesignReview, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-defend-design-review","rubric-cards"],
@@ -439,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Why did Rev B3 (doubling column wall thickness while keeping pinned bases and zero bracing) remain non-compliant despite raising steel mass by 90% and cost by 65%? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Rev B3 (doubling column wall thickness while keeping pinned bases and zero bracing) remain non-compliant despite raising steel mass by 90% and cost by 65%? Answer with a single key word, number, tap, or card choice.",
-    "Why did Rev B3 (doubling column wall thickness while keeping pinned bases and zero bracing) remain non-compliant despite raising steel mass by 90% and cost by 65%? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, why did Rev B3 (doubling column wall thickness while keeping pinned bases and zero bracing) remain non-compliant despite raising steel mass by 90% and cost by 65%? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-reteach", title: "Revise a structure after critique: another way in",
     skillId: S_aivoEngineering12DefendDesignReview, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-defend-design-review","steps"],
@@ -451,10 +394,8 @@ const activities: Activity[] = [
   }, [
     "Defending a design review does not mean arguing that your first draft is flawless—it means defending every sound engineering choice with transparent numbers and revising swiftly whenever critique uncovers an unmet limit or stakeholder conflict. When two critiques pull against each other—like needing lateral wind stiffness while preserving unobstructed wheelchair aisles—look for geometric solutions (such as high overhead knee braces) that satisfy both simultaneously, then bring back updated drawings and test data to close the action register. Follow the worked example step by step; replay or pause any part before continuing.",
     "Defending a design review does not mean arguing that your first draft is flawless—it means defending every sound engineering choice with transparent numbers and revising swiftly whenever critique uncovers an unmet limit or stakeholder conflict. When two critiques pull against each other—like needing lateral wind stiffness while preserving unobstructed wheelchair aisles—look for geometric solutions (such as high overhead knee braces) that satisfy both simultaneously, then bring back updated drawings and test data to close the action register. Listen or read along; use a key word, tap, or card when ready.",
-    "Defending a design review does not mean arguing that your first draft is flawless—it means defending every sound engineering choice with transparent numbers and revising swiftly whenever critique uncovers an unmet limit or stakeholder conflict. When two critiques pull against each other—like needing lateral wind stiffness while preserving unobstructed wheelchair aisles—look for geometric solutions (such as high overhead knee braces) that satisfy both simultaneously, then bring back updated drawings and test data to close the action register. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register mirroring the lesson board while reading aloud; no response is required yet. Say: Defending a design review does not mean arguing that your first draft is flawless—it means defending every sound engineering choice with transparent numbers and revising swiftly whenever critique uncovers an unmet limit or stakeholder conflict. When two critiques pull against each other—like needing lateral wind stiffness while preserving unobstructed wheelchair aisles—look for geometric solutions (such as high overhead knee braces) that satisfy both simultaneously, then bring back updated drawings and test data to close the action register.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-transfer", title: "Revise a structure after critique: municipal timber bike-bridge CDR",
     skillId: S_aivoEngineering12DefendDesignReview, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -465,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "At a critical design review for a timber footbridge, maintenance reviewers warn that horizontal steel pocket joints will trap rainwater and rot the wood within five years even though dry load tests passed. What is the professional engineering response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a critical design review for a timber footbridge, maintenance reviewers warn that horizontal steel pocket joints will trap rainwater and rot the wood within five years even though dry load tests passed. What is the professional engineering response? Answer with a single key word, number, tap, or card choice.",
-    "At a critical design review for a timber footbridge, maintenance reviewers warn that horizontal steel pocket joints will trap rainwater and rot the wood within five years even though dry load tests passed. What is the professional engineering response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, at a critical design review for a timber footbridge, maintenance reviewers warn that horizontal steel pocket joints will trap rainwater and rot the wood within five years even though dry load tests passed. What is the professional engineering response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-defend-design-review-show", title: "Revise a structure after critique: show what you know",
     skillId: S_aivoEngineering12DefendDesignReview, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-defend-design-review","rubric-cards","help-cards"],
@@ -479,10 +418,8 @@ const activities: Activity[] = [
   }, [
     "What distinguishes a rigorous structural design defense from defensive pushback during a peer review? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What distinguishes a rigorous structural design defense from defensive pushback during a peer review? Answer with a single key word, number, tap, or card choice.",
-    "What distinguishes a rigorous structural design defense from defensive pushback during a peer review? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural design review slide deck, CAD elevation and base-plate drawings, 1:10 lateral wind-drift test data, and peer-critique action register on the desk, what distinguishes a rigorous structural design defense from defensive pushback during a peer review? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-instruction", title: "Reduce model mass without losing required capacity: worked example",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength","steps"],
@@ -491,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Structural optimization seeks the lightest possible build that still clears a hard minimum strength constraint—never sacrificing required capacity just to chase lower grams. Understanding internal stress distribution tells engineers exactly where material earns its keep: in a bending beam, axial stress peaks along the outer top and bottom flanges and drops to zero along the mid-height neutral axis, while bending moment itself peaks at midspan and drops to zero at simply supported ends. Carving away lightly stressed core material (as in open triangulated trusses or circular web cutouts) and tapering depth toward the supports slashes mass dramatically while preserving outer flange stiffness. Logging mass, failure load, failure mode, and load-to-mass ratio on every iteration prevents overshooting the minimum strength floor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structural optimization seeks the lightest possible build that still clears a hard minimum strength constraint—never sacrificing required capacity just to chase lower grams. Understanding internal stress distribution tells engineers exactly where material earns its keep: in a bending beam, axial stress peaks along the outer top and bottom flanges and drops to zero along the mid-height neutral axis, while bending moment itself peaks at midspan and drops to zero at simply supported ends. Carving away lightly stressed core material (as in open triangulated trusses or circular web cutouts) and tapering depth toward the supports slashes mass dramatically while preserving outer flange stiffness. Logging mass, failure load, failure mode, and load-to-mass ratio on every iteration prevents overshooting the minimum strength floor. Listen or read along; use a key word, tap, or card when ready.",
-    "Structural optimization seeks the lightest possible build that still clears a hard minimum strength constraint—never sacrificing required capacity just to chase lower grams. Understanding internal stress distribution tells engineers exactly where material earns its keep: in a bending beam, axial stress peaks along the outer top and bottom flanges and drops to zero along the mid-height neutral axis, while bending moment itself peaks at midspan and drops to zero at simply supported ends. Carving away lightly stressed core material (as in open triangulated trusses or circular web cutouts) and tapering depth toward the supports slashes mass dramatically while preserving outer flange stiffness. Logging mass, failure load, failure mode, and load-to-mass ratio on every iteration prevents overshooting the minimum strength floor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram mirroring the lesson board while reading aloud; no response is required yet. Say: Structural optimization seeks the lightest possible build that still clears a hard minimum strength constraint—never sacrificing required capacity just to chase lower grams. Understanding internal stress distribution tells engineers exactly where material earns its keep: in a bending beam, axial stress peaks along the outer top and bottom flanges and drops to zero along the mid-height neutral axis, while bending moment itself peaks at midspan and drops to zero at simply supported ends. Carving away lightly stressed core material (as in open triangulated trusses or circular web cutouts) and tapering depth toward the supports slashes mass dramatically while preserving outer flange stiffness. Logging mass, failure load, failure mode, and load-to-mass ratio on every iteration prevents overshooting the minimum strength floor.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-guided", title: "Reduce model mass without losing required capacity: guided practice",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength","steps"],
@@ -504,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Iterations 1 and 2 in the Weight-Optimization Iteration Log. Why did cutting circular holes along the mid-height web remove 30% of beam mass while reducing failure load by less than 4% (160 N to 154 N)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Iterations 1 and 2 in the Weight-Optimization Iteration Log. Why did cutting circular holes along the mid-height web remove 30% of beam mass while reducing failure load by less than 4% (160 N to 154 N)? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Iterations 1 and 2 in the Weight-Optimization Iteration Log. Why did cutting circular holes along the mid-height web remove 30% of beam mass while reducing failure load by less than 4% (160 N to 154 N)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, inspect Iterations 1 and 2 in the Weight-Optimization Iteration Log. Why did cutting circular holes along the mid-height web remove 30% of beam mass while reducing failure load by less than 4% (160 N to 154 N)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-independent", title: "Reduce model mass without losing required capacity: independent check",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength"],
@@ -517,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating all four logged iterations against the >= 120.0 N ultimate strength requirement, which prototype represents the optimal design and what is its load-to-mass ratio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluating all four logged iterations against the >= 120.0 N ultimate strength requirement, which prototype represents the optimal design and what is its load-to-mass ratio? Answer with a single key word, number, tap, or card choice.",
-    "Evaluating all four logged iterations against the >= 120.0 N ultimate strength requirement, which prototype represents the optimal design and what is its load-to-mass ratio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, evaluating all four logged iterations against the >= 120.0 N ultimate strength requirement, which prototype represents the optimal design and what is its load-to-mass ratio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-match", title: "Reduce model mass without losing required capacity: sort and match",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength"],
@@ -535,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Match each weight-reduction strategy to the structural mechanics principle that makes it work or fail. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each weight-reduction strategy to the structural mechanics principle that makes it work or fail. Tap, slide, or name each matching pair.",
-    "Match each weight-reduction strategy to the structural mechanics principle that makes it work or fail. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, match each weight-reduction strategy to the structural mechanics principle that makes it work or fail. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-check", title: "Reduce model mass without losing required capacity: formative check",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength","rubric-cards"],
@@ -548,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Why must Iteration 3 (40.0 g, 96.0 N) be disqualified during constrained optimization even though its 2.40 N/g ratio beats Baseline Iteration 1 (2.00 N/g)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must Iteration 3 (40.0 g, 96.0 N) be disqualified during constrained optimization even though its 2.40 N/g ratio beats Baseline Iteration 1 (2.00 N/g)? Answer with a single key word, number, tap, or card choice.",
-    "Why must Iteration 3 (40.0 g, 96.0 N) be disqualified during constrained optimization even though its 2.40 N/g ratio beats Baseline Iteration 1 (2.00 N/g)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, why must Iteration 3 (40.0 g, 96.0 N) be disqualified during constrained optimization even though its 2.40 N/g ratio beats Baseline Iteration 1 (2.00 N/g)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-reteach", title: "Reduce model mass without losing required capacity: another way in",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength","steps"],
@@ -560,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "Optimization is disciplined subtraction, not blind shaving: keep material where stress is high (top compression flange, bottom tension flange, midspan depth) and trim where stress is low (mid-height neutral axis and outer supports where moment nears zero). Record every build in a numbered iteration table—mass, failure load, load-to-mass ratio, and exact failure mode. When one cut goes too far (like thinning the top flange in Iteration 3), your log tells you immediately to restore only that overloaded zone while keeping every successful weight cut intact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Optimization is disciplined subtraction, not blind shaving: keep material where stress is high (top compression flange, bottom tension flange, midspan depth) and trim where stress is low (mid-height neutral axis and outer supports where moment nears zero). Record every build in a numbered iteration table—mass, failure load, load-to-mass ratio, and exact failure mode. When one cut goes too far (like thinning the top flange in Iteration 3), your log tells you immediately to restore only that overloaded zone while keeping every successful weight cut intact. Listen or read along; use a key word, tap, or card when ready.",
-    "Optimization is disciplined subtraction, not blind shaving: keep material where stress is high (top compression flange, bottom tension flange, midspan depth) and trim where stress is low (mid-height neutral axis and outer supports where moment nears zero). Record every build in a numbered iteration table—mass, failure load, load-to-mass ratio, and exact failure mode. When one cut goes too far (like thinning the top flange in Iteration 3), your log tells you immediately to restore only that overloaded zone while keeping every successful weight cut intact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram mirroring the lesson board while reading aloud; no response is required yet. Say: Optimization is disciplined subtraction, not blind shaving: keep material where stress is high (top compression flange, bottom tension flange, midspan depth) and trim where stress is low (mid-height neutral axis and outer supports where moment nears zero). Record every build in a numbered iteration table—mass, failure load, load-to-mass ratio, and exact failure mode. When one cut goes too far (like thinning the top flange in Iteration 3), your log tells you immediately to restore only that overloaded zone while keeping every successful weight cut intact.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-transfer", title: "Reduce model mass without losing required capacity: aerospace drone motor-arm redesign",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -574,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "A quadcopter carbon-fiber motor boom weighs 64.0 g and breaks at 192.0 N (spec >= 150.0 N). Redesigning it as a wider-diameter hollow tube reduces mass to 48.0 g with a 168.0 N failure load. How did its load-to-mass ratio and compliance change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A quadcopter carbon-fiber motor boom weighs 64.0 g and breaks at 192.0 N (spec >= 150.0 N). Redesigning it as a wider-diameter hollow tube reduces mass to 48.0 g with a 168.0 N failure load. How did its load-to-mass ratio and compliance change? Answer with a single key word, number, tap, or card choice.",
-    "A quadcopter carbon-fiber motor boom weighs 64.0 g and breaks at 192.0 N (spec >= 150.0 N). Redesigning it as a wider-diameter hollow tube reduces mass to 48.0 g with a 168.0 N failure load. How did its load-to-mass ratio and compliance change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, a quadcopter carbon-fiber motor boom weighs 64.0 g and breaks at 192.0 N (spec >= 150.0 N). Redesigning it as a wider-diameter hollow tube reduces mass to 48.0 g with a 168.0 N failure load. How did its load-to-mass ratio and compliance change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-optimize-weight-strength-show", title: "Reduce model mass without losing required capacity: show what you know",
     skillId: S_aivoEngineering12OptimizeWeightStrength, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-optimize-weight-strength","rubric-cards","help-cards"],
@@ -588,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "In Iteration 4, the team tapered the beam thinner near both simply supported ends while keeping full depth at midspan. What structural principle justifies tapering the ends? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Iteration 4, the team tapered the beam thinner near both simply supported ends while keeping full depth at midspan. What structural principle justifies tapering the ends? Answer with a single key word, number, tap, or card choice.",
-    "In Iteration 4, the team tapered the beam thinner near both simply supported ends while keeping full depth at midspan. What structural principle justifies tapering the ends? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural iteration logbook, digital gram balance, balsa/basswood beam prototypes, 50 cm test span jig, digital force gauge, and bending-stress diagram on the desk, in Iteration 4, the team tapered the beam thinner near both simply supported ends while keeping full depth at midspan. What structural principle justifies tapering the ends? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-instruction", title: "Connect a sensor to a programmed output: worked example",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Programming a microcontroller to bridge physical sensors and actuators requires tight alignment between three artifacts: the hardware wiring map, the firmware pin/threshold logic, and a boundary-value test trace. Analog inputs pass through an analog-to-digital converter (on a 10-bit 5.0 V board, mapping 0.0–5.0 V into integers 0–1023), while digital outputs must be configured explicitly via pinMode(..., OUTPUT) before driving base resistors or LEDs. Subtle off-by-one comparison bugs (writing <= instead of <) stay completely invisible if you test only distant values like 200 and 800, so rigorous engineers verify three consecutive counts straddling the exact switchover edge (threshold - 1, threshold, threshold + 1). Follow the worked example step by step; replay or pause any part before continuing.",
     "Programming a microcontroller to bridge physical sensors and actuators requires tight alignment between three artifacts: the hardware wiring map, the firmware pin/threshold logic, and a boundary-value test trace. Analog inputs pass through an analog-to-digital converter (on a 10-bit 5.0 V board, mapping 0.0–5.0 V into integers 0–1023), while digital outputs must be configured explicitly via pinMode(..., OUTPUT) before driving base resistors or LEDs. Subtle off-by-one comparison bugs (writing <= instead of <) stay completely invisible if you test only distant values like 200 and 800, so rigorous engineers verify three consecutive counts straddling the exact switchover edge (threshold - 1, threshold, threshold + 1). Listen or read along; use a key word, tap, or card when ready.",
-    "Programming a microcontroller to bridge physical sensors and actuators requires tight alignment between three artifacts: the hardware wiring map, the firmware pin/threshold logic, and a boundary-value test trace. Analog inputs pass through an analog-to-digital converter (on a 10-bit 5.0 V board, mapping 0.0–5.0 V into integers 0–1023), while digital outputs must be configured explicitly via pinMode(..., OUTPUT) before driving base resistors or LEDs. Subtle off-by-one comparison bugs (writing <= instead of <) stay completely invisible if you test only distant values like 200 and 800, so rigorous engineers verify three consecutive counts straddling the exact switchover edge (threshold - 1, threshold, threshold + 1). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log mirroring the lesson board while reading aloud; no response is required yet. Say: Programming a microcontroller to bridge physical sensors and actuators requires tight alignment between three artifacts: the hardware wiring map, the firmware pin/threshold logic, and a boundary-value test trace. Analog inputs pass through an analog-to-digital converter (on a 10-bit 5.0 V board, mapping 0.0–5.0 V into integers 0–1023), while digital outputs must be configured explicitly via pinMode(..., OUTPUT) before driving base resistors or LEDs. Subtle off-by-one comparison bugs (writing <= instead of <) stay completely invisible if you test only distant values like 200 and 800, so rigorous engineers verify three consecutive counts straddling the exact switchover edge (threshold - 1, threshold, threshold + 1).",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-guided", title: "Connect a sensor to a programmed output: guided practice",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io","steps"],
@@ -613,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Draft Firmware Snippet and Boundary Verification Trace against the brief rule (ON strictly below 55% RH, meaning adc < 550). Which single edit resolves the mismatch at adc = 550? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Draft Firmware Snippet and Boundary Verification Trace against the brief rule (ON strictly below 55% RH, meaning adc < 550). Which single edit resolves the mismatch at adc = 550? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Draft Firmware Snippet and Boundary Verification Trace against the brief rule (ON strictly below 55% RH, meaning adc < 550). Which single edit resolves the mismatch at adc = 550? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, inspect the Draft Firmware Snippet and Boundary Verification Trace against the brief rule (ON strictly below 55% RH, meaning adc < 550). Which single edit resolves the mismatch at adc = 550? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-independent", title: "Connect a sensor to a programmed output: independent check",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io"],
@@ -626,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student omits `pinMode(6, OUTPUT);` from `setup()`, leaving pin D6 in its default `INPUT` mode. What electrical behavior occurs when `digitalWrite(6, HIGH)` executes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student omits `pinMode(6, OUTPUT);` from `setup()`, leaving pin D6 in its default `INPUT` mode. What electrical behavior occurs when `digitalWrite(6, HIGH)` executes? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student omits `pinMode(6, OUTPUT);` from `setup()`, leaving pin D6 in its default `INPUT` mode. What electrical behavior occurs when `digitalWrite(6, HIGH)` executes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, suppose a student omits `pinMode(6, OUTPUT);` from `setup()`, leaving pin D6 in its default `INPUT` mode. What electrical behavior occurs when `digitalWrite(6, HIGH)` executes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-match", title: "Connect a sensor to a programmed output: sort and match",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io"],
@@ -644,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Match each hardware or firmware element of the terrarium controller to its verified engineering role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each hardware or firmware element of the terrarium controller to its verified engineering role. Tap, slide, or name each matching pair.",
-    "Match each hardware or firmware element of the terrarium controller to its verified engineering role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, match each hardware or firmware element of the terrarium controller to its verified engineering role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-check", title: "Connect a sensor to a programmed output: formative check",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io","rubric-cards"],
@@ -657,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "On a 5.00 V, 10-bit ADC (scale 0 to 1023, ADC ≈ (V / 5.00) * 1023), the humidity sensor outputs 2.75 V. What integer reading does `analogRead(A0)` return, and what state should the corrected controller command? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a 5.00 V, 10-bit ADC (scale 0 to 1023, ADC ≈ (V / 5.00) * 1023), the humidity sensor outputs 2.75 V. What integer reading does `analogRead(A0)` return, and what state should the corrected controller command? Answer with a single key word, number, tap, or card choice.",
-    "On a 5.00 V, 10-bit ADC (scale 0 to 1023, ADC ≈ (V / 5.00) * 1023), the humidity sensor outputs 2.75 V. What integer reading does `analogRead(A0)` return, and what state should the corrected controller command? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, on a 5.00 V, 10-bit ADC (scale 0 to 1023, ADC ≈ (V / 5.00) * 1023), the humidity sensor outputs 2.75 V. What integer reading does `analogRead(A0)` return, and what state should the corrected controller command? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-reteach", title: "Connect a sensor to a programmed output: another way in",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io","steps"],
@@ -669,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Treat embedded code and breadboard wires as one coupled blueprint: a flawless sketch drives nothing if the physical jumper sits on the wrong pin or if `pinMode(..., OUTPUT)` is forgotten. Convert real-world units carefully—on a 10-bit 5.0 V ADC, multiply voltage fraction (V / 5.0) by 1023 to predict the exact integer your `if` statement sees. Then prove your code works by logging the exact three-step boundary (just below, right on, and just above the threshold) alongside the real LED and actuator states. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat embedded code and breadboard wires as one coupled blueprint: a flawless sketch drives nothing if the physical jumper sits on the wrong pin or if `pinMode(..., OUTPUT)` is forgotten. Convert real-world units carefully—on a 10-bit 5.0 V ADC, multiply voltage fraction (V / 5.0) by 1023 to predict the exact integer your `if` statement sees. Then prove your code works by logging the exact three-step boundary (just below, right on, and just above the threshold) alongside the real LED and actuator states. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat embedded code and breadboard wires as one coupled blueprint: a flawless sketch drives nothing if the physical jumper sits on the wrong pin or if `pinMode(..., OUTPUT)` is forgotten. Convert real-world units carefully—on a 10-bit 5.0 V ADC, multiply voltage fraction (V / 5.0) by 1023 to predict the exact integer your `if` statement sees. Then prove your code works by logging the exact three-step boundary (just below, right on, and just above the threshold) alongside the real LED and actuator states. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log mirroring the lesson board while reading aloud; no response is required yet. Say: Treat embedded code and breadboard wires as one coupled blueprint: a flawless sketch drives nothing if the physical jumper sits on the wrong pin or if `pinMode(..., OUTPUT)` is forgotten. Convert real-world units carefully—on a 10-bit 5.0 V ADC, multiply voltage fraction (V / 5.0) by 1023 to predict the exact integer your `if` statement sees. Then prove your code works by logging the exact three-step boundary (just below, right on, and just above the threshold) alongside the real LED and actuator states.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-transfer", title: "Connect a sensor to a programmed output: smart crosswalk pedestrian counter",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g12-transfer","band:9-12"],
@@ -683,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "A student writes bug-free firmware reading an infrared pedestrian detector on `D2` (`INPUT_PULLUP`, LOW when beam breaks) to flash a caution LED on `D9`, yet the wiring diagram and breadboard actually connect the detector to `D4`. Why does the crosswalk prototype stay unresponsive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes bug-free firmware reading an infrared pedestrian detector on `D2` (`INPUT_PULLUP`, LOW when beam breaks) to flash a caution LED on `D9`, yet the wiring diagram and breadboard actually connect the detector to `D4`. Why does the crosswalk prototype stay unresponsive? Answer with a single key word, number, tap, or card choice.",
-    "A student writes bug-free firmware reading an infrared pedestrian detector on `D2` (`INPUT_PULLUP`, LOW when beam breaks) to flash a caution LED on `D9`, yet the wiring diagram and breadboard actually connect the detector to `D4`. Why does the crosswalk prototype stay unresponsive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, a student writes bug-free firmware reading an infrared pedestrian detector on `D2` (`INPUT_PULLUP`, LOW when beam breaks) to flash a caution LED on `D9`, yet the wiring diagram and breadboard actually connect the detector to `D4`. Why does the crosswalk prototype stay unresponsive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
-  remActivity({
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g12-aivo-engineering-12-program-microcontroller-io-show", title: "Connect a sensor to a programmed output: show what you know",
     skillId: S_aivoEngineering12ProgramMicrocontrollerIo, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-12-program-microcontroller-io","rubric-cards","help-cards"],
@@ -697,9 +604,7 @@ const activities: Activity[] = [
   }, [
     "Why does documenting three consecutive boundary readings (549, 550, and 551) verify a programmed threshold better than recording two distant readings like 200 and 800? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does documenting three consecutive boundary readings (549, 550, and 551) verify a programmed threshold better than recording two distant readings like 200 and 800? Answer with a single key word, number, tap, or card choice.",
-    "Why does documenting three consecutive boundary readings (549, 550, and 551) verify a programmed threshold better than recording two distant readings like 200 and 800? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V microcontroller board with 10-bit ADC (0–1023), analog humidity sensor, 470 ohm and 330 ohm resistors, NPN driver transistor, 12 V misting valve with flyback diode, wiring map, and boundary-trace log on the desk, why does documenting three consecutive boundary readings (549, 550, and 551) verify a programmed threshold better than recording two distant readings like 200 and 800? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g12"),
+  ], "9-12", "stem-engineering-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -719,7 +624,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 12 · Skill Lessons · Fall 2026", "9-12", "NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix; capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge; three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 12 · Skill Lessons · Fall 2026", "9-12", "NTC thermistor divider module, comparator/microcontroller control board, logic-level N-channel MOSFET, 1N4001 flyback diode, 12 V / 450 mA exhaust fan, dual visual-audio alert module, and capstone verification matrix; capstone model bridge brief, pre-build truss calculations, basswood and gusset stock, digital mass scale, safety glasses, catch block, hanging loading bucket, and dial deflection gauge; three-stage 9.0 V audio-alert board (oscillator, buffer, speaker driver), digital multimeter, oscilloscope, schematic with test points TP1–TP3, and hypothesis-test troubleshooting log", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

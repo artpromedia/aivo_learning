@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-physical-education-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-physical-education-6-spot-heat-illness", "Recognize a heat concern and get help", "PE and Health · Grade 6 · Skill Lessons · Fall 2026 · Grade 6", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Recognize a heat concern and get help: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a movement, health or safety scenario. They do not include a separately authored accessible routine with evidence tied to the scenario’s specific skill."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-instruction", title: "Use the process for questioning a call: worked example",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls","steps"],
@@ -72,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "In middle-school games, referees and student officials make split-second judgment calls from their sightline on the court or field. Accepting an official's call means resetting your position for the next play immediately without arguing, slamming equipment, or pulling teammates off focus. When a rule genuinely needs clarification, teams use the agreed channel—such as having the designated captain ask one calm, specific question during a dead ball or timeout. Following the agreed channel keeps play safe, fair, and moving for every standing and seated athlete. Follow the worked example step by step; replay or pause any part before continuing.",
     "In middle-school games, referees and student officials make split-second judgment calls from their sightline on the court or field. Accepting an official's call means resetting your position for the next play immediately without arguing, slamming equipment, or pulling teammates off focus. When a rule genuinely needs clarification, teams use the agreed channel—such as having the designated captain ask one calm, specific question during a dead ball or timeout. Following the agreed channel keeps play safe, fair, and moving for every standing and seated athlete. Listen or read along; use a key word, tap, or card when ready.",
-    "In middle-school games, referees and student officials make split-second judgment calls from their sightline on the court or field. Accepting an official's call means resetting your position for the next play immediately without arguing, slamming equipment, or pulling teammates off focus. When a rule genuinely needs clarification, teams use the agreed channel—such as having the designated captain ask one calm, specific question during a dead ball or timeout. Following the agreed channel keeps play safe, fair, and moving for every standing and seated athlete. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards mirroring the lesson board while reading aloud; no response is required yet. Say: In middle-school games, referees and student officials make split-second judgment calls from their sightline on the court or field. Accepting an official's call means resetting your position for the next play immediately without arguing, slamming equipment, or pulling teammates off focus. When a rule genuinely needs clarification, teams use the agreed channel—such as having the designated captain ask one calm, specific question during a dead ball or timeout. Following the agreed channel keeps play safe, fair, and moving for every standing and seated athlete.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-guided", title: "Use the process for questioning a call: guided practice",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "During a 6th-grade floor hockey scrimmage, the student official whistles a high-stick violation against Jordan's team. Jordan thinks the blade stayed below waist level. What follows the class officiating protocol? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a 6th-grade floor hockey scrimmage, the student official whistles a high-stick violation against Jordan's team. Jordan thinks the blade stayed below waist level. What follows the class officiating protocol? Answer with a single key word, number, tap, or card choice.",
-    "During a 6th-grade floor hockey scrimmage, the student official whistles a high-stick violation against Jordan's team. Jordan thinks the blade stayed below waist level. What follows the class officiating protocol? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, during a 6th-grade floor hockey scrimmage, the student official whistles a high-stick violation against Jordan's team. Jordan thinks the blade stayed below waist level. What follows the class officiating protocol? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-independent", title: "Use the process for questioning a call: independent check",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "In seated volleyball, the line judge signals that Maya's serve landed outside the back boundary. Maya believes it touched the tape. Which response maintains sportsmanship and game flow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In seated volleyball, the line judge signals that Maya's serve landed outside the back boundary. Maya believes it touched the tape. Which response maintains sportsmanship and game flow? Answer with a single key word, number, tap, or card choice.",
-    "In seated volleyball, the line judge signals that Maya's serve landed outside the back boundary. Maya believes it touched the tape. Which response maintains sportsmanship and game flow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, in seated volleyball, the line judge signals that Maya's serve landed outside the back boundary. Maya believes it touched the tape. Which response maintains sportsmanship and game flow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-match", title: "Use the process for questioning a call: sort and match",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each game moment after a disputed whistle to whether it uses the agreed officiating channel or disrupts play. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each game moment after a disputed whistle to whether it uses the agreed officiating channel or disrupts play. Tap, slide, or name each matching pair.",
-    "Match each game moment after a disputed whistle to whether it uses the agreed officiating channel or disrupts play. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, match each game moment after a disputed whistle to whether it uses the agreed officiating channel or disrupts play. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-check", title: "Use the process for questioning a call: formative check",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Why do middle-school leagues designate a single captain or dead-ball moment for asking an official about a rule interpretation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do middle-school leagues designate a single captain or dead-ball moment for asking an official about a rule interpretation? Answer with a single key word, number, tap, or card choice.",
-    "Why do middle-school leagues designate a single captain or dead-ball moment for asking an official about a rule interpretation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, why do middle-school leagues designate a single captain or dead-ball moment for asking an official about a rule interpretation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-reteach", title: "Use the process for questioning a call: another way in",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls","steps"],
@@ -139,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Picture a two-step routine whenever you disagree with a whistle: Reset first, Question through the channel second. Even professional referees occasionally miss an angle, and arguing during live play almost never reverses a call—it only costs your team defensive position and raises tension. Whether you communicate by voice, hand signal, or an AAC phrase card, pausing to breathe, returning to your assignment, and using the team's agreed check-in moment protects both fairness and respect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a two-step routine whenever you disagree with a whistle: Reset first, Question through the channel second. Even professional referees occasionally miss an angle, and arguing during live play almost never reverses a call—it only costs your team defensive position and raises tension. Whether you communicate by voice, hand signal, or an AAC phrase card, pausing to breathe, returning to your assignment, and using the team's agreed check-in moment protects both fairness and respect. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a two-step routine whenever you disagree with a whistle: Reset first, Question through the channel second. Even professional referees occasionally miss an angle, and arguing during live play almost never reverses a call—it only costs your team defensive position and raises tension. Whether you communicate by voice, hand signal, or an AAC phrase card, pausing to breathe, returning to your assignment, and using the team's agreed check-in moment protects both fairness and respect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a two-step routine whenever you disagree with a whistle: Reset first, Question through the channel second. Even professional referees occasionally miss an angle, and arguing during live play almost never reverses a call—it only costs your team defensive position and raises tension. Whether you communicate by voice, hand signal, or an AAC phrase card, pausing to breathe, returning to your assignment, and using the team's agreed check-in moment protects both fairness and respect.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-transfer", title: "Use the process for questioning a call: community youth soccer match",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "In a weekend recreation match, the referee awards a throw-in to the other team even though Devon saw the ball deflect off an opponent's shin. What is Devon's most effective next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a weekend recreation match, the referee awards a throw-in to the other team even though Devon saw the ball deflect off an opponent's shin. What is Devon's most effective next move? Answer with a single key word, number, tap, or card choice.",
-    "In a weekend recreation match, the referee awards a throw-in to the other team even though Devon saw the ball deflect off an opponent's shin. What is Devon's most effective next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, in a weekend recreation match, the referee awards a throw-in to the other team even though Devon saw the ball deflect off an opponent's shin. What is Devon's most effective next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-accept-official-calls-show", title: "Use the process for questioning a call: show what you know",
     skillId: S_aivoPhysicalEducation6AcceptOfficialCalls, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-accept-official-calls","rubric-cards","help-cards"],
@@ -167,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "During a wheelchair basketball unit, two players collide near the key and the official calls a blocking foul on Sofia's team. Sofia wants clarity on how much lane space defenders must give. Which action fits the agreed protocol? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a wheelchair basketball unit, two players collide near the key and the official calls a blocking foul on Sofia's team. Sofia wants clarity on how much lane space defenders must give. Which action fits the agreed protocol? Answer with a single key word, number, tap, or card choice.",
-    "During a wheelchair basketball unit, two players collide near the key and the official calls a blocking foul on Sofia's team. Sofia wants clarity on how much lane space defenders must give. Which action fits the agreed protocol? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards on the desk, during a wheelchair basketball unit, two players collide near the key and the official calls a blocking foul on Sofia's team. Sofia wants clarity on how much lane space defenders must give. Which action fits the agreed protocol? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-instruction", title: "Test which coping choices fit: worked example",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu","steps"],
@@ -179,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "A personal coping menu works like a realistic toolkit of five concrete strategies you can actually reach for when pressure climbs—not just a generic poster list. Building a useful menu means picking five varied options that fit real school and home moments, such as paced breathing, stepping to get water, sketching in a margin, stretching shoulders while seated, or texting a parent after school. Keeping brief private check-ins on which tool you actually used—and how your body felt afterward—shows which options truly help in different situations. Follow the worked example step by step; replay or pause any part before continuing.",
     "A personal coping menu works like a realistic toolkit of five concrete strategies you can actually reach for when pressure climbs—not just a generic poster list. Building a useful menu means picking five varied options that fit real school and home moments, such as paced breathing, stepping to get water, sketching in a margin, stretching shoulders while seated, or texting a parent after school. Keeping brief private check-ins on which tool you actually used—and how your body felt afterward—shows which options truly help in different situations. Listen or read along; use a key word, tap, or card when ready.",
-    "A personal coping menu works like a realistic toolkit of five concrete strategies you can actually reach for when pressure climbs—not just a generic poster list. Building a useful menu means picking five varied options that fit real school and home moments, such as paced breathing, stepping to get water, sketching in a margin, stretching shoulders while seated, or texting a parent after school. Keeping brief private check-ins on which tool you actually used—and how your body felt afterward—shows which options truly help in different situations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards mirroring the lesson board while reading aloud; no response is required yet. Say: A personal coping menu works like a realistic toolkit of five concrete strategies you can actually reach for when pressure climbs—not just a generic poster list. Building a useful menu means picking five varied options that fit real school and home moments, such as paced breathing, stepping to get water, sketching in a margin, stretching shoulders while seated, or texting a parent after school. Keeping brief private check-ins on which tool you actually used—and how your body felt afterward—shows which options truly help in different situations.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-guided", title: "Test which coping choices fit: guided practice",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu","steps"],
@@ -192,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Tessa wants a five-strategy coping menu she can use during busy school days. Right now four of her five slots require going home to take a nap or play a console game. How should she strengthen her menu? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa wants a five-strategy coping menu she can use during busy school days. Right now four of her five slots require going home to take a nap or play a console game. How should she strengthen her menu? Answer with a single key word, number, tap, or card choice.",
-    "Tessa wants a five-strategy coping menu she can use during busy school days. Right now four of her five slots require going home to take a nap or play a console game. How should she strengthen her menu? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, tessa wants a five-strategy coping menu she can use during busy school days. Right now four of her five slots require going home to take a nap or play a console game. How should she strengthen her menu? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-independent", title: "Test which coping choices fit: independent check",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu"],
@@ -206,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "After two weeks of private coping-menu notes, Marcus notices that counting slow exhales helped before math quizzes, whereas squeezing a desk ball worked better during noisy gym transitions. What does his tracking show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After two weeks of private coping-menu notes, Marcus notices that counting slow exhales helped before math quizzes, whereas squeezing a desk ball worked better during noisy gym transitions. What does his tracking show? Answer with a single key word, number, tap, or card choice.",
-    "After two weeks of private coping-menu notes, Marcus notices that counting slow exhales helped before math quizzes, whereas squeezing a desk ball worked better during noisy gym transitions. What does his tracking show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, after two weeks of private coping-menu notes, Marcus notices that counting slow exhales helped before math quizzes, whereas squeezing a desk ball worked better during noisy gym transitions. What does his tracking show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-match", title: "Test which coping choices fit: sort and match",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu"],
@@ -225,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Match each coping-menu tool to the school or home setting where a student can realistically use it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each coping-menu tool to the school or home setting where a student can realistically use it. Tap, slide, or name each matching pair.",
-    "Match each coping-menu tool to the school or home setting where a student can realistically use it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, match each coping-menu tool to the school or home setting where a student can realistically use it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-check", title: "Test which coping choices fit: formative check",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu","rubric-cards"],
@@ -239,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Why is tracking which coping strategies you actually use—rather than just listing five ideas once—the key step in building a personal menu? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is tracking which coping strategies you actually use—rather than just listing five ideas once—the key step in building a personal menu? Answer with a single key word, number, tap, or card choice.",
-    "Why is tracking which coping strategies you actually use—rather than just listing five ideas once—the key step in building a personal menu? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, why is tracking which coping strategies you actually use—rather than just listing five ideas once—the key step in building a personal menu? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-reteach", title: "Test which coping choices fit: another way in",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu","steps"],
@@ -251,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Think of a coping menu like testing running shoes or wheelchair gloves: an option might sound great on paper, yet feel awkward in the actual moment. Start by choosing five simple tools that work across different places—classroom, locker hallway, activity space, and home. After trying one during a real tight spot, jot a quick private symbol or sentence noting whether it lowered tension even slightly; if a tool sits unused for two weeks, replace it with one you will genuinely try. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a coping menu like testing running shoes or wheelchair gloves: an option might sound great on paper, yet feel awkward in the actual moment. Start by choosing five simple tools that work across different places—classroom, locker hallway, activity space, and home. After trying one during a real tight spot, jot a quick private symbol or sentence noting whether it lowered tension even slightly; if a tool sits unused for two weeks, replace it with one you will genuinely try. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a coping menu like testing running shoes or wheelchair gloves: an option might sound great on paper, yet feel awkward in the actual moment. Start by choosing five simple tools that work across different places—classroom, locker hallway, activity space, and home. After trying one during a real tight spot, jot a quick private symbol or sentence noting whether it lowered tension even slightly; if a tool sits unused for two weeks, replace it with one you will genuinely try. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a coping menu like testing running shoes or wheelchair gloves: an option might sound great on paper, yet feel awkward in the actual moment. Start by choosing five simple tools that work across different places—classroom, locker hallway, activity space, and home. After trying one during a real tight spot, jot a quick private symbol or sentence noting whether it lowered tension even slightly; if a tool sits unused for two weeks, replace it with one you will genuinely try.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-transfer", title: "Test which coping choices fit: before a band audition",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -266,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "Nadia is waiting outside the music room before an audition and feels her shoulders tightening. Her menu includes a 20-minute bike ride, slow shoulder drops, humming a warm-up scale, journaling at home, and sipping cool water. Which pair of tools fits this exact hallway moment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia is waiting outside the music room before an audition and feels her shoulders tightening. Her menu includes a 20-minute bike ride, slow shoulder drops, humming a warm-up scale, journaling at home, and sipping cool water. Which pair of tools fits this exact hallway moment? Answer with a single key word, number, tap, or card choice.",
-    "Nadia is waiting outside the music room before an audition and feels her shoulders tightening. Her menu includes a 20-minute bike ride, slow shoulder drops, humming a warm-up scale, journaling at home, and sipping cool water. Which pair of tools fits this exact hallway moment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, nadia is waiting outside the music room before an audition and feels her shoulders tightening. Her menu includes a 20-minute bike ride, slow shoulder drops, humming a warm-up scale, journaling at home, and sipping cool water. Which pair of tools fits this exact hallway moment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-build-coping-menu-show", title: "Test which coping choices fit: show what you know",
     skillId: S_aivoPhysicalEducation6BuildCopingMenu, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-build-coping-menu","rubric-cards","help-cards"],
@@ -281,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "A 6th-grade student reviews a month of private coping-menu notes and sees that two of the five listed strategies were never used once because they took too much setup time. What is the most practical update to make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 6th-grade student reviews a month of private coping-menu notes and sees that two of the five listed strategies were never used once because they took too much setup time. What is the most practical update to make? Answer with a single key word, number, tap, or card choice.",
-    "A 6th-grade student reviews a month of private coping-menu notes and sees that two of the five listed strategies were never used once because they took too much setup time. What is the most practical update to make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards on the desk, a 6th-grade student reviews a month of private coping-menu notes and sees that two of the five listed strategies were never used once because they took too much setup time. What is the most practical update to make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-instruction", title: "Change between deep and short shots: worked example",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement","steps"],
@@ -292,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "In net games like badminton, pickleball, seated volleyball, and table tennis, hitting every shot to the middle makes an opponent's job easy because they barely have to move. Alternating deep shots near the baseline with short drop shots near the net forces your opponent to travel forward and backward, opening unguarded court space on the next ball. Watch where your opponent stands before contact: when they camp close to the net, send a high deep clear over them; when they retreat to the back line, place a gentle short shot just over the tape. Follow the worked example step by step; replay or pause any part before continuing.",
     "In net games like badminton, pickleball, seated volleyball, and table tennis, hitting every shot to the middle makes an opponent's job easy because they barely have to move. Alternating deep shots near the baseline with short drop shots near the net forces your opponent to travel forward and backward, opening unguarded court space on the next ball. Watch where your opponent stands before contact: when they camp close to the net, send a high deep clear over them; when they retreat to the back line, place a gentle short shot just over the tape. Listen or read along; use a key word, tap, or card when ready.",
-    "In net games like badminton, pickleball, seated volleyball, and table tennis, hitting every shot to the middle makes an opponent's job easy because they barely have to move. Alternating deep shots near the baseline with short drop shots near the net forces your opponent to travel forward and backward, opening unguarded court space on the next ball. Watch where your opponent stands before contact: when they camp close to the net, send a high deep clear over them; when they retreat to the back line, place a gentle short shot just over the tape. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape mirroring the lesson board while reading aloud; no response is required yet. Say: In net games like badminton, pickleball, seated volleyball, and table tennis, hitting every shot to the middle makes an opponent's job easy because they barely have to move. Alternating deep shots near the baseline with short drop shots near the net forces your opponent to travel forward and backward, opening unguarded court space on the next ball. Watch where your opponent stands before contact: when they camp close to the net, send a high deep clear over them; when they retreat to the back line, place a gentle short shot just over the tape.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-guided", title: "Change between deep and short shots: guided practice",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement","steps"],
@@ -304,10 +271,8 @@ const activities: Activity[] = [
   }, [
     "During a pickleball rally, Andre notices his opponent has stepped all the way back behind the baseline waiting for another hard drive. Which placement creates the biggest spatial challenge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a pickleball rally, Andre notices his opponent has stepped all the way back behind the baseline waiting for another hard drive. Which placement creates the biggest spatial challenge? Answer with a single key word, number, tap, or card choice.",
-    "During a pickleball rally, Andre notices his opponent has stepped all the way back behind the baseline waiting for another hard drive. Which placement creates the biggest spatial challenge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, during a pickleball rally, Andre notices his opponent has stepped all the way back behind the baseline waiting for another hard drive. Which placement creates the biggest spatial challenge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-independent", title: "Change between deep and short shots: independent check",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement"],
@@ -317,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "In a badminton doubles drill, both opponents crowd near the front service line expecting short taps. Where should Priya aim her next shot to push them out of position? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a badminton doubles drill, both opponents crowd near the front service line expecting short taps. Where should Priya aim her next shot to push them out of position? Answer with a single key word, number, tap, or card choice.",
-    "In a badminton doubles drill, both opponents crowd near the front service line expecting short taps. Where should Priya aim her next shot to push them out of position? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, in a badminton doubles drill, both opponents crowd near the front service line expecting short taps. Where should Priya aim her next shot to push them out of position? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-match", title: "Change between deep and short shots: sort and match",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement"],
@@ -335,10 +298,8 @@ const activities: Activity[] = [
   }, [
     "Match each opponent court position in a net game to the shot placement that opens space. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each opponent court position in a net game to the shot placement that opens space. Tap, slide, or name each matching pair.",
-    "Match each opponent court position in a net game to the shot placement that opens space. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, match each opponent court position in a net game to the shot placement that opens space. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-check", title: "Change between deep and short shots: formative check",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement","rubric-cards"],
@@ -348,10 +309,8 @@ const activities: Activity[] = [
   }, [
     "Why does combining a deep shot followed by a short shot work better than repeating the same deep shot five times in a row? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does combining a deep shot followed by a short shot work better than repeating the same deep shot five times in a row? Answer with a single key word, number, tap, or card choice.",
-    "Why does combining a deep shot followed by a short shot work better than repeating the same deep shot five times in a row? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, why does combining a deep shot followed by a short shot work better than repeating the same deep shot five times in a row? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-reteach", title: "Change between deep and short shots: another way in",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement","steps"],
@@ -359,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "Imagine your opponent's court split into two simple strips: the Front Kitchen near the net and the Back Alley near the baseline. Before your paddle, hand, or seated volley contacts the ball, take a quick glance at which strip is empty. Sending one ball deep pulls the opponent backward; then the Front Kitchen opens wide for a soft touch—just as a short ball pulls them forward so the Back Alley opens behind them. Control and placement beat brute force every time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine your opponent's court split into two simple strips: the Front Kitchen near the net and the Back Alley near the baseline. Before your paddle, hand, or seated volley contacts the ball, take a quick glance at which strip is empty. Sending one ball deep pulls the opponent backward; then the Front Kitchen opens wide for a soft touch—just as a short ball pulls them forward so the Back Alley opens behind them. Control and placement beat brute force every time. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine your opponent's court split into two simple strips: the Front Kitchen near the net and the Back Alley near the baseline. Before your paddle, hand, or seated volley contacts the ball, take a quick glance at which strip is empty. Sending one ball deep pulls the opponent backward; then the Front Kitchen opens wide for a soft touch—just as a short ball pulls them forward so the Back Alley opens behind them. Control and placement beat brute force every time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine your opponent's court split into two simple strips: the Front Kitchen near the net and the Back Alley near the baseline. Before your paddle, hand, or seated volley contacts the ball, take a quick glance at which strip is empty. Sending one ball deep pulls the opponent backward; then the Front Kitchen opens wide for a soft touch—just as a short ball pulls them forward so the Back Alley opens behind them. Control and placement beat brute force every time.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-transfer", title: "Change between deep and short shots: adapted seated volleyball rally",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -373,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "In a seated volleyball rally, the defending pair scoots close to the net to block a spike. Malik sees wide-open floor behind them near the end line. Which play uses depth placement effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a seated volleyball rally, the defending pair scoots close to the net to block a spike. Malik sees wide-open floor behind them near the end line. Which play uses depth placement effectively? Answer with a single key word, number, tap, or card choice.",
-    "In a seated volleyball rally, the defending pair scoots close to the net to block a spike. Malik sees wide-open floor behind them near the end line. Which play uses depth placement effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, in a seated volleyball rally, the defending pair scoots close to the net to block a spike. Malik sees wide-open floor behind them near the end line. Which play uses depth placement effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-deep-short-placement-show", title: "Change between deep and short shots: show what you know",
     skillId: S_aivoPhysicalEducation6DeepShortPlacement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-deep-short-placement","rubric-cards","help-cards"],
@@ -387,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "During a table-tennis rally, Chloe sends two deep pushes that force her opponent two steps back from the table edge. What shot completes a two-step deep-short sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a table-tennis rally, Chloe sends two deep pushes that force her opponent two steps back from the table edge. What shot completes a two-step deep-short sequence? Answer with a single key word, number, tap, or card choice.",
-    "During a table-tennis rally, Chloe sends two deep pushes that force her opponent two steps back from the table edge. What shot completes a two-step deep-short sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape on the desk, during a table-tennis rally, Chloe sends two deep pushes that force her opponent two steps back from the table edge. What shot completes a two-step deep-short sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-instruction", title: "Put an activity week into four categories: worked example",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt","steps"],
@@ -399,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "The FITT principle gives athletes and everyday movers a clear four-part language for describing any week of physical activity. Frequency tells how many days per week you moved; Intensity describes how hard the effort felt, such as light, moderate, or vigorous; Time records the duration of each session in minutes; and Type names the specific activity mode, like brisk walking, wheelchair basketball, swimming, or seated resistance bands. Breaking a week into these four separate pieces lets you see the whole pattern clearly before ever trying to adjust it. Follow the worked example step by step; replay or pause any part before continuing.",
     "The FITT principle gives athletes and everyday movers a clear four-part language for describing any week of physical activity. Frequency tells how many days per week you moved; Intensity describes how hard the effort felt, such as light, moderate, or vigorous; Time records the duration of each session in minutes; and Type names the specific activity mode, like brisk walking, wheelchair basketball, swimming, or seated resistance bands. Breaking a week into these four separate pieces lets you see the whole pattern clearly before ever trying to adjust it. Listen or read along; use a key word, tap, or card when ready.",
-    "The FITT principle gives athletes and everyday movers a clear four-part language for describing any week of physical activity. Frequency tells how many days per week you moved; Intensity describes how hard the effort felt, such as light, moderate, or vigorous; Time records the duration of each session in minutes; and Type names the specific activity mode, like brisk walking, wheelchair basketball, swimming, or seated resistance bands. Breaking a week into these four separate pieces lets you see the whole pattern clearly before ever trying to adjust it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips mirroring the lesson board while reading aloud; no response is required yet. Say: The FITT principle gives athletes and everyday movers a clear four-part language for describing any week of physical activity. Frequency tells how many days per week you moved; Intensity describes how hard the effort felt, such as light, moderate, or vigorous; Time records the duration of each session in minutes; and Type names the specific activity mode, like brisk walking, wheelchair basketball, swimming, or seated resistance bands. Breaking a week into these four separate pieces lets you see the whole pattern clearly before ever trying to adjust it.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-guided", title: "Put an activity week into four categories: guided practice",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt","steps"],
@@ -412,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Elena logs: 'I swam laps at a moderate pace for 30 minutes on Monday, Wednesday, and Friday.' Which FITT part does 'Monday, Wednesday, and Friday (3 days per week)' represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena logs: 'I swam laps at a moderate pace for 30 minutes on Monday, Wednesday, and Friday.' Which FITT part does 'Monday, Wednesday, and Friday (3 days per week)' represent? Answer with a single key word, number, tap, or card choice.",
-    "Elena logs: 'I swam laps at a moderate pace for 30 minutes on Monday, Wednesday, and Friday.' Which FITT part does 'Monday, Wednesday, and Friday (3 days per week)' represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, elena logs: 'I swam laps at a moderate pace for 30 minutes on Monday, Wednesday, and Friday.' Which FITT part does 'Monday, Wednesday, and Friday (3 days per week)' represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-independent", title: "Put an activity week into four categories: independent check",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt"],
@@ -426,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "Devon writes in his activity journal: 'Wheeled the neighborhood trail at a vigorous push where talking in full sentences felt tough, for 25 minutes on 4 days.' Which detail identifies the Intensity component? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon writes in his activity journal: 'Wheeled the neighborhood trail at a vigorous push where talking in full sentences felt tough, for 25 minutes on 4 days.' Which detail identifies the Intensity component? Answer with a single key word, number, tap, or card choice.",
-    "Devon writes in his activity journal: 'Wheeled the neighborhood trail at a vigorous push where talking in full sentences felt tough, for 25 minutes on 4 days.' Which detail identifies the Intensity component? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, devon writes in his activity journal: 'Wheeled the neighborhood trail at a vigorous push where talking in full sentences felt tough, for 25 minutes on 4 days.' Which detail identifies the Intensity component? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-match", title: "Put an activity week into four categories: sort and match",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt"],
@@ -445,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from a 6th-grade weekly activity summary to its exact FITT category. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from a 6th-grade weekly activity summary to its exact FITT category. Tap, slide, or name each matching pair.",
-    "Match each detail from a 6th-grade weekly activity summary to its exact FITT category. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, match each detail from a 6th-grade weekly activity summary to its exact FITT category. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-check", title: "Put an activity week into four categories: formative check",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt","rubric-cards"],
@@ -459,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Sam wrote only 'Played soccer this week' on an activity log. Which FITT components are still missing from that description? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sam wrote only 'Played soccer this week' on an activity log. Which FITT components are still missing from that description? Answer with a single key word, number, tap, or card choice.",
-    "Sam wrote only 'Played soccer this week' on an activity log. Which FITT components are still missing from that description? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, sam wrote only 'Played soccer this week' on an activity log. Which FITT components are still missing from that description? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-reteach", title: "Put an activity week into four categories: another way in",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt","steps"],
@@ -471,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "Use four quick questions to sort any activity description without mixing up the letters: F asks 'How many days?' (Frequency), I asks 'How hard did it feel?' (Intensity), T-one asks 'How many minutes?' (Time), and T-two asks 'Which kind of movement?' (Type). Watch out for the two T words: Time is always a length of minutes or hours, while Type is the activity name itself, such as cycling, yoga, or adaptive floor hockey. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use four quick questions to sort any activity description without mixing up the letters: F asks 'How many days?' (Frequency), I asks 'How hard did it feel?' (Intensity), T-one asks 'How many minutes?' (Time), and T-two asks 'Which kind of movement?' (Type). Watch out for the two T words: Time is always a length of minutes or hours, while Type is the activity name itself, such as cycling, yoga, or adaptive floor hockey. Listen or read along; use a key word, tap, or card when ready.",
-    "Use four quick questions to sort any activity description without mixing up the letters: F asks 'How many days?' (Frequency), I asks 'How hard did it feel?' (Intensity), T-one asks 'How many minutes?' (Time), and T-two asks 'Which kind of movement?' (Type). Watch out for the two T words: Time is always a length of minutes or hours, while Type is the activity name itself, such as cycling, yoga, or adaptive floor hockey. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips mirroring the lesson board while reading aloud; no response is required yet. Say: Use four quick questions to sort any activity description without mixing up the letters: F asks 'How many days?' (Frequency), I asks 'How hard did it feel?' (Intensity), T-one asks 'How many minutes?' (Time), and T-two asks 'Which kind of movement?' (Type). Watch out for the two T words: Time is always a length of minutes or hours, while Type is the activity name itself, such as cycling, yoga, or adaptive floor hockey.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-transfer", title: "Put an activity week into four categories: after-school dance club log",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -486,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Liam attends dance club every Tuesday and Thursday for 45 minutes of moderate-to-vigorous choreography. Which entry accurately labels all four FITT parts for his club week? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam attends dance club every Tuesday and Thursday for 45 minutes of moderate-to-vigorous choreography. Which entry accurately labels all four FITT parts for his club week? Answer with a single key word, number, tap, or card choice.",
-    "Liam attends dance club every Tuesday and Thursday for 45 minutes of moderate-to-vigorous choreography. Which entry accurately labels all four FITT parts for his club week? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, liam attends dance club every Tuesday and Thursday for 45 minutes of moderate-to-vigorous choreography. Which entry accurately labels all four FITT parts for his club week? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-describe-week-fitt-show", title: "Put an activity week into four categories: show what you know",
     skillId: S_aivoPhysicalEducation6DescribeWeekFitt, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-describe-week-fitt","rubric-cards","help-cards"],
@@ -501,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "A student describes her week: 'Four days of seated resistance-band circuits for 20 minutes at a moderate effort, plus two days of brisk dog walking for 30 minutes.' Which statement accurately distinguishes Time from Type in her log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student describes her week: 'Four days of seated resistance-band circuits for 20 minutes at a moderate effort, plus two days of brisk dog walking for 30 minutes.' Which statement accurately distinguishes Time from Type in her log? Answer with a single key word, number, tap, or card choice.",
-    "A student describes her week: 'Four days of seated resistance-band circuits for 20 minutes at a moderate effort, plus two days of brisk dog walking for 30 minutes.' Which statement accurately distinguishes Time from Type in her log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a FITT breakdown reference chart, weekly movement-log cards, and color-coded sorting chips on the desk, a student describes her week: 'Four days of seated resistance-band circuits for 20 minutes at a moderate effort, plus two days of brisk dog walking for 30 minutes.' Which statement accurately distinguishes Time from Type in her log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-instruction", title: "Explain three jobs food can do: worked example",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients","steps"],
@@ -512,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "Food supplies three energy-providing macronutrients—carbohydrates, protein, and fat—and each plays a distinct job in supporting movement and adolescent growth. Carbohydrates from foods like rice, oats, tortillas, fruit, and whole-grain bread break down into glucose, the body's most ready fuel for working muscles and brain focus. Protein from beans, tofu, eggs, fish, yogurt, poultry, or lentils provides amino acids that build and repair muscles, skin, and tissues as you grow. Dietary fats from olive oil, avocado, nuts, seeds, and fish supply concentrated long-term energy, insulate organs, and help your body absorb key vitamins. Follow the worked example step by step; replay or pause any part before continuing.",
     "Food supplies three energy-providing macronutrients—carbohydrates, protein, and fat—and each plays a distinct job in supporting movement and adolescent growth. Carbohydrates from foods like rice, oats, tortillas, fruit, and whole-grain bread break down into glucose, the body's most ready fuel for working muscles and brain focus. Protein from beans, tofu, eggs, fish, yogurt, poultry, or lentils provides amino acids that build and repair muscles, skin, and tissues as you grow. Dietary fats from olive oil, avocado, nuts, seeds, and fish supply concentrated long-term energy, insulate organs, and help your body absorb key vitamins. Listen or read along; use a key word, tap, or card when ready.",
-    "Food supplies three energy-providing macronutrients—carbohydrates, protein, and fat—and each plays a distinct job in supporting movement and adolescent growth. Carbohydrates from foods like rice, oats, tortillas, fruit, and whole-grain bread break down into glucose, the body's most ready fuel for working muscles and brain focus. Protein from beans, tofu, eggs, fish, yogurt, poultry, or lentils provides amino acids that build and repair muscles, skin, and tissues as you grow. Dietary fats from olive oil, avocado, nuts, seeds, and fish supply concentrated long-term energy, insulate organs, and help your body absorb key vitamins. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Food supplies three energy-providing macronutrients—carbohydrates, protein, and fat—and each plays a distinct job in supporting movement and adolescent growth. Carbohydrates from foods like rice, oats, tortillas, fruit, and whole-grain bread break down into glucose, the body's most ready fuel for working muscles and brain focus. Protein from beans, tofu, eggs, fish, yogurt, poultry, or lentils provides amino acids that build and repair muscles, skin, and tissues as you grow. Dietary fats from olive oil, avocado, nuts, seeds, and fish supply concentrated long-term energy, insulate organs, and help your body absorb key vitamins.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-guided", title: "Explain three jobs food can do: guided practice",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients","steps"],
@@ -524,10 +459,8 @@ const activities: Activity[] = [
   }, [
     "Before an afternoon soccer practice, Maya eats brown rice, black beans, and sliced avocado. Which macronutrient in the rice provides her muscles' most ready source of quick-access energy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before an afternoon soccer practice, Maya eats brown rice, black beans, and sliced avocado. Which macronutrient in the rice provides her muscles' most ready source of quick-access energy? Answer with a single key word, number, tap, or card choice.",
-    "Before an afternoon soccer practice, Maya eats brown rice, black beans, and sliced avocado. Which macronutrient in the rice provides her muscles' most ready source of quick-access energy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, before an afternoon soccer practice, Maya eats brown rice, black beans, and sliced avocado. Which macronutrient in the rice provides her muscles' most ready source of quick-access energy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-independent", title: "Explain three jobs food can do: independent check",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients"],
@@ -537,10 +470,8 @@ const activities: Activity[] = [
   }, [
     "After a week of growing taller and completing adaptive strength stations, why does a 6th-grade student need regular sources of protein such as lentils, eggs, tofu, or chicken? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a week of growing taller and completing adaptive strength stations, why does a 6th-grade student need regular sources of protein such as lentils, eggs, tofu, or chicken? Answer with a single key word, number, tap, or card choice.",
-    "After a week of growing taller and completing adaptive strength stations, why does a 6th-grade student need regular sources of protein such as lentils, eggs, tofu, or chicken? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, after a week of growing taller and completing adaptive strength stations, why does a 6th-grade student need regular sources of protein such as lentils, eggs, tofu, or chicken? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-match", title: "Explain three jobs food can do: sort and match",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients"],
@@ -555,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "Match each macronutrient job to the nutrient primarily responsible for that role in the body. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each macronutrient job to the nutrient primarily responsible for that role in the body. Tap, slide, or name each matching pair.",
-    "Match each macronutrient job to the nutrient primarily responsible for that role in the body. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, match each macronutrient job to the nutrient primarily responsible for that role in the body. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-check", title: "Explain three jobs food can do: formative check",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients","rubric-cards"],
@@ -568,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "A classmate claims students should eliminate all fat from meals to stay healthy. Based on nutrition science, what is accurate about dietary fat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate claims students should eliminate all fat from meals to stay healthy. Based on nutrition science, what is accurate about dietary fat? Answer with a single key word, number, tap, or card choice.",
-    "A classmate claims students should eliminate all fat from meals to stay healthy. Based on nutrition science, what is accurate about dietary fat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, a classmate claims students should eliminate all fat from meals to stay healthy. Based on nutrition science, what is accurate about dietary fat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-reteach", title: "Explain three jobs food can do: another way in",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients","steps"],
@@ -579,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Think of a balanced meal as a three-person crew working together rather than 'good' versus 'bad' foods. Carbohydrates are the fuel crew keeping your legs, arms, and brain powered right now. Protein is the repair-and-build crew patching muscles after activity and supporting adolescent growth. Fats are the steady-reserve and delivery crew storing long-lasting energy and carrying vitamins your body cannot absorb without fat—so meals work best when all three show up across your day. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a balanced meal as a three-person crew working together rather than 'good' versus 'bad' foods. Carbohydrates are the fuel crew keeping your legs, arms, and brain powered right now. Protein is the repair-and-build crew patching muscles after activity and supporting adolescent growth. Fats are the steady-reserve and delivery crew storing long-lasting energy and carrying vitamins your body cannot absorb without fat—so meals work best when all three show up across your day. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a balanced meal as a three-person crew working together rather than 'good' versus 'bad' foods. Carbohydrates are the fuel crew keeping your legs, arms, and brain powered right now. Protein is the repair-and-build crew patching muscles after activity and supporting adolescent growth. Fats are the steady-reserve and delivery crew storing long-lasting energy and carrying vitamins your body cannot absorb without fat—so meals work best when all three show up across your day. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a balanced meal as a three-person crew working together rather than 'good' versus 'bad' foods. Carbohydrates are the fuel crew keeping your legs, arms, and brain powered right now. Protein is the repair-and-build crew patching muscles after activity and supporting adolescent growth. Fats are the steady-reserve and delivery crew storing long-lasting energy and carrying vitamins your body cannot absorb without fat—so meals work best when all three show up across your day.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-transfer", title: "Explain three jobs food can do: school cafeteria lunch tray",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -593,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "At lunch, Omar builds a tray with a whole-wheat pita, hummus made from chickpeas and sesame tahini, grilled chicken strips, and orange slices. How do these foods cover all three energy nutrients? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At lunch, Omar builds a tray with a whole-wheat pita, hummus made from chickpeas and sesame tahini, grilled chicken strips, and orange slices. How do these foods cover all three energy nutrients? Answer with a single key word, number, tap, or card choice.",
-    "At lunch, Omar builds a tray with a whole-wheat pita, hummus made from chickpeas and sesame tahini, grilled chicken strips, and orange slices. How do these foods cover all three energy nutrients? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, at lunch, Omar builds a tray with a whole-wheat pita, hummus made from chickpeas and sesame tahini, grilled chicken strips, and orange slices. How do these foods cover all three energy nutrients? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-explain-energy-nutrients-show", title: "Explain three jobs food can do: show what you know",
     skillId: S_aivoPhysicalEducation6ExplainEnergyNutrients, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-explain-energy-nutrients","rubric-cards","help-cards"],
@@ -607,10 +530,8 @@ const activities: Activity[] = [
   }, [
     "A 6th-grade health poster asks students to explain how carbohydrates, protein, and fat each help an active middle schooler. Which summary gets all three jobs right? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 6th-grade health poster asks students to explain how carbohydrates, protein, and fat each help an active middle schooler. Which summary gets all three jobs right? Answer with a single key word, number, tap, or card choice.",
-    "A 6th-grade health poster asks students to explain how carbohydrates, protein, and fat each help an active middle schooler. Which summary gets all three jobs right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a macronutrient role chart, culturally diverse meal photo cards, and nutrient-function matching tiles on the desk, a 6th-grade health poster asks students to explain how carbohydrates, protein, and fat each help an active middle schooler. Which summary gets all three jobs right? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-instruction", title: "Check protective gear for the activity: worked example",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear","steps"],
@@ -618,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Protective gear only lowers injury risk when you match the equipment to the specific activity and check its fit cues before play begins. A bike or skate helmet should sit level—about two fingers above your eyebrows—with side straps forming a snug V under each ear and a chin strap tight enough that only one or two fingers slide underneath. Shin guards belong tucked securely over the front shinbone from just below the knee to above the ankle, and a mouthguard should stay seated comfortably over the upper teeth without blocking normal breathing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Protective gear only lowers injury risk when you match the equipment to the specific activity and check its fit cues before play begins. A bike or skate helmet should sit level—about two fingers above your eyebrows—with side straps forming a snug V under each ear and a chin strap tight enough that only one or two fingers slide underneath. Shin guards belong tucked securely over the front shinbone from just below the knee to above the ankle, and a mouthguard should stay seated comfortably over the upper teeth without blocking normal breathing. Listen or read along; use a key word, tap, or card when ready.",
-    "Protective gear only lowers injury risk when you match the equipment to the specific activity and check its fit cues before play begins. A bike or skate helmet should sit level—about two fingers above your eyebrows—with side straps forming a snug V under each ear and a chin strap tight enough that only one or two fingers slide underneath. Shin guards belong tucked securely over the front shinbone from just below the knee to above the ankle, and a mouthguard should stay seated comfortably over the upper teeth without blocking normal breathing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Protective gear only lowers injury risk when you match the equipment to the specific activity and check its fit cues before play begins. A bike or skate helmet should sit level—about two fingers above your eyebrows—with side straps forming a snug V under each ear and a chin strap tight enough that only one or two fingers slide underneath. Shin guards belong tucked securely over the front shinbone from just below the knee to above the ankle, and a mouthguard should stay seated comfortably over the upper teeth without blocking normal breathing.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-guided", title: "Check protective gear for the activity: guided practice",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear","steps"],
@@ -630,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "Before rolling onto the neighborhood bike path, Leo tilts his helmet far back so his entire forehead is bare and leaves the chin strap dangling loosely. Which fit adjustment protects him properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before rolling onto the neighborhood bike path, Leo tilts his helmet far back so his entire forehead is bare and leaves the chin strap dangling loosely. Which fit adjustment protects him properly? Answer with a single key word, number, tap, or card choice.",
-    "Before rolling onto the neighborhood bike path, Leo tilts his helmet far back so his entire forehead is bare and leaves the chin strap dangling loosely. Which fit adjustment protects him properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, before rolling onto the neighborhood bike path, Leo tilts his helmet far back so his entire forehead is bare and leaves the chin strap dangling loosely. Which fit adjustment protects him properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-independent", title: "Check protective gear for the activity: independent check",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear"],
@@ -643,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "Ari is joining a middle-school soccer scrimmage and grabs a pair of hockey elbow pads instead of shin guards. Why is selecting activity-specific protective gear important? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ari is joining a middle-school soccer scrimmage and grabs a pair of hockey elbow pads instead of shin guards. Why is selecting activity-specific protective gear important? Answer with a single key word, number, tap, or card choice.",
-    "Ari is joining a middle-school soccer scrimmage and grabs a pair of hockey elbow pads instead of shin guards. Why is selecting activity-specific protective gear important? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, ari is joining a middle-school soccer scrimmage and grabs a pair of hockey elbow pads instead of shin guards. Why is selecting activity-specific protective gear important? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-match", title: "Check protective gear for the activity: sort and match",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear"],
@@ -661,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Match each protective gear item to its key pre-activity fit check. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each protective gear item to its key pre-activity fit check. Tap, slide, or name each matching pair.",
-    "Match each protective gear item to its key pre-activity fit check. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, match each protective gear item to its key pre-activity fit check. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-check", title: "Check protective gear for the activity: formative check",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear","rubric-cards"],
@@ -674,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "During a warm-up check, Maya shakes her head gently and her helmet slides sideways over one eye. What does that fit check tell her to do before riding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a warm-up check, Maya shakes her head gently and her helmet slides sideways over one eye. What does that fit check tell her to do before riding? Answer with a single key word, number, tap, or card choice.",
-    "During a warm-up check, Maya shakes her head gently and her helmet slides sideways over one eye. What does that fit check tell her to do before riding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, during a warm-up check, Maya shakes her head gently and her helmet slides sideways over one eye. What does that fit check tell her to do before riding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-reteach", title: "Check protective gear for the activity: another way in",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick 3-check routine before any wheeled, contact, or striking activity: Right Gear, Right Spot, Snug Check. First, match the gear to the real impact risk—helmet and wrist guards for skating, shin guards for soccer, eye guards for racquet sports, or padded gloves for wheelchair court sports. Next, place the piece squarely over the bone or joint it protects. Finally, test that it stays put when you nod, bend, or breathe naturally without pinching or slipping. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a quick 3-check routine before any wheeled, contact, or striking activity: Right Gear, Right Spot, Snug Check. First, match the gear to the real impact risk—helmet and wrist guards for skating, shin guards for soccer, eye guards for racquet sports, or padded gloves for wheelchair court sports. Next, place the piece squarely over the bone or joint it protects. Finally, test that it stays put when you nod, bend, or breathe naturally without pinching or slipping. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a quick 3-check routine before any wheeled, contact, or striking activity: Right Gear, Right Spot, Snug Check. First, match the gear to the real impact risk—helmet and wrist guards for skating, shin guards for soccer, eye guards for racquet sports, or padded gloves for wheelchair court sports. Next, place the piece squarely over the bone or joint it protects. Finally, test that it stays put when you nod, bend, or breathe naturally without pinching or slipping. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run a quick 3-check routine before any wheeled, contact, or striking activity: Right Gear, Right Spot, Snug Check. First, match the gear to the real impact risk—helmet and wrist guards for skating, shin guards for soccer, eye guards for racquet sports, or padded gloves for wheelchair court sports. Next, place the piece squarely over the bone or joint it protects. Finally, test that it stays put when you nod, bend, or breathe naturally without pinching or slipping.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-transfer", title: "Check protective gear for the activity: community skatepark ramp session",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -699,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Devon is packing for an afternoon adaptive skateboarding session at the local park. Which gear set and fit check prepares him best before dropping in? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon is packing for an afternoon adaptive skateboarding session at the local park. Which gear set and fit check prepares him best before dropping in? Answer with a single key word, number, tap, or card choice.",
-    "Devon is packing for an afternoon adaptive skateboarding session at the local park. Which gear set and fit check prepares him best before dropping in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, devon is packing for an afternoon adaptive skateboarding session at the local park. Which gear set and fit check prepares him best before dropping in? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-fit-protective-gear-show", title: "Check protective gear for the activity: show what you know",
     skillId: S_aivoPhysicalEducation6FitProtectiveGear, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-fit-protective-gear","rubric-cards","help-cards"],
@@ -713,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "Before a 6th-grade floor hockey game, Coach Vega asks players to inspect protective eye guards and mouthguards. Which inspection catches a safety issue that must be fixed before face-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a 6th-grade floor hockey game, Coach Vega asks players to inspect protective eye guards and mouthguards. Which inspection catches a safety issue that must be fixed before face-off? Answer with a single key word, number, tap, or card choice.",
-    "Before a 6th-grade floor hockey game, Coach Vega asks players to inspect protective eye guards and mouthguards. Which inspection catches a safety issue that must be fixed before face-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a gear-fit checklist poster, sample helmet, shin guards, wrist guards, mouthguard case, and visual cue cards on the desk, before a 6th-grade floor hockey game, Coach Vega asks players to inspect protective eye guards and mouthguards. Which inspection catches a safety issue that must be fixed before face-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-instruction", title: "Read a week's activity against a reference: worked example",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes","steps"],
@@ -725,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "Meeting the 60-minutes-a-day youth movement guideline does not require one nonstop hour of running. Short movement blocks across your whole day—such as a 15-minute morning walk or wheelchair commute, 25 minutes of active PE games, and 20 minutes of after-school dance or seated cardio—add straight together to reach 60 minutes. Keeping an honest one-week activity log lets you total each day's blocks, mark which days met the 60-minute reference, and spot realistic open windows on busier days without judging yourself. Follow the worked example step by step; replay or pause any part before continuing.",
     "Meeting the 60-minutes-a-day youth movement guideline does not require one nonstop hour of running. Short movement blocks across your whole day—such as a 15-minute morning walk or wheelchair commute, 25 minutes of active PE games, and 20 minutes of after-school dance or seated cardio—add straight together to reach 60 minutes. Keeping an honest one-week activity log lets you total each day's blocks, mark which days met the 60-minute reference, and spot realistic open windows on busier days without judging yourself. Listen or read along; use a key word, tap, or card when ready.",
-    "Meeting the 60-minutes-a-day youth movement guideline does not require one nonstop hour of running. Short movement blocks across your whole day—such as a 15-minute morning walk or wheelchair commute, 25 minutes of active PE games, and 20 minutes of after-school dance or seated cardio—add straight together to reach 60 minutes. Keeping an honest one-week activity log lets you total each day's blocks, mark which days met the 60-minute reference, and spot realistic open windows on busier days without judging yourself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Meeting the 60-minutes-a-day youth movement guideline does not require one nonstop hour of running. Short movement blocks across your whole day—such as a 15-minute morning walk or wheelchair commute, 25 minutes of active PE games, and 20 minutes of after-school dance or seated cardio—add straight together to reach 60 minutes. Keeping an honest one-week activity log lets you total each day's blocks, mark which days met the 60-minute reference, and spot realistic open windows on busier days without judging yourself.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-guided", title: "Read a week's activity against a reference: guided practice",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes","steps"],
@@ -738,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "On Tuesday, Malik logs 20 minutes of rolling to school, 25 minutes of PE invasion games, and 15 minutes of evening stretch-and-dance cardio. How does his Tuesday total compare with the 60-minute reference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Tuesday, Malik logs 20 minutes of rolling to school, 25 minutes of PE invasion games, and 15 minutes of evening stretch-and-dance cardio. How does his Tuesday total compare with the 60-minute reference? Answer with a single key word, number, tap, or card choice.",
-    "On Tuesday, Malik logs 20 minutes of rolling to school, 25 minutes of PE invasion games, and 15 minutes of evening stretch-and-dance cardio. How does his Tuesday total compare with the 60-minute reference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, on Tuesday, Malik logs 20 minutes of rolling to school, 25 minutes of PE invasion games, and 15 minutes of evening stretch-and-dance cardio. How does his Tuesday total compare with the 60-minute reference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-independent", title: "Read a week's activity against a reference: independent check",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes"],
@@ -752,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "Look at Hana's four-day log: Monday (35 min + 20 min), Tuesday (30 min + 35 min), Wednesday (20 min + 25 min + 15 min), Thursday (40 min + 10 min). Which days met the 60-minute daily guideline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Hana's four-day log: Monday (35 min + 20 min), Tuesday (30 min + 35 min), Wednesday (20 min + 25 min + 15 min), Thursday (40 min + 10 min). Which days met the 60-minute daily guideline? Answer with a single key word, number, tap, or card choice.",
-    "Look at Hana's four-day log: Monday (35 min + 20 min), Tuesday (30 min + 35 min), Wednesday (20 min + 25 min + 15 min), Thursday (40 min + 10 min). Which days met the 60-minute daily guideline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, look at Hana's four-day log: Monday (35 min + 20 min), Tuesday (30 min + 35 min), Wednesday (20 min + 25 min + 15 min), Thursday (40 min + 10 min). Which days met the 60-minute daily guideline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-match", title: "Read a week's activity against a reference: sort and match",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes"],
@@ -771,10 +670,8 @@ const activities: Activity[] = [
   }, [
     "Match each day's logged movement blocks to the accurate total and comparison with the 60-minute guideline. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each day's logged movement blocks to the accurate total and comparison with the 60-minute guideline. Tap, slide, or name each matching pair.",
-    "Match each day's logged movement blocks to the accurate total and comparison with the 60-minute guideline. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, match each day's logged movement blocks to the accurate total and comparison with the 60-minute guideline. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-check", title: "Read a week's activity against a reference: formative check",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes","rubric-cards"],
@@ -785,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "On Thursday, Mateo logged 45 minutes total because of a long dentist appointment after school. What is the healthiest way to read that log entry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Thursday, Mateo logged 45 minutes total because of a long dentist appointment after school. What is the healthiest way to read that log entry? Answer with a single key word, number, tap, or card choice.",
-    "On Thursday, Mateo logged 45 minutes total because of a long dentist appointment after school. What is the healthiest way to read that log entry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, on Thursday, Mateo logged 45 minutes total because of a long dentist appointment after school. What is the healthiest way to read that log entry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-reteach", title: "Read a week's activity against a reference: another way in",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes","steps"],
@@ -797,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Reading an activity log is straightforward addition plus calm observation. Step one: list every moderate-to-vigorous movement block for that day—walking, wheeling, PE, recess, sports, active chores, or seated circuits—and add the minutes carefully. Step two: compare that sum against the 60-minute benchmark with a simple check mark or gap number (like '50 min, 10 below'). Remember that a log is a planning dashboard, never a moral grade on your body. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading an activity log is straightforward addition plus calm observation. Step one: list every moderate-to-vigorous movement block for that day—walking, wheeling, PE, recess, sports, active chores, or seated circuits—and add the minutes carefully. Step two: compare that sum against the 60-minute benchmark with a simple check mark or gap number (like '50 min, 10 below'). Remember that a log is a planning dashboard, never a moral grade on your body. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading an activity log is straightforward addition plus calm observation. Step one: list every moderate-to-vigorous movement block for that day—walking, wheeling, PE, recess, sports, active chores, or seated circuits—and add the minutes carefully. Step two: compare that sum against the 60-minute benchmark with a simple check mark or gap number (like '50 min, 10 below'). Remember that a log is a planning dashboard, never a moral grade on your body. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Reading an activity log is straightforward addition plus calm observation. Step one: list every moderate-to-vigorous movement block for that day—walking, wheeling, PE, recess, sports, active chores, or seated circuits—and add the minutes carefully. Step two: compare that sum against the 60-minute benchmark with a simple check mark or gap number (like '50 min, 10 below'). Remember that a log is a planning dashboard, never a moral grade on your body.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-transfer", title: "Read a week's activity against a reference: weekend family park schedule",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -812,10 +705,8 @@ const activities: Activity[] = [
   }, [
     "By Saturday afternoon, Sofia has logged 25 minutes of park wheelchair laps and 20 minutes of lawn-game play. How many more minutes of moderate activity would bring Saturday to the 60-minute guideline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "By Saturday afternoon, Sofia has logged 25 minutes of park wheelchair laps and 20 minutes of lawn-game play. How many more minutes of moderate activity would bring Saturday to the 60-minute guideline? Answer with a single key word, number, tap, or card choice.",
-    "By Saturday afternoon, Sofia has logged 25 minutes of park wheelchair laps and 20 minutes of lawn-game play. How many more minutes of moderate activity would bring Saturday to the 60-minute guideline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, by Saturday afternoon, Sofia has logged 25 minutes of park wheelchair laps and 20 minutes of lawn-game play. How many more minutes of moderate activity would bring Saturday to the 60-minute guideline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-log-sixty-minutes-show", title: "Read a week's activity against a reference: show what you know",
     skillId: S_aivoPhysicalEducation6LogSixtyMinutes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-log-sixty-minutes","rubric-cards","help-cards"],
@@ -827,10 +718,8 @@ const activities: Activity[] = [
   }, [
     "An anonymous 5-day log reads: Mon 65 min, Tue 45 min, Wed 60 min, Thu 50 min, Fri 70 min. Which interpretation accurately compares the week with the 60-minute daily guideline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An anonymous 5-day log reads: Mon 65 min, Tue 45 min, Wed 60 min, Thu 50 min, Fri 70 min. Which interpretation accurately compares the week with the 60-minute daily guideline? Answer with a single key word, number, tap, or card choice.",
-    "An anonymous 5-day log reads: Mon 65 min, Tue 45 min, Wed 60 min, Thu 50 min, Fri 70 min. Which interpretation accurately compares the week with the 60-minute daily guideline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a seven-day activity log sheet, youth movement-guideline card, calculator or number strip, and check stickers on the desk, an anonymous 5-day log reads: Mon 65 min, Tue 45 min, Wed 60 min, Thu 50 min, Fri 70 min. Which interpretation accurately compares the week with the 60-minute daily guideline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-instruction", title: "Open a passing lane before getting the ball: worked example",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball","steps"],
@@ -838,10 +727,8 @@ const activities: Activity[] = [
   }, [
     "In invasion games like soccer, basketball, ultimate disc, and wheelchair handball, you spend most of the match without the ball—and those off-ball seconds decide whether your team keeps possession. Standing straight behind a defender hides you from the ball-handler and closes the passing lane. Moving at an angle into open space—forming a triangle with the passer and another teammate—creates a clear visual line so the ball-handler has an immediate, safe target. Follow the worked example step by step; replay or pause any part before continuing.",
     "In invasion games like soccer, basketball, ultimate disc, and wheelchair handball, you spend most of the match without the ball—and those off-ball seconds decide whether your team keeps possession. Standing straight behind a defender hides you from the ball-handler and closes the passing lane. Moving at an angle into open space—forming a triangle with the passer and another teammate—creates a clear visual line so the ball-handler has an immediate, safe target. Listen or read along; use a key word, tap, or card when ready.",
-    "In invasion games like soccer, basketball, ultimate disc, and wheelchair handball, you spend most of the match without the ball—and those off-ball seconds decide whether your team keeps possession. Standing straight behind a defender hides you from the ball-handler and closes the passing lane. Moving at an angle into open space—forming a triangle with the passer and another teammate—creates a clear visual line so the ball-handler has an immediate, safe target. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: In invasion games like soccer, basketball, ultimate disc, and wheelchair handball, you spend most of the match without the ball—and those off-ball seconds decide whether your team keeps possession. Standing straight behind a defender hides you from the ball-handler and closes the passing lane. Moving at an angle into open space—forming a triangle with the passer and another teammate—creates a clear visual line so the ball-handler has an immediate, safe target.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-guided", title: "Open a passing lane before getting the ball: guided practice",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball","steps"],
@@ -850,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "Maya holds the basketball at the top of the key while a defender stands directly between her and her teammate Kevin on the right wing. What off-ball move should Kevin make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya holds the basketball at the top of the key while a defender stands directly between her and her teammate Kevin on the right wing. What off-ball move should Kevin make? Answer with a single key word, number, tap, or card choice.",
-    "Maya holds the basketball at the top of the key while a defender stands directly between her and her teammate Kevin on the right wing. What off-ball move should Kevin make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, maya holds the basketball at the top of the key while a defender stands directly between her and her teammate Kevin on the right wing. What off-ball move should Kevin make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-independent", title: "Open a passing lane before getting the ball: independent check",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball"],
@@ -863,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "During 4v4 floor hockey, three offensive players crowd tightly inside the same small corner near the ball-carrier. Why does this hurt their offense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During 4v4 floor hockey, three offensive players crowd tightly inside the same small corner near the ball-carrier. Why does this hurt their offense? Answer with a single key word, number, tap, or card choice.",
-    "During 4v4 floor hockey, three offensive players crowd tightly inside the same small corner near the ball-carrier. Why does this hurt their offense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, during 4v4 floor hockey, three offensive players crowd tightly inside the same small corner near the ball-carrier. Why does this hurt their offense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-match", title: "Open a passing lane before getting the ball: sort and match",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball"],
@@ -881,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "Match each off-ball player movement in an invasion game to its tactical effect on the passing lane. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each off-ball player movement in an invasion game to its tactical effect on the passing lane. Tap, slide, or name each matching pair.",
-    "Match each off-ball player movement in an invasion game to its tactical effect on the passing lane. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, match each off-ball player movement in an invasion game to its tactical effect on the passing lane. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-check", title: "Open a passing lane before getting the ball: formative check",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball","rubric-cards"],
@@ -894,10 +775,8 @@ const activities: Activity[] = [
   }, [
     "In a wheelchair invasion game, Leo wheels out to the open left wing while his teammate dribbles up the middle. Why is Leo's off-ball positioning helpful even if he does not receive the pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a wheelchair invasion game, Leo wheels out to the open left wing while his teammate dribbles up the middle. Why is Leo's off-ball positioning helpful even if he does not receive the pass? Answer with a single key word, number, tap, or card choice.",
-    "In a wheelchair invasion game, Leo wheels out to the open left wing while his teammate dribbles up the middle. Why is Leo's off-ball positioning helpful even if he does not receive the pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, in a wheelchair invasion game, Leo wheels out to the open left wing while his teammate dribbles up the middle. Why is Leo's off-ball positioning helpful even if he does not receive the pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-reteach", title: "Open a passing lane before getting the ball: another way in",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball","steps"],
@@ -905,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Flashlight Test' to check your off-ball position. Imagine the ball-handler shines a flashlight straight toward you: if a defender's chest or chair sits inside that beam, the lane is closed. Take two or three purposeful steps or wheel pushes to either side—front-cut, back-cut, or fade to the wide support angle—until the flashlight beam reaches you cleanly with space to receive. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Flashlight Test' to check your off-ball position. Imagine the ball-handler shines a flashlight straight toward you: if a defender's chest or chair sits inside that beam, the lane is closed. Take two or three purposeful steps or wheel pushes to either side—front-cut, back-cut, or fade to the wide support angle—until the flashlight beam reaches you cleanly with space to receive. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Flashlight Test' to check your off-ball position. Imagine the ball-handler shines a flashlight straight toward you: if a defender's chest or chair sits inside that beam, the lane is closed. Take two or three purposeful steps or wheel pushes to either side—front-cut, back-cut, or fade to the wide support angle—until the flashlight beam reaches you cleanly with space to receive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Flashlight Test' to check your off-ball position. Imagine the ball-handler shines a flashlight straight toward you: if a defender's chest or chair sits inside that beam, the lane is closed. Take two or three purposeful steps or wheel pushes to either side—front-cut, back-cut, or fade to the wide support angle—until the flashlight beam reaches you cleanly with space to receive.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-transfer", title: "Open a passing lane before getting the ball: middle-school ultimate disc scrimmage",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -919,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Elena catches the disc near midfield and faces a defender blocking the straight-ahead lane. Teammate Priya is guarded tightly downfield. Which off-ball cut gives Elena an open target? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena catches the disc near midfield and faces a defender blocking the straight-ahead lane. Teammate Priya is guarded tightly downfield. Which off-ball cut gives Elena an open target? Answer with a single key word, number, tap, or card choice.",
-    "Elena catches the disc near midfield and faces a defender blocking the straight-ahead lane. Teammate Priya is guarded tightly downfield. Which off-ball cut gives Elena an open target? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, elena catches the disc near midfield and faces a defender blocking the straight-ahead lane. Teammate Priya is guarded tightly downfield. Which off-ball cut gives Elena an open target? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-move-off-ball-show", title: "Open a passing lane before getting the ball: show what you know",
     skillId: S_aivoPhysicalEducation6MoveOffBall, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-move-off-ball","rubric-cards","help-cards"],
@@ -933,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "In a 3v3 soccer drill, the ball-carrier is trapped near the right touchline by one defender while two teammates stand lined up behind the second defender. What off-ball adjustment solves the trap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 3v3 soccer drill, the ball-carrier is trapped near the right touchline by one defender while two teammates stand lined up behind the second defender. What off-ball adjustment solves the trap? Answer with a single key word, number, tap, or card choice.",
-    "In a 3v3 soccer drill, the ball-carrier is trapped near the right touchline by one defender while two teammates stand lined up behind the second defender. What off-ball adjustment solves the trap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a magnetic tactical whiteboard, cones for lane grids, pinnies, and court-space cue cards on the desk, in a 3v3 soccer drill, the ball-carrier is trapped near the right touchline by one defender while two teammates stand lined up behind the second defender. What off-ball adjustment solves the trap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-instruction", title: "Pass into the receiver's open lane: worked example",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving","steps"],
@@ -944,10 +817,8 @@ const activities: Activity[] = [
   }, [
     "When a teammate is running or rolling down an open lane, passing to the spot where they stood a second ago forces them to brake, twist backward, and lose momentum. Leading a receiver means aiming slightly ahead into the open space along their path so the ball and receiver arrive together in stride. As the receiver, showing a target hand or open foot, tracking the ball into your hands or instep, and cushioning the impact keeps possession smooth without stopping play—with live execution always observed by a PE educator using standing or seated options. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a teammate is running or rolling down an open lane, passing to the spot where they stood a second ago forces them to brake, twist backward, and lose momentum. Leading a receiver means aiming slightly ahead into the open space along their path so the ball and receiver arrive together in stride. As the receiver, showing a target hand or open foot, tracking the ball into your hands or instep, and cushioning the impact keeps possession smooth without stopping play—with live execution always observed by a PE educator using standing or seated options. Listen or read along; use a key word, tap, or card when ready.",
-    "When a teammate is running or rolling down an open lane, passing to the spot where they stood a second ago forces them to brake, twist backward, and lose momentum. Leading a receiver means aiming slightly ahead into the open space along their path so the ball and receiver arrive together in stride. As the receiver, showing a target hand or open foot, tracking the ball into your hands or instep, and cushioning the impact keeps possession smooth without stopping play—with live execution always observed by a PE educator using standing or seated options. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: When a teammate is running or rolling down an open lane, passing to the spot where they stood a second ago forces them to brake, twist backward, and lose momentum. Leading a receiver means aiming slightly ahead into the open space along their path so the ball and receiver arrive together in stride. As the receiver, showing a target hand or open foot, tracking the ball into your hands or instep, and cushioning the impact keeps possession smooth without stopping play—with live execution always observed by a PE educator using standing or seated options.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-guided", title: "Pass into the receiver's open lane: guided practice",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving","steps"],
@@ -956,10 +827,8 @@ const activities: Activity[] = [
   }, [
     "Devon is wheeling steadily up the right lane during a transition drill while Nadia prepares a chest pass from mid-court. Where should Nadia aim the pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon is wheeling steadily up the right lane during a transition drill while Nadia prepares a chest pass from mid-court. Where should Nadia aim the pass? Answer with a single key word, number, tap, or card choice.",
-    "Devon is wheeling steadily up the right lane during a transition drill while Nadia prepares a chest pass from mid-court. Where should Nadia aim the pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, devon is wheeling steadily up the right lane during a transition drill while Nadia prepares a chest pass from mid-court. Where should Nadia aim the pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-independent", title: "Pass into the receiver's open lane: independent check",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving"],
@@ -969,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "During a moving soccer give-and-go, Omar receives a crisp ground pass while jogging forward. Which receiving technique keeps his forward momentum without letting the ball bounce away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a moving soccer give-and-go, Omar receives a crisp ground pass while jogging forward. Which receiving technique keeps his forward momentum without letting the ball bounce away? Answer with a single key word, number, tap, or card choice.",
-    "During a moving soccer give-and-go, Omar receives a crisp ground pass while jogging forward. Which receiving technique keeps his forward momentum without letting the ball bounce away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, during a moving soccer give-and-go, Omar receives a crisp ground pass while jogging forward. Which receiving technique keeps his forward momentum without letting the ball bounce away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-match", title: "Pass into the receiver's open lane: sort and match",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving"],
@@ -987,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Match each pass-and-receive cue to whether it belongs to the passer leading into space or the receiver absorbing the ball. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pass-and-receive cue to whether it belongs to the passer leading into space or the receiver absorbing the ball. Tap, slide, or name each matching pair.",
-    "Match each pass-and-receive cue to whether it belongs to the passer leading into space or the receiver absorbing the ball. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, match each pass-and-receive cue to whether it belongs to the passer leading into space or the receiver absorbing the ball. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-check", title: "Pass into the receiver's open lane: formative check",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving","rubric-cards"],
@@ -1000,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Why does a pass that travels too hard out of reach ahead of a moving receiver break down the play just as much as a pass thrown behind them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a pass that travels too hard out of reach ahead of a moving receiver break down the play just as much as a pass thrown behind them? Answer with a single key word, number, tap, or card choice.",
-    "Why does a pass that travels too hard out of reach ahead of a moving receiver break down the play just as much as a pass thrown behind them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, why does a pass that travels too hard out of reach ahead of a moving receiver break down the play just as much as a pass thrown behind them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-reteach", title: "Pass into the receiver's open lane: another way in",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving","steps"],
@@ -1011,10 +874,8 @@ const activities: Activity[] = [
   }, [
     "Think of leading a moving pass like meeting a friend on a moving sidewalk: you look at their path, judge their steady speed, and place the ball smoothly onto the open tile right in front of them. Both roles share the work—the passer reads pace and sends a firm, catchable pass ahead of the receiver, while the receiver keeps eyes on the ball, softens hands or feet on contact, and carries straight into the next stride or wheel push. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of leading a moving pass like meeting a friend on a moving sidewalk: you look at their path, judge their steady speed, and place the ball smoothly onto the open tile right in front of them. Both roles share the work—the passer reads pace and sends a firm, catchable pass ahead of the receiver, while the receiver keeps eyes on the ball, softens hands or feet on contact, and carries straight into the next stride or wheel push. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of leading a moving pass like meeting a friend on a moving sidewalk: you look at their path, judge their steady speed, and place the ball smoothly onto the open tile right in front of them. Both roles share the work—the passer reads pace and sends a firm, catchable pass ahead of the receiver, while the receiver keeps eyes on the ball, softens hands or feet on contact, and carries straight into the next stride or wheel push. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of leading a moving pass like meeting a friend on a moving sidewalk: you look at their path, judge their steady speed, and place the ball smoothly onto the open tile right in front of them. Both roles share the work—the passer reads pace and sends a firm, catchable pass ahead of the receiver, while the receiver keeps eyes on the ball, softens hands or feet on contact, and carries straight into the next stride or wheel push.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-transfer", title: "Pass into the receiver's open lane: small-sided team handball game",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1025,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "Priya cuts smoothly down the left wing with a step on her defender while Sofia dribbles across the center line. Which pass-and-receive sequence keeps the attack flowing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya cuts smoothly down the left wing with a step on her defender while Sofia dribbles across the center line. Which pass-and-receive sequence keeps the attack flowing? Answer with a single key word, number, tap, or card choice.",
-    "Priya cuts smoothly down the left wing with a step on her defender while Sofia dribbles across the center line. Which pass-and-receive sequence keeps the attack flowing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, priya cuts smoothly down the left wing with a step on her defender while Sofia dribbles across the center line. Which pass-and-receive sequence keeps the attack flowing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-pass-receive-moving-show", title: "Pass into the receiver's open lane: show what you know",
     skillId: S_aivoPhysicalEducation6PassReceiveMoving, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-pass-receive-moving","rubric-cards","help-cards"],
@@ -1039,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "In a 6th-grade PE partner drill, an educator watches two pairs practice passing on the move. Pair A passes behind the cutter's hip so the cutter halts each time; Pair B leads two steps into the open lane and cushions the ball in stride. What distinguishes Pair B's execution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 6th-grade PE partner drill, an educator watches two pairs practice passing on the move. Pair A passes behind the cutter's hip so the cutter halts each time; Pair B leads two steps into the open lane and cushions the ball in stride. What distinguishes Pair B's execution? Answer with a single key word, number, tap, or card choice.",
-    "In a 6th-grade PE partner drill, an educator watches two pairs practice passing on the move. Pair A passes behind the cutter's hip so the cutter halts each time; Pair B leads two steps into the open lane and cushions the ball in stride. What distinguishes Pair B's execution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam soccer balls or basketballs, two parallel cone corridors, target mats, and visual lead-pass cue cards on the desk, in a 6th-grade PE partner drill, an educator watches two pairs practice passing on the move. Pair A passes behind the cutter's hip so the cutter halts each time; Pair B leads two steps into the open lane and cushions the ball in stride. What distinguishes Pair B's execution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-instruction", title: "Make a morning food option that fits the schedule: worked example",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "After sleeping all night, your brain and muscles have gone eight to twelve hours without fresh fuel. Skipping morning food entirely can leave blood glucose dipping by mid-morning, which often shows up as sluggish energy, irritability, headaches, or trouble focusing during class and PE. Planning a realistic morning option does not mean cooking an elaborate feast—even a portable pairing of carbohydrates plus a bit of protein or healthy fat, like a banana with peanut butter, yogurt with oats, leftover rice and egg, or school breakfast, fits tight schedules and diverse family budgets. Follow the worked example step by step; replay or pause any part before continuing.",
     "After sleeping all night, your brain and muscles have gone eight to twelve hours without fresh fuel. Skipping morning food entirely can leave blood glucose dipping by mid-morning, which often shows up as sluggish energy, irritability, headaches, or trouble focusing during class and PE. Planning a realistic morning option does not mean cooking an elaborate feast—even a portable pairing of carbohydrates plus a bit of protein or healthy fat, like a banana with peanut butter, yogurt with oats, leftover rice and egg, or school breakfast, fits tight schedules and diverse family budgets. Listen or read along; use a key word, tap, or card when ready.",
-    "After sleeping all night, your brain and muscles have gone eight to twelve hours without fresh fuel. Skipping morning food entirely can leave blood glucose dipping by mid-morning, which often shows up as sluggish energy, irritability, headaches, or trouble focusing during class and PE. Planning a realistic morning option does not mean cooking an elaborate feast—even a portable pairing of carbohydrates plus a bit of protein or healthy fat, like a banana with peanut butter, yogurt with oats, leftover rice and egg, or school breakfast, fits tight schedules and diverse family budgets. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags mirroring the lesson board while reading aloud; no response is required yet. Say: After sleeping all night, your brain and muscles have gone eight to twelve hours without fresh fuel. Skipping morning food entirely can leave blood glucose dipping by mid-morning, which often shows up as sluggish energy, irritability, headaches, or trouble focusing during class and PE. Planning a realistic morning option does not mean cooking an elaborate feast—even a portable pairing of carbohydrates plus a bit of protein or healthy fat, like a banana with peanut butter, yogurt with oats, leftover rice and egg, or school breakfast, fits tight schedules and diverse family budgets.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-guided", title: "Make a morning food option that fits the schedule: guided practice",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel","steps"],
@@ -1062,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Jordan catches a 7:15 a.m. bus and often skips breakfast because there is no time to cook eggs on the stove. By third-period PE, Jordan feels lightheaded and drained. Which realistic plan solves the schedule crunch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan catches a 7:15 a.m. bus and often skips breakfast because there is no time to cook eggs on the stove. By third-period PE, Jordan feels lightheaded and drained. Which realistic plan solves the schedule crunch? Answer with a single key word, number, tap, or card choice.",
-    "Jordan catches a 7:15 a.m. bus and often skips breakfast because there is no time to cook eggs on the stove. By third-period PE, Jordan feels lightheaded and drained. Which realistic plan solves the schedule crunch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, jordan catches a 7:15 a.m. bus and often skips breakfast because there is no time to cook eggs on the stove. By third-period PE, Jordan feels lightheaded and drained. Which realistic plan solves the schedule crunch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-independent", title: "Make a morning food option that fits the schedule: independent check",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel"],
@@ -1075,10 +928,8 @@ const activities: Activity[] = [
   }, [
     "Why might a 6th grader who skips breakfast every morning notice sharper fatigue and harder concentration during second-period math and PE? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why might a 6th grader who skips breakfast every morning notice sharper fatigue and harder concentration during second-period math and PE? Answer with a single key word, number, tap, or card choice.",
-    "Why might a 6th grader who skips breakfast every morning notice sharper fatigue and harder concentration during second-period math and PE? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, why might a 6th grader who skips breakfast every morning notice sharper fatigue and harder concentration during second-period math and PE? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-match", title: "Make a morning food option that fits the schedule: sort and match",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel"],
@@ -1093,10 +944,8 @@ const activities: Activity[] = [
   }, [
     "Match each busy-morning constraint to a realistic, balanced morning fuel option. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each busy-morning constraint to a realistic, balanced morning fuel option. Tap, slide, or name each matching pair.",
-    "Match each busy-morning constraint to a realistic, balanced morning fuel option. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, match each busy-morning constraint to a realistic, balanced morning fuel option. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-check", title: "Make a morning food option that fits the schedule: formative check",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel","rubric-cards"],
@@ -1106,10 +955,8 @@ const activities: Activity[] = [
   }, [
     "Maya wakes up with zero appetite at 6:30 a.m. but gets hungry halfway through first period. Which strategy respects her body's cues while still preventing a mid-morning energy crash? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya wakes up with zero appetite at 6:30 a.m. but gets hungry halfway through first period. Which strategy respects her body's cues while still preventing a mid-morning energy crash? Answer with a single key word, number, tap, or card choice.",
-    "Maya wakes up with zero appetite at 6:30 a.m. but gets hungry halfway through first period. Which strategy respects her body's cues while still preventing a mid-morning energy crash? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, maya wakes up with zero appetite at 6:30 a.m. but gets hungry halfway through first period. Which strategy respects her body's cues while still preventing a mid-morning energy crash? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-reteach", title: "Make a morning food option that fits the schedule: another way in",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel","steps"],
@@ -1117,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Morning fuel is about practicality, not perfection or a single 'correct' breakfast menu. Any culturally familiar food you enjoy works—whether overnight oats, congee, a bean-and-cheese burrito, toast with sunflower-seed butter, or the free school cafeteria breakfast. Prep one piece the night before (set out a bowl, pack a portable snack, or check the school breakfast window) so your brain and muscles start the school day fueled even on the busiest mornings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Morning fuel is about practicality, not perfection or a single 'correct' breakfast menu. Any culturally familiar food you enjoy works—whether overnight oats, congee, a bean-and-cheese burrito, toast with sunflower-seed butter, or the free school cafeteria breakfast. Prep one piece the night before (set out a bowl, pack a portable snack, or check the school breakfast window) so your brain and muscles start the school day fueled even on the busiest mornings. Listen or read along; use a key word, tap, or card when ready.",
-    "Morning fuel is about practicality, not perfection or a single 'correct' breakfast menu. Any culturally familiar food you enjoy works—whether overnight oats, congee, a bean-and-cheese burrito, toast with sunflower-seed butter, or the free school cafeteria breakfast. Prep one piece the night before (set out a bowl, pack a portable snack, or check the school breakfast window) so your brain and muscles start the school day fueled even on the busiest mornings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags mirroring the lesson board while reading aloud; no response is required yet. Say: Morning fuel is about practicality, not perfection or a single 'correct' breakfast menu. Any culturally familiar food you enjoy works—whether overnight oats, congee, a bean-and-cheese burrito, toast with sunflower-seed butter, or the free school cafeteria breakfast. Prep one piece the night before (set out a bowl, pack a portable snack, or check the school breakfast window) so your brain and muscles start the school day fueled even on the busiest mornings.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-transfer", title: "Make a morning food option that fits the schedule: early Saturday tournament morning",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1131,10 +976,8 @@ const activities: Activity[] = [
   }, [
     "Liam has an 8:00 a.m. adaptive track meet 30 minutes across town and wakes up at 7:00 a.m. Which morning plan gives steady energy without weighing down his stomach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam has an 8:00 a.m. adaptive track meet 30 minutes across town and wakes up at 7:00 a.m. Which morning plan gives steady energy without weighing down his stomach? Answer with a single key word, number, tap, or card choice.",
-    "Liam has an 8:00 a.m. adaptive track meet 30 minutes across town and wakes up at 7:00 a.m. Which morning plan gives steady energy without weighing down his stomach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, liam has an 8:00 a.m. adaptive track meet 30 minutes across town and wakes up at 7:00 a.m. Which morning plan gives steady energy without weighing down his stomach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-plan-morning-fuel-show", title: "Make a morning food option that fits the schedule: show what you know",
     skillId: S_aivoPhysicalEducation6PlanMorningFuel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-plan-morning-fuel","rubric-cards","help-cards"],
@@ -1145,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "A 6th-grade student explains why skipping morning meals affects their school day and designs a realistic weekday option. Which plan meets both parts accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 6th-grade student explains why skipping morning meals affects their school day and designs a realistic weekday option. Which plan meets both parts accurately? Answer with a single key word, number, tap, or card choice.",
-    "A 6th-grade student explains why skipping morning meals affects their school day and designs a realistic weekday option. Which plan meets both parts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a morning-schedule timeline card, quick-breakfast mix-and-match food cards, and hydration reminder tags on the desk, a 6th-grade student explains why skipping morning meals affects their school day and designs a realistic weekday option. Which plan meets both parts accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-instruction", title: "Use a station card to guide my own practice: worked example",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision","steps"],
@@ -1156,10 +997,8 @@ const activities: Activity[] = [
   }, [
     "In middle-school PE, teachers often run five or six skill stations across the gym so every group gets high practice volume—which means your station must run smoothly while the teacher coaches across the room. Independent station practice relies on reading the station card first, setting equipment safely, working through the listed cues at your own steady pace, and rotating cleanly on signal. When you finish a round early, repeating with a self-selected quality cue—not drifting off task or misusing gear—builds real autonomy and keeps everyone safe. Follow the worked example step by step; replay or pause any part before continuing.",
     "In middle-school PE, teachers often run five or six skill stations across the gym so every group gets high practice volume—which means your station must run smoothly while the teacher coaches across the room. Independent station practice relies on reading the station card first, setting equipment safely, working through the listed cues at your own steady pace, and rotating cleanly on signal. When you finish a round early, repeating with a self-selected quality cue—not drifting off task or misusing gear—builds real autonomy and keeps everyone safe. Listen or read along; use a key word, tap, or card when ready.",
-    "In middle-school PE, teachers often run five or six skill stations across the gym so every group gets high practice volume—which means your station must run smoothly while the teacher coaches across the room. Independent station practice relies on reading the station card first, setting equipment safely, working through the listed cues at your own steady pace, and rotating cleanly on signal. When you finish a round early, repeating with a self-selected quality cue—not drifting off task or misusing gear—builds real autonomy and keeps everyone safe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens mirroring the lesson board while reading aloud; no response is required yet. Say: In middle-school PE, teachers often run five or six skill stations across the gym so every group gets high practice volume—which means your station must run smoothly while the teacher coaches across the room. Independent station practice relies on reading the station card first, setting equipment safely, working through the listed cues at your own steady pace, and rotating cleanly on signal. When you finish a round early, repeating with a self-selected quality cue—not drifting off task or misusing gear—builds real autonomy and keeps everyone safe.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-guided", title: "Use a station card to guide my own practice: guided practice",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision","steps"],
@@ -1168,10 +1007,8 @@ const activities: Activity[] = [
   }, [
     "Ari's group arrives at Station 4 (forearm-pass wall targets) while Coach Patel is helping a group at Station 1. Nobody has given a verbal cue yet. What should Ari's group do first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ari's group arrives at Station 4 (forearm-pass wall targets) while Coach Patel is helping a group at Station 1. Nobody has given a verbal cue yet. What should Ari's group do first? Answer with a single key word, number, tap, or card choice.",
-    "Ari's group arrives at Station 4 (forearm-pass wall targets) while Coach Patel is helping a group at Station 1. Nobody has given a verbal cue yet. What should Ari's group do first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, ari's group arrives at Station 4 (forearm-pass wall targets) while Coach Patel is helping a group at Station 1. Nobody has given a verbal cue yet. What should Ari's group do first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-independent", title: "Use a station card to guide my own practice: independent check",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision"],
@@ -1181,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a six-minute station block, Maya finishes the ten baseline wall passes on the card with three minutes left. How does she stay productively on task without direct supervision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a six-minute station block, Maya finishes the ten baseline wall passes on the card with three minutes left. How does she stay productively on task without direct supervision? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a six-minute station block, Maya finishes the ten baseline wall passes on the card with three minutes left. How does she stay productively on task without direct supervision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, halfway through a six-minute station block, Maya finishes the ten baseline wall passes on the card with three minutes left. How does she stay productively on task without direct supervision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-match", title: "Use a station card to guide my own practice: sort and match",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision"],
@@ -1199,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Match each behavior during unsupervised station work to whether it shows independent responsibility or off-task disruption. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each behavior during unsupervised station work to whether it shows independent responsibility or off-task disruption. Tap, slide, or name each matching pair.",
-    "Match each behavior during unsupervised station work to whether it shows independent responsibility or off-task disruption. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, match each behavior during unsupervised station work to whether it shows independent responsibility or off-task disruption. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-check", title: "Use a station card to guide my own practice: formative check",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision","rubric-cards"],
@@ -1212,10 +1045,8 @@ const activities: Activity[] = [
   }, [
     "Why does staying on task at an unsupervised station benefit the whole PE class, not just one student? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does staying on task at an unsupervised station benefit the whole PE class, not just one student? Answer with a single key word, number, tap, or card choice.",
-    "Why does staying on task at an unsupervised station benefit the whole PE class, not just one student? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, why does staying on task at an unsupervised station benefit the whole PE class, not just one student? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-reteach", title: "Use a station card to guide my own practice: another way in",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision","steps"],
@@ -1223,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Use the four-word station routine—Read, Set, Practice, Reset—whenever your group rotates to a new spot. Read the task card and visual cues first; Set your space and select standing or seated equipment safely; Practice steadily with your group while checking one form cue; and Reset all gear neatly when the transition chime sounds. Those four habits let you run your own learning like a middle-school athlete even when an adult is across the gym. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the four-word station routine—Read, Set, Practice, Reset—whenever your group rotates to a new spot. Read the task card and visual cues first; Set your space and select standing or seated equipment safely; Practice steadily with your group while checking one form cue; and Reset all gear neatly when the transition chime sounds. Those four habits let you run your own learning like a middle-school athlete even when an adult is across the gym. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the four-word station routine—Read, Set, Practice, Reset—whenever your group rotates to a new spot. Read the task card and visual cues first; Set your space and select standing or seated equipment safely; Practice steadily with your group while checking one form cue; and Reset all gear neatly when the transition chime sounds. Those four habits let you run your own learning like a middle-school athlete even when an adult is across the gym. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Use the four-word station routine—Read, Set, Practice, Reset—whenever your group rotates to a new spot. Read the task card and visual cues first; Set your space and select standing or seated equipment safely; Practice steadily with your group while checking one form cue; and Reset all gear neatly when the transition chime sounds. Those four habits let you run your own learning like a middle-school athlete even when an adult is across the gym.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-transfer", title: "Use a station card to guide my own practice: fitness room circuit rotation",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1237,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "At a resistance-band station, Devon notices one band has a small tear along the edge while the teacher is spotting another group. What is the responsible independent action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a resistance-band station, Devon notices one band has a small tear along the edge while the teacher is spotting another group. What is the responsible independent action? Answer with a single key word, number, tap, or card choice.",
-    "At a resistance-band station, Devon notices one band has a small tear along the edge while the teacher is spotting another group. What is the responsible independent action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, at a resistance-band station, Devon notices one band has a small tear along the edge while the teacher is spotting another group. What is the responsible independent action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-practice-without-supervision-show", title: "Use a station card to guide my own practice: show what you know",
     skillId: S_aivoPhysicalEducation6PracticeWithoutSupervision, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-practice-without-supervision","rubric-cards","help-cards"],
@@ -1251,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "Coach Patel checks in after a 15-minute multi-station circuit. Which station log reflects genuine independent practice without direct teacher cueing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coach Patel checks in after a 15-minute multi-station circuit. Which station log reflects genuine independent practice without direct teacher cueing? Answer with a single key word, number, tap, or card choice.",
-    "Coach Patel checks in after a 15-minute multi-station circuit. Which station log reflects genuine independent practice without direct teacher cueing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated station-task cards, visual sequence checklists, cones, adapted implements, and self-check tokens on the desk, coach Patel checks in after a 15-minute multi-station circuit. Which station log reflects genuine independent practice without direct teacher cueing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-instruction", title: "Use body position to make a prediction: worked example",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body","steps"],
@@ -1262,10 +1087,8 @@ const activities: Activity[] = [
   }, [
     "Skilled defenders and receivers rarely wait until a ball is already past them to react—they read early clues in an opponent's body setup before release. Where a kicker's plant foot points, how a server's shoulders align, which way a passer's hips and chest open, or how a racquet face tilts all narrow down the most likely direction of the next pass or shot. Reading one clear setup clue gives you an honest head start toward the right lane while still staying balanced enough to adjust if the opponent fakes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Skilled defenders and receivers rarely wait until a ball is already past them to react—they read early clues in an opponent's body setup before release. Where a kicker's plant foot points, how a server's shoulders align, which way a passer's hips and chest open, or how a racquet face tilts all narrow down the most likely direction of the next pass or shot. Reading one clear setup clue gives you an honest head start toward the right lane while still staying balanced enough to adjust if the opponent fakes. Listen or read along; use a key word, tap, or card when ready.",
-    "Skilled defenders and receivers rarely wait until a ball is already past them to react—they read early clues in an opponent's body setup before release. Where a kicker's plant foot points, how a server's shoulders align, which way a passer's hips and chest open, or how a racquet face tilts all narrow down the most likely direction of the next pass or shot. Reading one clear setup clue gives you an honest head start toward the right lane while still staying balanced enough to adjust if the opponent fakes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards mirroring the lesson board while reading aloud; no response is required yet. Say: Skilled defenders and receivers rarely wait until a ball is already past them to react—they read early clues in an opponent's body setup before release. Where a kicker's plant foot points, how a server's shoulders align, which way a passer's hips and chest open, or how a racquet face tilts all narrow down the most likely direction of the next pass or shot. Reading one clear setup clue gives you an honest head start toward the right lane while still staying balanced enough to adjust if the opponent fakes.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-guided", title: "Use body position to make a prediction: guided practice",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body","steps"],
@@ -1274,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "In a 6th-grade soccer game, Sofia prepares to kick from the right wing. Her non-kicking plant foot points sharply across toward the far left post and her shoulders open wide to the left. Where is her pass or shot most likely headed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 6th-grade soccer game, Sofia prepares to kick from the right wing. Her non-kicking plant foot points sharply across toward the far left post and her shoulders open wide to the left. Where is her pass or shot most likely headed? Answer with a single key word, number, tap, or card choice.",
-    "In a 6th-grade soccer game, Sofia prepares to kick from the right wing. Her non-kicking plant foot points sharply across toward the far left post and her shoulders open wide to the left. Where is her pass or shot most likely headed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, in a 6th-grade soccer game, Sofia prepares to kick from the right wing. Her non-kicking plant foot points sharply across toward the far left post and her shoulders open wide to the left. Where is her pass or shot most likely headed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-independent", title: "Use body position to make a prediction: independent check",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body"],
@@ -1287,10 +1108,8 @@ const activities: Activity[] = [
   }, [
     "During a badminton rally, Leo raises his racquet high behind his shoulder, turns sideways, and swings with a full upward-to-forward extension rather than dropping the racquet head softly near the net. What shot should his opponent anticipate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a badminton rally, Leo raises his racquet high behind his shoulder, turns sideways, and swings with a full upward-to-forward extension rather than dropping the racquet head softly near the net. What shot should his opponent anticipate? Answer with a single key word, number, tap, or card choice.",
-    "During a badminton rally, Leo raises his racquet high behind his shoulder, turns sideways, and swings with a full upward-to-forward extension rather than dropping the racquet head softly near the net. What shot should his opponent anticipate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, during a badminton rally, Leo raises his racquet high behind his shoulder, turns sideways, and swings with a full upward-to-forward extension rather than dropping the racquet head softly near the net. What shot should his opponent anticipate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-match", title: "Use body position to make a prediction: sort and match",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body"],
@@ -1305,10 +1124,8 @@ const activities: Activity[] = [
   }, [
     "Match each visible body-position clue to the most reasonable prediction about the opponent's next play. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each visible body-position clue to the most reasonable prediction about the opponent's next play. Tap, slide, or name each matching pair.",
-    "Match each visible body-position clue to the most reasonable prediction about the opponent's next play. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, match each visible body-position clue to the most reasonable prediction about the opponent's next play. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-check", title: "Use body position to make a prediction: formative check",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body","rubric-cards"],
@@ -1318,10 +1135,8 @@ const activities: Activity[] = [
   }, [
     "Why should a defender read an opponent's hips and core rather than staring only at the opponent's eyes during an invasion game? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should a defender read an opponent's hips and core rather than staring only at the opponent's eyes during an invasion game? Answer with a single key word, number, tap, or card choice.",
-    "Why should a defender read an opponent's hips and core rather than staring only at the opponent's eyes during an invasion game? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, why should a defender read an opponent's hips and core rather than staring only at the opponent's eyes during an invasion game? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-reteach", title: "Use body position to make a prediction: another way in",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body","steps"],
@@ -1329,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Think of body cues like reading turn signals in traffic. One glance at a single mechanical clue—plant foot direction in soccer, paddle tilt in pickleball, shoulder rotation in volleyball, or torso angle in wheelchair basketball—tells you the highest-probability zone before the ball leaves. Stay balanced in your athletic or seated ready stance as you read that clue so you step or push smoothly into the lane without overcommitting to a fake. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of body cues like reading turn signals in traffic. One glance at a single mechanical clue—plant foot direction in soccer, paddle tilt in pickleball, shoulder rotation in volleyball, or torso angle in wheelchair basketball—tells you the highest-probability zone before the ball leaves. Stay balanced in your athletic or seated ready stance as you read that clue so you step or push smoothly into the lane without overcommitting to a fake. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of body cues like reading turn signals in traffic. One glance at a single mechanical clue—plant foot direction in soccer, paddle tilt in pickleball, shoulder rotation in volleyball, or torso angle in wheelchair basketball—tells you the highest-probability zone before the ball leaves. Stay balanced in your athletic or seated ready stance as you read that clue so you step or push smoothly into the lane without overcommitting to a fake. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of body cues like reading turn signals in traffic. One glance at a single mechanical clue—plant foot direction in soccer, paddle tilt in pickleball, shoulder rotation in volleyball, or torso angle in wheelchair basketball—tells you the highest-probability zone before the ball leaves. Stay balanced in your athletic or seated ready stance as you read that clue so you step or push smoothly into the lane without overcommitting to a fake.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-transfer", title: "Use body position to make a prediction: neighborhood four-square or handball court",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1343,10 +1156,8 @@ const activities: Activity[] = [
   }, [
     "Across the net in four-square, Priya drops her shoulders low, opens her palm flat facing upward, and slows her arm swing just before touching the ball. What should Nadia prepare for? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Across the net in four-square, Priya drops her shoulders low, opens her palm flat facing upward, and slows her arm swing just before touching the ball. What should Nadia prepare for? Answer with a single key word, number, tap, or card choice.",
-    "Across the net in four-square, Priya drops her shoulders low, opens her palm flat facing upward, and slows her arm swing just before touching the ball. What should Nadia prepare for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, across the net in four-square, Priya drops her shoulders low, opens her palm flat facing upward, and slows her arm swing just before touching the ball. What should Nadia prepare for? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-read-opponent-body-show", title: "Use body position to make a prediction: show what you know",
     skillId: S_aivoPhysicalEducation6ReadOpponentBody, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-read-opponent-body","rubric-cards","help-cards"],
@@ -1357,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "Watching video clips of a 6th-grade floor hockey drill, Jordan pauses right before the shooter contacts the puck. The shooter's blade face angles sharply right and front shoulder points toward the right corner. Which prediction uses body-position evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Watching video clips of a 6th-grade floor hockey drill, Jordan pauses right before the shooter contacts the puck. The shooter's blade face angles sharply right and front shoulder points toward the right corner. Which prediction uses body-position evidence? Answer with a single key word, number, tap, or card choice.",
-    "Watching video clips of a 6th-grade floor hockey drill, Jordan pauses right before the shooter contacts the puck. The shooter's blade face angles sharply right and front shoulder points toward the right corner. Which prediction uses body-position evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stop-action sport photo cards, body-cue highlight strips, mini-court diagram, and prediction response cards on the desk, watching video clips of a 6th-grade floor hockey drill, Jordan pauses right before the shooter contacts the puck. The shooter's blade face angles sharply right and front shoulder points toward the right corner. Which prediction uses body-position evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-instruction", title: "Sort coping choices by their likely effects: worked example",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies","steps"],
@@ -1368,10 +1177,8 @@ const activities: Activity[] = [
   }, [
     "When your brain senses a tough challenge—like a surprise pop quiz, a tight game moment, or a peer conflict—your nervous system releases stress hormones that prepare the body to respond. That physiological stress response can raise your heart rate, speed up breathing, tighten neck or jaw muscles, or make your stomach feel knotted. Feeling those signals is completely normal and never wrong; what matters next is choosing coping actions that actually help your body recover rather than choices that give brief escape yet create a bigger problem afterward. Follow the worked example step by step; replay or pause any part before continuing.",
     "When your brain senses a tough challenge—like a surprise pop quiz, a tight game moment, or a peer conflict—your nervous system releases stress hormones that prepare the body to respond. That physiological stress response can raise your heart rate, speed up breathing, tighten neck or jaw muscles, or make your stomach feel knotted. Feeling those signals is completely normal and never wrong; what matters next is choosing coping actions that actually help your body recover rather than choices that give brief escape yet create a bigger problem afterward. Listen or read along; use a key word, tap, or card when ready.",
-    "When your brain senses a tough challenge—like a surprise pop quiz, a tight game moment, or a peer conflict—your nervous system releases stress hormones that prepare the body to respond. That physiological stress response can raise your heart rate, speed up breathing, tighten neck or jaw muscles, or make your stomach feel knotted. Feeling those signals is completely normal and never wrong; what matters next is choosing coping actions that actually help your body recover rather than choices that give brief escape yet create a bigger problem afterward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat mirroring the lesson board while reading aloud; no response is required yet. Say: When your brain senses a tough challenge—like a surprise pop quiz, a tight game moment, or a peer conflict—your nervous system releases stress hormones that prepare the body to respond. That physiological stress response can raise your heart rate, speed up breathing, tighten neck or jaw muscles, or make your stomach feel knotted. Feeling those signals is completely normal and never wrong; what matters next is choosing coping actions that actually help your body recover rather than choices that give brief escape yet create a bigger problem afterward.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-guided", title: "Sort coping choices by their likely effects: guided practice",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies","steps"],
@@ -1380,10 +1187,8 @@ const activities: Activity[] = [
   }, [
     "Right before presenting a science project, Mateo notices his palms sweating and heart pounding. Which explanation describes what is happening in his body? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Right before presenting a science project, Mateo notices his palms sweating and heart pounding. Which explanation describes what is happening in his body? Answer with a single key word, number, tap, or card choice.",
-    "Right before presenting a science project, Mateo notices his palms sweating and heart pounding. Which explanation describes what is happening in his body? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, right before presenting a science project, Mateo notices his palms sweating and heart pounding. Which explanation describes what is happening in his body? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-independent", title: "Sort coping choices by their likely effects: independent check",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies"],
@@ -1393,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "After getting frustrated over a missed assignment, Tessa considers staying up until 2:00 a.m. doom-scrolling social feeds versus taking a 15-minute walk and emailing her teacher for clarity. How do those two coping choices compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After getting frustrated over a missed assignment, Tessa considers staying up until 2:00 a.m. doom-scrolling social feeds versus taking a 15-minute walk and emailing her teacher for clarity. How do those two coping choices compare? Answer with a single key word, number, tap, or card choice.",
-    "After getting frustrated over a missed assignment, Tessa considers staying up until 2:00 a.m. doom-scrolling social feeds versus taking a 15-minute walk and emailing her teacher for clarity. How do those two coping choices compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, after getting frustrated over a missed assignment, Tessa considers staying up until 2:00 a.m. doom-scrolling social feeds versus taking a 15-minute walk and emailing her teacher for clarity. How do those two coping choices compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-match", title: "Sort coping choices by their likely effects: sort and match",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies"],
@@ -1411,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Sort each coping response into whether it helps lower stress safely or creates an additional problem. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each coping response into whether it helps lower stress safely or creates an additional problem. Tap, slide, or name each matching pair.",
-    "Sort each coping response into whether it helps lower stress safely or creates an additional problem. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, sort each coping response into whether it helps lower stress safely or creates an additional problem. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-check", title: "Sort coping choices by their likely effects: formative check",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies","rubric-cards"],
@@ -1424,10 +1225,8 @@ const activities: Activity[] = [
   }, [
     "Why is avoiding a stressful assignment for a full week usually sorted as a harmful coping pattern even though it feels relieving for the first ten minutes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is avoiding a stressful assignment for a full week usually sorted as a harmful coping pattern even though it feels relieving for the first ten minutes? Answer with a single key word, number, tap, or card choice.",
-    "Why is avoiding a stressful assignment for a full week usually sorted as a harmful coping pattern even though it feels relieving for the first ten minutes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, why is avoiding a stressful assignment for a full week usually sorted as a harmful coping pattern even though it feels relieving for the first ten minutes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-reteach", title: "Sort coping choices by their likely effects: another way in",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies","steps"],
@@ -1435,10 +1234,8 @@ const activities: Activity[] = [
   }, [
     "Test any coping choice with a two-part check: 'How does this help my body settle right now?' and 'What does this leave behind an hour or a day later?' Slow breathing, stretching, drinking water, shooting baskets, drawing, or asking an adult for help lower nervous-system tension without hurting you or others. Choices like snapping at friends, skipping sleep, smashing gear, or bottling everything up may distract you for a moment yet leave fresh trouble behind. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any coping choice with a two-part check: 'How does this help my body settle right now?' and 'What does this leave behind an hour or a day later?' Slow breathing, stretching, drinking water, shooting baskets, drawing, or asking an adult for help lower nervous-system tension without hurting you or others. Choices like snapping at friends, skipping sleep, smashing gear, or bottling everything up may distract you for a moment yet leave fresh trouble behind. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any coping choice with a two-part check: 'How does this help my body settle right now?' and 'What does this leave behind an hour or a day later?' Slow breathing, stretching, drinking water, shooting baskets, drawing, or asking an adult for help lower nervous-system tension without hurting you or others. Choices like snapping at friends, skipping sleep, smashing gear, or bottling everything up may distract you for a moment yet leave fresh trouble behind. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat mirroring the lesson board while reading aloud; no response is required yet. Say: Test any coping choice with a two-part check: 'How does this help my body settle right now?' and 'What does this leave behind an hour or a day later?' Slow breathing, stretching, drinking water, shooting baskets, drawing, or asking an adult for help lower nervous-system tension without hurting you or others. Choices like snapping at friends, skipping sleep, smashing gear, or bottling everything up may distract you for a moment yet leave fresh trouble behind.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-transfer", title: "Sort coping choices by their likely effects: after a tense locker-room misunderstanding",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1449,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "Omar feels his jaw clenched and cheeks hot after a teammate blamed him unfairly for a lost scrimmage. Which choice cools his stress response without creating new fallout? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Omar feels his jaw clenched and cheeks hot after a teammate blamed him unfairly for a lost scrimmage. Which choice cools his stress response without creating new fallout? Answer with a single key word, number, tap, or card choice.",
-    "Omar feels his jaw clenched and cheeks hot after a teammate blamed him unfairly for a lost scrimmage. Which choice cools his stress response without creating new fallout? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, omar feels his jaw clenched and cheeks hot after a teammate blamed him unfairly for a lost scrimmage. Which choice cools his stress response without creating new fallout? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-sort-coping-strategies-show", title: "Sort coping choices by their likely effects: show what you know",
     skillId: S_aivoPhysicalEducation6SortCopingStrategies, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-sort-coping-strategies","rubric-cards","help-cards"],
@@ -1463,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "A 6th-grade health case study shows Priya experiencing tight shoulders and shallow breathing before tryouts. She compares doing a 3-minute dynamic warm-up plus steady breathing against skipping dinner and staying awake past midnight worrying. Which evaluation is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 6th-grade health case study shows Priya experiencing tight shoulders and shallow breathing before tryouts. She compares doing a 3-minute dynamic warm-up plus steady breathing against skipping dinner and staying awake past midnight worrying. Which evaluation is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A 6th-grade health case study shows Priya experiencing tight shoulders and shallow breathing before tryouts. She compares doing a 3-minute dynamic warm-up plus steady breathing against skipping dinner and staying awake past midnight worrying. Which evaluation is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a body-stress-response diagram, coping-strategy sorting cards, and two-column Helpful / Creates-Another-Problem mat on the desk, a 6th-grade health case study shows Priya experiencing tight shoulders and shallow breathing before tryouts. She compares doing a 3-minute dynamic warm-up plus steady breathing against skipping dinner and staying awake past midnight worrying. Which evaluation is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-instruction", title: "Hold two cues in a specialized move: worked example",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill","steps"],
@@ -1474,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "Moving from beginner play to middle-school specialized skills works best when you narrow focus to just two concrete form cues per drill rather than trying to fix ten things at once. For a basketball lay-up (or seated bank shot), focus on soft high glass aim and balanced finish; for a volleyball forearm pass, lock a flat platform and angle shoulders toward the target; for a floor-hockey push stroke, keep the blade on the puck and follow through low toward your teammate. Checking whether those exact two cues show up across repeated trials builds reliable technique—with live physical mastery verified by an authorized PE educator. Follow the worked example step by step; replay or pause any part before continuing.",
     "Moving from beginner play to middle-school specialized skills works best when you narrow focus to just two concrete form cues per drill rather than trying to fix ten things at once. For a basketball lay-up (or seated bank shot), focus on soft high glass aim and balanced finish; for a volleyball forearm pass, lock a flat platform and angle shoulders toward the target; for a floor-hockey push stroke, keep the blade on the puck and follow through low toward your teammate. Checking whether those exact two cues show up across repeated trials builds reliable technique—with live physical mastery verified by an authorized PE educator. Listen or read along; use a key word, tap, or card when ready.",
-    "Moving from beginner play to middle-school specialized skills works best when you narrow focus to just two concrete form cues per drill rather than trying to fix ten things at once. For a basketball lay-up (or seated bank shot), focus on soft high glass aim and balanced finish; for a volleyball forearm pass, lock a flat platform and angle shoulders toward the target; for a floor-hockey push stroke, keep the blade on the puck and follow through low toward your teammate. Checking whether those exact two cues show up across repeated trials builds reliable technique—with live physical mastery verified by an authorized PE educator. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards mirroring the lesson board while reading aloud; no response is required yet. Say: Moving from beginner play to middle-school specialized skills works best when you narrow focus to just two concrete form cues per drill rather than trying to fix ten things at once. For a basketball lay-up (or seated bank shot), focus on soft high glass aim and balanced finish; for a volleyball forearm pass, lock a flat platform and angle shoulders toward the target; for a floor-hockey push stroke, keep the blade on the puck and follow through low toward your teammate. Checking whether those exact two cues show up across repeated trials builds reliable technique—with live physical mastery verified by an authorized PE educator.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-guided", title: "Hold two cues in a specialized move: guided practice",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill","steps"],
@@ -1486,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "During a volleyball forearm-pass drill, Elena's passes keep popping wildly backward over her head because she swings her elbows high above her shoulders. Which two-cue focus fixes the pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a volleyball forearm-pass drill, Elena's passes keep popping wildly backward over her head because she swings her elbows high above her shoulders. Which two-cue focus fixes the pattern? Answer with a single key word, number, tap, or card choice.",
-    "During a volleyball forearm-pass drill, Elena's passes keep popping wildly backward over her head because she swings her elbows high above her shoulders. Which two-cue focus fixes the pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, during a volleyball forearm-pass drill, Elena's passes keep popping wildly backward over her head because she swings her elbows high above her shoulders. Which two-cue focus fixes the pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-independent", title: "Hold two cues in a specialized move: independent check",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill"],
@@ -1499,10 +1288,8 @@ const activities: Activity[] = [
   }, [
     "In a floor-hockey push-stroke station, Marcus keeps slapping the ball noisily so it bounces off course instead of gliding cleanly along the gym floor. Which two form cues improve a controlled push stroke? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a floor-hockey push-stroke station, Marcus keeps slapping the ball noisily so it bounces off course instead of gliding cleanly along the gym floor. Which two form cues improve a controlled push stroke? Answer with a single key word, number, tap, or card choice.",
-    "In a floor-hockey push-stroke station, Marcus keeps slapping the ball noisily so it bounces off course instead of gliding cleanly along the gym floor. Which two form cues improve a controlled push stroke? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, in a floor-hockey push-stroke station, Marcus keeps slapping the ball noisily so it bounces off course instead of gliding cleanly along the gym floor. Which two form cues improve a controlled push stroke? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-match", title: "Hold two cues in a specialized move: sort and match",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill"],
@@ -1517,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Match each middle-school specialized sport skill to its two consistent form cues. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each middle-school specialized sport skill to its two consistent form cues. Tap, slide, or name each matching pair.",
-    "Match each middle-school specialized sport skill to its two consistent form cues. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, match each middle-school specialized sport skill to its two consistent form cues. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-check", title: "Hold two cues in a specialized move: formative check",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill","rubric-cards"],
@@ -1530,10 +1315,8 @@ const activities: Activity[] = [
   }, [
     "Why does practicing a specialized skill drill with just two clear form cues work better than juggling eight separate corrections on every try? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does practicing a specialized skill drill with just two clear form cues work better than juggling eight separate corrections on every try? Answer with a single key word, number, tap, or card choice.",
-    "Why does practicing a specialized skill drill with just two clear form cues work better than juggling eight separate corrections on every try? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, why does practicing a specialized skill drill with just two clear form cues work better than juggling eight separate corrections on every try? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-reteach", title: "Hold two cues in a specialized move: another way in",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill","steps"],
@@ -1541,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "Pick your chosen skill—lay-up, forearm pass, push stroke, or seated bounce-bank shot—and write its two anchor cues on a small station card before starting. After every three practice tries, pause for five seconds and check honestly: Did Cue 1 show up? Did Cue 2 show up? Adjusting one detail at a time turns shaky early reps into repeatable, confident control whether you practice standing or seated. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pick your chosen skill—lay-up, forearm pass, push stroke, or seated bounce-bank shot—and write its two anchor cues on a small station card before starting. After every three practice tries, pause for five seconds and check honestly: Did Cue 1 show up? Did Cue 2 show up? Adjusting one detail at a time turns shaky early reps into repeatable, confident control whether you practice standing or seated. Listen or read along; use a key word, tap, or card when ready.",
-    "Pick your chosen skill—lay-up, forearm pass, push stroke, or seated bounce-bank shot—and write its two anchor cues on a small station card before starting. After every three practice tries, pause for five seconds and check honestly: Did Cue 1 show up? Did Cue 2 show up? Adjusting one detail at a time turns shaky early reps into repeatable, confident control whether you practice standing or seated. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards mirroring the lesson board while reading aloud; no response is required yet. Say: Pick your chosen skill—lay-up, forearm pass, push stroke, or seated bounce-bank shot—and write its two anchor cues on a small station card before starting. After every three practice tries, pause for five seconds and check honestly: Did Cue 1 show up? Did Cue 2 show up? Adjusting one detail at a time turns shaky early reps into repeatable, confident control whether you practice standing or seated.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-transfer", title: "Hold two cues in a specialized move: adaptive gym shooting station",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1555,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "Sofia practices seated bank shots from the right side of the hoop using two cues: 'eyes on the top corner of the backboard square' and 'smooth elbow follow-through.' After three misses short of the rim, how should she use her cues? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia practices seated bank shots from the right side of the hoop using two cues: 'eyes on the top corner of the backboard square' and 'smooth elbow follow-through.' After three misses short of the rim, how should she use her cues? Answer with a single key word, number, tap, or card choice.",
-    "Sofia practices seated bank shots from the right side of the hoop using two cues: 'eyes on the top corner of the backboard square' and 'smooth elbow follow-through.' After three misses short of the rim, how should she use her cues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, sofia practices seated bank shots from the right side of the hoop using two cues: 'eyes on the top corner of the backboard square' and 'smooth elbow follow-through.' After three misses short of the rim, how should she use her cues? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-specialized-skill-drill-show", title: "Hold two cues in a specialized move: show what you know",
     skillId: S_aivoPhysicalEducation6SpecializedSkillDrill, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-specialized-skill-drill","rubric-cards","help-cards"],
@@ -1569,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "An authorized PE educator observes 6th graders rehearsing a chosen specialized skill in drills. Which student reflection demonstrates consistent two-cue drill monitoring? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An authorized PE educator observes 6th graders rehearsing a chosen specialized skill in drills. Which student reflection demonstrates consistent two-cue drill monitoring? Answer with a single key word, number, tap, or card choice.",
-    "An authorized PE educator observes 6th graders rehearsing a chosen specialized skill in drills. Which student reflection demonstrates consistent two-cue drill monitoring? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sport-specific drill cards (lay-up, forearm pass, push stroke, seated chest-push), cones, and two-cue self-check cards on the desk, an authorized PE educator observes 6th graders rehearsing a chosen specialized skill in drills. Which student reflection demonstrates consistent two-cue drill monitoring? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-instruction", title: "Recognize a heat concern and get help: worked example",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness","steps"],
@@ -1580,10 +1357,8 @@ const activities: Activity[] = [
   }, [
     "Exercising outdoors in warm or humid weather can push body temperature higher than sweating alone can cool, especially when hydration or shade breaks fall behind. Warning signs of heat exhaustion include heavy sweating, cool pale or clammy skin, dizziness, headache, nausea, muscle cramps, or sudden weakness. If you or a teammate notice any of those signs, follow the heat safety plan immediately: stop activity, move to shade or air conditioning, loosen tight gear, sip cool water if alert, place cool wet cloths on the neck or wrists, and alert a coach or adult right away—calling 911 immediately if confusion, fainting, or hot dry skin appears (possible heat stroke). Follow the worked example step by step; replay or pause any part before continuing.",
     "Exercising outdoors in warm or humid weather can push body temperature higher than sweating alone can cool, especially when hydration or shade breaks fall behind. Warning signs of heat exhaustion include heavy sweating, cool pale or clammy skin, dizziness, headache, nausea, muscle cramps, or sudden weakness. If you or a teammate notice any of those signs, follow the heat safety plan immediately: stop activity, move to shade or air conditioning, loosen tight gear, sip cool water if alert, place cool wet cloths on the neck or wrists, and alert a coach or adult right away—calling 911 immediately if confusion, fainting, or hot dry skin appears (possible heat stroke). Listen or read along; use a key word, tap, or card when ready.",
-    "Exercising outdoors in warm or humid weather can push body temperature higher than sweating alone can cool, especially when hydration or shade breaks fall behind. Warning signs of heat exhaustion include heavy sweating, cool pale or clammy skin, dizziness, headache, nausea, muscle cramps, or sudden weakness. If you or a teammate notice any of those signs, follow the heat safety plan immediately: stop activity, move to shade or air conditioning, loosen tight gear, sip cool water if alert, place cool wet cloths on the neck or wrists, and alert a coach or adult right away—calling 911 immediately if confusion, fainting, or hot dry skin appears (possible heat stroke). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map mirroring the lesson board while reading aloud; no response is required yet. Say: Exercising outdoors in warm or humid weather can push body temperature higher than sweating alone can cool, especially when hydration or shade breaks fall behind. Warning signs of heat exhaustion include heavy sweating, cool pale or clammy skin, dizziness, headache, nausea, muscle cramps, or sudden weakness. If you or a teammate notice any of those signs, follow the heat safety plan immediately: stop activity, move to shade or air conditioning, loosen tight gear, sip cool water if alert, place cool wet cloths on the neck or wrists, and alert a coach or adult right away—calling 911 immediately if confusion, fainting, or hot dry skin appears (possible heat stroke).",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-guided", title: "Recognize a heat concern and get help: guided practice",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness","steps"],
@@ -1592,10 +1367,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a hot September soccer practice, Leo tells his partner he feels dizzy, nauseated, and clammy with heavy sweating. What is the first step in the class heat plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a hot September soccer practice, Leo tells his partner he feels dizzy, nauseated, and clammy with heavy sweating. What is the first step in the class heat plan? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a hot September soccer practice, Leo tells his partner he feels dizzy, nauseated, and clammy with heavy sweating. What is the first step in the class heat plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, halfway through a hot September soccer practice, Leo tells his partner he feels dizzy, nauseated, and clammy with heavy sweating. What is the first step in the class heat plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-independent", title: "Recognize a heat concern and get help: independent check",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness"],
@@ -1605,10 +1378,8 @@ const activities: Activity[] = [
   }, [
     "Which cluster of warning signs points toward heat exhaustion during warm-weather activity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which cluster of warning signs points toward heat exhaustion during warm-weather activity? Answer with a single key word, number, tap, or card choice.",
-    "Which cluster of warning signs points toward heat exhaustion during warm-weather activity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, which cluster of warning signs points toward heat exhaustion during warm-weather activity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-match", title: "Recognize a heat concern and get help: sort and match",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness"],
@@ -1623,10 +1394,8 @@ const activities: Activity[] = [
   }, [
     "Match each heat-safety situation to the appropriate immediate action. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each heat-safety situation to the appropriate immediate action. Tap, slide, or name each matching pair.",
-    "Match each heat-safety situation to the appropriate immediate action. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, match each heat-safety situation to the appropriate immediate action. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-check", title: "Recognize a heat concern and get help: formative check",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness","rubric-cards"],
@@ -1636,10 +1405,8 @@ const activities: Activity[] = [
   }, [
     "Why is it dangerous for a teammate showing heat exhaustion signs to 'tough it out' for the last five minutes of a scrimmage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is it dangerous for a teammate showing heat exhaustion signs to 'tough it out' for the last five minutes of a scrimmage? Answer with a single key word, number, tap, or card choice.",
-    "Why is it dangerous for a teammate showing heat exhaustion signs to 'tough it out' for the last five minutes of a scrimmage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, why is it dangerous for a teammate showing heat exhaustion signs to 'tough it out' for the last five minutes of a scrimmage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-reteach", title: "Recognize a heat concern and get help: another way in",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness","steps"],
@@ -1647,10 +1414,8 @@ const activities: Activity[] = [
   }, [
     "Remember the simple sequence Stop, Shade, Cool, Tell. The moment you or a teammate notice dizziness, headache, stomach nausea, cramps, or clammy heavy sweating in the heat, Stop moving immediately. Move to Shade or an air-conditioned hallway, loosen helmets or pads, sip cool water slowly, and place Cool wet towels on the neck, armpits, or wrists. Always Tell a coach, teacher, or nurse—and remember that confusion, slurred speech, or fainting is a 911 emergency. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the simple sequence Stop, Shade, Cool, Tell. The moment you or a teammate notice dizziness, headache, stomach nausea, cramps, or clammy heavy sweating in the heat, Stop moving immediately. Move to Shade or an air-conditioned hallway, loosen helmets or pads, sip cool water slowly, and place Cool wet towels on the neck, armpits, or wrists. Always Tell a coach, teacher, or nurse—and remember that confusion, slurred speech, or fainting is a 911 emergency. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the simple sequence Stop, Shade, Cool, Tell. The moment you or a teammate notice dizziness, headache, stomach nausea, cramps, or clammy heavy sweating in the heat, Stop moving immediately. Move to Shade or an air-conditioned hallway, loosen helmets or pads, sip cool water slowly, and place Cool wet towels on the neck, armpits, or wrists. Always Tell a coach, teacher, or nurse—and remember that confusion, slurred speech, or fainting is a 911 emergency. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the simple sequence Stop, Shade, Cool, Tell. The moment you or a teammate notice dizziness, headache, stomach nausea, cramps, or clammy heavy sweating in the heat, Stop moving immediately. Move to Shade or an air-conditioned hallway, loosen helmets or pads, sip cool water slowly, and place Cool wet towels on the neck, armpits, or wrists. Always Tell a coach, teacher, or nurse—and remember that confusion, slurred speech, or fainting is a 911 emergency.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-transfer", title: "Recognize a heat concern and get help: outdoor summer camp lawn games",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g6-transfer","band:6-8"],
@@ -1661,10 +1426,8 @@ const activities: Activity[] = [
   }, [
     "During a humid afternoon camp game, Priya sits down clutching her head, looks pale and sweaty, and says her stomach feels sick. What should her camp partner do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a humid afternoon camp game, Priya sits down clutching her head, looks pale and sweaty, and says her stomach feels sick. What should her camp partner do? Answer with a single key word, number, tap, or card choice.",
-    "During a humid afternoon camp game, Priya sits down clutching her head, looks pale and sweaty, and says her stomach feels sick. What should her camp partner do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, during a humid afternoon camp game, Priya sits down clutching her head, looks pale and sweaty, and says her stomach feels sick. What should her camp partner do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
-  remActivity({
+  ], "6-8", "pe-health-g6", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g6-aivo-physical-education-6-spot-heat-illness-show", title: "Recognize a heat concern and get help: show what you know",
     skillId: S_aivoPhysicalEducation6SpotHeatIllness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-6-spot-heat-illness","rubric-cards","help-cards"],
@@ -1675,9 +1438,7 @@ const activities: Activity[] = [
   }, [
     "A 6th-grade PE class is running outdoor flag-rugby stations on an 88-degree humid afternoon. Which response demonstrates accurate heat-illness recognition and action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 6th-grade PE class is running outdoor flag-rugby stations on an 88-degree humid afternoon. Which response demonstrates accurate heat-illness recognition and action? Answer with a single key word, number, tap, or card choice.",
-    "A 6th-grade PE class is running outdoor flag-rugby stations on an 88-degree humid afternoon. Which response demonstrates accurate heat-illness recognition and action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a school heat-safety action card, symptom comparison chart, cool-water spray/cloth demo kit, and hydration station map on the desk, a 6th-grade PE class is running outdoor flag-rugby stations on an 88-degree humid afternoon. Which response demonstrates accurate heat-illness recognition and action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "pe-health-g6"),
+  ], "6-8", "pe-health-g6", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1697,7 +1458,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("PE and Health · Grade 6 · Skill Lessons · Fall 2026", "6-8", "a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards; a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards; a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape"),
+  levelAdaptations: remWaveLevelAdaptations("PE and Health · Grade 6 · Skill Lessons · Fall 2026", "6-8", "a class officiating-protocol card, whistle-signal reference sheet, court cones, and AAC or response cards; a five-slot coping menu card, private reflection log template, highlighter pens, and strategy icon cards; a mini-court zone diagram card, foam paddles or racquets, shuttlecocks or soft balls, and floor zone tape", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

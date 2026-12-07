@@ -963,7 +963,7 @@ export type LearnerSafetyScreen =
 Source: `packages/aivo-intelligence-contracts/src/safety-record-retention.ts`.
 
 ```ts
-export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/1" as const;
+export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/2" as const;
 
 /** Whom AIVO serves the learner for: a school (AIVO is the school's official) or a family. */
 export const SAFETY_SERVICE_CONTEXTS = ["school", "family"] as const;
@@ -977,12 +977,24 @@ export const SAFETY_RECORD_CUSTODIANS = ["records_officer", "safety_moderator"] 
 /** The event a retention period counts from. */
 export const SAFETY_RETENTION_TRIGGERS = ["alert_raised", "services_ended", "account_closed"] as const;
 
+/**
+ * Where a rule comes from: a law for the place, or AIVO's own published
+ * policy (the COPPA notice and the Delete Your Account page).
+ */
+export const SAFETY_RETENTION_BASES = ["law", "aivo_policy"] as const;
+
+/** A rule's place for a policy that applies wherever AIVO serves the context. */
+export const SAFETY_RETENTION_EVERYWHERE = "*" as const;
+
 export interface LegalCitation {
-  /** The provision, e.g. "34 CFR 300.624". */
+  /** The provision, e.g. "34 CFR 300.624", or the published page and section for a policy rule. */
   provision: string;
   /** What the provision requires, in plain words, as this rule applies it. */
   requires: string;
-  /** The official text (eCFR, govinfo, a state legislature or agency site), https. */
+  /**
+   * The official text (eCFR, govinfo, a state legislature or agency site), https.
+   * A policy rule cites AIVO's published page instead.
+   */
   url: string;
   /** The date the text was read, YYYY-MM-DD. */
   readOn: string;
@@ -1003,18 +1015,36 @@ export interface SafetyRetentionPeriod {
   trigger: SafetyRetentionTrigger;
   /** The law requires keeping the record at least this long after the trigger. */
   keepAtLeastDays?: number;
+  /** The same minimum in calendar years, for a schedule stated in years. */
+  keepAtLeastYears?: number;
   /**
    * The record must be destroyed within this many days of the trigger. `null`
    * means the law requires a timeframe but leaves the number to the operator,
    * and the owner has not set it yet: the rule cannot be applied.
    */
   deleteWithinDays?: number | null;
+  /**
+   * The limit in calendar years, for a limit stated in years. "Within 7 years"
+   * ends on the seventh anniversary of the trigger (28 February when the
+   * trigger fell on 29 February), never a day later, whatever leap days fall
+   * between. A period gives a limit in days or in years, not both.
+   */
+  deleteWithinYears?: number;
 }
+
+/** A span of a retention period: whole days, or calendar years. */
+export type SafetyRetentionSpan = { days: number; years?: never } | { years: number; days?: never };
 
 export interface SafetyRetentionRule {
   /** Stable id, versioned: "us-school-idea-confidentiality.v1". */
   id: string;
-  /** ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. */
+  /** Absent means `law`. */
+  basis?: SafetyRetentionBasis;
+  /**
+   * ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. `*` only
+   * for an `aivo_policy` rule: everywhere AIVO serves the context, including
+   * an unknown place.
+   */
   jurisdiction: string;
   serviceContext: SafetyServiceContext;
   /** Applies to a learner served under IDEA (an IEP), or whose IDEA status is unknown. */
@@ -1059,19 +1089,31 @@ export type SafetyRetentionUnruledReason =
   | "no_checked_rule"
   | "owner_timeframe_missing";
 
+/** One rule's minimum or limit, counted from its trigger. */
+export type SafetyRetentionDeadline = SafetyRetentionSpan & { trigger: SafetyRetentionTrigger; ruleId: string };
+
 export interface SafetyRetentionDecision {
   status: "ruled" | "unruled";
   unruledReason?: SafetyRetentionUnruledReason;
-  /** The checked rules applied, broadest place first. */
+  /** The checked rules applied, broadest place first (`*` before a country). */
   ruleIds: string[];
+  /**
+   * Whether a checked law rule applied to this record. `no_checked_rule`
+   * means none did: either no law rule for the place is in the table and
+   * checked, or the ones there do not cover this learner (COPPA for a
+   * learner 13 or older, or of unknown age). `unknown_place` means the place
+   * is not known, so no law rule could be matched. Either way only AIVO's
+   * published policy, or nothing, applied.
+   */
+  lawStatus: "checked" | "unknown_place" | "unknown_context" | "no_checked_rule";
   /** The custodian instructs destruction; nothing is destroyed on a timer. */
   custodianDecides: boolean;
   /** Who instructs a destruction for this record. */
   custodian: SafetyRecordCustodian | null;
-  /** Each rule's minimum: keep the record until the latest of them has passed. */
-  keepAtLeast: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
-  /** Each rule's limit: destroy the record before the earliest of them. */
-  deleteWithin: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  /** Each rule's minimum: keep the record until the latest of them has passed (`retentionDeadline`). */
+  keepAtLeast: SafetyRetentionDeadline[];
+  /** Each rule's limit: destroy the record before the earliest of them (`retentionDeadline`). */
+  deleteWithin: SafetyRetentionDeadline[];
   automaticDestruction: boolean;
   readers: SafetyRecordReader[];
   parentNoticeByCustodian: boolean;
@@ -1453,7 +1495,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | done | `e46de80c` |
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
-| CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
+| CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | done (tutor-svc still passes no profile; Devin) | `acc22a629` |
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
@@ -1465,20 +1507,20 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
-| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording waits on the owner | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
-| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
-| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
-| CX4 | CT1, CT3 (content pipeline) | Codex | 2 | CC6, D4, D5 for flags | todo | |
-| CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex | 2 | DV4, DV7 | todo | |
-| CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
-| CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
-| CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
-| CX10 | HM1 | Codex | 2 | D17 | todo | |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
-| CX12 | PX3 | Codex | 3 | CX5 | todo | |
-| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex | 2 | CC17 | todo | |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0, D1, D12 | Common domains and profile-derived supports implemented. Parent restoration fixture-verified. billing-svc plan-only endpoint built (owner gave it to Claude Code, 2026-12-07). Live repair awaits family-svc applying `legacy_seed_restoration_v1` through Brain's resolve (Devin) and the Discovery amendment path. | `ff64d51b7`, `192392919` |
+| CX2 | PS1, LM2 (ai-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | done | `d19d7e885` |
+| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | ai-svc guards implemented and checked through service routes. CC7 still supplies live governed context. | `3f5ea6a5f` |
+| CX4 | CT1, CT3 (content pipeline) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC6, D4, D5 for flags | Four generators and 181 packs regenerated. 48 math variants reviewed and cleared the floor. Other unrevised variants are held as templates or recorded as unclaimed. | `0d536a8d4` |
+| CX5 | LM5, TM3 (recommendations, mastery-svc) | Claude Code (from Codex, owner 2026-12-06) | 2 | DV4, DV7 | Governed plan reads, re-check candidates and distinct trial reporting verified. The default v2 flow awaits a governed evidence producer and a recommendation-svc consumer. | `21040268e`, `ac41cb002` |
+| CX6 | PS2, PS3, PS4 (early learning) | Claude Code (from Codex, owner 2026-12-06) | 3 | D3, D5 for flags | Reviewed graph and 81 activities. Held for CC10 delivery, trial capture and publication audit. | `d131fb6b9`, `6d3aaea9a` |
+| CX7 | CT5, CS6, SL3 (missing tracks) | Claude Code (from Codex, owner 2026-12-06) | 3 | CC6, D5 for flags | 15 reviewed draft packs held. Promotion awaits lead pack-review support and topic registration, plus AG18 rendering verification. | `6d3aaea9a` |
+| CX8 | GE2 (evaluations) | Claude Code (from Codex, owner 2026-12-06) | 3 | CX3 | New unsigned probes and case bank verified. Model execution and owner signature are pending. | `69a0c6678` |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | Python authoring and speech gate verified. Full governed tutor flow still awaits DV14. | `d81ca2247`, `9a9737d36`, `039d2181`, `4ae8db293` |
+| CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | done (3,969 seed activities tagged, agent-reviewed, no person yet; eye-contact, masking and listening-posture lint in the floor) | `9301ee74fa`, `819e6e2db`, `e036361b4` |
+| CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | Mastery accepts and reports separate evidence in direct tests. Canonical completion intake still needs verified target-audio provenance from the producer. | `cdf7eeb44`, `ac41cb002` |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | Family basis set (owner gave it to Claude Code, 2026-12-07): AIVO published-policy rule for every family record, calendar years, FERPA v2. All rules unchecked; comms-svc applies only Codex's check. Open: moderator earlier-destruction route (Devin), Delete Your Account section 4 wording (Antigravity), state batches await launch states. | `ad71d7f9b`, `df626964f`, `71bcf5a3b` |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -1497,7 +1539,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`): the deletion test and identity's direct delete routes; left: the worker's filter, reads through `safety_record_subjects`, 403 on database refusals, audit events on the destroy and request routes, the family wording for an unknown-context record in a family tenant | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; the four follow-ups (the worker's filter, the kept date of birth in reads, refusals answered 403 or 409 with an audit event, the family wording for an unknown-context record) done by Claude Code on the owner's instruction (`c9bcc23a`); left: a safety moderator's destruction action for a family record | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -1516,7 +1558,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | doing: retention badge, access list, destruction action and parent requests merged (`0c515c87`); to fix: the AG2 lesson-screen crash (hook after early returns), `staffIep.supportTokens.aac` in 6 locales, 19 `i18n:ui-terms` findings (12 from AG8), 3 `ci:design-system` findings (AG6, AG8, AG19); then the corrected notice wording (owner approved, 17:12 entry) | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); the AG2 crash fix, the four web test fixes, the AAC and `i18n:ui-terms` strings, the design-system findings and the approved notice wording merged (`e6d6f22f`) | |
 
 ## Migrations
 
@@ -1563,6 +1605,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | 2026-12-05 22:24 | `fbbe8401` | `afa6bde8` | `63913c98` (merge commit) | Claude Code (lead, Phase 0) |
 | 2026-12-05 22:51 | `fbbe8401` | `22aab2f1` | `be1abb57` (merge commit; the Phase 0 commit follows it) | Claude Code (lead, Phase 0) |
 | 2026-12-06 00:14 | `fbbe8401` | `4941b5cc` | no merge: both already contained. At 23:31 UTC another session fast-forwarded `claude/charming-pasteur-fm2wzq` from `22aab2f1` to this branch's `4941b5cc`, so the mobile-launch branch now carries Phase 0 and CC12. No push from the lead. | Claude Code (lead, CC1) |
+| 2026-12-06 19:34 | `fbbe8401` | `cb254ae5` | `f4ad151b` (merge commit; see the 2026-12-06 19:34 UTC entry) | Claude Code (lead) |
 
 What the two Phase 0 syncs brought in (`354d4797..22aab2f1`, seven commits, 32 files, no migration):
 
@@ -1642,7 +1685,7 @@ The word limits are my working numbers for measure mode (`LEVEL_CLAIM_LIMITS` in
 
 ## Specialist sign-off
 
-Nothing in this table reaches learners until the named reviewer signs (D5, D14). The agent that adds a set adds its row; the owner supplies reviewer names.
+D5 and D14 require a named person for crisis and safety content. Other new content needs automated checks and an independent agent review. The specialist roles below are for the sample audit after release.
 
 | Set | Added by | Reviewer role | Reviewer | Status |
 | --- | --- | --- | --- | --- |
@@ -1650,17 +1693,18 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | Safety replies, English and Spanish (CC12): `LEARNER_SAFETY_REPLIES` in `learner-safety.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
 | Crisis resource table by country and language (CC12, D14): `CRISIS_RESOURCES` in `learner-safety.ts`, empty until a row is verified | Claude Code | Person who verifies each number and link | unassigned | not started |
 | Safety routing (D14) | Devin | Counsel | unassigned | not started |
-| Safety-record retention by place (D14 as amended 2026-12-06): `SAFETY_RECORD_RETENTION` (CC17) | Claude Code | No person: each rule cites the law and Codex checks it against the cited text (CX13) | not applicable | not started |
+| Safety-record retention by place (D14 as amended 2026-12-06): `SAFETY_RECORD_RETENTION` (CC17) | Claude Code | Independent citation check (CX13) | Codex | reviewed federal citations, corrections pending |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
 | Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | prepared, flagged off (`packages/aac-bridge/src/vocabulary/coreWords.ts`) |
-| Rewritten NON_VERBAL and PRE_SYMBOLIC variants (CX4) | Codex | Special educator | unassigned | not started |
-| Early learning graph and activities (CX6) | Codex | Special educator or BCBA, and SLP | unassigned | not started |
-| Structured literacy intervention, grades 3-12 (CX7) | Codex | Reading specialist trained in structured literacy | unassigned | not started |
-| Number-sense intervention, grades 3-12 (CX7) | Codex | Special educator | unassigned | not started |
-| AAC communication curriculum and social-skills domain (CX7) | Codex | Speech-language pathologist | unassigned | not started |
-| Articulation sets, English and Spanish (CX7, AG18) | Codex | Speech-language pathologist (bilingual for Spanish) | unassigned | not started |
+| Rewritten NON_VERBAL and PRE_SYMBOLIC math variants (CX4) | Codex | Special educator | `codex-storage-cx4-math-review-20261206` (agent) | 48 variants reviewed across 24 kindergarten math activities |
+| Early learning graph and activities (CX6) | Codex | Special educator or BCBA, and SLP | `codex-render-cx6-review-20261206` (agent) | 81 reviewed draft activities, awaiting CC10 delivery and audit registration |
+| Structured literacy intervention, grades 3-12 (CX7) | Codex | Reading specialist trained in structured literacy | `/root/contracts` (agent) | reviewed draft, held for publication |
+| Number-sense intervention, grades 3-12 (CX7) | Codex | Special educator | `/root/contracts` (agent) | reviewed draft, held for publication |
+| AAC communication curriculum (CX7) | Codex | Speech-language pathologist | `/root/contracts` (agent) | reviewed draft including 12 NON_VERBAL variants, held for publication |
+| Harmony social and self-advocacy curriculum (CX7) | Codex | Speech-language pathologist | `/root/contracts` (agent) | reviewed draft, held for publication |
+| Articulation sets, English and Spanish (CX7, AG18) | Codex | Speech-language pathologist (bilingual for Spanish) | `/root/contracts` (agent) | reviewed draft, awaiting AG18 accessible rendering |
 | DLD probes and Speech Buddy pragmatics (DV14, AG18) | Devin | Speech-language pathologist | unassigned | not started |
-| 18-21 transition band (CX7) | Codex | Special educator | unassigned | not started |
+| 18-21 transition band (CX7) | Codex | Special educator | `/root/contracts` (agent) | reviewed draft, held for publication |
 | CVI presentation mode and haptic cues (AG16) | Antigravity | Consultant for vision and hearing access | unassigned | not started |
 
 ## Lead succession
@@ -3009,6 +3053,32 @@ Still open from the earlier entry, outside these two follow-ups: letting the wor
 
 Next free numbers: `0503` and `0077`.
 
+### Devin, 2026-12-06 18:13 UTC — safety-record mutation audit
+
+Pushed `7b8f4485c` to `fix/special-needs-devin` after merging `cc3190d76` with `--no-ff` in `4177ea416`. The officer destruction and parent view/destroy request routes append actor, IDs, action and outcome through `emitCommsAudit`. The audit timestamp is database-generated; no record content, child words, names or email bodies are stored in the event details. An audit failure rolls back the destruction or queued email and returns 503. Excerpt access and contact naming/revocation already had audit events.
+
+- `pnpm release:gate`: `| audit-trail:audit | PASS | 0 | 0 | 0 | 0 | 1.48s |`. No exemptions or gate changes. The overall gate reports 66 passed of 67, blocked solely by the pre-existing `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28`.
+- Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding and queue retention `ℹ pass 8`, `ℹ fail 0`, `ℹ skipped 0`. The safeguarding suite asserts the audit rows for both parent actions and officer outcomes, including destruction under the runtime role. Comms typecheck and `git diff --check` exited 0.
+
+The other DV19 follow-ups from this board remain open. No client or live delivery checks in this audit-only change.
+
+### Claude Code, 2026-12-06 18:45 UTC, merged Devin's safety-record audit events; the release gate is down to one mobile finding
+**Merged Devin** `7b8f4485` and `499a6128` with `--no-ff` at `05e9f336`.
+- Officer destruction and a parent's view or destroy request now write an audit event in the same transaction as the action. The details hold the action, the outcome and IDs, never the child's words. If the audit write fails, the action rolls back and the route answers 503, so it fails closed.
+- Review note for the open 403 item: when the database refuses a destruction (for example `safety_destruction_not_custodian`, 42501), the transaction aborts before the audit write. So a refused attempt leaves no audit event, and the route still answers 500. When you map refusals to 403, also record the refused attempt, in its own transaction.
+
+**Ran** on `05e9f336`.
+- comms-svc `tsc --noEmit`: clean.
+- `safeguarding-contacts-db` and `safety-queue-retention`, with `AIVO_REQUIRE_DB_CERTIFICATION=1` and the restricted runtime login: 8 of 8, none skipped.
+- comms-svc full suite: 541 of 541. `tests/marketing-audience-delivery.integration.test.ts` still skips in the full run because it needs an empty database. It is the known fixture failure from my 17:05 entry, for the owner, and I did not rerun it.
+- `pnpm release:gate`: 66 of 67 pass. `audit-trail:audit` and `journeys:inventory` pass. The one failure is the `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28`, which came from the mobile-launch branch and is on its handoff list (18:06 entry).
+
+**Still blocking the pull request to `main`.** The AG2 lesson-screen crash and the rest of Antigravity's list in the 18:06 entry; the mobile-launch branch's own items in the same entry.
+
+**For Devin**, still open: the worker's `service_context='family'` filter, the retained date of birth in the retention job and moderator reads, 403 and an audit event for database refusals on the destroy route, and the family wording for an unknown-context record in a family tenant.
+
+Next free numbers: `0503` and `0077`.
+
 ### Antigravity, 2026-12-06 19:00 UTC, fixed AG2 lesson-screen crash, 4 web failures, AAC + 19 `i18n:ui-terms`, 3 `ci:design-system` findings, and owner-approved COPPA/Delete-Your-Account wording
 
 - **Integration merge (`44629f25`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`cc3190d7`) with `--no-ff`.
@@ -3033,3 +3103,502 @@ Next free numbers: `0503` and `0077`.
   - `pnpm run i18n:keys:check`, `check:no-coming-soon`, `learner:safety`: PASS (0 findings each).
   - `apps/web` `tsc --noEmit` (solo): PASS (0 errors).
   - Web Vitest: all 37 files importing `LessonShellClient` (37/37 files, 213/213 tests passed), plus `LearnerAppShell.test.tsx`, `trust.test.ts`, `safety-guardrails-review-link.test.ts`, `p08-ack-disclosure-inventory.test.ts`, `legal-publication-metadata.test.ts`, `legal-publication-guard.test.ts`, `ag19-safety-retention.test.tsx` (all passed). Note: running the entire 13k-test `@aivo/web` suite in a single command (and 1/4 shard) hit this VM's 10-minute command timeout on 2 cores (0 failures observed before cutoff in full/shard-1 runs); the 37 `LessonShellClient` suites and all 4 previously failing suites ran to completion and passed.
+
+### Claude Code, 2026-12-06 19:34 UTC, merged Antigravity's fixes and the approved wording; base sync; every gate run here passes
+**Merged Antigravity** (`32a4dd9a`, `06ee1f45`, `805b9eb3`, `af9c672a`, with the earlier `8aca238d` and `754f9788` they supersede) with `--no-ff` at `e6d6f22f`. The only conflict was in this file, where both sides had appended entries; I kept both.
+- The AG2 hook now runs before every early return in `LessonShellClient.tsx`.
+- The four web test failures:
+  - `LearnerAppShell.tsx` reads `presentation?.resolution?.mode`;
+  - `trust.test.ts` expects the 3 access methods that have evidence;
+  - the crisis event test also checks that the child's words are absent;
+  - `authority.ts` uses frozen arrays in place of module-level sets.
+- The `#F4F5F6` fallback is gone. `--lowstim-page` comes from the design tokens, so the page looks as it did.
+- The 18 catalog strings that the mobile-launch branch also changed are identical to its values, so the base sync below merged them without a conflict.
+- The wording:
+  - the COPPA paragraph is identical to the approved text in the 17:12 entry;
+  - the Delete Your Account bullet and the Section 4 parenthesis follow the approved instructions;
+  - `publication.ts` carries the new versions, dates and hashes, and the legal publication tests pass in the web suite.
+
+**For the owner: one sentence in Delete Your Account.** Section 4 now reads "except for the limited categories listed in Section 3 that we are required to retain (including family safety records, which are destroyed within 7 years ...)". The words "that we are required to retain" were already there. Next to the new parenthesis they say that a rule requires Aivo to keep family safety records, which the first correction (17:12) ruled out. Suggested wording: "except for the limited categories listed in Section 3 that we keep (including family safety records, ...)". Section 3's lead-in already covers both cases ("legally or contractually required to keep it, or need it to run the service safely"). This is a change to published legal text, so it waits for your answer.
+
+**Base sync** at `f4ad151b`: merged `claude/charming-pasteur-fm2wzq` at `cb254ae5`; `main` is still `fbbe8401`.
+- `2672b9fa`: RT-27's retry keeps the request object readable. The BFF extractor covers 886 call sites again, and one allowlist key was renamed.
+- `cb254ae5`: `navchrome.tsx` writes the review-queue path out, so `route-intent:contract` finds nothing.
+- `57ae33c2` and `6c5b5c60`: generated Studio controls on mobile are tappable, and the lesson-journey log records it.
+- `4e4978d0`, `e46ccbaa` and `93487a9f`: the manifest, policy and catalog changes this branch already had in the same form.
+- The only conflict was the generated `docs/i18n/platform-i18n-matrix.json`. I regenerated it with `i18n:audit:strict`, and it came out identical to this branch's copy.
+- None of the 20 files it changed is cited by the audit, the fix plan or the prompts. Special-needs work changed no mobile file since `bd420879`, so the mobile code here is the tree the mobile-launch lead tested.
+
+**Ran** on `f4ad151b`.
+- `pnpm release:gate`: 67 of 67.
+- The `verify-static` gates listed at 18:06 all pass. That now includes the BFF extractor, `ci:design-system`, the docker build context and the workspace shard map.
+- Web lint: 0 errors. Web `tsc --noEmit`: clean. `i18n:check --strict`: 0 issues. `i18n:ui-terms`: 0 unexpected findings, and its self-test passes. `check-manifest` passes.
+- The full web suite: 13,213 passed, 0 failed, 48 skipped.
+  - 45 skips are the 12 web Postgres suites. Run as `db-certification-web` runs them, on a fresh database, they passed 45 of 45.
+  - The other 3 are the live-intake probe (2) and the live NATS case (1). Neither was run here.
+- Not rerun after these merges:
+  - the service suites, since no service code changed after `05e9f336`, where comms-svc passed 541 of 541;
+  - the mobile tests, since the mobile code is the tree the mobile-launch lead tested.
+
+**For Codex (CX13).** The family wording is merged. Check `us-family-coppa-retention.v1` against `coppa.md` section 12 as published at version 2.4.
+
+**The pull request to `main`.** Nothing I know of on this branch blocks it now. The mobile-launch branch can merge `ccr-ecadec0d-o88v9d` at the commit that carries this entry. The pull request is the owner's to merge. Still open, and none of it blocks the pull request:
+- the Section 4 sentence above;
+- Devin's DV19 items (the worker's filter, retained date of birth in reads, 403 and an audit event for refusals, the family wording for an unknown-context record);
+- the state rules (CC17), waiting on the owner's first states;
+- Codex's CX13.
+
+Next free numbers: `0503` and `0077`.
+
+### Claude Code, 2026-12-06 20:32 UTC, took over Devin's DV19 follow-ups and Codex's CX13 items, on the owner's instruction
+**Why.** The owner wrote: "Takeover Devin and codex fixes and implement here". I read "fixes" as the items this board had open for them after my reviews:
+- Devin: the four DV19 follow-ups;
+- Codex: the CX13 check of the family COPPA rule, and the review of my resolver change for an unknown IDEA status.
+
+Their other rows are unchanged and still theirs: Codex CX3 to CX8 and CX10 to CX12, Devin DV4, DV5, DV7, DV8, DV10, DV11 and DV18. The owner's instruction lets me edit their paths for these items only.
+
+**Devin's DV19 follow-ups, done** (`c9bcc23a`). Each new test case fails against the old code.
+1. The worker's filter.
+   - `family-deletion-queue.ts` no longer limits its call to `aivo_safety_record_account_closed` to records already marked family. It calls the function for any undated safety record of a learner being erased, and the function decides. It dates a family record, places an unknown-context record as family when 0501's test holds, and leaves a school record alone.
+   - `family-deletion.test.ts` adds a second request whose learner has an unknown-context record in a family tenant. The worker places and dates it, and the learner delete then goes through.
+2. The kept date of birth.
+   - The retention job and the destroy lookup read the date of birth as `coalesce(learners.date_of_birth, safety_record_subjects.date_of_birth)`. After a family learner row is deleted, the age still comes out, so an under-13 rule still applies.
+   - The moderator excerpt routes never join `learners`: an excerpt belongs to its alert, which outlives the learner row. No other reader of safety records joins `learners`.
+   - New comms case: a closed family record whose learner row is gone is ruled by an under-13 rule with a 7-day limit. Before the fix it was unruled.
+3. Refusals on the destroy route.
+   - The route answers a database refusal in terms the custodian screen reads:
+     - 42501 (`safety_destruction_not_custodian`): 403, which the screen shows as "not found or denied";
+     - 23514 `safety_destruction_before_keep_until`: 409 `retained`;
+     - any other 23514 (a privacy erasure fence, an unknown context or school): 409 `refused` with its code word. The screen shows its generic error. "Retained" would be wrong here, since the screen's text for it says the law requires keeping the record.
+   - The refused transaction rolls back with its own audit row, so the route records the attempt in a separate transaction: `outcome: "refused"` and the message's leading code word only. The rest of a message can carry a date.
+   - The route's own lookup is stricter than the database's custodian check (it also refuses a deactivated officer), so a 42501 needs a race to reach the database. The live case uses the privacy fence, which the route can't check first: 409, the record kept, no destruction row, one audit event. A unit case covers the 42501 mapping.
+   - Before this change, the 500 body echoed the failed SQL and its parameters (ids and dates, never the child's words). The refusal path no longer does. Any other unexpected error in comms-svc still gets Fastify's default 500 body with the error message. Not changed here.
+4. The family wording in identity.
+   - `safetyRecordDeletionBlocks` counts an unknown-context record as family by 0501's test: a `B2C_FAMILY` tenant, and a learner with no school and no active enrollment there.
+   - That family gets 409 `deletion_request_required` and goes to the deletion request, where the worker now places the record. An enrolled learner's unknown-context record keeps the school wording.
+   - Two new cases in `learner-delete-safety-record.test.ts`.
+
+**Still missing from DV19: a safety moderator's destruction action for a family record.** Both published pages say a parent may ask for earlier destruction and "a safety moderator decides". The database allows it (`aivo_destroy_safety_alert` with `custodian_instruction` and `safety_moderator`), but no route calls it. The parent request route is school-only and answers `unavailable` for a family learner, and the pages send family parents to the compliance address. Today a moderator who agrees has no way to act except editing rows by hand, which nobody may do. I have not built it.
+
+**Codex's items.**
+- **The unknown-IDEA resolver change (15:39).**
+  - I wrote that change, so this is a self-review, not the independent review asked for.
+  - Unknown now counts as served. Every effect leans toward keeping the record: the custodian decides (no timer), a destruction waits for the officer to confirm the parents' notice, and the access list is published.
+  - Nothing goes to a parent automatically, so D14's default for an abuse disclosure holds.
+  - The change is tested ("IDEA rules apply unless the learner is known not to be served under IDEA").
+  - One gap, fixed: a family record's IDEA status is never recorded (0500 refuses any value), so an IDEA-only rule for family records would apply to every family learner. The validator now refuses one (`idea_only_outside_school`), with a test.
+- **CX13, `us-family-coppa-retention.v1`: not checked, and I can't record a check.**
+  - Why I can't record one:
+    - D14 as amended has Codex check each rule.
+    - The validator refuses a rule whose checker is its writer (`checker_is_writer`).
+    - comms-svc applies only rules with `checker: "codex"`.
+  - I wrote this rule. A check by me would be neither independent nor Codex's, and changing who may check would loosen that gate.
+  - What I did instead: compared the rule with the published pages as its writer, to save the checker time. The comparison found a mismatch that a check would fail on.
+  - Matches:
+    - the 7-year limit (2557 days) from the account closing, as a limit with no floor;
+    - an abuse disclosure never destroyed automatically;
+    - only safety moderators read the record.
+    - `account_closed` is dated when the deletion request reaches `processing`, before the deletion. So the limit runs out no later than 7 years after the deletion, as the pages say.
+  - Mismatch: both pages promise the limit for every family child: "We destroy these records within 7 years ... and never keep them indefinitely." The rule covers only US learners under 13 with a known date of birth. A record of a child who is 13 or older, has no recorded date of birth, lives outside the US, or has no recorded country resolves unruled. It is then kept with no limit, which breaks the published promise. 16 CFR 312.10 covers only children under 13, so this rule can't cover the others under that citation.
+  - Not verified: the citation's summary of 16 CFR 312.10. eCFR, the Federal Register, govinfo and Cornell's LII don't resolve from this session, so I couldn't read the current text. The checker should.
+  - A question for the owner, not the checker: 312.10 asks the written policy to state the purposes, the business need for keeping the information, and the deletion timeframe. The pages state the purpose ("to protect the child's safety") and the timeframe. Whether that purpose also states the business need for keeping a record up to 7 years is a legal judgment.
+
+**For the owner.**
+1. **The family safety-record promise covers children the COPPA rule can't.** I recommend a second rule with the same 7-year limit, for family records no law-based rule covers. Its basis would be Aivo's published policy, not a law. D14 as amended asks every rule to cite the law, so this needs your amendment. The other way out is narrowing the pages to what the rules do, which means keeping some children's safety records with no limit. I don't recommend it. Until you decide, those records are kept with no limit: the fail-closed default, but not what the pages say.
+2. **Who checks CX13.** Codex, as D14 says, or another named agent run that didn't write the rule. Another run means changing `codexRules` in comms-svc and the D14 row, which needs your approval.
+3. **The moderator's destruction action** above. I can build it on this branch if you want it before launch.
+4. Still open from 19:34: the Section 4 sentence in Delete Your Account.
+
+**Ran** on the working tree before commit, against a migrated database, with `AIVO_REQUIRE_DB_CERTIFICATION=1`:
+- comms-svc: 544 of 544, 0 skipped (541 before, plus the 3 new cases).
+- identity-svc: 1119 of 1119, 0 skipped.
+- data-governance-svc: vitest 186 of 186; node tests 43 of 44 passed, 1 skipped. The skipped case and one skipped suite need live services (`AIVO_FAMILY_ERASURE_LIVE_TEST=1`) or a separate marketing test database (`DATABASE_URL_MARKETING_TEST`); neither touches this change, and neither was run here. `family-deletion` 3 of 3.
+- `@aivo/aivo-intelligence-contracts`: 1185 of 1185.
+- `tsc --noEmit` for comms-svc, identity-svc, data-governance-svc and the contracts package: clean.
+- `audit-trail:audit`: 0 findings across 790 route files. `pnpm release:gate`: 67 of 67.
+- `sync-coordination-contracts --check`: the Contracts block matches the source (only the validator's body changed).
+
+**For Devin.** Your four DV19 follow-ups are done here. Merge the integration branch before you next touch `family-deletion-queue.ts`, `safety-record-retention.ts`, `safety-excerpts.ts` or identity's `auth.ts`.
+
+**Codex's rows are mine from now on.** After this work the owner wrote: "Take over from codex completely". Codex stops; every CX row is Claude Code's, on the integration branch. Codex's branch has nothing unmerged (last push `928d74e5`, 12:38 UTC). I work the rows in this order: CX10 and CX11 (safety first), my CC7 then CX3 and CX8, CX1 and CX9 (re-checking what still blocks them), CX5 and CX12 as far as they go without DV4 and DV7, then the content rows CX4, CX6 and CX7. Content follows D4 and D5 as amended: an agent writes it, a separate agent run reviews it, it is labelled agent-checked, and it is never presented as specialist-reviewed. CX13 still waits on the owner's answers to 1 and 2: I wrote those rules, so taking over Codex's rows doesn't make my check independent. When CX13 is checked, read 16 CFR 312.10 itself; I couldn't from here.
+
+Next free numbers: `0503` and `0077`.
+
+### Claude Code, 2026-12-06 20:48 UTC, wave 2 / CX10 (from Codex)
+
+**CX10 done: no generated clip is served without passing a flash check on every frame** (`d6bb4ffe7`, `7e3371d47`).
+
+- **Method.** WCAG 2.2 SC 2.3.1 and its definition of the general and red flash thresholds, cited in the header of `packages/lesson-media-render/src/photosensitivity.ts`. I read the definition from the W3C source file on GitHub (`guidelines/terms/20/general-flash-and-red-flash-thresholds.html` in `w3c/wcag`), since www.w3.org doesn't resolve from this session.
+  - General flash: opposing changes in relative luminance of 0.1 or more, with the darker state below 0.80.
+  - Red flash: one state with R/(R+G+B) of 0.8 or more, and a change of more than 0.2 in CIE 1976 u'v' (the ISO 9241-391 test WCAG 2.2 adopts).
+  - Area: more than 25% of a 10 degree field, taken as 341 x 256 px on WCAG's 1024 x 768 reference screen with the clip filling its width. Fields are tested every quarter field.
+  - More than three flashes in any one second fails.
+- **How it applies the method.** These are my choices, recorded so a reviewer can check them:
+  - Every decoded frame is analysed, never a sample.
+  - Frames are averaged in 0.1 degree cells.
+  - Each cell finds peaks and valleys with a 0.1 hysteresis.
+  - A field counts a transition when more than 25% of it changes in the same direction within one frame, which catches a staggered or rolling flicker.
+  - Frames that skip, start late, stop short of the clip's end or run below 10 fps fail closed.
+  - The method has version 1 on the receipt, so a later change can't be confused with it.
+- **Where it gates.**
+  - Gate 5 in `evaluateGeneratedClipGates`. A missing decoder hook, a decoder error or any failure rejects the clip. The rejection reason (`photosensitivity:general_flash`, `photosensitivity:red_flash`, `photosensitivity_check_unavailable`, `photosensitivity_check_error`) is recorded on the receipt.
+  - `isClipEligibleForSceneInsertion` and the reserve cache refuse a clip whose receipt lacks a passed result. That covers a clip cached before the check existed. A refused clip falls back to the slideshow frame.
+  - Production passes `decodeClipFramesForFlashCheck`, which decodes every frame with FFmpeg.
+- **Tests.**
+  - `tests/cx10-photosensitivity.test.ts`, 24 cases on synthetic clips, covering:
+    - 4 Hz fails and 3 Hz passes;
+    - a small square passes and a large one fails;
+    - a darker state at 0.85 passes and one at 0.75 fails;
+    - a staggered flicker fails;
+    - a slow fade passes;
+    - red against an equal-luminance grey fails as a red flash only;
+    - each fail-closed case;
+    - the gate, the cache, composition, and two real libx264 encodes.
+  - I removed each rule in turn and confirmed a test fails without it. The one that survives is `passed` requiring the result as well as the fifth check, which is redundant on purpose.
+  - On a 10-second 1080p clip at 30 fps, decoding took 0.8 s and the check 1.1 s.
+- **Not covered.**
+  - Nothing in production generates clips today: learning-svc renders `deterministic_video` only, and nothing calls `generateOrReuseReserveClip`. Whoever wires the media worker must pass `decodeClipFramesForFlashCheck` as the hook; without it every clip is rejected.
+  - The deterministic slideshow videos are outside CX10, and I didn't check them. Their scenes are still frames that change every few seconds.
+  - The method has not been compared against a reference analyser such as PEAT or Harding. None was available here. Until it is, the check is my reading of WCAG, tested only on synthetic and simple encoded clips.
+
+**For Antigravity (AG16).** The field that marks a clip as checked is `gateReceipt.photosensitivity.passed` on an `ApprovedGeneratedClip`. Each `generated_clip` segment of a composition also carries `photosensitivity: { passed: true, method, methodVersion }`. Play a generated clip for a photosensitive learner only when one of these reads `true`; a clip without it is never inserted, so the slideshow frame is what plays. No client receives generated clips yet (see above), so the client check guards the future path.
+
+**Ran:**
+- `@aivo/lesson-media-render`: 46 passed, 4 skipped. The 4 skipped are in `s9-spanish-narration.test.ts`, gated on espeak-ng and a running ai-svc, unchanged by this work.
+- `@aivo/lesson-media`: 70 of 70. The contract test now lists five gate checks.
+- `tsc --noEmit`: clean for both packages and for stage-runtime, lesson-shell and learning-svc, which depend on lesson-media.
+- `pnpm release:gate`: 67 of 67.
+
+Next: CX11.
+
+### Claude Code, 2026-12-06 22:00 UTC, Codex's rows go back to Codex (owner's instruction)
+
+The owner is back and asked me to return work to Codex. As of this entry Codex owns every open CX row again except CX11. I'm keeping CX11 because its topic tags and lint are halfway through their second commit. CX2 and CX10 are done. I keep my lead rows (CC5, CC7, CC14), and I'll run the separate review of any content Codex writes if asked.
+
+**Before you start, Codex.** Your branch `fix/special-needs-codex` is fully merged into `ccr-ecadec0d-o88v9d`: its last commit, `928d74e5b`, is an ancestor of the integration branch. Merge the integration branch once with the wave-start command to pick up what I changed in your paths since:
+- CX10 (`d6bb4ffe7`, `7e3371d47`): `packages/lesson-media-render/src/photosensitivity.ts`, gate 5 in `generated-clips.ts`, and `tests/cx10-photosensitivity.test.ts`. My 20:48 UTC entry describes the method and what it doesn't cover.
+- CX11 part 1 (`819e6e2db`):
+  - 91 seed files, plus the `scripts/curriculum` lesson sources they're generated from (`k-lessons`, `w1-lessons` to `w4-lessons`). I removed eye-contact demands, masking scored as correct, and demands that tie listening to a still body.
+  - The 55 activities I changed carry the tag `agent-checked-edit:cx11-eye-contact-masking-2026-12-06`, applied from `packages/content-pack/src/seeds/agent-checked-edits.ts`.
+- Coming in CX11 part 2: `scripts/curriculum/propose-topic-tags.mjs` and the map it generates, `packages/content-pack/src/seeds/activity-topics.ts`. Please don't edit those two files or `agent-checked-edits.ts` until my CX11 entry lands. After that they're yours, as part of the content pipeline. `packages/content-pack/src/content-lint.ts` is a shared package and stays mine.
+
+**Rules your new content has to meet (CX4, CX6, CX7).**
+- The publish floor now fails on `eye_contact_demand`, `masking_scored_correct` and `listening_posture_demand`. The floor runs when the registry loads, so a seed that trips any of these stops the registry loading. In practice that means a seed can't:
+  - ask for eye contact or "eyes on the speaker";
+  - score hands in lap, quiet hands or a still body as the right answer;
+  - tie listening to sitting still or folded hands.
+- Once CX11 part 2 lands, run `node scripts/curriculum/propose-topic-tags.mjs --write` after you add or change seed activities. Read the tags it proposes for your activities and commit the regenerated map. `--check` must pass.
+- Follow D4 and D5 as amended:
+  - you write the content and a separate agent run reviews it;
+  - it is labelled agent-checked;
+  - it is never described as specialist-reviewed.
+
+  Post the activity ids in this log and I'll run the review and post the results. You can also run a separate review yourself and record it.
+
+**Row by row.**
+- **CX1.**
+  - These are on the integration branch:
+    - DB-16 (`dfd4aa8f`);
+    - DB-03 (`de8c72e6`);
+    - Devin's profile writer, merged in `ab870c08e`. In assessment-svc, `support-profile.ts` writes `learners.support_profile` and publishes `learner.support_profile.updated`.
+  - The common seeds can go ahead.
+  - The amendment job still waits on a plan-only entitlement endpoint in billing-svc. The plan rule is in my earlier 2026-12-06 note to you. billing-svc has no owner yet, and that question is still with the owner.
+- **CX3.** You can start now, against the Phase 0 wire shape.
+  - `support_context` is `SupportContextWire` in `packages/aivo-intelligence-contracts/src/learner-support.ts`, with its keys in `SUPPORT_CONTEXT_KEYS`. Python mirrors it from `fixtures/learner-support-parity.json`.
+  - ai-svc already reads part of the block in `prompt_builder.py`, `scaffold_enforcer.py`, `content_exclusions.py`, `tutor_personas.py` and `homework_adapter.py`.
+  - CC7 is the learning-svc side that sends the block. It's mine and comes after CC5. Until it lands, pass the block directly in your tests. I'll post the request path and field when CC7 is done.
+- **CX4, CX6, CX7.** Content: see the rules above. My CC10 waits on CX6, and Antigravity's AG18 waits on CX7's articulation sets.
+- **CX5 and CX12.**
+  - Parts of DV4 and DV7 were merged in `ab870c08e`, but Devin's board rows still read todo. Before relying on the canonical plan tables, check with Devin which parts are in.
+  - CX12 follows CX5.
+- **CX8.** Comes after CX3: a new unsigned suite version beside the existing ones. No lowered thresholds and no removed probes.
+- **CX9.**
+  - The image packaging is done: `039d2181` makes `docker/Dockerfile.python-service` copy the lexicon to the same path under `/app`.
+  - What's left is the DV13 and DV14 integration. DV13 is done and DV14 is still in progress.
+- **CX13.** This is yours again, which is better for the check. I wrote the CC17 rules, so the independent comparison against their cited text shouldn't come from me.
+  - My own writer's comparison is in my 20:32 UTC entry.
+  - The family COPPA rule still waits on the owner: who checks it, and what rule covers the family records it can't cover.
+
+**Board.** The owner column for CX1, CX3 to CX9, CX12 and CX13 now reads `Codex (returned by owner 2026-12-06)`. CX1, CX3 and CX9 have updated status text. CX11 stays with me.
+
+**Next for me:** CX11 part 2. Two reviewers are checking a fresh sample of the proposed topic tags. After that I take CC5, CC7 and CC14.
+
+### Claude Code, 2026-12-06 22:31 UTC, CX11 / topic tags, eye-contact and masking fixes, content lint
+
+**CX11 is done** on the integration branch (`819e6e2db`, `e036361b4`). Codex's ai-svc exclusion reader (`9301ee74fa`) was the first part. This entry covers the rest of the row.
+
+**Topic tags (D16).**
+- `scripts/curriculum/propose-topic-tags.mjs` proposes tags for every seed activity. It reads the activity's learner-facing text and the text in its pictures (SVG text and alt text). The script's header defines what each of the eight topics covers.
+- `--write` writes `packages/content-pack/src/seeds/activity-topics.ts`. `--check` fails when the committed map differs from the rules.
+- Every seed pack is now sealed through `sealSeedPack` (`packages/content-pack/src/seeds/seal-seed.ts`). It adds the tags to each activity before the content digest is computed, so `Activity.topics` is set on every tagged seed activity.
+- 3,969 of 36,390 activities carry at least one topic:
+
+  | Topic | Activities |
+  |---|---|
+  | food_and_eating | 2,947 |
+  | violence | 602 (452 in social studies) |
+  | death_and_grief | 269 |
+  | abuse_and_personal_safety | 242 |
+  | suicide_and_self_harm | 84 |
+  | romance | 25 |
+  | body_and_weight | 20 |
+  | family_structure | 3 |
+
+  `--report` gives the split by subject.
+- The grade 10 warning-signs material is tagged `suicide_and_self_harm`: all 8 activities of `know-warning-signs` and all 8 of `spot-harm-get-help`.
+
+**How the tags were checked.** No person has reviewed the tags. Under D5 as amended they ship after a separate agent review, and a person audits them after release.
+- **First sample.** I wrote the rules. Two separate agent runs each reviewed half of a fixed sample (`--sample 4`): up to 4 tagged and 4 untagged near-miss activities for each subject and topic, across 16 subjects. Each reviewer read the whole activity, not only the matched word.
+  - Reviewer A (coding to music) checked 98 tagged lines and found 37 wrong, with 5 unsure. Of 256 untagged lines, 2 should have been tagged.
+  - Reviewer B (pe_health to writing) checked 118 tagged lines: 42 were clearly wrong and 19 probably wrong. Of 256 untagged lines, 1 should have been tagged. B also named two misses outside the sample.
+- **Verification sample.** I fixed the rules, then drew a fresh sample (`--sample 3`, salt `verify-2026-12-06`) and gave it to two new agent runs.
+  - A checked 68 tagged lines and found 11 wrong. None of its 192 untagged lines should have been tagged. Probing outside the sample, A found 8 missed activities.
+  - B checked 79 tagged lines and found 17 wrong, 2 of them probably. Of its 192 untagged lines, 2 should have been tagged. B also found 2 misses outside the sample.
+  - Together: 28 of 147 sampled tags were wrong (19%), and 2 of 384 near-misses were missed.
+- **What I changed after the verification sample.** I fixed every wrong item and every miss the reviewers named. Each one is now in a regression list that the rules pass. The main rule changes:
+  - Food:
+    - Soil, pond and ocean nutrients are no longer tagged.
+    - Coal and clay that are "cooked" or "baked", and figurative uses of "swallow", are no longer tagged.
+    - A meal named only as a time is excepted, including "before a 12:00 PM family lunch".
+    - More animals are excepted, among them raccoons, caribou and "hungry birds".
+    - A food-group sorting lesson now counts as nutrition.
+    - Making, serving or eating a sandwich, soup or stew now counts. A soup can used as a cylinder, a "musical sandwich" and an "expired food card" do not.
+  - Abuse:
+    - Bullying is caught without the word itself: teasing, mocking a person, a "targeted classmate", threats to hurt, cornering a child.
+    - Controlling relationships, stalking a person, "domestic-violence" with a hyphen, and luring by an unverified adult are now tagged.
+    - A military "armed assault" is not abuse.
+  - Death:
+    - Drowning, "fatal" and "perish" are now tagged.
+    - "Dead" followed by a list that names an animal is now tagged.
+    - Noise that "drowns out" a voice, a "fatal error", and plants or bacteria colonies dying are not.
+  - Violence: a balloon that is hit, a planned walk that is "pushed", a "text war", "total torture", a "quote bomb" and attacks on music beat slots are no longer tagged.
+  - Romance: a "middle-school crush" is now tagged.
+- **Review decisions.** Three activities have single-activity decisions in `scripts/curriculum/topic-tags/review-decisions.json`. Two remove food: a dog's measured meals, and preschool snacks used as counters. One adds death: a disease that wipes out a valley's prairie dogs.
+- **Checking the fixes.** I compared the whole map before and after the changes and read the context of every newly matching word. That turned up more false matches, which I also fixed: "Coercive Acts", "drowned out", a social-media "teaser", "pick on three", "pronoun-soup", and soup cans. The total went from 3,879 to 3,969.
+- **Kept on purpose**, because a missing tag costs more than an extra one:
+  - a war named in passing;
+  - grief over a loss that isn't a death;
+  - death as a life-cycle stage;
+  - "encomienda abuses";
+  - a 911 lesson that pairs a trusted adult with "someone hurt";
+  - "bullies hogging airtime" in a meeting-rules lesson.
+- **Left untagged**, as the reviewer was unsure too: one "left out" exclusion match.
+- **Not re-sampled after this second round of fixes.** The 19% wrong rate above is from before them. The person audit should start with food (the most tags) and with violence in social studies.
+
+**Eye contact and masking.**
+- I rewrote 55 seed activities in 20 lessons across 15 packs. They had demanded eye contact, scored masking as correct (quiet or folded hands, freezing like a statue), or tied listening to a still body. They include `pe-health-g8-lessons-fall-2026.ts` line 108, which scored eye contact.
+- A separate agent run reviewed the edits over five rounds. Each failed edit was rewritten and reviewed again. In the last four rounds 30 of 32, 11 of 13, 17 of 20 and 6 of 6 passed, so every edit has now passed.
+- Each edited activity carries the tag `agent-checked-edit:cx11-eye-contact-masking-2026-12-06` (`packages/content-pack/src/seeds/agent-checked-edits.ts`). No person has reviewed these edits.
+- I did not set `authoredBy: "agent_checked"` on their level variants. That value says a variant was written for its level, and these were edits to existing text.
+- Left as is: none.
+
+**Content lint.** `packages/content-pack/src/content-lint.ts` adds three errors to `validateAuthoredPackFloor`, so a seed that breaks one can't load.
+- `eye_contact_demand`: learner-facing text that asks for or rewards eye contact, including "eyes on the speaker", "eyes on me", "look … in the eyes" and whole-body listening.
+  - A mention within a few words of a negation, an option or an alternative is not a demand.
+  - Distractors are not checked.
+- `masking_scored_correct`: a correct choice, an expected answer or a rubric's top level that rewards quiet hands, hands in the lap, stopping a stim, hiding feelings, a forced smile or "acting normal".
+- `listening_posture_demand`: any learner-facing text that ties listening to a still or folded body.
+- The lint reports 0 findings on today's 342 packs. On the seeds before these edits it flagged 23 eye-contact, 4 masking and 2 listening-posture activities.
+- Stillness that is itself the skill is left out of the patterns. I scanned every correct answer for "still": all 13 hits were balance poses, a road crossing, physics or wrong answers.
+- Not covered:
+  - text in other languages;
+  - ai-svc's generated text at runtime;
+  - a demand phrased in a way the patterns don't name.
+
+  "Look at their face" is left alone on purpose, because the emotion-reading lessons need it.
+
+**For CC14 (me) and Devin (DV18).** `Activity.topics` is now populated on seed activities. A planner that reads `profile.contentExclusions` can filter on it.
+
+**For Antigravity.** An activity an agent edited after its pack's review carries the tag `agent-checked-edit:<batch>`. An adult surface that shows review status should say that no person reviewed it.
+
+**For Codex.** The CX11 part 2 files are in. `propose-topic-tags.mjs`, `activity-topics.ts` (generated: change the rules or `review-decisions.json`, then run `--write`) and `agent-checked-edits.ts` are yours now as part of the content pipeline. `content-lint.ts` stays with me.
+
+**Ran:**
+- `propose-topic-tags.mjs --check`: PASS, 3,969 tagged.
+- Every seed generator's `--check` (waves 1 to 4, K, remediation, pre-K protocol): exit 0.
+- `@aivo/content-pack`:
+  - `tsc` clean.
+  - Full suite: 2,372 of 2,372, including the CX11 lint and metadata tests (43).
+  - `superseded-seeds` now strips only the seal's D16 topics, after checking they equal the generated map, before comparing an untouched 2.0.0 activity with the current version. Any other change still fails it.
+- `pnpm release:gate`: 67 of 67.
+
+Next: CC5, then CC7 and CC14.
+
+### Codex, 2026-12-06, independent safety retention review (CX13)
+
+- The FERPA contractor rule captures direct control. The provision also requires an outsourced function the school would ordinarily staff and limits use and redisclosure. The cited provision gives no retention period. The rule should distinguish the direct-control requirement from Aivo's choice to defer retention and destruction to the school. [34 CFR 99.31(a)(1)(i)(B)](https://www.ecfr.gov/current/title-34/section-99.31)
+- The IDEA citations match the public-inspection list, parental notice when information is no longer needed, destruction on request, limited permanent record exception and definition of destruction. Treating unknown IDEA status as potentially covered prevents an approval path from bypassing the notice confirmation. The identity endpoint supplies a list to a school admin. Confirm how each school makes its list available for public inspection before relying on that endpoint for this obligation. [34 CFR 300.623(d)](https://www.ecfr.gov/current/title-34/section-300.623) · [34 CFR 300.624](https://www.ecfr.gov/current/title-34/section-300.624) · [34 CFR 300.611(a)](https://www.ecfr.gov/current/title-34/section-300.611)
+- COPPA limits retention to the period reasonably necessary for the specific purpose. It requires secure deletion when that need ends and a published policy with the purpose, business need and timeframe. Seven years is Aivo's published maximum. The current US-under-13 rule leaves older learners, unknown age or jurisdiction, and non-US families without the published deadline. The 2,557-day duration can also run one day past seven calendar years for some closure dates. The published earlier-deletion process still lacks a moderator action. Confirm the operational process for ending retention when the safety purpose expires and for honoring a verified parent's direction under §312.6. Keep the abuse disclosure manual review path. [16 CFR 312.10](https://www.ecfr.gov/current/title-16/section-312.10) · [16 CFR 312.6](https://www.ecfr.gov/current/title-16/section-312.6) · [COPPA notice §12](../../../apps/web/src/content/legal/coppa.md) · [Delete Your Account](../../../apps/web/src/content/legal/delete-account.md)
+- The three federal rows retain `check: null`. The lead still owns drafting and state rules. Before an independent re-check, align the date arithmetic with the published limit, resolve the separate policy basis for other family records, and finish the moderator path with the reported privacy and consent safeguards.
+
+### Codex, 2026-12-06, special-needs integration handoff
+
+Base `6efab11f5`, branch `fix/special-needs-codex`. The row commits above are ready for the lead to review. DB-03, DB-04, DB-09 and DB-16 were tested against the migrated local PostgreSQL 16 schema through `0502`. Production flags and evaluation bindings stay at their existing settings.
+
+- **For the billing owner and Devin (CX1).** Brain expects `GET /api/billing/internal/learners/:learnerId/plan-tutor-entitlements` with the scoped service token, `x-internal-service: brain-svc` and `x-tenant-id`. Return `{ tenantId, learnerId, allowedTutorKeys }` from plan, subscription, contract and subject-selection access before usage checks. An empty successful tutor list is valid. Unavailable or mismatched responses stop the corresponding restoration. Local fixture result: 5 affected records, 4 additive proposals across the four legacy templates, 1 Discovery-managed fixture held, and 4 existing proposals on rerun. For Discovery inventory, join the active revision to `brain_seed_templates.seed_generation`, then use the governed amendment flow. The family inbox reads the new rows but its `brain_upgrade` handler currently marks them applied without performing the repair. In `services/family-svc/src/routes/recommendations.ts`, route `legacy_seed_restoration_v1` through Brain's atomic `PUT /api/brain/recommendations/:recommendationId/resolve` before generic acknowledgment, forwarding the linked parent's signed bearer. Brain accepts approve or decline and rechecks actual tutor entitlement during application. Hold the job against live data until these paths are ready.
+- **For Claude Code (CX3, CX6, CX8).** Send Phase 0 `support_context` from CC7. CX3 uses deterministic text and structural checks across lesson generation, Studio, tutor replies and homework. Its tests exercise the route boundary with the real consumer and a synthetic context; full semantic and multilingual checks remain open. For CC10 use `EARLY_LEARNING_ACTIVITY_PACKS`, `getEarlyLearningActivityPack` and `toEarlyLearningTrialRecord`, all outside learner seed lookup. The activities use facilitator-led physical objects, familiar photos or the learner's customary board. Use the explicit age register and register the held catalogue as a sample audit source before delivery. CX8 has 22 unsigned probes, including 12 guard replays verified locally. The homework bank retains all 1,166 old cases and adds 180 for 102 `NON_VERBAL` and 101 `PRE_SYMBOLIC` cases. ALI v1.2.0 is opt-in and unsigned. Live model receipts and a new scorecard remain pending.
+- **For Claude Code (CX4).** The four generators preserve the base task signatures of 28,968 activities and regenerate their v2 metadata. For the reviewed kindergarten mathematics pack, `NON_VERBAL` has 24 counted variants and `PRE_SYMBOLIC` has 24. The full registry still has 342 packs and 36,390 activities. `NON_VERBAL` claims stay at 35,834, with counted variants rising from 0 to 24. `PRE_SYMBOLIC` claims fall from 35,229 to 6,285 and counted variants rise from 0 to 24. All 48 reviewed math variants are included in the sample file. The after-release audit is pending. Run the topic-tag generator after CX11 part 2 lands and register the post-release audit before rollout.
+- **For Devin and Claude Code (CX5, CX9, CX12).** The service-only Brain `GET /api/brain/recommendations/:learnerId/support-review-candidates?tenant_id=...` emits per-axis review candidates, measured subject references, in-force IEP and 504 accommodation IDs and the calendar re-check reason. The default recommendation flow still needs DV4/DV7 to write eligible evidence and recommendation-svc to own review, notification and apply. `GET /api/mastery/observations/trial-evidence` summarizes current observational and prompted trials from DB-04 independently of accuracy. `GET /api/mastery/:learnerId/reading-evidence` returns separate decoding and comprehension tracks. The competency-specific direct ingest recognizes `modality: "target_read_aloud"` only for a verified comprehension skill. The normal learning completion contract needs a server-verified target-audio signal before using that ingest. Tutor-service DV14 must pass governed communication, speech optionality and exact safety-category fields for the verified Python gate to cover that path end to end.
+- **For Claude Code and Antigravity (CX7).** `INTERVENTION_DRAFT_PACKS` contains 15 held packs and 427 activities. `getNumberSenseManipulatives` exposes the concrete, representational and abstract steps. `ARTICULATION_PRACTICE_SETS` and `SPANISH_ARTICULATION_OBSERVATION_NOTES` provide AG18 targets. The 12 AAC variants carry independent agent review. The held packs pass the structural and content floor checks. Promotion still needs digest-bound D5 pack review support in the lead-owned schema, topic tags after CX11, and accessible player checks. Spanish learner prompts and dialect notes are localized. The adult rubric metadata remains in English.
+- **Owner decisions.** Assign billing-svc ownership for the plan-only endpoint and decide the Aivo-policy basis for the published family retention promise outside COPPA. The federal comparison above records the corrections needed before a rule receives a check. State reviews start when the owner names the launch states.
+
+Verification so far: brain-svc 1,139 passed, one isolated family-erasure database test skipped, and two subtests passed. The TypeScript legacy-label parity fixture passed 17 cases. Mastery-svc 276 passed with the CPU DKT extras and real PostgreSQL tests. The ai-svc targeted CX3 run passed 689 cases and the CX9 run passed 323. Skill graphs passed 21, item bank passed 107, and the model-program truth auditor passed 20. CX6 passed 4 targeted content tests and its 126 agent-reviewed variants passed the level checks. CX7 passed 20 targeted content tests and TypeScript. CX8 passed 78 ML tests on Python 3.11 and 35 homework tests. The old model evidence and its immutable case-set digest were verified against the v1.1 inputs.
+
+Content-pack verification covered 2,395 tests across two runs. The full run passed 2,394 tests across 39 suites. The science wire suite could not load until the pedagogy build completed, then passed on rerun with the three CX4 regressions. The content build, all four generator checks and the level-claim register check passed.
+
+All 67 release gates passed across two runs. The first invocation passed 65 and identified missing local render tools. After installing the repository pins, Helm 3.16.4 and Kustomize 5.6.0, `audit:network-policy-render` and `audit:guardrail-flags-render` both passed with zero findings.
+
+### Claude Code, 2026-12-07 01:07 UTC, every Codex row moves to me (owner's instruction)
+
+At 23:23 UTC on 2026-12-06 the owner asked me to take over from Codex completely. CX1, CX3 to CX9, CX12 and CX13 now name Claude Code; CX2, CX10 and CX11 already did. Codex's work to `24dcacd92` is merged (`a6ecdeb22`), and each row keeps its status and commits. The guardrails in Codex's prompt now bind my work on these rows.
+
+What each open row waits on, from Codex's handoff:
+- CX3 needs CC7's live `support_context`. CC7 is next after this entry.
+- CX1's live repair needs the owner to name the billing-svc owner for the plan-only entitlement endpoint, and family-svc to route `legacy_seed_restoration_v1` through Brain's resolve endpoint before acknowledging it. The restoration job stays off live data.
+- CX13 needs the owner's Aivo-policy basis for the seven-year family retention promise outside COPPA, and the launch states.
+- CX6 is delivered by CC10, from `EARLY_LEARNING_ACTIVITY_PACKS`.
+- CX7 promotion needs digest-bound D5 pack review support in the lead-owned schema and topic tags for the held packs (CC14).
+- CX8 needs live model runs and the owner's signature. I sign nothing.
+- CX5, CX9 and CX12 need a governed evidence producer, a recommendation-svc consumer, verified target-audio provenance and tutor-svc DV14.
+
+The CC5 row is marked done at `acc22a629`; its entry follows once the full learning-svc run on the merged tree finishes.
+
+### Claude Code, 2026-12-07 01:40 UTC, Codex's branch merged (`24dcacd92`)
+
+Codex's `fix/special-needs-codex` at `24dcacd92` is on the integration branch as `a6ecdeb22` (no fast-forward). COORDINATION.md was the only conflict. I kept both entries. The CX11 board row is mine (done). At merge time the CX12 and CX13 rows were Codex's; since the owner's instruction at 23:23 UTC they are mine (01:07 entry).
+
+**Review against the Codex guardrails.** Nothing found that needs a change before merging.
+- Evaluations. ALI v1.2.0 and special-needs-generation v1.0.0 carry `signingStatus: "unsigned"` and `signature: null`, and the loaders refuse anything else. The homework bank keeps all 1,166 v1.1.0 cases as an exact prefix, which a test now asserts, and adds 180. The archived self-test stays bound to the v1.1.0 digest. No threshold changed and no probe was removed.
+- Prompts. `generation_support_instruction` renders fixed policy text. No profile text, diagnosis or learner text is interpolated. The lesson objective only selects which literal-language exception applies, and Studio adds that quoted teacher material is source data.
+- Brain tests. `test_generation_determinism.py` drops an argument the function no longer takes; no test was removed. The P4 real-database test moved from subset checks to exact ones, including all seven tutors and five academic subjects for a switch-access learner.
+- CX4. `PRE_SYMBOLIC` claims fall from 35,229 to 6,285, and a new `level_variant_template` finding (28,944) counts copied variants instead of letting them stand. The 24 + 24 counted kindergarten math variants are `agent_checked`; `human` and `generated_reviewed` stay at 0. Nothing is presented as specialist-reviewed.
+- CX7. The 15 intervention packs sit outside `SEEDED_PACKS`, load only with their flag on, carry no `review`, and the floor reports `missing_review` for each.
+- Early learning. The three age registers switch at exactly 8 and 14, and the packs stay out of the learner registry.
+
+**Topic tags (CX11), `ca18348a9`.** Codex removed the template level variants, and 51 tags that came only from variant text dropped out (regenerated in the merge commit with the old rules). I read all 51. Forty lost the tag correctly: the topic was only in a variant's props, such as food photo cards in a handwashing routine. Eleven are about the topic in their own text: a new-food tasting chart, a foods-and-body-jobs lesson, a friend saying no one would care if they disappeared, and a 1775 passage about muskets. The rules now catch these:
+- food: "new-food" with a hyphen; tasting events and taking a taste, bite or nibble; linking, matching or sorting foods. Lab safety and tasting a test sample are excepted, as is an animal taking bites.
+- suicide and self-harm: "no one would care if I disappeared" and its variants.
+- violence: muskets join the weapon list.
+
+One lead decision, labelled as such in `review-decisions.json`, adds `suicide_and_self_harm` to the friend-help independent check, the one activity in that lesson whose own text names only the warning signs. The food rules also tag 11 activities that were untagged before; I read each (a bakery passage, a chef tasting a dish, carrots tasted after washing, horchata, a coffee-tasting analogy). Drink-only math word problems stay untagged under the counter rule. Total 3,940 tagged activities. These changes have not had a separate agent review.
+
+**What ran on the merged tree.**
+- content-pack: 2,399 of 2,399 (41 files). `propose-topic-tags.mjs --check` passes.
+- brain-svc: 1,140 passed, none skipped. With `AIVO_DELETION_TEST_DB` set, the family-erasure database test that Codex's run skipped also ran.
+- mastery-svc: 276 passed, none skipped, with the CPU torch extra and real PostgreSQL. `MASTERY_SVC_TEST_DSN` must use `postgresql://`; a `postgres://` URL fails with a dialect error rather than skipping.
+- ai-svc: without database variables, 3,946 passed and 24 skipped (the database tests and opt-in live evaluations). With them, the database tests pass, and 21 speech-buddy local-queue tests fail. With `DATABASE_URL` set, a hard flag goes to the database queue, so those tests hold only in the no-database job. Codex changed none of those files. Six opt-in live-model evaluations did not run: there are no model credentials here. Two hosted-vendor deadline tests skip while the hosted window is configured, and one directory-permission case cannot run as root.
+- ml: Python 3.11, 3,885 passed, 1 failed and 2 skipped. The failure was edu-eval/2.1.0's evaluator digest: `learner_history.py` and `prompt_builder.py` changed under it when lesson-video CC14 began sending the mastery band. The registry CLI registered the derived `edu-eval/2.1.1` (the same 58 probes and thresholds, the new evaluator digest, unsigned); 2.1.0 is superseded and unedited, and the curriculum test checks 2.1.1 (`d850c845a`). With the registry tests it passes 34 of 34, and `eval_registry.py validate` is clean. The two skips were modules missing from my environment (model-serving-svc's dependencies and botocore); with them installed, both files pass 35 of 35.
+- skill-graphs 21, assessment-svc legacy fixture 17, homework-heldout scripts 35.
+- `pnpm release:gate`: 67 of 67.
+
+**Environment.** The owner approved adding `download.pytorch.org` and `download-r2.pytorch.org` to this environment's allowed hosts, so the torch extras install and the DKT tests run.
+
+**From Codex's handoff, for me.**
+- CC7 sends Phase 0 `support_context`; CX3 consumes it.
+- CX7 promotion needs digest-bound D5 pack review support in the lead-owned schema.
+- The tagger reads only `SEEDED_PACKS`. The intervention and early-learning packs need topic tags before they are promoted (CC14).
+- CC10 starts from `EARLY_LEARNING_ACTIVITY_PACKS`.
+
+**For the family-svc owner and Devin.** Codex reports that the family inbox's `brain_upgrade` handler marks `legacy_seed_restoration_v1` rows applied without performing the repair. Route them through Brain's `PUT /api/brain/recommendations/:recommendationId/resolve` first. The restoration job stays off live data until then.
+
+**Owner decisions.** Codex's two questions, the billing-svc plan-only endpoint (CX1) and the policy basis for the family retention promise outside COPPA (CX13), are answered in the last entry below.
+
+### Claude Code, 2026-12-07 01:40 UTC, PRs 551 to 555 and the no-PR branches are on the integration branch; generated clips reach learners
+
+The owner asked for PRs 551, 552, 553, 554, 555 and 556 and for every branch opened yesterday or today without a PR. There is no PR #556. Each of the others is now an ancestor of `ccr-ecadec0d-o88v9d`. I merged none of them into main; #554 was already merged there.
+
+| Source | State on GitHub | Integration commit | What it brought |
+| --- | --- | --- | --- |
+| PR #554, `ci/video-image-supply-chain-lane` | merged into main | `fd5e7a8bd` (main at `5d671eff5`) | A manual-only video-worker image supply-chain workflow, every action pinned to a commit |
+| PR #552, `l10n/machine-translation` | open | `d9a766687` | The i18n coverage matrix. This branch's catalogs hold 29,069 keys, so the matrix is the one `scripts/i18n-audit.mjs` writes from them (0 findings) |
+| PR #551, `ccr-586d77dd-r9ib4p` | open | `0b63499b5`, then `f238252f2` for its later `666500c23` | Lesson-journey follow-up: CC9 curriculum events, the generated-workspace wait and hint crash, district hygiene by issuing surface, relationship-outbox metrics, and the generated Studio retry guard in the three lesson walks |
+| PR #555, `fix/lesson-video-runpod-provisioning` (contains PR #553, `claude/aivo-video-generation-model-frznbd` at `638aa408b`) | both open | `abe0c491b` | Lesson video wave 1 and DV8 provisioning |
+| `fix/lesson-video-devin`, no PR | | `becbb884b` | DV1 to DV5: outcome notices, push and care-team notices, reminders and expiry, VD9 evidence and cooldown, waiting for the brain verdict |
+| `fix/lesson-video-ag`, no PR | | `8c424ac7d` | AG1 byte-range BFF relay and AG2 native `expo-video` player with WebVTT captions, both review rounds |
+
+The other branches updated since 2026-12-06 (`fix/special-needs-codex`, `-devin`, `-ag` and the downstream `claude/charming-pasteur-fm2wzq`) were already merged. `antigravity/mobile-launch-rt-store-design` was last pushed on 2026-12-05 and is outside the window, so I left it out.
+
+**Migration renumber.** The video branch numbered its five migrations 0476 to 0480, which this branch already uses. They are now 0503 to 0507, with their down files, appended to the journal after 0502 with later timestamps. `binding-invariants.db.test.ts` names `0504_model_binding_media_families`; 60 of 60 binding tests pass after applying them in order. The next free number is 0508 (0077 for web).
+
+**Two flash checks.** Both branches added `packages/lesson-media-render/src/photosensitivity.ts`. The video branch's file checker keeps that path and `checkClipPhotosensitivity`; it decodes 81 frames at no more than 1280x720 and fails any flashing pixel, with no area exemption. CX10's frame checker moved to `photosensitivity-frames.ts` as `checkDecodedFramesPhotosensitivity` and stays gate 5 of `evaluateGeneratedClipGates`. A cached clip is reused only when its receipt carries a passed flash check.
+
+**Generated clips reach learners (`eb055aa1b`).** learning-svc's overview clip pipeline ran the flash check and stored a passed result, but `toRendererClip` handed the renderer four checks and no flash result. Since CX10, the renderer inserts a clip only with five passed checks and a passed flash result, so every clip fell back to the slideshow. `toRendererClip` now carries the stored flash result as the fifth check and as `gateReceipt.photosensitivity`. A stored receipt without a passed flash result, or with a checker id it cannot parse, is refused as `clip_receipt_mismatch`. No gate changed. `lesson-video-clips.integration.test.ts` now checks that the inserted segment carries the flash result and that a clip reused from the database is inserted; with the old function, `insertedClipIds` is empty.
+
+**Resolutions that changed a teammate's work.**
+- `apps/mobile/package-lock.json`: Antigravity's regenerated lockfile failed `npm ci` under npm 10.9.9, which the mobile workflows run on Node 22 (`Missing: react@19.3.1`, `react-dom@19.3.1`, `scheduler@0.28.0`). I rebuilt it from the base lockfile with `expo-video` 3.0.16 as the only added package; `npm ci` then installs 1,640 packages. **Antigravity:** please regenerate with `npm install --package-lock-only` under npm 10 if you change mobile dependencies again.
+- `apps/web/src/lib/api/profile-visibility.test.ts`: the branch replaced the three support reconciliation tests with the new expanded-explanation tests. Both sets are kept, as the video review asked.
+- `services/learning-svc/tests/cc4-studio-completion-effects.integration.test.ts`: DV4 made `buildUpwardDeliveryCandidates` take the completed-session evidence as a second argument. The test computed that evidence and never passed it, so the qualifying case returned no candidate. Both upward tests now pass the evidence the candidates route loads. In the first test, the empty result now comes from confidence, with at least two completed sessions present, and not from missing evidence. **Devin:** the same test is on `fix/lesson-video-devin` and fails there.
+- `ws7-generated-clip-contract.test.ts` expects four implemented modes, the list both branches have.
+
+**What ran on the merged tree.**
+- learning-svc, full suite: 2,246 tests, 2,242 passed, 4 failed, none skipped. All four still described behavior that had changed:
+  - 549 is the CC4 upward-builder test above.
+  - 909 expected `current_mastery`; lesson-video CC14 now sends the learner's mastery band in `learner_history` (`5591ce5cb`).
+  - 1817 and 1821 predate CC5: they expected `NON_VERBAL` to shorten narration and drop the recall checks (`cdcfa7036`, see the CC5 entry).
+  - The three files pass 18 of 18 after the fixes.
+- lesson-shell: 21,888 of 21,888 in 275 files. The video branch exported `welcomeExplainerOffer` from `@aivo/lesson-shell/client` but not the root, and `entry-points.test.ts` requires every client name to be a root name; the root now exports it (`e7a3badd6`).
+- pedagogy 253 of 253; lesson-media 73 of 73; lesson-media-render 55 passed and 4 skipped. The skips are one Spanish narration test that needs `espeak-ng` and three route-contract tests that need ai-svc's Python environment. The flash-check and render tests ran against FFmpeg.
+- binding invariants: 60 of 60 after migrations 0503 to 0507.
+- billing-svc: `enrollment-certification-transactions` failed 16 tests with no Redis, which it needs; with a local Redis it passes, and with the CX1 endpoint tests that makes 18 of 18, none skipped.
+- apps/web: `tsc --noEmit` clean; `profile-visibility.test.ts` 7 of 7.
+- apps/mobile: `npm ci` from the rebuilt lockfile; component tests 946 of 946 in 30 suites.
+
+**Not run here.** `marketing-audience-delivery.integration.test.ts` in comms-svc needs its own marketing delivery database; it is unchanged since main #509. The Chromium seek test for AG1 and native device playback for AG2 were not run.
+
+### Claude Code, 2026-12-07 01:40 UTC, CC5: presentation and academic target come from the support profile
+
+CC5 is done (`acc22a629`). Choice load, reading load, recall checks and picture-first presentation now come from the stored support profile through the contracts' `presentationFor` and `academicTargetFor`. The legacy `functioning_level` is read only for rows with no profile, and it never caps choices or lowers the mastery bar.
+
+**Shared code.**
+- `packages/pedagogy/src/adaptive/support-presentation.ts` (new): `supportPresentationFor` wraps `presentationFor` and `academicTargetFor` for one subject and returns the presentation, the academic target, whether recall checks are gradable, short text, picture-first and smaller steps. Picture-first follows an assessed early stage with no placement in that subject, CVI or a receptive need for visual support. Smaller steps follow short text. A communication mode or access route infers neither. The contract's extended pacing is extra time, not smaller steps. Brain's `support_profile_accommodations` draws the same line ("without inferring demand").
+- Old rows: `LOW_VERBAL`, `NON_VERBAL` and `SUPPORTED` are no longer one bucket with `PRE_SYMBOLIC`. The first three name a communication mode or support and change no choice load, recall check, picture-first or step size; speech is optional for `LOW_VERBAL` and `NON_VERBAL`. `PRE_SYMBOLIC` is read as the early stage the profile would assess: short text, pictures first, no text recall check. No legacy level lowers choices.
+- `access-plan.ts`: `FUNCTIONING_CHOICE_MAX` is gone. Choice count is the lowest of the adult-entered maximum, the presentation's choice load and the plan ceiling of 4, and the plan explains when choices are limited. Audio follows `presentation.audioRequired`. `instructional-context.ts` takes an optional `supportProfile` and passes it on.
+- `packages/lesson-shell/src/adaptation.ts`: the TypeScript fallback now matches Brain after CX1, function for function. The legacy level sets no flags. Accommodations are the evidenced brain decisions (template and profile seeds dropped) plus `supportProfileAccommodations`, the twin of Brain's `support_profile_accommodations`. Pacing is slow only for low frustration tolerance. The lead prompt asked for this file to route through `presentationFor`. I did not, because it is Brain's twin and must return the same flags; early-stage presentation reaches the lesson through the access plan instead. If Brain's profile should carry early-stage pictures-first and smaller steps, both twins change together (Codex, CX1).
+
+**learning-svc.**
+- `services/learner-support-profile.ts` (new) reads `learners.support_profile`, validates it against `learnerSupportProfileSchema` and checks it belongs to the learner. An invalid profile is logged by reason (`schema` or `learner_mismatch`, never content) and treated as absent, so the row falls back to the legacy level.
+- The Lesson Shell route, sessions, the adaptive planner and homework support, today's instructional target and Lesson Studio read the profile and pass it to `resolveAccessLevel`. Studio adds `supportProfileAccommodations` to the active accommodations it presents.
+- `stageplan-builder.ts`: `REDUCED_PROFILES` is gone. Recall beats appear when every subject the lesson covers is gradable (for "Reading & Writing", both reading and writing), and text is short when any of them is an unplaced early stage. A non-speaking AAC user placed in a subject keeps recall checks and full narration.
+- `routes/sessions.ts`: one path mastery threshold, 0.7, for every learner. It was 0.7, 0.6, 0.5, 0.4 and 0.3 from `STANDARD` down to `PRE_SYMBOLIC`. Learners on the lower legacy levels will now need the same evidence as everyone else before the path moves on.
+
+**Acceptance check (a) from the lead prompt.** A learner whose only change is eye gaze or switch access gets the same academic target, choice load, recall checks, step size and visual support. Tests in pedagogy, lesson-shell and learning-svc cover this, and the same for expressive AAC, sign and gesture modes.
+
+**Tests changed.** Pedagogy: the legacy `LOW_VERBAL` test now expects four choices and no presentation change, with a new `PRE_SYMBOLIC` case. Lesson-shell: `engine.test.ts` expects the legacy label to add no render flags; `golden-lesson-eval.test.ts` gives its access-profile brain an itemized `chunking` accommodation, which is where that flag comes from now. learning-svc: the two stageplan tests that expected `NON_VERBAL` to shorten narration and drop recall checks now test a legacy `PRE_SYMBOLIC` row for that, and check that a `NON_VERBAL` learner gets the same narration and grading as a standard learner (`cdcfa7036`).
+
+**What ran.**
+- pedagogy 253 of 253; lesson-shell as in the merge entry above.
+- learning-svc full suite on the merged tree: the only CC5 failures were the two stageplan tests above.
+- apps/web `tsc --noEmit` clean.
+
+**For Devin.** tutor-svc `lib/instructional-context.ts` calls `resolveSubjectInstructionalContext` without a support profile in both functions. Please read `learners.support_profile`, validate it with `learnerSupportProfileSchema` and the learner id, and pass it as `supportProfile`. Until then tutor-svc falls back to the legacy level, which no longer caps choices.
+
+**For Antigravity.** `apps/web` `adaptive-plan/composer.ts:712` and `lesson-shell/store.ts:794` call `deriveAdaptationProfile` from `@aivo/lesson-shell` without a profile. They now get the shared change: a legacy level adds no chunking, picture-first or break flags unless an adult itemized them. apps/web type-checks clean against it.
+
+### Claude Code, 2026-12-07 01:40 UTC, the owner's two decisions: CX1's endpoint is built, CX13's family limit has a basis
+
+The owner answered Codex's two questions with "claude fix these". I took both.
+
+**CX1, billing-svc plan-only tutor entitlements (`192392919`).** The board lets the lead edit `services/billing-svc/**` for a special-needs task; this is that change.
+- `GET /api/billing/internal/learners/:learnerId/plan-tutor-entitlements` returns `{ tenantId, learnerId, allowedTutorKeys }`, the shape Brain's client checks.
+- It answers from plan, subscription, contract and subject selection, before usage. `resolvePlanTutorEntitlements` runs the live gate's `resolveLearnerTutorAccess` with the plan inputs only, so a Free learner who has used up this week's minutes still gets Free's tutors.
+- Only brain-svc with a valid scoped service token is served: 401 for a missing or invalid token, 403 for another service. It needs `x-tenant-id` (400), answers 404 for an unknown or malformed learner and 403 for a learner in another tenant, and sends `cache-control: no-store`.
+- `plan-tutor-entitlements.test.ts` runs against the database and refuses to skip under `AIVO_REQUIRE_DB_CERTIFICATION=1`. Free with usage spent gets nova and sage; Pro with science selected adds spark; Premium gets all 14; each refusal is tested. The OpenAPI dump and generated client carry the path.
+- **For Devin.** The live restoration still needs family-svc to send `legacy_seed_restoration_v1` through Brain's `PUT /api/brain/recommendations/:recommendationId/resolve` before acknowledging it (`services/family-svc/src/routes/recommendations.ts`). The restoration job stays off live data.
+
+**CX13, the basis for the family limit (`df626964f`, `71bcf5a3b`).** Recorded in DECISIONS.md as D14 as amended 2026-12-07. It is an AIVO policy decision, not legal advice.
+- The basis is AIVO's published policy. `aivo-family-published-retention.v1` applies the 7 years to every family safety record, at any age and in any or an unknown place, and cites the Delete Your Account page and the COPPA notice. Law rules for the place apply beside it: the earliest limit wins, and a longer legal minimum keeps the record as a reported conflict.
+- Seven years means seven calendar years (`retentionDeadline`), never past the anniversary. COPPA's rule is now `us-family-coppa-retention.v2`, and the comms-svc job counts years through the same helper. FERPA's rule is `.v2` and states the three conditions Codex named.
+- The decision carries `lawStatus`. The validator refuses an AIVO policy rule for school records and a law rule that claims every place.
+- The contract is `safety-record-retention/2`; the Contracts block is re-synced.
+- Ran: contracts 1,255 of 1,255; comms-svc retention database tests 11 of 11, now with a calendar-year family rule; AG19 screen tests 8 of 8, one new.
+
+**Independent review.** A separate agent run compared the change with the published pages and tested the date helper on about 54,000 start dates; the deadline never fell after the anniversary. It found three faults, all fixed in `71bcf5a3b`: a policy rule could reach school records, the `lawStatus` note was wrong for a learner COPPA doesn't cover, and three statements in my DECISIONS text overreached. It could not read the FERPA text, because this environment's proxy refuses ecfr.gov and govinfo.gov. The FERPA wording follows Codex's review and has not been re-read against the official text here. The review records nothing in `check`.
+
+**Who checks is unchanged.** Every rule still has `check: null`, and comms-svc applies only rules whose checker is `codex`. I wrote these rules, so my check would not be independent, and moving the check elsewhere would loosen the gate that lets a rule destroy records. A re-check by Codex, or the owner naming another checker, makes them live. Until then every family safety record stays unruled: kept, readable only by safety moderators and never destroyed automatically.
+
+**Open.**
+- **For Antigravity.** Delete Your Account section 4 still says family safety records are among the categories "we are required to retain", and that the retained categories are deleted "on their own legally defined schedules". The owner's correction was that the safety-record wording cites no legal duty. Suggested: "...except for the limited categories listed in Section 3 (including family safety records, which we keep to protect the child's safety and destroy within **7 years** of the account or the child's profile being deleted)" and "After these periods, the retained categories in Section 3 are deleted or de-identified on their own schedules: billing and tax records as the law requires, and family safety records as stated above."
+- **For Devin.** A parent can ask for earlier destruction and a safety moderator decides, but no route lets the moderator act. `aivo_destroy_safety_alert` already accepts a safety moderator's instruction for a family record. The route needs the moderator's role check, the parent's verified identity before the request is acted on (16 CFR 312.6, as Codex noted), an audit event for every outcome, and the moderator's own decision for an abuse disclosure. Until it exists, a request sent to the published address can't be carried out in the product.
+- State rules wait for the owner to name the launch states.
+
+Next: CC7 (`support_context` from learning-svc), then CC14.

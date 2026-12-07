@@ -237,4 +237,30 @@ describeDb("care-team task deep links per role (Postgres)", () => {
     );
     expect(paths.get(caregiverId)).toBe(`/caregiver/brain?recommendation=${r.id}`);
   });
+
+  it("sends level-change notices with role-specific in-app links and parent-only push", async () => {
+    const notices: Record<string, unknown>[] = [];
+    process.env.INTERNAL_SERVICE_TOKEN ??= "test-internal-token";
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+      notices.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify({ status: "created" }), { status: 200 });
+    }));
+    try {
+      const r = rec({ type: "delivery_level_change", proposedValue: { subjectKey: "math", to: "4" } });
+      await notifyCareTeamOfPending(db, log, { learnerId, recommendations: [r] });
+      expect(notices).toHaveLength(3);
+      for (const [userId, role, push] of [
+        [parentId, "parent", true], [teacherId, "teacher", false], [caregiverId, "caregiver", false],
+      ] as const) {
+        expect(notices.find((notice) => notice.userId === userId)).toMatchObject({
+          template: "recommendation_pending",
+          body: expect.stringContaining("grade 4 work for lessons in Math"),
+          link: recommendationDeepLinkPath(role, learnerId, r.id),
+          push,
+        });
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

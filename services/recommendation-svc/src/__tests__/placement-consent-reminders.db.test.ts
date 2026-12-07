@@ -31,6 +31,7 @@ import {
   notificationTasks,
   profileRecommendationsV2,
   resolveLearnerAccess,
+  schools,
   tenants,
   users,
   type Database,
@@ -38,7 +39,7 @@ import {
 import { DELIVERY_POLICY_VERSION } from "@aivo/scoring";
 import { registerRecommendationRoutes } from "../routes/recommendations.js";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
-import { notifyRetryBackoffMs } from "../services/notification-retry.js";
+import { notifyRetryBackoffMs, retryFailedNotificationDeliveriesOnce } from "../services/notification-retry.js";
 import {
   PLACEMENT_ESCALATION_KIND,
   PLACEMENT_REMINDER_STAGES,
@@ -47,7 +48,8 @@ import {
   placementReminderStateFor,
   sendPlacementConsentRemindersOnce,
 } from "../services/placement-consent-reminders.js";
-import { buildPlacementV2ConsentCandidates } from "../services/progression-candidates.js";
+import { buildPlacementV2ConsentCandidates, CANDIDATE_POLICY_VERSION, dedupeAgainstPending } from "../services/progression-candidates.js";
+import { sweepProgressionRecommendations } from "../services/progression-sweep.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const describeDb = DATABASE_URL ? describe : describe.skip;
@@ -280,8 +282,62 @@ describeDb("placement consent reminders (Postgres, real routes)", () => {
     await db.delete(profileRecommendationsV2).where(inArray(profileRecommendationsV2.learnerId, learnerIds));
     await db.delete(learnerTeachers).where(inArray(learnerTeachers.learnerId, learnerIds));
     await db.delete(learners).where(inArray(learners.id, learnerIds));
+    await db.delete(schools).where(inArray(schools.tenantId, tenantIds));
     await db.delete(users).where(inArray(users.tenantId, tenantIds));
     await db.delete(tenants).where(inArray(tenants.id, tenantIds));
+  });
+
+  it("reminds a school learner's parent and teacher on days 3 and 7 and expires only progression on day 14", async () => {
+    const fam = await seedFamily();
+    const schoolId = randomUUID();
+    await db.insert(schools).values({ id: schoolId, tenantId: fam.tenantId, name: "Synthetic School" });
+    await db.update(learners).set({ schoolId }).where(eq(learners.id, fam.learnerId));
+    const placement = (await store.get(fam.recId))!;
+    const rec = await store.create({
+      ...placement, id: randomUUID(), policyVersion: CANDIDATE_POLICY_VERSION,
+      dedupKey: "delivery_level_change:math",
+      proposedValue: { subjectKey: "math", subjectId: "math", from: "7", to: "8" },
+      expiresAt: null,
+      requiredRecipients: [{ role: "parent" }, { role: "teacher" }],
+    });
+    const createdAt = new Date("2026-06-01T12:00:00.000Z");
+    await db.update(profileRecommendationsV2).set({ createdAt }).where(eq(profileRecommendationsV2.id, rec.id));
+    const now = (days: number) => new Date(createdAt.getTime() + days * DAY_MS);
+    const sweep = (days: number) => sweepProgressionRecommendations(db, log, { tenantId: fam.tenantId, now: now(days) });
+    expect(await sweep(2.99)).toMatchObject({ reminded: 0, expired: 0 });
+    expect(await store.get(rec.id)).toMatchObject({ expiresAt: now(14).toISOString() });
+    expect(await sweep(3)).toMatchObject({ reminded: 2, expired: 0 });
+    expect(await sweep(3)).toMatchObject({ reminded: 0 });
+    expect(await sweep(7)).toMatchObject({ reminded: 2, expired: 0 });
+    const brokenInsert = new Proxy(db, {
+      get(target, key, receiver) {
+        if (key !== "transaction") return Reflect.get(target, key, receiver);
+        return (fn: (tx: unknown) => unknown) => db.transaction((tx) => fn(new Proxy(tx, {
+          get(target, key, receiver) {
+            if (key === "insert") return () => { throw new Error("notice insert failed"); };
+            return Reflect.get(target, key, receiver);
+          },
+        })) as Promise<unknown>);
+      },
+    });
+    expect(await sweepProgressionRecommendations(brokenInsert, log, { tenantId: fam.tenantId, now: now(14) }))
+      .toMatchObject({ expired: 0, failed: 1 });
+    expect(await store.get(rec.id)).toMatchObject({ status: "PENDING" });
+    expect(await sweep(14)).toMatchObject({ reminded: 0, expired: 1 });
+    expect(await sweep(14)).toMatchObject({ reminded: 0, expired: 0 });
+    expect(commsCalls).toHaveLength(4);
+    expect(await retryFailedNotificationDeliveriesOnce(db, log, { tenantId: fam.tenantId }))
+      .toMatchObject({ delivered: 1 });
+    expect(await store.get(fam.recId)).toMatchObject({ status: "PENDING", expiresAt: null });
+    const expired = (await store.get(rec.id))!;
+    expect(expired.status).toBe("EXPIRED");
+    expect(dedupeAgainstPending([rec], [expired], now(28))).toEqual([rec]);
+    expect(commsCalls.map(({ body }) => [body.template, body.userId])).toEqual([
+      ["recommendation_reminder", fam.parentId], ["recommendation_reminder", fam.teacherId],
+      ["recommendation_reminder", fam.parentId], ["recommendation_reminder", fam.teacherId],
+      ["recommendation_expired", fam.parentId],
+    ]);
+    expect(new Set(commsCalls.map(({ body }) => body.eventKey)).size).toBe(5);
   });
 
   it("before 24 h nothing is sent, and the card already says which level is in use and that it is provisional", async () => {

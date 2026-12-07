@@ -2,7 +2,7 @@
  * Compass Grades 3–5. Planning evidence concerns useful actions, resources,
  * and dependencies in mock projects. Curriculum-owner review is recorded in the PR.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const steps = "aivo.executive-function.3.split-into-steps";
@@ -491,7 +491,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const executiveFunction35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const executiveFunction35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

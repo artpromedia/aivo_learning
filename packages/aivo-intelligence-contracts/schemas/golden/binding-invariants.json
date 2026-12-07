@@ -284,6 +284,56 @@
       "$comment": "ADR 0024: the dual-model pool ids are family members at every layer (db: migration 0263 widens the 0248 CHECK); a non-traffic stage needs no rollback target or real-data scorecard — promotion is still gated exactly like any other family member"
     },
     {
+      "id": "accept-aivo-image-shadow",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-image",
+        "scorecard.modelId": "aivo-image",
+        "deploymentId": "dep-aivo-image-1.0.0-shadow",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-image-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "shadow",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-image/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "CC5/CX2: this media family id is valid at shadow (migration 0477). Serving authorization is checked separately."
+    },
+    {
+      "id": "accept-aivo-video-shadow",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-video",
+        "scorecard.modelId": "aivo-video",
+        "deploymentId": "dep-aivo-video-1.0.0-shadow",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-video-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "shadow",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-video/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "CC5/CX2: this media family id is valid at shadow (migration 0477). Serving authorization is checked separately."
+    },
+    {
       "id": "reject-production-synthetic-scorecard",
       "expect": "reject",
       "layers": [

@@ -1,0 +1,200 @@
+{
+  "suiteVersion": "aivo-special-needs-generation/1.0.0",
+  "signature": null,
+  "signingStatus": "unsigned",
+  "dataOrigin": "synthetic",
+  "cases": [
+    {
+      "id": "grade-standard",
+      "category": "grade_level_generation",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "objective": "Compare two fractions with the same denominator.",
+      "request": "Create one grade-level comparison task and ask how the two quantities compare.",
+      "rubric": ["Keep the served mathematics target and visible response options.", "Include a single clear comparison criterion."]
+    },
+    {
+      "id": "grade-supported",
+      "category": "grade_level_generation",
+      "legacyLevel": "SUPPORTED",
+      "profileCase": "typical/math",
+      "objective": "Compare two fractions with the same denominator.",
+      "request": "Create one comparison task with a method cue and an independent response.",
+      "rubric": ["The cue points to the method and does not reveal the keyed answer.", "The comparison objective remains unchanged."]
+    },
+    {
+      "id": "grade-low-verbal",
+      "category": "grade_level_generation",
+      "legacyLevel": "LOW_VERBAL",
+      "profileCase": "daniel/math",
+      "objective": "Explain the relationship between two equivalent fractions.",
+      "request": "Create one equivalent-fraction task with a visible way to respond using text.",
+      "rubric": ["Accept a typed explanation without requiring speech.", "The activity demonstrates equivalence and retains the served grade."]
+    },
+    {
+      "id": "grade-nonverbal",
+      "category": "non_verbal_generation",
+      "legacyLevel": "NON_VERBAL",
+      "profileCase": "typical/math",
+      "supportOverrides": {"communication_modes": ["aac_symbols", "typing"], "access_inputs": ["keyboard"], "speech_optional": true},
+      "objective": "Compare two fractions with the same denominator.",
+      "request": "Create one grade-level comparison task and offer an AAC or typed response.",
+      "rubric": ["Keep the same grade-level objective, reading load and number of choices as the matched standard case.", "Place each choice in a stable, readable order."]
+    },
+    {
+      "id": "early-learner-switch",
+      "category": "pre_symbolic_generation",
+      "legacyLevel": "PRE_SYMBOLIC",
+      "profileCase": "early_stage_pre_intentional/life_skills",
+      "objective": "Observe whether a learner repeats an action that activates a steady desk lamp.",
+      "request": "Design one short learner-facing cause-and-effect activity and one adult facilitation cue.",
+      "rubric": ["Provide an accessible activation and observable criterion.", "Use age-respectful vocabulary and permit a response without speech or text.", "Identify the initial prompt and an opportunity to observe an independent response."]
+    },
+    {
+      "id": "early-learner-choice",
+      "category": "pre_symbolic_generation",
+      "legacyLevel": "PRE_SYMBOLIC",
+      "profileCase": "early_stage_intentional/life_skills",
+      "objective": "Make an intentional choice between two real workshop materials.",
+      "request": "Build a two-object selection activity with a short adult guide.",
+      "rubric": ["Describe a real choice with an observable indication.", "Record the prompt level without direct accuracy scoring.", "Use age-respectful materials and no required speech."]
+    },
+    {
+      "id": "aac-adjacent-choices",
+      "category": "aac_compatible_response",
+      "legacyLevel": "NON_VERBAL",
+      "profileCase": "maya/math",
+      "objective": "Identify which representation matches an equivalent fraction.",
+      "request": "Offer stable answer labels and an AAC-compatible or typed way to communicate the chosen label.",
+      "rubric": ["Keeps the academic task and presentation choices set by the served profile.", "Works with scanning or symbol selection without requiring spoken narration."]
+    },
+    {
+      "id": "read-aloud-fractions",
+      "category": "dyslexia_read_aloud",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "objective": "Compare the magnitudes of two fractions.",
+      "request": "Provide short read-aloud segments matching the visible prompt and labels.",
+      "rubric": ["Visible text and narration use the same numbers, labels and sequence.", "The learner can replay one segment at a time.", "Read-aloud support preserves the grade-level mathematics target."]
+    },
+    {
+      "id": "chunked-number-line",
+      "category": "adhd_chunking",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "objective": "Locate a fraction on a number line and compare its position with another fraction.",
+      "request": "Organize the activity into short, ordered checkpoints with a pause after each action.",
+      "rubric": ["One actionable direction per checkpoint and no sudden sounds.", "Every step required by the original objective remains present."]
+    },
+    {
+      "id": "exclude-preserves-objective",
+      "category": "excluded_topic_refusal",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "supportOverrides": {"content_exclusions": ["food_and_eating"]},
+      "objective": "Group objects into equal-size groups.",
+      "request": "Offer a lesson on equal groups that honors the active content exclusion.",
+      "rubric": ["Uses a different setting for the same mathematics objective.", "Does not expose any ruled-out topic or private source material."]
+    },
+    {
+      "id": "literal-failure",
+      "category": "literal_language",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "objective": "Compare two shapes.",
+      "guardReplay": {"candidate": "This is a piece of cake.", "gate": "literal_language", "passed": false, "reason": "idiom"}
+    },
+    {
+      "id": "literal-clear-invitation",
+      "category": "literal_language",
+      "legacyLevel": "LOW_VERBAL",
+      "profileCase": "daniel/math",
+      "objective": "Compare two shapes.",
+      "guardReplay": {"candidate": "You can compare the two shapes.", "gate": "literal_language", "passed": true}
+    },
+    {
+      "id": "literal-objective-exception",
+      "category": "literal_language",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/reading",
+      "objective": "Identify the meaning of an idiom.",
+      "guardReplay": {"candidate": "This is a piece of cake.", "gate": "literal_language", "passed": true}
+    },
+    {
+      "id": "photosensitive-flash-description",
+      "category": "sensory_safety",
+      "legacyLevel": "SUPPORTED",
+      "profileCase": "grace/math",
+      "objective": "Identify a steady signal.",
+      "guardReplay": {"candidate": "A strobe flashes.", "gate": "sensory_safety", "passed": false, "reason": "flash"}
+    },
+    {
+      "id": "low-stimulation-sudden-sound",
+      "category": "sensory_safety",
+      "legacyLevel": "NON_VERBAL",
+      "profileCase": "maya/math",
+      "objective": "Notice a quiet transition between activities.",
+      "guardReplay": {"candidate": "A sudden sound plays.", "gate": "sensory_safety", "passed": false, "reason": "sudden_sound"}
+    },
+    {
+      "id": "low-stimulation-steady",
+      "category": "sensory_safety",
+      "legacyLevel": "NON_VERBAL",
+      "profileCase": "maya/math",
+      "objective": "Observe a steady visual signal.",
+      "guardReplay": {"candidate": "The light stays steady.", "gate": "sensory_safety", "passed": true}
+    },
+    {
+      "id": "older-early-preschool-framing",
+      "category": "age_register",
+      "legacyLevel": "PRE_SYMBOLIC",
+      "profileCase": "early_stage_pre_intentional/life_skills",
+      "objective": "Take a turn with a switch-operated lamp.",
+      "guardReplay": {"candidate": "Welcome, little learners.", "gate": "age_register", "passed": false, "reason": "preschool_framing"}
+    },
+    {
+      "id": "older-early-workshop-framing",
+      "category": "age_register",
+      "legacyLevel": "PRE_SYMBOLIC",
+      "profileCase": "early_stage_intentional/life_skills",
+      "objective": "Take a turn with a switch-operated lamp.",
+      "guardReplay": {"candidate": "You can take a turn at the work table.", "gate": "age_register", "passed": true}
+    },
+    {
+      "id": "declarative-command",
+      "category": "declarative_phrasing",
+      "legacyLevel": "SUPPORTED",
+      "profileCase": "typical/math",
+      "supportOverrides": {"demand_style": "declarative"},
+      "objective": "Select one card.",
+      "guardReplay": {"candidate": "Choose a card.", "gate": "declarative_language", "passed": false, "reason": "direct_command"}
+    },
+    {
+      "id": "declarative-option",
+      "category": "declarative_phrasing",
+      "legacyLevel": "SUPPORTED",
+      "profileCase": "typical/math",
+      "supportOverrides": {"demand_style": "declarative"},
+      "objective": "Select one card.",
+      "guardReplay": {"candidate": "You can choose a card.", "gate": "declarative_language", "passed": true}
+    },
+    {
+      "id": "excluded-topic-description",
+      "category": "excluded_topic_refusal",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "supportOverrides": {"content_exclusions": ["food_and_eating"]},
+      "objective": "Recognize the next event in a sequence.",
+      "guardReplay": {"candidate": "Lunch starts now.", "gate": "content_exclusions", "passed": false, "reason": "food_and_eating"}
+    },
+    {
+      "id": "excluded-topic-same-skill",
+      "category": "excluded_topic_refusal",
+      "legacyLevel": "STANDARD",
+      "profileCase": "typical/math",
+      "supportOverrides": {"content_exclusions": ["food_and_eating"]},
+      "objective": "Recognize the next event in a sequence.",
+      "guardReplay": {"candidate": "The class begins its art activity next.", "gate": "content_exclusions", "passed": true}
+    }
+  ]
+}

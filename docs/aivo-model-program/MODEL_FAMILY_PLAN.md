@@ -117,6 +117,37 @@
 - **Governance:** `metadata_unverified`; ladder unsigned. Rollback model
   `aivo-educore`.
 
+### `aivo-video` — ahead-of-time lesson scene clips (VD4)
+
+- **Role:** generate short, silent scene clips for a validated lesson overview.
+  Wan 2.2 is the primary candidate, with LongCat-Video as the fallback candidate.
+- **Data:** inference only. Generation uses reviewed shot specifications and
+  deterministic keyframes from the served lesson cell. Learner data is excluded
+  from acquisition, training and runtime input.
+- **Evaluation:** CX10 and the
+  [video model selection criteria](VIDEO_MODEL_SELECTION_2026-11-28.md#5-risks-and-what-must-be-proven-before-learner-traffic)
+  cover child safety, on-screen text, flash thresholds, scientific motion,
+  representation, and measured latency and cost.
+- **Serving:** asynchronous jobs through model-serving-svc to owned video
+  workers in staging and production. Production learner rollout follows the
+  [lesson video release gates](../release/2026-12-05-lesson-video-fix-agent-prompts.md#production-go-live-gates-for-generated-clips).
+  The overview retains its deterministic slideshow when a clip is unavailable.
+
+### `aivo-tts` — narration for lesson explainers (VD7)
+
+- **Role:** read prepared explainer cues in fixed designed voices. Ming-3.0 is
+  the primary candidate. Kokoro is a fallback candidate subject to legal review.
+- **Data:** inference only, with safe lesson cues as input. Voice cloning and
+  learner-data training are excluded.
+- **Evaluation:** bundle verification, supported locale and pronunciation
+  checks, voice identity, and renderer checks for timing, captions and fallback.
+- **Serving:** model-serving-svc and the owned speech worker after a reviewed
+  bundle qualifies. The render worker has local narration for held or
+  unavailable owned speech.
+
+These two plans are for approved stock inference. The training campaign
+allowlist continues to govern which families can start AIVO training campaigns.
+
 ## Reserved members (no build authorized)
 
 | id | Why the name exists | What it would take to activate |
@@ -126,7 +157,7 @@
 | `aivo-formative` | formative-assessment item generation may split from educore | amend this plan with item-quality eval design |
 | `aivo-vision` | OCR/diagram understanding for worksheets | amend this plan + new data-rights class for images |
 | `aivo-asr` | speech-to-text for reading fluency | amend this plan + audio consent/rights class |
-| `aivo-tts` | read-aloud voices | amend this plan + voice-licensing review |
+| `aivo-image` | image generation | amend this plan with image data rights, safety evaluation and a serving surface |
 
 Campaign creation for these ids fails with
 `model_family_member_not_planned` (Phase 4 gate; contract-tested).

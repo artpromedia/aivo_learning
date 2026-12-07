@@ -27,6 +27,9 @@
  * then completes with servedGradableItems=0 and mastery does not move.
  */
 
+import type { LearnerSupportProfile } from "@aivo/pedagogy";
+import { lessonSupportFor } from "./learner-support-profile.js";
+
 export interface StagePlanBeatSurface {
   id: string;
   type: "voice_response" | "choice_grid" | "scratchpad";
@@ -61,8 +64,6 @@ export interface BuiltStagePlan {
    */
   grading: { rubricVersion: string | null; gradableBeatIds: string[] };
 }
-
-const REDUCED_PROFILES = new Set(["LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
 
 /** Rubric version stamped on server-keyed recall items (exact-recall of served content). */
 export const RECALL_RUBRIC_VERSION = "recall-cloze/1";
@@ -278,11 +279,28 @@ function cap(text: string, max: number): string {
   return (lastStop > max * 0.5 ? slice.slice(0, lastStop + 1) : slice.trimEnd()) + "…";
 }
 
-export function buildStagePlan(
-  content: string,
-  opts: { subject: string; topic?: string; functioningLevel?: string },
-): BuiltStagePlan {
-  const reduced = REDUCED_PROFILES.has(opts.functioningLevel ?? "");
+export interface BuildStagePlanOptions {
+  subject: string;
+  topic?: string;
+  /** Legacy level; read only when there is no support profile (CC5, D1). */
+  functioningLevel?: string;
+  supportProfile?: LearnerSupportProfile | null;
+  /** Accommodations an adult chose, as tokens (simplified_language, reduced_choices...). */
+  adultAccommodations?: readonly string[];
+}
+
+export function buildStagePlan(content: string, opts: BuildStagePlanOptions): BuiltStagePlan {
+  // CC5 (D1): text length and recall follow the support profile's reading
+  // load and academic target. A communication mode or access method changes
+  // neither; the legacy level shortens text and drops recall only for
+  // PRE_SYMBOLIC, the observational placement.
+  const support = lessonSupportFor({
+    subject: opts.subject,
+    supportProfile: opts.supportProfile ?? null,
+    functioningLevel: opts.functioningLevel ?? null,
+    adultAccommodations: opts.adultAccommodations,
+  });
+  const reduced = support.shortText;
   const maxTeach = reduced ? 3 : 5;
   const maxLen = reduced ? 200 : 360;
   const topic = (opts.topic && opts.topic.trim()) || `Introduction to ${opts.subject}`;
@@ -314,13 +332,13 @@ export function buildStagePlan(
 
   // Server-keyed recall checks (F05 grading contract): exact-recall items
   // over the narration just served, gradable only against the keys held
-  // here. Skipped for reduced profiles (text-recognition items presume the
-  // reading load the profile guard just removed) — those plans stay
-  // honestly ungradable rather than carrying items the learner cannot
-  // access.
-  const recallBeats = reduced
-    ? []
-    : recallCandidates(beats.map((b) => b.narration), MAX_RECALL_CHECKS).map(recallBeat);
+  // here. Skipped when the subject's target is early learning, which is
+  // observed rather than tested on recall of text; those plans stay honestly
+  // ungradable. A learner who uses AAC, eye gaze or a switch keeps them:
+  // the items are choices, answered with whatever access the learner uses.
+  const recallBeats = support.recallGradable
+    ? recallCandidates(beats.map((b) => b.narration), MAX_RECALL_CHECKS).map(recallBeat)
+    : [];
   beats.push(...recallBeats);
 
   // Show-your-work scratch pad beat: subjects whose topics require visible

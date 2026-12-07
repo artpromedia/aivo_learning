@@ -1,5 +1,5 @@
 /** Muse Grades 9–12. Original fictional art and source packets for review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const DISPLAY = "ncas.ca.pr6.9";
@@ -478,7 +478,7 @@ const draft: Omit<ContentPack, "review"> = {
   activities,
 };
 
-export const creativeArts912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const creativeArts912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

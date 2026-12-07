@@ -22,7 +22,7 @@
  * telling which place changed). See docs/curriculum/k12-7/review/math-1-fall-2026.md.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const COUNTERS_8_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 95'><g fill='#d33'><circle cx='20' cy='25' r='11'/><circle cx='50' cy='25' r='11'/><circle cx='80' cy='25' r='11'/><circle cx='110' cy='25' r='11'/><circle cx='140' cy='25' r='11'/><circle cx='170' cy='25' r='11'/><circle cx='200' cy='25' r='11'/><circle cx='230' cy='25' r='11'/></g><g fill='#36c'><circle cx='20' cy='65' r='11'/><circle cx='50' cy='65' r='11'/><circle cx='80' cy='65' r='11'/><circle cx='110' cy='65' r='11'/><circle cx='140' cy='65' r='11'/></g></svg>`;
 const RODS_34_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20'/><g fill='#3a7' stroke='#153'><rect x='110' y='74' width='16' height='16'/><rect x='132' y='74' width='16' height='16'/><rect x='154' y='74' width='16' height='16'/><rect x='176' y='74' width='16' height='16'/></g></svg>`;
@@ -2541,7 +2541,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math1Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

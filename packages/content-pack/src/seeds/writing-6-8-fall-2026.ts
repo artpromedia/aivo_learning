@@ -38,7 +38,7 @@
  * reconstruction, or unscored expression) — never independent generation.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const BELL_SCHEDULE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 128'><rect width='300' height='128' fill='#fff'/><g font-family='sans-serif' fill='#223'><text x='150' y='15' font-size='10' text-anchor='middle' font-weight='bold'>Harbor View Middle School: move first bell?</text><text x='150' y='27' font-size='7.5' text-anchor='middle' fill='#555'>Board vote December 9 · proposed times are 55 min later</text><rect x='10' y='34' width='280' height='16' fill='#e3e9f3'/><g font-size='8' font-weight='bold'><text x='16' y='45'>Event</text><text x='150' y='45' text-anchor='middle'>NOW</text><text x='240' y='45' text-anchor='middle'>PROPOSED</text></g><g font-size='8'><text x='16' y='64'>Bus pickup</text><text x='150' y='64' text-anchor='middle'>6:55 a.m.</text><text x='240' y='64' text-anchor='middle'>7:50 a.m.</text><text x='16' y='82'>First bell</text><text x='150' y='82' text-anchor='middle'>7:50 a.m.</text><text x='240' y='82' text-anchor='middle'>8:45 a.m.</text><text x='16' y='100'>Dismissal</text><text x='150' y='100' text-anchor='middle'>2:35 p.m.</text><text x='240' y='100' text-anchor='middle'>3:30 p.m.</text><text x='16' y='118'>Practice ends</text><text x='150' y='118' text-anchor='middle'>4:45 p.m.</text><text x='240' y='118' text-anchor='middle'>5:40 p.m.</text></g></g><g stroke='#c5cede'><line x1='10' y1='70' x2='290' y2='70'/><line x1='10' y1='88' x2='290' y2='88'/><line x1='10' y1='106' x2='290' y2='106'/><line x1='10' y1='124' x2='290' y2='124'/><line x1='100' y1='34' x2='100' y2='124'/><line x1='195' y1='34' x2='195' y2='124'/></g></svg>`;
 
@@ -1113,7 +1113,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const writing68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const writing68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

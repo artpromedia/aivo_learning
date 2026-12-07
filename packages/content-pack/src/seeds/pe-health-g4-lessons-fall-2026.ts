@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-physical-education-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-physical-education-4-time-food-activity", "Fit a snack into a practice-day schedule", "PE and Health · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Fit a snack into a practice-day schedule: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a movement, health or safety scenario. They do not include a separately authored accessible routine with evidence tied to the scenario’s specific skill."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-instruction", title: "Make a change of direction to get open: worked example",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut","steps"],
@@ -72,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "In invasion games like keep-away, basketball, or wheelchair handball, standing right beside a defender makes it almost impossible for your teammate to pass to you. To create an open passing window, use an intentional change of direction—such as an L-cut, a V-cut, a crisp pivot, or a smooth change of pace—to move cleanly away from the defender into empty space. Once you open a visible gap, show ready hands, an open lap target, or a visual pass cue so the passer sees the lane right away. Follow the worked example step by step; replay or pause any part before continuing.",
     "In invasion games like keep-away, basketball, or wheelchair handball, standing right beside a defender makes it almost impossible for your teammate to pass to you. To create an open passing window, use an intentional change of direction—such as an L-cut, a V-cut, a crisp pivot, or a smooth change of pace—to move cleanly away from the defender into empty space. Once you open a visible gap, show ready hands, an open lap target, or a visual pass cue so the passer sees the lane right away. Listen or read along; use a key word, tap, or card when ready.",
-    "In invasion games like keep-away, basketball, or wheelchair handball, standing right beside a defender makes it almost impossible for your teammate to pass to you. To create an open passing window, use an intentional change of direction—such as an L-cut, a V-cut, a crisp pivot, or a smooth change of pace—to move cleanly away from the defender into empty space. Once you open a visible gap, show ready hands, an open lap target, or a visual pass cue so the passer sees the lane right away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards mirroring the lesson board while reading aloud; no response is required yet. Say: In invasion games like keep-away, basketball, or wheelchair handball, standing right beside a defender makes it almost impossible for your teammate to pass to you. To create an open passing window, use an intentional change of direction—such as an L-cut, a V-cut, a crisp pivot, or a smooth change of pace—to move cleanly away from the defender into empty space. Once you open a visible gap, show ready hands, an open lap target, or a visual pass cue so the passer sees the lane right away.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-guided", title: "Make a change of direction to get open: guided practice",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "A defender is guarding Elena closely on the right wing while Elena's teammate holds the ball at the top of the key. Which movement creates a clear gap to receive a pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A defender is guarding Elena closely on the right wing while Elena's teammate holds the ball at the top of the key. Which movement creates a clear gap to receive a pass? Answer with a single key word, number, tap, or card choice.",
-    "A defender is guarding Elena closely on the right wing while Elena's teammate holds the ball at the top of the key. Which movement creates a clear gap to receive a pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, a defender is guarding Elena closely on the right wing while Elena's teammate holds the ball at the top of the key. Which movement creates a clear gap to receive a pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-independent", title: "Make a change of direction to get open: independent check",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "During a modified wheelchair passing game, Tariq notices a defender blocking his straight path up the sideline. Which move opens space for a clean pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a modified wheelchair passing game, Tariq notices a defender blocking his straight path up the sideline. Which move opens space for a clean pass? Answer with a single key word, number, tap, or card choice.",
-    "During a modified wheelchair passing game, Tariq notices a defender blocking his straight path up the sideline. Which move opens space for a clean pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, during a modified wheelchair passing game, Tariq notices a defender blocking his straight path up the sideline. Which move opens space for a clean pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-match", title: "Make a change of direction to get open: sort and match",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each offensive movement choice to whether it Creates Open Space or Crowds the Play. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each offensive movement choice to whether it Creates Open Space or Crowds the Play. Tap, slide, or name each matching pair.",
-    "Match each offensive movement choice to whether it Creates Open Space or Crowds the Play. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, match each offensive movement choice to whether it Creates Open Space or Crowds the Play. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-check", title: "Make a change of direction to get open: formative check",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "After cutting cleanly away from a defender into empty space, what makes it easiest for your teammate to deliver the ball accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After cutting cleanly away from a defender into empty space, what makes it easiest for your teammate to deliver the ball accurately? Answer with a single key word, number, tap, or card choice.",
-    "After cutting cleanly away from a defender into empty space, what makes it easiest for your teammate to deliver the ball accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, after cutting cleanly away from a defender into empty space, what makes it easiest for your teammate to deliver the ball accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-reteach", title: "Make a change of direction to get open: another way in",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut","steps"],
@@ -139,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Picture the court on a tabletop magnet board: put the Passer at the bottom, your magnet near the middle, and a Defender magnet blocking the straight line between you. If you slide your magnet sideways or diagonally at a crisp angle—like drawing the letter V or L—suddenly a clear chalk line appears from the Passer straight to you! Practice tracing that V-cut or pivot on the board first, then try the exact same angle change at a comfortable pace on the floor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture the court on a tabletop magnet board: put the Passer at the bottom, your magnet near the middle, and a Defender magnet blocking the straight line between you. If you slide your magnet sideways or diagonally at a crisp angle—like drawing the letter V or L—suddenly a clear chalk line appears from the Passer straight to you! Practice tracing that V-cut or pivot on the board first, then try the exact same angle change at a comfortable pace on the floor. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture the court on a tabletop magnet board: put the Passer at the bottom, your magnet near the middle, and a Defender magnet blocking the straight line between you. If you slide your magnet sideways or diagonally at a crisp angle—like drawing the letter V or L—suddenly a clear chalk line appears from the Passer straight to you! Practice tracing that V-cut or pivot on the board first, then try the exact same angle change at a comfortable pace on the floor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture the court on a tabletop magnet board: put the Passer at the bottom, your magnet near the middle, and a Defender magnet blocking the straight line between you. If you slide your magnet sideways or diagonally at a crisp angle—like drawing the letter V or L—suddenly a clear chalk line appears from the Passer straight to you! Practice tracing that V-cut or pivot on the board first, then try the exact same angle change at a comfortable pace on the floor.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-transfer", title: "Make a change of direction to get open: neighborhood ultimate frisbee",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "In a backyard flying-disc game, Maya's cousin guards her tightly along the sideline. How can Maya use space creation to catch the next throw? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a backyard flying-disc game, Maya's cousin guards her tightly along the sideline. How can Maya use space creation to catch the next throw? Answer with a single key word, number, tap, or card choice.",
-    "In a backyard flying-disc game, Maya's cousin guards her tightly along the sideline. How can Maya use space creation to catch the next throw? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, in a backyard flying-disc game, Maya's cousin guards her tightly along the sideline. How can Maya use space creation to catch the next throw? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-create-space-cut-show", title: "Make a change of direction to get open: show what you know",
     skillId: S_aivoPhysicalEducation4CreateSpaceCut, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-create-space-cut","rubric-cards","help-cards"],
@@ -167,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "On a 3-on-3 practice court diagram, Attacker A is closely shadowed by Defender 1 near Cone B while Cone C on the left side is completely empty. Which choice shows getting open and naming the gap created? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a 3-on-3 practice court diagram, Attacker A is closely shadowed by Defender 1 near Cone B while Cone C on the left side is completely empty. Which choice shows getting open and naming the gap created? Answer with a single key word, number, tap, or card choice.",
-    "On a 3-on-3 practice court diagram, Attacker A is closely shadowed by Defender 1 near Cone B while Cone C on the left side is completely empty. Which choice shows getting open and naming the gap created? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards on the desk, on a 3-on-3 practice court diagram, Attacker A is closely shadowed by Defender 1 near Cone B while Cone C on the left side is completely empty. Which choice shows getting open and naming the gap created? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-instruction", title: "Keep my position between a player and the goal: worked example",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "Good defending in small-sided games is about smart positioning, not grabbing or bumping into anyone. 'Goalside' means keeping your body or wheelchair between the attacker and the goal or target zone you are protecting—while always keeping the agreed safe, non-contact buffer distance. When the attacker shifts right or left, slide or pivot smoothly to stay between them and the goal so their direct lane toward scoring stays closed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good defending in small-sided games is about smart positioning, not grabbing or bumping into anyone. 'Goalside' means keeping your body or wheelchair between the attacker and the goal or target zone you are protecting—while always keeping the agreed safe, non-contact buffer distance. When the attacker shifts right or left, slide or pivot smoothly to stay between them and the goal so their direct lane toward scoring stays closed. Listen or read along; use a key word, tap, or card when ready.",
-    "Good defending in small-sided games is about smart positioning, not grabbing or bumping into anyone. 'Goalside' means keeping your body or wheelchair between the attacker and the goal or target zone you are protecting—while always keeping the agreed safe, non-contact buffer distance. When the attacker shifts right or left, slide or pivot smoothly to stay between them and the goal so their direct lane toward scoring stays closed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards mirroring the lesson board while reading aloud; no response is required yet. Say: Good defending in small-sided games is about smart positioning, not grabbing or bumping into anyone. 'Goalside' means keeping your body or wheelchair between the attacker and the goal or target zone you are protecting—while always keeping the agreed safe, non-contact buffer distance. When the attacker shifts right or left, slide or pivot smoothly to stay between them and the goal so their direct lane toward scoring stays closed.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-guided", title: "Keep my position between a player and the goal: guided practice",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside","steps"],
@@ -190,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "An attacker with a foam ball stands at the center cone facing your team's blue goal on the north wall. Where is the smart goalside defensive position? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An attacker with a foam ball stands at the center cone facing your team's blue goal on the north wall. Where is the smart goalside defensive position? Answer with a single key word, number, tap, or card choice.",
-    "An attacker with a foam ball stands at the center cone facing your team's blue goal on the north wall. Where is the smart goalside defensive position? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, an attacker with a foam ball stands at the center cone facing your team's blue goal on the north wall. Where is the smart goalside defensive position? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-independent", title: "Keep my position between a player and the goal: independent check",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside"],
@@ -203,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "In modified soccer keep-away, the attacker dribbles from the left sideline toward the right corner near your team's target cone. How should the defender adjust? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In modified soccer keep-away, the attacker dribbles from the left sideline toward the right corner near your team's target cone. How should the defender adjust? Answer with a single key word, number, tap, or card choice.",
-    "In modified soccer keep-away, the attacker dribbles from the left sideline toward the right corner near your team's target cone. How should the defender adjust? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, in modified soccer keep-away, the attacker dribbles from the left sideline toward the right corner near your team's target cone. How should the defender adjust? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-match", title: "Keep my position between a player and the goal: sort and match",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside"],
@@ -221,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Match each defensive position scenario to the lane it blocks or leaves open. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each defensive position scenario to the lane it blocks or leaves open. Tap, slide, or name each matching pair.",
-    "Match each defensive position scenario to the lane it blocks or leaves open. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, match each defensive position scenario to the lane it blocks or leaves open. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-check", title: "Keep my position between a player and the goal: formative check",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside","rubric-cards"],
@@ -234,10 +211,8 @@ const activities: Activity[] = [
   }, [
     "Why do PE invasion games include a safe buffer distance rule (such as one arm's length or wheel clearance) when defending goalside? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do PE invasion games include a safe buffer distance rule (such as one arm's length or wheel clearance) when defending goalside? Answer with a single key word, number, tap, or card choice.",
-    "Why do PE invasion games include a safe buffer distance rule (such as one arm's length or wheel clearance) when defending goalside? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, why do PE invasion games include a safe buffer distance rule (such as one arm's length or wheel clearance) when defending goalside? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-reteach", title: "Keep my position between a player and the goal: another way in",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside","steps"],
@@ -245,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "Stretch a piece of yarn on a tabletop court board from the Attacker magnet straight to the Goal magnet. Any spot along that yarn—giving one finger-width of safe room around the attacker—is 'goalside' because you block the straight highway to the target! Whenever the attacker moves to a new cone, move the yarn end with them and slide your defender magnet right back onto the new straight line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stretch a piece of yarn on a tabletop court board from the Attacker magnet straight to the Goal magnet. Any spot along that yarn—giving one finger-width of safe room around the attacker—is 'goalside' because you block the straight highway to the target! Whenever the attacker moves to a new cone, move the yarn end with them and slide your defender magnet right back onto the new straight line. Listen or read along; use a key word, tap, or card when ready.",
-    "Stretch a piece of yarn on a tabletop court board from the Attacker magnet straight to the Goal magnet. Any spot along that yarn—giving one finger-width of safe room around the attacker—is 'goalside' because you block the straight highway to the target! Whenever the attacker moves to a new cone, move the yarn end with them and slide your defender magnet right back onto the new straight line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards mirroring the lesson board while reading aloud; no response is required yet. Say: Stretch a piece of yarn on a tabletop court board from the Attacker magnet straight to the Goal magnet. Any spot along that yarn—giving one finger-width of safe room around the attacker—is 'goalside' because you block the straight highway to the target! Whenever the attacker moves to a new cone, move the yarn end with them and slide your defender magnet right back onto the new straight line.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-transfer", title: "Keep my position between a player and the goal: recess cone-goal game",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -259,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "During a friendly cone-knockdown game at recess, Devon's opponent shifts right to line up a clear bounce pass at the central cone. What goalside step helps Devon defend fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a friendly cone-knockdown game at recess, Devon's opponent shifts right to line up a clear bounce pass at the central cone. What goalside step helps Devon defend fairly? Answer with a single key word, number, tap, or card choice.",
-    "During a friendly cone-knockdown game at recess, Devon's opponent shifts right to line up a clear bounce pass at the central cone. What goalside step helps Devon defend fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, during a friendly cone-knockdown game at recess, Devon's opponent shifts right to line up a clear bounce pass at the central cone. What goalside step helps Devon defend fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-deny-space-goalside-show", title: "Keep my position between a player and the goal: show what you know",
     skillId: S_aivoPhysicalEducation4DenySpaceGoalside, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-deny-space-goalside","rubric-cards","help-cards"],
@@ -273,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "A play diagram shows the Goal at the top, Attacker 1 shifting from Spot A (left) to Spot B (middle). Which action shows solid goalside defending across both positions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A play diagram shows the Goal at the top, Attacker 1 shifting from Spot A (left) to Spot B (middle). Which action shows solid goalside defending across both positions? Answer with a single key word, number, tap, or card choice.",
-    "A play diagram shows the Goal at the top, Attacker 1 shifting from Spot A (left) to Spot B (middle). Which action shows solid goalside defending across both positions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards on the desk, a play diagram shows the Goal at the top, Attacker 1 shifting from Spot A (left) to Spot B (middle). Which action shows solid goalside defending across both positions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-instruction", title: "Keep ball control through turns: worked example",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles","steps"],
@@ -284,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Dribbling around cones or markers takes more control than traveling in a straight line because you have to change direction smoothly without knocking markers over. As you curve around a cone, soften your touches, lower your body slightly for balance, and keep the ball on the side away from the obstacle (protecting it with controlled inside/outside foot taps, soft waist-level finger pushes, or planned wheel-turn pauses). Keeping your head lifted lets you spot the next cone early so your turns stay smooth instead of abrupt. Follow the worked example step by step; replay or pause any part before continuing.",
     "Dribbling around cones or markers takes more control than traveling in a straight line because you have to change direction smoothly without knocking markers over. As you curve around a cone, soften your touches, lower your body slightly for balance, and keep the ball on the side away from the obstacle (protecting it with controlled inside/outside foot taps, soft waist-level finger pushes, or planned wheel-turn pauses). Keeping your head lifted lets you spot the next cone early so your turns stay smooth instead of abrupt. Listen or read along; use a key word, tap, or card when ready.",
-    "Dribbling around cones or markers takes more control than traveling in a straight line because you have to change direction smoothly without knocking markers over. As you curve around a cone, soften your touches, lower your body slightly for balance, and keep the ball on the side away from the obstacle (protecting it with controlled inside/outside foot taps, soft waist-level finger pushes, or planned wheel-turn pauses). Keeping your head lifted lets you spot the next cone early so your turns stay smooth instead of abrupt. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Dribbling around cones or markers takes more control than traveling in a straight line because you have to change direction smoothly without knocking markers over. As you curve around a cone, soften your touches, lower your body slightly for balance, and keep the ball on the side away from the obstacle (protecting it with controlled inside/outside foot taps, soft waist-level finger pushes, or planned wheel-turn pauses). Keeping your head lifted lets you spot the next cone early so your turns stay smooth instead of abrupt.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-guided", title: "Keep ball control through turns: guided practice",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles","steps"],
@@ -296,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "As Priya dribbles a basketball in a wide S-curve around three cones, she keeps bumping Cone 2 because her bounces fly up to shoulder height. What adjustment will help her round the cones cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "As Priya dribbles a basketball in a wide S-curve around three cones, she keeps bumping Cone 2 because her bounces fly up to shoulder height. What adjustment will help her round the cones cleanly? Answer with a single key word, number, tap, or card choice.",
-    "As Priya dribbles a basketball in a wide S-curve around three cones, she keeps bumping Cone 2 because her bounces fly up to shoulder height. What adjustment will help her round the cones cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, as Priya dribbles a basketball in a wide S-curve around three cones, she keeps bumping Cone 2 because her bounces fly up to shoulder height. What adjustment will help her round the cones cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-independent", title: "Keep ball control through turns: independent check",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles"],
@@ -309,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "Lucas is foot-dribbling a soccer ball through a four-cone zigzag lane. Which foot-contact habit helps him curve cleanly around Cone 3 without kicking it over? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lucas is foot-dribbling a soccer ball through a four-cone zigzag lane. Which foot-contact habit helps him curve cleanly around Cone 3 without kicking it over? Answer with a single key word, number, tap, or card choice.",
-    "Lucas is foot-dribbling a soccer ball through a four-cone zigzag lane. Which foot-contact habit helps him curve cleanly around Cone 3 without kicking it over? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, lucas is foot-dribbling a soccer ball through a four-cone zigzag lane. Which foot-contact habit helps him curve cleanly around Cone 3 without kicking it over? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-match", title: "Keep ball control through turns: sort and match",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles"],
@@ -327,10 +290,8 @@ const activities: Activity[] = [
   }, [
     "Match each obstacle-dribbling cue to how it improves control through turns. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each obstacle-dribbling cue to how it improves control through turns. Tap, slide, or name each matching pair.",
-    "Match each obstacle-dribbling cue to how it improves control through turns. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, match each obstacle-dribbling cue to how it improves control through turns. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-check", title: "Keep ball control through turns: formative check",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles","rubric-cards"],
@@ -340,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "When dribbling around a cone on your left side with a hand dribble, why is switching or angling the ball to your right (outside) hand helpful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When dribbling around a cone on your left side with a hand dribble, why is switching or angling the ball to your right (outside) hand helpful? Answer with a single key word, number, tap, or card choice.",
-    "When dribbling around a cone on your left side with a hand dribble, why is switching or angling the ball to your right (outside) hand helpful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, when dribbling around a cone on your left side with a hand dribble, why is switching or angling the ball to your right (outside) hand helpful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-reteach", title: "Keep ball control through turns: another way in",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles","steps"],
@@ -351,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Imagine steering a bicycle around puddles: you ease off just a bit before the curve, turn smoothly around the edge, and keep your eyes on the open path ahead. Try walking or wheeling the zigzag route first WITHOUT a ball so your body feels the curves, then add the ball using tiny steering taps—two little touches to enter the curve and two little touches to exit toward the next cone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine steering a bicycle around puddles: you ease off just a bit before the curve, turn smoothly around the edge, and keep your eyes on the open path ahead. Try walking or wheeling the zigzag route first WITHOUT a ball so your body feels the curves, then add the ball using tiny steering taps—two little touches to enter the curve and two little touches to exit toward the next cone. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine steering a bicycle around puddles: you ease off just a bit before the curve, turn smoothly around the edge, and keep your eyes on the open path ahead. Try walking or wheeling the zigzag route first WITHOUT a ball so your body feels the curves, then add the ball using tiny steering taps—two little touches to enter the curve and two little touches to exit toward the next cone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine steering a bicycle around puddles: you ease off just a bit before the curve, turn smoothly around the edge, and keep your eyes on the open path ahead. Try walking or wheeling the zigzag route first WITHOUT a ball so your body feels the curves, then add the ball using tiny steering taps—two little touches to enter the curve and two little touches to exit toward the next cone.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-transfer", title: "Keep ball control through turns: community park cone weave",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -365,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "At a weekend youth clinic, Aisha weaves a foam soccer ball around five spaced water bottles without tipping any over. Which technique keeps all five bottles standing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a weekend youth clinic, Aisha weaves a foam soccer ball around five spaced water bottles without tipping any over. Which technique keeps all five bottles standing? Answer with a single key word, number, tap, or card choice.",
-    "At a weekend youth clinic, Aisha weaves a foam soccer ball around five spaced water bottles without tipping any over. Which technique keeps all five bottles standing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, at a weekend youth clinic, Aisha weaves a foam soccer ball around five spaced water bottles without tipping any over. Which technique keeps all five bottles standing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-dribble-around-obstacles-show", title: "Keep ball control through turns: show what you know",
     skillId: S_aivoPhysicalEducation4DribbleAroundObstacles, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-dribble-around-obstacles","rubric-cards","help-cards"],
@@ -379,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "During a four-marker course check, which performance shows steady obstacle dribbling control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a four-marker course check, which performance shows steady obstacle dribbling control? Answer with a single key word, number, tap, or card choice.",
-    "During a four-marker course check, which performance shows steady obstacle dribbling control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards on the desk, during a four-marker course check, which performance shows steady obstacle dribbling control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-instruction", title: "Check breath and comfort while stretching: worked example",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches","steps"],
@@ -390,10 +343,8 @@ const activities: Activity[] = [
   }, [
     "After active play, gentle static stretching helps warm muscles lengthen comfortably while your heart rate settles back down. Safe stretching follows three key rules: hold an approved position steadily without bouncing, breathe smoothly in and out instead of holding your breath, and stop at mild, comfortable tension—never sharp pain. Every major muscle group has seated, chair-supported, and floor versions, and easing back slightly whenever a stretch pinches or hurts is always the smart, skilled choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "After active play, gentle static stretching helps warm muscles lengthen comfortably while your heart rate settles back down. Safe stretching follows three key rules: hold an approved position steadily without bouncing, breathe smoothly in and out instead of holding your breath, and stop at mild, comfortable tension—never sharp pain. Every major muscle group has seated, chair-supported, and floor versions, and easing back slightly whenever a stretch pinches or hurts is always the smart, skilled choice. Listen or read along; use a key word, tap, or card when ready.",
-    "After active play, gentle static stretching helps warm muscles lengthen comfortably while your heart rate settles back down. Safe stretching follows three key rules: hold an approved position steadily without bouncing, breathe smoothly in and out instead of holding your breath, and stop at mild, comfortable tension—never sharp pain. Every major muscle group has seated, chair-supported, and floor versions, and easing back slightly whenever a stretch pinches or hurts is always the smart, skilled choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats mirroring the lesson board while reading aloud; no response is required yet. Say: After active play, gentle static stretching helps warm muscles lengthen comfortably while your heart rate settles back down. Safe stretching follows three key rules: hold an approved position steadily without bouncing, breathe smoothly in and out instead of holding your breath, and stop at mild, comfortable tension—never sharp pain. Every major muscle group has seated, chair-supported, and floor versions, and easing back slightly whenever a stretch pinches or hurts is always the smart, skilled choice.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-guided", title: "Check breath and comfort while stretching: guided practice",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches","steps"],
@@ -402,10 +353,8 @@ const activities: Activity[] = [
   }, [
     "During cool-down, Noah tries a seated hamstring stretch and feels a sharp pull behind his knee while holding his breath. What should Noah do right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During cool-down, Noah tries a seated hamstring stretch and feels a sharp pull behind his knee while holding his breath. What should Noah do right away? Answer with a single key word, number, tap, or card choice.",
-    "During cool-down, Noah tries a seated hamstring stretch and feels a sharp pull behind his knee while holding his breath. What should Noah do right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, during cool-down, Noah tries a seated hamstring stretch and feels a sharp pull behind his knee while holding his breath. What should Noah do right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-independent", title: "Check breath and comfort while stretching: independent check",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches"],
@@ -415,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "After a throwing and scooter-hockey session, which cool-down pair safely stretches two different major muscle groups? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a throwing and scooter-hockey session, which cool-down pair safely stretches two different major muscle groups? Answer with a single key word, number, tap, or card choice.",
-    "After a throwing and scooter-hockey session, which cool-down pair safely stretches two different major muscle groups? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, after a throwing and scooter-hockey session, which cool-down pair safely stretches two different major muscle groups? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-match", title: "Check breath and comfort while stretching: sort and match",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches"],
@@ -433,10 +380,8 @@ const activities: Activity[] = [
   }, [
     "Sort each post-activity stretching habit into Safe Cool-Down Practice or Unsafe Habit to Adjust. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each post-activity stretching habit into Safe Cool-Down Practice or Unsafe Habit to Adjust. Tap, slide, or name each matching pair.",
-    "Sort each post-activity stretching habit into Safe Cool-Down Practice or Unsafe Habit to Adjust. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, sort each post-activity stretching habit into Safe Cool-Down Practice or Unsafe Habit to Adjust. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-check", title: "Check breath and comfort while stretching: formative check",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches","rubric-cards"],
@@ -446,10 +391,8 @@ const activities: Activity[] = [
   }, [
     "Why is steady breathing—such as inhaling slowly through your nose and exhaling gently—built into every cool-down stretch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is steady breathing—such as inhaling slowly through your nose and exhaling gently—built into every cool-down stretch? Answer with a single key word, number, tap, or card choice.",
-    "Why is steady breathing—such as inhaling slowly through your nose and exhaling gently—built into every cool-down stretch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, why is steady breathing—such as inhaling slowly through your nose and exhaling gently—built into every cool-down stretch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-reteach", title: "Check breath and comfort while stretching: another way in",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches","steps"],
@@ -457,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Green-Yellow-Red' stretch meter to check comfort. Green means a mild, comfortable stretch where you can breathe slowly and easily talk. Yellow means tight or shaky—ease back an inch right away! Red means sharp pain, pinching, or holding your breath—come out of the stretch gently and signal your teacher for an adapted position. Remember that flexibility looks different for every body, so your comfortable green zone is your exact right spot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Green-Yellow-Red' stretch meter to check comfort. Green means a mild, comfortable stretch where you can breathe slowly and easily talk. Yellow means tight or shaky—ease back an inch right away! Red means sharp pain, pinching, or holding your breath—come out of the stretch gently and signal your teacher for an adapted position. Remember that flexibility looks different for every body, so your comfortable green zone is your exact right spot. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Green-Yellow-Red' stretch meter to check comfort. Green means a mild, comfortable stretch where you can breathe slowly and easily talk. Yellow means tight or shaky—ease back an inch right away! Red means sharp pain, pinching, or holding your breath—come out of the stretch gently and signal your teacher for an adapted position. Remember that flexibility looks different for every body, so your comfortable green zone is your exact right spot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Green-Yellow-Red' stretch meter to check comfort. Green means a mild, comfortable stretch where you can breathe slowly and easily talk. Yellow means tight or shaky—ease back an inch right away! Red means sharp pain, pinching, or holding your breath—come out of the stretch gently and signal your teacher for an adapted position. Remember that flexibility looks different for every body, so your comfortable green zone is your exact right spot.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-transfer", title: "Check breath and comfort while stretching: after a neighborhood walk",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -471,10 +412,8 @@ const activities: Activity[] = [
   }, [
     "After a long family walk around the lake, Sofia wants to stretch her calves and shoulders on the porch. Which routine follows safe cool-down principles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a long family walk around the lake, Sofia wants to stretch her calves and shoulders on the porch. Which routine follows safe cool-down principles? Answer with a single key word, number, tap, or card choice.",
-    "After a long family walk around the lake, Sofia wants to stretch her calves and shoulders on the porch. Which routine follows safe cool-down principles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, after a long family walk around the lake, Sofia wants to stretch her calves and shoulders on the porch. Which routine follows safe cool-down principles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-hold-safe-stretches-show", title: "Check breath and comfort while stretching: show what you know",
     skillId: S_aivoPhysicalEducation4HoldSafeStretches, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-hold-safe-stretches","rubric-cards","help-cards"],
@@ -485,10 +424,8 @@ const activities: Activity[] = [
   }, [
     "Coach Morales asks students to cool down two major muscle groups after circuit play. Which student demonstrates safe, self-aware stretching? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coach Morales asks students to cool down two major muscle groups after circuit play. Which student demonstrates safe, self-aware stretching? Answer with a single key word, number, tap, or card choice.",
-    "Coach Morales asks students to cool down two major muscle groups after circuit play. Which student demonstrates safe, self-aware stretching? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful instructor-approved cool-down stretch cards (seated and standing versions), breathing-cue visuals, and foam floor mats on the desk, coach Morales asks students to cool down two major muscle groups after circuit play. Which student demonstrates safe, self-aware stretching? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-instruction", title: "Signal my own out or foul: worked example",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls","steps"],
@@ -496,10 +433,8 @@ const activities: Activity[] = [
   }, [
     "Many upper-elementary and lifelong games—like four-square, pickleball, ultimate, and small-sided basketball—rely on players officiating themselves honestly. Making an honest self-call means noticing when your own foot or wheel crossed the out-of-bounds line or when you accidentally fouled a teammate, and signaling the agreed call promptly via voice, gesture, or AAC even if nobody else saw it. Honest self-calls build real trust so games flow smoothly without endless arguments. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many upper-elementary and lifelong games—like four-square, pickleball, ultimate, and small-sided basketball—rely on players officiating themselves honestly. Making an honest self-call means noticing when your own foot or wheel crossed the out-of-bounds line or when you accidentally fouled a teammate, and signaling the agreed call promptly via voice, gesture, or AAC even if nobody else saw it. Honest self-calls build real trust so games flow smoothly without endless arguments. Listen or read along; use a key word, tap, or card when ready.",
-    "Many upper-elementary and lifelong games—like four-square, pickleball, ultimate, and small-sided basketball—rely on players officiating themselves honestly. Making an honest self-call means noticing when your own foot or wheel crossed the out-of-bounds line or when you accidentally fouled a teammate, and signaling the agreed call promptly via voice, gesture, or AAC even if nobody else saw it. Honest self-calls build real trust so games flow smoothly without endless arguments. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Many upper-elementary and lifelong games—like four-square, pickleball, ultimate, and small-sided basketball—rely on players officiating themselves honestly. Making an honest self-call means noticing when your own foot or wheel crossed the out-of-bounds line or when you accidentally fouled a teammate, and signaling the agreed call promptly via voice, gesture, or AAC even if nobody else saw it. Honest self-calls build real trust so games flow smoothly without endless arguments.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-guided", title: "Signal my own out or foul: guided practice",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls","steps"],
@@ -508,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "In student-officiated four-square, Jordan stretches to save a low bounce and realizes his heel stepped cleanly across the outer boundary line, though no one else noticed. What shows honest self-officiating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In student-officiated four-square, Jordan stretches to save a low bounce and realizes his heel stepped cleanly across the outer boundary line, though no one else noticed. What shows honest self-officiating? Answer with a single key word, number, tap, or card choice.",
-    "In student-officiated four-square, Jordan stretches to save a low bounce and realizes his heel stepped cleanly across the outer boundary line, though no one else noticed. What shows honest self-officiating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, in student-officiated four-square, Jordan stretches to save a low bounce and realizes his heel stepped cleanly across the outer boundary line, though no one else noticed. What shows honest self-officiating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-independent", title: "Signal my own out or foul: independent check",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls"],
@@ -521,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "During a 3-on-3 non-contact passing game, Maya reaches for a pass and accidentally brushes the passer's forearm. Which action follows the honest self-call standard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a 3-on-3 non-contact passing game, Maya reaches for a pass and accidentally brushes the passer's forearm. Which action follows the honest self-call standard? Answer with a single key word, number, tap, or card choice.",
-    "During a 3-on-3 non-contact passing game, Maya reaches for a pass and accidentally brushes the passer's forearm. Which action follows the honest self-call standard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, during a 3-on-3 non-contact passing game, Maya reaches for a pass and accidentally brushes the passer's forearm. Which action follows the honest self-call standard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-match", title: "Signal my own out or foul: sort and match",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls"],
@@ -539,10 +470,8 @@ const activities: Activity[] = [
   }, [
     "Match each self-officiated play moment to the honest player response. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each self-officiated play moment to the honest player response. Tap, slide, or name each matching pair.",
-    "Match each self-officiated play moment to the honest player response. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, match each self-officiated play moment to the honest player response. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-check", title: "Signal my own out or foul: formative check",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls","rubric-cards"],
@@ -552,10 +481,8 @@ const activities: Activity[] = [
   }, [
     "How does calling your own boundary error or foul help the whole group enjoy student-officiated games more? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does calling your own boundary error or foul help the whole group enjoy student-officiated games more? Answer with a single key word, number, tap, or card choice.",
-    "How does calling your own boundary error or foul help the whole group enjoy student-officiated games more? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, how does calling your own boundary error or foul help the whole group enjoy student-officiated games more? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-reteach", title: "Signal my own out or foul: another way in",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls","steps"],
@@ -563,10 +490,8 @@ const activities: Activity[] = [
   }, [
     "Think of honest self-calls like being your own fair referee for just one player—yourself! Before a game starts, check the two agreed signals on the board: one for 'Line/Out' and one for 'Foul/Contact' (spoken, signed, hand raised, or AAC button). When you notice your own error, calling it immediately takes two seconds, earns huge respect from classmates, and keeps the game rolling fairly for everyone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of honest self-calls like being your own fair referee for just one player—yourself! Before a game starts, check the two agreed signals on the board: one for 'Line/Out' and one for 'Foul/Contact' (spoken, signed, hand raised, or AAC button). When you notice your own error, calling it immediately takes two seconds, earns huge respect from classmates, and keeps the game rolling fairly for everyone. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of honest self-calls like being your own fair referee for just one player—yourself! Before a game starts, check the two agreed signals on the board: one for 'Line/Out' and one for 'Foul/Contact' (spoken, signed, hand raised, or AAC button). When you notice your own error, calling it immediately takes two seconds, earns huge respect from classmates, and keeps the game rolling fairly for everyone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of honest self-calls like being your own fair referee for just one player—yourself! Before a game starts, check the two agreed signals on the board: one for 'Line/Out' and one for 'Foul/Contact' (spoken, signed, hand raised, or AAC button). When you notice your own error, calling it immediately takes two seconds, earns huge respect from classmates, and keeps the game rolling fairly for everyone.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-transfer", title: "Signal my own out or foul: community park pickleball",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -577,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Playing pickleball at a neighborhood park with older cousins, Theo sees his return shot bounce just outside the baseline while his cousins could not see the angle clearly. What should Theo do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Playing pickleball at a neighborhood park with older cousins, Theo sees his return shot bounce just outside the baseline while his cousins could not see the angle clearly. What should Theo do? Answer with a single key word, number, tap, or card choice.",
-    "Playing pickleball at a neighborhood park with older cousins, Theo sees his return shot bounce just outside the baseline while his cousins could not see the angle clearly. What should Theo do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, playing pickleball at a neighborhood park with older cousins, Theo sees his return shot bounce just outside the baseline while his cousins could not see the angle clearly. What should Theo do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-honest-self-calls-show", title: "Signal my own out or foul: show what you know",
     skillId: S_aivoPhysicalEducation4HonestSelfCalls, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-honest-self-calls","rubric-cards","help-cards"],
@@ -591,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "In a two-part self-officiating check, Scenario A has the player stepping on the sideline during a catch, and Scenario B has the player making accidental contact on a steal attempt. Which player demonstrates honest self-calls in both scenarios? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a two-part self-officiating check, Scenario A has the player stepping on the sideline during a catch, and Scenario B has the player making accidental contact on a steal attempt. Which player demonstrates honest self-calls in both scenarios? Answer with a single key word, number, tap, or card choice.",
-    "In a two-part self-officiating check, Scenario A has the player stepping on the sideline during a catch, and Scenario B has the player making accidental contact on a steal attempt. Which player demonstrates honest self-calls in both scenarios? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful student-officiated rule cards, boundary tape, agreed self-call hand/AAC signals ('My line', 'My foul'), and scenario cards on the desk, in a two-part self-officiating check, Scenario A has the player stepping on the sideline during a catch, and Scenario B has the player making accidental contact on a steal attempt. Which player demonstrates honest self-calls in both scenarios? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-instruction", title: "Find the purpose of each circuit stop: worked example",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations","steps"],
@@ -602,10 +523,8 @@ const activities: Activity[] = [
   }, [
     "A well-designed fitness circuit mixes stations that train different components of health-related fitness so your whole body benefits. Stamina (cardiorespiratory endurance) stations keep your heart and lungs working steadily—like brisk walking, continuous wheel-rolling, or seated rhythmic boxing. Muscular strength stations challenge muscles against resistance—like wall push-ups or pulling stretch bands—while flexibility stations gently lengthen muscles through calm holds like seated reaches or shoulder stretches. Follow the worked example step by step; replay or pause any part before continuing.",
     "A well-designed fitness circuit mixes stations that train different components of health-related fitness so your whole body benefits. Stamina (cardiorespiratory endurance) stations keep your heart and lungs working steadily—like brisk walking, continuous wheel-rolling, or seated rhythmic boxing. Muscular strength stations challenge muscles against resistance—like wall push-ups or pulling stretch bands—while flexibility stations gently lengthen muscles through calm holds like seated reaches or shoulder stretches. Listen or read along; use a key word, tap, or card when ready.",
-    "A well-designed fitness circuit mixes stations that train different components of health-related fitness so your whole body benefits. Stamina (cardiorespiratory endurance) stations keep your heart and lungs working steadily—like brisk walking, continuous wheel-rolling, or seated rhythmic boxing. Muscular strength stations challenge muscles against resistance—like wall push-ups or pulling stretch bands—while flexibility stations gently lengthen muscles through calm holds like seated reaches or shoulder stretches. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats mirroring the lesson board while reading aloud; no response is required yet. Say: A well-designed fitness circuit mixes stations that train different components of health-related fitness so your whole body benefits. Stamina (cardiorespiratory endurance) stations keep your heart and lungs working steadily—like brisk walking, continuous wheel-rolling, or seated rhythmic boxing. Muscular strength stations challenge muscles against resistance—like wall push-ups or pulling stretch bands—while flexibility stations gently lengthen muscles through calm holds like seated reaches or shoulder stretches.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-guided", title: "Find the purpose of each circuit stop: guided practice",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations","steps"],
@@ -614,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "Station 2 on the gym circuit asks students to pull a medium resistance band steadily toward their ribs ten times (seated or standing). Which fitness-component tag belongs on Station 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Station 2 on the gym circuit asks students to pull a medium resistance band steadily toward their ribs ten times (seated or standing). Which fitness-component tag belongs on Station 2? Answer with a single key word, number, tap, or card choice.",
-    "Station 2 on the gym circuit asks students to pull a medium resistance band steadily toward their ribs ten times (seated or standing). Which fitness-component tag belongs on Station 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, station 2 on the gym circuit asks students to pull a medium resistance band steadily toward their ribs ten times (seated or standing). Which fitness-component tag belongs on Station 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-independent", title: "Find the purpose of each circuit stop: independent check",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations"],
@@ -627,10 +544,8 @@ const activities: Activity[] = [
   }, [
     "Station 4 invites learners to keep moving continuously for two minutes at a steady, self-chosen pace by stepping up and down on a low line or doing smooth wheelchair figure-eights. Which component does Station 4 mainly build? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Station 4 invites learners to keep moving continuously for two minutes at a steady, self-chosen pace by stepping up and down on a low line or doing smooth wheelchair figure-eights. Which component does Station 4 mainly build? Answer with a single key word, number, tap, or card choice.",
-    "Station 4 invites learners to keep moving continuously for two minutes at a steady, self-chosen pace by stepping up and down on a low line or doing smooth wheelchair figure-eights. Which component does Station 4 mainly build? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, station 4 invites learners to keep moving continuously for two minutes at a steady, self-chosen pace by stepping up and down on a low line or doing smooth wheelchair figure-eights. Which component does Station 4 mainly build? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-match", title: "Find the purpose of each circuit stop: sort and match",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations"],
@@ -645,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "Tag each adapted fitness-circuit station with the main fitness component it targets. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Tag each adapted fitness-circuit station with the main fitness component it targets. Tap, slide, or name each matching pair.",
-    "Tag each adapted fitness-circuit station with the main fitness component it targets. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, tag each adapted fitness-circuit station with the main fitness component it targets. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-check", title: "Find the purpose of each circuit stop: formative check",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations","rubric-cards"],
@@ -658,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "Why does a balanced fitness circuit include stamina, strength, and flexibility stations rather than repeating only one type of station? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a balanced fitness circuit include stamina, strength, and flexibility stations rather than repeating only one type of station? Answer with a single key word, number, tap, or card choice.",
-    "Why does a balanced fitness circuit include stamina, strength, and flexibility stations rather than repeating only one type of station? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, why does a balanced fitness circuit include stamina, strength, and flexibility stations rather than repeating only one type of station? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-reteach", title: "Find the purpose of each circuit stop: another way in",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations","steps"],
@@ -669,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Ask one quick clue question at each circuit stop to pick the right tag: 'Does this keep my heart and breath pumping steadily?' -> Stamina! 'Do my arms, legs, or core push or pull firmly against resistance?' -> Muscular Strength! 'Am I holding a calm, steady lengthen-and-breathe pose?' -> Flexibility! Matching the body clue to the tag works for standing, seated, and adapted versions of every station. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask one quick clue question at each circuit stop to pick the right tag: 'Does this keep my heart and breath pumping steadily?' -> Stamina! 'Do my arms, legs, or core push or pull firmly against resistance?' -> Muscular Strength! 'Am I holding a calm, steady lengthen-and-breathe pose?' -> Flexibility! Matching the body clue to the tag works for standing, seated, and adapted versions of every station. Listen or read along; use a key word, tap, or card when ready.",
-    "Ask one quick clue question at each circuit stop to pick the right tag: 'Does this keep my heart and breath pumping steadily?' -> Stamina! 'Do my arms, legs, or core push or pull firmly against resistance?' -> Muscular Strength! 'Am I holding a calm, steady lengthen-and-breathe pose?' -> Flexibility! Matching the body clue to the tag works for standing, seated, and adapted versions of every station. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats mirroring the lesson board while reading aloud; no response is required yet. Say: Ask one quick clue question at each circuit stop to pick the right tag: 'Does this keep my heart and breath pumping steadily?' -> Stamina! 'Do my arms, legs, or core push or pull firmly against resistance?' -> Muscular Strength! 'Am I holding a calm, steady lengthen-and-breathe pose?' -> Flexibility! Matching the body clue to the tag works for standing, seated, and adapted versions of every station.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-transfer", title: "Find the purpose of each circuit stop: home rainy-day circuit",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -683,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "On a rainy Saturday, Jonah designs a three-stop living-room circuit: (A) two minutes of dancing to an upbeat song, (B) slow chair push-offs or band pulls, and (C) calm shoulder and back stretches. Which tags match Stops A, B, and C in order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a rainy Saturday, Jonah designs a three-stop living-room circuit: (A) two minutes of dancing to an upbeat song, (B) slow chair push-offs or band pulls, and (C) calm shoulder and back stretches. Which tags match Stops A, B, and C in order? Answer with a single key word, number, tap, or card choice.",
-    "On a rainy Saturday, Jonah designs a three-stop living-room circuit: (A) two minutes of dancing to an upbeat song, (B) slow chair push-offs or band pulls, and (C) calm shoulder and back stretches. Which tags match Stops A, B, and C in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, on a rainy Saturday, Jonah designs a three-stop living-room circuit: (A) two minutes of dancing to an upbeat song, (B) slow chair push-offs or band pulls, and (C) calm shoulder and back stretches. Which tags match Stops A, B, and C in order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-label-circuit-stations-show", title: "Find the purpose of each circuit stop: show what you know",
     skillId: S_aivoPhysicalEducation4LabelCircuitStations, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-label-circuit-stations","rubric-cards","help-cards"],
@@ -697,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Look at three circuit stops completed by a small group: Stop 1 = steady two-minute scooter or step circuit; Stop 2 = ten slow wall push-ups or band pulls; Stop 3 = steady seated torso and ankle stretches. Which labeling set tags all three stations accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at three circuit stops completed by a small group: Stop 1 = steady two-minute scooter or step circuit; Stop 2 = ten slow wall push-ups or band pulls; Stop 3 = steady seated torso and ankle stretches. Which labeling set tags all three stations accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at three circuit stops completed by a small group: Stop 1 = steady two-minute scooter or step circuit; Stop 2 = ten slow wall push-ups or band pulls; Stop 3 = steady seated torso and ankle stretches. Which labeling set tags all three stations accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful circuit station placards, fitness-component tags (Stamina/Endurance, Muscular Strength, Flexibility), resistance bands, and mats on the desk, look at three circuit stops completed by a small group: Stop 1 = steady two-minute scooter or step circuit; Stop 2 = ten slow wall push-ups or band pulls; Stop 3 = steady seated torso and ankle stretches. Which labeling set tags all three stations accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-instruction", title: "Aim ahead of a moving partner: worked example",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner","steps"],
@@ -708,10 +613,8 @@ const activities: Activity[] = [
   }, [
     "When your partner is standing still, you aim right at their chest or lap. When your partner is walking, jogging, or wheeling slowly down a lane, throwing where they ARE means the ball arrives behind them! Instead, send a 'leading pass' into the accessible open space slightly ahead of their path so the ball and your partner meet smoothly—then set your hands, lap, or catching tool ready to receive their return pass cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "When your partner is standing still, you aim right at their chest or lap. When your partner is walking, jogging, or wheeling slowly down a lane, throwing where they ARE means the ball arrives behind them! Instead, send a 'leading pass' into the accessible open space slightly ahead of their path so the ball and your partner meet smoothly—then set your hands, lap, or catching tool ready to receive their return pass cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "When your partner is standing still, you aim right at their chest or lap. When your partner is walking, jogging, or wheeling slowly down a lane, throwing where they ARE means the ball arrives behind them! Instead, send a 'leading pass' into the accessible open space slightly ahead of their path so the ball and your partner meet smoothly—then set your hands, lap, or catching tool ready to receive their return pass cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues mirroring the lesson board while reading aloud; no response is required yet. Say: When your partner is standing still, you aim right at their chest or lap. When your partner is walking, jogging, or wheeling slowly down a lane, throwing where they ARE means the ball arrives behind them! Instead, send a 'leading pass' into the accessible open space slightly ahead of their path so the ball and your partner meet smoothly—then set your hands, lap, or catching tool ready to receive their return pass cleanly.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-guided", title: "Aim ahead of a moving partner: guided practice",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner","steps"],
@@ -720,10 +623,8 @@ const activities: Activity[] = [
   }, [
     "Tessa is rolling smoothly left-to-right across the gym toward Cone 4. Where should her partner aim a gentle bounce pass so Tessa can catch it without stopping or reaching backward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa is rolling smoothly left-to-right across the gym toward Cone 4. Where should her partner aim a gentle bounce pass so Tessa can catch it without stopping or reaching backward? Answer with a single key word, number, tap, or card choice.",
-    "Tessa is rolling smoothly left-to-right across the gym toward Cone 4. Where should her partner aim a gentle bounce pass so Tessa can catch it without stopping or reaching backward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, tessa is rolling smoothly left-to-right across the gym toward Cone 4. Where should her partner aim a gentle bounce pass so Tessa can catch it without stopping or reaching backward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-independent", title: "Aim ahead of a moving partner: independent check",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner"],
@@ -733,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "After Devon sends a leading chest pass to his slowly moving partner Kai, Kai catches it and prepares to pass back while Devon walks forward. What should Devon do right after releasing his pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Devon sends a leading chest pass to his slowly moving partner Kai, Kai catches it and prepares to pass back while Devon walks forward. What should Devon do right after releasing his pass? Answer with a single key word, number, tap, or card choice.",
-    "After Devon sends a leading chest pass to his slowly moving partner Kai, Kai catches it and prepares to pass back while Devon walks forward. What should Devon do right after releasing his pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, after Devon sends a leading chest pass to his slowly moving partner Kai, Kai catches it and prepares to pass back while Devon walks forward. What should Devon do right after releasing his pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-match", title: "Aim ahead of a moving partner: sort and match",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner"],
@@ -751,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Match each partner-passing outcome to the adjustment that caused or fixes it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each partner-passing outcome to the adjustment that caused or fixes it. Tap, slide, or name each matching pair.",
-    "Match each partner-passing outcome to the adjustment that caused or fixes it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, match each partner-passing outcome to the adjustment that caused or fixes it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-check", title: "Aim ahead of a moving partner: formative check",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner","rubric-cards"],
@@ -764,10 +661,8 @@ const activities: Activity[] = [
   }, [
     "Why does starting this drill with a partner moving at a slow, steady walk or wheel roll make leading passes easier to learn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does starting this drill with a partner moving at a slow, steady walk or wheel roll make leading passes easier to learn? Answer with a single key word, number, tap, or card choice.",
-    "Why does starting this drill with a partner moving at a slow, steady walk or wheel roll make leading passes easier to learn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, why does starting this drill with a partner moving at a slow, steady walk or wheel roll make leading passes easier to learn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-reteach", title: "Aim ahead of a moving partner: another way in",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner","steps"],
@@ -775,10 +670,8 @@ const activities: Activity[] = [
   }, [
     "Set a bright yellow poly-spot two giant steps ahead of your partner in their lane and call it the 'Meeting Spot.' Practice aiming your soft chest pass, bounce pass, or floor roll directly toward that Meeting Spot as your partner glides toward it. Once both of you feel how the ball and receiver arrive at the spot together, take turns being passer and receiver so you practice both aiming ahead and cushioning the return ball. Follow the worked example step by step; replay or pause any part before continuing.",
     "Set a bright yellow poly-spot two giant steps ahead of your partner in their lane and call it the 'Meeting Spot.' Practice aiming your soft chest pass, bounce pass, or floor roll directly toward that Meeting Spot as your partner glides toward it. Once both of you feel how the ball and receiver arrive at the spot together, take turns being passer and receiver so you practice both aiming ahead and cushioning the return ball. Listen or read along; use a key word, tap, or card when ready.",
-    "Set a bright yellow poly-spot two giant steps ahead of your partner in their lane and call it the 'Meeting Spot.' Practice aiming your soft chest pass, bounce pass, or floor roll directly toward that Meeting Spot as your partner glides toward it. Once both of you feel how the ball and receiver arrive at the spot together, take turns being passer and receiver so you practice both aiming ahead and cushioning the return ball. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues mirroring the lesson board while reading aloud; no response is required yet. Say: Set a bright yellow poly-spot two giant steps ahead of your partner in their lane and call it the 'Meeting Spot.' Practice aiming your soft chest pass, bounce pass, or floor roll directly toward that Meeting Spot as your partner glides toward it. Once both of you feel how the ball and receiver arrive at the spot together, take turns being passer and receiver so you practice both aiming ahead and cushioning the return ball.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-transfer", title: "Aim ahead of a moving partner: park soccer-pass stroll",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -789,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "In a park clearing, Aria rolls a foam soccer ball to her brother as he jogs gently across the grass from left to right. Where should Aria direct her pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a park clearing, Aria rolls a foam soccer ball to her brother as he jogs gently across the grass from left to right. Where should Aria direct her pass? Answer with a single key word, number, tap, or card choice.",
-    "In a park clearing, Aria rolls a foam soccer ball to her brother as he jogs gently across the grass from left to right. Where should Aria direct her pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, in a park clearing, Aria rolls a foam soccer ball to her brother as he jogs gently across the grass from left to right. Where should Aria direct her pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-moving-partner-show", title: "Aim ahead of a moving partner: show what you know",
     skillId: S_aivoPhysicalEducation4PassMovingPartner, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-moving-partner","rubric-cards","help-cards"],
@@ -803,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "Which partner sequence demonstrates both halves of passing with a moving partner? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which partner sequence demonstrates both halves of passing with a moving partner? Answer with a single key word, number, tap, or card choice.",
-    "Which partner sequence demonstrates both halves of passing with a moving partner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful soft foam balls or lightweight basketballs, parallel partner lane cones, target-space poly-spots, and bounce-pass visual cues on the desk, which partner sequence demonstrates both halves of passing with a moving partner? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-instruction", title: "Create chances for more teammates to join: worked example",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","steps"],
@@ -814,10 +703,8 @@ const activities: Activity[] = [
   }, [
     "A great teammate notices who has had plenty of touches and who has been waiting on the outside of the play. Inclusive play is not about lowering the fun—it is about making smart choices like passing to an open teammate who has not touched the ball yet, using a bounce or floor roll that matches their catching setup, or rotating into a helper spot so every skill level contributes meaningfully. When everyone gets touches, the whole team has more passing angles and a stronger game. Follow the worked example step by step; replay or pause any part before continuing.",
     "A great teammate notices who has had plenty of touches and who has been waiting on the outside of the play. Inclusive play is not about lowering the fun—it is about making smart choices like passing to an open teammate who has not touched the ball yet, using a bounce or floor roll that matches their catching setup, or rotating into a helper spot so every skill level contributes meaningfully. When everyone gets touches, the whole team has more passing angles and a stronger game. Listen or read along; use a key word, tap, or card when ready.",
-    "A great teammate notices who has had plenty of touches and who has been waiting on the outside of the play. Inclusive play is not about lowering the fun—it is about making smart choices like passing to an open teammate who has not touched the ball yet, using a bounce or floor roll that matches their catching setup, or rotating into a helper spot so every skill level contributes meaningfully. When everyone gets touches, the whole team has more passing angles and a stronger game. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues mirroring the lesson board while reading aloud; no response is required yet. Say: A great teammate notices who has had plenty of touches and who has been waiting on the outside of the play. Inclusive play is not about lowering the fun—it is about making smart choices like passing to an open teammate who has not touched the ball yet, using a bounce or floor roll that matches their catching setup, or rotating into a helper spot so every skill level contributes meaningfully. When everyone gets touches, the whole team has more passing angles and a stronger game.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-guided", title: "Create chances for more teammates to join: guided practice",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","steps"],
@@ -826,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "In a 4-on-4 keep-away game, Eli and Marcus have traded six passes while their open teammate Priya—who plays from a walker near the left cone—has not received a single pass. What inclusive choice widens participation right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 4-on-4 keep-away game, Eli and Marcus have traded six passes while their open teammate Priya—who plays from a walker near the left cone—has not received a single pass. What inclusive choice widens participation right away? Answer with a single key word, number, tap, or card choice.",
-    "In a 4-on-4 keep-away game, Eli and Marcus have traded six passes while their open teammate Priya—who plays from a walker near the left cone—has not received a single pass. What inclusive choice widens participation right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, in a 4-on-4 keep-away game, Eli and Marcus have traded six passes while their open teammate Priya—who plays from a walker near the left cone—has not received a single pass. What inclusive choice widens participation right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-independent", title: "Create chances for more teammates to join: independent check",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone"],
@@ -839,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "A small group wants a simple rule that naturally encourages passing to every willing teammate before taking a shot at the target cone. Which team guideline works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A small group wants a simple rule that naturally encourages passing to every willing teammate before taking a shot at the target cone. Which team guideline works best? Answer with a single key word, number, tap, or card choice.",
-    "A small group wants a simple rule that naturally encourages passing to every willing teammate before taking a shot at the target cone. Which team guideline works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, a small group wants a simple rule that naturally encourages passing to every willing teammate before taking a shot at the target cone. Which team guideline works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-match", title: "Create chances for more teammates to join: sort and match",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone"],
@@ -857,23 +740,19 @@ const activities: Activity[] = [
   }, [
     "Sort each teammate habit into Expands Inclusion or Leaves Teammates Out. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each teammate habit into Expands Inclusion or Leaves Teammates Out. Tap, slide, or name each matching pair.",
-    "Sort each teammate habit into Expands Inclusion or Leaves Teammates Out. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, sort each teammate habit into Expands Inclusion or Leaves Teammates Out. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-check", title: "Create chances for more teammates to join: formative check",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","rubric-cards"],
     prompt: "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action?",
-    choices: remChoices(["I dribbled coast to coast by myself every time so nobody else had to work","I checked who had not had a turn yet, moved into eye contact with Sam, and sent a gentle bounce pass","I told everyone to pass only to me because I played last year"], 1),
+    choices: remChoices(["I dribbled coast to coast by myself every time so nobody else had to work","I checked who had not had a turn yet, signaled to Sam, and sent a gentle bounce pass","I told everyone to pass only to me because I played last year"], 1),
     evidenceClaim: { demand: "recognition", note: "Digital movement-strategy and safety check for Grade 4 Create chances for more teammates to join. Physical motor performance mastery requires live observation by an authorized PE educator with seated or adapted options honored." },
   }, [
     "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action? Answer with a single key word, number, tap, or card choice.",
-    "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, after a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-reteach", title: "Create chances for more teammates to join: another way in",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","steps"],
@@ -881,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "Try the 'Scan-Match-Share' habit whenever the ball arrives in your hands. First, Scan the whole floor instead of only looking at one friend—spot a willing teammate who has had fewer turns. Second, Match the pass style (soft bounce, chest pass, or smooth floor roll) so they can receive it comfortably. Third, Share the play by moving into a fresh open spot so they have an easy teammate to pass back to! Follow the worked example step by step; replay or pause any part before continuing.",
     "Try the 'Scan-Match-Share' habit whenever the ball arrives in your hands. First, Scan the whole floor instead of only looking at one friend—spot a willing teammate who has had fewer turns. Second, Match the pass style (soft bounce, chest pass, or smooth floor roll) so they can receive it comfortably. Third, Share the play by moving into a fresh open spot so they have an easy teammate to pass back to! Listen or read along; use a key word, tap, or card when ready.",
-    "Try the 'Scan-Match-Share' habit whenever the ball arrives in your hands. First, Scan the whole floor instead of only looking at one friend—spot a willing teammate who has had fewer turns. Second, Match the pass style (soft bounce, chest pass, or smooth floor roll) so they can receive it comfortably. Third, Share the play by moving into a fresh open spot so they have an easy teammate to pass back to! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues mirroring the lesson board while reading aloud; no response is required yet. Say: Try the 'Scan-Match-Share' habit whenever the ball arrives in your hands. First, Scan the whole floor instead of only looking at one friend—spot a willing teammate who has had fewer turns. Second, Match the pass style (soft bounce, chest pass, or smooth floor roll) so they can receive it comfortably. Third, Share the play by moving into a fresh open spot so they have an easy teammate to pass back to!",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-transfer", title: "Create chances for more teammates to join: lunch-recess basketball court",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -895,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "During recess shoot-around, a fourth-grader who just joined the school waits quietly along the baseline hoping to play. How can the group include them meaningfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During recess shoot-around, a fourth-grader who just joined the school waits quietly along the baseline hoping to play. How can the group include them meaningfully? Answer with a single key word, number, tap, or card choice.",
-    "During recess shoot-around, a fourth-grader who just joined the school waits quietly along the baseline hoping to play. How can the group include them meaningfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, during recess shoot-around, a fourth-grader who just joined the school waits quietly along the baseline hoping to play. How can the group include them meaningfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-pass-to-everyone-show", title: "Create chances for more teammates to join: show what you know",
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","rubric-cards","help-cards"],
@@ -909,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "In a modified five-minute passing game, which player demonstrates inclusive decision-making and can name the action that widened access? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a modified five-minute passing game, which player demonstrates inclusive decision-making and can name the action that widened access? Answer with a single key word, number, tap, or card choice.",
-    "In a modified five-minute passing game, which player demonstrates inclusive decision-making and can name the action that widened access? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court zones, team-touch tally bracelets, accessible pass-option cards (bounce, roll, loft), and AAC team cues on the desk, in a modified five-minute passing game, which player demonstrates inclusive decision-making and can name the action that widened access? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-instruction", title: "Use a safe stop or mat landing: worked example",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing","steps"],
@@ -920,10 +793,8 @@ const activities: Activity[] = [
   }, [
     "Practicing how to land and stop safely BEFORE a stumble happens protects the two areas most often bumped in falls: your head and your wrists. On a low jump onto a mat, bend your knees and hips softly like shock absorbers ('motorcycle landing') with feet shoulder-width apart. If momentum tips you onto a mat, tuck your chin toward your chest to protect your head and avoid locking straight arms out onto stiff wrists—instead roll smoothly across rounded shoulders and back, or use your instructor's taught brake-and-lean stop cue if seated or using a mobility device. Follow the worked example step by step; replay or pause any part before continuing.",
     "Practicing how to land and stop safely BEFORE a stumble happens protects the two areas most often bumped in falls: your head and your wrists. On a low jump onto a mat, bend your knees and hips softly like shock absorbers ('motorcycle landing') with feet shoulder-width apart. If momentum tips you onto a mat, tuck your chin toward your chest to protect your head and avoid locking straight arms out onto stiff wrists—instead roll smoothly across rounded shoulders and back, or use your instructor's taught brake-and-lean stop cue if seated or using a mobility device. Listen or read along; use a key word, tap, or card when ready.",
-    "Practicing how to land and stop safely BEFORE a stumble happens protects the two areas most often bumped in falls: your head and your wrists. On a low jump onto a mat, bend your knees and hips softly like shock absorbers ('motorcycle landing') with feet shoulder-width apart. If momentum tips you onto a mat, tuck your chin toward your chest to protect your head and avoid locking straight arms out onto stiff wrists—instead roll smoothly across rounded shoulders and back, or use your instructor's taught brake-and-lean stop cue if seated or using a mobility device. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models mirroring the lesson board while reading aloud; no response is required yet. Say: Practicing how to land and stop safely BEFORE a stumble happens protects the two areas most often bumped in falls: your head and your wrists. On a low jump onto a mat, bend your knees and hips softly like shock absorbers ('motorcycle landing') with feet shoulder-width apart. If momentum tips you onto a mat, tuck your chin toward your chest to protect your head and avoid locking straight arms out onto stiff wrists—instead roll smoothly across rounded shoulders and back, or use your instructor's taught brake-and-lean stop cue if seated or using a mobility device.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-guided", title: "Use a safe stop or mat landing: guided practice",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing","steps"],
@@ -932,10 +803,8 @@ const activities: Activity[] = [
   }, [
     "During a low mat-landing station, why does the instructor teach students to bend their knees and hips softly when their feet touch the mat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a low mat-landing station, why does the instructor teach students to bend their knees and hips softly when their feet touch the mat? Answer with a single key word, number, tap, or card choice.",
-    "During a low mat-landing station, why does the instructor teach students to bend their knees and hips softly when their feet touch the mat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, during a low mat-landing station, why does the instructor teach students to bend their knees and hips softly when their feet touch the mat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-independent", title: "Use a safe stop or mat landing: independent check",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing"],
@@ -945,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "In a pre-taught sideways mat roll drill, why do you tuck your chin gently toward your chest before rolling onto a padded mat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a pre-taught sideways mat roll drill, why do you tuck your chin gently toward your chest before rolling onto a padded mat? Answer with a single key word, number, tap, or card choice.",
-    "In a pre-taught sideways mat roll drill, why do you tuck your chin gently toward your chest before rolling onto a padded mat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, in a pre-taught sideways mat roll drill, why do you tuck your chin gently toward your chest before rolling onto a padded mat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-match", title: "Use a safe stop or mat landing: sort and match",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing"],
@@ -963,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Match each pre-taught safe-landing or safe-stop cue to the body area it primarily protects. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pre-taught safe-landing or safe-stop cue to the body area it primarily protects. Tap, slide, or name each matching pair.",
-    "Match each pre-taught safe-landing or safe-stop cue to the body area it primarily protects. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, match each pre-taught safe-landing or safe-stop cue to the body area it primarily protects. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-check", title: "Use a safe stop or mat landing: formative check",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing","rubric-cards"],
@@ -976,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "What is the biggest risk of shooting straight, rigid arms out to catch yourself on hard palms during a slip onto a mat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the biggest risk of shooting straight, rigid arms out to catch yourself on hard palms during a slip onto a mat? Answer with a single key word, number, tap, or card choice.",
-    "What is the biggest risk of shooting straight, rigid arms out to catch yourself on hard palms during a slip onto a mat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, what is the biggest risk of shooting straight, rigid arms out to catch yourself on hard palms during a slip onto a mat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-reteach", title: "Use a safe stop or mat landing: another way in",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing","steps"],
@@ -987,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "Think of a squishy sponge versus a dry twig: when you land stiffly on locked knees or stiff wrists, force has nowhere soft to go. Practice the instructor's approved landing slowly on a thick mat—or show it with an articulated tabletop figure first: (1) Soft springs (bent knees and hips) on feet-first landings; (2) Chin tucked to protect the head; (3) Rounded arms/shoulders instead of stiff wrists if rolling onto a mat. Wheelchair and walker users practice controlled braking, weight centering, and torso bracing cues taught by the instructor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a squishy sponge versus a dry twig: when you land stiffly on locked knees or stiff wrists, force has nowhere soft to go. Practice the instructor's approved landing slowly on a thick mat—or show it with an articulated tabletop figure first: (1) Soft springs (bent knees and hips) on feet-first landings; (2) Chin tucked to protect the head; (3) Rounded arms/shoulders instead of stiff wrists if rolling onto a mat. Wheelchair and walker users practice controlled braking, weight centering, and torso bracing cues taught by the instructor. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a squishy sponge versus a dry twig: when you land stiffly on locked knees or stiff wrists, force has nowhere soft to go. Practice the instructor's approved landing slowly on a thick mat—or show it with an articulated tabletop figure first: (1) Soft springs (bent knees and hips) on feet-first landings; (2) Chin tucked to protect the head; (3) Rounded arms/shoulders instead of stiff wrists if rolling onto a mat. Wheelchair and walker users practice controlled braking, weight centering, and torso bracing cues taught by the instructor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a squishy sponge versus a dry twig: when you land stiffly on locked knees or stiff wrists, force has nowhere soft to go. Practice the instructor's approved landing slowly on a thick mat—or show it with an articulated tabletop figure first: (1) Soft springs (bent knees and hips) on feet-first landings; (2) Chin tucked to protect the head; (3) Rounded arms/shoulders instead of stiff wrists if rolling onto a mat. Wheelchair and walker users practice controlled braking, weight centering, and torso bracing cues taught by the instructor.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-transfer", title: "Use a safe stop or mat landing: playground mulch step-off",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1001,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "Stepping down from a low playground platform onto woodchips, Liam lands gently with feet apart and knees bending softly into a balanced squat. What did Liam protect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stepping down from a low playground platform onto woodchips, Liam lands gently with feet apart and knees bending softly into a balanced squat. What did Liam protect? Answer with a single key word, number, tap, or card choice.",
-    "Stepping down from a low playground platform onto woodchips, Liam lands gently with feet apart and knees bending softly into a balanced squat. What did Liam protect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, stepping down from a low playground platform onto woodchips, Liam lands gently with feet apart and knees bending softly into a balanced squat. What did Liam protect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-practice-safe-landing-show", title: "Use a safe stop or mat landing: show what you know",
     skillId: S_aivoPhysicalEducation4PracticeSafeLanding, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-practice-safe-landing","rubric-cards","help-cards"],
@@ -1015,10 +874,8 @@ const activities: Activity[] = [
   }, [
     "During an instructor-supervised mat check, which response accurately connects pre-taught landing cues to the body parts they protect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an instructor-supervised mat check, which response accurately connects pre-taught landing cues to the body parts they protect? Answer with a single key word, number, tap, or card choice.",
-    "During an instructor-supervised mat check, which response accurately connects pre-taught landing cues to the body parts they protect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thick gymnastics landing mats, visual 'motorcycle landing' and 'tuck-and-roll' cue posters, wheelchair-brake stop cards, and tabletop models on the desk, during an instructor-supervised mat check, which response accurately connects pre-taught landing cues to the body parts they protect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-instruction", title: "Pause play and get adult help: worked example",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury","steps"],
@@ -1026,10 +883,8 @@ const activities: Activity[] = [
   }, [
     "When someone gets a minor injury during PE or recess—like a scraped knee, twisted ankle, or bloody nose—knowing the calm three-step routine keeps everyone safe. Step 1: Stop play right away so nobody trips near the hurt classmate. Step 2: Tell a supervising adult clearly using voice, sign, note, or AAC, including WHERE the person is and WHAT happened. Step 3: Follow ONLY the adult's specific first-aid direction—such as bringing a clean cloth or ice pack they hand you—and never move someone who may have bumped their head or neck. Follow the worked example step by step; replay or pause any part before continuing.",
     "When someone gets a minor injury during PE or recess—like a scraped knee, twisted ankle, or bloody nose—knowing the calm three-step routine keeps everyone safe. Step 1: Stop play right away so nobody trips near the hurt classmate. Step 2: Tell a supervising adult clearly using voice, sign, note, or AAC, including WHERE the person is and WHAT happened. Step 3: Follow ONLY the adult's specific first-aid direction—such as bringing a clean cloth or ice pack they hand you—and never move someone who may have bumped their head or neck. Listen or read along; use a key word, tap, or card when ready.",
-    "When someone gets a minor injury during PE or recess—like a scraped knee, twisted ankle, or bloody nose—knowing the calm three-step routine keeps everyone safe. Step 1: Stop play right away so nobody trips near the hurt classmate. Step 2: Tell a supervising adult clearly using voice, sign, note, or AAC, including WHERE the person is and WHAT happened. Step 3: Follow ONLY the adult's specific first-aid direction—such as bringing a clean cloth or ice pack they hand you—and never move someone who may have bumped their head or neck. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons mirroring the lesson board while reading aloud; no response is required yet. Say: When someone gets a minor injury during PE or recess—like a scraped knee, twisted ankle, or bloody nose—knowing the calm three-step routine keeps everyone safe. Step 1: Stop play right away so nobody trips near the hurt classmate. Step 2: Tell a supervising adult clearly using voice, sign, note, or AAC, including WHERE the person is and WHAT happened. Step 3: Follow ONLY the adult's specific first-aid direction—such as bringing a clean cloth or ice pack they hand you—and never move someone who may have bumped their head or neck.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-guided", title: "Pause play and get adult help: guided practice",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury","steps"],
@@ -1038,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "During an outdoor relay, Maya trips on the grass and scrapes her knee near the east bleachers. What is the very first step her group should take? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an outdoor relay, Maya trips on the grass and scrapes her knee near the east bleachers. What is the very first step her group should take? Answer with a single key word, number, tap, or card choice.",
-    "During an outdoor relay, Maya trips on the grass and scrapes her knee near the east bleachers. What is the very first step her group should take? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, during an outdoor relay, Maya trips on the grass and scrapes her knee near the east bleachers. What is the very first step her group should take? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-independent", title: "Pause play and get adult help: independent check",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury"],
@@ -1051,10 +904,8 @@ const activities: Activity[] = [
   }, [
     "Sam goes to get Coach Patel after a classmate twists an ankle near the blue basketball hoop. Which message gives Coach Patel the most helpful information? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sam goes to get Coach Patel after a classmate twists an ankle near the blue basketball hoop. Which message gives Coach Patel the most helpful information? Answer with a single key word, number, tap, or card choice.",
-    "Sam goes to get Coach Patel after a classmate twists an ankle near the blue basketball hoop. Which message gives Coach Patel the most helpful information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, sam goes to get Coach Patel after a classmate twists an ankle near the blue basketball hoop. Which message gives Coach Patel the most helpful information? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-match", title: "Pause play and get adult help: sort and match",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury"],
@@ -1069,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Sort each injury-response action into Safe Student Role or Adult-Only Decision. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each injury-response action into Safe Student Role or Adult-Only Decision. Tap, slide, or name each matching pair.",
-    "Sort each injury-response action into Safe Student Role or Adult-Only Decision. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, sort each injury-response action into Safe Student Role or Adult-Only Decision. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-check", title: "Pause play and get adult help: formative check",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury","rubric-cards"],
@@ -1082,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "Why should a fourth-grader wait for the teacher's or nurse's direction before putting ice, ointment, or bandages on a classmate's minor injury? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should a fourth-grader wait for the teacher's or nurse's direction before putting ice, ointment, or bandages on a classmate's minor injury? Answer with a single key word, number, tap, or card choice.",
-    "Why should a fourth-grader wait for the teacher's or nurse's direction before putting ice, ointment, or bandages on a classmate's minor injury? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, why should a fourth-grader wait for the teacher's or nurse's direction before putting ice, ointment, or bandages on a classmate's minor injury? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-reteach", title: "Pause play and get adult help: another way in",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury","steps"],
@@ -1093,10 +940,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three-word safety script: 'Stop, Share, Follow.' Stop the game immediately with the group pause signal. Share two key facts with the nearest supervising adult (speech, AAC icon, or help card): Location + What Happened ('By the red cones, Sam scraped his elbow'). Then Follow only what that adult asks you to do—like sitting calmly with the class or handing a wrapped ice pack to the adult. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three-word safety script: 'Stop, Share, Follow.' Stop the game immediately with the group pause signal. Share two key facts with the nearest supervising adult (speech, AAC icon, or help card): Location + What Happened ('By the red cones, Sam scraped his elbow'). Then Follow only what that adult asks you to do—like sitting calmly with the class or handing a wrapped ice pack to the adult. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three-word safety script: 'Stop, Share, Follow.' Stop the game immediately with the group pause signal. Share two key facts with the nearest supervising adult (speech, AAC icon, or help card): Location + What Happened ('By the red cones, Sam scraped his elbow'). Then Follow only what that adult asks you to do—like sitting calmly with the class or handing a wrapped ice pack to the adult. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three-word safety script: 'Stop, Share, Follow.' Stop the game immediately with the group pause signal. Share two key facts with the nearest supervising adult (speech, AAC icon, or help card): Location + What Happened ('By the red cones, Sam scraped his elbow'). Then Follow only what that adult asks you to do—like sitting calmly with the class or handing a wrapped ice pack to the adult.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-transfer", title: "Pause play and get adult help: after-school park scrimmage",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1107,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "At an after-school park practice, Noah gets a nosebleed near the water bench. Coach Rivera is talking to another group thirty feet away. What should Noah's teammate do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an after-school park practice, Noah gets a nosebleed near the water bench. Coach Rivera is talking to another group thirty feet away. What should Noah's teammate do? Answer with a single key word, number, tap, or card choice.",
-    "At an after-school park practice, Noah gets a nosebleed near the water bench. Coach Rivera is talking to another group thirty feet away. What should Noah's teammate do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, at an after-school park practice, Noah gets a nosebleed near the water bench. Coach Rivera is talking to another group thirty feet away. What should Noah's teammate do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-respond-minor-injury-show", title: "Pause play and get adult help: show what you know",
     skillId: S_aivoPhysicalEducation4RespondMinorInjury, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-respond-minor-injury","rubric-cards","help-cards"],
@@ -1121,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "In a simulated minor-injury drill, a fictional classmate bumps their shin on a low bench near Station 3. Which student response completes all three safety steps properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a simulated minor-injury drill, a fictional classmate bumps their shin on a low bench near Station 3. Which student response completes all three safety steps properly? Answer with a single key word, number, tap, or card choice.",
-    "In a simulated minor-injury drill, a fictional classmate bumps their shin on a low bench near Station 3. Which student response completes all three safety steps properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step injury response cards (Pause Play -> Alert Adult -> Follow Adult Direction), location maps, and AAC alert icons on the desk, in a simulated minor-injury drill, a fictional classmate bumps their shin on a low bench near Station 3. Which student response completes all three safety steps properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-instruction", title: "Notice early signs I might need a pause: worked example",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals","steps"],
@@ -1132,10 +973,8 @@ const activities: Activity[] = [
   }, [
     "Stress does not start all at once—your body and behavior usually send quiet early signals first, like hunched tight shoulders, a fluttery stomachache, clenched fists, racing thoughts, or snapping quickly at small hassles. Spotting those early clues privately (remembering that feeling stressed is completely normal and never 'wrong') gives you a chance to pause and choose a helpful support—like stepping back for calm breaths, stretching your shoulders, sipping water, or checking in with a trusted adult—before overwhelm grows. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stress does not start all at once—your body and behavior usually send quiet early signals first, like hunched tight shoulders, a fluttery stomachache, clenched fists, racing thoughts, or snapping quickly at small hassles. Spotting those early clues privately (remembering that feeling stressed is completely normal and never 'wrong') gives you a chance to pause and choose a helpful support—like stepping back for calm breaths, stretching your shoulders, sipping water, or checking in with a trusted adult—before overwhelm grows. Listen or read along; use a key word, tap, or card when ready.",
-    "Stress does not start all at once—your body and behavior usually send quiet early signals first, like hunched tight shoulders, a fluttery stomachache, clenched fists, racing thoughts, or snapping quickly at small hassles. Spotting those early clues privately (remembering that feeling stressed is completely normal and never 'wrong') gives you a chance to pause and choose a helpful support—like stepping back for calm breaths, stretching your shoulders, sipping water, or checking in with a trusted adult—before overwhelm grows. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards mirroring the lesson board while reading aloud; no response is required yet. Say: Stress does not start all at once—your body and behavior usually send quiet early signals first, like hunched tight shoulders, a fluttery stomachache, clenched fists, racing thoughts, or snapping quickly at small hassles. Spotting those early clues privately (remembering that feeling stressed is completely normal and never 'wrong') gives you a chance to pause and choose a helpful support—like stepping back for calm breaths, stretching your shoulders, sipping water, or checking in with a trusted adult—before overwhelm grows.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-guided", title: "Notice early signs I might need a pause: guided practice",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals","steps"],
@@ -1144,10 +983,8 @@ const activities: Activity[] = [
   }, [
     "In a practice story, Elena notices her shoulders creeping up toward her ears and her stomach fluttering right before her turn to serve in front of the class. What are those sensations signaling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a practice story, Elena notices her shoulders creeping up toward her ears and her stomach fluttering right before her turn to serve in front of the class. What are those sensations signaling? Answer with a single key word, number, tap, or card choice.",
-    "In a practice story, Elena notices her shoulders creeping up toward her ears and her stomach fluttering right before her turn to serve in front of the class. What are those sensations signaling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, in a practice story, Elena notices her shoulders creeping up toward her ears and her stomach fluttering right before her turn to serve in front of the class. What are those sensations signaling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-independent", title: "Notice early signs I might need a pause: independent check",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals"],
@@ -1157,10 +994,8 @@ const activities: Activity[] = [
   }, [
     "During a noisy partner game, Leo realizes he just snapped sharply at his best friend over a tiny rule question and his jaw feels tight. Which combination names two early stress signals Leo is noticing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a noisy partner game, Leo realizes he just snapped sharply at his best friend over a tiny rule question and his jaw feels tight. Which combination names two early stress signals Leo is noticing? Answer with a single key word, number, tap, or card choice.",
-    "During a noisy partner game, Leo realizes he just snapped sharply at his best friend over a tiny rule question and his jaw feels tight. Which combination names two early stress signals Leo is noticing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, during a noisy partner game, Leo realizes he just snapped sharply at his best friend over a tiny rule question and his jaw feels tight. Which combination names two early stress signals Leo is noticing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-match", title: "Notice early signs I might need a pause: sort and match",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals"],
@@ -1175,10 +1010,8 @@ const activities: Activity[] = [
   }, [
     "Sort each early stress clue into Body Signal or Behavior/Feeling Signal. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each early stress clue into Body Signal or Behavior/Feeling Signal. Tap, slide, or name each matching pair.",
-    "Sort each early stress clue into Body Signal or Behavior/Feeling Signal. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, sort each early stress clue into Body Signal or Behavior/Feeling Signal. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-check", title: "Notice early signs I might need a pause: formative check",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals","rubric-cards"],
@@ -1188,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Once you notice two early stress signals during class—such as tight shoulders and growing irritability—what is the smartest moment to use a support strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Once you notice two early stress signals during class—such as tight shoulders and growing irritability—what is the smartest moment to use a support strategy? Answer with a single key word, number, tap, or card choice.",
-    "Once you notice two early stress signals during class—such as tight shoulders and growing irritability—what is the smartest moment to use a support strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, once you notice two early stress signals during class—such as tight shoulders and growing irritability—what is the smartest moment to use a support strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-reteach", title: "Notice early signs I might need a pause: another way in",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals","steps"],
@@ -1199,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Think of early stress signals like the yellow dashboard light in a car—it is not scolding the driver, it is just giving helpful early notice! Look at a blank body outline card and tap or circle two spots where stress often whispers first (for example, shoulders, jaw, stomach, or a snappy tone). Right next to those two clues, place a Support Card showing what helps you early—like dropping your shoulders, taking three slow breaths, or signaling a quick quiet break. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of early stress signals like the yellow dashboard light in a car—it is not scolding the driver, it is just giving helpful early notice! Look at a blank body outline card and tap or circle two spots where stress often whispers first (for example, shoulders, jaw, stomach, or a snappy tone). Right next to those two clues, place a Support Card showing what helps you early—like dropping your shoulders, taking three slow breaths, or signaling a quick quiet break. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of early stress signals like the yellow dashboard light in a car—it is not scolding the driver, it is just giving helpful early notice! Look at a blank body outline card and tap or circle two spots where stress often whispers first (for example, shoulders, jaw, stomach, or a snappy tone). Right next to those two clues, place a Support Card showing what helps you early—like dropping your shoulders, taking three slow breaths, or signaling a quick quiet break. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of early stress signals like the yellow dashboard light in a car—it is not scolding the driver, it is just giving helpful early notice! Look at a blank body outline card and tap or circle two spots where stress often whispers first (for example, shoulders, jaw, stomach, or a snappy tone). Right next to those two clues, place a Support Card showing what helps you early—like dropping your shoulders, taking three slow breaths, or signaling a quick quiet break.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-transfer", title: "Notice early signs I might need a pause: before a math quiz",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1213,10 +1042,8 @@ const activities: Activity[] = [
   }, [
     "Five minutes before a Friday math quiz, Marcus feels a knot in his stomach and notices he is tapping his pencil hard against the desk. How can Marcus use his early-signal check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five minutes before a Friday math quiz, Marcus feels a knot in his stomach and notices he is tapping his pencil hard against the desk. How can Marcus use his early-signal check? Answer with a single key word, number, tap, or card choice.",
-    "Five minutes before a Friday math quiz, Marcus feels a knot in his stomach and notices he is tapping his pencil hard against the desk. How can Marcus use his early-signal check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, five minutes before a Friday math quiz, Marcus feels a knot in his stomach and notices he is tapping his pencil hard against the desk. How can Marcus use his early-signal check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spot-stress-signals-show", title: "Notice early signs I might need a pause: show what you know",
     skillId: S_aivoPhysicalEducation4SpotStressSignals, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spot-stress-signals","rubric-cards","help-cards"],
@@ -1227,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Read this fictional check-in: 'Before our relay, Nia's hands feel clammy, her neck feels stiff, and she feels extra irritable with her team.' Which response identifies two early signals and marks a smart time to use a support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this fictional check-in: 'Before our relay, Nia's hands feel clammy, her neck feels stiff, and she feels extra irritable with her team.' Which response identifies two early signals and marks a smart time to use a support? Answer with a single key word, number, tap, or card choice.",
-    "Read this fictional check-in: 'Before our relay, Nia's hands feel clammy, her neck feels stiff, and she feels extra irritable with her team.' Which response identifies two early signals and marks a smart time to use a support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, stress-clue cards (tight shoulders, fluttering stomach, clenched jaw, short temper), and support-choice cards on the desk, read this fictional check-in: 'Before our relay, Nia's hands feel clammy, her neck feels stiff, and she feels extra irritable with her team.' Which response identifies two early signals and marks a smart time to use a support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-instruction", title: "Give the player with the ball two lanes: worked example",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes","steps"],
@@ -1238,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "In a 3-on-3 practice game, the player holding the ball needs at least TWO separate passing options—like the two open arms of a triangle! If both teammates clump together on the same side of the floor, one single defender can guard both of them at once and shut down the whole offense. By spreading apart to opposite sides or staggered depths, each teammate gives the ball handler a distinct, unobstructed passing lane. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a 3-on-3 practice game, the player holding the ball needs at least TWO separate passing options—like the two open arms of a triangle! If both teammates clump together on the same side of the floor, one single defender can guard both of them at once and shut down the whole offense. By spreading apart to opposite sides or staggered depths, each teammate gives the ball handler a distinct, unobstructed passing lane. Listen or read along; use a key word, tap, or card when ready.",
-    "In a 3-on-3 practice game, the player holding the ball needs at least TWO separate passing options—like the two open arms of a triangle! If both teammates clump together on the same side of the floor, one single defender can guard both of them at once and shut down the whole offense. By spreading apart to opposite sides or staggered depths, each teammate gives the ball handler a distinct, unobstructed passing lane. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls mirroring the lesson board while reading aloud; no response is required yet. Say: In a 3-on-3 practice game, the player holding the ball needs at least TWO separate passing options—like the two open arms of a triangle! If both teammates clump together on the same side of the floor, one single defender can guard both of them at once and shut down the whole offense. By spreading apart to opposite sides or staggered depths, each teammate gives the ball handler a distinct, unobstructed passing lane.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-guided", title: "Give the player with the ball two lanes: guided practice",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes","steps"],
@@ -1250,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "Ball Handler A stands at the center cone. Teammate B is already positioned along the left sideline. Where should Teammate C move to give Ball Handler A two separate passing lanes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ball Handler A stands at the center cone. Teammate B is already positioned along the left sideline. Where should Teammate C move to give Ball Handler A two separate passing lanes? Answer with a single key word, number, tap, or card choice.",
-    "Ball Handler A stands at the center cone. Teammate B is already positioned along the left sideline. Where should Teammate C move to give Ball Handler A two separate passing lanes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, ball Handler A stands at the center cone. Teammate B is already positioned along the left sideline. Where should Teammate C move to give Ball Handler A two separate passing lanes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-independent", title: "Give the player with the ball two lanes: independent check",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes"],
@@ -1263,10 +1084,8 @@ const activities: Activity[] = [
   }, [
     "Why does bunching both off-ball teammates on the same side of the court make passing harder in 3-on-3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does bunching both off-ball teammates on the same side of the court make passing harder in 3-on-3? Answer with a single key word, number, tap, or card choice.",
-    "Why does bunching both off-ball teammates on the same side of the court make passing harder in 3-on-3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, why does bunching both off-ball teammates on the same side of the court make passing harder in 3-on-3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-match", title: "Give the player with the ball two lanes: sort and match",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes"],
@@ -1281,10 +1100,8 @@ const activities: Activity[] = [
   }, [
     "Match each 3-on-3 team formation to the number of clear passing lanes it gives the ball handler. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 3-on-3 team formation to the number of clear passing lanes it gives the ball handler. Tap, slide, or name each matching pair.",
-    "Match each 3-on-3 team formation to the number of clear passing lanes it gives the ball handler. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, match each 3-on-3 team formation to the number of clear passing lanes it gives the ball handler. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-check", title: "Give the player with the ball two lanes: formative check",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes","rubric-cards"],
@@ -1294,10 +1111,8 @@ const activities: Activity[] = [
   }, [
     "In a seated or wheelchair 3-on-3 bounce-pass game, Teammate B rolls into the open right corner where Teammate C was already waiting. What smart spacing move should Teammate C make next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a seated or wheelchair 3-on-3 bounce-pass game, Teammate B rolls into the open right corner where Teammate C was already waiting. What smart spacing move should Teammate C make next? Answer with a single key word, number, tap, or card choice.",
-    "In a seated or wheelchair 3-on-3 bounce-pass game, Teammate B rolls into the open right corner where Teammate C was already waiting. What smart spacing move should Teammate C make next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, in a seated or wheelchair 3-on-3 bounce-pass game, Teammate B rolls into the open right corner where Teammate C was already waiting. What smart spacing move should Teammate C make next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-reteach", title: "Give the player with the ball two lanes: another way in",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes","steps"],
@@ -1305,10 +1120,8 @@ const activities: Activity[] = [
   }, [
     "Grab two long pieces of yarn on a tabletop court board and tape both starting ends to the Ball Handler token. Hand the far end of Yarn 1 to Teammate B and Yarn 2 to Teammate C. If both teammates crowd together, the two yarns overlap into one skinny line! Slide Teammate C across the court until the two yarns open wide like the letter V—now you can literally see the two separate passing lanes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grab two long pieces of yarn on a tabletop court board and tape both starting ends to the Ball Handler token. Hand the far end of Yarn 1 to Teammate B and Yarn 2 to Teammate C. If both teammates crowd together, the two yarns overlap into one skinny line! Slide Teammate C across the court until the two yarns open wide like the letter V—now you can literally see the two separate passing lanes. Listen or read along; use a key word, tap, or card when ready.",
-    "Grab two long pieces of yarn on a tabletop court board and tape both starting ends to the Ball Handler token. Hand the far end of Yarn 1 to Teammate B and Yarn 2 to Teammate C. If both teammates crowd together, the two yarns overlap into one skinny line! Slide Teammate C across the court until the two yarns open wide like the letter V—now you can literally see the two separate passing lanes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls mirroring the lesson board while reading aloud; no response is required yet. Say: Grab two long pieces of yarn on a tabletop court board and tape both starting ends to the Ball Handler token. Hand the far end of Yarn 1 to Teammate B and Yarn 2 to Teammate C. If both teammates crowd together, the two yarns overlap into one skinny line! Slide Teammate C across the court until the two yarns open wide like the letter V—now you can literally see the two separate passing lanes.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-transfer", title: "Give the player with the ball two lanes: park 3-on-3 soccer",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1319,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "During a friendly 3-on-3 soccer scrimmage at the park, Maya dribbles up the middle while her teammate Carlos runs left. Where should their third teammate Jonah run? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a friendly 3-on-3 soccer scrimmage at the park, Maya dribbles up the middle while her teammate Carlos runs left. Where should their third teammate Jonah run? Answer with a single key word, number, tap, or card choice.",
-    "During a friendly 3-on-3 soccer scrimmage at the park, Maya dribbles up the middle while her teammate Carlos runs left. Where should their third teammate Jonah run? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, during a friendly 3-on-3 soccer scrimmage at the park, Maya dribbles up the middle while her teammate Carlos runs left. Where should their third teammate Jonah run? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-spread-passing-lanes-show", title: "Give the player with the ball two lanes: show what you know",
     skillId: S_aivoPhysicalEducation4SpreadPassingLanes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-spread-passing-lanes","rubric-cards","help-cards"],
@@ -1333,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "On a 3-player court model, Passer P is at bottom center, Teammate 1 is at middle-left, and Teammate 2 starts right beside Teammate 1. Which adjustment demonstrates spreading passing lanes and verifying the result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a 3-player court model, Passer P is at bottom center, Teammate 1 is at middle-left, and Teammate 2 starts right beside Teammate 1. Which adjustment demonstrates spreading passing lanes and verifying the result? Answer with a single key word, number, tap, or card choice.",
-    "On a 3-player court model, Passer P is at bottom center, Teammate 1 is at middle-left, and Teammate 2 starts right beside Teammate 1. Which adjustment demonstrates spreading passing lanes and verifying the result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 court boards, three colored player tokens, yarn strips showing passing lanes, cones, and foam balls on the desk, on a 3-player court model, Passer P is at bottom center, Teammate 1 is at middle-left, and Teammate 2 starts right beside Teammate 1. Which adjustment demonstrates spreading passing lanes and verifying the result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-instruction", title: "Guide a bat or long paddle toward a zone: worked example",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement","steps"],
@@ -1344,10 +1153,8 @@ const activities: Activity[] = [
   }, [
     "Striking a ball with a longer tool—like a lightweight bat or long-handled foam paddle—adds reach, which means safety checks and body alignment come first. Before every swing, check that classmates stand cleanly outside your marked safety circle. Stand or set your wheelchair side-on to the target zone with hands gripped together (or secured with an adapted strap), track the ball on the tee or controlled bounce, rotate smoothly through level contact, and finish with a controlled follow-through toward the zone—never flinging the bat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Striking a ball with a longer tool—like a lightweight bat or long-handled foam paddle—adds reach, which means safety checks and body alignment come first. Before every swing, check that classmates stand cleanly outside your marked safety circle. Stand or set your wheelchair side-on to the target zone with hands gripped together (or secured with an adapted strap), track the ball on the tee or controlled bounce, rotate smoothly through level contact, and finish with a controlled follow-through toward the zone—never flinging the bat. Listen or read along; use a key word, tap, or card when ready.",
-    "Striking a ball with a longer tool—like a lightweight bat or long-handled foam paddle—adds reach, which means safety checks and body alignment come first. Before every swing, check that classmates stand cleanly outside your marked safety circle. Stand or set your wheelchair side-on to the target zone with hands gripped together (or secured with an adapted strap), track the ball on the tee or controlled bounce, rotate smoothly through level contact, and finish with a controlled follow-through toward the zone—never flinging the bat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones mirroring the lesson board while reading aloud; no response is required yet. Say: Striking a ball with a longer tool—like a lightweight bat or long-handled foam paddle—adds reach, which means safety checks and body alignment come first. Before every swing, check that classmates stand cleanly outside your marked safety circle. Stand or set your wheelchair side-on to the target zone with hands gripped together (or secured with an adapted strap), track the ball on the tee or controlled bounce, rotate smoothly through level contact, and finish with a controlled follow-through toward the zone—never flinging the bat.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-guided", title: "Guide a bat or long paddle toward a zone: guided practice",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement","steps"],
@@ -1356,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "Before taking a swing off the batting tee with a lightweight bat toward the right-center cone zone, what safety and setup check must happen first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before taking a swing off the batting tee with a lightweight bat toward the right-center cone zone, what safety and setup check must happen first? Answer with a single key word, number, tap, or card choice.",
-    "Before taking a swing off the batting tee with a lightweight bat toward the right-center cone zone, what safety and setup check must happen first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, before taking a swing off the batting tee with a lightweight bat toward the right-center cone zone, what safety and setup check must happen first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-independent", title: "Guide a bat or long paddle toward a zone: independent check",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement"],
@@ -1369,10 +1174,8 @@ const activities: Activity[] = [
   }, [
     "When striking a foam ball off a tee with a long-handled paddle, why is a smooth level swing better than chopping straight downward at the ball? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When striking a foam ball off a tee with a long-handled paddle, why is a smooth level swing better than chopping straight downward at the ball? Answer with a single key word, number, tap, or card choice.",
-    "When striking a foam ball off a tee with a long-handled paddle, why is a smooth level swing better than chopping straight downward at the ball? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, when striking a foam ball off a tee with a long-handled paddle, why is a smooth level swing better than chopping straight downward at the ball? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-match", title: "Guide a bat or long paddle toward a zone: sort and match",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement"],
@@ -1387,10 +1190,8 @@ const activities: Activity[] = [
   }, [
     "Match each long-implement striking cue to its purpose. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each long-implement striking cue to its purpose. Tap, slide, or name each matching pair.",
-    "Match each long-implement striking cue to its purpose. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, match each long-implement striking cue to its purpose. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-check", title: "Guide a bat or long paddle toward a zone: formative check",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement","rubric-cards"],
@@ -1400,10 +1201,8 @@ const activities: Activity[] = [
   }, [
     "Devon uses a wheelchair at the tee-ball station and wants to direct a lightweight ball into the wide left target zone using a one-handed long foam paddle. Which adjustment sets him up well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon uses a wheelchair at the tee-ball station and wants to direct a lightweight ball into the wide left target zone using a one-handed long foam paddle. Which adjustment sets him up well? Answer with a single key word, number, tap, or card choice.",
-    "Devon uses a wheelchair at the tee-ball station and wants to direct a lightweight ball into the wide left target zone using a one-handed long foam paddle. Which adjustment sets him up well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, devon uses a wheelchair at the tee-ball station and wants to direct a lightweight ball into the wide left target zone using a one-handed long foam paddle. Which adjustment sets him up well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-reteach", title: "Guide a bat or long paddle toward a zone: another way in",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement","steps"],
@@ -1411,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Use four calm words at the tee or bounce-hit station: 'Clear, Side, Level, Set-Down.' Clear: glance around the safety circle. Side: turn your lead shoulder toward the target zone like an aiming rail. Level: sweep the bat or long paddle smoothly across the middle of the ball instead of uppercutting or chopping. Set-Down: finish your controlled follow-through and place the implement neatly on the mat before moving. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use four calm words at the tee or bounce-hit station: 'Clear, Side, Level, Set-Down.' Clear: glance around the safety circle. Side: turn your lead shoulder toward the target zone like an aiming rail. Level: sweep the bat or long paddle smoothly across the middle of the ball instead of uppercutting or chopping. Set-Down: finish your controlled follow-through and place the implement neatly on the mat before moving. Listen or read along; use a key word, tap, or card when ready.",
-    "Use four calm words at the tee or bounce-hit station: 'Clear, Side, Level, Set-Down.' Clear: glance around the safety circle. Side: turn your lead shoulder toward the target zone like an aiming rail. Level: sweep the bat or long paddle smoothly across the middle of the ball instead of uppercutting or chopping. Set-Down: finish your controlled follow-through and place the implement neatly on the mat before moving. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones mirroring the lesson board while reading aloud; no response is required yet. Say: Use four calm words at the tee or bounce-hit station: 'Clear, Side, Level, Set-Down.' Clear: glance around the safety circle. Side: turn your lead shoulder toward the target zone like an aiming rail. Level: sweep the bat or long paddle smoothly across the middle of the ball instead of uppercutting or chopping. Set-Down: finish your controlled follow-through and place the implement neatly on the mat before moving.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-transfer", title: "Guide a bat or long paddle toward a zone: community tee-ball field",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1425,10 +1222,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood park tee-ball game, Aria wants to hit the lightweight ball into the open gap between the green and yellow outfield cones. What should she adjust before swinging? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a neighborhood park tee-ball game, Aria wants to hit the lightweight ball into the open gap between the green and yellow outfield cones. What should she adjust before swinging? Answer with a single key word, number, tap, or card choice.",
-    "At a neighborhood park tee-ball game, Aria wants to hit the lightweight ball into the open gap between the green and yellow outfield cones. What should she adjust before swinging? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, at a neighborhood park tee-ball game, Aria wants to hit the lightweight ball into the open gap between the green and yellow outfield cones. What should she adjust before swinging? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-strike-long-implement-show", title: "Guide a bat or long paddle toward a zone: show what you know",
     skillId: S_aivoPhysicalEducation4StrikeLongImplement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-strike-long-implement","rubric-cards","help-cards"],
@@ -1439,10 +1234,8 @@ const activities: Activity[] = [
   }, [
     "Which student routine fulfills both safety and directional control when striking from a tee or controlled bounce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which student routine fulfills both safety and directional control when striking from a tee or controlled bounce? Answer with a single key word, number, tap, or card choice.",
-    "Which student routine fulfills both safety and directional control when striking from a tee or controlled bounce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful batting tees, lightweight plastic bats and long-handled foam paddles, wiffle or foam balls, safety-circle floor markers, and zone cones on the desk, which student routine fulfills both safety and directional control when striking from a tee or controlled bounce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-instruction", title: "Find a phrase that makes the next step possible: worked example",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought","steps"],
@@ -1450,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "When a movement skill or school task feels really hard, a 'stuck thought'—like 'I'll never get this' or 'Everyone else is way better'—can make your brain want to shut down. Swapping a stuck thought does NOT mean pretending a hard task is magically easy; it means replacing it with a believable, actionable phrase that points to your very next step—like 'I can slow down and focus on my setup first' or 'I can ask for one demo and try again.' Practiced helpful phrases work whether you think them quietly, whisper them, sign them, or tap an AAC cue. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a movement skill or school task feels really hard, a 'stuck thought'—like 'I'll never get this' or 'Everyone else is way better'—can make your brain want to shut down. Swapping a stuck thought does NOT mean pretending a hard task is magically easy; it means replacing it with a believable, actionable phrase that points to your very next step—like 'I can slow down and focus on my setup first' or 'I can ask for one demo and try again.' Practiced helpful phrases work whether you think them quietly, whisper them, sign them, or tap an AAC cue. Listen or read along; use a key word, tap, or card when ready.",
-    "When a movement skill or school task feels really hard, a 'stuck thought'—like 'I'll never get this' or 'Everyone else is way better'—can make your brain want to shut down. Swapping a stuck thought does NOT mean pretending a hard task is magically easy; it means replacing it with a believable, actionable phrase that points to your very next step—like 'I can slow down and focus on my setup first' or 'I can ask for one demo and try again.' Practiced helpful phrases work whether you think them quietly, whisper them, sign them, or tap an AAC cue. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons mirroring the lesson board while reading aloud; no response is required yet. Say: When a movement skill or school task feels really hard, a 'stuck thought'—like 'I'll never get this' or 'Everyone else is way better'—can make your brain want to shut down. Swapping a stuck thought does NOT mean pretending a hard task is magically easy; it means replacing it with a believable, actionable phrase that points to your very next step—like 'I can slow down and focus on my setup first' or 'I can ask for one demo and try again.' Practiced helpful phrases work whether you think them quietly, whisper them, sign them, or tap an AAC cue.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-guided", title: "Find a phrase that makes the next step possible: guided practice",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought","steps"],
@@ -1462,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "After missing three paddle serves in a row during PE, Sam thinks, 'I am hopeless at paddle games and should quit.' Which replacement phrase is both believable and actionable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After missing three paddle serves in a row during PE, Sam thinks, 'I am hopeless at paddle games and should quit.' Which replacement phrase is both believable and actionable? Answer with a single key word, number, tap, or card choice.",
-    "After missing three paddle serves in a row during PE, Sam thinks, 'I am hopeless at paddle games and should quit.' Which replacement phrase is both believable and actionable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, after missing three paddle serves in a row during PE, Sam thinks, 'I am hopeless at paddle games and should quit.' Which replacement phrase is both believable and actionable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-independent", title: "Find a phrase that makes the next step possible: independent check",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought"],
@@ -1475,10 +1264,8 @@ const activities: Activity[] = [
   }, [
     "Why does an actionable phrase like 'Let me check step one on the board first' work better than 'I must be perfect right now' during a hard task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does an actionable phrase like 'Let me check step one on the board first' work better than 'I must be perfect right now' during a hard task? Answer with a single key word, number, tap, or card choice.",
-    "Why does an actionable phrase like 'Let me check step one on the board first' work better than 'I must be perfect right now' during a hard task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, why does an actionable phrase like 'Let me check step one on the board first' work better than 'I must be perfect right now' during a hard task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-match", title: "Find a phrase that makes the next step possible: sort and match",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought"],
@@ -1493,10 +1280,8 @@ const activities: Activity[] = [
   }, [
     "Match each stuck thought during a hard task to a believable, helpful replacement phrase. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stuck thought during a hard task to a believable, helpful replacement phrase. Tap, slide, or name each matching pair.",
-    "Match each stuck thought during a hard task to a believable, helpful replacement phrase. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, match each stuck thought during a hard task to a believable, helpful replacement phrase. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-check", title: "Find a phrase that makes the next step possible: formative check",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought","rubric-cards"],
@@ -1506,10 +1291,8 @@ const activities: Activity[] = [
   }, [
     "During a tough climbing-wall or obstacle course challenge, Priya taps her AAC button that says, 'One step at a time—ask for a cue.' What makes Priya's phrase a strong self-talk swap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a tough climbing-wall or obstacle course challenge, Priya taps her AAC button that says, 'One step at a time—ask for a cue.' What makes Priya's phrase a strong self-talk swap? Answer with a single key word, number, tap, or card choice.",
-    "During a tough climbing-wall or obstacle course challenge, Priya taps her AAC button that says, 'One step at a time—ask for a cue.' What makes Priya's phrase a strong self-talk swap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, during a tough climbing-wall or obstacle course challenge, Priya taps her AAC button that says, 'One step at a time—ask for a cue.' What makes Priya's phrase a strong self-talk swap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-reteach", title: "Find a phrase that makes the next step possible: another way in",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought","steps"],
@@ -1517,10 +1300,8 @@ const activities: Activity[] = [
   }, [
     "Use the two-question test to check any helpful replacement phrase: (1) Do I actually believe it? (2) Does it tell me ONE concrete thing to try next? 'I am terrible' fails because it shuts doors; 'I will never miss again' fails because nobody believes it! Phrases like 'I haven't nailed this turn yet—let me look one cone ahead' pass both tests because they feel honest AND open the next step. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the two-question test to check any helpful replacement phrase: (1) Do I actually believe it? (2) Does it tell me ONE concrete thing to try next? 'I am terrible' fails because it shuts doors; 'I will never miss again' fails because nobody believes it! Phrases like 'I haven't nailed this turn yet—let me look one cone ahead' pass both tests because they feel honest AND open the next step. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the two-question test to check any helpful replacement phrase: (1) Do I actually believe it? (2) Does it tell me ONE concrete thing to try next? 'I am terrible' fails because it shuts doors; 'I will never miss again' fails because nobody believes it! Phrases like 'I haven't nailed this turn yet—let me look one cone ahead' pass both tests because they feel honest AND open the next step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons mirroring the lesson board while reading aloud; no response is required yet. Say: Use the two-question test to check any helpful replacement phrase: (1) Do I actually believe it? (2) Does it tell me ONE concrete thing to try next? 'I am terrible' fails because it shuts doors; 'I will never miss again' fails because nobody believes it! Phrases like 'I haven't nailed this turn yet—let me look one cone ahead' pass both tests because they feel honest AND open the next step.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-transfer", title: "Find a phrase that makes the next step possible: learning a new instrument",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1531,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "At home, Mateo gets frustrated while practicing a tough new recorder melody and thinks, 'My fingers always mess this up.' Which swap phrase helps him take a productive next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Mateo gets frustrated while practicing a tough new recorder melody and thinks, 'My fingers always mess this up.' Which swap phrase helps him take a productive next step? Answer with a single key word, number, tap, or card choice.",
-    "At home, Mateo gets frustrated while practicing a tough new recorder melody and thinks, 'My fingers always mess this up.' Which swap phrase helps him take a productive next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, at home, Mateo gets frustrated while practicing a tough new recorder melody and thinks, 'My fingers always mess this up.' Which swap phrase helps him take a productive next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-swap-helpful-thought-show", title: "Find a phrase that makes the next step possible: show what you know",
     skillId: S_aivoPhysicalEducation4SwapHelpfulThought, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-swap-helpful-thought","rubric-cards","help-cards"],
@@ -1545,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "In a fictional scenario, Ava misses two overhand wall throws in a row and thinks, 'I can't do anything right today.' Which response replaces that stuck thought with a believable, actionable cue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a fictional scenario, Ava misses two overhand wall throws in a row and thinks, 'I can't do anything right today.' Which response replaces that stuck thought with a believable, actionable cue? Answer with a single key word, number, tap, or card choice.",
-    "In a fictional scenario, Ava misses two overhand wall throws in a row and thinks, 'I can't do anything right today.' Which response replaces that stuck thought with a believable, actionable cue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thought-swap flip cards (Stuck Thought -> Actionable Next-Step Phrase), task scenario cards, and AAC self-talk buttons on the desk, in a fictional scenario, Ava misses two overhand wall throws in a row and thinks, 'I can't do anything right today.' Which response replaces that stuck thought with a believable, actionable cue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-instruction", title: "Fit a snack into a practice-day schedule: worked example",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity","steps"],
@@ -1556,10 +1333,8 @@ const activities: Activity[] = [
   }, [
     "Matching when you eat meals and optional snacks to your activity schedule helps you arrive at practice feeling fueled and comfortable rather than hungry or overly full. A practical rule of thumb is eating a full meal about 2 to 3 hours before vigorous activity, or choosing a lighter, familiar snack—like fruit, crackers, or yogurt—about 45 to 60 minutes before practice begins. If practice moves earlier or later, checking the new clock window and picking an accessible alternate time keeps your stomach comfortable and your energy steady. Follow the worked example step by step; replay or pause any part before continuing.",
     "Matching when you eat meals and optional snacks to your activity schedule helps you arrive at practice feeling fueled and comfortable rather than hungry or overly full. A practical rule of thumb is eating a full meal about 2 to 3 hours before vigorous activity, or choosing a lighter, familiar snack—like fruit, crackers, or yogurt—about 45 to 60 minutes before practice begins. If practice moves earlier or later, checking the new clock window and picking an accessible alternate time keeps your stomach comfortable and your energy steady. Listen or read along; use a key word, tap, or card when ready.",
-    "Matching when you eat meals and optional snacks to your activity schedule helps you arrive at practice feeling fueled and comfortable rather than hungry or overly full. A practical rule of thumb is eating a full meal about 2 to 3 hours before vigorous activity, or choosing a lighter, familiar snack—like fruit, crackers, or yogurt—about 45 to 60 minutes before practice begins. If practice moves earlier or later, checking the new clock window and picking an accessible alternate time keeps your stomach comfortable and your energy steady. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards mirroring the lesson board while reading aloud; no response is required yet. Say: Matching when you eat meals and optional snacks to your activity schedule helps you arrive at practice feeling fueled and comfortable rather than hungry or overly full. A practical rule of thumb is eating a full meal about 2 to 3 hours before vigorous activity, or choosing a lighter, familiar snack—like fruit, crackers, or yogurt—about 45 to 60 minutes before practice begins. If practice moves earlier or later, checking the new clock window and picking an accessible alternate time keeps your stomach comfortable and your energy steady.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-guided", title: "Fit a snack into a practice-day schedule: guided practice",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity","steps"],
@@ -1568,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "Look at Maya's Tuesday schedule: School Lunch (11:45 AM), Dismissal (3:00 PM), Adaptive Swim Practice (4:15 PM), Family Dinner (6:15 PM). When is the most comfortable time for Maya to have an afternoon snack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Maya's Tuesday schedule: School Lunch (11:45 AM), Dismissal (3:00 PM), Adaptive Swim Practice (4:15 PM), Family Dinner (6:15 PM). When is the most comfortable time for Maya to have an afternoon snack? Answer with a single key word, number, tap, or card choice.",
-    "Look at Maya's Tuesday schedule: School Lunch (11:45 AM), Dismissal (3:00 PM), Adaptive Swim Practice (4:15 PM), Family Dinner (6:15 PM). When is the most comfortable time for Maya to have an afternoon snack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, look at Maya's Tuesday schedule: School Lunch (11:45 AM), Dismissal (3:00 PM), Adaptive Swim Practice (4:15 PM), Family Dinner (6:15 PM). When is the most comfortable time for Maya to have an afternoon snack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-independent", title: "Fit a snack into a practice-day schedule: independent check",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity"],
@@ -1581,10 +1354,8 @@ const activities: Activity[] = [
   }, [
     "Why do many athletes prefer a lighter snack about an hour before active play rather than eating a huge, heavy meal five minutes before stepping onto the court? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do many athletes prefer a lighter snack about an hour before active play rather than eating a huge, heavy meal five minutes before stepping onto the court? Answer with a single key word, number, tap, or card choice.",
-    "Why do many athletes prefer a lighter snack about an hour before active play rather than eating a huge, heavy meal five minutes before stepping onto the court? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, why do many athletes prefer a lighter snack about an hour before active play rather than eating a huge, heavy meal five minutes before stepping onto the court? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-match", title: "Fit a snack into a practice-day schedule: sort and match",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity"],
@@ -1599,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Match each practice-day time window to the meal or snack timing choice that fits comfortably. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each practice-day time window to the meal or snack timing choice that fits comfortably. Tap, slide, or name each matching pair.",
-    "Match each practice-day time window to the meal or snack timing choice that fits comfortably. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, match each practice-day time window to the meal or snack timing choice that fits comfortably. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-check", title: "Fit a snack into a practice-day schedule: formative check",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity","rubric-cards"],
@@ -1612,10 +1381,8 @@ const activities: Activity[] = [
   }, [
     "On Thursday, Coach Ramos announces that basketball practice is moving EARLIER—from 4:30 PM to 3:30 PM, right after 3:00 PM dismissal. What is a smart alternate food-timing plan for Thursday? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Thursday, Coach Ramos announces that basketball practice is moving EARLIER—from 4:30 PM to 3:30 PM, right after 3:00 PM dismissal. What is a smart alternate food-timing plan for Thursday? Answer with a single key word, number, tap, or card choice.",
-    "On Thursday, Coach Ramos announces that basketball practice is moving EARLIER—from 4:30 PM to 3:30 PM, right after 3:00 PM dismissal. What is a smart alternate food-timing plan for Thursday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, on Thursday, Coach Ramos announces that basketball practice is moving EARLIER—from 4:30 PM to 3:30 PM, right after 3:00 PM dismissal. What is a smart alternate food-timing plan for Thursday? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-reteach", title: "Fit a snack into a practice-day schedule: another way in",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity","steps"],
@@ -1623,10 +1390,8 @@ const activities: Activity[] = [
   }, [
     "Lay a practice-day clock strip flat on your desk and place a bright cone marker on Practice Start Time. Count backward one hour from that cone—that is your 'Comfort Snack Zone' for a familiar after-school snack! Count backward two to three hours for a full meal like lunch or early dinner. When practice shifts on a rainy day or game day, simply slide the cone to the new start time and pick the backup snack slot that fits what is actually available to you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay a practice-day clock strip flat on your desk and place a bright cone marker on Practice Start Time. Count backward one hour from that cone—that is your 'Comfort Snack Zone' for a familiar after-school snack! Count backward two to three hours for a full meal like lunch or early dinner. When practice shifts on a rainy day or game day, simply slide the cone to the new start time and pick the backup snack slot that fits what is actually available to you. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay a practice-day clock strip flat on your desk and place a bright cone marker on Practice Start Time. Count backward one hour from that cone—that is your 'Comfort Snack Zone' for a familiar after-school snack! Count backward two to three hours for a full meal like lunch or early dinner. When practice shifts on a rainy day or game day, simply slide the cone to the new start time and pick the backup snack slot that fits what is actually available to you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay a practice-day clock strip flat on your desk and place a bright cone marker on Practice Start Time. Count backward one hour from that cone—that is your 'Comfort Snack Zone' for a familiar after-school snack! Count backward two to three hours for a full meal like lunch or early dinner. When practice shifts on a rainy day or game day, simply slide the cone to the new start time and pick the backup snack slot that fits what is actually available to you.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-transfer", title: "Fit a snack into a practice-day schedule: saturday morning tournament",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g4-transfer","band:3-5"],
@@ -1637,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Devon's Saturday wheelchair basketball jamboree starts at 9:30 AM. His family leaves home at 8:45 AM. Which breakfast timing gives him comfortable energy for the 9:30 AM tip-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon's Saturday wheelchair basketball jamboree starts at 9:30 AM. His family leaves home at 8:45 AM. Which breakfast timing gives him comfortable energy for the 9:30 AM tip-off? Answer with a single key word, number, tap, or card choice.",
-    "Devon's Saturday wheelchair basketball jamboree starts at 9:30 AM. His family leaves home at 8:45 AM. Which breakfast timing gives him comfortable energy for the 9:30 AM tip-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, devon's Saturday wheelchair basketball jamboree starts at 9:30 AM. His family leaves home at 8:45 AM. Which breakfast timing gives him comfortable energy for the 9:30 AM tip-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
-  remActivity({
+  ], "3-5", "pe-health-g4", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g4-aivo-physical-education-4-time-food-activity-show", title: "Fit a snack into a practice-day schedule: show what you know",
     skillId: S_aivoPhysicalEducation4TimeFoodActivity, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-time-food-activity","rubric-cards","help-cards"],
@@ -1651,9 +1414,7 @@ const activities: Activity[] = [
   }, [
     "Compare Schedule A (Practice at 4:30 PM) and Schedule B (Practice moved up to 3:15 PM right after school). Which plan matches food timing comfortably to BOTH schedules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Schedule A (Practice at 4:30 PM) and Schedule B (Practice moved up to 3:15 PM right after school). Which plan matches food timing comfortably to BOTH schedules? Answer with a single key word, number, tap, or card choice.",
-    "Compare Schedule A (Practice at 4:30 PM) and Schedule B (Practice moved up to 3:15 PM right after school). Which plan matches food timing comfortably to BOTH schedules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful afternoon practice-day timeline cards (school dismissal, snack window, practice, dinner), comfortable-snack icons, and schedule-shift cards on the desk, compare Schedule A (Practice at 4:30 PM) and Schedule B (Practice moved up to 3:15 PM right after school). Which plan matches food timing comfortably to BOTH schedules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g4"),
+  ], "3-5", "pe-health-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1673,7 +1434,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("PE and Health · Grade 4 · Skill Lessons · Fall 2026", "3-5", "court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards; court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards; zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards"),
+  levelAdaptations: remWaveLevelAdaptations("PE and Health · Grade 4 · Skill Lessons · Fall 2026", "3-5", "court-space diagram boards, colored player magnets, low cones, foam balls, and open-space signal cards; court-zone diagrams, goal cones, safe-distance floor ribbons (arm's-length spacing), and magnetic game boards; zigzag marker cones, basketballs, foam soccer balls, wheelchair lap-control balls, and outside-hand cue cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

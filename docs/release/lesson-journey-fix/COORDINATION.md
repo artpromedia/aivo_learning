@@ -102,7 +102,7 @@ Ask the lead for a number before writing a migration.
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
 | CC9 | S4 | Claude Code | 2 | lead's part done (offline check `9f03bfee`, next-unit fill `c5a209da`, event route `f2e332e0`, publication enqueue `24228251`, identity-svc delivery `80faa328`; family-svc delivery is Devin's `05cef8fd`). Open: Codex's `pacing.plan.rebased` call | `9f03bfee`, `c5a209da`, `f2e332e0`, `80faa328`, `24228251` |
-| CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
+| CC10 | L2, L3 | Codex | 3 | moved to lesson-video-fix CC14 | [Current task board](../lesson-video-fix/COORDINATION.md#task-board) |
 | CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
@@ -781,3 +781,51 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - `5f744a0e` wraps the label in `Text`. The hint test now walks the rendered tree and fails on any string outside a host `Text`; it fails on `View: Get a hint` without the fix. This is Antigravity's file; the owner asked the lead to fix CI failures directly.
 - Not fixed here: in the same run, Android `learner-lesson-complete` waited the full 120 s and ended on staging's `lesson_generation_unavailable` refusal for Nova. That is a server answer from `02923b55`, so the deploy of `fbbe8401` comes before judging it.
 - Commands: `apps/mobile` `npm ci`; `jest` `lessonShellGeneratedWorkspace` 34/34 (33/34 with the fix reverted), all `src/__tests__/components/lesson*` 252/252; `tsc --noEmit` clean; `eslint` on both files: no errors (one existing hooks warning at line 406).
+
+### Claude Code, 2026-12-05 21:10 UTC, mobile lesson flows: generated Studio steps could not be tapped
+
+- Android shard 1 on `ea67918b` (run 47560151551) got both lesson flows past the welcome and the hint, then stalled them for all 40 iterations on a generated "mark" step: a prompt about the corner of a sheet of paper, three options and Send.
+- Cause 1: every control in the generated workspaces (Studio Send, hint, exit, conflict choices, revise, start fresh, and all generated-activity controls) was a `ScanTarget` around `Text`. Without `asChild`, `ScanTarget` renders a `View` with accessibility handlers only, so switch scanning and screen readers could use the controls but a finger press did nothing. A Jest probe confirmed `fireEvent.press` on Send never called `onAnswer`.
+- Cause 2: the options and Send had no contract ids, so a walk had nothing positional to tap.
+- `57ae33c2`:
+  - These controls are now studio `Action`s (Pressables) registered with scanning through `StudioActionScanContext`, with ids `studio-*` and `activity-*`.
+  - `StudioWorkSurface` gives mark options and order tiles the positional ids `studio-option-N` and `studio-tile-N`.
+  - New helper `.maestro/helpers/drive-generated-studio.yaml` picks the first option. After each "not yet" it moves the pick one option down. It taps Send only while Send is enabled, after the docked-bar settle. All three lesson walks call it after the teaching studio.
+  - The id audit and `e2e-coverage` now also read `packages/studio-slices/src/native`, which the app imports.
+- Owners: `apps/mobile` is Antigravity's and `packages/studio-slices` is shared. The owner asked the lead to fix E2E failures directly.
+- Not driven yet: compose, sketch, board and observe Studio tasks have no positional ids, and multi-pick mark tasks are not handled.
+- Commands:
+  - `jest` `lessonShellGeneratedWorkspace`: 37/37. The three new finger-press cases fail without the change.
+  - `jest` on all of `src/__tests__/components`: 2868/2868.
+  - `npm test` (node): 1562/1562. The new walk-simulator case fails when the flow lacks the helper.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint`: no errors (one existing hooks warning).
+
+### Claude Code, 2026-12-06 23:50 UTC, main merged; district journey hygiene race
+
+- `e8d3c21d` merges `main` (#554, the manually dispatched video-worker image supply-chain workflow) into this branch. #551 was behind `main`, and branch protection would not merge it until it was updated. No files overlap.
+- `api-lanes` (and the required `api-e2e` it feeds) failed on `e8d3c21d` in run 47707721337, in the district certification journey:
+  - Attempt 1 ran out of its 180 s budget while the dev server compiled cold routes.
+  - The retry failed the hygiene check on three 404s: district learners, settings and schools.
+- Cause: the hygiene ledger pauses on drill-down subpages and re-arms back on the dashboard, but it judged each response by when it landed. The learners subpage reads those three routes, which the harness deliberately leaves unstubbed. After a client-side `goBack()` its reads can still be in flight, and `waitForLoadState("networkidle")` does not wait for a same-document navigation. On the warm retry they landed after re-arming. Passing runs (`6c5b5c60`, `main` `5d671eff`) made the same 404 requests but caught them while paused.
+- `70f88992`: the ledger records each request issued while armed and judges responses and failures by that. Every request the dashboard issues still counts wherever its response lands, so the gate covers the same surface as before.
+- Owner: `e2e/` is shared harness. The owner asked the lead to fix CI failures directly.
+- Commands:
+  - `npm run typecheck` in `e2e`: clean.
+  - The journey run as CI runs it (stub on 4610, `--project=ui-chromium`, `--repeat-each=3`): 3/3 passed.
+
+### Claude Code, 2026-12-07 00:30 UTC, mobile lesson flows: wrong answer on a generated Studio step
+
+- First device evidence for `57ae33c2`. In iOS shard 1 of run 47707721442 (`e8d3c21d`), `learner-lesson-complete` reached a generated Studio "mark" step in Try Together, tapped `studio-option-0`, and tapped an enabled `studio-send`. The finger-press fix works on a phone.
+- The answer was wrong. The shell then shows its `feedback-retry` banner over the generated step, and the walk's shell-retry block ran in the same pass. That block scrolls, without `optional`, for `lesson-choice-1|lesson-scene-attest|band-check`. A generated step has none of them, so the flow failed with "No visible element found" before `drive-generated-studio.yaml` could move the pick on the next pass.
+- The walk simulator missed this because its generated step did not show `feedback-retry`. With the model corrected, the existing generated-Studio case fails with the device's exact message.
+- Fix:
+  - In all three walks, the shell-retry commands now run only while `generated-studio-workspace-native` is not visible.
+  - The `lesson-chrome` shape test now pins that guard.
+- Commands:
+  - `lesson-walk-sim`: 11/11.
+  - `npm test` (node): 1562/1562.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint` on the changed tests: clean.

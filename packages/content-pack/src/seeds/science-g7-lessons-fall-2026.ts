@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 5 skill(s) in `k12w1-science-k-8`, `ngss-science-3-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -43,8 +42,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-ms-ps2-2-g7", "Forces between interacting objects", "Science · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Forces between interacting objects: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-instruction", title: "Argue and answer back: worked example",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument","steps"],
@@ -53,10 +54,8 @@ const activities: Activity[] = [
   }, [
     "A persuasive Grade 7 scientific argument does more than list one favorable fact—it builds a multi-evidence case AND answers the strongest counterargument honestly. Start with a clear claim, then pair at least two independent lines of empirical evidence (for instance, BOTH peak runoff reduction from 420 to 95 L/min AND sediment reduction from 185 to 34 mg/L). Next, state the opposing concern fairly without distorting it—such as higher upfront price and joint clogging—and rebut it using data rather than insults or dismissal (showing $41,000 in avoided flood repairs outweighs the $28,000 upfront cost and $6,000 ten-year sweeping budget). Follow the worked example step by step; replay or pause any part before continuing.",
     "A persuasive Grade 7 scientific argument does more than list one favorable fact—it builds a multi-evidence case AND answers the strongest counterargument honestly. Start with a clear claim, then pair at least two independent lines of empirical evidence (for instance, BOTH peak runoff reduction from 420 to 95 L/min AND sediment reduction from 185 to 34 mg/L). Next, state the opposing concern fairly without distorting it—such as higher upfront price and joint clogging—and rebut it using data rather than insults or dismissal (showing $41,000 in avoided flood repairs outweighs the $28,000 upfront cost and $6,000 ten-year sweeping budget). Listen or read along; use a key word, tap, or card when ready.",
-    "A persuasive Grade 7 scientific argument does more than list one favorable fact—it builds a multi-evidence case AND answers the strongest counterargument honestly. Start with a clear claim, then pair at least two independent lines of empirical evidence (for instance, BOTH peak runoff reduction from 420 to 95 L/min AND sediment reduction from 185 to 34 mg/L). Next, state the opposing concern fairly without distorting it—such as higher upfront price and joint clogging—and rebut it using data rather than insults or dismissal (showing $41,000 in avoided flood repairs outweighs the $28,000 upfront cost and $6,000 ten-year sweeping budget). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards mirroring the lesson board while reading aloud; no response is required yet. Say: A persuasive Grade 7 scientific argument does more than list one favorable fact—it builds a multi-evidence case AND answers the strongest counterargument honestly. Start with a clear claim, then pair at least two independent lines of empirical evidence (for instance, BOTH peak runoff reduction from 420 to 95 L/min AND sediment reduction from 185 to 34 mg/L). Next, state the opposing concern fairly without distorting it—such as higher upfront price and joint clogging—and rebut it using data rather than insults or dismissal (showing $41,000 in avoided flood repairs outweighs the $28,000 upfront cost and $6,000 ten-year sweeping budget).",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-guided", title: "Argue and answer back: guided practice",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument","steps"],
@@ -66,10 +65,8 @@ const activities: Activity[] = [
   }, [
     "Using the Oakridge Middle School Athletic Field Runoff Study, which written argument combines two distinct pieces of evidence AND directly answers the facilities manager's counterargument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Oakridge Middle School Athletic Field Runoff Study, which written argument combines two distinct pieces of evidence AND directly answers the facilities manager's counterargument? Answer with a single key word, number, tap, or card choice.",
-    "Using the Oakridge Middle School Athletic Field Runoff Study, which written argument combines two distinct pieces of evidence AND directly answers the facilities manager's counterargument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, using the Oakridge Middle School Athletic Field Runoff Study, which written argument combines two distinct pieces of evidence AND directly answers the facilities manager's counterargument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-independent", title: "Argue and answer back: independent check",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument"],
@@ -79,10 +76,8 @@ const activities: Activity[] = [
   }, [
     "A town debates installing motion-dimming LED streetlights along a riverfront trail. Data show LEDs cut energy use 58% and reduce moth deaths near the stream by 64%. A resident argues that dimmed streets could make evening cyclists harder to spot. Which rebuttal addresses that counterargument effectively with evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town debates installing motion-dimming LED streetlights along a riverfront trail. Data show LEDs cut energy use 58% and reduce moth deaths near the stream by 64%. A resident argues that dimmed streets could make evening cyclists harder to spot. Which rebuttal addresses that counterargument effectively with evidence? Answer with a single key word, number, tap, or card choice.",
-    "A town debates installing motion-dimming LED streetlights along a riverfront trail. Data show LEDs cut energy use 58% and reduce moth deaths near the stream by 64%. A resident argues that dimmed streets could make evening cyclists harder to spot. Which rebuttal addresses that counterargument effectively with evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, a town debates installing motion-dimming LED streetlights along a riverfront trail. Data show LEDs cut energy use 58% and reduce moth deaths near the stream by 64%. A resident argues that dimmed streets could make evening cyclists harder to spot. Which rebuttal addresses that counterargument effectively with evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-match", title: "Argue and answer back: sort and match",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument"],
@@ -97,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Match each excerpt from a middle-school lab argument to the structural component it fulfills. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each excerpt from a middle-school lab argument to the structural component it fulfills. Tap, slide, or name each matching pair.",
-    "Match each excerpt from a middle-school lab argument to the structural component it fulfills. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, match each excerpt from a middle-school lab argument to the structural component it fulfills. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-check", title: "Argue and answer back: formative check",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument","rubric-cards"],
@@ -110,10 +103,8 @@ const activities: Activity[] = [
   }, [
     "Why does addressing a real counterargument with data make a scientific argument STRONGER rather than weaker? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does addressing a real counterargument with data make a scientific argument STRONGER rather than weaker? Answer with a single key word, number, tap, or card choice.",
-    "Why does addressing a real counterargument with data make a scientific argument STRONGER rather than weaker? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, why does addressing a real counterargument with data make a scientific argument STRONGER rather than weaker? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-reteach", title: "Argue and answer back: another way in",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument","steps"],
@@ -122,10 +113,8 @@ const activities: Activity[] = [
   }, [
     "Build every Grade 7 argument with a four-brick checklist: Brick 1 = Clear Claim. Brick 2 = First Empirical Evidence (specific measurement). Brick 3 = Second Independent Evidence (a second measurement or variable). Brick 4 = Counterargument + Rebuttal ('Although critics point out X, data Y show...'). Watch out for two common traps: repeating the same measurement twice instead of giving two distinct facts, or mocking a critic's concern instead of answering it with evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build every Grade 7 argument with a four-brick checklist: Brick 1 = Clear Claim. Brick 2 = First Empirical Evidence (specific measurement). Brick 3 = Second Independent Evidence (a second measurement or variable). Brick 4 = Counterargument + Rebuttal ('Although critics point out X, data Y show...'). Watch out for two common traps: repeating the same measurement twice instead of giving two distinct facts, or mocking a critic's concern instead of answering it with evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Build every Grade 7 argument with a four-brick checklist: Brick 1 = Clear Claim. Brick 2 = First Empirical Evidence (specific measurement). Brick 3 = Second Independent Evidence (a second measurement or variable). Brick 4 = Counterargument + Rebuttal ('Although critics point out X, data Y show...'). Watch out for two common traps: repeating the same measurement twice instead of giving two distinct facts, or mocking a critic's concern instead of answering it with evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards mirroring the lesson board while reading aloud; no response is required yet. Say: Build every Grade 7 argument with a four-brick checklist: Brick 1 = Clear Claim. Brick 2 = First Empirical Evidence (specific measurement). Brick 3 = Second Independent Evidence (a second measurement or variable). Brick 4 = Counterargument + Rebuttal ('Although critics point out X, data Y show...'). Watch out for two common traps: repeating the same measurement twice instead of giving two distinct facts, or mocking a critic's concern instead of answering it with evidence.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-transfer", title: "Argue and answer back: district solar-canopy board hearing",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g7-transfer","band:6-8"],
@@ -136,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Students propose shading the school parking lot with solar canopies: Data 1 shows panels supply 42% of school electricity; Data 2 shows shaded asphalt stays 14 C cooler in August. Critics worry winter snow could block panels. Which statement completes a strong multi-evidence argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students propose shading the school parking lot with solar canopies: Data 1 shows panels supply 42% of school electricity; Data 2 shows shaded asphalt stays 14 C cooler in August. Critics worry winter snow could block panels. Which statement completes a strong multi-evidence argument? Answer with a single key word, number, tap, or card choice.",
-    "Students propose shading the school parking lot with solar canopies: Data 1 shows panels supply 42% of school electricity; Data 2 shows shaded asphalt stays 14 C cooler in August. Critics worry winter snow could block panels. Which statement completes a strong multi-evidence argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, students propose shading the school parking lot with solar canopies: Data 1 shows panels supply 42% of school electricity; Data 2 shows shaded asphalt stays 14 C cooler in August. Critics worry winter snow could block panels. Which statement completes a strong multi-evidence argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-argue-with-counterargument-show", title: "Argue and answer back: show what you know",
     skillId: S_aivoScience7ArgueWithCounterargument, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-7-argue-with-counterargument","rubric-cards","help-cards"],
@@ -150,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "A science club advocates replacing single-use plastic lab pipettes with reusable glass pipettes. Evidence A: cuts plastic waste by 1,800 pipettes/semester. Evidence B: lowers 3-year supply cost from $640 to $210. Counterargument: glass pipettes can break and need washing. Which written argument fulfills every Grade 7 criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science club advocates replacing single-use plastic lab pipettes with reusable glass pipettes. Evidence A: cuts plastic waste by 1,800 pipettes/semester. Evidence B: lowers 3-year supply cost from $640 to $210. Counterargument: glass pipettes can break and need washing. Which written argument fulfills every Grade 7 criterion? Answer with a single key word, number, tap, or card choice.",
-    "A science club advocates replacing single-use plastic lab pipettes with reusable glass pipettes. Evidence A: cuts plastic waste by 1,800 pipettes/semester. Evidence B: lowers 3-year supply cost from $640 to $210. Counterargument: glass pipettes can break and need washing. Which written argument fulfills every Grade 7 criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards on the desk, a science club advocates replacing single-use plastic lab pipettes with reusable glass pipettes. Evidence A: cuts plastic waste by 1,800 pipettes/semester. Evidence B: lowers 3-year supply cost from $640 to $210. Counterargument: glass pipettes can break and need washing. Which written argument fulfills every Grade 7 criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-instruction", title: "How many trials is enough?: worked example",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls","steps"],
@@ -162,10 +147,8 @@ const activities: Activity[] = [
   }, [
     "Designing a trustworthy middle-school investigation requires two deliberate choices: locking down controlled variables and justifying how many trials you run. Controlled variables are every factor besides your independent variable that could skew measurements—such as drop height, parachute mass, or room temperature. Trial count is never a random guess like 'always do three.' Look at the Pilot Log: when a digital photogate shows tiny 0.01 s spread, 3–5 trials give a razor-sharp mean; when air drafts and handheld timing cause a 0.9 s spread—or biological traits vary from seed to seed—you need more trials (such as 8–10 drops or 30+ seeds) so random outliers do not distort your average. Follow the worked example step by step; replay or pause any part before continuing.",
     "Designing a trustworthy middle-school investigation requires two deliberate choices: locking down controlled variables and justifying how many trials you run. Controlled variables are every factor besides your independent variable that could skew measurements—such as drop height, parachute mass, or room temperature. Trial count is never a random guess like 'always do three.' Look at the Pilot Log: when a digital photogate shows tiny 0.01 s spread, 3–5 trials give a razor-sharp mean; when air drafts and handheld timing cause a 0.9 s spread—or biological traits vary from seed to seed—you need more trials (such as 8–10 drops or 30+ seeds) so random outliers do not distort your average. Listen or read along; use a key word, tap, or card when ready.",
-    "Designing a trustworthy middle-school investigation requires two deliberate choices: locking down controlled variables and justifying how many trials you run. Controlled variables are every factor besides your independent variable that could skew measurements—such as drop height, parachute mass, or room temperature. Trial count is never a random guess like 'always do three.' Look at the Pilot Log: when a digital photogate shows tiny 0.01 s spread, 3–5 trials give a razor-sharp mean; when air drafts and handheld timing cause a 0.9 s spread—or biological traits vary from seed to seed—you need more trials (such as 8–10 drops or 30+ seeds) so random outliers do not distort your average. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts mirroring the lesson board while reading aloud; no response is required yet. Say: Designing a trustworthy middle-school investigation requires two deliberate choices: locking down controlled variables and justifying how many trials you run. Controlled variables are every factor besides your independent variable that could skew measurements—such as drop height, parachute mass, or room temperature. Trial count is never a random guess like 'always do three.' Look at the Pilot Log: when a digital photogate shows tiny 0.01 s spread, 3–5 trials give a razor-sharp mean; when air drafts and handheld timing cause a 0.9 s spread—or biological traits vary from seed to seed—you need more trials (such as 8–10 drops or 30+ seeds) so random outliers do not distort your average.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-guided", title: "How many trials is enough?: guided practice",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls","steps"],
@@ -175,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Compare Pilot A and Pilot B in the Trial-Spread Pilot Log. Why does Pilot B require significantly more repeated trials per parachute design than Pilot A requires per pendulum length? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Pilot A and Pilot B in the Trial-Spread Pilot Log. Why does Pilot B require significantly more repeated trials per parachute design than Pilot A requires per pendulum length? Answer with a single key word, number, tap, or card choice.",
-    "Compare Pilot A and Pilot B in the Trial-Spread Pilot Log. Why does Pilot B require significantly more repeated trials per parachute design than Pilot A requires per pendulum length? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, compare Pilot A and Pilot B in the Trial-Spread Pilot Log. Why does Pilot B require significantly more repeated trials per parachute design than Pilot A requires per pendulum length? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-independent", title: "How many trials is enough?: independent check",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls"],
@@ -188,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "A student tests how blade pitch angle (15, 30, 45 degrees) affects model wind-turbine voltage output. Which plan controls confounding variables properly AND justifies an appropriate trial count? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests how blade pitch angle (15, 30, 45 degrees) affects model wind-turbine voltage output. Which plan controls confounding variables properly AND justifies an appropriate trial count? Answer with a single key word, number, tap, or card choice.",
-    "A student tests how blade pitch angle (15, 30, 45 degrees) affects model wind-turbine voltage output. Which plan controls confounding variables properly AND justifies an appropriate trial count? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, a student tests how blade pitch angle (15, 30, 45 degrees) affects model wind-turbine voltage output. Which plan controls confounding variables properly AND justifies an appropriate trial count? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-match", title: "How many trials is enough?: sort and match",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls"],
@@ -206,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "Match each experimental-design choice to the scientific reason that justifies it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each experimental-design choice to the scientific reason that justifies it. Tap, slide, or name each matching pair.",
-    "Match each experimental-design choice to the scientific reason that justifies it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, match each experimental-design choice to the scientific reason that justifies it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-check", title: "How many trials is enough?: formative check",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls","rubric-cards"],
@@ -219,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "During a friction test pulling a shoe across tile with a spring scale, a lab pair records Trial 1 = 3.2 N and Trial 2 = 4.9 N. Their partner says, 'Two trials are plenty—let's average 4.05 N and move on.' What is the strongest scientific objection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a friction test pulling a shoe across tile with a spring scale, a lab pair records Trial 1 = 3.2 N and Trial 2 = 4.9 N. Their partner says, 'Two trials are plenty—let's average 4.05 N and move on.' What is the strongest scientific objection? Answer with a single key word, number, tap, or card choice.",
-    "During a friction test pulling a shoe across tile with a spring scale, a lab pair records Trial 1 = 3.2 N and Trial 2 = 4.9 N. Their partner says, 'Two trials are plenty—let's average 4.05 N and move on.' What is the strongest scientific objection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, during a friction test pulling a shoe across tile with a spring scale, a lab pair records Trial 1 = 3.2 N and Trial 2 = 4.9 N. Their partner says, 'Two trials are plenty—let's average 4.05 N and move on.' What is the strongest scientific objection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-reteach", title: "How many trials is enough?: another way in",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls","steps"],
@@ -231,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "When planning an investigation, answer two audit questions before touching lab gear: (1) Control Check—what 3–4 factors could secretly push my measurement up or down if I let them drift? Lock every single one constant! (2) Trial-Count Justification—how noisy is my measurement? Low-noise digital sensors need fewer trials (3–5); noisy mechanical drops, human reaction timing, or living organisms need more trials (8–10 runs or 20–30 organisms per group) so one lucky or unlucky outlier never hijacks your conclusion. Follow the worked example step by step; replay or pause any part before continuing.",
     "When planning an investigation, answer two audit questions before touching lab gear: (1) Control Check—what 3–4 factors could secretly push my measurement up or down if I let them drift? Lock every single one constant! (2) Trial-Count Justification—how noisy is my measurement? Low-noise digital sensors need fewer trials (3–5); noisy mechanical drops, human reaction timing, or living organisms need more trials (8–10 runs or 20–30 organisms per group) so one lucky or unlucky outlier never hijacks your conclusion. Listen or read along; use a key word, tap, or card when ready.",
-    "When planning an investigation, answer two audit questions before touching lab gear: (1) Control Check—what 3–4 factors could secretly push my measurement up or down if I let them drift? Lock every single one constant! (2) Trial-Count Justification—how noisy is my measurement? Low-noise digital sensors need fewer trials (3–5); noisy mechanical drops, human reaction timing, or living organisms need more trials (8–10 runs or 20–30 organisms per group) so one lucky or unlucky outlier never hijacks your conclusion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts mirroring the lesson board while reading aloud; no response is required yet. Say: When planning an investigation, answer two audit questions before touching lab gear: (1) Control Check—what 3–4 factors could secretly push my measurement up or down if I let them drift? Lock every single one constant! (2) Trial-Count Justification—how noisy is my measurement? Low-noise digital sensors need fewer trials (3–5); noisy mechanical drops, human reaction timing, or living organisms need more trials (8–10 runs or 20–30 organisms per group) so one lucky or unlucky outlier never hijacks your conclusion.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-transfer", title: "How many trials is enough?: water-filter durability testing",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g7-transfer","band:6-8"],
@@ -245,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "An engineering team tests whether sand depth (5 cm, 10 cm, 15 cm) improves muddy-water clarity measured in NTU. Pilot pours through 10 cm sand gave 24 NTU, 26 NTU, and 38 NTU when mud settled unevenly in the pitcher. Which investigation plan is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineering team tests whether sand depth (5 cm, 10 cm, 15 cm) improves muddy-water clarity measured in NTU. Pilot pours through 10 cm sand gave 24 NTU, 26 NTU, and 38 NTU when mud settled unevenly in the pitcher. Which investigation plan is strongest? Answer with a single key word, number, tap, or card choice.",
-    "An engineering team tests whether sand depth (5 cm, 10 cm, 15 cm) improves muddy-water clarity measured in NTU. Pilot pours through 10 cm sand gave 24 NTU, 26 NTU, and 38 NTU when mud settled unevenly in the pitcher. Which investigation plan is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, an engineering team tests whether sand depth (5 cm, 10 cm, 15 cm) improves muddy-water clarity measured in NTU. Pilot pours through 10 cm sand gave 24 NTU, 26 NTU, and 38 NTU when mud settled unevenly in the pitcher. Which investigation plan is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-justify-trials-and-controls-show", title: "How many trials is enough?: show what you know",
     skillId: S_aivoScience7JustifyTrialsAndControls, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-7-justify-trials-and-controls","rubric-cards","help-cards"],
@@ -259,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "You must design a lab testing how rubber-band launch stretch (4 cm, 8 cm, 12 cm) changes foam-glider flight distance in a gym. Early test flights at 8 cm varied by +/- 0.8 m from tiny launch-angle wobbles. Which plan states proper controls AND scientifically justifies its trial count? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You must design a lab testing how rubber-band launch stretch (4 cm, 8 cm, 12 cm) changes foam-glider flight distance in a gym. Early test flights at 8 cm varied by +/- 0.8 m from tiny launch-angle wobbles. Which plan states proper controls AND scientifically justifies its trial count? Answer with a single key word, number, tap, or card choice.",
-    "You must design a lab testing how rubber-band launch stretch (4 cm, 8 cm, 12 cm) changes foam-glider flight distance in a gym. Early test flights at 8 cm varied by +/- 0.8 m from tiny launch-angle wobbles. Which plan states proper controls AND scientifically justifies its trial count? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts on the desk, you must design a lab testing how rubber-band launch stretch (4 cm, 8 cm, 12 cm) changes foam-glider flight distance in a gym. Early test flights at 8 cm varied by +/- 0.8 m from tiny launch-angle wobbles. Which plan states proper controls AND scientifically justifies its trial count? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-instruction", title: "Where the model breaks: worked example",
     skillId: S_aivoScience7TestModelLimits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-test-model-limits","steps"],
@@ -271,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "Every scientific model simplifies reality by making assumptions—and knowing where a model breaks down is just as important as knowing where it works. Testing a model means pitting its predictions against brand-new measurements it has never seen. Look at the Simple Linear Cooling Model: for the first 3–5 minutes, subtracting 4 C per minute matches the real mug within about 1–2 C. By 15 and 25 minutes, however, the linear model fails badly—even predicting tea will freeze at -10 C inside a warm 22 C room! Why did it break? Because real cooling slows down as the temperature gap between tea and room air shrinks, asymptotically approaching 22 C. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every scientific model simplifies reality by making assumptions—and knowing where a model breaks down is just as important as knowing where it works. Testing a model means pitting its predictions against brand-new measurements it has never seen. Look at the Simple Linear Cooling Model: for the first 3–5 minutes, subtracting 4 C per minute matches the real mug within about 1–2 C. By 15 and 25 minutes, however, the linear model fails badly—even predicting tea will freeze at -10 C inside a warm 22 C room! Why did it break? Because real cooling slows down as the temperature gap between tea and room air shrinks, asymptotically approaching 22 C. Listen or read along; use a key word, tap, or card when ready.",
-    "Every scientific model simplifies reality by making assumptions—and knowing where a model breaks down is just as important as knowing where it works. Testing a model means pitting its predictions against brand-new measurements it has never seen. Look at the Simple Linear Cooling Model: for the first 3–5 minutes, subtracting 4 C per minute matches the real mug within about 1–2 C. By 15 and 25 minutes, however, the linear model fails badly—even predicting tea will freeze at -10 C inside a warm 22 C room! Why did it break? Because real cooling slows down as the temperature gap between tea and room air shrinks, asymptotically approaching 22 C. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Every scientific model simplifies reality by making assumptions—and knowing where a model breaks down is just as important as knowing where it works. Testing a model means pitting its predictions against brand-new measurements it has never seen. Look at the Simple Linear Cooling Model: for the first 3–5 minutes, subtracting 4 C per minute matches the real mug within about 1–2 C. By 15 and 25 minutes, however, the linear model fails badly—even predicting tea will freeze at -10 C inside a warm 22 C room! Why did it break? Because real cooling slows down as the temperature gap between tea and room air shrinks, asymptotically approaching 22 C.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-guided", title: "Where the model breaks: guided practice",
     skillId: S_aivoScience7TestModelLimits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-test-model-limits","steps"],
@@ -284,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Simple Linear Cooling Model Test table. Which statement accurately maps both where the student's model succeeds AND where it breaks down against the new measurements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Simple Linear Cooling Model Test table. Which statement accurately maps both where the student's model succeeds AND where it breaks down against the new measurements? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Simple Linear Cooling Model Test table. Which statement accurately maps both where the student's model succeeds AND where it breaks down against the new measurements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, examine the Simple Linear Cooling Model Test table. Which statement accurately maps both where the student's model succeeds AND where it breaks down against the new measurements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-independent", title: "Where the model breaks: independent check",
     skillId: S_aivoScience7TestModelLimits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-test-model-limits"],
@@ -297,10 +262,8 @@ const activities: Activity[] = [
   }, [
     "A wooden ball-and-stick model of a water molecule (H2O) accurately shows the 2:1 hydrogen-to-oxygen ratio and bent ~104.5-degree shape. When tested against new data showing ice floats on liquid water and dissolves table salt via partial electric charges, where does the wooden ball-and-stick model break down? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wooden ball-and-stick model of a water molecule (H2O) accurately shows the 2:1 hydrogen-to-oxygen ratio and bent ~104.5-degree shape. When tested against new data showing ice floats on liquid water and dissolves table salt via partial electric charges, where does the wooden ball-and-stick model break down? Answer with a single key word, number, tap, or card choice.",
-    "A wooden ball-and-stick model of a water molecule (H2O) accurately shows the 2:1 hydrogen-to-oxygen ratio and bent ~104.5-degree shape. When tested against new data showing ice floats on liquid water and dissolves table salt via partial electric charges, where does the wooden ball-and-stick model break down? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, a wooden ball-and-stick model of a water molecule (H2O) accurately shows the 2:1 hydrogen-to-oxygen ratio and bent ~104.5-degree shape. When tested against new data showing ice floats on liquid water and dissolves table salt via partial electric charges, where does the wooden ball-and-stick model break down? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-match", title: "Where the model breaks: sort and match",
     skillId: S_aivoScience7TestModelLimits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-7-test-model-limits"],
@@ -315,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Match each classic middle-school scientific model to the boundary or regime where it breaks down. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classic middle-school scientific model to the boundary or regime where it breaks down. Tap, slide, or name each matching pair.",
-    "Match each classic middle-school scientific model to the boundary or regime where it breaks down. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, match each classic middle-school scientific model to the boundary or regime where it breaks down. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-check", title: "Where the model breaks: formative check",
     skillId: S_aivoScience7TestModelLimits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-7-test-model-limits","rubric-cards"],
@@ -328,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "An ecologist's simple model predicts algae biomass increases by +15 mg/L for every +1 mg/L of added phosphorus. New pond tests match closely from 0 to 4 mg/L phosphorus, yet at 6, 8, and 10 mg/L phosphorus, algae biomass plateaus flat at 60 mg/L. What model limit did the new data uncover? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An ecologist's simple model predicts algae biomass increases by +15 mg/L for every +1 mg/L of added phosphorus. New pond tests match closely from 0 to 4 mg/L phosphorus, yet at 6, 8, and 10 mg/L phosphorus, algae biomass plateaus flat at 60 mg/L. What model limit did the new data uncover? Answer with a single key word, number, tap, or card choice.",
-    "An ecologist's simple model predicts algae biomass increases by +15 mg/L for every +1 mg/L of added phosphorus. New pond tests match closely from 0 to 4 mg/L phosphorus, yet at 6, 8, and 10 mg/L phosphorus, algae biomass plateaus flat at 60 mg/L. What model limit did the new data uncover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, an ecologist's simple model predicts algae biomass increases by +15 mg/L for every +1 mg/L of added phosphorus. New pond tests match closely from 0 to 4 mg/L phosphorus, yet at 6, 8, and 10 mg/L phosphorus, algae biomass plateaus flat at 60 mg/L. What model limit did the new data uncover? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-reteach", title: "Where the model breaks: another way in",
     skillId: S_aivoScience7TestModelLimits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-7-test-model-limits","steps"],
@@ -340,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating ANY model against fresh data, run a two-part diagnostic: (1) Valid Zone—in which range of inputs do model predictions stay close to measured data? (2) Breakdown Zone—where do residuals (Model minus Measured) grow large or violate a physical law, like tea cooling below room temperature or bacteria outgrowing Earth's mass? Naming the broken hidden assumption—constant cooling rate, unlimited food, zero friction—tells scientists exactly how to build a stronger Version 2 model. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating ANY model against fresh data, run a two-part diagnostic: (1) Valid Zone—in which range of inputs do model predictions stay close to measured data? (2) Breakdown Zone—where do residuals (Model minus Measured) grow large or violate a physical law, like tea cooling below room temperature or bacteria outgrowing Earth's mass? Naming the broken hidden assumption—constant cooling rate, unlimited food, zero friction—tells scientists exactly how to build a stronger Version 2 model. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating ANY model against fresh data, run a two-part diagnostic: (1) Valid Zone—in which range of inputs do model predictions stay close to measured data? (2) Breakdown Zone—where do residuals (Model minus Measured) grow large or violate a physical law, like tea cooling below room temperature or bacteria outgrowing Earth's mass? Naming the broken hidden assumption—constant cooling rate, unlimited food, zero friction—tells scientists exactly how to build a stronger Version 2 model. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating ANY model against fresh data, run a two-part diagnostic: (1) Valid Zone—in which range of inputs do model predictions stay close to measured data? (2) Breakdown Zone—where do residuals (Model minus Measured) grow large or violate a physical law, like tea cooling below room temperature or bacteria outgrowing Earth's mass? Naming the broken hidden assumption—constant cooling rate, unlimited food, zero friction—tells scientists exactly how to build a stronger Version 2 model.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-transfer", title: "Where the model breaks: city bike-share demand model",
     skillId: S_aivoScience7TestModelLimits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g7-transfer","band:6-8"],
@@ -354,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "A student builds a weather model predicting daily bike-share rentals rise by +40 rides for every +1 C increase in daytime temperature. Tested against unseen July data, the model predicts well from 8 C to 26 C, then wildly overpredicts during a 39 C heat wave when rentals actually plunged 50%. What should the report conclude? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds a weather model predicting daily bike-share rentals rise by +40 rides for every +1 C increase in daytime temperature. Tested against unseen July data, the model predicts well from 8 C to 26 C, then wildly overpredicts during a 39 C heat wave when rentals actually plunged 50%. What should the report conclude? Answer with a single key word, number, tap, or card choice.",
-    "A student builds a weather model predicting daily bike-share rentals rise by +40 rides for every +1 C increase in daytime temperature. Tested against unseen July data, the model predicts well from 8 C to 26 C, then wildly overpredicts during a 39 C heat wave when rentals actually plunged 50%. What should the report conclude? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, a student builds a weather model predicting daily bike-share rentals rise by +40 rides for every +1 C increase in daytime temperature. Tested against unseen July data, the model predicts well from 8 C to 26 C, then wildly overpredicts during a 39 C heat wave when rentals actually plunged 50%. What should the report conclude? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-aivo-science-7-test-model-limits-show", title: "Where the model breaks: show what you know",
     skillId: S_aivoScience7TestModelLimits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-7-test-model-limits","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "A physics app models falling objects using pure free fall (Distance = 4.9 t^2, assuming zero air drag). Unseen drop data from a 45 m tower show a dense bowling ball lands in 3.04 s (model predicts 3.03 s), while an open coffee filter lands in 16.8 s (model predicts 3.03 s). Which evaluation maps the model's strengths and limits accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A physics app models falling objects using pure free fall (Distance = 4.9 t^2, assuming zero air drag). Unseen drop data from a 45 m tower show a dense bowling ball lands in 3.04 s (model predicts 3.03 s), while an open coffee filter lands in 16.8 s (model predicts 3.03 s). Which evaluation maps the model's strengths and limits accurately? Answer with a single key word, number, tap, or card choice.",
-    "A physics app models falling objects using pure free fall (Distance = 4.9 t^2, assuming zero air drag). Unseen drop data from a 45 m tower show a dense bowling ball lands in 3.04 s (model predicts 3.03 s), while an open coffee filter lands in 16.8 s (model predicts 3.03 s). Which evaluation maps the model's strengths and limits accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists on the desk, a physics app models falling objects using pure free fall (Distance = 4.9 t^2, assuming zero air drag). Unseen drop data from a 45 m tower show a dense bowling ball lands in 3.04 s (model predicts 3.03 s), while an open coffee filter lands in 16.8 s (model predicts 3.03 s). Which evaluation maps the model's strengths and limits accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-instruction", title: "Ecosystem disruption: worked example",
     skillId: S_ngssMsLs24G7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-4-g7","steps"],
@@ -380,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "An ecosystem is an interconnected web of physical (abiotic) components—such as water flow, temperature, pH, sunlight, and sediment—and biological (biotic) components, including producers, consumers, decomposers, and invasive species. Changing even a single physical or biological component ripples across multiple populations. In the Clearwater River survey, removing one physical barrier (the dam) dropped water temperature from 24 C to 17 C and restored fish migration; returning shad then carried native mussel larvae upstream, boosting mussel density more than fivefold while cool fast-flowing riffles shrank stagnant-water carp populations. Follow the worked example step by step; replay or pause any part before continuing.",
     "An ecosystem is an interconnected web of physical (abiotic) components—such as water flow, temperature, pH, sunlight, and sediment—and biological (biotic) components, including producers, consumers, decomposers, and invasive species. Changing even a single physical or biological component ripples across multiple populations. In the Clearwater River survey, removing one physical barrier (the dam) dropped water temperature from 24 C to 17 C and restored fish migration; returning shad then carried native mussel larvae upstream, boosting mussel density more than fivefold while cool fast-flowing riffles shrank stagnant-water carp populations. Listen or read along; use a key word, tap, or card when ready.",
-    "An ecosystem is an interconnected web of physical (abiotic) components—such as water flow, temperature, pH, sunlight, and sediment—and biological (biotic) components, including producers, consumers, decomposers, and invasive species. Changing even a single physical or biological component ripples across multiple populations. In the Clearwater River survey, removing one physical barrier (the dam) dropped water temperature from 24 C to 17 C and restored fish migration; returning shad then carried native mussel larvae upstream, boosting mussel density more than fivefold while cool fast-flowing riffles shrank stagnant-water carp populations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards mirroring the lesson board while reading aloud; no response is required yet. Say: An ecosystem is an interconnected web of physical (abiotic) components—such as water flow, temperature, pH, sunlight, and sediment—and biological (biotic) components, including producers, consumers, decomposers, and invasive species. Changing even a single physical or biological component ripples across multiple populations. In the Clearwater River survey, removing one physical barrier (the dam) dropped water temperature from 24 C to 17 C and restored fish migration; returning shad then carried native mussel larvae upstream, boosting mussel density more than fivefold while cool fast-flowing riffles shrank stagnant-water carp populations.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-guided", title: "Ecosystem disruption: guided practice",
     skillId: S_ngssMsLs24G7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-4-g7","steps"],
@@ -393,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Use the Clearwater River Dam-Removal & Mussel Survey. Which empirical argument best shows how changing a physical component rippled through biological populations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Clearwater River Dam-Removal & Mussel Survey. Which empirical argument best shows how changing a physical component rippled through biological populations? Answer with a single key word, number, tap, or card choice.",
-    "Use the Clearwater River Dam-Removal & Mussel Survey. Which empirical argument best shows how changing a physical component rippled through biological populations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, use the Clearwater River Dam-Removal & Mussel Survey. Which empirical argument best shows how changing a physical component rippled through biological populations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-independent", title: "Ecosystem disruption: independent check",
     skillId: S_ngssMsLs24G7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-4-g7"],
@@ -406,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "On an Alaskan rocky reef, disease wipes out 85% of predatory sea stars (a biological change). Within two years, sea-urchin populations triple and kelp forest cover plunges by 70%, reducing shelter for juvenile rockfish. Which ecosystem-disruption argument fits this empirical pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On an Alaskan rocky reef, disease wipes out 85% of predatory sea stars (a biological change). Within two years, sea-urchin populations triple and kelp forest cover plunges by 70%, reducing shelter for juvenile rockfish. Which ecosystem-disruption argument fits this empirical pattern? Answer with a single key word, number, tap, or card choice.",
-    "On an Alaskan rocky reef, disease wipes out 85% of predatory sea stars (a biological change). Within two years, sea-urchin populations triple and kelp forest cover plunges by 70%, reducing shelter for juvenile rockfish. Which ecosystem-disruption argument fits this empirical pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, on an Alaskan rocky reef, disease wipes out 85% of predatory sea stars (a biological change). Within two years, sea-urchin populations triple and kelp forest cover plunges by 70%, reducing shelter for juvenile rockfish. Which ecosystem-disruption argument fits this empirical pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-match", title: "Ecosystem disruption: sort and match",
     skillId: S_ngssMsLs24G7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-4-g7"],
@@ -424,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "Sort each ecosystem disturbance into Physical (abiotic) component change or Biological (biotic) component change. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each ecosystem disturbance into Physical (abiotic) component change or Biological (biotic) component change. Tap, slide, or name each matching pair.",
-    "Sort each ecosystem disturbance into Physical (abiotic) component change or Biological (biotic) component change. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, sort each ecosystem disturbance into Physical (abiotic) component change or Biological (biotic) component change. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-check", title: "Ecosystem disruption: formative check",
     skillId: S_ngssMsLs24G7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-4-g7","rubric-cards"],
@@ -437,10 +382,8 @@ const activities: Activity[] = [
   }, [
     "A student claims that after a severe wildfire clears mature pines from a hillside, EVERY animal population in the forest must decline for decades. Which ecological evidence challenges that overgeneralization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student claims that after a severe wildfire clears mature pines from a hillside, EVERY animal population in the forest must decline for decades. Which ecological evidence challenges that overgeneralization? Answer with a single key word, number, tap, or card choice.",
-    "A student claims that after a severe wildfire clears mature pines from a hillside, EVERY animal population in the forest must decline for decades. Which ecological evidence challenges that overgeneralization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, a student claims that after a severe wildfire clears mature pines from a hillside, EVERY animal population in the forest must decline for decades. Which ecological evidence challenges that overgeneralization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-reteach", title: "Ecosystem disruption: another way in",
     skillId: S_ngssMsLs24G7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ls2-4-g7","steps"],
@@ -449,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "When arguing how an ecosystem disruption affects populations, trace the chain step by step: Disturbance (Physical or Biological?) -> Direct Population Effect -> Indirect Ripple Effect. Remember two key middle-school insights: (1) Changing an abiotic condition like temperature, salinity, or a river barrier changes which species thrive; (2) A disruption rarely affects every species identically—winners and losers emerge (just as dam removal boosted native shad and mussels while shrinking stagnant-water carp). Cite before-and-after population numbers at every link! Follow the worked example step by step; replay or pause any part before continuing.",
     "When arguing how an ecosystem disruption affects populations, trace the chain step by step: Disturbance (Physical or Biological?) -> Direct Population Effect -> Indirect Ripple Effect. Remember two key middle-school insights: (1) Changing an abiotic condition like temperature, salinity, or a river barrier changes which species thrive; (2) A disruption rarely affects every species identically—winners and losers emerge (just as dam removal boosted native shad and mussels while shrinking stagnant-water carp). Cite before-and-after population numbers at every link! Listen or read along; use a key word, tap, or card when ready.",
-    "When arguing how an ecosystem disruption affects populations, trace the chain step by step: Disturbance (Physical or Biological?) -> Direct Population Effect -> Indirect Ripple Effect. Remember two key middle-school insights: (1) Changing an abiotic condition like temperature, salinity, or a river barrier changes which species thrive; (2) A disruption rarely affects every species identically—winners and losers emerge (just as dam removal boosted native shad and mussels while shrinking stagnant-water carp). Cite before-and-after population numbers at every link! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards mirroring the lesson board while reading aloud; no response is required yet. Say: When arguing how an ecosystem disruption affects populations, trace the chain step by step: Disturbance (Physical or Biological?) -> Direct Population Effect -> Indirect Ripple Effect. Remember two key middle-school insights: (1) Changing an abiotic condition like temperature, salinity, or a river barrier changes which species thrive; (2) A disruption rarely affects every species identically—winners and losers emerge (just as dam removal boosted native shad and mussels while shrinking stagnant-water carp). Cite before-and-after population numbers at every link!",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-transfer", title: "Ecosystem disruption: estuary salt-marsh monitoring report",
     skillId: S_ngssMsLs24G7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g7-transfer","band:6-8"],
@@ -463,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Dredging a deep shipping channel lets extra ocean saltwater surge 12 km upstream into a freshwater tidal marsh (salinity rises from 0.5 ppt to 9.0 ppt). Freshwater cattails die back 75%, marsh-wren nests drop 60%, and salt-tolerant cordgrass expands 300%. Which argument best captures the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Dredging a deep shipping channel lets extra ocean saltwater surge 12 km upstream into a freshwater tidal marsh (salinity rises from 0.5 ppt to 9.0 ppt). Freshwater cattails die back 75%, marsh-wren nests drop 60%, and salt-tolerant cordgrass expands 300%. Which argument best captures the evidence? Answer with a single key word, number, tap, or card choice.",
-    "Dredging a deep shipping channel lets extra ocean saltwater surge 12 km upstream into a freshwater tidal marsh (salinity rises from 0.5 ppt to 9.0 ppt). Freshwater cattails die back 75%, marsh-wren nests drop 60%, and salt-tolerant cordgrass expands 300%. Which argument best captures the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, dredging a deep shipping channel lets extra ocean saltwater surge 12 km upstream into a freshwater tidal marsh (salinity rises from 0.5 ppt to 9.0 ppt). Freshwater cattails die back 75%, marsh-wren nests drop 60%, and salt-tolerant cordgrass expands 300%. Which argument best captures the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ls2-4-g7-show", title: "Ecosystem disruption: show what you know",
     skillId: S_ngssMsLs24G7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ls2-4-g7","rubric-cards","help-cards"],
@@ -477,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "After wolves (apex predators) were reintroduced to a valley (biological change), elk counts dropped from 18,000 to 6,000 and avoided riverbanks; willow height grew from 0.4 m to 2.8 m, beaver colonies rose from 1 to 12, and shaded trout streams cooled by 2 C. Which evidence-based argument best explains this dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After wolves (apex predators) were reintroduced to a valley (biological change), elk counts dropped from 18,000 to 6,000 and avoided riverbanks; willow height grew from 0.4 m to 2.8 m, beaver colonies rose from 1 to 12, and shaded trout streams cooled by 2 C. Which evidence-based argument best explains this dataset? Answer with a single key word, number, tap, or card choice.",
-    "After wolves (apex predators) were reintroduced to a valley (biological change), elk counts dropped from 18,000 to 6,000 and avoided riverbanks; willow height grew from 0.4 m to 2.8 m, beaver colonies rose from 1 to 12, and shaded trout streams cooled by 2 C. Which evidence-based argument best explains this dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trophic population logs, abiotic-disturbance case cards, and trophic-cascade arrow boards on the desk, after wolves (apex predators) were reintroduced to a valley (biological change), elk counts dropped from 18,000 to 6,000 and avoided riverbanks; willow height grew from 0.4 m to 2.8 m, beaver colonies rose from 1 to 12, and shaded trout streams cooled by 2 C. Which evidence-based argument best explains this dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-instruction", title: "Forces between interacting objects: worked example",
     skillId: S_ngssMsPs22G7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-2-g7","steps"],
@@ -489,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "An object's change in motion (acceleration—speeding up, slowing down, or turning) is determined by two quantities: the SUM of all forces acting on the object (net force) and the object's mass. When opposing forces balance to 0 N net force (Run 4), a resting cart stays at rest and a moving cart glides at constant velocity. When net force is nonzero, acceleration increases directly with net force (doubling net force from 4.0 N to 8.0 N doubles acceleration from 4.0 to 8.0 m/s^2) and decreases inversely with mass (doubling mass from 1.0 kg to 2.0 kg under the same 8.0 N net force cuts acceleration in half to 4.0 m/s^2). Planning a valid investigation means varying net force in Part A while locking mass constant, then varying mass in Part B while locking net force constant. Follow the worked example step by step; replay or pause any part before continuing.",
     "An object's change in motion (acceleration—speeding up, slowing down, or turning) is determined by two quantities: the SUM of all forces acting on the object (net force) and the object's mass. When opposing forces balance to 0 N net force (Run 4), a resting cart stays at rest and a moving cart glides at constant velocity. When net force is nonzero, acceleration increases directly with net force (doubling net force from 4.0 N to 8.0 N doubles acceleration from 4.0 to 8.0 m/s^2) and decreases inversely with mass (doubling mass from 1.0 kg to 2.0 kg under the same 8.0 N net force cuts acceleration in half to 4.0 m/s^2). Planning a valid investigation means varying net force in Part A while locking mass constant, then varying mass in Part B while locking net force constant. Listen or read along; use a key word, tap, or card when ready.",
-    "An object's change in motion (acceleration—speeding up, slowing down, or turning) is determined by two quantities: the SUM of all forces acting on the object (net force) and the object's mass. When opposing forces balance to 0 N net force (Run 4), a resting cart stays at rest and a moving cart glides at constant velocity. When net force is nonzero, acceleration increases directly with net force (doubling net force from 4.0 N to 8.0 N doubles acceleration from 4.0 to 8.0 m/s^2) and decreases inversely with mass (doubling mass from 1.0 kg to 2.0 kg under the same 8.0 N net force cuts acceleration in half to 4.0 m/s^2). Planning a valid investigation means varying net force in Part A while locking mass constant, then varying mass in Part B while locking net force constant. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards mirroring the lesson board while reading aloud; no response is required yet. Say: An object's change in motion (acceleration—speeding up, slowing down, or turning) is determined by two quantities: the SUM of all forces acting on the object (net force) and the object's mass. When opposing forces balance to 0 N net force (Run 4), a resting cart stays at rest and a moving cart glides at constant velocity. When net force is nonzero, acceleration increases directly with net force (doubling net force from 4.0 N to 8.0 N doubles acceleration from 4.0 to 8.0 m/s^2) and decreases inversely with mass (doubling mass from 1.0 kg to 2.0 kg under the same 8.0 N net force cuts acceleration in half to 4.0 m/s^2). Planning a valid investigation means varying net force in Part A while locking mass constant, then varying mass in Part B while locking net force constant.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-guided", title: "Forces between interacting objects: guided practice",
     skillId: S_ngssMsPs22G7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-2-g7","steps"],
@@ -502,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Runs 1–4 in the Dynamics Track Net-Force & Mass Pilot Table. Which pair of runs isolates ONLY the effect of object mass on acceleration, and what pattern do those runs show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Runs 1–4 in the Dynamics Track Net-Force & Mass Pilot Table. Which pair of runs isolates ONLY the effect of object mass on acceleration, and what pattern do those runs show? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Runs 1–4 in the Dynamics Track Net-Force & Mass Pilot Table. Which pair of runs isolates ONLY the effect of object mass on acceleration, and what pattern do those runs show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, inspect Runs 1–4 in the Dynamics Track Net-Force & Mass Pilot Table. Which pair of runs isolates ONLY the effect of object mass on acceleration, and what pattern do those runs show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-independent", title: "Forces between interacting objects: independent check",
     skillId: S_ngssMsPs22G7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-2-g7"],
@@ -515,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to plan an investigation testing how BOTH net force and mass affect a lab cart's change in motion. Which experimental design separates both variables cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants to plan an investigation testing how BOTH net force and mass affect a lab cart's change in motion. Which experimental design separates both variables cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A student wants to plan an investigation testing how BOTH net force and mass affect a lab cart's change in motion. Which experimental design separates both variables cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, a student wants to plan an investigation testing how BOTH net force and mass affect a lab cart's change in motion. Which experimental design separates both variables cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-match", title: "Forces between interacting objects: sort and match",
     skillId: S_ngssMsPs22G7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-2-g7"],
@@ -533,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Match each force-and-mass situation to its resulting net force and change in motion. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each force-and-mass situation to its resulting net force and change in motion. Tap, slide, or name each matching pair.",
-    "Match each force-and-mass situation to its resulting net force and change in motion. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, match each force-and-mass situation to its resulting net force and change in motion. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-check", title: "Forces between interacting objects: formative check",
     skillId: S_ngssMsPs22G7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-2-g7","rubric-cards"],
@@ -546,10 +475,8 @@ const activities: Activity[] = [
   }, [
     "A hockey puck glides across smooth ice at a steady 5.0 m/s east with negligible friction. A classmate insists a steady forward force MUST still be pushing the puck east to keep it moving. How does your investigation data (Run 4) refute that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hockey puck glides across smooth ice at a steady 5.0 m/s east with negligible friction. A classmate insists a steady forward force MUST still be pushing the puck east to keep it moving. How does your investigation data (Run 4) refute that claim? Answer with a single key word, number, tap, or card choice.",
-    "A hockey puck glides across smooth ice at a steady 5.0 m/s east with negligible friction. A classmate insists a steady forward force MUST still be pushing the puck east to keep it moving. How does your investigation data (Run 4) refute that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, a hockey puck glides across smooth ice at a steady 5.0 m/s east with negligible friction. A classmate insists a steady forward force MUST still be pushing the puck east to keep it moving. How does your investigation data (Run 4) refute that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-reteach", title: "Forces between interacting objects: another way in",
     skillId: S_ngssMsPs22G7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps2-2-g7","steps"],
@@ -558,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Always draw a quick arrow sum BEFORE predicting motion! Add forces pointing the same way and subtract forces pointing opposite ways to find the NET force—and define your reference direction (like east = positive). If Net Force = 0 N, motion does NOT change (stays stopped or cruises at constant speed). If Net Force is not zero, use a = Net Force / Mass: larger net force boosts acceleration, while larger mass resists acceleration! In any lab plan, test net force first (mass locked), then test mass second (net force locked). Follow the worked example step by step; replay or pause any part before continuing.",
     "Always draw a quick arrow sum BEFORE predicting motion! Add forces pointing the same way and subtract forces pointing opposite ways to find the NET force—and define your reference direction (like east = positive). If Net Force = 0 N, motion does NOT change (stays stopped or cruises at constant speed). If Net Force is not zero, use a = Net Force / Mass: larger net force boosts acceleration, while larger mass resists acceleration! In any lab plan, test net force first (mass locked), then test mass second (net force locked). Listen or read along; use a key word, tap, or card when ready.",
-    "Always draw a quick arrow sum BEFORE predicting motion! Add forces pointing the same way and subtract forces pointing opposite ways to find the NET force—and define your reference direction (like east = positive). If Net Force = 0 N, motion does NOT change (stays stopped or cruises at constant speed). If Net Force is not zero, use a = Net Force / Mass: larger net force boosts acceleration, while larger mass resists acceleration! In any lab plan, test net force first (mass locked), then test mass second (net force locked). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards mirroring the lesson board while reading aloud; no response is required yet. Say: Always draw a quick arrow sum BEFORE predicting motion! Add forces pointing the same way and subtract forces pointing opposite ways to find the NET force—and define your reference direction (like east = positive). If Net Force = 0 N, motion does NOT change (stays stopped or cruises at constant speed). If Net Force is not zero, use a = Net Force / Mass: larger net force boosts acceleration, while larger mass resists acceleration! In any lab plan, test net force first (mass locked), then test mass second (net force locked).",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-transfer", title: "Forces between interacting objects: freight-elevator cable engineering check",
     skillId: S_ngssMsPs22G7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g7-transfer","band:6-8"],
@@ -572,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "An elevator motor lifts an empty 600 kg cab upward with a net upward force of 900 N (acceleration = 1.5 m/s^2). When cargo raises total mass to 1,200 kg, how must the net upward force change if engineers want to keep the exact same 1.5 m/s^2 upward acceleration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An elevator motor lifts an empty 600 kg cab upward with a net upward force of 900 N (acceleration = 1.5 m/s^2). When cargo raises total mass to 1,200 kg, how must the net upward force change if engineers want to keep the exact same 1.5 m/s^2 upward acceleration? Answer with a single key word, number, tap, or card choice.",
-    "An elevator motor lifts an empty 600 kg cab upward with a net upward force of 900 N (acceleration = 1.5 m/s^2). When cargo raises total mass to 1,200 kg, how must the net upward force change if engineers want to keep the exact same 1.5 m/s^2 upward acceleration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, an elevator motor lifts an empty 600 kg cab upward with a net upward force of 900 N (acceleration = 1.5 m/s^2). When cargo raises total mass to 1,200 kg, how must the net upward force change if engineers want to keep the exact same 1.5 m/s^2 upward acceleration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
-  remActivity({
+  ], "6-8", "science-g7", unclaimedLevels),
+  remWaveActivity({
     id: "science-g7-ngss-ms-ps2-2-g7-show", title: "Forces between interacting objects: show what you know",
     skillId: S_ngssMsPs22G7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps2-2-g7","rubric-cards","help-cards"],
@@ -586,9 +509,7 @@ const activities: Activity[] = [
   }, [
     "A lab team plans to measure how a 3.0 kg sled accelerates when pulled 15.0 N east against 6.0 N west of track drag, then repeats the test after bolting a 3.0 kg steel block onto the sled (keeping net force at 9.0 N east). Which planned prediction and variable control is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab team plans to measure how a 3.0 kg sled accelerates when pulled 15.0 N east against 6.0 N west of track drag, then repeats the test after bolting a 3.0 kg steel block onto the sled (keeping net force at 9.0 N east). Which planned prediction and variable control is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A lab team plans to measure how a 3.0 kg sled accelerates when pulled 15.0 N east against 6.0 N west of track drag, then repeats the test after bolting a 3.0 kg steel block onto the sled (keeping net force at 9.0 N east). Which planned prediction and variable control is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful low-friction dynamic carts, calibrated hanging masses, dual force probes, and motion-graph boards on the desk, a lab team plans to measure how a 3.0 kg sled accelerates when pulled 15.0 N east against 6.0 N west of track drag, then repeats the test after bolting a 3.0 kg steel block onto the sled (keeping net force at 9.0 N east). Which planned prediction and variable control is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g7"),
+  ], "6-8", "science-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -608,7 +529,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 7 · Skill Lessons · Fall 2026", "6-8", "CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards; experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts; model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 7 · Skill Lessons · Fall 2026", "6-8", "CER-plus-rebuttal graphic organizers, dual-evidence highlight strips, and peer-critique cards; experimental-design blueprint sheets, random-error spread cards, and trial-count decision charts; model-prediction vs. new-data residual sheets, phase-diagram cards, and system-boundary checklists", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

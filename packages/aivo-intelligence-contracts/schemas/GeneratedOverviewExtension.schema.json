@@ -1,0 +1,374 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.8.0/GeneratedOverviewExtension.schema.json",
+  "contractVersion": "1.8.0",
+  "$ref": "#/definitions/GeneratedOverviewExtension",
+  "definitions": {
+    "GeneratedOverviewExtension": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+            },
+            "ideas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "chunks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "title",
+                  "chunks"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 4
+            },
+            "misconceptions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mistake": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "correction": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  }
+                },
+                "required": [
+                  "mistake",
+                  "correction"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 3
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+              },
+              "maxItems": 2
+            },
+            "extensionId": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+            },
+            "lessonContentHash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "level": {
+              "type": "object",
+              "properties": {
+                "deliveryLevel": {
+                  "type": "string",
+                  "enum": [
+                    "K",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12"
+                  ]
+                },
+                "readingDemand": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/level/properties/deliveryLevel"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "const": "lesson_cell"
+                }
+              },
+              "required": [
+                "deliveryLevel",
+                "readingDemand",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "workedExamples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "prompt": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                    }
+                  },
+                  "answer": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "check": {
+                    "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                  }
+                },
+                "required": [
+                  "id",
+                  "prompt",
+                  "steps",
+                  "answer"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 3
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "writerRole": {
+                  "type": "string",
+                  "const": "aivo-tutor"
+                },
+                "writerModelRef": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "promptVersion": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "verifierRole": {
+                  "type": "string",
+                  "const": "aivo-reasoner"
+                },
+                "verifierModelRef": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "writerRole",
+                "writerModelRef",
+                "promptVersion",
+                "verifierRole",
+                "verifierModelRef"
+              ],
+              "additionalProperties": false
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "rejected",
+                    "not_run"
+                  ]
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "factsMatchLesson": {
+                      "type": "boolean"
+                    },
+                    "levelFit": {
+                      "type": "boolean"
+                    },
+                    "noLessonItemRevealed": {
+                      "type": "boolean"
+                    },
+                    "objectiveAligned": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "factsMatchLesson",
+                    "levelFit",
+                    "noLessonItemRevealed",
+                    "objectiveAligned"
+                  ],
+                  "additionalProperties": false
+                },
+                "verdictId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "checks",
+                "verdictId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "locale",
+            "ideas",
+            "misconceptions",
+            "connections",
+            "extensionId",
+            "lessonContentHash",
+            "level",
+            "workedExamples",
+            "provenance",
+            "verification"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/locale"
+            },
+            "ideas": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas"
+            },
+            "misconceptions": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/misconceptions"
+            },
+            "connections": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/connections"
+            },
+            "extensionId": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+            },
+            "lessonContentHash": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/lessonContentHash"
+            },
+            "level": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/level"
+            },
+            "workedExamples": {
+              "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/workedExamples"
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "writerRole": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/provenance/properties/writerRole"
+                },
+                "writerModelRef": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "promptVersion": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "verifierRole": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/provenance/properties/verifierRole"
+                },
+                "verifierModelRef": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                }
+              },
+              "required": [
+                "writerRole",
+                "writerModelRef",
+                "promptVersion",
+                "verifierRole",
+                "verifierModelRef"
+              ],
+              "additionalProperties": false
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "verified"
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "factsMatchLesson": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "levelFit": {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/1/properties/verification/properties/checks/properties/factsMatchLesson"
+                    },
+                    "noLessonItemRevealed": {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/1/properties/verification/properties/checks/properties/factsMatchLesson"
+                    },
+                    "objectiveAligned": {
+                      "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/1/properties/verification/properties/checks/properties/factsMatchLesson"
+                    }
+                  },
+                  "required": [
+                    "factsMatchLesson",
+                    "levelFit",
+                    "noLessonItemRevealed",
+                    "objectiveAligned"
+                  ],
+                  "additionalProperties": false
+                },
+                "verdictId": {
+                  "$ref": "#/definitions/GeneratedOverviewExtension/anyOf/0/properties/ideas/items/properties/title"
+                }
+              },
+              "required": [
+                "status",
+                "checks",
+                "verdictId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "locale",
+            "ideas",
+            "misconceptions",
+            "connections",
+            "extensionId",
+            "lessonContentHash",
+            "level",
+            "workedExamples",
+            "provenance",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

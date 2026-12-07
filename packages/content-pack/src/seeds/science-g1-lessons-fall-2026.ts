@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w1-science-k-8`, `ngss-k2-physical-science`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-1-ps4-4", "Communicate over a distance with light or sound", "Science · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Communicate over a distance with light or sound: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-instruction", title: "Chart what changed and what stayed: watch and learn",
     skillId: S_aivoScience1ChartChangeOverTime, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-chart-change-over-time","steps"],
@@ -68,10 +69,8 @@ const activities: Activity[] = [
   }, [
     "Scientists notice how things look at two different times, like morning and afternoon or Monday and Friday. To keep our observations clear, we use a two-column chart: one side says Changed and the other side says Stayed the Same. Look closely at our classroom bean cup from Monday and today. The plastic cup and damp paper towel stayed the same, while a green sprout popped out of the seed and grew taller, so that goes in the Changed column. One step at a time: we look at one example first, then review the key idea together.",
     "Scientists notice how things look at two different times, like morning and afternoon or Monday and Friday. To keep our observations clear, we use a two-column chart: one side says Changed and the other side says Stayed the Same. Look closely at our classroom bean cup from Monday and today. The plastic cup and damp paper towel stayed the same, while a green sprout popped out of the seed and grew taller, so that goes in the Changed column. Watch and listen; tap, point, or say one word when ready.",
-    "Scientists notice how things look at two different times, like morning and afternoon or Monday and Friday. To keep our observations clear, we use a two-column chart: one side says Changed and the other side says Stayed the Same. Look closely at our classroom bean cup from Monday and today. The plastic cup and damp paper towel stayed the same, while a green sprout popped out of the seed and grew taller, so that goes in the Changed column. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column picture charts, sprouted bean cups, and picture stickers mirroring the board while reading aloud one step at a time; no response required yet. Say: Scientists notice how things look at two different times, like morning and afternoon or Monday and Friday. To keep our observations clear, we use a two-column chart: one side says Changed and the other side says Stayed the Same. Look closely at our classroom bean cup from Monday and today. The plastic cup and damp paper towel stayed the same, while a green sprout popped out of the seed and grew taller, so that goes in the Changed column.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-guided", title: "Chart what changed and what stayed: try it together",
     skillId: S_aivoScience1ChartChangeOverTime, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-chart-change-over-time","steps"],
@@ -80,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "On Monday a cup held soil, a blue label, and one small seed. On Friday a tiny green stem poked through the soil while the blue label was still taped on. Which item belongs in the Changed column? Take your time; one step at a time with read-aloud available.",
     "On Monday a cup held soil, a blue label, and one small seed. On Friday a tiny green stem poked through the soil while the blue label was still taped on. Which item belongs in the Changed column? Point, tap, or say one word to answer.",
-    "On Monday a cup held soil, a blue label, and one small seed. On Friday a tiny green stem poked through the soil while the blue label was still taped on. Which item belongs in the Changed column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, on Monday a cup held soil, a blue label, and one small seed. On Friday a tiny green stem poked through the soil while the blue label was still taped on. Which item belongs in the Changed column? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-independent", title: "Chart what changed and what stayed: your turn",
     skillId: S_aivoScience1ChartChangeOverTime, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-chart-change-over-time"],
@@ -92,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Maya placed an ice cube on a metal tray at 9:00 and looked again at 9:30. By 9:30 there was a puddle of water on the same shiny metal tray. Which observation belongs under Stayed the Same? Take your time; one step at a time with read-aloud available.",
     "Maya placed an ice cube on a metal tray at 9:00 and looked again at 9:30. By 9:30 there was a puddle of water on the same shiny metal tray. Which observation belongs under Stayed the Same? Point, tap, or say one word to answer.",
-    "Maya placed an ice cube on a metal tray at 9:00 and looked again at 9:30. By 9:30 there was a puddle of water on the same shiny metal tray. Which observation belongs under Stayed the Same? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, maya placed an ice cube on a metal tray at 9:00 and looked again at 9:30. By 9:30 there was a puddle of water on the same shiny metal tray. Which observation belongs under Stayed the Same? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-match", title: "Chart what changed and what stayed: sort and match",
     skillId: S_aivoScience1ChartChangeOverTime, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-chart-change-over-time"],
@@ -109,10 +104,8 @@ const activities: Activity[] = [
   }, [
     "At sunrise our playground had a wet slide and a red bench. By afternoon the slide was dry and warm while the red bench and tall oak trunk looked just as before. Sort each observation onto the two-column chart. Match one pair at a time; I can read each card aloud as often as you need.",
     "At sunrise our playground had a wet slide and a red bench. By afternoon the slide was dry and warm while the red bench and tall oak trunk looked just as before. Sort each observation onto the two-column chart. Point, tap, or slide each card to its partner.",
-    "At sunrise our playground had a wet slide and a red bench. By afternoon the slide was dry and warm while the red bench and tall oak trunk looked just as before. Sort each observation onto the two-column chart. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, at sunrise our playground had a wet slide and a red bench. By afternoon the slide was dry and warm while the red bench and tall oak trunk looked just as before. Sort each observation onto the two-column chart. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-check", title: "Chart what changed and what stayed: quick check",
     skillId: S_aivoScience1ChartChangeOverTime, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-1-chart-change-over-time","rubric-cards"],
@@ -121,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "A class watched a caterpillar in a jar on Tuesday and again on Sunday. On Sunday a green chrysalis hung from the twig inside the same glass jar with the same mesh lid. Which chart pair is recorded accurately? Take your time; one step at a time with read-aloud available.",
     "A class watched a caterpillar in a jar on Tuesday and again on Sunday. On Sunday a green chrysalis hung from the twig inside the same glass jar with the same mesh lid. Which chart pair is recorded accurately? Point, tap, or say one word to answer.",
-    "A class watched a caterpillar in a jar on Tuesday and again on Sunday. On Sunday a green chrysalis hung from the twig inside the same glass jar with the same mesh lid. Which chart pair is recorded accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, a class watched a caterpillar in a jar on Tuesday and again on Sunday. On Sunday a green chrysalis hung from the twig inside the same glass jar with the same mesh lid. Which chart pair is recorded accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-reteach", title: "Chart what changed and what stayed: another way in",
     skillId: S_aivoScience1ChartChangeOverTime, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-chart-change-over-time","steps"],
@@ -132,10 +123,8 @@ const activities: Activity[] = [
   }, [
     "Let us try a simple two-time look right at our science table with a sliced apple. Right after we cut it, the white flesh is crisp and the brown skin rings the outside. After lunch, the brown skin still rings the edge, so we draw skin under Stayed the Same. The inside turned light tan and soft, so we draw the tan inside under Changed. Checking one part at a time makes both columns easy to fill. One step at a time: we look at one example first, then review the key idea together.",
     "Let us try a simple two-time look right at our science table with a sliced apple. Right after we cut it, the white flesh is crisp and the brown skin rings the outside. After lunch, the brown skin still rings the edge, so we draw skin under Stayed the Same. The inside turned light tan and soft, so we draw the tan inside under Changed. Checking one part at a time makes both columns easy to fill. Watch and listen; tap, point, or say one word when ready.",
-    "Let us try a simple two-time look right at our science table with a sliced apple. Right after we cut it, the white flesh is crisp and the brown skin rings the outside. After lunch, the brown skin still rings the edge, so we draw skin under Stayed the Same. The inside turned light tan and soft, so we draw the tan inside under Changed. Checking one part at a time makes both columns easy to fill. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column picture charts, sprouted bean cups, and picture stickers mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us try a simple two-time look right at our science table with a sliced apple. Right after we cut it, the white flesh is crisp and the brown skin rings the outside. After lunch, the brown skin still rings the edge, so we draw skin under Stayed the Same. The inside turned light tan and soft, so we draw the tan inside under Changed. Checking one part at a time makes both columns easy to fill.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-transfer", title: "Chart what changed and what stayed: home kitchen window",
     skillId: S_aivoScience1ChartChangeOverTime, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -145,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Before school, Leo saw a full glass of water beside a yellow coaster on the sunny kitchen windowsill. Three days later, the water line was lower while the yellow coaster sat in the exact same spot. How should Leo chart what he saw? Take your time; one step at a time with read-aloud available.",
     "Before school, Leo saw a full glass of water beside a yellow coaster on the sunny kitchen windowsill. Three days later, the water line was lower while the yellow coaster sat in the exact same spot. How should Leo chart what he saw? Point, tap, or say one word to answer.",
-    "Before school, Leo saw a full glass of water beside a yellow coaster on the sunny kitchen windowsill. Three days later, the water line was lower while the yellow coaster sat in the exact same spot. How should Leo chart what he saw? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, before school, Leo saw a full glass of water beside a yellow coaster on the sunny kitchen windowsill. Three days later, the water line was lower while the yellow coaster sat in the exact same spot. How should Leo chart what he saw? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-chart-change-over-time-show", title: "Chart what changed and what stayed: show what you know",
     skillId: S_aivoScience1ChartChangeOverTime, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-1-chart-change-over-time","rubric-cards","help-cards"],
@@ -158,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "You check the schoolyard puddle at morning recess and again after lunch. In the morning the puddle was wide and covered the chalk circle; after lunch it shrank to a small ring while the gray sidewalk cracks stayed put. Which two-column note shows both sides accurately? Take your time; one step at a time with read-aloud available.",
     "You check the schoolyard puddle at morning recess and again after lunch. In the morning the puddle was wide and covered the chalk circle; after lunch it shrank to a small ring while the gray sidewalk cracks stayed put. Which two-column note shows both sides accurately? Point, tap, or say one word to answer.",
-    "You check the schoolyard puddle at morning recess and again after lunch. In the morning the puddle was wide and covered the chalk circle; after lunch it shrank to a small ring while the gray sidewalk cracks stayed put. Which two-column note shows both sides accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column picture charts, sprouted bean cups, and picture stickers on the table, you check the schoolyard puddle at morning recess and again after lunch. In the morning the puddle was wide and covered the chalk circle; after lunch it shrank to a small ring while the gray sidewalk cracks stayed put. Which two-column note shows both sides accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-instruction", title: "Measure with paper clips and check again: watch and learn",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units","steps"],
@@ -169,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "We can measure how long classroom objects are using same-size units like silver paper clips. Place the first paper clip right at one end of the object, then lay each next clip tip-to-tip in a straight line with no gaps and no overlaps. Count how many clips reach the other end and write down your count. Then measure the very same object a second time to check that your two counts match. One step at a time: we look at one example first, then review the key idea together.",
     "We can measure how long classroom objects are using same-size units like silver paper clips. Place the first paper clip right at one end of the object, then lay each next clip tip-to-tip in a straight line with no gaps and no overlaps. Count how many clips reach the other end and write down your count. Then measure the very same object a second time to check that your two counts match. Watch and listen; tap, point, or say one word when ready.",
-    "We can measure how long classroom objects are using same-size units like silver paper clips. Place the first paper clip right at one end of the object, then lay each next clip tip-to-tip in a straight line with no gaps and no overlaps. Count how many clips reach the other end and write down your count. Then measure the very same object a second time to check that your two counts match. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips mirroring the board while reading aloud one step at a time; no response required yet. Say: We can measure how long classroom objects are using same-size units like silver paper clips. Place the first paper clip right at one end of the object, then lay each next clip tip-to-tip in a straight line with no gaps and no overlaps. Count how many clips reach the other end and write down your count. Then measure the very same object a second time to check that your two counts match.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-guided", title: "Measure with paper clips and check again: try it together",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units","steps"],
@@ -181,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "Noah wants to measure a crayon with silver paper clips. How should he place the clips along the crayon so his count is trustworthy? Take your time; one step at a time with read-aloud available.",
     "Noah wants to measure a crayon with silver paper clips. How should he place the clips along the crayon so his count is trustworthy? Point, tap, or say one word to answer.",
-    "Noah wants to measure a crayon with silver paper clips. How should he place the clips along the crayon so his count is trustworthy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, noah wants to measure a crayon with silver paper clips. How should he place the clips along the crayon so his count is trustworthy? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-independent", title: "Measure with paper clips and check again: your turn",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units"],
@@ -193,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Priya measured her glue stick with small paper clips and got 4 clips. She measured a second time and got 5 clips because one clip was crooked and two overlapped. What should Priya do next? Take your time; one step at a time with read-aloud available.",
     "Priya measured her glue stick with small paper clips and got 4 clips. She measured a second time and got 5 clips because one clip was crooked and two overlapped. What should Priya do next? Point, tap, or say one word to answer.",
-    "Priya measured her glue stick with small paper clips and got 4 clips. She measured a second time and got 5 clips because one clip was crooked and two overlapped. What should Priya do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, priya measured her glue stick with small paper clips and got 4 clips. She measured a second time and got 5 clips because one clip was crooked and two overlapped. What should Priya do next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-match", title: "Measure with paper clips and check again: sort and match",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units"],
@@ -210,10 +189,8 @@ const activities: Activity[] = [
   }, [
     "Four students lined up snap cubes to measure a bookmark. Sort each habit into Gives an accurate count or Makes the count off. Match one pair at a time; I can read each card aloud as often as you need.",
     "Four students lined up snap cubes to measure a bookmark. Sort each habit into Gives an accurate count or Makes the count off. Point, tap, or slide each card to its partner.",
-    "Four students lined up snap cubes to measure a bookmark. Sort each habit into Gives an accurate count or Makes the count off. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, four students lined up snap cubes to measure a bookmark. Sort each habit into Gives an accurate count or Makes the count off. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-check", title: "Measure with paper clips and check again: quick check",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units","rubric-cards"],
@@ -222,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Sam laid 6 identical paper clips along a paintbrush with zero gaps. When he checked a second time, he lined the same clips up neatly and counted 6 again. What do the two matching counts show? Take your time; one step at a time with read-aloud available.",
     "Sam laid 6 identical paper clips along a paintbrush with zero gaps. When he checked a second time, he lined the same clips up neatly and counted 6 again. What do the two matching counts show? Point, tap, or say one word to answer.",
-    "Sam laid 6 identical paper clips along a paintbrush with zero gaps. When he checked a second time, he lined the same clips up neatly and counted 6 again. What do the two matching counts show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, sam laid 6 identical paper clips along a paintbrush with zero gaps. When he checked a second time, he lined the same clips up neatly and counted 6 again. What do the two matching counts show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-reteach", title: "Measure with paper clips and check again: another way in",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Picture a tiny train made of matching paper clips pulling up beside a marker. Every train car must hook right onto the car in front—never leaving an empty space on the track and never climbing on top of another car. Start the first clip right at the marker cap and stop at the flat end. Count each car once, write the number, then check the train a second time to make sure the count stays steady. One step at a time: we look at one example first, then review the key idea together.",
     "Picture a tiny train made of matching paper clips pulling up beside a marker. Every train car must hook right onto the car in front—never leaving an empty space on the track and never climbing on top of another car. Start the first clip right at the marker cap and stop at the flat end. Count each car once, write the number, then check the train a second time to make sure the count stays steady. Watch and listen; tap, point, or say one word when ready.",
-    "Picture a tiny train made of matching paper clips pulling up beside a marker. Every train car must hook right onto the car in front—never leaving an empty space on the track and never climbing on top of another car. Start the first clip right at the marker cap and stop at the flat end. Count each car once, write the number, then check the train a second time to make sure the count stays steady. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture a tiny train made of matching paper clips pulling up beside a marker. Every train car must hook right onto the car in front—never leaving an empty space on the track and never climbing on top of another car. Start the first clip right at the marker cap and stop at the flat end. Count each car once, write the number, then check the train a second time to make sure the count stays steady.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-transfer", title: "Measure with paper clips and check again: art table supply box",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -246,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "At the art table, Tessa measures a paintbrush handle using same-size wooden craft beads and writes 7 beads. Her partner wants to verify the measurement. Which step best checks Tessa's work? Take your time; one step at a time with read-aloud available.",
     "At the art table, Tessa measures a paintbrush handle using same-size wooden craft beads and writes 7 beads. Her partner wants to verify the measurement. Which step best checks Tessa's work? Point, tap, or say one word to answer.",
-    "At the art table, Tessa measures a paintbrush handle using same-size wooden craft beads and writes 7 beads. Her partner wants to verify the measurement. Which step best checks Tessa's work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, at the art table, Tessa measures a paintbrush handle using same-size wooden craft beads and writes 7 beads. Her partner wants to verify the measurement. Which step best checks Tessa's work? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-measure-nonstandard-units-show", title: "Measure with paper clips and check again: show what you know",
     skillId: S_aivoScience1MeasureNonstandardUnits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-1-measure-nonstandard-units","rubric-cards","help-cards"],
@@ -259,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "You measure a classroom eraser with identical paper clips. Your first count is 3 clips, and your careful second count with the same clips lined straight end-to-end is also 3 clips. Which statement shows a complete measurement check? Take your time; one step at a time with read-aloud available.",
     "You measure a classroom eraser with identical paper clips. Your first count is 3 clips, and your careful second count with the same clips lined straight end-to-end is also 3 clips. Which statement shows a complete measurement check? Point, tap, or say one word to answer.",
-    "You measure a classroom eraser with identical paper clips. Your first count is 3 clips, and your careful second count with the same clips lined straight end-to-end is also 3 clips. Which statement shows a complete measurement check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips on the table, you measure a classroom eraser with identical paper clips. Your first count is 3 clips, and your careful second count with the same clips lined straight end-to-end is also 3 clips. Which statement shows a complete measurement check? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-instruction", title: "Build a model of a real thing: watch and learn",
     skillId: S_aivoScience1ModelARealThing, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-model-a-real-thing","steps"],
@@ -270,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "A science model is a smaller drawing or build that stands for a real place or object so we can study it up close. If we build a model of our classroom on a tray, a blue block can stand for the reading rug, a flat tile can stand for the door, and small cubes can stand for tables. A good model lets you point to every piece and tell a friend exactly what real thing it represents. One step at a time: we look at one example first, then review the key idea together.",
     "A science model is a smaller drawing or build that stands for a real place or object so we can study it up close. If we build a model of our classroom on a tray, a blue block can stand for the reading rug, a flat tile can stand for the door, and small cubes can stand for tables. A good model lets you point to every piece and tell a friend exactly what real thing it represents. Watch and listen; tap, point, or say one word when ready.",
-    "A science model is a smaller drawing or build that stands for a real place or object so we can study it up close. If we build a model of our classroom on a tray, a blue block can stand for the reading rug, a flat tile can stand for the door, and small cubes can stand for tables. A good model lets you point to every piece and tell a friend exactly what real thing it represents. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real unit blocks, blank classroom map mats, clay, and sticky-note labels mirroring the board while reading aloud one step at a time; no response required yet. Say: A science model is a smaller drawing or build that stands for a real place or object so we can study it up close. If we build a model of our classroom on a tray, a blue block can stand for the reading rug, a flat tile can stand for the door, and small cubes can stand for tables. A good model lets you point to every piece and tell a friend exactly what real thing it represents.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-guided", title: "Build a model of a real thing: try it together",
     skillId: S_aivoScience1ModelARealThing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-model-a-real-thing","steps"],
@@ -282,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "Our class builds a tray model of the classroom. We put a green rectangle by the wall where the real whiteboard hangs. What does the green rectangle stand for? Take your time; one step at a time with read-aloud available.",
     "Our class builds a tray model of the classroom. We put a green rectangle by the wall where the real whiteboard hangs. What does the green rectangle stand for? Point, tap, or say one word to answer.",
-    "Our class builds a tray model of the classroom. We put a green rectangle by the wall where the real whiteboard hangs. What does the green rectangle stand for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, our class builds a tray model of the classroom. We put a green rectangle by the wall where the real whiteboard hangs. What does the green rectangle stand for? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-independent", title: "Build a model of a real thing: your turn",
     skillId: S_aivoScience1ModelARealThing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-model-a-real-thing"],
@@ -294,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "Eli draws a map model of his bedroom showing a rectangle for his bed, a circle for his round rug, and a small square for his nightstand. A friend points to the circle on Eli's paper. What real thing does it show? Take your time; one step at a time with read-aloud available.",
     "Eli draws a map model of his bedroom showing a rectangle for his bed, a circle for his round rug, and a small square for his nightstand. A friend points to the circle on Eli's paper. What real thing does it show? Point, tap, or say one word to answer.",
-    "Eli draws a map model of his bedroom showing a rectangle for his bed, a circle for his round rug, and a small square for his nightstand. A friend points to the circle on Eli's paper. What real thing does it show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, eli draws a map model of his bedroom showing a rectangle for his bed, a circle for his round rug, and a small square for his nightstand. A friend points to the circle on Eli's paper. What real thing does it show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-match", title: "Build a model of a real thing: sort and match",
     skillId: S_aivoScience1ModelARealThing, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-model-a-real-thing"],
@@ -311,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "Devon built a clay-and-block model of the school garden. Match each piece in Devon's model to the real garden part it stands for. Match one pair at a time; I can read each card aloud as often as you need.",
     "Devon built a clay-and-block model of the school garden. Match each piece in Devon's model to the real garden part it stands for. Point, tap, or slide each card to its partner.",
-    "Devon built a clay-and-block model of the school garden. Match each piece in Devon's model to the real garden part it stands for. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, devon built a clay-and-block model of the school garden. Match each piece in Devon's model to the real garden part it stands for. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-check", title: "Build a model of a real thing: quick check",
     skillId: S_aivoScience1ModelARealThing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-1-model-a-real-thing","rubric-cards"],
@@ -323,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Why is it helpful for a student to label or point to each part of a classroom map model when sharing it with a partner? Take your time; one step at a time with read-aloud available.",
     "Why is it helpful for a student to label or point to each part of a classroom map model when sharing it with a partner? Point, tap, or say one word to answer.",
-    "Why is it helpful for a student to label or point to each part of a classroom map model when sharing it with a partner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, why is it helpful for a student to label or point to each part of a classroom map model when sharing it with a partner? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-reteach", title: "Build a model of a real thing: another way in",
     skillId: S_aivoScience1ModelARealThing, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-model-a-real-thing","steps"],
@@ -334,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Think of a toy firetruck or a picture map of a zoo. You cannot fit a whole zoo onto your desk, so a map uses small pictures to stand for real places—a blue wavy shape for the penguin pool and a green patch for the giraffe yard. When you build your own model, pick one clear shape for each real thing, put it in the matching place, and point from the model piece to the real object. One step at a time: we look at one example first, then review the key idea together.",
     "Think of a toy firetruck or a picture map of a zoo. You cannot fit a whole zoo onto your desk, so a map uses small pictures to stand for real places—a blue wavy shape for the penguin pool and a green patch for the giraffe yard. When you build your own model, pick one clear shape for each real thing, put it in the matching place, and point from the model piece to the real object. Watch and listen; tap, point, or say one word when ready.",
-    "Think of a toy firetruck or a picture map of a zoo. You cannot fit a whole zoo onto your desk, so a map uses small pictures to stand for real places—a blue wavy shape for the penguin pool and a green patch for the giraffe yard. When you build your own model, pick one clear shape for each real thing, put it in the matching place, and point from the model piece to the real object. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real unit blocks, blank classroom map mats, clay, and sticky-note labels mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a toy firetruck or a picture map of a zoo. You cannot fit a whole zoo onto your desk, so a map uses small pictures to stand for real places—a blue wavy shape for the penguin pool and a green patch for the giraffe yard. When you build your own model, pick one clear shape for each real thing, put it in the matching place, and point from the model piece to the real object.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-transfer", title: "Build a model of a real thing: school playground map",
     skillId: S_aivoScience1ModelARealThing, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -347,10 +304,8 @@ const activities: Activity[] = [
   }, [
     "To show a new classmate where everything is on the playground, Ava makes a flat sand-tray model with a curved pipe cleaner, two wooden pegs, and a wide cardboard square. Which explanation connects Ava's model clearly to the real playground? Take your time; one step at a time with read-aloud available.",
     "To show a new classmate where everything is on the playground, Ava makes a flat sand-tray model with a curved pipe cleaner, two wooden pegs, and a wide cardboard square. Which explanation connects Ava's model clearly to the real playground? Point, tap, or say one word to answer.",
-    "To show a new classmate where everything is on the playground, Ava makes a flat sand-tray model with a curved pipe cleaner, two wooden pegs, and a wide cardboard square. Which explanation connects Ava's model clearly to the real playground? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, to show a new classmate where everything is on the playground, Ava makes a flat sand-tray model with a curved pipe cleaner, two wooden pegs, and a wide cardboard square. Which explanation connects Ava's model clearly to the real playground? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-model-a-real-thing-show", title: "Build a model of a real thing: show what you know",
     skillId: S_aivoScience1ModelARealThing, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-1-model-a-real-thing","rubric-cards","help-cards"],
@@ -360,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "You build a desk-top model of the class library corner using a folded cloth for the cozy rug, three upright dominoes for the bookshelves, and a button for the reading lamp. How do you show that your model represents the real corner? Take your time; one step at a time with read-aloud available.",
     "You build a desk-top model of the class library corner using a folded cloth for the cozy rug, three upright dominoes for the bookshelves, and a button for the reading lamp. How do you show that your model represents the real corner? Point, tap, or say one word to answer.",
-    "You build a desk-top model of the class library corner using a folded cloth for the cozy rug, three upright dominoes for the bookshelves, and a button for the reading lamp. How do you show that your model represents the real corner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unit blocks, blank classroom map mats, clay, and sticky-note labels on the table, you build a desk-top model of the class library corner using a folded cloth for the cozy rug, three upright dominoes for the bookshelves, and a button for the reading lamp. How do you show that your model represents the real corner? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-instruction", title: "Which questions can we test?: watch and learn",
     skillId: S_aivoScience1SortTestableQuestions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-sort-testable-questions","steps"],
@@ -371,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "Curious scientists ask lots of great questions, and we answer them in different ways. Some questions are testable right in our classroom because we can observe, measure, or try a safe experiment—like seeing whether a wooden block floats in a tub of water. Other questions cannot be tested at our table, such as what dinosaurs ate millions of years ago or how far away the moon is, so we look those up in a trusted science book or ask an adult. One step at a time: we look at one example first, then review the key idea together.",
     "Curious scientists ask lots of great questions, and we answer them in different ways. Some questions are testable right in our classroom because we can observe, measure, or try a safe experiment—like seeing whether a wooden block floats in a tub of water. Other questions cannot be tested at our table, such as what dinosaurs ate millions of years ago or how far away the moon is, so we look those up in a trusted science book or ask an adult. Watch and listen; tap, point, or say one word when ready.",
-    "Curious scientists ask lots of great questions, and we answer them in different ways. Some questions are testable right in our classroom because we can observe, measure, or try a safe experiment—like seeing whether a wooden block floats in a tub of water. Other questions cannot be tested at our table, such as what dinosaurs ate millions of years ago or how far away the moon is, so we look those up in a trusted science book or ask an adult. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real question sorting cards, two sorting mats, magnifying glasses, and picture books mirroring the board while reading aloud one step at a time; no response required yet. Say: Curious scientists ask lots of great questions, and we answer them in different ways. Some questions are testable right in our classroom because we can observe, measure, or try a safe experiment—like seeing whether a wooden block floats in a tub of water. Other questions cannot be tested at our table, such as what dinosaurs ate millions of years ago or how far away the moon is, so we look those up in a trusted science book or ask an adult.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-guided", title: "Which questions can we test?: try it together",
     skillId: S_aivoScience1SortTestableQuestions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-sort-testable-questions","steps"],
@@ -383,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Our class pulls two question cards from a basket. Which question can we answer right now by trying a safe classroom test? Take your time; one step at a time with read-aloud available.",
     "Our class pulls two question cards from a basket. Which question can we answer right now by trying a safe classroom test? Point, tap, or say one word to answer.",
-    "Our class pulls two question cards from a basket. Which question can we answer right now by trying a safe classroom test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, our class pulls two question cards from a basket. Which question can we answer right now by trying a safe classroom test? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-independent", title: "Which questions can we test?: your turn",
     skillId: S_aivoScience1SortTestableQuestions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-sort-testable-questions"],
@@ -395,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Liam asks, 'What did wooly mammoths eat during the Ice Age?' How should the class sort Liam's question card? Take your time; one step at a time with read-aloud available.",
     "Liam asks, 'What did wooly mammoths eat during the Ice Age?' How should the class sort Liam's question card? Point, tap, or say one word to answer.",
-    "Liam asks, 'What did wooly mammoths eat during the Ice Age?' How should the class sort Liam's question card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, liam asks, 'What did wooly mammoths eat during the Ice Age?' How should the class sort Liam's question card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-match", title: "Which questions can we test?: sort and match",
     skillId: S_aivoScience1SortTestableQuestions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-1-sort-testable-questions"],
@@ -412,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Sort these four classroom question cards into We can observe or try it or We need a book or an adult. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort these four classroom question cards into We can observe or try it or We need a book or an adult. Point, tap, or slide each card to its partner.",
-    "Sort these four classroom question cards into We can observe or try it or We need a book or an adult. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, sort these four classroom question cards into We can observe or try it or We need a book or an adult. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-check", title: "Which questions can we test?: quick check",
     skillId: S_aivoScience1SortTestableQuestions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-1-sort-testable-questions","rubric-cards"],
@@ -424,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "Mia chose the testable question, 'Which ball bounces higher on our gym floor—a tennis ball or a foam ball?' What could the class actually do to answer it? Take your time; one step at a time with read-aloud available.",
     "Mia chose the testable question, 'Which ball bounces higher on our gym floor—a tennis ball or a foam ball?' What could the class actually do to answer it? Point, tap, or say one word to answer.",
-    "Mia chose the testable question, 'Which ball bounces higher on our gym floor—a tennis ball or a foam ball?' What could the class actually do to answer it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, mia chose the testable question, 'Which ball bounces higher on our gym floor—a tennis ball or a foam ball?' What could the class actually do to answer it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-reteach", title: "Which questions can we test?: another way in",
     skillId: S_aivoScience1SortTestableQuestions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-1-sort-testable-questions","steps"],
@@ -435,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you hear a science question, ask yourself one helper question: 'Can I use my eyes, ears, hands, or classroom tools right here to find the answer?' If yes—like testing whether ice melts sooner in sun or shade—put the card in our Try or Observe pile. If the thing is too far away, happened long ago, or is unsafe to touch—like inside a volcano—put that card in our Book or Adult pile. Both kinds of questions are wonderful; they just use different tools. One step at a time: we look at one example first, then review the key idea together.",
     "Whenever you hear a science question, ask yourself one helper question: 'Can I use my eyes, ears, hands, or classroom tools right here to find the answer?' If yes—like testing whether ice melts sooner in sun or shade—put the card in our Try or Observe pile. If the thing is too far away, happened long ago, or is unsafe to touch—like inside a volcano—put that card in our Book or Adult pile. Both kinds of questions are wonderful; they just use different tools. Watch and listen; tap, point, or say one word when ready.",
-    "Whenever you hear a science question, ask yourself one helper question: 'Can I use my eyes, ears, hands, or classroom tools right here to find the answer?' If yes—like testing whether ice melts sooner in sun or shade—put the card in our Try or Observe pile. If the thing is too far away, happened long ago, or is unsafe to touch—like inside a volcano—put that card in our Book or Adult pile. Both kinds of questions are wonderful; they just use different tools. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real question sorting cards, two sorting mats, magnifying glasses, and picture books mirroring the board while reading aloud one step at a time; no response required yet. Say: Whenever you hear a science question, ask yourself one helper question: 'Can I use my eyes, ears, hands, or classroom tools right here to find the answer?' If yes—like testing whether ice melts sooner in sun or shade—put the card in our Try or Observe pile. If the thing is too far away, happened long ago, or is unsafe to touch—like inside a volcano—put that card in our Book or Adult pile. Both kinds of questions are wonderful; they just use different tools.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-transfer", title: "Which questions can we test?: rainy recess window",
     skillId: S_aivoScience1SortTestableQuestions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -448,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Watching rain outside the window, Jade wonders two things: 'Do big raindrops roll down the glass in crooked paths?' and 'Where is the rainiest city in the whole world?' Which sorting choice puts each question in the right group? Take your time; one step at a time with read-aloud available.",
     "Watching rain outside the window, Jade wonders two things: 'Do big raindrops roll down the glass in crooked paths?' and 'Where is the rainiest city in the whole world?' Which sorting choice puts each question in the right group? Point, tap, or say one word to answer.",
-    "Watching rain outside the window, Jade wonders two things: 'Do big raindrops roll down the glass in crooked paths?' and 'Where is the rainiest city in the whole world?' Which sorting choice puts each question in the right group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, watching rain outside the window, Jade wonders two things: 'Do big raindrops roll down the glass in crooked paths?' and 'Where is the rainiest city in the whole world?' Which sorting choice puts each question in the right group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-aivo-science-1-sort-testable-questions-show", title: "Which questions can we test?: show what you know",
     skillId: S_aivoScience1SortTestableQuestions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-1-sort-testable-questions","rubric-cards","help-cards"],
@@ -461,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Your group has the testable question: 'Do pill bugs move toward damp soil or dry soil in a tray?' Which plan shows how the class can answer this question by observing? Take your time; one step at a time with read-aloud available.",
     "Your group has the testable question: 'Do pill bugs move toward damp soil or dry soil in a tray?' Which plan shows how the class can answer this question by observing? Point, tap, or say one word to answer.",
-    "Your group has the testable question: 'Do pill bugs move toward damp soil or dry soil in a tray?' Which plan shows how the class can answer this question by observing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real question sorting cards, two sorting mats, magnifying glasses, and picture books on the table, your group has the testable question: 'Do pill bugs move toward damp soil or dry soil in a tray?' Which plan shows how the class can answer this question by observing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-instruction", title: "Patterns of the sun, moon, and stars: watch and learn",
     skillId: S_ngss1Ess11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-1","steps"],
@@ -472,10 +409,8 @@ const activities: Activity[] = [
   }, [
     "If you step outside and observe the sky day after day, you discover patterns that repeat like clockwork. Each morning the sun appears low in the east, climbs higher by lunchtime, and sets low in the west every evening. When the sun goes down and the sky grows dark, stars become visible night after night. Even the moon follows a steady repeating cycle of shapes—and sometimes you can spot the moon in the daytime sky, too! One step at a time: we look at one example first, then review the key idea together.",
     "If you step outside and observe the sky day after day, you discover patterns that repeat like clockwork. Each morning the sun appears low in the east, climbs higher by lunchtime, and sets low in the west every evening. When the sun goes down and the sky grows dark, stars become visible night after night. Even the moon follows a steady repeating cycle of shapes—and sometimes you can spot the moon in the daytime sky, too! Watch and listen; tap, point, or say one word when ready.",
-    "If you step outside and observe the sky day after day, you discover patterns that repeat like clockwork. Each morning the sun appears low in the east, climbs higher by lunchtime, and sets low in the west every evening. When the sun goes down and the sky grows dark, stars become visible night after night. Even the moon follows a steady repeating cycle of shapes—and sometimes you can spot the moon in the daytime sky, too! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers mirroring the board while reading aloud one step at a time; no response required yet. Say: If you step outside and observe the sky day after day, you discover patterns that repeat like clockwork. Each morning the sun appears low in the east, climbs higher by lunchtime, and sets low in the west every evening. When the sun goes down and the sky grows dark, stars become visible night after night. Even the moon follows a steady repeating cycle of shapes—and sometimes you can spot the moon in the daytime sky, too!",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-guided", title: "Patterns of the sun, moon, and stars: try it together",
     skillId: S_ngss1Ess11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-1","steps"],
@@ -484,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Our class recorded the sun's spot above the school roof at morning arrival and again at lunchtime. Where will we predictably see the sun move by late afternoon? Take your time; one step at a time with read-aloud available.",
     "Our class recorded the sun's spot above the school roof at morning arrival and again at lunchtime. Where will we predictably see the sun move by late afternoon? Point, tap, or say one word to answer.",
-    "Our class recorded the sun's spot above the school roof at morning arrival and again at lunchtime. Where will we predictably see the sun move by late afternoon? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, our class recorded the sun's spot above the school roof at morning arrival and again at lunchtime. Where will we predictably see the sun move by late afternoon? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-independent", title: "Patterns of the sun, moon, and stars: your turn",
     skillId: S_ngss1Ess11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-1"],
@@ -496,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "Toby kept a sky journal for a full week. He saw bright stars every clear night after sunset, but he could not see stars at noon. Why does this sky pattern repeat each day? Take your time; one step at a time with read-aloud available.",
     "Toby kept a sky journal for a full week. He saw bright stars every clear night after sunset, but he could not see stars at noon. Why does this sky pattern repeat each day? Point, tap, or say one word to answer.",
-    "Toby kept a sky journal for a full week. He saw bright stars every clear night after sunset, but he could not see stars at noon. Why does this sky pattern repeat each day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, toby kept a sky journal for a full week. He saw bright stars every clear night after sunset, but he could not see stars at noon. Why does this sky pattern repeat each day? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-match", title: "Patterns of the sun, moon, and stars: sort and match",
     skillId: S_ngss1Ess11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-1"],
@@ -513,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Look at four sky observations from our class sky journal. Sort each observation by when we observe that repeating pattern. Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at four sky observations from our class sky journal. Sort each observation by when we observe that repeating pattern. Point, tap, or slide each card to its partner.",
-    "Look at four sky observations from our class sky journal. Sort each observation by when we observe that repeating pattern. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, look at four sky observations from our class sky journal. Sort each observation by when we observe that repeating pattern. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-check", title: "Patterns of the sun, moon, and stars: quick check",
     skillId: S_ngss1Ess11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-1","rubric-cards"],
@@ -525,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "Aria ordered three picture cards of the sun during one sunny school day: sunrise low on the left, sun high in the middle, and sunset low on the right. What will her sky chart show the very next morning? Take your time; one step at a time with read-aloud available.",
     "Aria ordered three picture cards of the sun during one sunny school day: sunrise low on the left, sun high in the middle, and sunset low on the right. What will her sky chart show the very next morning? Point, tap, or say one word to answer.",
-    "Aria ordered three picture cards of the sun during one sunny school day: sunrise low on the left, sun high in the middle, and sunset low on the right. What will her sky chart show the very next morning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, aria ordered three picture cards of the sun during one sunny school day: sunrise low on the left, sun high in the middle, and sunset low on the right. What will her sky chart show the very next morning? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-reteach", title: "Patterns of the sun, moon, and stars: another way in",
     skillId: S_ngss1Ess11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-1","steps"],
@@ -536,10 +463,8 @@ const activities: Activity[] = [
   }, [
     "Sweep one arm slowly in a big rainbow arc from your left side, up above your head, and down to your right side. That gentle arc shows the sun's repeating daytime path every single day: up in the morning, high at midday, and down in the evening. After the sun sets, night brings a dark sky where stars shine clearly, and the moon's lit shape slowly shifts from a thin crescent to a bright full circle and back again month after month. One step at a time: we look at one example first, then review the key idea together.",
     "Sweep one arm slowly in a big rainbow arc from your left side, up above your head, and down to your right side. That gentle arc shows the sun's repeating daytime path every single day: up in the morning, high at midday, and down in the evening. After the sun sets, night brings a dark sky where stars shine clearly, and the moon's lit shape slowly shifts from a thin crescent to a bright full circle and back again month after month. Watch and listen; tap, point, or say one word when ready.",
-    "Sweep one arm slowly in a big rainbow arc from your left side, up above your head, and down to your right side. That gentle arc shows the sun's repeating daytime path every single day: up in the morning, high at midday, and down in the evening. After the sun sets, night brings a dark sky where stars shine clearly, and the moon's lit shape slowly shifts from a thin crescent to a bright full circle and back again month after month. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers mirroring the board while reading aloud one step at a time; no response required yet. Say: Sweep one arm slowly in a big rainbow arc from your left side, up above your head, and down to your right side. That gentle arc shows the sun's repeating daytime path every single day: up in the morning, high at midday, and down in the evening. After the sun sets, night brings a dark sky where stars shine clearly, and the moon's lit shape slowly shifts from a thin crescent to a bright full circle and back again month after month.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-transfer", title: "Patterns of the sun, moon, and stars: evening family porch",
     skillId: S_ngss1Ess11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -549,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Over four weeks on her porch, Nina draws the moon's shape every few nights: thin sliver, half lit, full bright circle, then half lit again. What should Nina expect to observe next in this repeating pattern? Take your time; one step at a time with read-aloud available.",
     "Over four weeks on her porch, Nina draws the moon's shape every few nights: thin sliver, half lit, full bright circle, then half lit again. What should Nina expect to observe next in this repeating pattern? Point, tap, or say one word to answer.",
-    "Over four weeks on her porch, Nina draws the moon's shape every few nights: thin sliver, half lit, full bright circle, then half lit again. What should Nina expect to observe next in this repeating pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, over four weeks on her porch, Nina draws the moon's shape every few nights: thin sliver, half lit, full bright circle, then half lit again. What should Nina expect to observe next in this repeating pattern? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-1-show", title: "Patterns of the sun, moon, and stars: show what you know",
     skillId: S_ngss1Ess11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-1","rubric-cards","help-cards"],
@@ -562,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "A classmate looks at five days of sky drawings showing morning sunrise, midday high sun, evening sunset, and dark starry night. Which statement best describes what these observations prove? Take your time; one step at a time with read-aloud available.",
     "A classmate looks at five days of sky drawings showing morning sunrise, midday high sun, evening sunset, and dark starry night. Which statement best describes what these observations prove? Point, tap, or say one word to answer.",
-    "A classmate looks at five days of sky drawings showing morning sunrise, midday high sun, evening sunset, and dark starry night. Which statement best describes what these observations prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sky-journal picture strips, yellow sun disks, crescent and full moon cards, and star stickers on the table, a classmate looks at five days of sky drawings showing morning sunrise, midday high sun, evening sunset, and dark starry night. Which statement best describes what these observations prove? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-instruction", title: "Daylight through the seasons: watch and learn",
     skillId: S_ngss1Ess12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-2","steps"],
@@ -573,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Have you noticed that in winter it is already dark right around dinner, while in summer the sun is still shining while you play outside after dinner? Scientists track sunrise and sunset times across the year to measure how many hours of daylight each season brings. When we line up paper strips showing daylight hours for every month, a clear pattern appears: summer has the longest stretch of daylight, winter has the shortest stretch, and spring and fall sit right in between. One step at a time: we look at one example first, then review the key idea together.",
     "Have you noticed that in winter it is already dark right around dinner, while in summer the sun is still shining while you play outside after dinner? Scientists track sunrise and sunset times across the year to measure how many hours of daylight each season brings. When we line up paper strips showing daylight hours for every month, a clear pattern appears: summer has the longest stretch of daylight, winter has the shortest stretch, and spring and fall sit right in between. Watch and listen; tap, point, or say one word when ready.",
-    "Have you noticed that in winter it is already dark right around dinner, while in summer the sun is still shining while you play outside after dinner? Scientists track sunrise and sunset times across the year to measure how many hours of daylight each season brings. When we line up paper strips showing daylight hours for every month, a clear pattern appears: summer has the longest stretch of daylight, winter has the shortest stretch, and spring and fall sit right in between. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you noticed that in winter it is already dark right around dinner, while in summer the sun is still shining while you play outside after dinner? Scientists track sunrise and sunset times across the year to measure how many hours of daylight each season brings. When we line up paper strips showing daylight hours for every month, a clear pattern appears: summer has the longest stretch of daylight, winter has the shortest stretch, and spring and fall sit right in between.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-guided", title: "Daylight through the seasons: try it together",
     skillId: S_ngss1Ess12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-2","steps"],
@@ -585,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "Our class chart shows 15 hours of daylight in June and 9 hours of daylight in December. Which season on our chart has the longest daylight? Take your time; one step at a time with read-aloud available.",
     "Our class chart shows 15 hours of daylight in June and 9 hours of daylight in December. Which season on our chart has the longest daylight? Point, tap, or say one word to answer.",
-    "Our class chart shows 15 hours of daylight in June and 9 hours of daylight in December. Which season on our chart has the longest daylight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, our class chart shows 15 hours of daylight in June and 9 hours of daylight in December. Which season on our chart has the longest daylight? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-independent", title: "Daylight through the seasons: your turn",
     skillId: S_ngss1Ess12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-2"],
@@ -597,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "In January, Carlos walks out of after-school club at 5:00 and the streetlights are already glowing in the dark sky. In July at 5:00, the park is still bright and sunny. What pattern does Carlos observe? Take your time; one step at a time with read-aloud available.",
     "In January, Carlos walks out of after-school club at 5:00 and the streetlights are already glowing in the dark sky. In July at 5:00, the park is still bright and sunny. What pattern does Carlos observe? Point, tap, or say one word to answer.",
-    "In January, Carlos walks out of after-school club at 5:00 and the streetlights are already glowing in the dark sky. In July at 5:00, the park is still bright and sunny. What pattern does Carlos observe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, in January, Carlos walks out of after-school club at 5:00 and the streetlights are already glowing in the dark sky. In July at 5:00, the park is still bright and sunny. What pattern does Carlos observe? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-match", title: "Daylight through the seasons: sort and match",
     skillId: S_ngss1Ess12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-2"],
@@ -614,10 +529,8 @@ const activities: Activity[] = [
   }, [
     "Look at four daylight-bar cards recorded across one year. Match each daylight bar to the season it fits best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at four daylight-bar cards recorded across one year. Match each daylight bar to the season it fits best. Point, tap, or slide each card to its partner.",
-    "Look at four daylight-bar cards recorded across one year. Match each daylight bar to the season it fits best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, look at four daylight-bar cards recorded across one year. Match each daylight bar to the season it fits best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-check", title: "Daylight through the seasons: quick check",
     skillId: S_ngss1Ess12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-2","rubric-cards"],
@@ -626,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "A first-grade class colored yellow squares for each hour of daylight: March had 12 squares, June had 15 squares, and December had 9 squares. Which month had the shortest amount of daylight? Take your time; one step at a time with read-aloud available.",
     "A first-grade class colored yellow squares for each hour of daylight: March had 12 squares, June had 15 squares, and December had 9 squares. Which month had the shortest amount of daylight? Point, tap, or say one word to answer.",
-    "A first-grade class colored yellow squares for each hour of daylight: March had 12 squares, June had 15 squares, and December had 9 squares. Which month had the shortest amount of daylight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, a first-grade class colored yellow squares for each hour of daylight: March had 12 squares, June had 15 squares, and December had 9 squares. Which month had the shortest amount of daylight? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-reteach", title: "Daylight through the seasons: another way in",
     skillId: S_ngss1Ess12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ess1-2","steps"],
@@ -637,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "Build two yellow block towers side by side to see seasonal daylight with your own eyes. Stack 15 yellow cubes for a summer day in June—that tall tower shows a long sunny day from early sunrise to late sunset. Next to it, stack 9 yellow cubes for a winter day in December—that shorter tower shows fewer hours of daylight. Spring and fall towers stand medium tall at about 12 cubes as daylight grows toward summer and shrinks toward winter. One step at a time: we look at one example first, then review the key idea together.",
     "Build two yellow block towers side by side to see seasonal daylight with your own eyes. Stack 15 yellow cubes for a summer day in June—that tall tower shows a long sunny day from early sunrise to late sunset. Next to it, stack 9 yellow cubes for a winter day in December—that shorter tower shows fewer hours of daylight. Spring and fall towers stand medium tall at about 12 cubes as daylight grows toward summer and shrinks toward winter. Watch and listen; tap, point, or say one word when ready.",
-    "Build two yellow block towers side by side to see seasonal daylight with your own eyes. Stack 15 yellow cubes for a summer day in June—that tall tower shows a long sunny day from early sunrise to late sunset. Next to it, stack 9 yellow cubes for a winter day in December—that shorter tower shows fewer hours of daylight. Spring and fall towers stand medium tall at about 12 cubes as daylight grows toward summer and shrinks toward winter. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Build two yellow block towers side by side to see seasonal daylight with your own eyes. Stack 15 yellow cubes for a summer day in June—that tall tower shows a long sunny day from early sunrise to late sunset. Next to it, stack 9 yellow cubes for a winter day in December—that shorter tower shows fewer hours of daylight. Spring and fall towers stand medium tall at about 12 cubes as daylight grows toward summer and shrinks toward winter.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-transfer", title: "Daylight through the seasons: evening soccer practice",
     skillId: S_ngss1Ess12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -650,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Coach Dana schedules outdoor 6:30 evening practice without field lights. Using our seasonal daylight chart, during which time of year will the field still have plenty of natural sunlight at 6:30? Take your time; one step at a time with read-aloud available.",
     "Coach Dana schedules outdoor 6:30 evening practice without field lights. Using our seasonal daylight chart, during which time of year will the field still have plenty of natural sunlight at 6:30? Point, tap, or say one word to answer.",
-    "Coach Dana schedules outdoor 6:30 evening practice without field lights. Using our seasonal daylight chart, during which time of year will the field still have plenty of natural sunlight at 6:30? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, coach Dana schedules outdoor 6:30 evening practice without field lights. Using our seasonal daylight chart, during which time of year will the field still have plenty of natural sunlight at 6:30? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ess1-2-show", title: "Daylight through the seasons: show what you know",
     skillId: S_ngss1Ess12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ess1-2","rubric-cards","help-cards"],
@@ -663,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "You compare sunrise-to-sunset records from winter, spring, summer, and fall on a class bar chart. Which conclusion accurately links the amount of daylight to the time of year? Take your time; one step at a time with read-aloud available.",
     "You compare sunrise-to-sunset records from winter, spring, summer, and fall on a class bar chart. Which conclusion accurately links the amount of daylight to the time of year? Point, tap, or say one word to answer.",
-    "You compare sunrise-to-sunset records from winter, spring, summer, and fall on a class bar chart. Which conclusion accurately links the amount of daylight to the time of year? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real seasonal sunrise-sunset paper strips, colored daylight bars, and four season cards on the table, you compare sunrise-to-sunset records from winter, spring, summer, and fall on a class bar chart. Which conclusion accurately links the amount of daylight to the time of year? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-instruction", title: "Copy nature to solve a problem: watch and learn",
     skillId: S_ngss1Ls11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-1","steps"],
@@ -674,10 +579,8 @@ const activities: Activity[] = [
   }, [
     "Plants and animals have amazing outer body parts that help them survive, stay safe, and get what they need. A box turtle has a hard domed shell to shield its soft body, a duck has webbed feet to push through water, and burdock seeds have tiny curved hooks that grip onto fur. Engineers study these living designs and copy them to solve human problems—like building hard bike helmets shaped like shells or hook-and-loop shoe straps inspired by sticky burrs! One step at a time: we look at one example first, then review the key idea together.",
     "Plants and animals have amazing outer body parts that help them survive, stay safe, and get what they need. A box turtle has a hard domed shell to shield its soft body, a duck has webbed feet to push through water, and burdock seeds have tiny curved hooks that grip onto fur. Engineers study these living designs and copy them to solve human problems—like building hard bike helmets shaped like shells or hook-and-loop shoe straps inspired by sticky burrs! Watch and listen; tap, point, or say one word when ready.",
-    "Plants and animals have amazing outer body parts that help them survive, stay safe, and get what they need. A box turtle has a hard domed shell to shield its soft body, a duck has webbed feet to push through water, and burdock seeds have tiny curved hooks that grip onto fur. Engineers study these living designs and copy them to solve human problems—like building hard bike helmets shaped like shells or hook-and-loop shoe straps inspired by sticky burrs! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam mirroring the board while reading aloud one step at a time; no response required yet. Say: Plants and animals have amazing outer body parts that help them survive, stay safe, and get what they need. A box turtle has a hard domed shell to shield its soft body, a duck has webbed feet to push through water, and burdock seeds have tiny curved hooks that grip onto fur. Engineers study these living designs and copy them to solve human problems—like building hard bike helmets shaped like shells or hook-and-loop shoe straps inspired by sticky burrs!",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-guided", title: "Copy nature to solve a problem: try it together",
     skillId: S_ngss1Ls11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-1","steps"],
@@ -686,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "A turtle's hard outer shell protects its soft body when it bumps into rocks. Which human invention copies that protective shell to solve a safety problem? Take your time; one step at a time with read-aloud available.",
     "A turtle's hard outer shell protects its soft body when it bumps into rocks. Which human invention copies that protective shell to solve a safety problem? Point, tap, or say one word to answer.",
-    "A turtle's hard outer shell protects its soft body when it bumps into rocks. Which human invention copies that protective shell to solve a safety problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, a turtle's hard outer shell protects its soft body when it bumps into rocks. Which human invention copies that protective shell to solve a safety problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-independent", title: "Copy nature to solve a problem: your turn",
     skillId: S_ngss1Ls11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-1"],
@@ -698,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "Engineers noticed that webbed duck feet push a lot of water backward with each kick. Which piece of gear copies webbed duck feet to help a swimmer move smoothly through a pool? Take your time; one step at a time with read-aloud available.",
     "Engineers noticed that webbed duck feet push a lot of water backward with each kick. Which piece of gear copies webbed duck feet to help a swimmer move smoothly through a pool? Point, tap, or say one word to answer.",
-    "Engineers noticed that webbed duck feet push a lot of water backward with each kick. Which piece of gear copies webbed duck feet to help a swimmer move smoothly through a pool? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, engineers noticed that webbed duck feet push a lot of water backward with each kick. Which piece of gear copies webbed duck feet to help a swimmer move smoothly through a pool? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-match", title: "Copy nature to solve a problem: sort and match",
     skillId: S_ngss1Ls11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-1"],
@@ -715,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "Match each plant or animal outer part to the helpful human design that copies how it works. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each plant or animal outer part to the helpful human design that copies how it works. Point, tap, or slide each card to its partner.",
-    "Match each plant or animal outer part to the helpful human design that copies how it works. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, match each plant or animal outer part to the helpful human design that copies how it works. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-check", title: "Copy nature to solve a problem: quick check",
     skillId: S_ngss1Ls11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-1","rubric-cards"],
@@ -727,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to design a glove that helps people climb wet glass without slipping, copying a tree frog's sticky toe pads. Which feature should the student include on the glove? Take your time; one step at a time with read-aloud available.",
     "A student wants to design a glove that helps people climb wet glass without slipping, copying a tree frog's sticky toe pads. Which feature should the student include on the glove? Point, tap, or say one word to answer.",
-    "A student wants to design a glove that helps people climb wet glass without slipping, copying a tree frog's sticky toe pads. Which feature should the student include on the glove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, a student wants to design a glove that helps people climb wet glass without slipping, copying a tree frog's sticky toe pads. Which feature should the student include on the glove? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-reteach", title: "Copy nature to solve a problem: another way in",
     skillId: S_ngss1Ls11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-1","steps"],
@@ -738,10 +633,8 @@ const activities: Activity[] = [
   }, [
     "When you want to invent a tool by copying nature, follow two easy steps. First, ask what job a plant or animal part does: sharp rose thorns keep hungry animals away from the stem, and wide maple wings catch the breeze so seeds glide gently down. Second, ask what human problem needs that same job: a soft parachute copies gliding seeds to slow a falling package, and a spiky bird guard copies thorns to keep pigeons off a sign. One step at a time: we look at one example first, then review the key idea together.",
     "When you want to invent a tool by copying nature, follow two easy steps. First, ask what job a plant or animal part does: sharp rose thorns keep hungry animals away from the stem, and wide maple wings catch the breeze so seeds glide gently down. Second, ask what human problem needs that same job: a soft parachute copies gliding seeds to slow a falling package, and a spiky bird guard copies thorns to keep pigeons off a sign. Watch and listen; tap, point, or say one word when ready.",
-    "When you want to invent a tool by copying nature, follow two easy steps. First, ask what job a plant or animal part does: sharp rose thorns keep hungry animals away from the stem, and wide maple wings catch the breeze so seeds glide gently down. Second, ask what human problem needs that same job: a soft parachute copies gliding seeds to slow a falling package, and a spiky bird guard copies thorns to keep pigeons off a sign. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam mirroring the board while reading aloud one step at a time; no response required yet. Say: When you want to invent a tool by copying nature, follow two easy steps. First, ask what job a plant or animal part does: sharp rose thorns keep hungry animals away from the stem, and wide maple wings catch the breeze so seeds glide gently down. Second, ask what human problem needs that same job: a soft parachute copies gliding seeds to slow a falling package, and a spiky bird guard copies thorns to keep pigeons off a sign.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-transfer", title: "Copy nature to solve a problem: school garden shed",
     skillId: S_ngss1Ls11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -751,10 +644,8 @@ const activities: Activity[] = [
   }, [
     "Our garden lettuce keeps getting nibbled by rabbits, and we want a gentle way to protect the garden border by copying a cactus plant's outer part. Which design copies the cactus to solve the problem? Take your time; one step at a time with read-aloud available.",
     "Our garden lettuce keeps getting nibbled by rabbits, and we want a gentle way to protect the garden border by copying a cactus plant's outer part. Which design copies the cactus to solve the problem? Point, tap, or say one word to answer.",
-    "Our garden lettuce keeps getting nibbled by rabbits, and we want a gentle way to protect the garden border by copying a cactus plant's outer part. Which design copies the cactus to solve the problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, our garden lettuce keeps getting nibbled by rabbits, and we want a gentle way to protect the garden border by copying a cactus plant's outer part. Which design copies the cactus to solve the problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-1-show", title: "Copy nature to solve a problem: show what you know",
     skillId: S_ngss1Ls11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-1","rubric-cards","help-cards"],
@@ -764,10 +655,8 @@ const activities: Activity[] = [
   }, [
     "A hiker needs a water bottle holder that stays clipped shut while walking on bumpy trails, inspired by how a mussel clings tightly or how burrs grip cloth. Which explanation shows a true nature-inspired design? Take your time; one step at a time with read-aloud available.",
     "A hiker needs a water bottle holder that stays clipped shut while walking on bumpy trails, inspired by how a mussel clings tightly or how burrs grip cloth. Which explanation shows a true nature-inspired design? Point, tap, or say one word to answer.",
-    "A hiker needs a water bottle holder that stays clipped shut while walking on bumpy trails, inspired by how a mussel clings tightly or how burrs grip cloth. Which explanation shows a true nature-inspired design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real nature part picture cards, hook-and-loop strips, cardboard bowls, and craft foam on the table, a hiker needs a water bottle holder that stays clipped shut while walking on bumpy trails, inspired by how a mussel clings tightly or how burrs grip cloth. Which explanation shows a true nature-inspired design? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-instruction", title: "How parents help their young: watch and learn",
     skillId: S_ngss1Ls12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-2","steps"],
@@ -775,10 +664,8 @@ const activities: Activity[] = [
   }, [
     "When we read nature books and watch wildlife videos, we see repeating patterns in how animal parents and babies act together to help the young survive. Baby birds open their beaks wide and chirp loudly, and their parents fly back with worms to feed them. Baby kittens mew when they are cold, and the mother cat curls around them to keep them warm and safe. Across many animal families, young signal a need and parents respond with food, warmth, or protection. One step at a time: we look at one example first, then review the key idea together.",
     "When we read nature books and watch wildlife videos, we see repeating patterns in how animal parents and babies act together to help the young survive. Baby birds open their beaks wide and chirp loudly, and their parents fly back with worms to feed them. Baby kittens mew when they are cold, and the mother cat curls around them to keep them warm and safe. Across many animal families, young signal a need and parents respond with food, warmth, or protection. Watch and listen; tap, point, or say one word when ready.",
-    "When we read nature books and watch wildlife videos, we see repeating patterns in how animal parents and babies act together to help the young survive. Baby birds open their beaks wide and chirp loudly, and their parents fly back with worms to feed them. Baby kittens mew when they are cold, and the mother cat curls around them to keep them warm and safe. Across many animal families, young signal a need and parents respond with food, warmth, or protection. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real animal family photo cards, read-aloud fact cards, and behavior matching strips mirroring the board while reading aloud one step at a time; no response required yet. Say: When we read nature books and watch wildlife videos, we see repeating patterns in how animal parents and babies act together to help the young survive. Baby birds open their beaks wide and chirp loudly, and their parents fly back with worms to feed them. Baby kittens mew when they are cold, and the mother cat curls around them to keep them warm and safe. Across many animal families, young signal a need and parents respond with food, warmth, or protection.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-guided", title: "How parents help their young: try it together",
     skillId: S_ngss1Ls12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-2","steps"],
@@ -787,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "In a nature video, baby robins stretch their necks and chirp loudly inside the nest, and the parent robin drops a caterpillar into a beak. How does this behavior help the young survive? Take your time; one step at a time with read-aloud available.",
     "In a nature video, baby robins stretch their necks and chirp loudly inside the nest, and the parent robin drops a caterpillar into a beak. How does this behavior help the young survive? Point, tap, or say one word to answer.",
-    "In a nature video, baby robins stretch their necks and chirp loudly inside the nest, and the parent robin drops a caterpillar into a beak. How does this behavior help the young survive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, in a nature video, baby robins stretch their necks and chirp loudly inside the nest, and the parent robin drops a caterpillar into a beak. How does this behavior help the young survive? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-independent", title: "How parents help their young: your turn",
     skillId: S_ngss1Ls12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-2"],
@@ -799,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "A nature book shows a mother duck quacking softly as her ducklings paddle in a neat line right behind her, and a mother deer nudging her fawn into tall grass when a fox walks by. What shared pattern appears in both animal families? Take your time; one step at a time with read-aloud available.",
     "A nature book shows a mother duck quacking softly as her ducklings paddle in a neat line right behind her, and a mother deer nudging her fawn into tall grass when a fox walks by. What shared pattern appears in both animal families? Point, tap, or say one word to answer.",
-    "A nature book shows a mother duck quacking softly as her ducklings paddle in a neat line right behind her, and a mother deer nudging her fawn into tall grass when a fox walks by. What shared pattern appears in both animal families? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, a nature book shows a mother duck quacking softly as her ducklings paddle in a neat line right behind her, and a mother deer nudging her fawn into tall grass when a fox walks by. What shared pattern appears in both animal families? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-match", title: "How parents help their young: sort and match",
     skillId: S_ngss1Ls12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-2"],
@@ -816,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "Match each parent-and-baby animal behavior from our read-aloud cards to how it helps the young survive. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each parent-and-baby animal behavior from our read-aloud cards to how it helps the young survive. Point, tap, or slide each card to its partner.",
-    "Match each parent-and-baby animal behavior from our read-aloud cards to how it helps the young survive. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, match each parent-and-baby animal behavior from our read-aloud cards to how it helps the young survive. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-check", title: "How parents help their young: quick check",
     skillId: S_ngss1Ls12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-2","rubric-cards"],
@@ -828,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Puppies whine when they get separated, baby chicks peep when chilled, and human babies cry when hungry. What common pattern do these young animals show? Take your time; one step at a time with read-aloud available.",
     "Puppies whine when they get separated, baby chicks peep when chilled, and human babies cry when hungry. What common pattern do these young animals show? Point, tap, or say one word to answer.",
-    "Puppies whine when they get separated, baby chicks peep when chilled, and human babies cry when hungry. What common pattern do these young animals show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, puppies whine when they get separated, baby chicks peep when chilled, and human babies cry when hungry. What common pattern do these young animals show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-reteach", title: "How parents help their young: another way in",
     skillId: S_ngss1Ls12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls1-2","steps"],
@@ -839,10 +718,8 @@ const activities: Activity[] = [
   }, [
     "Look at two animal family cards side by side: a mother kangaroo carrying a joey in her pouch and a mother fox bringing food to cubs in a den. Even though kangaroos and foxes look very different, their behaviors follow the same survival story! First, the baby lets the parent know it needs help or stays close. Next, the parent answers by feeding, warming, carrying, or guarding the baby until it grows strong enough to live on its own. One step at a time: we look at one example first, then review the key idea together.",
     "Look at two animal family cards side by side: a mother kangaroo carrying a joey in her pouch and a mother fox bringing food to cubs in a den. Even though kangaroos and foxes look very different, their behaviors follow the same survival story! First, the baby lets the parent know it needs help or stays close. Next, the parent answers by feeding, warming, carrying, or guarding the baby until it grows strong enough to live on its own. Watch and listen; tap, point, or say one word when ready.",
-    "Look at two animal family cards side by side: a mother kangaroo carrying a joey in her pouch and a mother fox bringing food to cubs in a den. Even though kangaroos and foxes look very different, their behaviors follow the same survival story! First, the baby lets the parent know it needs help or stays close. Next, the parent answers by feeding, warming, carrying, or guarding the baby until it grows strong enough to live on its own. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real animal family photo cards, read-aloud fact cards, and behavior matching strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Look at two animal family cards side by side: a mother kangaroo carrying a joey in her pouch and a mother fox bringing food to cubs in a den. Even though kangaroos and foxes look very different, their behaviors follow the same survival story! First, the baby lets the parent know it needs help or stays close. Next, the parent answers by feeding, warming, carrying, or guarding the baby until it grows strong enough to live on its own.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-transfer", title: "How parents help their young: zoo observation board",
     skillId: S_ngss1Ls12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -852,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "At the zoo, Malik reads a sign about meerkats: adult meerkats stand tall to watch for hawks and bark an alarm call so the pups dash down into the burrow. Which pattern from our class books matches what Malik read? Take your time; one step at a time with read-aloud available.",
     "At the zoo, Malik reads a sign about meerkats: adult meerkats stand tall to watch for hawks and bark an alarm call so the pups dash down into the burrow. Which pattern from our class books matches what Malik read? Point, tap, or say one word to answer.",
-    "At the zoo, Malik reads a sign about meerkats: adult meerkats stand tall to watch for hawks and bark an alarm call so the pups dash down into the burrow. Which pattern from our class books matches what Malik read? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, at the zoo, Malik reads a sign about meerkats: adult meerkats stand tall to watch for hawks and bark an alarm call so the pups dash down into the burrow. Which pattern from our class books matches what Malik read? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls1-2-show", title: "How parents help their young: show what you know",
     skillId: S_ngss1Ls12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ls1-2","rubric-cards","help-cards"],
@@ -865,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "After reading about bears, penguins, and songbirds, your teacher asks for one behavior pattern shared across different animal families. Which answer best uses evidence from these sources? Take your time; one step at a time with read-aloud available.",
     "After reading about bears, penguins, and songbirds, your teacher asks for one behavior pattern shared across different animal families. Which answer best uses evidence from these sources? Point, tap, or say one word to answer.",
-    "After reading about bears, penguins, and songbirds, your teacher asks for one behavior pattern shared across different animal families. Which answer best uses evidence from these sources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real animal family photo cards, read-aloud fact cards, and behavior matching strips on the table, after reading about bears, penguins, and songbirds, your teacher asks for one behavior pattern shared across different animal families. Which answer best uses evidence from these sources? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-instruction", title: "Young look like their parents, mostly: watch and learn",
     skillId: S_ngss1Ls31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls3-1","steps"],
@@ -876,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at a mother dog and her puppy, or a tall sunflower and a tiny sunflower sprout. Right away you can tell they belong to the same kind of living thing—both dogs have floppy ears, fur, and four paws, and both sunflowers have fuzzy green stems and broad leaves. Yet they are not exact twin copies! The puppy may be much smaller with fewer spots or lighter fur, and the young sprout has fewer leaves than the grown plant. One step at a time: we look at one example first, then review the key idea together.",
     "Look closely at a mother dog and her puppy, or a tall sunflower and a tiny sunflower sprout. Right away you can tell they belong to the same kind of living thing—both dogs have floppy ears, fur, and four paws, and both sunflowers have fuzzy green stems and broad leaves. Yet they are not exact twin copies! The puppy may be much smaller with fewer spots or lighter fur, and the young sprout has fewer leaves than the grown plant. Watch and listen; tap, point, or say one word when ready.",
-    "Look closely at a mother dog and her puppy, or a tall sunflower and a tiny sunflower sprout. Right away you can tell they belong to the same kind of living thing—both dogs have floppy ears, fur, and four paws, and both sunflowers have fuzzy green stems and broad leaves. Yet they are not exact twin copies! The puppy may be much smaller with fewer spots or lighter fur, and the young sprout has fewer leaves than the grown plant. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings mirroring the board while reading aloud one step at a time; no response required yet. Say: Look closely at a mother dog and her puppy, or a tall sunflower and a tiny sunflower sprout. Right away you can tell they belong to the same kind of living thing—both dogs have floppy ears, fur, and four paws, and both sunflowers have fuzzy green stems and broad leaves. Yet they are not exact twin copies! The puppy may be much smaller with fewer spots or lighter fur, and the young sprout has fewer leaves than the grown plant.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-guided", title: "Young look like their parents, mostly: try it together",
     skillId: S_ngss1Ls31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls3-1","steps"],
@@ -888,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "A mother spotted goat has white fur, two ears, four hooves, and seven brown patches. Her kid has white fur, two ears, four hooves, and three brown patches. How does the kid compare to its parent? Take your time; one step at a time with read-aloud available.",
     "A mother spotted goat has white fur, two ears, four hooves, and seven brown patches. Her kid has white fur, two ears, four hooves, and three brown patches. How does the kid compare to its parent? Point, tap, or say one word to answer.",
-    "A mother spotted goat has white fur, two ears, four hooves, and seven brown patches. Her kid has white fur, two ears, four hooves, and three brown patches. How does the kid compare to its parent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, a mother spotted goat has white fur, two ears, four hooves, and seven brown patches. Her kid has white fur, two ears, four hooves, and three brown patches. How does the kid compare to its parent? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-independent", title: "Young look like their parents, mostly: your turn",
     skillId: S_ngss1Ls31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls3-1"],
@@ -900,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "Elena planted seeds from a tall tomato plant with jagged green leaves. Two weeks later, tiny seedlings grew with the same jagged leaf shape, only much smaller and with no red tomatoes yet. What does Elena's observation show? Take your time; one step at a time with read-aloud available.",
     "Elena planted seeds from a tall tomato plant with jagged green leaves. Two weeks later, tiny seedlings grew with the same jagged leaf shape, only much smaller and with no red tomatoes yet. What does Elena's observation show? Point, tap, or say one word to answer.",
-    "Elena planted seeds from a tall tomato plant with jagged green leaves. Two weeks later, tiny seedlings grew with the same jagged leaf shape, only much smaller and with no red tomatoes yet. What does Elena's observation show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, elena planted seeds from a tall tomato plant with jagged green leaves. Two weeks later, tiny seedlings grew with the same jagged leaf shape, only much smaller and with no red tomatoes yet. What does Elena's observation show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-match", title: "Young look like their parents, mostly: sort and match",
     skillId: S_ngss1Ls31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ls3-1"],
@@ -917,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Compare a young spotted black-and-white calf and its parent cow. Sort each observation into Way they are alike or Way they are different. Match one pair at a time; I can read each card aloud as often as you need.",
     "Compare a young spotted black-and-white calf and its parent cow. Sort each observation into Way they are alike or Way they are different. Point, tap, or slide each card to its partner.",
-    "Compare a young spotted black-and-white calf and its parent cow. Sort each observation into Way they are alike or Way they are different. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, compare a young spotted black-and-white calf and its parent cow. Sort each observation into Way they are alike or Way they are different. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-check", title: "Young look like their parents, mostly: quick check",
     skillId: S_ngss1Ls31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ls3-1","rubric-cards"],
@@ -929,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "Our class matches photos of oak acorns sprouting into baby oak trees beside tall parent oak trees. Which pair of observations accurately describes both likeness and difference? Take your time; one step at a time with read-aloud available.",
     "Our class matches photos of oak acorns sprouting into baby oak trees beside tall parent oak trees. Which pair of observations accurately describes both likeness and difference? Point, tap, or say one word to answer.",
-    "Our class matches photos of oak acorns sprouting into baby oak trees beside tall parent oak trees. Which pair of observations accurately describes both likeness and difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, our class matches photos of oak acorns sprouting into baby oak trees beside tall parent oak trees. Which pair of observations accurately describes both likeness and difference? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-reteach", title: "Young look like their parents, mostly: another way in",
     skillId: S_ngss1Ls31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ls3-1","steps"],
@@ -940,10 +803,8 @@ const activities: Activity[] = [
   }, [
     "Play a quick 'Same and Different' game with two photos: a mother cat and her kitten. Put one finger on a 'Same' feature—both have pointed ears, whiskers, and furry tails, which shows the kitten comes from the cat family. Now put another finger on a 'Different' feature—the kitten is tiny, its stripes are paler, and it has a white chin patch the mother lacks. Young plants and animals always share big family traits while keeping their own little differences. One step at a time: we look at one example first, then review the key idea together.",
     "Play a quick 'Same and Different' game with two photos: a mother cat and her kitten. Put one finger on a 'Same' feature—both have pointed ears, whiskers, and furry tails, which shows the kitten comes from the cat family. Now put another finger on a 'Different' feature—the kitten is tiny, its stripes are paler, and it has a white chin patch the mother lacks. Young plants and animals always share big family traits while keeping their own little differences. Watch and listen; tap, point, or say one word when ready.",
-    "Play a quick 'Same and Different' game with two photos: a mother cat and her kitten. Put one finger on a 'Same' feature—both have pointed ears, whiskers, and furry tails, which shows the kitten comes from the cat family. Now put another finger on a 'Different' feature—the kitten is tiny, its stripes are paler, and it has a white chin patch the mother lacks. Young plants and animals always share big family traits while keeping their own little differences. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings mirroring the board while reading aloud one step at a time; no response required yet. Say: Play a quick 'Same and Different' game with two photos: a mother cat and her kitten. Put one finger on a 'Same' feature—both have pointed ears, whiskers, and furry tails, which shows the kitten comes from the cat family. Now put another finger on a 'Different' feature—the kitten is tiny, its stripes are paler, and it has a white chin patch the mother lacks. Young plants and animals always share big family traits while keeping their own little differences.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-transfer", title: "Young look like their parents, mostly: neighborhood park pond",
     skillId: S_ngss1Ls31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -953,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "At the pond, Owen spots a mother mallard duck leading five fluffy yellow-and-brown ducklings. They all have flat bills and webbed feet, though the ducklings are tiny and lack shiny adult feathers. What conclusion fits Owen's observation? Take your time; one step at a time with read-aloud available.",
     "At the pond, Owen spots a mother mallard duck leading five fluffy yellow-and-brown ducklings. They all have flat bills and webbed feet, though the ducklings are tiny and lack shiny adult feathers. What conclusion fits Owen's observation? Point, tap, or say one word to answer.",
-    "At the pond, Owen spots a mother mallard duck leading five fluffy yellow-and-brown ducklings. They all have flat bills and webbed feet, though the ducklings are tiny and lack shiny adult feathers. What conclusion fits Owen's observation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, at the pond, Owen spots a mother mallard duck leading five fluffy yellow-and-brown ducklings. They all have flat bills and webbed feet, though the ducklings are tiny and lack shiny adult feathers. What conclusion fits Owen's observation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ls3-1-show", title: "Young look like their parents, mostly: show what you know",
     skillId: S_ngss1Ls31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ls3-1","rubric-cards","help-cards"],
@@ -966,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "You examine a tray of marigold seedlings grown from one parent marigold flower. Every seedling has the parent's feathery green leaves, yet one is slightly taller and two have curled first leaves. What do these observations show? Take your time; one step at a time with read-aloud available.",
     "You examine a tray of marigold seedlings grown from one parent marigold flower. Every seedling has the parent's feathery green leaves, yet one is slightly taller and two have curled first leaves. What do these observations show? Point, tap, or say one word to answer.",
-    "You examine a tray of marigold seedlings grown from one parent marigold flower. Every seedling has the parent's feathery green leaves, yet one is slightly taller and two have curled first leaves. What do these observations show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real parent-and-offspring photo sets of dogs, frogs, sunflowers, and maple seedlings on the table, you examine a tray of marigold seedlings grown from one parent marigold flower. Every seedling has the parent's feathery green leaves, yet one is slightly taller and two have curled first leaves. What do these observations show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-instruction", title: "Vibrations make sound: watch and learn",
     skillId: S_ngss1Ps41, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-1","steps"],
@@ -977,10 +834,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever rested two gentle fingers on your throat while humming? That tiny tickle is a vibration—a quick back-and-forth shake! Whenever an object makes a sound, something is vibrating: a plucked rubber band shakes back and forth, a tapped drumhead bounces up and down, and a struck tuning fork buzzes. Even cooler, sound travels and can make other things vibrate too, like making rice grains dance on top of a drum—and when you stop the shaking with your hand, the sound stops right away. One step at a time: we look at one example first, then review the key idea together.",
     "Have you ever rested two gentle fingers on your throat while humming? That tiny tickle is a vibration—a quick back-and-forth shake! Whenever an object makes a sound, something is vibrating: a plucked rubber band shakes back and forth, a tapped drumhead bounces up and down, and a struck tuning fork buzzes. Even cooler, sound travels and can make other things vibrate too, like making rice grains dance on top of a drum—and when you stop the shaking with your hand, the sound stops right away. Watch and listen; tap, point, or say one word when ready.",
-    "Have you ever rested two gentle fingers on your throat while humming? That tiny tickle is a vibration—a quick back-and-forth shake! Whenever an object makes a sound, something is vibrating: a plucked rubber band shakes back and forth, a tapped drumhead bounces up and down, and a struck tuning fork buzzes. Even cooler, sound travels and can make other things vibrate too, like making rice grains dance on top of a drum—and when you stop the shaking with your hand, the sound stops right away. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you ever rested two gentle fingers on your throat while humming? That tiny tickle is a vibration—a quick back-and-forth shake! Whenever an object makes a sound, something is vibrating: a plucked rubber band shakes back and forth, a tapped drumhead bounces up and down, and a struck tuning fork buzzes. Even cooler, sound travels and can make other things vibrate too, like making rice grains dance on top of a drum—and when you stop the shaking with your hand, the sound stops right away.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-guided", title: "Vibrations make sound: try it together",
     skillId: S_ngss1Ps41, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-1","steps"],
@@ -989,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Zoe stretches a rubber band across an open cup and plucks it. She hears a low twang and sees the rubber band look fuzzy as it shakes. What makes the twang sound? Take your time; one step at a time with read-aloud available.",
     "Zoe stretches a rubber band across an open cup and plucks it. She hears a low twang and sees the rubber band look fuzzy as it shakes. What makes the twang sound? Point, tap, or say one word to answer.",
-    "Zoe stretches a rubber band across an open cup and plucks it. She hears a low twang and sees the rubber band look fuzzy as it shakes. What makes the twang sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, zoe stretches a rubber band across an open cup and plucks it. She hears a low twang and sees the rubber band look fuzzy as it shakes. What makes the twang sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-independent", title: "Vibrations make sound: your turn",
     skillId: S_ngss1Ps41, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-1"],
@@ -1001,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Kaleb taps a metal tuning fork so it hums, then gently pinches the two prongs tight with his fingers. The shaking stops immediately. What happens to the humming sound? Take your time; one step at a time with read-aloud available.",
     "Kaleb taps a metal tuning fork so it hums, then gently pinches the two prongs tight with his fingers. The shaking stops immediately. What happens to the humming sound? Point, tap, or say one word to answer.",
-    "Kaleb taps a metal tuning fork so it hums, then gently pinches the two prongs tight with his fingers. The shaking stops immediately. What happens to the humming sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, kaleb taps a metal tuning fork so it hums, then gently pinches the two prongs tight with his fingers. The shaking stops immediately. What happens to the humming sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-match", title: "Vibrations make sound: sort and match",
     skillId: S_ngss1Ps41, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-1"],
@@ -1018,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "Our class tested four sound-makers at the science table. Match each sound to the part that vibrates to make it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Our class tested four sound-makers at the science table. Match each sound to the part that vibrates to make it. Point, tap, or slide each card to its partner.",
-    "Our class tested four sound-makers at the science table. Match each sound to the part that vibrates to make it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, our class tested four sound-makers at the science table. Match each sound to the part that vibrates to make it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-check", title: "Vibrations make sound: quick check",
     skillId: S_ngss1Ps41, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-1","rubric-cards"],
@@ -1030,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "We sprinkle uncooked rice grains on tight plastic wrap stretched over a bowl. When a partner bangs a metal pot right beside the bowl without touching it, the rice jumps up and down! What does this test show? Take your time; one step at a time with read-aloud available.",
     "We sprinkle uncooked rice grains on tight plastic wrap stretched over a bowl. When a partner bangs a metal pot right beside the bowl without touching it, the rice jumps up and down! What does this test show? Point, tap, or say one word to answer.",
-    "We sprinkle uncooked rice grains on tight plastic wrap stretched over a bowl. When a partner bangs a metal pot right beside the bowl without touching it, the rice jumps up and down! What does this test show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, we sprinkle uncooked rice grains on tight plastic wrap stretched over a bowl. When a partner bangs a metal pot right beside the bowl without touching it, the rice jumps up and down! What does this test show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-reteach", title: "Vibrations make sound: another way in",
     skillId: S_ngss1Ps41, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-1","steps"],
@@ -1041,10 +888,8 @@ const activities: Activity[] = [
   }, [
     "Let us feel sound and movement together with a paper strip held in front of a small classroom speaker. When the music is paused, the paper hangs completely still. When we turn the music on, sound vibrations push through the air and make the hanging paper flutter! Now pluck a ruler pressed firmly over a desk edge: while it shakes, you hear a boing; the second you press it flat and stop the shaking, silence returns. Vibration and sound always travel together. One step at a time: we look at one example first, then review the key idea together.",
     "Let us feel sound and movement together with a paper strip held in front of a small classroom speaker. When the music is paused, the paper hangs completely still. When we turn the music on, sound vibrations push through the air and make the hanging paper flutter! Now pluck a ruler pressed firmly over a desk edge: while it shakes, you hear a boing; the second you press it flat and stop the shaking, silence returns. Vibration and sound always travel together. Watch and listen; tap, point, or say one word when ready.",
-    "Let us feel sound and movement together with a paper strip held in front of a small classroom speaker. When the music is paused, the paper hangs completely still. When we turn the music on, sound vibrations push through the air and make the hanging paper flutter! Now pluck a ruler pressed firmly over a desk edge: while it shakes, you hear a boing; the second you press it flat and stop the shaking, silence returns. Vibration and sound always travel together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us feel sound and movement together with a paper strip held in front of a small classroom speaker. When the music is paused, the paper hangs completely still. When we turn the music on, sound vibrations push through the air and make the hanging paper flutter! Now pluck a ruler pressed firmly over a desk edge: while it shakes, you hear a boing; the second you press it flat and stop the shaking, silence returns. Vibration and sound always travel together.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-transfer", title: "Vibrations make sound: music room xylophone",
     skillId: S_ngss1Ps41, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -1054,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "In music class, Hannah strikes a metal xylophone bar and hears a bright ring. She wants the note to stop cleanly before the next line of the song. What should Hannah do? Take your time; one step at a time with read-aloud available.",
     "In music class, Hannah strikes a metal xylophone bar and hears a bright ring. She wants the note to stop cleanly before the next line of the song. What should Hannah do? Point, tap, or say one word to answer.",
-    "In music class, Hannah strikes a metal xylophone bar and hears a bright ring. She wants the note to stop cleanly before the next line of the song. What should Hannah do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, in music class, Hannah strikes a metal xylophone bar and hears a bright ring. She wants the note to stop cleanly before the next line of the song. What should Hannah do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-1-show", title: "Vibrations make sound: show what you know",
     skillId: S_ngss1Ps41, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-1","rubric-cards","help-cards"],
@@ -1067,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "You plan a two-part classroom test: first you pluck a stretched band and watch it buzz, then you hold a ringing bell near thin tissue paper and watch the paper tremble. Which science idea do both tests support? Take your time; one step at a time with read-aloud available.",
     "You plan a two-part classroom test: first you pluck a stretched band and watch it buzz, then you hold a ringing bell near thin tissue paper and watch the paper tremble. Which science idea do both tests support? Point, tap, or say one word to answer.",
-    "You plan a two-part classroom test: first you pluck a stretched band and watch it buzz, then you hold a ringing bell near thin tissue paper and watch the paper tremble. Which science idea do both tests support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rubber bands stretched over cups, small hand drums, uncooked rice grains, and tuning forks on the table, you plan a two-part classroom test: first you pluck a stretched band and watch it buzz, then you hold a ringing bell near thin tissue paper and watch the paper tremble. Which science idea do both tests support? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-instruction", title: "Light is needed to see objects: watch and learn",
     skillId: S_ngss1Ps42, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-2","steps"],
@@ -1078,10 +919,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever walked into a totally dark closet and tried to spot your shoes? Even with your eyes wide open, you cannot see an object unless light is shining on it—or unless the object gives off its own light, like a glowing flashlight bulb or a firefly. In our shoebox lab, a toy dinosaur sits inside a closed box. When the light flap stays shut, everything looks pitch black; the moment we open the flap or click on a flashlight, light reaches the toy and lets us see it clearly! One step at a time: we look at one example first, then review the key idea together.",
     "Have you ever walked into a totally dark closet and tried to spot your shoes? Even with your eyes wide open, you cannot see an object unless light is shining on it—or unless the object gives off its own light, like a glowing flashlight bulb or a firefly. In our shoebox lab, a toy dinosaur sits inside a closed box. When the light flap stays shut, everything looks pitch black; the moment we open the flap or click on a flashlight, light reaches the toy and lets us see it clearly! Watch and listen; tap, point, or say one word when ready.",
-    "Have you ever walked into a totally dark closet and tried to spot your shoes? Even with your eyes wide open, you cannot see an object unless light is shining on it—or unless the object gives off its own light, like a glowing flashlight bulb or a firefly. In our shoebox lab, a toy dinosaur sits inside a closed box. When the light flap stays shut, everything looks pitch black; the moment we open the flap or click on a flashlight, light reaches the toy and lets us see it clearly! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you ever walked into a totally dark closet and tried to spot your shoes? Even with your eyes wide open, you cannot see an object unless light is shining on it—or unless the object gives off its own light, like a glowing flashlight bulb or a firefly. In our shoebox lab, a toy dinosaur sits inside a closed box. When the light flap stays shut, everything looks pitch black; the moment we open the flap or click on a flashlight, light reaches the toy and lets us see it clearly!",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-guided", title: "Light is needed to see objects: try it together",
     skillId: S_ngss1Ps42, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-2","steps"],
@@ -1090,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "A red toy car sits inside a sealed shoebox with a tiny peek hole and a closed top flap. When Ben peeks through the hole with the flap closed tight, what will he see? Take your time; one step at a time with read-aloud available.",
     "A red toy car sits inside a sealed shoebox with a tiny peek hole and a closed top flap. When Ben peeks through the hole with the flap closed tight, what will he see? Point, tap, or say one word to answer.",
-    "A red toy car sits inside a sealed shoebox with a tiny peek hole and a closed top flap. When Ben peeks through the hole with the flap closed tight, what will he see? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, a red toy car sits inside a sealed shoebox with a tiny peek hole and a closed top flap. When Ben peeks through the hole with the flap closed tight, what will he see? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-independent", title: "Light is needed to see objects: your turn",
     skillId: S_ngss1Ps42, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-2"],
@@ -1102,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Next, Ben opens the top flap of the shoebox so classroom lamp light streams onto the red toy car. Now he can see every wheel and window! What changed so Ben could see the car? Take your time; one step at a time with read-aloud available.",
     "Next, Ben opens the top flap of the shoebox so classroom lamp light streams onto the red toy car. Now he can see every wheel and window! What changed so Ben could see the car? Point, tap, or say one word to answer.",
-    "Next, Ben opens the top flap of the shoebox so classroom lamp light streams onto the red toy car. Now he can see every wheel and window! What changed so Ben could see the car? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, next, Ben opens the top flap of the shoebox so classroom lamp light streams onto the red toy car. Now he can see every wheel and window! What changed so Ben could see the car? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-match", title: "Light is needed to see objects: sort and match",
     skillId: S_ngss1Ps42, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-2"],
@@ -1119,10 +954,8 @@ const activities: Activity[] = [
   }, [
     "Sort each item in a pitch-dark room into Seen because it makes its own light or Needs another light shining on it to be seen. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each item in a pitch-dark room into Seen because it makes its own light or Needs another light shining on it to be seen. Point, tap, or slide each card to its partner.",
-    "Sort each item in a pitch-dark room into Seen because it makes its own light or Needs another light shining on it to be seen. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, sort each item in a pitch-dark room into Seen because it makes its own light or Needs another light shining on it to be seen. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-check", title: "Light is needed to see objects: quick check",
     skillId: S_ngss1Ps42, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-2","rubric-cards"],
@@ -1131,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Two friends put a yellow rubber duck and a switched-on glow stick inside a dark box with the lid closed. When they peek through the pinhole, what will they observe? Take your time; one step at a time with read-aloud available.",
     "Two friends put a yellow rubber duck and a switched-on glow stick inside a dark box with the lid closed. When they peek through the pinhole, what will they observe? Point, tap, or say one word to answer.",
-    "Two friends put a yellow rubber duck and a switched-on glow stick inside a dark box with the lid closed. When they peek through the pinhole, what will they observe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, two friends put a yellow rubber duck and a switched-on glow stick inside a dark box with the lid closed. When they peek through the pinhole, what will they observe? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-reteach", title: "Light is needed to see objects: another way in",
     skillId: S_ngss1Ps42, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-2","steps"],
@@ -1142,10 +973,8 @@ const activities: Activity[] = [
   }, [
     "Try cupping both hands tightly around a small shiny marble on your desk with zero cracks for light to sneak through. No matter how shiny the marble looked a moment ago, inside pitch-black darkness it disappears from view because plain objects do not make their own light. Lift one edge of your hand so room light pours in, and—pop!—the marble appears right away. Seeing any non-glowing object always requires a source of light shining on it. One step at a time: we look at one example first, then review the key idea together.",
     "Try cupping both hands tightly around a small shiny marble on your desk with zero cracks for light to sneak through. No matter how shiny the marble looked a moment ago, inside pitch-black darkness it disappears from view because plain objects do not make their own light. Lift one edge of your hand so room light pours in, and—pop!—the marble appears right away. Seeing any non-glowing object always requires a source of light shining on it. Watch and listen; tap, point, or say one word when ready.",
-    "Try cupping both hands tightly around a small shiny marble on your desk with zero cracks for light to sneak through. No matter how shiny the marble looked a moment ago, inside pitch-black darkness it disappears from view because plain objects do not make their own light. Lift one edge of your hand so room light pours in, and—pop!—the marble appears right away. Seeing any non-glowing object always requires a source of light shining on it. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights mirroring the board while reading aloud one step at a time; no response required yet. Say: Try cupping both hands tightly around a small shiny marble on your desk with zero cracks for light to sneak through. No matter how shiny the marble looked a moment ago, inside pitch-black darkness it disappears from view because plain objects do not make their own light. Lift one edge of your hand so room light pours in, and—pop!—the marble appears right away. Seeing any non-glowing object always requires a source of light shining on it.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-transfer", title: "Light is needed to see objects: evening bedroom closet",
     skillId: S_ngss1Ps42, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -1155,10 +984,8 @@ const activities: Activity[] = [
   }, [
     "Before bed, Sofia's room is dark and she wants to find her green storybook on the bookshelf without bumping into toys. Based on our dark-box investigation, what will let Sofia see the book? Take your time; one step at a time with read-aloud available.",
     "Before bed, Sofia's room is dark and she wants to find her green storybook on the bookshelf without bumping into toys. Based on our dark-box investigation, what will let Sofia see the book? Point, tap, or say one word to answer.",
-    "Before bed, Sofia's room is dark and she wants to find her green storybook on the bookshelf without bumping into toys. Based on our dark-box investigation, what will let Sofia see the book? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, before bed, Sofia's room is dark and she wants to find her green storybook on the bookshelf without bumping into toys. Based on our dark-box investigation, what will let Sofia see the book? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-2-show", title: "Light is needed to see objects: show what you know",
     skillId: S_ngss1Ps42, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-2","rubric-cards","help-cards"],
@@ -1168,10 +995,8 @@ const activities: Activity[] = [
   }, [
     "After peeking into the dark shoebox first with the lid closed and then with a flashlight turned on, which evidence-based conclusion should you record in your science journal? Take your time; one step at a time with read-aloud available.",
     "After peeking into the dark shoebox first with the lid closed and then with a flashlight turned on, which evidence-based conclusion should you record in your science journal? Point, tap, or say one word to answer.",
-    "After peeking into the dark shoebox first with the lid closed and then with a flashlight turned on, which evidence-based conclusion should you record in your science journal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shoebox dark boxes with peek holes and top flaps, small toy figures, and mini flashlights on the table, after peeking into the dark shoebox first with the lid closed and then with a flashlight turned on, which evidence-based conclusion should you record in your science journal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-instruction", title: "Light passes through, around, or off materials: watch and learn",
     skillId: S_ngss1Ps43, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-3","steps"],
@@ -1179,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "When you aim a flashlight beam at different classroom materials, the light behaves in four exciting ways! Clear glass or plastic wrap lets almost all the light pass straight through, lighting up the wall brightly. Wax paper or frosted plastic lets only some light sneak through, creating a soft blurry glow. Solid cardboard or wood blocks the light completely and makes a dark shadow behind it. And a smooth mirror bounces the light beam off in a brand-new direction! One step at a time: we look at one example first, then review the key idea together.",
     "When you aim a flashlight beam at different classroom materials, the light behaves in four exciting ways! Clear glass or plastic wrap lets almost all the light pass straight through, lighting up the wall brightly. Wax paper or frosted plastic lets only some light sneak through, creating a soft blurry glow. Solid cardboard or wood blocks the light completely and makes a dark shadow behind it. And a smooth mirror bounces the light beam off in a brand-new direction! Watch and listen; tap, point, or say one word when ready.",
-    "When you aim a flashlight beam at different classroom materials, the light behaves in four exciting ways! Clear glass or plastic wrap lets almost all the light pass straight through, lighting up the wall brightly. Wax paper or frosted plastic lets only some light sneak through, creating a soft blurry glow. Solid cardboard or wood blocks the light completely and makes a dark shadow behind it. And a smooth mirror bounces the light beam off in a brand-new direction! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors mirroring the board while reading aloud one step at a time; no response required yet. Say: When you aim a flashlight beam at different classroom materials, the light behaves in four exciting ways! Clear glass or plastic wrap lets almost all the light pass straight through, lighting up the wall brightly. Wax paper or frosted plastic lets only some light sneak through, creating a soft blurry glow. Solid cardboard or wood blocks the light completely and makes a dark shadow behind it. And a smooth mirror bounces the light beam off in a brand-new direction!",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-guided", title: "Light passes through, around, or off materials: try it together",
     skillId: S_ngss1Ps43, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-3","steps"],
@@ -1191,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Marcus aims a flashlight straight at a thick piece of brown cardboard held in front of a white wall. What will he see on the wall behind the cardboard? Take your time; one step at a time with read-aloud available.",
     "Marcus aims a flashlight straight at a thick piece of brown cardboard held in front of a white wall. What will he see on the wall behind the cardboard? Point, tap, or say one word to answer.",
-    "Marcus aims a flashlight straight at a thick piece of brown cardboard held in front of a white wall. What will he see on the wall behind the cardboard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, marcus aims a flashlight straight at a thick piece of brown cardboard held in front of a white wall. What will he see on the wall behind the cardboard? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-independent", title: "Light passes through, around, or off materials: your turn",
     skillId: S_ngss1Ps43, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-3"],
@@ -1203,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "Sora wants a window for her playhouse that lets bright sunlight pass straight through so she can see the garden clearly outside. Which tested material should Sora pick? Take your time; one step at a time with read-aloud available.",
     "Sora wants a window for her playhouse that lets bright sunlight pass straight through so she can see the garden clearly outside. Which tested material should Sora pick? Point, tap, or say one word to answer.",
-    "Sora wants a window for her playhouse that lets bright sunlight pass straight through so she can see the garden clearly outside. Which tested material should Sora pick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, sora wants a window for her playhouse that lets bright sunlight pass straight through so she can see the garden clearly outside. Which tested material should Sora pick? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-match", title: "Light passes through, around, or off materials: sort and match",
     skillId: S_ngss1Ps43, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-3"],
@@ -1220,10 +1039,8 @@ const activities: Activity[] = [
   }, [
     "Our class shined a flashlight at four different materials. Match each material to what happened to the light beam. Match one pair at a time; I can read each card aloud as often as you need.",
     "Our class shined a flashlight at four different materials. Match each material to what happened to the light beam. Point, tap, or slide each card to its partner.",
-    "Our class shined a flashlight at four different materials. Match each material to what happened to the light beam. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, our class shined a flashlight at four different materials. Match each material to what happened to the light beam. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-check", title: "Light passes through, around, or off materials: quick check",
     skillId: S_ngss1Ps43, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-3","rubric-cards"],
@@ -1232,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "You tilt a shiny mirror inside a flashlight beam and notice a bright circle of light appear over on the side wall. What did the mirror do to the light beam? Take your time; one step at a time with read-aloud available.",
     "You tilt a shiny mirror inside a flashlight beam and notice a bright circle of light appear over on the side wall. What did the mirror do to the light beam? Point, tap, or say one word to answer.",
-    "You tilt a shiny mirror inside a flashlight beam and notice a bright circle of light appear over on the side wall. What did the mirror do to the light beam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, you tilt a shiny mirror inside a flashlight beam and notice a bright circle of light appear over on the side wall. What did the mirror do to the light beam? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-reteach", title: "Light passes through, around, or off materials: another way in",
     skillId: S_ngss1Ps43, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-3","steps"],
@@ -1243,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Hold one flashlight steady and slide four cards across the beam like a puppet show! Card one—clear plastic—lets the bright circle stay strong on the wall. Card two—wax paper—turns the bright circle into a soft, cloudy glow because only part of the light gets through. Card three—thick cardboard—cuts off the beam and draws a crisp shadow. Card four—a small mirror—sends that bright circle zooming sideways onto a different wall. Each material changes the beam's path in its own repeatable way. One step at a time: we look at one example first, then review the key idea together.",
     "Hold one flashlight steady and slide four cards across the beam like a puppet show! Card one—clear plastic—lets the bright circle stay strong on the wall. Card two—wax paper—turns the bright circle into a soft, cloudy glow because only part of the light gets through. Card three—thick cardboard—cuts off the beam and draws a crisp shadow. Card four—a small mirror—sends that bright circle zooming sideways onto a different wall. Each material changes the beam's path in its own repeatable way. Watch and listen; tap, point, or say one word when ready.",
-    "Hold one flashlight steady and slide four cards across the beam like a puppet show! Card one—clear plastic—lets the bright circle stay strong on the wall. Card two—wax paper—turns the bright circle into a soft, cloudy glow because only part of the light gets through. Card three—thick cardboard—cuts off the beam and draws a crisp shadow. Card four—a small mirror—sends that bright circle zooming sideways onto a different wall. Each material changes the beam's path in its own repeatable way. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold one flashlight steady and slide four cards across the beam like a puppet show! Card one—clear plastic—lets the bright circle stay strong on the wall. Card two—wax paper—turns the bright circle into a soft, cloudy glow because only part of the light gets through. Card three—thick cardboard—cuts off the beam and draws a crisp shadow. Card four—a small mirror—sends that bright circle zooming sideways onto a different wall. Each material changes the beam's path in its own repeatable way.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-transfer", title: "Light passes through, around, or off materials: sunny classroom window",
     skillId: S_ngss1Ps43, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -1256,10 +1069,8 @@ const activities: Activity[] = [
   }, [
     "During afternoon reading time, bright glare hits the picture rug, so the class wants a shade that still lets soft gentle light in without a harsh blinding beam. Which material fits that job best? Take your time; one step at a time with read-aloud available.",
     "During afternoon reading time, bright glare hits the picture rug, so the class wants a shade that still lets soft gentle light in without a harsh blinding beam. Which material fits that job best? Point, tap, or say one word to answer.",
-    "During afternoon reading time, bright glare hits the picture rug, so the class wants a shade that still lets soft gentle light in without a harsh blinding beam. Which material fits that job best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, during afternoon reading time, bright glare hits the picture rug, so the class wants a shade that still lets soft gentle light in without a harsh blinding beam. Which material fits that job best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-3-show", title: "Light passes through, around, or off materials: show what you know",
     skillId: S_ngss1Ps43, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-3","rubric-cards","help-cards"],
@@ -1269,10 +1080,8 @@ const activities: Activity[] = [
   }, [
     "Before testing, a partner holds a piece of frosted milk-jug plastic and a wooden ruler near a flashlight. Which prediction accurately compares what the light beam will do with each material? Take your time; one step at a time with read-aloud available.",
     "Before testing, a partner holds a piece of frosted milk-jug plastic and a wooden ruler near a flashlight. Which prediction accurately compares what the light beam will do with each material? Point, tap, or say one word to answer.",
-    "Before testing, a partner holds a piece of frosted milk-jug plastic and a wooden ruler near a flashlight. Which prediction accurately compares what the light beam will do with each material? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights, clear plastic wrap, wax paper, cardboard squares, and hand mirrors on the table, before testing, a partner holds a piece of frosted milk-jug plastic and a wooden ruler near a flashlight. Which prediction accurately compares what the light beam will do with each material? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-instruction", title: "Communicate over a distance with light or sound: watch and learn",
     skillId: S_ngss1Ps44, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-4","steps"],
@@ -1280,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "People have sent messages across rooms, streets, and oceans using light and sound for hundreds of years! A lighthouse flashes bright light to warn ships, a school bell rings to tell everyone recess is over, and two paper cups tied to a tight string carry voice vibrations to a friend across the room. For any light or sound device to communicate clearly, both the sender and the receiver must agree ahead of time on what each signal means. One step at a time: we look at one example first, then review the key idea together.",
     "People have sent messages across rooms, streets, and oceans using light and sound for hundreds of years! A lighthouse flashes bright light to warn ships, a school bell rings to tell everyone recess is over, and two paper cups tied to a tight string carry voice vibrations to a friend across the room. For any light or sound device to communicate clearly, both the sender and the receiver must agree ahead of time on what each signal means. Watch and listen; tap, point, or say one word when ready.",
-    "People have sent messages across rooms, streets, and oceans using light and sound for hundreds of years! A lighthouse flashes bright light to warn ships, a school bell rings to tell everyone recess is over, and two paper cups tied to a tight string carry voice vibrations to a friend across the room. For any light or sound device to communicate clearly, both the sender and the receiver must agree ahead of time on what each signal means. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flashlights with colored cellophane, paper cups with cotton string, and desk bells mirroring the board while reading aloud one step at a time; no response required yet. Say: People have sent messages across rooms, streets, and oceans using light and sound for hundreds of years! A lighthouse flashes bright light to warn ships, a school bell rings to tell everyone recess is over, and two paper cups tied to a tight string carry voice vibrations to a friend across the room. For any light or sound device to communicate clearly, both the sender and the receiver must agree ahead of time on what each signal means.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-guided", title: "Communicate over a distance with light or sound: try it together",
     skillId: S_ngss1Ps44, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-4","steps"],
@@ -1292,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "Jaden and Kayla agree on a flashlight code from across the dark hallway: one blink means 'Come in' and two blinks mean 'Wait outside.' Jaden flashes the light two times. What message did Kayla receive? Take your time; one step at a time with read-aloud available.",
     "Jaden and Kayla agree on a flashlight code from across the dark hallway: one blink means 'Come in' and two blinks mean 'Wait outside.' Jaden flashes the light two times. What message did Kayla receive? Point, tap, or say one word to answer.",
-    "Jaden and Kayla agree on a flashlight code from across the dark hallway: one blink means 'Come in' and two blinks mean 'Wait outside.' Jaden flashes the light two times. What message did Kayla receive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, jaden and Kayla agree on a flashlight code from across the dark hallway: one blink means 'Come in' and two blinks mean 'Wait outside.' Jaden flashes the light two times. What message did Kayla receive? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-independent", title: "Communicate over a distance with light or sound: your turn",
     skillId: S_ngss1Ps44, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-4"],
@@ -1304,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "Amir and Rosa build a string telephone with two paper cups and long cotton string. When the string hangs loose and saggy on the floor, Rosa cannot hear Amir whisper. What change will help the sound message travel? Take your time; one step at a time with read-aloud available.",
     "Amir and Rosa build a string telephone with two paper cups and long cotton string. When the string hangs loose and saggy on the floor, Rosa cannot hear Amir whisper. What change will help the sound message travel? Point, tap, or say one word to answer.",
-    "Amir and Rosa build a string telephone with two paper cups and long cotton string. When the string hangs loose and saggy on the floor, Rosa cannot hear Amir whisper. What change will help the sound message travel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, amir and Rosa build a string telephone with two paper cups and long cotton string. When the string hangs loose and saggy on the floor, Rosa cannot hear Amir whisper. What change will help the sound message travel? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-match", title: "Communicate over a distance with light or sound: sort and match",
     skillId: S_ngss1Ps44, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-4"],
@@ -1321,10 +1124,8 @@ const activities: Activity[] = [
   }, [
     "Look at four classroom or community communication devices. Sort each one into Sends a message with light or Sends a message with sound. Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at four classroom or community communication devices. Sort each one into Sends a message with light or Sends a message with sound. Point, tap, or slide each card to its partner.",
-    "Look at four classroom or community communication devices. Sort each one into Sends a message with light or Sends a message with sound. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, look at four classroom or community communication devices. Sort each one into Sends a message with light or Sends a message with sound. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-check", title: "Communicate over a distance with light or sound: quick check",
     skillId: S_ngss1Ps44, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-4","rubric-cards"],
@@ -1333,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "Eli taps a desk bell three times from the far corner of the room, but his partner looks confused and shrugs. What important design step did Eli forget? Take your time; one step at a time with read-aloud available.",
     "Eli taps a desk bell three times from the far corner of the room, but his partner looks confused and shrugs. What important design step did Eli forget? Point, tap, or say one word to answer.",
-    "Eli taps a desk bell three times from the far corner of the room, but his partner looks confused and shrugs. What important design step did Eli forget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, eli taps a desk bell three times from the far corner of the room, but his partner looks confused and shrugs. What important design step did Eli forget? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-reteach", title: "Communicate over a distance with light or sound: another way in",
     skillId: S_ngss1Ps44, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-1-ps4-4","steps"],
@@ -1344,10 +1143,8 @@ const activities: Activity[] = [
   }, [
     "Designing a message device takes two simple parts: a signal that travels across the space, and a shared code chart. Suppose your partner sits across the noisy lunchroom where talking is hard to hear—a bright flashlight with green cellophane for 'Yes' and red cellophane for 'Stop' travels straight across the room! Or if your partner is around a corner where they cannot see a light, a clear drum or bell pattern carries around the bend. Test it once together so you know your partner receives the exact message. One step at a time: we look at one example first, then review the key idea together.",
     "Designing a message device takes two simple parts: a signal that travels across the space, and a shared code chart. Suppose your partner sits across the noisy lunchroom where talking is hard to hear—a bright flashlight with green cellophane for 'Yes' and red cellophane for 'Stop' travels straight across the room! Or if your partner is around a corner where they cannot see a light, a clear drum or bell pattern carries around the bend. Test it once together so you know your partner receives the exact message. Watch and listen; tap, point, or say one word when ready.",
-    "Designing a message device takes two simple parts: a signal that travels across the space, and a shared code chart. Suppose your partner sits across the noisy lunchroom where talking is hard to hear—a bright flashlight with green cellophane for 'Yes' and red cellophane for 'Stop' travels straight across the room! Or if your partner is around a corner where they cannot see a light, a clear drum or bell pattern carries around the bend. Test it once together so you know your partner receives the exact message. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real flashlights with colored cellophane, paper cups with cotton string, and desk bells mirroring the board while reading aloud one step at a time; no response required yet. Say: Designing a message device takes two simple parts: a signal that travels across the space, and a shared code chart. Suppose your partner sits across the noisy lunchroom where talking is hard to hear—a bright flashlight with green cellophane for 'Yes' and red cellophane for 'Stop' travels straight across the room! Or if your partner is around a corner where they cannot see a light, a clear drum or bell pattern carries around the bend. Test it once together so you know your partner receives the exact message.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-transfer", title: "Communicate over a distance with light or sound: sunny backyard playhouse",
     skillId: S_ngss1Ps44, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g1-transfer","band:1-2"],
@@ -1357,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "Maya wants to tell her brother in the upstairs window that snacks are ready, even though the window is closed so he cannot hear her voice clearly. Which device solves Maya's communication problem? Take your time; one step at a time with read-aloud available.",
     "Maya wants to tell her brother in the upstairs window that snacks are ready, even though the window is closed so he cannot hear her voice clearly. Which device solves Maya's communication problem? Point, tap, or say one word to answer.",
-    "Maya wants to tell her brother in the upstairs window that snacks are ready, even though the window is closed so he cannot hear her voice clearly. Which device solves Maya's communication problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, maya wants to tell her brother in the upstairs window that snacks are ready, even though the window is closed so he cannot hear her voice clearly. Which device solves Maya's communication problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
-  remActivity({
+  ], "1-2", "science-g1", unclaimedLevels),
+  remWaveActivity({
     id: "science-g1-ngss-1-ps4-4-show", title: "Communicate over a distance with light or sound: show what you know",
     skillId: S_ngss1Ps44, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-1-ps4-4","rubric-cards","help-cards"],
@@ -1370,9 +1165,7 @@ const activities: Activity[] = [
   }, [
     "Your partner sits across a wide classroom behind a tall book stack that blocks their view of your desk, so they cannot see a light. Which design will successfully send them a two-part message ('Ready' or 'Need help')? Take your time; one step at a time with read-aloud available.",
     "Your partner sits across a wide classroom behind a tall book stack that blocks their view of your desk, so they cannot see a light. Which design will successfully send them a two-part message ('Ready' or 'Need help')? Point, tap, or say one word to answer.",
-    "Your partner sits across a wide classroom behind a tall book stack that blocks their view of your desk, so they cannot see a light. Which design will successfully send them a two-part message ('Ready' or 'Need help')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real flashlights with colored cellophane, paper cups with cotton string, and desk bells on the table, your partner sits across a wide classroom behind a tall book stack that blocks their view of your desk, so they cannot see a light. Which design will successfully send them a two-part message ('Ready' or 'Need help')? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "science-g1"),
+  ], "1-2", "science-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1392,7 +1185,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 1 · Skill Lessons · Fall 2026", "1-2", "two-column picture charts, sprouted bean cups, and picture stickers; same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips; unit blocks, blank classroom map mats, clay, and sticky-note labels"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 1 · Skill Lessons · Fall 2026", "1-2", "two-column picture charts, sprouted bean cups, and picture stickers; same-size silver paper clips, unsharpened pencils, glue sticks, and tally strips; unit blocks, blank classroom map mats, clay, and sticky-note labels", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

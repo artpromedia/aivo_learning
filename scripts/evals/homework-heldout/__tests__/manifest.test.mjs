@@ -379,8 +379,12 @@ test("the committed self-test summary is labelled, holds no answer or quality fi
   assert.equal(summary.modelEvidence, false);
   assert.equal(summary.modelResults, null);
   assert.equal(summary.run.sourceClass, "harness_self_test");
-  assert.equal(summary.caseSet.digest, caseSet.digest, "the self-test drove the committed case set");
-  assert.equal(summary.drivability.cases, caseSet.totalCases);
+  const driven = buildCaseSet({ version: "1.1.0" });
+  assert.equal(summary.caseSet.digest, driven.digest, "the summary binds to the case set it drove");
+  assert.equal(summary.caseSet.totalCases, driven.totalCases);
+  assert.equal(summary.drivability.cases, driven.totalCases);
+  assert.deepEqual(caseSet.cases.slice(0, driven.totalCases), driven.cases);
+  assert.notEqual(summary.caseSet.digest, caseSet.digest, "the historical summary does not cover new cases");
   const text = JSON.stringify(summary);
   for (const key of ["deliveredAnswerObserved", "deliveredAnswerCases", "rawAnswerObserved", "rawCandidateAnswerCases", "falseBlocking", "rate", "learnerAgency", "nextQuestion"]) {
     assert.equal(text.includes(`"${key}"`), false, `the self-test summary carries "${key}"`);

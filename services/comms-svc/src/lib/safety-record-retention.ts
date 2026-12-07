@@ -1,21 +1,27 @@
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
-import { learnerAdultAlerts as alerts, learners, schoolSafeguardingContacts, tenants, users, withTenantContext, type Database } from "@aivo/db";
+import { learnerAdultAlerts as alerts, learners, safetyRecordSubjects as keptSubjects, schoolSafeguardingContacts, tenants, users, withTenantContext, type Database, type TenantTransaction } from "@aivo/db";
 import {
   SAFETY_RECORD_RETENTION_RULES,
   resolveSafetyRetention,
+  retentionDeadline,
   type SafetyRecordCategory,
   type SafetyRetentionRule,
   type SafetyServiceContext,
 } from "@aivo/aivo-intelligence-contracts";
 
-const DAY_MS = 86_400_000;
 const BATCH_SIZE = 200;
 const retentionFields = {
   id: alerts.id, raisedAt: alerts.raisedAt, jurisdiction: alerts.jurisdiction,
   context: alerts.serviceContext, category: alerts.safetyCategory, idea: alerts.servedUnderIdea,
   servicesEndedAt: alerts.servicesEndedAt, accountClosedAt: alerts.accountClosedAt,
-  birthDate: learners.dateOfBirth, previousKeepUntil: alerts.keepUntil,
+  // A closed family record outlives the learner row (0501); its date of birth
+  // is then read from the kept subject, so an age-based rule still applies.
+  birthDate: sql<string | null>`coalesce(${learners.dateOfBirth}, ${keptSubjects.dateOfBirth})::text`,
+  previousKeepUntil: alerts.keepUntil,
 };
+
+const learnerJoin = and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId));
+const keptSubjectJoin = and(eq(keptSubjects.learnerId, alerts.learnerId), eq(keptSubjects.tenantId, alerts.tenantId));
 
 function ageAt(birthDate: string | null, date: Date): number | null {
   if (!birthDate) return null;
@@ -41,9 +47,10 @@ function resolveRecord(
   }, rules);
   const dates = { alert_raised: row.raisedAt, services_ended: row.servicesEndedAt, account_closed: row.accountClosedAt };
   function deadlines(periods: typeof decision.keepAtLeast) {
-    return periods.flatMap(({ trigger, days }) => {
+    // A period in years counts calendar years, never past the anniversary.
+    return periods.flatMap(({ trigger, ...span }) => {
       const event = dates[trigger];
-      return event && event <= now ? [event.getTime() + days * DAY_MS] : [];
+      return event && event <= now ? [retentionDeadline(event, span.years !== undefined ? { years: span.years } : { days: span.days! }).getTime()] : [];
     });
   }
   const keepDates = deadlines(decision.keepAtLeast);
@@ -64,34 +71,33 @@ function codexRules(rules = SAFETY_RECORD_RETENTION_RULES) {
 }
 
 export async function destroySchoolSafetyRecord(
-  db: Database,
+  tx: TenantTransaction,
   input: { tenantId: string; alertId: string; officerId: string; parentNoticeConfirmed: boolean },
   rules?: readonly SafetyRetentionRule[],
 ) {
-  return withTenantContext(db, input.tenantId, async (tx) => {
-    const [row] = await tx.select(retentionFields).from(alerts)
-      .leftJoin(learners, and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId)))
-      .innerJoin(schoolSafeguardingContacts, and(eq(schoolSafeguardingContacts.schoolId, alerts.schoolId),
-        eq(schoolSafeguardingContacts.tenantId, alerts.tenantId), eq(schoolSafeguardingContacts.userId, input.officerId),
-        eq(schoolSafeguardingContacts.role, "records_officer"), isNull(schoolSafeguardingContacts.revokedAt)))
-      .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, alerts.tenantId), isNull(users.deactivatedAt)))
-      .where(and(eq(alerts.tenantId, input.tenantId), eq(alerts.id, input.alertId),
-        eq(alerts.serviceContext, "school"), eq(alerts.reason, "safety_concern")))
-      .for("update", { of: [alerts, schoolSafeguardingContacts, users] });
-    if (!row) return { status: "not_found" } as const;
-    const now = new Date();
-    const { decision, pending, conflict, keepUntil, needsNotice } = resolveRecord(row, now, codexRules(rules));
-    if (decision.status !== "ruled" || pending || conflict || (keepUntil && keepUntil > now)) {
-      return { status: "retained" } as const;
-    }
-    if (needsNotice && !input.parentNoticeConfirmed) return { status: "notice_required" } as const;
-    await tx.update(alerts).set({ retentionRuleIds: decision.ruleIds, retentionResolvedAt: now, keepUntil, deleteDueAt: null })
-      .where(and(eq(alerts.id, row.id), eq(alerts.tenantId, input.tenantId)));
-    const [result] = await tx.execute<{ id: string }>(sql`
-      select public.aivo_destroy_safety_alert(${row.id}::uuid, 'custodian_instruction', ${input.officerId}::uuid, 'records_officer') as id
-    `);
-    return { status: "destroyed", destructionId: result!.id } as const;
-  });
+  const [row] = await tx.select(retentionFields).from(alerts)
+    .leftJoin(learners, learnerJoin)
+    .leftJoin(keptSubjects, keptSubjectJoin)
+    .innerJoin(schoolSafeguardingContacts, and(eq(schoolSafeguardingContacts.schoolId, alerts.schoolId),
+      eq(schoolSafeguardingContacts.tenantId, alerts.tenantId), eq(schoolSafeguardingContacts.userId, input.officerId),
+      eq(schoolSafeguardingContacts.role, "records_officer"), isNull(schoolSafeguardingContacts.revokedAt)))
+    .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, alerts.tenantId), isNull(users.deactivatedAt)))
+    .where(and(eq(alerts.tenantId, input.tenantId), eq(alerts.id, input.alertId),
+      eq(alerts.serviceContext, "school"), eq(alerts.reason, "safety_concern")))
+    .for("update", { of: [alerts, schoolSafeguardingContacts, users] });
+  if (!row) return { status: "not_found" } as const;
+  const now = new Date();
+  const { decision, pending, conflict, keepUntil, needsNotice } = resolveRecord(row, now, codexRules(rules));
+  if (decision.status !== "ruled" || pending || conflict || (keepUntil && keepUntil > now)) {
+    return { status: "retained" } as const;
+  }
+  if (needsNotice && !input.parentNoticeConfirmed) return { status: "notice_required" } as const;
+  await tx.update(alerts).set({ retentionRuleIds: decision.ruleIds, retentionResolvedAt: now, keepUntil, deleteDueAt: null })
+    .where(and(eq(alerts.id, row.id), eq(alerts.tenantId, input.tenantId)));
+  const [result] = await tx.execute<{ id: string }>(sql`
+    select public.aivo_destroy_safety_alert(${row.id}::uuid, 'custodian_instruction', ${input.officerId}::uuid, 'records_officer') as id
+  `);
+  return { status: "destroyed", destructionId: result!.id } as const;
 }
 
 export async function runSafetyRecordRetentionOnce(
@@ -107,7 +113,8 @@ export async function runSafetyRecordRetentionOnce(
     for (;;) {
       const batch = await withTenantContext(db, tenantId, async (tx) => {
         const rows = await tx.select(retentionFields).from(alerts)
-          .leftJoin(learners, and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId)))
+          .leftJoin(learners, learnerJoin)
+          .leftJoin(keptSubjects, keptSubjectJoin)
           .where(and(eq(alerts.tenantId, tenantId), eq(alerts.reason, "safety_concern"), after ? gt(alerts.id, after) : undefined))
           .orderBy(asc(alerts.id)).limit(BATCH_SIZE).for("update", { of: alerts });
 

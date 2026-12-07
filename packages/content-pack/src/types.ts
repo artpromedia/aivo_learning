@@ -605,7 +605,12 @@ export type ContentPackIssueCode =
   | "insufficient_visual_support"
   | "insufficient_modalities"
   | "unreviewed_skill"
-  | "unknown_standard";
+  | "unknown_standard"
+  // CX11 (content-lint.ts): no eye-contact demand; no masking scored as
+  // correct; listening is not tied to a still or folded body.
+  | "eye_contact_demand"
+  | "masking_scored_correct"
+  | "listening_posture_demand";
 
 export interface ContentPackIssue {
   code: ContentPackIssueCode;

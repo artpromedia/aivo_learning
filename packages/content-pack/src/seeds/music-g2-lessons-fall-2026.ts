@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 18 skill(s) in `k12w2-music-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -69,8 +68,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-music-2-two-section-rhythm", "Give a rhythm two contrasting parts", "Music · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Give a rhythm two contrasting parts: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a musical distinction or decision. The pack lacks a separately authored listening, movement or access routine that can observe participation in that distinction."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-instruction", title: "Track a piece from start to finish: watch and learn",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-describe-musical-changes","steps"],
@@ -78,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "A musical piece takes listeners on a journey from beginning to middle to end! As you listen, use a three-box map—Beginning, Middle, End—and notice what changes along the way. Does the tempo shift from slow to brisk? Does the loudness swell from piano to forte? Do new instruments enter, or do smooth legato notes turn into bouncy staccato taps? You can place music symbol stickers or choose AAC labels in each box, replay the clip, and point right to the exact moment where each change happens! One step at a time: we look at one example first, then review the key idea together.",
     "A musical piece takes listeners on a journey from beginning to middle to end! As you listen, use a three-box map—Beginning, Middle, End—and notice what changes along the way. Does the tempo shift from slow to brisk? Does the loudness swell from piano to forte? Do new instruments enter, or do smooth legato notes turn into bouncy staccato taps? You can place music symbol stickers or choose AAC labels in each box, replay the clip, and point right to the exact moment where each change happens! Watch and listen; tap, point, or say one word when ready.",
-    "A musical piece takes listeners on a journey from beginning to middle to end! As you listen, use a three-box map—Beginning, Middle, End—and notice what changes along the way. Does the tempo shift from slow to brisk? Does the loudness swell from piano to forte? Do new instruments enter, or do smooth legato notes turn into bouncy staccato taps? You can place music symbol stickers or choose AAC labels in each box, replay the clip, and point right to the exact moment where each change happens! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: A musical piece takes listeners on a journey from beginning to middle to end! As you listen, use a three-box map—Beginning, Middle, End—and notice what changes along the way. Does the tempo shift from slow to brisk? Does the loudness swell from piano to forte? Do new instruments enter, or do smooth legato notes turn into bouncy staccato taps? You can place music symbol stickers or choose AAC labels in each box, replay the clip, and point right to the exact moment where each change happens!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-guided", title: "Track a piece from start to finish: try it together",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-describe-musical-changes","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Listen to a short orchestra clip: the Beginning starts with a quiet solo flute playing smoothly; in the Middle, bold brass and snare drums enter strongly; at the End, the solo flute returns softly. Which two musical changes happen when the Middle arrives? Take your time; one step at a time with read-aloud available.",
     "Listen to a short orchestra clip: the Beginning starts with a quiet solo flute playing smoothly; in the Middle, bold brass and snare drums enter strongly; at the End, the solo flute returns softly. Which two musical changes happen when the Middle arrives? Point, tap, or say one word to answer.",
-    "Listen to a short orchestra clip: the Beginning starts with a quiet solo flute playing smoothly; in the Middle, bold brass and snare drums enter strongly; at the End, the solo flute returns softly. Which two musical changes happen when the Middle arrives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, listen to a short orchestra clip: the Beginning starts with a quiet solo flute playing smoothly; in the Middle, bold brass and snare drums enter strongly; at the End, the solo flute returns softly. Which two musical changes happen when the Middle arrives? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-independent", title: "Track a piece from start to finish: your turn",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-describe-musical-changes"],
@@ -103,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Sofia fills out her Beginning-Middle-End map: Beginning = slow + piano; Middle = brisk + forte; End = slow + piano. Which sentence accurately reads Sofia's listening map? Take your time; one step at a time with read-aloud available.",
     "Sofia fills out her Beginning-Middle-End map: Beginning = slow + piano; Middle = brisk + forte; End = slow + piano. Which sentence accurately reads Sofia's listening map? Point, tap, or say one word to answer.",
-    "Sofia fills out her Beginning-Middle-End map: Beginning = slow + piano; Middle = brisk + forte; End = slow + piano. Which sentence accurately reads Sofia's listening map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, sofia fills out her Beginning-Middle-End map: Beginning = slow + piano; Middle = brisk + forte; End = slow + piano. Which sentence accurately reads Sofia's listening map? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-match", title: "Track a piece from start to finish: sort and match",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-describe-musical-changes"],
@@ -121,10 +116,8 @@ const activities: Activity[] = [
   }, [
     "Match each change spotted on a Beginning-Middle-End listening map to the musical element that changed. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each change spotted on a Beginning-Middle-End listening map to the musical element that changed. Point, tap, or slide each card to its partner.",
-    "Match each change spotted on a Beginning-Middle-End listening map to the musical element that changed. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, match each change spotted on a Beginning-Middle-End listening map to the musical element that changed. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-check", title: "Track a piece from start to finish: quick check",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-describe-musical-changes","rubric-cards"],
@@ -134,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "After placing two change stickers on his Beginning-Middle-End map, Marcus wants to prove to a partner that his map matches the music. What is the best way to support his choices? Take your time; one step at a time with read-aloud available.",
     "After placing two change stickers on his Beginning-Middle-End map, Marcus wants to prove to a partner that his map matches the music. What is the best way to support his choices? Point, tap, or say one word to answer.",
-    "After placing two change stickers on his Beginning-Middle-End map, Marcus wants to prove to a partner that his map matches the music. What is the best way to support his choices? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, after placing two change stickers on his Beginning-Middle-End map, Marcus wants to prove to a partner that his map matches the music. What is the best way to support his choices? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-reteach", title: "Track a piece from start to finish: another way in",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-describe-musical-changes","steps"],
@@ -145,10 +136,8 @@ const activities: Activity[] = [
   }, [
     "Tracking a whole piece feels super clear when you move a little toy boat across three boxes on your desk: Box 1 (Beginning), Box 2 (Middle), Box 3 (End)! On your first listen, just drop one sticker in Box 1—maybe 'quiet' and 'strings.' Pause and notice when the music suddenly feels fresh: move your boat into Box 2 and pick what changed—did drums enter, or did the beat turn lively? Finally, sail into Box 3 and mark how the piece finishes. Replay once more while touching each box to check your musical map! One step at a time: we look at one example first, then review the key idea together.",
     "Tracking a whole piece feels super clear when you move a little toy boat across three boxes on your desk: Box 1 (Beginning), Box 2 (Middle), Box 3 (End)! On your first listen, just drop one sticker in Box 1—maybe 'quiet' and 'strings.' Pause and notice when the music suddenly feels fresh: move your boat into Box 2 and pick what changed—did drums enter, or did the beat turn lively? Finally, sail into Box 3 and mark how the piece finishes. Replay once more while touching each box to check your musical map! Watch and listen; tap, point, or say one word when ready.",
-    "Tracking a whole piece feels super clear when you move a little toy boat across three boxes on your desk: Box 1 (Beginning), Box 2 (Middle), Box 3 (End)! On your first listen, just drop one sticker in Box 1—maybe 'quiet' and 'strings.' Pause and notice when the music suddenly feels fresh: move your boat into Box 2 and pick what changed—did drums enter, or did the beat turn lively? Finally, sail into Box 3 and mark how the piece finishes. Replay once more while touching each box to check your musical map! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Tracking a whole piece feels super clear when you move a little toy boat across three boxes on your desk: Box 1 (Beginning), Box 2 (Middle), Box 3 (End)! On your first listen, just drop one sticker in Box 1—maybe 'quiet' and 'strings.' Pause and notice when the music suddenly feels fresh: move your boat into Box 2 and pick what changed—did drums enter, or did the beat turn lively? Finally, sail into Box 3 and mark how the piece finishes. Replay once more while touching each box to check your musical map!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-transfer", title: "Track a piece from start to finish: listening to a movie theme",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -159,10 +148,8 @@ const activities: Activity[] = [
   }, [
     "At the start of an adventure theme, soft staccato strings tiptoe gently. By the grand ending, the full orchestra plays smooth, sweeping legato lines at forte. How did the piece transform from beginning to end? Take your time; one step at a time with read-aloud available.",
     "At the start of an adventure theme, soft staccato strings tiptoe gently. By the grand ending, the full orchestra plays smooth, sweeping legato lines at forte. How did the piece transform from beginning to end? Point, tap, or say one word to answer.",
-    "At the start of an adventure theme, soft staccato strings tiptoe gently. By the grand ending, the full orchestra plays smooth, sweeping legato lines at forte. How did the piece transform from beginning to end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, at the start of an adventure theme, soft staccato strings tiptoe gently. By the grand ending, the full orchestra plays smooth, sweeping legato lines at forte. How did the piece transform from beginning to end? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-describe-musical-changes-show", title: "Track a piece from start to finish: show what you know",
     skillId: S_aivoMusic2DescribeMusicalChanges, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-describe-musical-changes","rubric-cards","help-cards"],
@@ -173,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "You map a short recording: Beginning has a gentle slow piano solo; Middle adds crisp staccato xylophone at a brisk tempo; End fades back to gentle slow piano. Which summary correctly tracks two audible changes across the piece? Take your time; one step at a time with read-aloud available.",
     "You map a short recording: Beginning has a gentle slow piano solo; Middle adds crisp staccato xylophone at a brisk tempo; End fades back to gentle slow piano. Which summary correctly tracks two audible changes across the piece? Point, tap, or say one word to answer.",
-    "You map a short recording: Beginning has a gentle slow piano solo; Middle adds crisp staccato xylophone at a brisk tempo; End fades back to gentle slow piano. Which summary correctly tracks two audible changes across the piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board on the table, you map a short recording: Beginning has a gentle slow piano solo; Middle adds crisp staccato xylophone at a brisk tempo; End fades back to gentle slow piano. Which summary correctly tracks two audible changes across the piece? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-instruction", title: "Notice beat groups of two or three: watch and learn",
     skillId: S_aivoMusic2FeelTwosThrees, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-feel-twos-threes","steps"],
@@ -184,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "Steady beats love to gather into repeating groups called meter—just like marching footsteps or twirling dances! When music moves in groups of TWO (duple meter), you feel a strong beat followed by a lighter beat over and over: STRONG-weak, STRONG-weak, 1-2, 1-2—like a crisp parade march! When music moves in groups of THREE (triple meter), you feel one strong beat followed by TWO lighter beats over and over: STRONG-weak-weak, STRONG-weak-weak, 1-2-3, 1-2-3—like a graceful swaying waltz! You can show twos or threes by conducting, seated swaying, laying star-and-dot tiles, or tapping your AAC meter board. One step at a time: we look at one example first, then review the key idea together.",
     "Steady beats love to gather into repeating groups called meter—just like marching footsteps or twirling dances! When music moves in groups of TWO (duple meter), you feel a strong beat followed by a lighter beat over and over: STRONG-weak, STRONG-weak, 1-2, 1-2—like a crisp parade march! When music moves in groups of THREE (triple meter), you feel one strong beat followed by TWO lighter beats over and over: STRONG-weak-weak, STRONG-weak-weak, 1-2-3, 1-2-3—like a graceful swaying waltz! You can show twos or threes by conducting, seated swaying, laying star-and-dot tiles, or tapping your AAC meter board. Watch and listen; tap, point, or say one word when ready.",
-    "Steady beats love to gather into repeating groups called meter—just like marching footsteps or twirling dances! When music moves in groups of TWO (duple meter), you feel a strong beat followed by a lighter beat over and over: STRONG-weak, STRONG-weak, 1-2, 1-2—like a crisp parade march! When music moves in groups of THREE (triple meter), you feel one strong beat followed by TWO lighter beats over and over: STRONG-weak-weak, STRONG-weak-weak, 1-2-3, 1-2-3—like a graceful swaying waltz! You can show twos or threes by conducting, seated swaying, laying star-and-dot tiles, or tapping your AAC meter board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board mirroring the board while reading aloud one step at a time; no response required yet. Say: Steady beats love to gather into repeating groups called meter—just like marching footsteps or twirling dances! When music moves in groups of TWO (duple meter), you feel a strong beat followed by a lighter beat over and over: STRONG-weak, STRONG-weak, 1-2, 1-2—like a crisp parade march! When music moves in groups of THREE (triple meter), you feel one strong beat followed by TWO lighter beats over and over: STRONG-weak-weak, STRONG-weak-weak, 1-2-3, 1-2-3—like a graceful swaying waltz! You can show twos or threes by conducting, seated swaying, laying star-and-dot tiles, or tapping your AAC meter board.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-guided", title: "Notice beat groups of two or three: try it together",
     skillId: S_aivoMusic2FeelTwosThrees, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-feel-twos-threes","steps"],
@@ -196,10 +179,8 @@ const activities: Activity[] = [
   }, [
     "Listen to a lively classroom march where every beat follows the accent pattern: STRONG, weak, STRONG, weak (1, 2, 1, 2). Does this piece move in groups of two or groups of three? Take your time; one step at a time with read-aloud available.",
     "Listen to a lively classroom march where every beat follows the accent pattern: STRONG, weak, STRONG, weak (1, 2, 1, 2). Does this piece move in groups of two or groups of three? Point, tap, or say one word to answer.",
-    "Listen to a lively classroom march where every beat follows the accent pattern: STRONG, weak, STRONG, weak (1, 2, 1, 2). Does this piece move in groups of two or groups of three? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, listen to a lively classroom march where every beat follows the accent pattern: STRONG, weak, STRONG, weak (1, 2, 1, 2). Does this piece move in groups of two or groups of three? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-independent", title: "Notice beat groups of two or three: your turn",
     skillId: S_aivoMusic2FeelTwosThrees, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-feel-twos-threes"],
@@ -209,10 +190,8 @@ const activities: Activity[] = [
   }, [
     "You sway gently to a smooth waltz and hear one strong dip followed by two light floating beats over and over: STRONG, light, light, STRONG, light, light. Which star-and-dot tile row matches this meter? Take your time; one step at a time with read-aloud available.",
     "You sway gently to a smooth waltz and hear one strong dip followed by two light floating beats over and over: STRONG, light, light, STRONG, light, light. Which star-and-dot tile row matches this meter? Point, tap, or say one word to answer.",
-    "You sway gently to a smooth waltz and hear one strong dip followed by two light floating beats over and over: STRONG, light, light, STRONG, light, light. Which star-and-dot tile row matches this meter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, you sway gently to a smooth waltz and hear one strong dip followed by two light floating beats over and over: STRONG, light, light, STRONG, light, light. Which star-and-dot tile row matches this meter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-match", title: "Notice beat groups of two or three: sort and match",
     skillId: S_aivoMusic2FeelTwosThrees, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-feel-twos-threes"],
@@ -227,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Match each song feel, tile group, or movement to Groups of Two (duple meter) or Groups of Three (triple meter). Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each song feel, tile group, or movement to Groups of Two (duple meter) or Groups of Three (triple meter). Point, tap, or slide each card to its partner.",
-    "Match each song feel, tile group, or movement to Groups of Two (duple meter) or Groups of Three (triple meter). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, match each song feel, tile group, or movement to Groups of Two (duple meter) or Groups of Three (triple meter). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-check", title: "Notice beat groups of two or three: quick check",
     skillId: S_aivoMusic2FeelTwosThrees, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-feel-twos-threes","rubric-cards"],
@@ -240,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "While listening to 'Take Me Out to the Ball Game' (1-2-3, 1-2-3), Hannah conducts 'down-up, down-up' in twos and notices her strong 'down' motion stops landing on the song's strong beats. Why did her conducting go out of sync? Take your time; one step at a time with read-aloud available.",
     "While listening to 'Take Me Out to the Ball Game' (1-2-3, 1-2-3), Hannah conducts 'down-up, down-up' in twos and notices her strong 'down' motion stops landing on the song's strong beats. Why did her conducting go out of sync? Point, tap, or say one word to answer.",
-    "While listening to 'Take Me Out to the Ball Game' (1-2-3, 1-2-3), Hannah conducts 'down-up, down-up' in twos and notices her strong 'down' motion stops landing on the song's strong beats. Why did her conducting go out of sync? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, while listening to 'Take Me Out to the Ball Game' (1-2-3, 1-2-3), Hannah conducts 'down-up, down-up' in twos and notices her strong 'down' motion stops landing on the song's strong beats. Why did her conducting go out of sync? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-reteach", title: "Notice beat groups of two or three: another way in",
     skillId: S_aivoMusic2FeelTwosThrees, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-feel-twos-threes","steps"],
@@ -251,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Let's feel twos and threes right on our knees and tabletop with big star tiles and little dot tiles! First, pat your knees on beat 1 (STRONG) and clap softly on beat 2 (light): pat-clap, pat-clap, 1-2, 1-2! That two-part bounce is duple meter—place Star, dot! Now add one extra light clap: pat-clap-clap, pat-clap-clap, 1-2-3, 1-2-3! Feel that gentle rocking boat sway? That three-part flow is triple meter—place Star, dot, dot! Replay any clip and test whether pat-clap or pat-clap-clap lands squarely on every strong beat. One step at a time: we look at one example first, then review the key idea together.",
     "Let's feel twos and threes right on our knees and tabletop with big star tiles and little dot tiles! First, pat your knees on beat 1 (STRONG) and clap softly on beat 2 (light): pat-clap, pat-clap, 1-2, 1-2! That two-part bounce is duple meter—place Star, dot! Now add one extra light clap: pat-clap-clap, pat-clap-clap, 1-2-3, 1-2-3! Feel that gentle rocking boat sway? That three-part flow is triple meter—place Star, dot, dot! Replay any clip and test whether pat-clap or pat-clap-clap lands squarely on every strong beat. Watch and listen; tap, point, or say one word when ready.",
-    "Let's feel twos and threes right on our knees and tabletop with big star tiles and little dot tiles! First, pat your knees on beat 1 (STRONG) and clap softly on beat 2 (light): pat-clap, pat-clap, 1-2, 1-2! That two-part bounce is duple meter—place Star, dot! Now add one extra light clap: pat-clap-clap, pat-clap-clap, 1-2-3, 1-2-3! Feel that gentle rocking boat sway? That three-part flow is triple meter—place Star, dot, dot! Replay any clip and test whether pat-clap or pat-clap-clap lands squarely on every strong beat. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's feel twos and threes right on our knees and tabletop with big star tiles and little dot tiles! First, pat your knees on beat 1 (STRONG) and clap softly on beat 2 (light): pat-clap, pat-clap, 1-2, 1-2! That two-part bounce is duple meter—place Star, dot! Now add one extra light clap: pat-clap-clap, pat-clap-clap, 1-2-3, 1-2-3! Feel that gentle rocking boat sway? That three-part flow is triple meter—place Star, dot, dot! Replay any clip and test whether pat-clap or pat-clap-clap lands squarely on every strong beat.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-transfer", title: "Notice beat groups of two or three: swaying to a birthday song",
     skillId: S_aivoMusic2FeelTwosThrees, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -265,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "When you sway side to side singing 'Happy Birthday to You'—counting 'hap-py BIRTH-day to you, hap-py BIRTH-day to you' (1-2-3, 1-2-3)—which beat grouping organizes the song? Take your time; one step at a time with read-aloud available.",
     "When you sway side to side singing 'Happy Birthday to You'—counting 'hap-py BIRTH-day to you, hap-py BIRTH-day to you' (1-2-3, 1-2-3)—which beat grouping organizes the song? Point, tap, or say one word to answer.",
-    "When you sway side to side singing 'Happy Birthday to You'—counting 'hap-py BIRTH-day to you, hap-py BIRTH-day to you' (1-2-3, 1-2-3)—which beat grouping organizes the song? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, when you sway side to side singing 'Happy Birthday to You'—counting 'hap-py BIRTH-day to you, hap-py BIRTH-day to you' (1-2-3, 1-2-3)—which beat grouping organizes the song? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-feel-twos-threes-show", title: "Notice beat groups of two or three: show what you know",
     skillId: S_aivoMusic2FeelTwosThrees, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-feel-twos-threes","rubric-cards","help-cards"],
@@ -279,10 +250,8 @@ const activities: Activity[] = [
   }, [
     "You hear two clearly accented clips with replay and pause available. Clip 1 feels like a steady parade march (STRONG-light, STRONG-light). Clip 2 feels like a spinning carousel waltz (STRONG-light-light, STRONG-light-light). Which pairing organizes both clips accurately? Take your time; one step at a time with read-aloud available.",
     "You hear two clearly accented clips with replay and pause available. Clip 1 feels like a steady parade march (STRONG-light, STRONG-light). Clip 2 feels like a spinning carousel waltz (STRONG-light-light, STRONG-light-light). Which pairing organizes both clips accurately? Point, tap, or say one word to answer.",
-    "You hear two clearly accented clips with replay and pause available. Clip 1 feels like a steady parade march (STRONG-light, STRONG-light). Clip 2 feels like a spinning carousel waltz (STRONG-light-light, STRONG-light-light). Which pairing organizes both clips accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board on the table, you hear two clearly accented clips with replay and pause available. Clip 1 feels like a steady parade march (STRONG-light, STRONG-light). Clip 2 feels like a spinning carousel waltz (STRONG-light-light, STRONG-light-light). Which pairing organizes both clips accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-instruction", title: "Control four relative loudness levels: watch and learn",
     skillId: S_aivoMusic2FourDynamicLevels, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels","steps"],
@@ -290,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 1 we met piano (p) and forte (f), and now we can unlock two extra steps on our loudness ladder! At the very quiet bottom sits pp—pianissimo, meaning very soft like snow landing on a mitten. One step up is p—piano, softly gentle. Next comes f—forte, strong and full. At the top sits ff—fortissimo, very strong and bold while STILL staying warm, musical, and comfortable for every listener's ears! Put the four cards in order—pp, p, f, ff—and practice stepping cleanly through all four distinct levels on a drum, shaker, or accessible digital instrument. One step at a time: we look at one example first, then review the key idea together.",
     "In Grade 1 we met piano (p) and forte (f), and now we can unlock two extra steps on our loudness ladder! At the very quiet bottom sits pp—pianissimo, meaning very soft like snow landing on a mitten. One step up is p—piano, softly gentle. Next comes f—forte, strong and full. At the top sits ff—fortissimo, very strong and bold while STILL staying warm, musical, and comfortable for every listener's ears! Put the four cards in order—pp, p, f, ff—and practice stepping cleanly through all four distinct levels on a drum, shaker, or accessible digital instrument. Watch and listen; tap, point, or say one word when ready.",
-    "In Grade 1 we met piano (p) and forte (f), and now we can unlock two extra steps on our loudness ladder! At the very quiet bottom sits pp—pianissimo, meaning very soft like snow landing on a mitten. One step up is p—piano, softly gentle. Next comes f—forte, strong and full. At the top sits ff—fortissimo, very strong and bold while STILL staying warm, musical, and comfortable for every listener's ears! Put the four cards in order—pp, p, f, ff—and practice stepping cleanly through all four distinct levels on a drum, shaker, or accessible digital instrument. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad mirroring the board while reading aloud one step at a time; no response required yet. Say: In Grade 1 we met piano (p) and forte (f), and now we can unlock two extra steps on our loudness ladder! At the very quiet bottom sits pp—pianissimo, meaning very soft like snow landing on a mitten. One step up is p—piano, softly gentle. Next comes f—forte, strong and full. At the top sits ff—fortissimo, very strong and bold while STILL staying warm, musical, and comfortable for every listener's ears! Put the four cards in order—pp, p, f, ff—and practice stepping cleanly through all four distinct levels on a drum, shaker, or accessible digital instrument.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-guided", title: "Control four relative loudness levels: try it together",
     skillId: S_aivoMusic2FourDynamicLevels, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels","steps"],
@@ -302,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Arrange the four dynamic symbols in order from softest (very soft) up to strongest (very strong, comfortable). Which row is in the right order? Take your time; one step at a time with read-aloud available.",
     "Arrange the four dynamic symbols in order from softest (very soft) up to strongest (very strong, comfortable). Which row is in the right order? Point, tap, or say one word to answer.",
-    "Arrange the four dynamic symbols in order from softest (very soft) up to strongest (very strong, comfortable). Which row is in the right order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, arrange the four dynamic symbols in order from softest (very soft) up to strongest (very strong, comfortable). Which row is in the right order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-independent", title: "Control four relative loudness levels: your turn",
     skillId: S_aivoMusic2FourDynamicLevels, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels"],
@@ -315,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher taps a steady rhythm at four clearly different comfortable volumes, starting very strong and stepping quieter one level at a time down to a tiny whisper. Which symbol order matches that sound? Take your time; one step at a time with read-aloud available.",
     "Your teacher taps a steady rhythm at four clearly different comfortable volumes, starting very strong and stepping quieter one level at a time down to a tiny whisper. Which symbol order matches that sound? Point, tap, or say one word to answer.",
-    "Your teacher taps a steady rhythm at four clearly different comfortable volumes, starting very strong and stepping quieter one level at a time down to a tiny whisper. Which symbol order matches that sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, your teacher taps a steady rhythm at four clearly different comfortable volumes, starting very strong and stepping quieter one level at a time down to a tiny whisper. Which symbol order matches that sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-match", title: "Control four relative loudness levels: sort and match",
     skillId: S_aivoMusic2FourDynamicLevels, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels"],
@@ -333,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "Match each printed dynamic symbol to its relative loudness description. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each printed dynamic symbol to its relative loudness description. Point, tap, or slide each card to its partner.",
-    "Match each printed dynamic symbol to its relative loudness description. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, match each printed dynamic symbol to its relative loudness description. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-check", title: "Control four relative loudness levels: quick check",
     skillId: S_aivoMusic2FourDynamicLevels, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels","rubric-cards"],
@@ -346,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "When performing ff (fortissimo) on a classroom drum or digital pad, how should your sound compare to f (forte) while staying safe for everyone's ears? Take your time; one step at a time with read-aloud available.",
     "When performing ff (fortissimo) on a classroom drum or digital pad, how should your sound compare to f (forte) while staying safe for everyone's ears? Point, tap, or say one word to answer.",
-    "When performing ff (fortissimo) on a classroom drum or digital pad, how should your sound compare to f (forte) while staying safe for everyone's ears? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, when performing ff (fortissimo) on a classroom drum or digital pad, how should your sound compare to f (forte) while staying safe for everyone's ears? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-reteach", title: "Control four relative loudness levels: another way in",
     skillId: S_aivoMusic2FourDynamicLevels, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels","steps"],
@@ -357,10 +316,8 @@ const activities: Activity[] = [
   }, [
     "Think of a four-step cozy ladder for loudness—every single step stays comfortable for our ears! Step 1 at the bottom is pp (tiny mouse tiptoes). Step 2 is p (a calm speaking whisper). Step 3 is f (a confident outdoor sharing voice). Step 4 at the top is ff (a proud concert-hall celebration—rich and full, never shouting or hurting ears). Tap four gentle beats on Step 1, step up slightly for Step 2, step up again for Step 3, and give a proud full tap for Step 4, pointing to each matching card as you go! One step at a time: we look at one example first, then review the key idea together.",
     "Think of a four-step cozy ladder for loudness—every single step stays comfortable for our ears! Step 1 at the bottom is pp (tiny mouse tiptoes). Step 2 is p (a calm speaking whisper). Step 3 is f (a confident outdoor sharing voice). Step 4 at the top is ff (a proud concert-hall celebration—rich and full, never shouting or hurting ears). Tap four gentle beats on Step 1, step up slightly for Step 2, step up again for Step 3, and give a proud full tap for Step 4, pointing to each matching card as you go! Watch and listen; tap, point, or say one word when ready.",
-    "Think of a four-step cozy ladder for loudness—every single step stays comfortable for our ears! Step 1 at the bottom is pp (tiny mouse tiptoes). Step 2 is p (a calm speaking whisper). Step 3 is f (a confident outdoor sharing voice). Step 4 at the top is ff (a proud concert-hall celebration—rich and full, never shouting or hurting ears). Tap four gentle beats on Step 1, step up slightly for Step 2, step up again for Step 3, and give a proud full tap for Step 4, pointing to each matching card as you go! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a four-step cozy ladder for loudness—every single step stays comfortable for our ears! Step 1 at the bottom is pp (tiny mouse tiptoes). Step 2 is p (a calm speaking whisper). Step 3 is f (a confident outdoor sharing voice). Step 4 at the top is ff (a proud concert-hall celebration—rich and full, never shouting or hurting ears). Tap four gentle beats on Step 1, step up slightly for Step 2, step up again for Step 3, and give a proud full tap for Step 4, pointing to each matching card as you go!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-transfer", title: "Control four relative loudness levels: following a concert conductor",
     skillId: S_aivoMusic2FourDynamicLevels, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -371,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "During a class performance, the music starts with a tiny rustle of leaves marked pp, grows to a gentle breeze marked p, builds to wind in the trees marked f, and peaks at a rushing waterfall marked ff. Which symbol calls for the softest level of the whole piece? Take your time; one step at a time with read-aloud available.",
     "During a class performance, the music starts with a tiny rustle of leaves marked pp, grows to a gentle breeze marked p, builds to wind in the trees marked f, and peaks at a rushing waterfall marked ff. Which symbol calls for the softest level of the whole piece? Point, tap, or say one word to answer.",
-    "During a class performance, the music starts with a tiny rustle of leaves marked pp, grows to a gentle breeze marked p, builds to wind in the trees marked f, and peaks at a rushing waterfall marked ff. Which symbol calls for the softest level of the whole piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, during a class performance, the music starts with a tiny rustle of leaves marked pp, grows to a gentle breeze marked p, builds to wind in the trees marked f, and peaks at a rushing waterfall marked ff. Which symbol calls for the softest level of the whole piece? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-four-dynamic-levels-show", title: "Control four relative loudness levels: show what you know",
     skillId: S_aivoMusic2FourDynamicLevels, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-four-dynamic-levels","rubric-cards","help-cards"],
@@ -385,10 +340,8 @@ const activities: Activity[] = [
   }, [
     "Cadence shows four cards in mixed order: p, ff, pp, f. To demonstrate all four relative levels accurately on a drum or accessible digital instrument, which pair of facts must stay true? Take your time; one step at a time with read-aloud available.",
     "Cadence shows four cards in mixed order: p, ff, pp, f. To demonstrate all four relative levels accurately on a drum or accessible digital instrument, which pair of facts must stay true? Point, tap, or say one word to answer.",
-    "Cadence shows four cards in mixed order: p, ff, pp, f. To demonstrate all four relative levels accurately on a drum or accessible digital instrument, which pair of facts must stay true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad on the table, cadence shows four cards in mixed order: p, ff, pp, f. To demonstrate all four relative levels accurately on a drum or accessible digital instrument, which pair of facts must stay true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-instruction", title: "Recognize whether an opening returns: watch and learn",
     skillId: S_aivoMusic2HearAbAba, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-ab-aba","steps"],
@@ -396,10 +349,8 @@ const activities: Activity[] = [
   }, [
     "Musicians use simple capital letters to name the big shape—called form—of a musical piece! The very first main tune always gets the letter A. When a brand-new, contrasting tune arrives next, we name that new section B! Now listen closely to what happens after B: if the piece stops right after B, its form is AB (two-part binary form). If that familiar opening tune A comes right back for a third section, its form is ABA (three-part ternary form—like a musical sandwich with A bread on both sides and B filling in the middle!). You can raise letter cards, tap AAC buttons, or pause and place cards on a form strip during replay. One step at a time: we look at one example first, then review the key idea together.",
     "Musicians use simple capital letters to name the big shape—called form—of a musical piece! The very first main tune always gets the letter A. When a brand-new, contrasting tune arrives next, we name that new section B! Now listen closely to what happens after B: if the piece stops right after B, its form is AB (two-part binary form). If that familiar opening tune A comes right back for a third section, its form is ABA (three-part ternary form—like a musical sandwich with A bread on both sides and B filling in the middle!). You can raise letter cards, tap AAC buttons, or pause and place cards on a form strip during replay. Watch and listen; tap, point, or say one word when ready.",
-    "Musicians use simple capital letters to name the big shape—called form—of a musical piece! The very first main tune always gets the letter A. When a brand-new, contrasting tune arrives next, we name that new section B! Now listen closely to what happens after B: if the piece stops right after B, its form is AB (two-part binary form). If that familiar opening tune A comes right back for a third section, its form is ABA (three-part ternary form—like a musical sandwich with A bread on both sides and B filling in the middle!). You can raise letter cards, tap AAC buttons, or pause and place cards on a form strip during replay. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: Musicians use simple capital letters to name the big shape—called form—of a musical piece! The very first main tune always gets the letter A. When a brand-new, contrasting tune arrives next, we name that new section B! Now listen closely to what happens after B: if the piece stops right after B, its form is AB (two-part binary form). If that familiar opening tune A comes right back for a third section, its form is ABA (three-part ternary form—like a musical sandwich with A bread on both sides and B filling in the middle!). You can raise letter cards, tap AAC buttons, or pause and place cards on a form strip during replay.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-guided", title: "Recognize whether an opening returns: try it together",
     skillId: S_aivoMusic2HearAbAba, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-ab-aba","steps"],
@@ -408,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Listen to a short piece: first you hear a bright marching melody (A), next you hear a smooth gliding waltz (B), and finally the bright marching melody returns (A). Which form label matches this piece? Take your time; one step at a time with read-aloud available.",
     "Listen to a short piece: first you hear a bright marching melody (A), next you hear a smooth gliding waltz (B), and finally the bright marching melody returns (A). Which form label matches this piece? Point, tap, or say one word to answer.",
-    "Listen to a short piece: first you hear a bright marching melody (A), next you hear a smooth gliding waltz (B), and finally the bright marching melody returns (A). Which form label matches this piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, listen to a short piece: first you hear a bright marching melody (A), next you hear a smooth gliding waltz (B), and finally the bright marching melody returns (A). Which form label matches this piece? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-independent", title: "Recognize whether an opening returns: your turn",
     skillId: S_aivoMusic2HearAbAba, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-ab-aba"],
@@ -421,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "A folk dance begins with a lively violin melody (Section A), switches to a contrasting bouncy accordion melody (Section B), and ends cleanly right after Section B without bringing Section A back. Which letter pattern shows its form? Take your time; one step at a time with read-aloud available.",
     "A folk dance begins with a lively violin melody (Section A), switches to a contrasting bouncy accordion melody (Section B), and ends cleanly right after Section B without bringing Section A back. Which letter pattern shows its form? Point, tap, or say one word to answer.",
-    "A folk dance begins with a lively violin melody (Section A), switches to a contrasting bouncy accordion melody (Section B), and ends cleanly right after Section B without bringing Section A back. Which letter pattern shows its form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, a folk dance begins with a lively violin melody (Section A), switches to a contrasting bouncy accordion melody (Section B), and ends cleanly right after Section B without bringing Section A back. Which letter pattern shows its form? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-match", title: "Recognize whether an opening returns: sort and match",
     skillId: S_aivoMusic2HearAbAba, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-ab-aba"],
@@ -439,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Match each listening description or form clue to AB form or ABA form. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each listening description or form clue to AB form or ABA form. Point, tap, or slide each card to its partner.",
-    "Match each listening description or form clue to AB form or ABA form. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, match each listening description or form clue to AB form or ABA form. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-check", title: "Recognize whether an opening returns: quick check",
     skillId: S_aivoMusic2HearAbAba, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-ab-aba","rubric-cards"],
@@ -452,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "If holding up letter cards quickly while the music plays feels rushed, what is a completely valid way to show whether a piece is AB or ABA? Take your time; one step at a time with read-aloud available.",
     "If holding up letter cards quickly while the music plays feels rushed, what is a completely valid way to show whether a piece is AB or ABA? Point, tap, or say one word to answer.",
-    "If holding up letter cards quickly while the music plays feels rushed, what is a completely valid way to show whether a piece is AB or ABA? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, if holding up letter cards quickly while the music plays feels rushed, what is a completely valid way to show whether a piece is AB or ABA? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-reteach", title: "Recognize whether an opening returns: another way in",
     skillId: S_aivoMusic2HearAbAba, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-ab-aba","steps"],
@@ -463,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "Think of ABA form like your favorite sandwich! Slice 1 of bread is Section A—our opening tune. The tasty peanut-butter-and-jam middle is Section B—something clearly different! Now listen carefully at the end: did Slice 2 of bread—the exact opening tune A—come back to close the sandwich? If YES, lay A, B, A across your three-slot strip! If the song finishes right after the contrasting B part with no return of A, lay just A and B on your strip. One step at a time: we look at one example first, then review the key idea together.",
     "Think of ABA form like your favorite sandwich! Slice 1 of bread is Section A—our opening tune. The tasty peanut-butter-and-jam middle is Section B—something clearly different! Now listen carefully at the end: did Slice 2 of bread—the exact opening tune A—come back to close the sandwich? If YES, lay A, B, A across your three-slot strip! If the song finishes right after the contrasting B part with no return of A, lay just A and B on your strip. Watch and listen; tap, point, or say one word when ready.",
-    "Think of ABA form like your favorite sandwich! Slice 1 of bread is Section A—our opening tune. The tasty peanut-butter-and-jam middle is Section B—something clearly different! Now listen carefully at the end: did Slice 2 of bread—the exact opening tune A—come back to close the sandwich? If YES, lay A, B, A across your three-slot strip! If the song finishes right after the contrasting B part with no return of A, lay just A and B on your strip. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of ABA form like your favorite sandwich! Slice 1 of bread is Section A—our opening tune. The tasty peanut-butter-and-jam middle is Section B—something clearly different! Now listen carefully at the end: did Slice 2 of bread—the exact opening tune A—come back to close the sandwich? If YES, lay A, B, A across your three-slot strip! If the song finishes right after the contrasting B part with no return of A, lay just A and B on your strip.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-transfer", title: "Recognize whether an opening returns: spotting form in 'Twinkle, Twinkle'",
     skillId: S_aivoMusic2HearAbAba, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -477,10 +418,8 @@ const activities: Activity[] = [
   }, [
     "Think about the classic song 'Twinkle, Twinkle, Little Star': Part 1 sings 'Twinkle, twinkle, little star, how I wonder what you are'; Part 2 sings a different tune for 'Up above the world so high, like a diamond in the sky'; and Part 3 brings back 'Twinkle, twinkle, little star, how I wonder what you are!' What form is 'Twinkle, Twinkle, Little Star'? Take your time; one step at a time with read-aloud available.",
     "Think about the classic song 'Twinkle, Twinkle, Little Star': Part 1 sings 'Twinkle, twinkle, little star, how I wonder what you are'; Part 2 sings a different tune for 'Up above the world so high, like a diamond in the sky'; and Part 3 brings back 'Twinkle, twinkle, little star, how I wonder what you are!' What form is 'Twinkle, Twinkle, Little Star'? Point, tap, or say one word to answer.",
-    "Think about the classic song 'Twinkle, Twinkle, Little Star': Part 1 sings 'Twinkle, twinkle, little star, how I wonder what you are'; Part 2 sings a different tune for 'Up above the world so high, like a diamond in the sky'; and Part 3 brings back 'Twinkle, twinkle, little star, how I wonder what you are!' What form is 'Twinkle, Twinkle, Little Star'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, think about the classic song 'Twinkle, Twinkle, Little Star': Part 1 sings 'Twinkle, twinkle, little star, how I wonder what you are'; Part 2 sings a different tune for 'Up above the world so high, like a diamond in the sky'; and Part 3 brings back 'Twinkle, twinkle, little star, how I wonder what you are!' What form is 'Twinkle, Twinkle, Little Star'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-ab-aba-show", title: "Recognize whether an opening returns: show what you know",
     skillId: S_aivoMusic2HearAbAba, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-ab-aba","rubric-cards","help-cards"],
@@ -491,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "You hear two short pieces with pause-and-replay available. Piece 1 plays Melody X, then contrasting Melody Y, and stops. Piece 2 plays Melody P, then contrasting Melody Q, and brings Melody P back to finish. Which form labels fit Piece 1 and Piece 2? Take your time; one step at a time with read-aloud available.",
     "You hear two short pieces with pause-and-replay available. Piece 1 plays Melody X, then contrasting Melody Y, and stops. Piece 2 plays Melody P, then contrasting Melody Q, and brings Melody P back to finish. Which form labels fit Piece 1 and Piece 2? Point, tap, or say one word to answer.",
-    "You hear two short pieces with pause-and-replay available. Piece 1 plays Melody X, then contrasting Melody Y, and stops. Piece 2 plays Melody P, then contrasting Melody Q, and brings Melody P back to finish. Which form labels fit Piece 1 and Piece 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large color-coded A and B form cards, a three-slot form strip, an audio player with pause-and-replay, and AAC buttons on the table, you hear two short pieces with pause-and-replay available. Piece 1 plays Melody X, then contrasting Melody Y, and stops. Piece 2 plays Melody P, then contrasting Melody Q, and brings Melody P back to finish. Which form labels fit Piece 1 and Piece 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-instruction", title: "Sort familiar orchestral sound sources: watch and learn",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-instrument-families","steps"],
@@ -502,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Orchestra instruments belong to four big musical families grouped by HOW they make their sound—not simply by what material shines on the outside! Strings (like violin, cello, and harp) make sound when tight strings vibrate by bowing or plucking. Woodwinds (like flute, clarinet, and oboe) make sound when a player blows air across an open hole or a vibrating reed—even though a modern flute is made of silver metal! Brass instruments (like trumpet, French horn, and trombone) make sound when the player buzzes their lips into a cup-shaped mouthpiece. Percussion instruments (like timpani, snare drum, xylophone, and triangle) make sound when you strike, shake, or scrape them! One step at a time: we look at one example first, then review the key idea together.",
     "Orchestra instruments belong to four big musical families grouped by HOW they make their sound—not simply by what material shines on the outside! Strings (like violin, cello, and harp) make sound when tight strings vibrate by bowing or plucking. Woodwinds (like flute, clarinet, and oboe) make sound when a player blows air across an open hole or a vibrating reed—even though a modern flute is made of silver metal! Brass instruments (like trumpet, French horn, and trombone) make sound when the player buzzes their lips into a cup-shaped mouthpiece. Percussion instruments (like timpani, snare drum, xylophone, and triangle) make sound when you strike, shake, or scrape them! Watch and listen; tap, point, or say one word when ready.",
-    "Orchestra instruments belong to four big musical families grouped by HOW they make their sound—not simply by what material shines on the outside! Strings (like violin, cello, and harp) make sound when tight strings vibrate by bowing or plucking. Woodwinds (like flute, clarinet, and oboe) make sound when a player blows air across an open hole or a vibrating reed—even though a modern flute is made of silver metal! Brass instruments (like trumpet, French horn, and trombone) make sound when the player buzzes their lips into a cup-shaped mouthpiece. Percussion instruments (like timpani, snare drum, xylophone, and triangle) make sound when you strike, shake, or scrape them! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips mirroring the board while reading aloud one step at a time; no response required yet. Say: Orchestra instruments belong to four big musical families grouped by HOW they make their sound—not simply by what material shines on the outside! Strings (like violin, cello, and harp) make sound when tight strings vibrate by bowing or plucking. Woodwinds (like flute, clarinet, and oboe) make sound when a player blows air across an open hole or a vibrating reed—even though a modern flute is made of silver metal! Brass instruments (like trumpet, French horn, and trombone) make sound when the player buzzes their lips into a cup-shaped mouthpiece. Percussion instruments (like timpani, snare drum, xylophone, and triangle) make sound when you strike, shake, or scrape them!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-guided", title: "Sort familiar orchestral sound sources: try it together",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-instrument-families","steps"],
@@ -514,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "You listen to a warm, rich cello playing a smooth melody with a horsehair bow gliding across tight strings. Which orchestral family mat does the cello belong on? Take your time; one step at a time with read-aloud available.",
     "You listen to a warm, rich cello playing a smooth melody with a horsehair bow gliding across tight strings. Which orchestral family mat does the cello belong on? Point, tap, or say one word to answer.",
-    "You listen to a warm, rich cello playing a smooth melody with a horsehair bow gliding across tight strings. Which orchestral family mat does the cello belong on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, you listen to a warm, rich cello playing a smooth melody with a horsehair bow gliding across tight strings. Which orchestral family mat does the cello belong on? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-independent", title: "Sort familiar orchestral sound sources: your turn",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-instrument-families"],
@@ -527,10 +460,8 @@ const activities: Activity[] = [
   }, [
     "Even though a concert flute is made of shiny silver metal, a player blows air smoothly across a mouth hole rather than buzzing their lips into a cup mouthpiece. Which instrument family does the flute belong to? Take your time; one step at a time with read-aloud available.",
     "Even though a concert flute is made of shiny silver metal, a player blows air smoothly across a mouth hole rather than buzzing their lips into a cup mouthpiece. Which instrument family does the flute belong to? Point, tap, or say one word to answer.",
-    "Even though a concert flute is made of shiny silver metal, a player blows air smoothly across a mouth hole rather than buzzing their lips into a cup mouthpiece. Which instrument family does the flute belong to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, even though a concert flute is made of shiny silver metal, a player blows air smoothly across a mouth hole rather than buzzing their lips into a cup mouthpiece. Which instrument family does the flute belong to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-match", title: "Sort familiar orchestral sound sources: sort and match",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-instrument-families"],
@@ -545,10 +476,8 @@ const activities: Activity[] = [
   }, [
     "Match each recognizable orchestra instrument sound to its correct instrument family. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each recognizable orchestra instrument sound to its correct instrument family. Point, tap, or slide each card to its partner.",
-    "Match each recognizable orchestra instrument sound to its correct instrument family. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, match each recognizable orchestra instrument sound to its correct instrument family. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-check", title: "Sort familiar orchestral sound sources: quick check",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-instrument-families","rubric-cards"],
@@ -558,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "A shiny brass-colored saxophone is made of metal, yet the player blows air past a wooden reed inside its mouthpiece to make sound. Why does the saxophone belong to the woodwind family instead of the brass family? Take your time; one step at a time with read-aloud available.",
     "A shiny brass-colored saxophone is made of metal, yet the player blows air past a wooden reed inside its mouthpiece to make sound. Why does the saxophone belong to the woodwind family instead of the brass family? Point, tap, or say one word to answer.",
-    "A shiny brass-colored saxophone is made of metal, yet the player blows air past a wooden reed inside its mouthpiece to make sound. Why does the saxophone belong to the woodwind family instead of the brass family? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, a shiny brass-colored saxophone is made of metal, yet the player blows air past a wooden reed inside its mouthpiece to make sound. Why does the saxophone belong to the woodwind family instead of the brass family? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-reteach", title: "Sort familiar orchestral sound sources: another way in",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-hear-instrument-families","steps"],
@@ -569,10 +496,8 @@ const activities: Activity[] = [
   }, [
     "Let's remember the four families by four playful motions you can do right in your chair! For Strings, glide an imaginary bow across your arm—violin, viola, cello, bass! For Woodwinds, wiggle your fingers along a magic wind tube while blowing gentle air across a hole or reed—flute, clarinet, oboe! For Brass, buzz your lips ('bzzzz') into a cup mouthpiece—trumpet, trombone, tuba! For Percussion, tap or shake—drums, cymbals, xylophone, triangle! Always ask HOW the sound starts, never just what color or metal you see. One step at a time: we look at one example first, then review the key idea together.",
     "Let's remember the four families by four playful motions you can do right in your chair! For Strings, glide an imaginary bow across your arm—violin, viola, cello, bass! For Woodwinds, wiggle your fingers along a magic wind tube while blowing gentle air across a hole or reed—flute, clarinet, oboe! For Brass, buzz your lips ('bzzzz') into a cup mouthpiece—trumpet, trombone, tuba! For Percussion, tap or shake—drums, cymbals, xylophone, triangle! Always ask HOW the sound starts, never just what color or metal you see. Watch and listen; tap, point, or say one word when ready.",
-    "Let's remember the four families by four playful motions you can do right in your chair! For Strings, glide an imaginary bow across your arm—violin, viola, cello, bass! For Woodwinds, wiggle your fingers along a magic wind tube while blowing gentle air across a hole or reed—flute, clarinet, oboe! For Brass, buzz your lips ('bzzzz') into a cup mouthpiece—trumpet, trombone, tuba! For Percussion, tap or shake—drums, cymbals, xylophone, triangle! Always ask HOW the sound starts, never just what color or metal you see. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's remember the four families by four playful motions you can do right in your chair! For Strings, glide an imaginary bow across your arm—violin, viola, cello, bass! For Woodwinds, wiggle your fingers along a magic wind tube while blowing gentle air across a hole or reed—flute, clarinet, oboe! For Brass, buzz your lips ('bzzzz') into a cup mouthpiece—trumpet, trombone, tuba! For Percussion, tap or shake—drums, cymbals, xylophone, triangle! Always ask HOW the sound starts, never just what color or metal you see.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-transfer", title: "Sort familiar orchestral sound sources: watching a symphony concert",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -583,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "At a live children's concert, you hear a booming drumroll on large kettle drums (timpani) followed by a bright sparkling chime from a struck triangle. Which single family mat holds both of those instruments? Take your time; one step at a time with read-aloud available.",
     "At a live children's concert, you hear a booming drumroll on large kettle drums (timpani) followed by a bright sparkling chime from a struck triangle. Which single family mat holds both of those instruments? Point, tap, or say one word to answer.",
-    "At a live children's concert, you hear a booming drumroll on large kettle drums (timpani) followed by a bright sparkling chime from a struck triangle. Which single family mat holds both of those instruments? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, at a live children's concert, you hear a booming drumroll on large kettle drums (timpani) followed by a bright sparkling chime from a struck triangle. Which single family mat holds both of those instruments? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-hear-instrument-families-show", title: "Sort familiar orchestral sound sources: show what you know",
     skillId: S_aivoMusic2HearInstrumentFamilies, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-hear-instrument-families","rubric-cards","help-cards"],
@@ -597,10 +520,8 @@ const activities: Activity[] = [
   }, [
     "You replay four clear clips: Clip 1 is a buzzing-lip trumpet fanfare, Clip 2 is a bowed violin, Clip 3 is a wooden-reed clarinet, and Clip 4 is a struck snare drum. Which ordered list matches all four families? Take your time; one step at a time with read-aloud available.",
     "You replay four clear clips: Clip 1 is a buzzing-lip trumpet fanfare, Clip 2 is a bowed violin, Clip 3 is a wooden-reed clarinet, and Clip 4 is a struck snare drum. Which ordered list matches all four families? Point, tap, or say one word to answer.",
-    "You replay four clear clips: Clip 1 is a buzzing-lip trumpet fanfare, Clip 2 is a bowed violin, Clip 3 is a wooden-reed clarinet, and Clip 4 is a struck snare drum. Which ordered list matches all four families? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four instrument-family mats (strings, woodwinds, brass, percussion), photo/AAC instrument cards, and audio listening clips on the table, you replay four clear clips: Clip 1 is a buzzing-lip trumpet fanfare, Clip 2 is a bowed violin, Clip 3 is a wooden-reed clarinet, and Clip 4 is a struck snare drum. Which ordered list matches all four families? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-instruction", title: "Describe the direction of whole phrases: watch and learn",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-label-melodic-direction","steps"],
@@ -608,10 +529,8 @@ const activities: Activity[] = [
   }, [
     "Instead of looking at just two notes, we can listen to a whole musical phrase—a short musical sentence—and trace where its melody travels from start to finish! Does the tune climb higher like walking up a hill (moving up)? Does it glide lower like sliding down a slide (moving down)? Or does it hover right on one steady pitch like a train cruising along flat tracks (staying the same)? Remember: a quiet phrase can still climb upward, and a strong phrase can still stay flat—always track pitch height, never loudness! One step at a time: we look at one example first, then review the key idea together.",
     "Instead of looking at just two notes, we can listen to a whole musical phrase—a short musical sentence—and trace where its melody travels from start to finish! Does the tune climb higher like walking up a hill (moving up)? Does it glide lower like sliding down a slide (moving down)? Or does it hover right on one steady pitch like a train cruising along flat tracks (staying the same)? Remember: a quiet phrase can still climb upward, and a strong phrase can still stay flat—always track pitch height, never loudness! Watch and listen; tap, point, or say one word when ready.",
-    "Instead of looking at just two notes, we can listen to a whole musical phrase—a short musical sentence—and trace where its melody travels from start to finish! Does the tune climb higher like walking up a hill (moving up)? Does it glide lower like sliding down a slide (moving down)? Or does it hover right on one steady pitch like a train cruising along flat tracks (staying the same)? Remember: a quiet phrase can still climb upward, and a strong phrase can still stay flat—always track pitch height, never loudness! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Instead of looking at just two notes, we can listen to a whole musical phrase—a short musical sentence—and trace where its melody travels from start to finish! Does the tune climb higher like walking up a hill (moving up)? Does it glide lower like sliding down a slide (moving down)? Or does it hover right on one steady pitch like a train cruising along flat tracks (staying the same)? Remember: a quiet phrase can still climb upward, and a strong phrase can still stay flat—always track pitch height, never loudness!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-guided", title: "Describe the direction of whole phrases: try it together",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-label-melodic-direction","steps"],
@@ -620,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Phrase 1 played softly on flute: C, D, E, F, G. Even though the flute plays quietly, which direction arrow card matches where this whole phrase travels? Take your time; one step at a time with read-aloud available.",
     "Listen to Phrase 1 played softly on flute: C, D, E, F, G. Even though the flute plays quietly, which direction arrow card matches where this whole phrase travels? Point, tap, or say one word to answer.",
-    "Listen to Phrase 1 played softly on flute: C, D, E, F, G. Even though the flute plays quietly, which direction arrow card matches where this whole phrase travels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, listen to Phrase 1 played softly on flute: C, D, E, F, G. Even though the flute plays quietly, which direction arrow card matches where this whole phrase travels? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-independent", title: "Describe the direction of whole phrases: your turn",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-label-melodic-direction"],
@@ -633,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "A clarinet plays Phrase 2 smoothly: E, E, E, E, growing slightly louder toward the last note while never leaving pitch E. Which AAC direction label fits Phrase 2? Take your time; one step at a time with read-aloud available.",
     "A clarinet plays Phrase 2 smoothly: E, E, E, E, growing slightly louder toward the last note while never leaving pitch E. Which AAC direction label fits Phrase 2? Point, tap, or say one word to answer.",
-    "A clarinet plays Phrase 2 smoothly: E, E, E, E, growing slightly louder toward the last note while never leaving pitch E. Which AAC direction label fits Phrase 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, a clarinet plays Phrase 2 smoothly: E, E, E, E, growing slightly louder toward the last note while never leaving pitch E. Which AAC direction label fits Phrase 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-match", title: "Describe the direction of whole phrases: sort and match",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-label-melodic-direction"],
@@ -651,10 +566,8 @@ const activities: Activity[] = [
   }, [
     "Match each four-note or five-note melodic phrase to Moving Up, Moving Down, or Staying the Same. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each four-note or five-note melodic phrase to Moving Up, Moving Down, or Staying the Same. Point, tap, or slide each card to its partner.",
-    "Match each four-note or five-note melodic phrase to Moving Up, Moving Down, or Staying the Same. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, match each four-note or five-note melodic phrase to Moving Up, Moving Down, or Staying the Same. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-check", title: "Describe the direction of whole phrases: quick check",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-label-melodic-direction","rubric-cards"],
@@ -664,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Maya listens to a descending xylophone phrase (G, F, E, D, C) played strongly at forte and almost picks the 'Moving up' arrow because the sound was loud. What reminder helps Maya choose accurately? Take your time; one step at a time with read-aloud available.",
     "Maya listens to a descending xylophone phrase (G, F, E, D, C) played strongly at forte and almost picks the 'Moving up' arrow because the sound was loud. What reminder helps Maya choose accurately? Point, tap, or say one word to answer.",
-    "Maya listens to a descending xylophone phrase (G, F, E, D, C) played strongly at forte and almost picks the 'Moving up' arrow because the sound was loud. What reminder helps Maya choose accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, maya listens to a descending xylophone phrase (G, F, E, D, C) played strongly at forte and almost picks the 'Moving up' arrow because the sound was loud. What reminder helps Maya choose accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-reteach", title: "Describe the direction of whole phrases: another way in",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-label-melodic-direction","steps"],
@@ -675,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Let's turn your hand into a musical airplane tracing the sky while each phrase plays! Listen and replay Phrase 1: does your airplane nose tilt gently upward toward the ceiling? Pick the Up arrow! Replay Phrase 2: does your airplane glide smoothly downward toward the runway? Pick the Down arrow! Replay Phrase 3: does your airplane fly straight and level along one altitude line—even if its engines sound soft or strong? Pick the Flat Same arrow! One step at a time: we look at one example first, then review the key idea together.",
     "Let's turn your hand into a musical airplane tracing the sky while each phrase plays! Listen and replay Phrase 1: does your airplane nose tilt gently upward toward the ceiling? Pick the Up arrow! Replay Phrase 2: does your airplane glide smoothly downward toward the runway? Pick the Down arrow! Replay Phrase 3: does your airplane fly straight and level along one altitude line—even if its engines sound soft or strong? Pick the Flat Same arrow! Watch and listen; tap, point, or say one word when ready.",
-    "Let's turn your hand into a musical airplane tracing the sky while each phrase plays! Listen and replay Phrase 1: does your airplane nose tilt gently upward toward the ceiling? Pick the Up arrow! Replay Phrase 2: does your airplane glide smoothly downward toward the runway? Pick the Down arrow! Replay Phrase 3: does your airplane fly straight and level along one altitude line—even if its engines sound soft or strong? Pick the Flat Same arrow! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's turn your hand into a musical airplane tracing the sky while each phrase plays! Listen and replay Phrase 1: does your airplane nose tilt gently upward toward the ceiling? Pick the Up arrow! Replay Phrase 2: does your airplane glide smoothly downward toward the runway? Pick the Down arrow! Replay Phrase 3: does your airplane fly straight and level along one altitude line—even if its engines sound soft or strong? Pick the Flat Same arrow!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-transfer", title: "Describe the direction of whole phrases: listening to a song's three phrases",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -689,10 +598,8 @@ const activities: Activity[] = [
   }, [
     "A short recorder tune has three phrases: Phrase 1 climbs up a scale (C-D-E-F-G), Phrase 2 stays steady on high G (G-G-G-G), and Phrase 3 walks back down (G-F-E-D-C). Which arrow sequence maps all three phrases? Take your time; one step at a time with read-aloud available.",
     "A short recorder tune has three phrases: Phrase 1 climbs up a scale (C-D-E-F-G), Phrase 2 stays steady on high G (G-G-G-G), and Phrase 3 walks back down (G-F-E-D-C). Which arrow sequence maps all three phrases? Point, tap, or say one word to answer.",
-    "A short recorder tune has three phrases: Phrase 1 climbs up a scale (C-D-E-F-G), Phrase 2 stays steady on high G (G-G-G-G), and Phrase 3 walks back down (G-F-E-D-C). Which arrow sequence maps all three phrases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, a short recorder tune has three phrases: Phrase 1 climbs up a scale (C-D-E-F-G), Phrase 2 stays steady on high G (G-G-G-G), and Phrase 3 walks back down (G-F-E-D-C). Which arrow sequence maps all three phrases? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-label-melodic-direction-show", title: "Describe the direction of whole phrases: show what you know",
     skillId: S_aivoMusic2LabelMelodicDirection, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-label-melodic-direction","rubric-cards","help-cards"],
@@ -703,10 +610,8 @@ const activities: Activity[] = [
   }, [
     "After replaying three clips, you hear: Clip A drops steadily from high A down to low C; Clip B stays gently on middle E; Clip C climbs steadily from C up to A. Which ordered set of labels matches Clips A, B, and C? Take your time; one step at a time with read-aloud available.",
     "After replaying three clips, you hear: Clip A drops steadily from high A down to low C; Clip B stays gently on middle E; Clip C climbs steadily from C up to A. Which ordered set of labels matches Clips A, B, and C? Point, tap, or say one word to answer.",
-    "After replaying three clips, you hear: Clip A drops steadily from high A down to low C; Clip B stays gently on middle E; Clip C climbs steadily from C up to A. Which ordered set of labels matches Clips A, B, and C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rising, falling, and flat phrase-arrow cards, a desk xylophone, an audio clip player with replay, and an AAC strip on the table, after replaying three clips, you hear: Clip A drops steadily from high A down to low C; Clip B stays gently on middle E; Clip C climbs steadily from C up to A. Which ordered set of labels matches Clips A, B, and C? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-instruction", title: "Make an expressive tempo and dynamic choice: watch and learn",
     skillId: S_aivoMusic2MatchMoodChoices, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-match-mood-choices","steps"],
@@ -714,10 +619,8 @@ const activities: Activity[] = [
   }, [
     "You can take the very same familiar melody—like 'Mary Had a Little Lamb'—and transform its expressive mood simply by changing its tempo and dynamics! Want a calm, sleepy mood? You might pick a slow tempo paired with soft piano dynamics. Want an excited celebration mood? You might switch to a lively tempo paired with bold forte dynamics! Remember, different listeners can feel different emotions from the same music, so our musical job is to pick a clear tempo-and-dynamic plan for our chosen mood, perform or play it back, and compare it with a contrasting version. One step at a time: we look at one example first, then review the key idea together.",
     "You can take the very same familiar melody—like 'Mary Had a Little Lamb'—and transform its expressive mood simply by changing its tempo and dynamics! Want a calm, sleepy mood? You might pick a slow tempo paired with soft piano dynamics. Want an excited celebration mood? You might switch to a lively tempo paired with bold forte dynamics! Remember, different listeners can feel different emotions from the same music, so our musical job is to pick a clear tempo-and-dynamic plan for our chosen mood, perform or play it back, and compare it with a contrasting version. Watch and listen; tap, point, or say one word when ready.",
-    "You can take the very same familiar melody—like 'Mary Had a Little Lamb'—and transform its expressive mood simply by changing its tempo and dynamics! Want a calm, sleepy mood? You might pick a slow tempo paired with soft piano dynamics. Want an excited celebration mood? You might switch to a lively tempo paired with bold forte dynamics! Remember, different listeners can feel different emotions from the same music, so our musical job is to pick a clear tempo-and-dynamic plan for our chosen mood, perform or play it back, and compare it with a contrasting version. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player mirroring the board while reading aloud one step at a time; no response required yet. Say: You can take the very same familiar melody—like 'Mary Had a Little Lamb'—and transform its expressive mood simply by changing its tempo and dynamics! Want a calm, sleepy mood? You might pick a slow tempo paired with soft piano dynamics. Want an excited celebration mood? You might switch to a lively tempo paired with bold forte dynamics! Remember, different listeners can feel different emotions from the same music, so our musical job is to pick a clear tempo-and-dynamic plan for our chosen mood, perform or play it back, and compare it with a contrasting version.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-guided", title: "Make an expressive tempo and dynamic choice: try it together",
     skillId: S_aivoMusic2MatchMoodChoices, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-match-mood-choices","steps"],
@@ -726,10 +629,8 @@ const activities: Activity[] = [
   }, [
     "You want to give a familiar folk tune a calm, peaceful nighttime feeling. Which tempo and dynamic plan best supports that calm mood? Take your time; one step at a time with read-aloud available.",
     "You want to give a familiar folk tune a calm, peaceful nighttime feeling. Which tempo and dynamic plan best supports that calm mood? Point, tap, or say one word to answer.",
-    "You want to give a familiar folk tune a calm, peaceful nighttime feeling. Which tempo and dynamic plan best supports that calm mood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, you want to give a familiar folk tune a calm, peaceful nighttime feeling. Which tempo and dynamic plan best supports that calm mood? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-independent", title: "Make an expressive tempo and dynamic choice: your turn",
     skillId: S_aivoMusic2MatchMoodChoices, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-match-mood-choices"],
@@ -739,10 +640,8 @@ const activities: Activity[] = [
   }, [
     "Aiden plays 'Hot Cross Buns' first at a slow piano (calm bedtime plan) and second at a lively forte (cheerful parade plan). What changed between Aiden's two versions? Take your time; one step at a time with read-aloud available.",
     "Aiden plays 'Hot Cross Buns' first at a slow piano (calm bedtime plan) and second at a lively forte (cheerful parade plan). What changed between Aiden's two versions? Point, tap, or say one word to answer.",
-    "Aiden plays 'Hot Cross Buns' first at a slow piano (calm bedtime plan) and second at a lively forte (cheerful parade plan). What changed between Aiden's two versions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, aiden plays 'Hot Cross Buns' first at a slow piano (calm bedtime plan) and second at a lively forte (cheerful parade plan). What changed between Aiden's two versions? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-match", title: "Make an expressive tempo and dynamic choice: sort and match",
     skillId: S_aivoMusic2MatchMoodChoices, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-match-mood-choices"],
@@ -757,10 +656,8 @@ const activities: Activity[] = [
   }, [
     "Match each expressive tempo-and-dynamic plan to the contrasting musical mood it commonly supports. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each expressive tempo-and-dynamic plan to the contrasting musical mood it commonly supports. Point, tap, or slide each card to its partner.",
-    "Match each expressive tempo-and-dynamic plan to the contrasting musical mood it commonly supports. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, match each expressive tempo-and-dynamic plan to the contrasting musical mood it commonly supports. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-check", title: "Make an expressive tempo and dynamic choice: quick check",
     skillId: S_aivoMusic2MatchMoodChoices, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-match-mood-choices","rubric-cards"],
@@ -770,10 +667,8 @@ const activities: Activity[] = [
   }, [
     "Elena plays a slow, gentle version of 'Twinkle, Twinkle' expecting a cozy mood, while her classmate says it makes him feel thoughtful and a little wistful. What is true about how listeners experience musical moods? Take your time; one step at a time with read-aloud available.",
     "Elena plays a slow, gentle version of 'Twinkle, Twinkle' expecting a cozy mood, while her classmate says it makes him feel thoughtful and a little wistful. What is true about how listeners experience musical moods? Point, tap, or say one word to answer.",
-    "Elena plays a slow, gentle version of 'Twinkle, Twinkle' expecting a cozy mood, while her classmate says it makes him feel thoughtful and a little wistful. What is true about how listeners experience musical moods? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, elena plays a slow, gentle version of 'Twinkle, Twinkle' expecting a cozy mood, while her classmate says it makes him feel thoughtful and a little wistful. What is true about how listeners experience musical moods? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-reteach", title: "Make an expressive tempo and dynamic choice: another way in",
     skillId: S_aivoMusic2MatchMoodChoices, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-match-mood-choices","steps"],
@@ -781,10 +676,8 @@ const activities: Activity[] = [
   }, [
     "Let's be 'Song Stylists' with one familiar tune and two expression cards! Place a Slow card and a Piano (p) card beside your melody player—hear how calm and dreamy the tune becomes! Now swap those two cards for a Lively card and a Forte (f) card and replay the exact same melody—hear how bright and bouncy it suddenly feels! Point to your chosen AAC plan before you perform, then perform the opposite plan right beside it so everyone hears the musical contrast clearly. One step at a time: we look at one example first, then review the key idea together.",
     "Let's be 'Song Stylists' with one familiar tune and two expression cards! Place a Slow card and a Piano (p) card beside your melody player—hear how calm and dreamy the tune becomes! Now swap those two cards for a Lively card and a Forte (f) card and replay the exact same melody—hear how bright and bouncy it suddenly feels! Point to your chosen AAC plan before you perform, then perform the opposite plan right beside it so everyone hears the musical contrast clearly. Watch and listen; tap, point, or say one word when ready.",
-    "Let's be 'Song Stylists' with one familiar tune and two expression cards! Place a Slow card and a Piano (p) card beside your melody player—hear how calm and dreamy the tune becomes! Now swap those two cards for a Lively card and a Forte (f) card and replay the exact same melody—hear how bright and bouncy it suddenly feels! Point to your chosen AAC plan before you perform, then perform the opposite plan right beside it so everyone hears the musical contrast clearly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's be 'Song Stylists' with one familiar tune and two expression cards! Place a Slow card and a Piano (p) card beside your melody player—hear how calm and dreamy the tune becomes! Now swap those two cards for a Lively card and a Forte (f) card and replay the exact same melody—hear how bright and bouncy it suddenly feels! Point to your chosen AAC plan before you perform, then perform the opposite plan right beside it so everyone hears the musical contrast clearly.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-transfer", title: "Make an expressive tempo and dynamic choice: planning music for a puppet play",
     skillId: S_aivoMusic2MatchMoodChoices, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -795,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "In a classroom puppet play, the same short bell melody plays twice: once when a sleepy turtle curls up in the grass, and later when a joyful puppy bounds across the yard. How should you plan the two performances? Take your time; one step at a time with read-aloud available.",
     "In a classroom puppet play, the same short bell melody plays twice: once when a sleepy turtle curls up in the grass, and later when a joyful puppy bounds across the yard. How should you plan the two performances? Point, tap, or say one word to answer.",
-    "In a classroom puppet play, the same short bell melody plays twice: once when a sleepy turtle curls up in the grass, and later when a joyful puppy bounds across the yard. How should you plan the two performances? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, in a classroom puppet play, the same short bell melody plays twice: once when a sleepy turtle curls up in the grass, and later when a joyful puppy bounds across the yard. How should you plan the two performances? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-match-mood-choices-show", title: "Make an expressive tempo and dynamic choice: show what you know",
     skillId: S_aivoMusic2MatchMoodChoices, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-match-mood-choices","rubric-cards","help-cards"],
@@ -809,10 +700,8 @@ const activities: Activity[] = [
   }, [
     "You choose a lively tempo and strong forte dynamics on your AAC plan to give a known song an excited festival mood, then compare it with a slow piano version. Which explanation captures your expressive choice? Take your time; one step at a time with read-aloud available.",
     "You choose a lively tempo and strong forte dynamics on your AAC plan to give a known song an excited festival mood, then compare it with a slow piano version. Which explanation captures your expressive choice? Point, tap, or say one word to answer.",
-    "You choose a lively tempo and strong forte dynamics on your AAC plan to give a known song an excited festival mood, then compare it with a slow piano version. Which explanation captures your expressive choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tempo cards (slow and lively), dynamic cards (piano and forte), mood-plan cards, and an accessible melody player on the table, you choose a lively tempo and strong forte dynamics on your AAC plan to give a known song an excited festival mood, then compare it with a slow piano version. Which explanation captures your expressive choice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-instruction", title: "Give a song a different line: watch and learn",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune","steps"],
@@ -820,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Songwriters love borrowing a familiar melody and dressing it up with brand-new words! Think of the opening line of 'Twinkle, Twinkle, Little Star'—it has seven notes: Twin-kle, twin-kle, lit-tle star! To write a fresh line that fits smoothly without squishing or stretching the tune, count every spoken syllable so each syllable lands on one note of the melody—like 'Pup-py, pup-py, wag your tail!' You can arrange magnetic word tiles, write on paper, or build your line on an AAC board, then test it by singing or syllable-triggered playback to make sure the original tune stays intact. One step at a time: we look at one example first, then review the key idea together.",
     "Songwriters love borrowing a familiar melody and dressing it up with brand-new words! Think of the opening line of 'Twinkle, Twinkle, Little Star'—it has seven notes: Twin-kle, twin-kle, lit-tle star! To write a fresh line that fits smoothly without squishing or stretching the tune, count every spoken syllable so each syllable lands on one note of the melody—like 'Pup-py, pup-py, wag your tail!' You can arrange magnetic word tiles, write on paper, or build your line on an AAC board, then test it by singing or syllable-triggered playback to make sure the original tune stays intact. Watch and listen; tap, point, or say one word when ready.",
-    "Songwriters love borrowing a familiar melody and dressing it up with brand-new words! Think of the opening line of 'Twinkle, Twinkle, Little Star'—it has seven notes: Twin-kle, twin-kle, lit-tle star! To write a fresh line that fits smoothly without squishing or stretching the tune, count every spoken syllable so each syllable lands on one note of the melody—like 'Pup-py, pup-py, wag your tail!' You can arrange magnetic word tiles, write on paper, or build your line on an AAC board, then test it by singing or syllable-triggered playback to make sure the original tune stays intact. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board mirroring the board while reading aloud one step at a time; no response required yet. Say: Songwriters love borrowing a familiar melody and dressing it up with brand-new words! Think of the opening line of 'Twinkle, Twinkle, Little Star'—it has seven notes: Twin-kle, twin-kle, lit-tle star! To write a fresh line that fits smoothly without squishing or stretching the tune, count every spoken syllable so each syllable lands on one note of the melody—like 'Pup-py, pup-py, wag your tail!' You can arrange magnetic word tiles, write on paper, or build your line on an AAC board, then test it by singing or syllable-triggered playback to make sure the original tune stays intact.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-guided", title: "Give a song a different line: try it together",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune","steps"],
@@ -832,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "The opening line of 'Row, Row, Row Your Boat' has five notes matching five syllables (Row, row, row your boat). Which brand-new lyric line fits those exact five notes without adding extra syllables? Take your time; one step at a time with read-aloud available.",
     "The opening line of 'Row, Row, Row Your Boat' has five notes matching five syllables (Row, row, row your boat). Which brand-new lyric line fits those exact five notes without adding extra syllables? Point, tap, or say one word to answer.",
-    "The opening line of 'Row, Row, Row Your Boat' has five notes matching five syllables (Row, row, row your boat). Which brand-new lyric line fits those exact five notes without adding extra syllables? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, the opening line of 'Row, Row, Row Your Boat' has five notes matching five syllables (Row, row, row your boat). Which brand-new lyric line fits those exact five notes without adding extra syllables? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-independent", title: "Give a song a different line: your turn",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune"],
@@ -845,10 +730,8 @@ const activities: Activity[] = [
   }, [
     "You want new classroom words for the seven-syllable tune of 'Twin-kle, twin-kle, lit-tle star.' Which line gives every note of that familiar melody exactly one syllable? Take your time; one step at a time with read-aloud available.",
     "You want new classroom words for the seven-syllable tune of 'Twin-kle, twin-kle, lit-tle star.' Which line gives every note of that familiar melody exactly one syllable? Point, tap, or say one word to answer.",
-    "You want new classroom words for the seven-syllable tune of 'Twin-kle, twin-kle, lit-tle star.' Which line gives every note of that familiar melody exactly one syllable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, you want new classroom words for the seven-syllable tune of 'Twin-kle, twin-kle, lit-tle star.' Which line gives every note of that familiar melody exactly one syllable? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-match", title: "Give a song a different line: sort and match",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune"],
@@ -863,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "Match each new lyric line to whether it fits the seven-note rhythm of 'Twin-kle, twin-kle, lit-tle star' (7 syllables) or needs syllable editing. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each new lyric line to whether it fits the seven-note rhythm of 'Twin-kle, twin-kle, lit-tle star' (7 syllables) or needs syllable editing. Point, tap, or slide each card to its partner.",
-    "Match each new lyric line to whether it fits the seven-note rhythm of 'Twin-kle, twin-kle, lit-tle star' (7 syllables) or needs syllable editing. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, match each new lyric line to whether it fits the seven-note rhythm of 'Twin-kle, twin-kle, lit-tle star' (7 syllables) or needs syllable editing. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-check", title: "Give a song a different line: quick check",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune","rubric-cards"],
@@ -876,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Tessa arranges AAC word tiles for 'Mar-y had a lit-tle lamb' (7 syllables): 'Ti-gers love to take a nap.' She tests it with syllable playback and hears every note line up. What did Tessa check? Take your time; one step at a time with read-aloud available.",
     "Tessa arranges AAC word tiles for 'Mar-y had a lit-tle lamb' (7 syllables): 'Ti-gers love to take a nap.' She tests it with syllable playback and hears every note line up. What did Tessa check? Point, tap, or say one word to answer.",
-    "Tessa arranges AAC word tiles for 'Mar-y had a lit-tle lamb' (7 syllables): 'Ti-gers love to take a nap.' She tests it with syllable playback and hears every note line up. What did Tessa check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, tessa arranges AAC word tiles for 'Mar-y had a lit-tle lamb' (7 syllables): 'Ti-gers love to take a nap.' She tests it with syllable playback and hears every note line up. What did Tessa check? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-reteach", title: "Give a song a different line: another way in",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune","steps"],
@@ -887,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "When new words feel bumpy on a familiar tune, tap out the note dots first! Draw seven clean dots across a strip for 'Twin-kle, twin-kle, lit-tle star' and hum the tune while touching each dot. Now place one syllable tile under each dot—for example, 'O-range kit-ten climbs a tree.' Notice how 'o-range' takes two dots and 'kit-ten' takes two dots! If you have leftover empty dots or extra syllables hanging off the end, trade one word for a shorter or longer synonym until every dot has one comfortable syllable. One step at a time: we look at one example first, then review the key idea together.",
     "When new words feel bumpy on a familiar tune, tap out the note dots first! Draw seven clean dots across a strip for 'Twin-kle, twin-kle, lit-tle star' and hum the tune while touching each dot. Now place one syllable tile under each dot—for example, 'O-range kit-ten climbs a tree.' Notice how 'o-range' takes two dots and 'kit-ten' takes two dots! If you have leftover empty dots or extra syllables hanging off the end, trade one word for a shorter or longer synonym until every dot has one comfortable syllable. Watch and listen; tap, point, or say one word when ready.",
-    "When new words feel bumpy on a familiar tune, tap out the note dots first! Draw seven clean dots across a strip for 'Twin-kle, twin-kle, lit-tle star' and hum the tune while touching each dot. Now place one syllable tile under each dot—for example, 'O-range kit-ten climbs a tree.' Notice how 'o-range' takes two dots and 'kit-ten' takes two dots! If you have leftover empty dots or extra syllables hanging off the end, trade one word for a shorter or longer synonym until every dot has one comfortable syllable. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board mirroring the board while reading aloud one step at a time; no response required yet. Say: When new words feel bumpy on a familiar tune, tap out the note dots first! Draw seven clean dots across a strip for 'Twin-kle, twin-kle, lit-tle star' and hum the tune while touching each dot. Now place one syllable tile under each dot—for example, 'O-range kit-ten climbs a tree.' Notice how 'o-range' takes two dots and 'kit-ten' takes two dots! If you have leftover empty dots or extra syllables hanging off the end, trade one word for a shorter or longer synonym until every dot has one comfortable syllable.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-transfer", title: "Give a song a different line: making a cleanup song",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -901,10 +778,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher wants a cleanup line sung to the familiar four-note phrase 'Are you sleep-ing?' (4 syllables). Which four-syllable line fits that first musical phrase? Take your time; one step at a time with read-aloud available.",
     "Your teacher wants a cleanup line sung to the familiar four-note phrase 'Are you sleep-ing?' (4 syllables). Which four-syllable line fits that first musical phrase? Point, tap, or say one word to answer.",
-    "Your teacher wants a cleanup line sung to the familiar four-note phrase 'Are you sleep-ing?' (4 syllables). Which four-syllable line fits that first musical phrase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, your teacher wants a cleanup line sung to the familiar four-note phrase 'Are you sleep-ing?' (4 syllables). Which four-syllable line fits that first musical phrase? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-new-lyrics-known-tune-show", title: "Give a song a different line: show what you know",
     skillId: S_aivoMusic2NewLyricsKnownTune, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-new-lyrics-known-tune","rubric-cards","help-cards"],
@@ -915,10 +790,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a fresh opening line for the seven-syllable phrase 'Lon-don Bridge is fall-ing down.' Which new lyric fits those seven notes cleanly? Take your time; one step at a time with read-aloud available.",
     "You are writing a fresh opening line for the seven-syllable phrase 'Lon-don Bridge is fall-ing down.' Which new lyric fits those seven notes cleanly? Point, tap, or say one word to answer.",
-    "You are writing a fresh opening line for the seven-syllable phrase 'Lon-don Bridge is fall-ing down.' Which new lyric fits those seven notes cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real magnetic word-and-syllable tiles, a rhythm-dot strip for a familiar song, and an AAC speech-to-melody board on the table, you are writing a fresh opening line for the seven-syllable phrase 'Lon-don Bridge is fall-ing down.' Which new lyric fits those seven notes cleanly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-instruction", title: "Invent a melody over a drone: watch and learn",
     skillId: S_aivoMusic2PentatonicImprov, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-improv","steps"],
@@ -926,10 +799,8 @@ const activities: Activity[] = [
   }, [
     "A pentatonic scale is a magical team of five notes—do, re, mi, sol, la (on C xylophones, that is C, D, E, G, and A)—that always blend warmly together! Underneath your melody, a partner or digital track plays a steady bordun: two anchor notes, do and sol (C and G), pulsing together like a friendly musical floor. Over that steady eight-beat bordun, you can invent your very own eight-beat melody using any of those five pentatonic bars or accessible note pads, listening for beat 8 so your invented phrase lands gracefully right at the phrase boundary! One step at a time: we look at one example first, then review the key idea together.",
     "A pentatonic scale is a magical team of five notes—do, re, mi, sol, la (on C xylophones, that is C, D, E, G, and A)—that always blend warmly together! Underneath your melody, a partner or digital track plays a steady bordun: two anchor notes, do and sol (C and G), pulsing together like a friendly musical floor. Over that steady eight-beat bordun, you can invent your very own eight-beat melody using any of those five pentatonic bars or accessible note pads, listening for beat 8 so your invented phrase lands gracefully right at the phrase boundary! Watch and listen; tap, point, or say one word when ready.",
-    "A pentatonic scale is a magical team of five notes—do, re, mi, sol, la (on C xylophones, that is C, D, E, G, and A)—that always blend warmly together! Underneath your melody, a partner or digital track plays a steady bordun: two anchor notes, do and sol (C and G), pulsing together like a friendly musical floor. Over that steady eight-beat bordun, you can invent your very own eight-beat melody using any of those five pentatonic bars or accessible note pads, listening for beat 8 so your invented phrase lands gracefully right at the phrase boundary! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip mirroring the board while reading aloud one step at a time; no response required yet. Say: A pentatonic scale is a magical team of five notes—do, re, mi, sol, la (on C xylophones, that is C, D, E, G, and A)—that always blend warmly together! Underneath your melody, a partner or digital track plays a steady bordun: two anchor notes, do and sol (C and G), pulsing together like a friendly musical floor. Over that steady eight-beat bordun, you can invent your very own eight-beat melody using any of those five pentatonic bars or accessible note pads, listening for beat 8 so your invented phrase lands gracefully right at the phrase boundary!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-guided", title: "Invent a melody over a drone: try it together",
     skillId: S_aivoMusic2PentatonicImprov, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-improv","steps"],
@@ -938,10 +809,8 @@ const activities: Activity[] = [
   }, [
     "Your xylophone is set up in the C pentatonic five-note set (C, D, E, G, A) while a bass bar plays a steady C-G bordun for eight beats. Which choice describes a well-shaped pentatonic improvisation? Take your time; one step at a time with read-aloud available.",
     "Your xylophone is set up in the C pentatonic five-note set (C, D, E, G, A) while a bass bar plays a steady C-G bordun for eight beats. Which choice describes a well-shaped pentatonic improvisation? Point, tap, or say one word to answer.",
-    "Your xylophone is set up in the C pentatonic five-note set (C, D, E, G, A) while a bass bar plays a steady C-G bordun for eight beats. Which choice describes a well-shaped pentatonic improvisation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, your xylophone is set up in the C pentatonic five-note set (C, D, E, G, A) while a bass bar plays a steady C-G bordun for eight beats. Which choice describes a well-shaped pentatonic improvisation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-independent", title: "Invent a melody over a drone: your turn",
     skillId: S_aivoMusic2PentatonicImprov, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-improv"],
@@ -951,10 +820,8 @@ const activities: Activity[] = [
   }, [
     "What musical job does the steady do-sol bordun play while you improvise an eight-beat pentatonic melody? Take your time; one step at a time with read-aloud available.",
     "What musical job does the steady do-sol bordun play while you improvise an eight-beat pentatonic melody? Point, tap, or say one word to answer.",
-    "What musical job does the steady do-sol bordun play while you improvise an eight-beat pentatonic melody? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, what musical job does the steady do-sol bordun play while you improvise an eight-beat pentatonic melody? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-match", title: "Invent a melody over a drone: sort and match",
     skillId: S_aivoMusic2PentatonicImprov, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-improv"],
@@ -969,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a pentatonic improvisation session to its musical role. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of a pentatonic improvisation session to its musical role. Point, tap, or slide each card to its partner.",
-    "Match each part of a pentatonic improvisation session to its musical role. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, match each part of a pentatonic improvisation session to its musical role. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-check", title: "Invent a melody over a drone: quick check",
     skillId: S_aivoMusic2PentatonicImprov, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-improv","rubric-cards"],
@@ -982,10 +847,8 @@ const activities: Activity[] = [
   }, [
     "While improvising over an eight-beat C-G bordun on accessible note buttons, Omar wants his invented phrase to sound settled and finished right on beat 8. Which home note from the five-note set gives a strong landing feeling on beat 8? Take your time; one step at a time with read-aloud available.",
     "While improvising over an eight-beat C-G bordun on accessible note buttons, Omar wants his invented phrase to sound settled and finished right on beat 8. Which home note from the five-note set gives a strong landing feeling on beat 8? Point, tap, or say one word to answer.",
-    "While improvising over an eight-beat C-G bordun on accessible note buttons, Omar wants his invented phrase to sound settled and finished right on beat 8. Which home note from the five-note set gives a strong landing feeling on beat 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, while improvising over an eight-beat C-G bordun on accessible note buttons, Omar wants his invented phrase to sound settled and finished right on beat 8. Which home note from the five-note set gives a strong landing feeling on beat 8? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-reteach", title: "Invent a melody over a drone: another way in",
     skillId: S_aivoMusic2PentatonicImprov, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-improv","steps"],
@@ -993,10 +856,8 @@ const activities: Activity[] = [
   }, [
     "Improvising eight whole beats can feel wide open, so let's give our hands a friendly map! First, take off the F and B bars—or select the five-note C-pentatonic mode on your accessible sound pad—so every single button you touch blends harmoniously with the C-G bordun. Next, watch an eight-box strip while the bordun pulses: 1, 2, 3, 4, 5, 6, 7, 8. Tap any pentatonic notes you like across boxes 1 to 7, and put a little home star in box 8 to remind yourself to land cleanly on C (do) right at the finish! One step at a time: we look at one example first, then review the key idea together.",
     "Improvising eight whole beats can feel wide open, so let's give our hands a friendly map! First, take off the F and B bars—or select the five-note C-pentatonic mode on your accessible sound pad—so every single button you touch blends harmoniously with the C-G bordun. Next, watch an eight-box strip while the bordun pulses: 1, 2, 3, 4, 5, 6, 7, 8. Tap any pentatonic notes you like across boxes 1 to 7, and put a little home star in box 8 to remind yourself to land cleanly on C (do) right at the finish! Watch and listen; tap, point, or say one word when ready.",
-    "Improvising eight whole beats can feel wide open, so let's give our hands a friendly map! First, take off the F and B bars—or select the five-note C-pentatonic mode on your accessible sound pad—so every single button you touch blends harmoniously with the C-G bordun. Next, watch an eight-box strip while the bordun pulses: 1, 2, 3, 4, 5, 6, 7, 8. Tap any pentatonic notes you like across boxes 1 to 7, and put a little home star in box 8 to remind yourself to land cleanly on C (do) right at the finish! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Improvising eight whole beats can feel wide open, so let's give our hands a friendly map! First, take off the F and B bars—or select the five-note C-pentatonic mode on your accessible sound pad—so every single button you touch blends harmoniously with the C-G bordun. Next, watch an eight-box strip while the bordun pulses: 1, 2, 3, 4, 5, 6, 7, 8. Tap any pentatonic notes you like across boxes 1 to 7, and put a little home star in box 8 to remind yourself to land cleanly on C (do) right at the finish!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-transfer", title: "Invent a melody over a drone: scoring a nature slideshow",
     skillId: S_aivoMusic2PentatonicImprov, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1007,10 +868,8 @@ const activities: Activity[] = [
   }, [
     "Your class is making live music for an eight-beat video clip of butterflies fluttering over a meadow. A friend plays a gentle steady C-G bordun on bass chimes. How can you improvise a butterfly melody that fits the clip? Take your time; one step at a time with read-aloud available.",
     "Your class is making live music for an eight-beat video clip of butterflies fluttering over a meadow. A friend plays a gentle steady C-G bordun on bass chimes. How can you improvise a butterfly melody that fits the clip? Point, tap, or say one word to answer.",
-    "Your class is making live music for an eight-beat video clip of butterflies fluttering over a meadow. A friend plays a gentle steady C-G bordun on bass chimes. How can you improvise a butterfly melody that fits the clip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, your class is making live music for an eight-beat video clip of butterflies fluttering over a meadow. A friend plays a gentle steady C-G bordun on bass chimes. How can you improvise a butterfly melody that fits the clip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-improv-show", title: "Invent a melody over a drone: show what you know",
     skillId: S_aivoMusic2PentatonicImprov, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-improv","rubric-cards","help-cards"],
@@ -1021,10 +880,8 @@ const activities: Activity[] = [
   }, [
     "Over a steady eight-beat do-sol bordun (C and G), which learner performance shows a complete eight-beat pentatonic improvisation? Take your time; one step at a time with read-aloud available.",
     "Over a steady eight-beat do-sol bordun (C and G), which learner performance shows a complete eight-beat pentatonic improvisation? Point, tap, or say one word to answer.",
-    "Over a steady eight-beat do-sol bordun (C and G), which learner performance shows a complete eight-beat pentatonic improvisation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a xylophone set to C pentatonic (C-D-E-G-A), a steady C-G bordun drum or bass bar, and an eight-beat phrase strip on the table, over a steady eight-beat do-sol bordun (C and G), which learner performance shows a complete eight-beat pentatonic improvisation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-instruction", title: "Keep a five-note melody in tune: watch and learn",
     skillId: S_aivoMusic2PentatonicMelodies, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies","steps"],
@@ -1032,10 +889,8 @@ const activities: Activity[] = [
   }, [
     "Hundreds of beloved folk songs from around the world—like 'Apple Tree,' 'Rocky Mountain,' and 'Bow Wow Wow'—are built from the five-note pentatonic scale (do, re, mi, sol, la) fitting neatly inside one comfortable octave! When we rehearse a pentatonic melody, we listen closely to how each step or small skip feels, keep our five bars or voice tuned steadily to the reference pitches, and keep the exact order of notes all the way to the home note do. Slow, calm rehearsal—by singing, playing barred instruments, or selecting accessible melody pads—helps every pitch shine clearly! One step at a time: we look at one example first, then review the key idea together.",
     "Hundreds of beloved folk songs from around the world—like 'Apple Tree,' 'Rocky Mountain,' and 'Bow Wow Wow'—are built from the five-note pentatonic scale (do, re, mi, sol, la) fitting neatly inside one comfortable octave! When we rehearse a pentatonic melody, we listen closely to how each step or small skip feels, keep our five bars or voice tuned steadily to the reference pitches, and keep the exact order of notes all the way to the home note do. Slow, calm rehearsal—by singing, playing barred instruments, or selecting accessible melody pads—helps every pitch shine clearly! Watch and listen; tap, point, or say one word when ready.",
-    "Hundreds of beloved folk songs from around the world—like 'Apple Tree,' 'Rocky Mountain,' and 'Bow Wow Wow'—are built from the five-note pentatonic scale (do, re, mi, sol, la) fitting neatly inside one comfortable octave! When we rehearse a pentatonic melody, we listen closely to how each step or small skip feels, keep our five bars or voice tuned steadily to the reference pitches, and keep the exact order of notes all the way to the home note do. Slow, calm rehearsal—by singing, playing barred instruments, or selecting accessible melody pads—helps every pitch shine clearly! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Hundreds of beloved folk songs from around the world—like 'Apple Tree,' 'Rocky Mountain,' and 'Bow Wow Wow'—are built from the five-note pentatonic scale (do, re, mi, sol, la) fitting neatly inside one comfortable octave! When we rehearse a pentatonic melody, we listen closely to how each step or small skip feels, keep our five bars or voice tuned steadily to the reference pitches, and keep the exact order of notes all the way to the home note do. Slow, calm rehearsal—by singing, playing barred instruments, or selecting accessible melody pads—helps every pitch shine clearly!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-guided", title: "Keep a five-note melody in tune: try it together",
     skillId: S_aivoMusic2PentatonicMelodies, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies","steps"],
@@ -1044,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "Cadence models a short pentatonic folk phrase spanning inside one octave: do, re, mi, sol, mi, re, do (C, D, E, G, E, D, C). Look at the pitch order as you rehearse it—where does the melody reach its highest note? Take your time; one step at a time with read-aloud available.",
     "Cadence models a short pentatonic folk phrase spanning inside one octave: do, re, mi, sol, mi, re, do (C, D, E, G, E, D, C). Look at the pitch order as you rehearse it—where does the melody reach its highest note? Point, tap, or say one word to answer.",
-    "Cadence models a short pentatonic folk phrase spanning inside one octave: do, re, mi, sol, mi, re, do (C, D, E, G, E, D, C). Look at the pitch order as you rehearse it—where does the melody reach its highest note? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, cadence models a short pentatonic folk phrase spanning inside one octave: do, re, mi, sol, mi, re, do (C, D, E, G, E, D, C). Look at the pitch order as you rehearse it—where does the melody reach its highest note? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-independent", title: "Keep a five-note melody in tune: your turn",
     skillId: S_aivoMusic2PentatonicMelodies, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies"],
@@ -1057,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "You rehearse the five-note pentatonic phrase 'mi, sol, la, sol, mi, re, do' (E, G, A, G, E, D, C) on your xylophone or melody pad. Notice how it stays inside one octave and uses only the five pentatonic notes. Which note does NOT belong in this C-pentatonic melody? Take your time; one step at a time with read-aloud available.",
     "You rehearse the five-note pentatonic phrase 'mi, sol, la, sol, mi, re, do' (E, G, A, G, E, D, C) on your xylophone or melody pad. Notice how it stays inside one octave and uses only the five pentatonic notes. Which note does NOT belong in this C-pentatonic melody? Point, tap, or say one word to answer.",
-    "You rehearse the five-note pentatonic phrase 'mi, sol, la, sol, mi, re, do' (E, G, A, G, E, D, C) on your xylophone or melody pad. Notice how it stays inside one octave and uses only the five pentatonic notes. Which note does NOT belong in this C-pentatonic melody? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, you rehearse the five-note pentatonic phrase 'mi, sol, la, sol, mi, re, do' (E, G, A, G, E, D, C) on your xylophone or melody pad. Notice how it stays inside one octave and uses only the five pentatonic notes. Which note does NOT belong in this C-pentatonic melody? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-match", title: "Keep a five-note melody in tune: sort and match",
     skillId: S_aivoMusic2PentatonicMelodies, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies"],
@@ -1075,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Match each pentatonic pitch syllable (in C pentatonic) to its matching bar and position on the five-note ladder. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pentatonic pitch syllable (in C pentatonic) to its matching bar and position on the five-note ladder. Point, tap, or slide each card to its partner.",
-    "Match each pentatonic pitch syllable (in C pentatonic) to its matching bar and position on the five-note ladder. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, match each pentatonic pitch syllable (in C pentatonic) to its matching bar and position on the five-note ladder. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-check", title: "Keep a five-note melody in tune: quick check",
     skillId: S_aivoMusic2PentatonicMelodies, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies","rubric-cards"],
@@ -1088,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "While rehearsing 'sol, mi, re, do, re, mi, sol' with voice and bars, Chloe notices her middle 're' sounded a bit too low compared to the reference bar D. What is the best rehearsal habit to bring that pitch neatly back in tune? Take your time; one step at a time with read-aloud available.",
     "While rehearsing 'sol, mi, re, do, re, mi, sol' with voice and bars, Chloe notices her middle 're' sounded a bit too low compared to the reference bar D. What is the best rehearsal habit to bring that pitch neatly back in tune? Point, tap, or say one word to answer.",
-    "While rehearsing 'sol, mi, re, do, re, mi, sol' with voice and bars, Chloe notices her middle 're' sounded a bit too low compared to the reference bar D. What is the best rehearsal habit to bring that pitch neatly back in tune? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, while rehearsing 'sol, mi, re, do, re, mi, sol' with voice and bars, Chloe notices her middle 're' sounded a bit too low compared to the reference bar D. What is the best rehearsal habit to bring that pitch neatly back in tune? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-reteach", title: "Keep a five-note melody in tune: another way in",
     skillId: S_aivoMusic2PentatonicMelodies, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies","steps"],
@@ -1099,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse a five-note pentatonic melody in two calm mini-chunks before putting the whole tune together! Lay out your five bars in order from low to high: C (do), D (re), E (mi), G (sol), A (la). First, play and hum just Chunk 1: C, D, E, G—notice how smooth that climb feels! Pause and listen back. Now play and hum Chunk 2: A, G, E, D, C—coming gently back home! When both chunks match the reference pitches steadily, join them together with zero rush. One step at a time: we look at one example first, then review the key idea together.",
     "Let's rehearse a five-note pentatonic melody in two calm mini-chunks before putting the whole tune together! Lay out your five bars in order from low to high: C (do), D (re), E (mi), G (sol), A (la). First, play and hum just Chunk 1: C, D, E, G—notice how smooth that climb feels! Pause and listen back. Now play and hum Chunk 2: A, G, E, D, C—coming gently back home! When both chunks match the reference pitches steadily, join them together with zero rush. Watch and listen; tap, point, or say one word when ready.",
-    "Let's rehearse a five-note pentatonic melody in two calm mini-chunks before putting the whole tune together! Lay out your five bars in order from low to high: C (do), D (re), E (mi), G (sol), A (la). First, play and hum just Chunk 1: C, D, E, G—notice how smooth that climb feels! Pause and listen back. Now play and hum Chunk 2: A, G, E, D, C—coming gently back home! When both chunks match the reference pitches steadily, join them together with zero rush. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's rehearse a five-note pentatonic melody in two calm mini-chunks before putting the whole tune together! Lay out your five bars in order from low to high: C (do), D (re), E (mi), G (sol), A (la). First, play and hum just Chunk 1: C, D, E, G—notice how smooth that climb feels! Pause and listen back. Now play and hum Chunk 2: A, G, E, D, C—coming gently back home! When both chunks match the reference pitches steadily, join them together with zero rush.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-transfer", title: "Keep a five-note melody in tune: sharing a folk song circle",
     skillId: S_aivoMusic2PentatonicMelodies, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1113,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "In a class folk-song circle, everyone takes a calm turn performing the eight-beat pentatonic melody 'do, do, re, mi, sol, mi, re, do' on voice, barred bells, or digital note buttons. What keeps the melody accurate and recognizable? Take your time; one step at a time with read-aloud available.",
     "In a class folk-song circle, everyone takes a calm turn performing the eight-beat pentatonic melody 'do, do, re, mi, sol, mi, re, do' on voice, barred bells, or digital note buttons. What keeps the melody accurate and recognizable? Point, tap, or say one word to answer.",
-    "In a class folk-song circle, everyone takes a calm turn performing the eight-beat pentatonic melody 'do, do, re, mi, sol, mi, re, do' on voice, barred bells, or digital note buttons. What keeps the melody accurate and recognizable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, in a class folk-song circle, everyone takes a calm turn performing the eight-beat pentatonic melody 'do, do, re, mi, sol, mi, re, do' on voice, barred bells, or digital note buttons. What keeps the melody accurate and recognizable? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-pentatonic-melodies-show", title: "Keep a five-note melody in tune: show what you know",
     skillId: S_aivoMusic2PentatonicMelodies, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-pentatonic-melodies","rubric-cards","help-cards"],
@@ -1127,10 +970,8 @@ const activities: Activity[] = [
   }, [
     "After unhurried rehearsal of the pentatonic melody 'sol, la, sol, mi, re, do' (G, A, G, E, D, C), which learner demonstration shows the melody kept cleanly in tune and in order? Take your time; one step at a time with read-aloud available.",
     "After unhurried rehearsal of the pentatonic melody 'sol, la, sol, mi, re, do' (G, A, G, E, D, C), which learner demonstration shows the melody kept cleanly in tune and in order? Point, tap, or say one word to answer.",
-    "After unhurried rehearsal of the pentatonic melody 'sol, la, sol, mi, re, do' (G, A, G, E, D, C), which learner demonstration shows the melody kept cleanly in tune and in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar pentatonic xylophone (do-re-mi-sol-la), pitch-ladder cards, and a five-note digital melody pad on the table, after unhurried rehearsal of the pentatonic melody 'sol, la, sol, mi, re, do' (G, A, G, E, D, C), which learner demonstration shows the melody kept cleanly in tune and in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-instruction", title: "Control connected and separated notes: watch and learn",
     skillId: S_aivoMusic2PerformArticulations, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-articulations","steps"],
@@ -1138,10 +979,8 @@ const activities: Activity[] = [
   }, [
     "Musicians read tiny expression clues right on the music to know how long to hold each note before moving to the next! A smooth curved line called a slur tells us to play legato—connecting each note gently right into the next with zero choppy breaks. A little dot printed directly above or below a notehead tells us to play staccato—making each note crisp, brief, and separated with neat pockets of space. Whether you sing, press keys, tap bells, or trigger accessible playback controls, keep the pitch order and steady pulse the exact same while switching cleanly between smooth legato and bouncy staccato! One step at a time: we look at one example first, then review the key idea together.",
     "Musicians read tiny expression clues right on the music to know how long to hold each note before moving to the next! A smooth curved line called a slur tells us to play legato—connecting each note gently right into the next with zero choppy breaks. A little dot printed directly above or below a notehead tells us to play staccato—making each note crisp, brief, and separated with neat pockets of space. Whether you sing, press keys, tap bells, or trigger accessible playback controls, keep the pitch order and steady pulse the exact same while switching cleanly between smooth legato and bouncy staccato! Watch and listen; tap, point, or say one word when ready.",
-    "Musicians read tiny expression clues right on the music to know how long to hold each note before moving to the next! A smooth curved line called a slur tells us to play legato—connecting each note gently right into the next with zero choppy breaks. A little dot printed directly above or below a notehead tells us to play staccato—making each note crisp, brief, and separated with neat pockets of space. Whether you sing, press keys, tap bells, or trigger accessible playback controls, keep the pitch order and steady pulse the exact same while switching cleanly between smooth legato and bouncy staccato! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches mirroring the board while reading aloud one step at a time; no response required yet. Say: Musicians read tiny expression clues right on the music to know how long to hold each note before moving to the next! A smooth curved line called a slur tells us to play legato—connecting each note gently right into the next with zero choppy breaks. A little dot printed directly above or below a notehead tells us to play staccato—making each note crisp, brief, and separated with neat pockets of space. Whether you sing, press keys, tap bells, or trigger accessible playback controls, keep the pitch order and steady pulse the exact same while switching cleanly between smooth legato and bouncy staccato!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-guided", title: "Control connected and separated notes: try it together",
     skillId: S_aivoMusic2PerformArticulations, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-articulations","steps"],
@@ -1150,10 +989,8 @@ const activities: Activity[] = [
   }, [
     "You see four notes on the board (C, D, E, D) with a little dot sitting right beneath every single notehead. How should you perform those four notes? Take your time; one step at a time with read-aloud available.",
     "You see four notes on the board (C, D, E, D) with a little dot sitting right beneath every single notehead. How should you perform those four notes? Point, tap, or say one word to answer.",
-    "You see four notes on the board (C, D, E, D) with a little dot sitting right beneath every single notehead. How should you perform those four notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, you see four notes on the board (C, D, E, D) with a little dot sitting right beneath every single notehead. How should you perform those four notes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-independent", title: "Control connected and separated notes: your turn",
     skillId: S_aivoMusic2PerformArticulations, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-articulations"],
@@ -1163,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "A four-note bell pattern (E, D, C, D) has a smooth curved slur arching over all four notes. What should you keep steady while playing those notes smoothly connected? Take your time; one step at a time with read-aloud available.",
     "A four-note bell pattern (E, D, C, D) has a smooth curved slur arching over all four notes. What should you keep steady while playing those notes smoothly connected? Point, tap, or say one word to answer.",
-    "A four-note bell pattern (E, D, C, D) has a smooth curved slur arching over all four notes. What should you keep steady while playing those notes smoothly connected? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, a four-note bell pattern (E, D, C, D) has a smooth curved slur arching over all four notes. What should you keep steady while playing those notes smoothly connected? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-match", title: "Control connected and separated notes: sort and match",
     skillId: S_aivoMusic2PerformArticulations, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-articulations"],
@@ -1181,10 +1016,8 @@ const activities: Activity[] = [
   }, [
     "Match each printed articulation marking or playing technique to Legato or Staccato. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each printed articulation marking or playing technique to Legato or Staccato. Point, tap, or slide each card to its partner.",
-    "Match each printed articulation marking or playing technique to Legato or Staccato. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, match each printed articulation marking or playing technique to Legato or Staccato. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-check", title: "Control connected and separated notes: quick check",
     skillId: S_aivoMusic2PerformArticulations, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-articulations","rubric-cards"],
@@ -1194,10 +1027,8 @@ const activities: Activity[] = [
   }, [
     "While performing a staccato pattern on a classroom keyboard, Jonah lifts his finger quickly between notes, AND he also accidentally speeds up the beat so the whole four-beat pattern finishes in two beats. What needs adjusting? Take your time; one step at a time with read-aloud available.",
     "While performing a staccato pattern on a classroom keyboard, Jonah lifts his finger quickly between notes, AND he also accidentally speeds up the beat so the whole four-beat pattern finishes in two beats. What needs adjusting? Point, tap, or say one word to answer.",
-    "While performing a staccato pattern on a classroom keyboard, Jonah lifts his finger quickly between notes, AND he also accidentally speeds up the beat so the whole four-beat pattern finishes in two beats. What needs adjusting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, while performing a staccato pattern on a classroom keyboard, Jonah lifts his finger quickly between notes, AND he also accidentally speeds up the beat so the whole four-beat pattern finishes in two beats. What needs adjusting? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-reteach", title: "Control connected and separated notes: another way in",
     skillId: S_aivoMusic2PerformArticulations, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-articulations","steps"],
@@ -1205,10 +1036,8 @@ const activities: Activity[] = [
   }, [
     "Let's compare legato and staccato on the exact same three-note tune: mi, re, do! First, look at the slur card arching like a rainbow bridge over mi-re-do: glide smoothly from key to key (or select legato mode on your accessible keyboard) so each sound hands off gently to the next—'miii-reee-dooo.' Next, look at the dot card sitting under mi-re-do: keep your foot or head nodding the exact same calm beat, yet tap each note briefly like touching a hot marshmallow—'mi! (space) re! (space) do!' Same notes, same beat, brand-new texture! One step at a time: we look at one example first, then review the key idea together.",
     "Let's compare legato and staccato on the exact same three-note tune: mi, re, do! First, look at the slur card arching like a rainbow bridge over mi-re-do: glide smoothly from key to key (or select legato mode on your accessible keyboard) so each sound hands off gently to the next—'miii-reee-dooo.' Next, look at the dot card sitting under mi-re-do: keep your foot or head nodding the exact same calm beat, yet tap each note briefly like touching a hot marshmallow—'mi! (space) re! (space) do!' Same notes, same beat, brand-new texture! Watch and listen; tap, point, or say one word when ready.",
-    "Let's compare legato and staccato on the exact same three-note tune: mi, re, do! First, look at the slur card arching like a rainbow bridge over mi-re-do: glide smoothly from key to key (or select legato mode on your accessible keyboard) so each sound hands off gently to the next—'miii-reee-dooo.' Next, look at the dot card sitting under mi-re-do: keep your foot or head nodding the exact same calm beat, yet tap each note briefly like touching a hot marshmallow—'mi! (space) re! (space) do!' Same notes, same beat, brand-new texture! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's compare legato and staccato on the exact same three-note tune: mi, re, do! First, look at the slur card arching like a rainbow bridge over mi-re-do: glide smoothly from key to key (or select legato mode on your accessible keyboard) so each sound hands off gently to the next—'miii-reee-dooo.' Next, look at the dot card sitting under mi-re-do: keep your foot or head nodding the exact same calm beat, yet tap each note briefly like touching a hot marshmallow—'mi! (space) re! (space) do!' Same notes, same beat, brand-new texture!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-transfer", title: "Control connected and separated notes: playing a rain-and-river piece",
     skillId: S_aivoMusic2PerformArticulations, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1219,10 +1048,8 @@ const activities: Activity[] = [
   }, [
     "In a short classroom keyboard piece, Measure 1 is marked with staccato dots for dripping icicles and Measure 2 is marked with a curved slur for a flowing stream. How should Measure 1 contrast with Measure 2? Take your time; one step at a time with read-aloud available.",
     "In a short classroom keyboard piece, Measure 1 is marked with staccato dots for dripping icicles and Measure 2 is marked with a curved slur for a flowing stream. How should Measure 1 contrast with Measure 2? Point, tap, or say one word to answer.",
-    "In a short classroom keyboard piece, Measure 1 is marked with staccato dots for dripping icicles and Measure 2 is marked with a curved slur for a flowing stream. How should Measure 1 contrast with Measure 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, in a short classroom keyboard piece, Measure 1 is marked with staccato dots for dripping icicles and Measure 2 is marked with a curved slur for a flowing stream. How should Measure 1 contrast with Measure 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-articulations-show", title: "Control connected and separated notes: show what you know",
     skillId: S_aivoMusic2PerformArticulations, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-articulations","rubric-cards","help-cards"],
@@ -1233,10 +1060,8 @@ const activities: Activity[] = [
   }, [
     "You read an eight-beat pattern: beats 1–4 have a curved slur over C-D-E-C, and beats 5–8 have dots under E-D-C-C. Which performance accurately follows both markings? Take your time; one step at a time with read-aloud available.",
     "You read an eight-beat pattern: beats 1–4 have a curved slur over C-D-E-C, and beats 5–8 have dots under E-D-C-C. Which performance accurately follows both markings? Point, tap, or say one word to answer.",
-    "You read an eight-beat pattern: beats 1–4 have a curved slur over C-D-E-C, and beats 5–8 have dots under E-D-C-C. Which performance accurately follows both markings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real slur-line legato cards, dot-marked staccato cards, a classroom keyboard or melody bells, and accessible articulation switches on the table, you read an eight-beat pattern: beats 1–4 have a curved slur over C-D-E-C, and beats 5–8 have dots under E-D-C-C. Which performance accurately follows both markings? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-instruction", title: "Preserve a silent beat: watch and learn",
     skillId: S_aivoMusic2PerformWithRests, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-with-rests","steps"],
@@ -1244,10 +1069,8 @@ const activities: Activity[] = [
   }, [
     "Silence in music is just as important as sound! A quarter rest lasts one whole steady beat—no tapping, no clapping, no sound pad trigger—yet the invisible heartbeat keeps ticking steadily right inside that quiet space! If you rush past the rest, the next sound arrives too early and bumps into beat 3 or 4. Showing a silent 'open palms' gesture—or watching the beat cursor cross the rest square on your sequencer—helps you preserve the entire quiet beat and jump right back in on the exact next beat! One step at a time: we look at one example first, then review the key idea together.",
     "Silence in music is just as important as sound! A quarter rest lasts one whole steady beat—no tapping, no clapping, no sound pad trigger—yet the invisible heartbeat keeps ticking steadily right inside that quiet space! If you rush past the rest, the next sound arrives too early and bumps into beat 3 or 4. Showing a silent 'open palms' gesture—or watching the beat cursor cross the rest square on your sequencer—helps you preserve the entire quiet beat and jump right back in on the exact next beat! Watch and listen; tap, point, or say one word when ready.",
-    "Silence in music is just as important as sound! A quarter rest lasts one whole steady beat—no tapping, no clapping, no sound pad trigger—yet the invisible heartbeat keeps ticking steadily right inside that quiet space! If you rush past the rest, the next sound arrives too early and bumps into beat 3 or 4. Showing a silent 'open palms' gesture—or watching the beat cursor cross the rest square on your sequencer—helps you preserve the entire quiet beat and jump right back in on the exact next beat! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue mirroring the board while reading aloud one step at a time; no response required yet. Say: Silence in music is just as important as sound! A quarter rest lasts one whole steady beat—no tapping, no clapping, no sound pad trigger—yet the invisible heartbeat keeps ticking steadily right inside that quiet space! If you rush past the rest, the next sound arrives too early and bumps into beat 3 or 4. Showing a silent 'open palms' gesture—or watching the beat cursor cross the rest square on your sequencer—helps you preserve the entire quiet beat and jump right back in on the exact next beat!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-guided", title: "Preserve a silent beat: try it together",
     skillId: S_aivoMusic2PerformWithRests, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-with-rests","steps"],
@@ -1256,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "Look at this four-beat rhythm strip: beat 1 = ta, beat 2 = quarter rest (shh), beat 3 = ta, beat 4 = ta. What should your rhythm sticks or sound pad do during beat 2? Take your time; one step at a time with read-aloud available.",
     "Look at this four-beat rhythm strip: beat 1 = ta, beat 2 = quarter rest (shh), beat 3 = ta, beat 4 = ta. What should your rhythm sticks or sound pad do during beat 2? Point, tap, or say one word to answer.",
-    "Look at this four-beat rhythm strip: beat 1 = ta, beat 2 = quarter rest (shh), beat 3 = ta, beat 4 = ta. What should your rhythm sticks or sound pad do during beat 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, look at this four-beat rhythm strip: beat 1 = ta, beat 2 = quarter rest (shh), beat 3 = ta, beat 4 = ta. What should your rhythm sticks or sound pad do during beat 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-independent", title: "Preserve a silent beat: your turn",
     skillId: S_aivoMusic2PerformWithRests, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-with-rests"],
@@ -1269,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "While performing 'ta, ta, quarter rest, ta' on an adapted drum pad, Mateo stays quiet for only half of beat 3 and taps beat 4 too soon. What happened to the steady beat? Take your time; one step at a time with read-aloud available.",
     "While performing 'ta, ta, quarter rest, ta' on an adapted drum pad, Mateo stays quiet for only half of beat 3 and taps beat 4 too soon. What happened to the steady beat? Point, tap, or say one word to answer.",
-    "While performing 'ta, ta, quarter rest, ta' on an adapted drum pad, Mateo stays quiet for only half of beat 3 and taps beat 4 too soon. What happened to the steady beat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, while performing 'ta, ta, quarter rest, ta' on an adapted drum pad, Mateo stays quiet for only half of beat 3 and taps beat 4 too soon. What happened to the steady beat? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-match", title: "Preserve a silent beat: sort and match",
     skillId: S_aivoMusic2PerformWithRests, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-with-rests"],
@@ -1287,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Match each four-beat rhythm with rests to which beat number stays completely silent. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each four-beat rhythm with rests to which beat number stays completely silent. Point, tap, or slide each card to its partner.",
-    "Match each four-beat rhythm with rests to which beat number stays completely silent. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, match each four-beat rhythm with rests to which beat number stays completely silent. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-check", title: "Preserve a silent beat: quick check",
     skillId: S_aivoMusic2PerformWithRests, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-with-rests","rubric-cards"],
@@ -1300,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Your four-beat strip shows: ti-ti, quarter rest, ti-ti, quarter rest. How many total beats does this whole strip still last even though two beats have no sound? Take your time; one step at a time with read-aloud available.",
     "Your four-beat strip shows: ti-ti, quarter rest, ti-ti, quarter rest. How many total beats does this whole strip still last even though two beats have no sound? Point, tap, or say one word to answer.",
-    "Your four-beat strip shows: ti-ti, quarter rest, ti-ti, quarter rest. How many total beats does this whole strip still last even though two beats have no sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, your four-beat strip shows: ti-ti, quarter rest, ti-ti, quarter rest. How many total beats does this whole strip still last even though two beats have no sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-reteach", title: "Preserve a silent beat: another way in",
     skillId: S_aivoMusic2PerformWithRests, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-perform-with-rests","steps"],
@@ -1311,10 +1126,8 @@ const activities: Activity[] = [
   }, [
     "Let's train our ears and hands to LOVE the quiet beat! Lay four big numbered mats on the table: 1, 2, 3, 4. Put a rhythm stick tap on mats 1, 3, and 4, and place our Quiet-Hands card right on mat 2. As a steady pulse ticks 1-2-3-4, tap on 1, open both palms silently wide on 2 (whispering 'shh' only inside your brain!), then tap cleanly on 3 and 4! Notice how opening your hands keeps your body moving in rhythm so you NEVER cut the silence short or come back early. One step at a time: we look at one example first, then review the key idea together.",
     "Let's train our ears and hands to LOVE the quiet beat! Lay four big numbered mats on the table: 1, 2, 3, 4. Put a rhythm stick tap on mats 1, 3, and 4, and place our Quiet-Hands card right on mat 2. As a steady pulse ticks 1-2-3-4, tap on 1, open both palms silently wide on 2 (whispering 'shh' only inside your brain!), then tap cleanly on 3 and 4! Notice how opening your hands keeps your body moving in rhythm so you NEVER cut the silence short or come back early. Watch and listen; tap, point, or say one word when ready.",
-    "Let's train our ears and hands to LOVE the quiet beat! Lay four big numbered mats on the table: 1, 2, 3, 4. Put a rhythm stick tap on mats 1, 3, and 4, and place our Quiet-Hands card right on mat 2. As a steady pulse ticks 1-2-3-4, tap on 1, open both palms silently wide on 2 (whispering 'shh' only inside your brain!), then tap cleanly on 3 and 4! Notice how opening your hands keeps your body moving in rhythm so you NEVER cut the silence short or come back early. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's train our ears and hands to LOVE the quiet beat! Lay four big numbered mats on the table: 1, 2, 3, 4. Put a rhythm stick tap on mats 1, 3, and 4, and place our Quiet-Hands card right on mat 2. As a steady pulse ticks 1-2-3-4, tap on 1, open both palms silently wide on 2 (whispering 'shh' only inside your brain!), then tap cleanly on 3 and 4! Notice how opening your hands keeps your body moving in rhythm so you NEVER cut the silence short or come back early.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-transfer", title: "Preserve a silent beat: clapping 'B-I-N-G-O'",
     skillId: S_aivoMusic2PerformWithRests, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1325,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Remember the classic song 'B-I-N-G-O' when you replace a letter with a silent beat (or silent open-hands sign instead of singing)? Why must the quiet space last the full length of the missing letter? Take your time; one step at a time with read-aloud available.",
     "Remember the classic song 'B-I-N-G-O' when you replace a letter with a silent beat (or silent open-hands sign instead of singing)? Why must the quiet space last the full length of the missing letter? Point, tap, or say one word to answer.",
-    "Remember the classic song 'B-I-N-G-O' when you replace a letter with a silent beat (or silent open-hands sign instead of singing)? Why must the quiet space last the full length of the missing letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, remember the classic song 'B-I-N-G-O' when you replace a letter with a silent beat (or silent open-hands sign instead of singing)? Why must the quiet space last the full length of the missing letter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-perform-with-rests-show", title: "Preserve a silent beat: show what you know",
     skillId: S_aivoMusic2PerformWithRests, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-perform-with-rests","rubric-cards","help-cards"],
@@ -1339,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "Perform or program this four-beat pattern on a steady pulse: ta, quarter rest, ti-ti, ta. Which description proves you preserved the silent beat accurately? Take your time; one step at a time with read-aloud available.",
     "Perform or program this four-beat pattern on a steady pulse: ta, quarter rest, ti-ti, ta. Which description proves you preserved the silent beat accurately? Point, tap, or say one word to answer.",
-    "Perform or program this four-beat pattern on a steady pulse: ta, quarter rest, ti-ti, ta. Which description proves you preserved the silent beat accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four beat-box cards, quarter-note and quarter-rest tiles, a pair of rhythm sticks, and a quiet-hands visual cue on the table, perform or program this four-beat pattern on a steady pulse: ta, quarter rest, ti-ti, ta. Which description proves you preserved the silent beat accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-instruction", title: "Represent relative pitch on a small staff: watch and learn",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-place-notes-staff","steps"],
@@ -1350,10 +1159,8 @@ const activities: Activity[] = [
   }, [
     "A music staff is like a neat ladder of horizontal lines that shows how high or low each pitch sits! On a three-line staff—bottom line, middle line, top line—higher pitches get placed higher up on the ladder, and lower pitches get placed lower down. Just like reading words on a page, we place each round notehead one after another from left to right so anyone can see the exact order of sounds! Whether you slide foam noteheads on a tabletop mat, tap a digital staff, or direct placement with AAC, check two things: the height of each notehead AND the left-to-right order. One step at a time: we look at one example first, then review the key idea together.",
     "A music staff is like a neat ladder of horizontal lines that shows how high or low each pitch sits! On a three-line staff—bottom line, middle line, top line—higher pitches get placed higher up on the ladder, and lower pitches get placed lower down. Just like reading words on a page, we place each round notehead one after another from left to right so anyone can see the exact order of sounds! Whether you slide foam noteheads on a tabletop mat, tap a digital staff, or direct placement with AAC, check two things: the height of each notehead AND the left-to-right order. Watch and listen; tap, point, or say one word when ready.",
-    "A music staff is like a neat ladder of horizontal lines that shows how high or low each pitch sits! On a three-line staff—bottom line, middle line, top line—higher pitches get placed higher up on the ladder, and lower pitches get placed lower down. Just like reading words on a page, we place each round notehead one after another from left to right so anyone can see the exact order of sounds! Whether you slide foam noteheads on a tabletop mat, tap a digital staff, or direct placement with AAC, check two things: the height of each notehead AND the left-to-right order. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set mirroring the board while reading aloud one step at a time; no response required yet. Say: A music staff is like a neat ladder of horizontal lines that shows how high or low each pitch sits! On a three-line staff—bottom line, middle line, top line—higher pitches get placed higher up on the ladder, and lower pitches get placed lower down. Just like reading words on a page, we place each round notehead one after another from left to right so anyone can see the exact order of sounds! Whether you slide foam noteheads on a tabletop mat, tap a digital staff, or direct placement with AAC, check two things: the height of each notehead AND the left-to-right order.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-guided", title: "Represent relative pitch on a small staff: try it together",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-place-notes-staff","steps"],
@@ -1362,10 +1169,8 @@ const activities: Activity[] = [
   }, [
     "You want to place three round noteheads on a three-line staff to show the tune: low, middle, high. Moving left to right, where should your three noteheads go? Take your time; one step at a time with read-aloud available.",
     "You want to place three round noteheads on a three-line staff to show the tune: low, middle, high. Moving left to right, where should your three noteheads go? Point, tap, or say one word to answer.",
-    "You want to place three round noteheads on a three-line staff to show the tune: low, middle, high. Moving left to right, where should your three noteheads go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, you want to place three round noteheads on a three-line staff to show the tune: low, middle, high. Moving left to right, where should your three noteheads go? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-independent", title: "Represent relative pitch on a small staff: your turn",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-place-notes-staff"],
@@ -1375,10 +1180,8 @@ const activities: Activity[] = [
   }, [
     "A chime pattern plays four pitches: high, low, high, middle. Moving left to right across a three-line staff mat, which row of line placements matches the chimes? Take your time; one step at a time with read-aloud available.",
     "A chime pattern plays four pitches: high, low, high, middle. Moving left to right across a three-line staff mat, which row of line placements matches the chimes? Point, tap, or say one word to answer.",
-    "A chime pattern plays four pitches: high, low, high, middle. Moving left to right across a three-line staff mat, which row of line placements matches the chimes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, a chime pattern plays four pitches: high, low, high, middle. Moving left to right across a three-line staff mat, which row of line placements matches the chimes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-match", title: "Represent relative pitch on a small staff: sort and match",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-place-notes-staff"],
@@ -1393,10 +1196,8 @@ const activities: Activity[] = [
   }, [
     "Match each pitch position or direction on a three-line staff to how noteheads show it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pitch position or direction on a three-line staff to how noteheads show it. Point, tap, or slide each card to its partner.",
-    "Match each pitch position or direction on a three-line staff to how noteheads show it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, match each pitch position or direction on a three-line staff to how noteheads show it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-check", title: "Represent relative pitch on a small staff: quick check",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-place-notes-staff","rubric-cards"],
@@ -1406,10 +1207,8 @@ const activities: Activity[] = [
   }, [
     "Liam wants to show the tune 'high, middle, low,' so he puts his first notehead on the right side of the top line and moves backward toward the left. What needs fixing on Liam's staff? Take your time; one step at a time with read-aloud available.",
     "Liam wants to show the tune 'high, middle, low,' so he puts his first notehead on the right side of the top line and moves backward toward the left. What needs fixing on Liam's staff? Point, tap, or say one word to answer.",
-    "Liam wants to show the tune 'high, middle, low,' so he puts his first notehead on the right side of the top line and moves backward toward the left. What needs fixing on Liam's staff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, liam wants to show the tune 'high, middle, low,' so he puts his first notehead on the right side of the top line and moves backward toward the left. What needs fixing on Liam's staff? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-reteach", title: "Represent relative pitch on a small staff: another way in",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-place-notes-staff","steps"],
@@ -1417,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "Let's turn your three-line staff mat into a three-story bird apartment! Floor 1 (the bottom line) is for the low chime. Floor 2 (the middle line) is for the middle chime. Floor 3 (the top line) is for the high chime. Place four vertical tape columns from left to right labeled 1, 2, 3, and 4 so every note gets its own column! Listen to Note 1, pick its floor, and drop a round counter in Column 1. Listen to Note 2, pick its floor, and drop a counter in Column 2. Now trace left to right with your finger to see your melody come alive! One step at a time: we look at one example first, then review the key idea together.",
     "Let's turn your three-line staff mat into a three-story bird apartment! Floor 1 (the bottom line) is for the low chime. Floor 2 (the middle line) is for the middle chime. Floor 3 (the top line) is for the high chime. Place four vertical tape columns from left to right labeled 1, 2, 3, and 4 so every note gets its own column! Listen to Note 1, pick its floor, and drop a round counter in Column 1. Listen to Note 2, pick its floor, and drop a counter in Column 2. Now trace left to right with your finger to see your melody come alive! Watch and listen; tap, point, or say one word when ready.",
-    "Let's turn your three-line staff mat into a three-story bird apartment! Floor 1 (the bottom line) is for the low chime. Floor 2 (the middle line) is for the middle chime. Floor 3 (the top line) is for the high chime. Place four vertical tape columns from left to right labeled 1, 2, 3, and 4 so every note gets its own column! Listen to Note 1, pick its floor, and drop a round counter in Column 1. Listen to Note 2, pick its floor, and drop a counter in Column 2. Now trace left to right with your finger to see your melody come alive! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's turn your three-line staff mat into a three-story bird apartment! Floor 1 (the bottom line) is for the low chime. Floor 2 (the middle line) is for the middle chime. Floor 3 (the top line) is for the high chime. Place four vertical tape columns from left to right labeled 1, 2, 3, and 4 so every note gets its own column! Listen to Note 1, pick its floor, and drop a round counter in Column 1. Listen to Note 2, pick its floor, and drop a counter in Column 2. Now trace left to right with your finger to see your melody come alive!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-transfer", title: "Represent relative pitch on a small staff: writing a doorbell chime",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1431,10 +1228,8 @@ const activities: Activity[] = [
   }, [
     "A shop doorbell rings two notes: a high bright ding followed by a low warm dong. On a two-line staff (top line and bottom line), how do you place the two noteheads from left to right? Take your time; one step at a time with read-aloud available.",
     "A shop doorbell rings two notes: a high bright ding followed by a low warm dong. On a two-line staff (top line and bottom line), how do you place the two noteheads from left to right? Point, tap, or say one word to answer.",
-    "A shop doorbell rings two notes: a high bright ding followed by a low warm dong. On a two-line staff (top line and bottom line), how do you place the two noteheads from left to right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, a shop doorbell rings two notes: a high bright ding followed by a low warm dong. On a two-line staff (top line and bottom line), how do you place the two noteheads from left to right? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-place-notes-staff-show", title: "Represent relative pitch on a small staff: show what you know",
     skillId: S_aivoMusic2PlaceNotesStaff, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-place-notes-staff","rubric-cards","help-cards"],
@@ -1445,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "Cadence plays a four-note chime sequence: middle, high, low, middle. Using tiles or a digital three-line staff, which left-to-right notehead placement represents this exact melody? Take your time; one step at a time with read-aloud available.",
     "Cadence plays a four-note chime sequence: middle, high, low, middle. Using tiles or a digital three-line staff, which left-to-right notehead placement represents this exact melody? Point, tap, or say one word to answer.",
-    "Cadence plays a four-note chime sequence: middle, high, low, middle. Using tiles or a digital three-line staff, which left-to-right notehead placement represents this exact melody? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a giant floor or tabletop three-line staff mat, round foam notehead counters, and a three-bell chime set on the table, cadence plays a four-note chime sequence: middle, high, low, middle. Using tiles or a digital three-line staff, which left-to-right notehead placement represents this exact melody? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-instruction", title: "Find a familiar tune without notation: watch and learn",
     skillId: S_aivoMusic2PlayByEarSimple, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple","steps"],
@@ -1456,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "You do not always need written sheet music to play a song you love—you can figure it out right by ear! Playing by ear means listening carefully to a short familiar tune like 'Hot Cross Buns' or 'Mary Had a Little Lamb,' humming a tiny piece of it inside your head, and hunting on your five xylophone bars or accessible buttons until the notes sound just like the recording! Listen, try one note, compare it with the recording, and if a note sounds too high or too low—or gets left out—adjust it right away and replay to check! One step at a time: we look at one example first, then review the key idea together.",
     "You do not always need written sheet music to play a song you love—you can figure it out right by ear! Playing by ear means listening carefully to a short familiar tune like 'Hot Cross Buns' or 'Mary Had a Little Lamb,' humming a tiny piece of it inside your head, and hunting on your five xylophone bars or accessible buttons until the notes sound just like the recording! Listen, try one note, compare it with the recording, and if a note sounds too high or too low—or gets left out—adjust it right away and replay to check! Watch and listen; tap, point, or say one word when ready.",
-    "You do not always need written sheet music to play a song you love—you can figure it out right by ear! Playing by ear means listening carefully to a short familiar tune like 'Hot Cross Buns' or 'Mary Had a Little Lamb,' humming a tiny piece of it inside your head, and hunting on your five xylophone bars or accessible buttons until the notes sound just like the recording! Listen, try one note, compare it with the recording, and if a note sounds too high or too low—or gets left out—adjust it right away and replay to check! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: You do not always need written sheet music to play a song you love—you can figure it out right by ear! Playing by ear means listening carefully to a short familiar tune like 'Hot Cross Buns' or 'Mary Had a Little Lamb,' humming a tiny piece of it inside your head, and hunting on your five xylophone bars or accessible buttons until the notes sound just like the recording! Listen, try one note, compare it with the recording, and if a note sounds too high or too low—or gets left out—adjust it right away and replay to check!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-guided", title: "Find a familiar tune without notation: try it together",
     skillId: S_aivoMusic2PlayByEarSimple, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple","steps"],
@@ -1468,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "You are working out 'Hot Cross Buns' by ear on bars C, D, and E (starting on E). You hear the tune step downward twice: 'Hot (E) — cross (?) — buns (?).' You accidentally test bar G next and hear it jump WAY too high. What should you try next? Take your time; one step at a time with read-aloud available.",
     "You are working out 'Hot Cross Buns' by ear on bars C, D, and E (starting on E). You hear the tune step downward twice: 'Hot (E) — cross (?) — buns (?).' You accidentally test bar G next and hear it jump WAY too high. What should you try next? Point, tap, or say one word to answer.",
-    "You are working out 'Hot Cross Buns' by ear on bars C, D, and E (starting on E). You hear the tune step downward twice: 'Hot (E) — cross (?) — buns (?).' You accidentally test bar G next and hear it jump WAY too high. What should you try next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, you are working out 'Hot Cross Buns' by ear on bars C, D, and E (starting on E). You hear the tune step downward twice: 'Hot (E) — cross (?) — buns (?).' You accidentally test bar G next and hear it jump WAY too high. What should you try next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-independent", title: "Find a familiar tune without notation: your turn",
     skillId: S_aivoMusic2PlayByEarSimple, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple"],
@@ -1481,10 +1270,8 @@ const activities: Activity[] = [
   }, [
     "Eli works out the opening of 'Mary Had a Little Lamb' by ear on his digital melody pad: E, D, C, D, E, E, E. When he replays his version beside the recording, he notices he played only two E's at the end instead of three. What should Eli do? Take your time; one step at a time with read-aloud available.",
     "Eli works out the opening of 'Mary Had a Little Lamb' by ear on his digital melody pad: E, D, C, D, E, E, E. When he replays his version beside the recording, he notices he played only two E's at the end instead of three. What should Eli do? Point, tap, or say one word to answer.",
-    "Eli works out the opening of 'Mary Had a Little Lamb' by ear on his digital melody pad: E, D, C, D, E, E, E. When he replays his version beside the recording, he notices he played only two E's at the end instead of three. What should Eli do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, eli works out the opening of 'Mary Had a Little Lamb' by ear on his digital melody pad: E, D, C, D, E, E, E. When he replays his version beside the recording, he notices he played only two E's at the end instead of three. What should Eli do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-match", title: "Find a familiar tune without notation: sort and match",
     skillId: S_aivoMusic2PlayByEarSimple, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple"],
@@ -1499,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Match each ear-playing strategy to how it helps you discover a familiar tune without written notation. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each ear-playing strategy to how it helps you discover a familiar tune without written notation. Point, tap, or slide each card to its partner.",
-    "Match each ear-playing strategy to how it helps you discover a familiar tune without written notation. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, match each ear-playing strategy to how it helps you discover a familiar tune without written notation. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-check", title: "Find a familiar tune without notation: quick check",
     skillId: S_aivoMusic2PlayByEarSimple, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple","rubric-cards"],
@@ -1512,10 +1297,8 @@ const activities: Activity[] = [
   }, [
     "You want to play the opening of 'Twinkle, Twinkle, Little Star' by ear starting on bar C ('Twin-kle, twin-kle'). You hear the tune play C twice and then leap upward to a higher bar. How can you discover which higher bar comes next? Take your time; one step at a time with read-aloud available.",
     "You want to play the opening of 'Twinkle, Twinkle, Little Star' by ear starting on bar C ('Twin-kle, twin-kle'). You hear the tune play C twice and then leap upward to a higher bar. How can you discover which higher bar comes next? Point, tap, or say one word to answer.",
-    "You want to play the opening of 'Twinkle, Twinkle, Little Star' by ear starting on bar C ('Twin-kle, twin-kle'). You hear the tune play C twice and then leap upward to a higher bar. How can you discover which higher bar comes next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, you want to play the opening of 'Twinkle, Twinkle, Little Star' by ear starting on bar C ('Twin-kle, twin-kle'). You hear the tune play C twice and then leap upward to a higher bar. How can you discover which higher bar comes next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-reteach", title: "Find a familiar tune without notation: another way in",
     skillId: S_aivoMusic2PlayByEarSimple, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple","steps"],
@@ -1523,10 +1306,8 @@ const activities: Activity[] = [
   }, [
     "Finding a tune by ear is like putting together a sound puzzle—every test note is a helpful clue! Listen to just the first three notes of your familiar tune and press Pause. Ask two detective questions: Did the next note go UP, DOWN, or STAY THE SAME? Try one bar on your xylophone or sound pad, then unpause to compare! If your test sounds off, smile—you just crossed one wrong bar off your list! Slide up or down one bar, test again, and celebrate when your played phrase blends right with the recording. One step at a time: we look at one example first, then review the key idea together.",
     "Finding a tune by ear is like putting together a sound puzzle—every test note is a helpful clue! Listen to just the first three notes of your familiar tune and press Pause. Ask two detective questions: Did the next note go UP, DOWN, or STAY THE SAME? Try one bar on your xylophone or sound pad, then unpause to compare! If your test sounds off, smile—you just crossed one wrong bar off your list! Slide up or down one bar, test again, and celebrate when your played phrase blends right with the recording. Watch and listen; tap, point, or say one word when ready.",
-    "Finding a tune by ear is like putting together a sound puzzle—every test note is a helpful clue! Listen to just the first three notes of your familiar tune and press Pause. Ask two detective questions: Did the next note go UP, DOWN, or STAY THE SAME? Try one bar on your xylophone or sound pad, then unpause to compare! If your test sounds off, smile—you just crossed one wrong bar off your list! Slide up or down one bar, test again, and celebrate when your played phrase blends right with the recording. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: Finding a tune by ear is like putting together a sound puzzle—every test note is a helpful clue! Listen to just the first three notes of your familiar tune and press Pause. Ask two detective questions: Did the next note go UP, DOWN, or STAY THE SAME? Try one bar on your xylophone or sound pad, then unpause to compare! If your test sounds off, smile—you just crossed one wrong bar off your list! Slide up or down one bar, test again, and celebrate when your played phrase blends right with the recording.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-transfer", title: "Find a familiar tune without notation: figuring out a chime melody at home",
     skillId: S_aivoMusic2PlayByEarSimple, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1537,10 +1318,8 @@ const activities: Activity[] = [
   }, [
     "At home, your kitchen timer plays a familiar three-note descending chime, and you want to copy it on a toy piano keyboard without any sheet music. Which step helps you find it reliably? Take your time; one step at a time with read-aloud available.",
     "At home, your kitchen timer plays a familiar three-note descending chime, and you want to copy it on a toy piano keyboard without any sheet music. Which step helps you find it reliably? Point, tap, or say one word to answer.",
-    "At home, your kitchen timer plays a familiar three-note descending chime, and you want to copy it on a toy piano keyboard without any sheet music. Which step helps you find it reliably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, at home, your kitchen timer plays a familiar three-note descending chime, and you want to copy it on a toy piano keyboard without any sheet music. Which step helps you find it reliably? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-by-ear-simple-show", title: "Find a familiar tune without notation: show what you know",
     skillId: S_aivoMusic2PlayByEarSimple, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-by-ear-simple","rubric-cards","help-cards"],
@@ -1551,10 +1330,8 @@ const activities: Activity[] = [
   }, [
     "After repeated listening to 'Au Clair de la Lune' (C, C, C, D, E, D), you test your sequence on a barred instrument and accidentally play C, C, C, E, D, D. Replaying your attempt beside the recording reveals the swapped notes. What shows strong by-ear self-correction? Take your time; one step at a time with read-aloud available.",
     "After repeated listening to 'Au Clair de la Lune' (C, C, C, D, E, D), you test your sequence on a barred instrument and accidentally play C, C, C, E, D, D. Replaying your attempt beside the recording reveals the swapped notes. What shows strong by-ear self-correction? Point, tap, or say one word to answer.",
-    "After repeated listening to 'Au Clair de la Lune' (C, C, C, D, E, D), you test your sequence on a barred instrument and accidentally play C, C, C, E, D, D. Replaying your attempt beside the recording reveals the swapped notes. What shows strong by-ear self-correction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a five-bar xylophone (C-D-E-F-G), a soft mallet, a replayable recording of a familiar folk tune, and accessible bar buttons on the table, after repeated listening to 'Au Clair de la Lune' (C, C, C, D, E, D), you test your sequence on a barred instrument and accidentally play C, C, C, E, D, D. Replaying your attempt beside the recording reveals the swapped notes. What shows strong by-ear self-correction? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-instruction", title: "Sustain sounds across several beats: watch and learn",
     skillId: S_aivoMusic2PlayLongerValues, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-longer-values","steps"],
@@ -1562,10 +1339,8 @@ const activities: Activity[] = [
   }, [
     "Some classroom instruments—like a hanging triangle, resonator bells, or a digital synth pad—let one single note glow and ring across several steady beats! A quarter note rings for 1 beat. A half note (open white circle with a stem) rings smoothly for 2 steady beats: '1-2!' And our longest note yet—the whole note (an open white oval with NO stem at all)—rings continuously across ALL 4 steady beats: '1-2-3-4!' Listen closely to the underlying quarter-note pulse while your sound holds steady, without damping it early or re-striking too soon. One step at a time: we look at one example first, then review the key idea together.",
     "Some classroom instruments—like a hanging triangle, resonator bells, or a digital synth pad—let one single note glow and ring across several steady beats! A quarter note rings for 1 beat. A half note (open white circle with a stem) rings smoothly for 2 steady beats: '1-2!' And our longest note yet—the whole note (an open white oval with NO stem at all)—rings continuously across ALL 4 steady beats: '1-2-3-4!' Listen closely to the underlying quarter-note pulse while your sound holds steady, without damping it early or re-striking too soon. Watch and listen; tap, point, or say one word when ready.",
-    "Some classroom instruments—like a hanging triangle, resonator bells, or a digital synth pad—let one single note glow and ring across several steady beats! A quarter note rings for 1 beat. A half note (open white circle with a stem) rings smoothly for 2 steady beats: '1-2!' And our longest note yet—the whole note (an open white oval with NO stem at all)—rings continuously across ALL 4 steady beats: '1-2-3-4!' Listen closely to the underlying quarter-note pulse while your sound holds steady, without damping it early or re-striking too soon. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars mirroring the board while reading aloud one step at a time; no response required yet. Say: Some classroom instruments—like a hanging triangle, resonator bells, or a digital synth pad—let one single note glow and ring across several steady beats! A quarter note rings for 1 beat. A half note (open white circle with a stem) rings smoothly for 2 steady beats: '1-2!' And our longest note yet—the whole note (an open white oval with NO stem at all)—rings continuously across ALL 4 steady beats: '1-2-3-4!' Listen closely to the underlying quarter-note pulse while your sound holds steady, without damping it early or re-striking too soon.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-guided", title: "Sustain sounds across several beats: try it together",
     skillId: S_aivoMusic2PlayLongerValues, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-longer-values","steps"],
@@ -1574,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "Look at an open white oval note with NO stem sitting in a four-beat box—a whole note. When you strike a hanging triangle or press a sustaining digital note pad on beat 1, how long should that one sound hold? Take your time; one step at a time with read-aloud available.",
     "Look at an open white oval note with NO stem sitting in a four-beat box—a whole note. When you strike a hanging triangle or press a sustaining digital note pad on beat 1, how long should that one sound hold? Point, tap, or say one word to answer.",
-    "Look at an open white oval note with NO stem sitting in a four-beat box—a whole note. When you strike a hanging triangle or press a sustaining digital note pad on beat 1, how long should that one sound hold? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, look at an open white oval note with NO stem sitting in a four-beat box—a whole note. When you strike a hanging triangle or press a sustaining digital note pad on beat 1, how long should that one sound hold? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-independent", title: "Sustain sounds across several beats: your turn",
     skillId: S_aivoMusic2PlayLongerValues, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-longer-values"],
@@ -1587,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "You play two consecutive half notes on a resonator bell against a steady four-beat pulse (beats 1, 2, 3, 4). On which beats do you strike the bell, and what happens on the other beats? Take your time; one step at a time with read-aloud available.",
     "You play two consecutive half notes on a resonator bell against a steady four-beat pulse (beats 1, 2, 3, 4). On which beats do you strike the bell, and what happens on the other beats? Point, tap, or say one word to answer.",
-    "You play two consecutive half notes on a resonator bell against a steady four-beat pulse (beats 1, 2, 3, 4). On which beats do you strike the bell, and what happens on the other beats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, you play two consecutive half notes on a resonator bell against a steady four-beat pulse (beats 1, 2, 3, 4). On which beats do you strike the bell, and what happens on the other beats? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-match", title: "Sustain sounds across several beats: sort and match",
     skillId: S_aivoMusic2PlayLongerValues, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-longer-values"],
@@ -1605,10 +1376,8 @@ const activities: Activity[] = [
   }, [
     "Match each music note symbol to its sustained duration in a steady quarter-note pulse. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each music note symbol to its sustained duration in a steady quarter-note pulse. Point, tap, or slide each card to its partner.",
-    "Match each music note symbol to its sustained duration in a steady quarter-note pulse. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, match each music note symbol to its sustained duration in a steady quarter-note pulse. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-check", title: "Sustain sounds across several beats: quick check",
     skillId: S_aivoMusic2PlayLongerValues, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-longer-values","rubric-cards"],
@@ -1618,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "Why do we choose a hanging triangle, resonator bell, singing voice, or sustaining synth pad—rather than short dry wooden rhythm sticks—when demonstrating half notes and whole notes? Take your time; one step at a time with read-aloud available.",
     "Why do we choose a hanging triangle, resonator bell, singing voice, or sustaining synth pad—rather than short dry wooden rhythm sticks—when demonstrating half notes and whole notes? Point, tap, or say one word to answer.",
-    "Why do we choose a hanging triangle, resonator bell, singing voice, or sustaining synth pad—rather than short dry wooden rhythm sticks—when demonstrating half notes and whole notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, why do we choose a hanging triangle, resonator bell, singing voice, or sustaining synth pad—rather than short dry wooden rhythm sticks—when demonstrating half notes and whole notes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-reteach", title: "Sustain sounds across several beats: another way in",
     skillId: S_aivoMusic2PlayLongerValues, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-play-longer-values","steps"],
@@ -1629,10 +1396,8 @@ const activities: Activity[] = [
   }, [
     "Let's compare our three note lengths with colorful Lego-style duration bars lined up over four steady beat hearts! A Quarter Note bar covers 1 heart. A Half Note bar is twice as long and stretches across 2 hearts—strike on Heart 1 and slide your eyes smoothly over Heart 2 while the bell shimmers! A Whole Note bar stretches all the way across all 4 hearts—strike once gently on Heart 1 and keep your hand still, listening to the shimmer glide across Hearts 1, 2, 3, and 4! Touch the Half Note or Whole Note card on your AAC board to name each held sound. One step at a time: we look at one example first, then review the key idea together.",
     "Let's compare our three note lengths with colorful Lego-style duration bars lined up over four steady beat hearts! A Quarter Note bar covers 1 heart. A Half Note bar is twice as long and stretches across 2 hearts—strike on Heart 1 and slide your eyes smoothly over Heart 2 while the bell shimmers! A Whole Note bar stretches all the way across all 4 hearts—strike once gently on Heart 1 and keep your hand still, listening to the shimmer glide across Hearts 1, 2, 3, and 4! Touch the Half Note or Whole Note card on your AAC board to name each held sound. Watch and listen; tap, point, or say one word when ready.",
-    "Let's compare our three note lengths with colorful Lego-style duration bars lined up over four steady beat hearts! A Quarter Note bar covers 1 heart. A Half Note bar is twice as long and stretches across 2 hearts—strike on Heart 1 and slide your eyes smoothly over Heart 2 while the bell shimmers! A Whole Note bar stretches all the way across all 4 hearts—strike once gently on Heart 1 and keep your hand still, listening to the shimmer glide across Hearts 1, 2, 3, and 4! Touch the Half Note or Whole Note card on your AAC board to name each held sound. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's compare our three note lengths with colorful Lego-style duration bars lined up over four steady beat hearts! A Quarter Note bar covers 1 heart. A Half Note bar is twice as long and stretches across 2 hearts—strike on Heart 1 and slide your eyes smoothly over Heart 2 while the bell shimmers! A Whole Note bar stretches all the way across all 4 hearts—strike once gently on Heart 1 and keep your hand still, listening to the shimmer glide across Hearts 1, 2, 3, and 4! Touch the Half Note or Whole Note card on your AAC board to name each held sound.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-transfer", title: "Sustain sounds across several beats: ringing a peace chime for mindfulness",
     skillId: S_aivoMusic2PlayLongerValues, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1643,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "To open morning circle, your teacher asks you to play one whole-note chime on a resonator bell while the class counts four calm breaths (1, 2, 3, 4), followed by two half-note chimes (1-2, 3-4). How many total gentle strikes will you make? Take your time; one step at a time with read-aloud available.",
     "To open morning circle, your teacher asks you to play one whole-note chime on a resonator bell while the class counts four calm breaths (1, 2, 3, 4), followed by two half-note chimes (1-2, 3-4). How many total gentle strikes will you make? Point, tap, or say one word to answer.",
-    "To open morning circle, your teacher asks you to play one whole-note chime on a resonator bell while the class counts four calm breaths (1, 2, 3, 4), followed by two half-note chimes (1-2, 3-4). How many total gentle strikes will you make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, to open morning circle, your teacher asks you to play one whole-note chime on a resonator bell while the class counts four calm breaths (1, 2, 3, 4), followed by two half-note chimes (1-2, 3-4). How many total gentle strikes will you make? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-play-longer-values-show", title: "Sustain sounds across several beats: show what you know",
     skillId: S_aivoMusic2PlayLongerValues, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-play-longer-values","rubric-cards","help-cards"],
@@ -1657,10 +1420,8 @@ const activities: Activity[] = [
   }, [
     "Against a steady quarter-note pulse, you read Measure 1 (one whole note) and Measure 2 (two half notes) using a sustaining bell, voice, or digital note pad. Which description matches both written measures? Take your time; one step at a time with read-aloud available.",
     "Against a steady quarter-note pulse, you read Measure 1 (one whole note) and Measure 2 (two half notes) using a sustaining bell, voice, or digital note pad. Which description matches both written measures? Point, tap, or say one word to answer.",
-    "Against a steady quarter-note pulse, you read Measure 1 (one whole note) and Measure 2 (two half notes) using a sustaining bell, voice, or digital note pad. Which description matches both written measures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hanging triangle with striker, resonator bells, a sustaining digital synth pad, and two-beat and four-beat duration bars on the table, against a steady quarter-note pulse, you read Measure 1 (one whole note) and Measure 2 (two half notes) using a sustaining bell, voice, or digital note pad. Which description matches both written measures? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-instruction", title: "Keep a written silence and a held note: watch and learn",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes","steps"],
@@ -1668,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "Now our rhythm toolbox grows with two awesome new symbols: the quarter rest and the half note! You already know the filled-in quarter note (ta), which lasts one beat, and the squiggly quarter rest (shh), which keeps one full beat of silence. Meet the half note (ta-ah)—it has a hollow white circle head with a stem, and it holds ONE continuous sound across TWO full steady beats! Think of tapping a shining triangle or pressing a sustaining sound pad and letting that single golden ring stretch calmly across beats 1 and 2, while giving every quarter rest its full silent beat. One step at a time: we look at one example first, then review the key idea together.",
     "Now our rhythm toolbox grows with two awesome new symbols: the quarter rest and the half note! You already know the filled-in quarter note (ta), which lasts one beat, and the squiggly quarter rest (shh), which keeps one full beat of silence. Meet the half note (ta-ah)—it has a hollow white circle head with a stem, and it holds ONE continuous sound across TWO full steady beats! Think of tapping a shining triangle or pressing a sustaining sound pad and letting that single golden ring stretch calmly across beats 1 and 2, while giving every quarter rest its full silent beat. Watch and listen; tap, point, or say one word when ready.",
-    "Now our rhythm toolbox grows with two awesome new symbols: the quarter rest and the half note! You already know the filled-in quarter note (ta), which lasts one beat, and the squiggly quarter rest (shh), which keeps one full beat of silence. Meet the half note (ta-ah)—it has a hollow white circle head with a stem, and it holds ONE continuous sound across TWO full steady beats! Think of tapping a shining triangle or pressing a sustaining sound pad and letting that single golden ring stretch calmly across beats 1 and 2, while giving every quarter rest its full silent beat. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Now our rhythm toolbox grows with two awesome new symbols: the quarter rest and the half note! You already know the filled-in quarter note (ta), which lasts one beat, and the squiggly quarter rest (shh), which keeps one full beat of silence. Meet the half note (ta-ah)—it has a hollow white circle head with a stem, and it holds ONE continuous sound across TWO full steady beats! Think of tapping a shining triangle or pressing a sustaining sound pad and letting that single golden ring stretch calmly across beats 1 and 2, while giving every quarter rest its full silent beat.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-guided", title: "Keep a written silence and a held note: try it together",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes","steps"],
@@ -1680,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "Read this four-beat rhythm strip: half note (ta-ah), quarter note (ta), quarter rest (shh). How many steady beats does that opening half note ring continuously before the quarter note begins? Take your time; one step at a time with read-aloud available.",
     "Read this four-beat rhythm strip: half note (ta-ah), quarter note (ta), quarter rest (shh). How many steady beats does that opening half note ring continuously before the quarter note begins? Point, tap, or say one word to answer.",
-    "Read this four-beat rhythm strip: half note (ta-ah), quarter note (ta), quarter rest (shh). How many steady beats does that opening half note ring continuously before the quarter note begins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, read this four-beat rhythm strip: half note (ta-ah), quarter note (ta), quarter rest (shh). How many steady beats does that opening half note ring continuously before the quarter note begins? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-independent", title: "Keep a written silence and a held note: your turn",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes"],
@@ -1693,10 +1450,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at this four-beat pattern: quarter note, quarter rest, half note. On which beats should you make a sound, stay silent, and sustain a held sound? Take your time; one step at a time with read-aloud available.",
     "Look closely at this four-beat pattern: quarter note, quarter rest, half note. On which beats should you make a sound, stay silent, and sustain a held sound? Point, tap, or say one word to answer.",
-    "Look closely at this four-beat pattern: quarter note, quarter rest, half note. On which beats should you make a sound, stay silent, and sustain a held sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, look closely at this four-beat pattern: quarter note, quarter rest, half note. On which beats should you make a sound, stay silent, and sustain a held sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-match", title: "Keep a written silence and a held note: sort and match",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes"],
@@ -1711,10 +1466,8 @@ const activities: Activity[] = [
   }, [
     "Match each written rhythm symbol to its exact beat length and sound or silence. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each written rhythm symbol to its exact beat length and sound or silence. Point, tap, or slide each card to its partner.",
-    "Match each written rhythm symbol to its exact beat length and sound or silence. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, match each written rhythm symbol to its exact beat length and sound or silence. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-check", title: "Keep a written silence and a held note: quick check",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes","rubric-cards"],
@@ -1724,10 +1477,8 @@ const activities: Activity[] = [
   }, [
     "When performing a half note on a triangle or sustaining pad, Nora strikes beat 1 and then strikes again on beat 2 instead of letting beat 1 ring through. How should a half note sound across beats 1 and 2? Take your time; one step at a time with read-aloud available.",
     "When performing a half note on a triangle or sustaining pad, Nora strikes beat 1 and then strikes again on beat 2 instead of letting beat 1 ring through. How should a half note sound across beats 1 and 2? Point, tap, or say one word to answer.",
-    "When performing a half note on a triangle or sustaining pad, Nora strikes beat 1 and then strikes again on beat 2 instead of letting beat 1 ring through. How should a half note sound across beats 1 and 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, when performing a half note on a triangle or sustaining pad, Nora strikes beat 1 and then strikes again on beat 2 instead of letting beat 1 ring through. How should a half note sound across beats 1 and 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-reteach", title: "Keep a written silence and a held note: another way in",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes","steps"],
@@ -1735,10 +1486,8 @@ const activities: Activity[] = [
   }, [
     "Let's see the half note and quarter rest against a row of four glowing beat dots: 1, 2, 3, 4! A quarter note covers ONE dot. A quarter rest covers ONE dot with an open quiet-hands sign. A half note is a wide double card that covers TWO dots side by side—touch dot 1 and slide your finger smoothly across dot 2 while humming 'ta-aaah!' Practice pointing across a visual pulse bar or listening to a sequencer click so your rest never gets rushed and your half note always stretches through both beats. One step at a time: we look at one example first, then review the key idea together.",
     "Let's see the half note and quarter rest against a row of four glowing beat dots: 1, 2, 3, 4! A quarter note covers ONE dot. A quarter rest covers ONE dot with an open quiet-hands sign. A half note is a wide double card that covers TWO dots side by side—touch dot 1 and slide your finger smoothly across dot 2 while humming 'ta-aaah!' Practice pointing across a visual pulse bar or listening to a sequencer click so your rest never gets rushed and your half note always stretches through both beats. Watch and listen; tap, point, or say one word when ready.",
-    "Let's see the half note and quarter rest against a row of four glowing beat dots: 1, 2, 3, 4! A quarter note covers ONE dot. A quarter rest covers ONE dot with an open quiet-hands sign. A half note is a wide double card that covers TWO dots side by side—touch dot 1 and slide your finger smoothly across dot 2 while humming 'ta-aaah!' Practice pointing across a visual pulse bar or listening to a sequencer click so your rest never gets rushed and your half note always stretches through both beats. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's see the half note and quarter rest against a row of four glowing beat dots: 1, 2, 3, 4! A quarter note covers ONE dot. A quarter rest covers ONE dot with an open quiet-hands sign. A half note is a wide double card that covers TWO dots side by side—touch dot 1 and slide your finger smoothly across dot 2 while humming 'ta-aaah!' Practice pointing across a visual pulse bar or listening to a sequencer click so your rest never gets rushed and your half note always stretches through both beats.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-transfer", title: "Keep a written silence and a held note: playing wind chimes for a story",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1749,10 +1498,8 @@ const activities: Activity[] = [
   }, [
     "In a bedtime story score, Measure 1 shows a half note on resonator bells followed by two quarter rests so the room grows peaceful. What happens across all four beats of Measure 1? Take your time; one step at a time with read-aloud available.",
     "In a bedtime story score, Measure 1 shows a half note on resonator bells followed by two quarter rests so the room grows peaceful. What happens across all four beats of Measure 1? Point, tap, or say one word to answer.",
-    "In a bedtime story score, Measure 1 shows a half note on resonator bells followed by two quarter rests so the room grows peaceful. What happens across all four beats of Measure 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, in a bedtime story score, Measure 1 shows a half note on resonator bells followed by two quarter rests so the room grows peaceful. What happens across all four beats of Measure 1? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-rests-half-notes-show", title: "Keep a written silence and a held note: show what you know",
     skillId: S_aivoMusic2ReadRestsHalfNotes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-rests-half-notes","rubric-cards","help-cards"],
@@ -1763,10 +1510,8 @@ const activities: Activity[] = [
   }, [
     "Read this four-beat notation row: half note, quarter rest, quarter note. When you perform or program this on a sustaining bell or digital sequencer against a steady four-beat pulse, what happens? Take your time; one step at a time with read-aloud available.",
     "Read this four-beat notation row: half note, quarter rest, quarter note. When you perform or program this on a sustaining bell or digital sequencer against a steady four-beat pulse, what happens? Point, tap, or say one word to answer.",
-    "Read this four-beat notation row: half note, quarter rest, quarter note. When you perform or program this on a sustaining bell or digital sequencer against a steady four-beat pulse, what happens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rhythm cards showing quarter notes, quarter rests, and open-head half notes, plus a triangle or sustaining sound pad on the table, read this four-beat notation row: half note, quarter rest, quarter note. When you perform or program this on a sustaining bell or digital sequencer against a steady four-beat pulse, what happens? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-instruction", title: "Decode three pitches on a staff: watch and learn",
     skillId: S_aivoMusic2ReadSolMiLa, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la","steps"],
@@ -1774,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "Three of the friendliest melody notes in all of K–2 music are sol, mi, and la—the classic playground song notes ('Rain, rain, go away')! On our three-line staff board, let's place mi on the bottom line (Line 1), sol on the middle line (Line 2), and la sitting right in the space above sol (just higher than Line 2)! Notice how sol and mi skip a tiny step apart, while la sits just one cozy neighbor-step right above sol. Given your starting pitch on a xylophone (G for sol, E for mi, A for la) or accessible pitch buttons, read left to right and sing or play each three-note tune! One step at a time: we look at one example first, then review the key idea together.",
     "Three of the friendliest melody notes in all of K–2 music are sol, mi, and la—the classic playground song notes ('Rain, rain, go away')! On our three-line staff board, let's place mi on the bottom line (Line 1), sol on the middle line (Line 2), and la sitting right in the space above sol (just higher than Line 2)! Notice how sol and mi skip a tiny step apart, while la sits just one cozy neighbor-step right above sol. Given your starting pitch on a xylophone (G for sol, E for mi, A for la) or accessible pitch buttons, read left to right and sing or play each three-note tune! Watch and listen; tap, point, or say one word when ready.",
-    "Three of the friendliest melody notes in all of K–2 music are sol, mi, and la—the classic playground song notes ('Rain, rain, go away')! On our three-line staff board, let's place mi on the bottom line (Line 1), sol on the middle line (Line 2), and la sitting right in the space above sol (just higher than Line 2)! Notice how sol and mi skip a tiny step apart, while la sits just one cozy neighbor-step right above sol. Given your starting pitch on a xylophone (G for sol, E for mi, A for la) or accessible pitch buttons, read left to right and sing or play each three-note tune! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: Three of the friendliest melody notes in all of K–2 music are sol, mi, and la—the classic playground song notes ('Rain, rain, go away')! On our three-line staff board, let's place mi on the bottom line (Line 1), sol on the middle line (Line 2), and la sitting right in the space above sol (just higher than Line 2)! Notice how sol and mi skip a tiny step apart, while la sits just one cozy neighbor-step right above sol. Given your starting pitch on a xylophone (G for sol, E for mi, A for la) or accessible pitch buttons, read left to right and sing or play each three-note tune!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-guided", title: "Decode three pitches on a staff: try it together",
     skillId: S_aivoMusic2ReadSolMiLa, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la","steps"],
@@ -1786,10 +1529,8 @@ const activities: Activity[] = [
   }, [
     "On our three-line staff, mi sits on Line 1, sol sits on Line 2, and la sits in the space right above Line 2. Read this four-note staff pattern left to right: Line 2, Space above Line 2, Line 2, Line 1. Which pitch syllables match? Take your time; one step at a time with read-aloud available.",
     "On our three-line staff, mi sits on Line 1, sol sits on Line 2, and la sits in the space right above Line 2. Read this four-note staff pattern left to right: Line 2, Space above Line 2, Line 2, Line 1. Which pitch syllables match? Point, tap, or say one word to answer.",
-    "On our three-line staff, mi sits on Line 1, sol sits on Line 2, and la sits in the space right above Line 2. Read this four-note staff pattern left to right: Line 2, Space above Line 2, Line 2, Line 1. Which pitch syllables match? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, on our three-line staff, mi sits on Line 1, sol sits on Line 2, and la sits in the space right above Line 2. Read this four-note staff pattern left to right: Line 2, Space above Line 2, Line 2, Line 1. Which pitch syllables match? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-independent", title: "Decode three pitches on a staff: your turn",
     skillId: S_aivoMusic2ReadSolMiLa, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la"],
@@ -1799,10 +1540,8 @@ const activities: Activity[] = [
   }, [
     "Your starting pitches are given on xylophone bars: E = mi, G = sol, A = la. The staff shows: Line 2, Line 1, Line 2, Space above Line 2. Which xylophone bar order matches that written pattern? Take your time; one step at a time with read-aloud available.",
     "Your starting pitches are given on xylophone bars: E = mi, G = sol, A = la. The staff shows: Line 2, Line 1, Line 2, Space above Line 2. Which xylophone bar order matches that written pattern? Point, tap, or say one word to answer.",
-    "Your starting pitches are given on xylophone bars: E = mi, G = sol, A = la. The staff shows: Line 2, Line 1, Line 2, Space above Line 2. Which xylophone bar order matches that written pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, your starting pitches are given on xylophone bars: E = mi, G = sol, A = la. The staff shows: Line 2, Line 1, Line 2, Space above Line 2. Which xylophone bar order matches that written pattern? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-match", title: "Decode three pitches on a staff: sort and match",
     skillId: S_aivoMusic2ReadSolMiLa, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la"],
@@ -1817,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Match each staff position (with mi on Line 1 and sol on Line 2) to its sol-mi-la pitch name and relative height. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each staff position (with mi on Line 1 and sol on Line 2) to its sol-mi-la pitch name and relative height. Point, tap, or slide each card to its partner.",
-    "Match each staff position (with mi on Line 1 and sol on Line 2) to its sol-mi-la pitch name and relative height. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, match each staff position (with mi on Line 1 and sol on Line 2) to its sol-mi-la pitch name and relative height. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-check", title: "Decode three pitches on a staff: quick check",
     skillId: S_aivoMusic2ReadSolMiLa, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la","rubric-cards"],
@@ -1830,10 +1567,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a staff where mi is on Line 1 and sol is on Line 2, why does la sit in the space directly above Line 2 instead of jumping up to Line 3? Take your time; one step at a time with read-aloud available.",
     "Looking at a staff where mi is on Line 1 and sol is on Line 2, why does la sit in the space directly above Line 2 instead of jumping up to Line 3? Point, tap, or say one word to answer.",
-    "Looking at a staff where mi is on Line 1 and sol is on Line 2, why does la sit in the space directly above Line 2 instead of jumping up to Line 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, looking at a staff where mi is on Line 1 and sol is on Line 2, why does la sit in the space directly above Line 2 instead of jumping up to Line 3? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-reteach", title: "Decode three pitches on a staff: another way in",
     skillId: S_aivoMusic2ReadSolMiLa, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la","steps"],
@@ -1841,10 +1576,8 @@ const activities: Activity[] = [
   }, [
     "Let's link each staff spot to a friendly hand sign and a bright color sticker! Put a green sticker on Line 1 for low mi (bar E). Put a blue sticker on Line 2 for middle sol (bar G). Put a yellow sticker in the space resting right on top of Line 2 for high la (bar A). Before playing a four-note strip, point to each notehead left to right and say or select its name on your AAC strip: 'sol, sol, la, sol!' Once your eyes and AAC strip agree, play the matching bars or sing from the starting pitch! One step at a time: we look at one example first, then review the key idea together.",
     "Let's link each staff spot to a friendly hand sign and a bright color sticker! Put a green sticker on Line 1 for low mi (bar E). Put a blue sticker on Line 2 for middle sol (bar G). Put a yellow sticker in the space resting right on top of Line 2 for high la (bar A). Before playing a four-note strip, point to each notehead left to right and say or select its name on your AAC strip: 'sol, sol, la, sol!' Once your eyes and AAC strip agree, play the matching bars or sing from the starting pitch! Watch and listen; tap, point, or say one word when ready.",
-    "Let's link each staff spot to a friendly hand sign and a bright color sticker! Put a green sticker on Line 1 for low mi (bar E). Put a blue sticker on Line 2 for middle sol (bar G). Put a yellow sticker in the space resting right on top of Line 2 for high la (bar A). Before playing a four-note strip, point to each notehead left to right and say or select its name on your AAC strip: 'sol, sol, la, sol!' Once your eyes and AAC strip agree, play the matching bars or sing from the starting pitch! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's link each staff spot to a friendly hand sign and a bright color sticker! Put a green sticker on Line 1 for low mi (bar E). Put a blue sticker on Line 2 for middle sol (bar G). Put a yellow sticker in the space resting right on top of Line 2 for high la (bar A). Before playing a four-note strip, point to each notehead left to right and say or select its name on your AAC strip: 'sol, sol, la, sol!' Once your eyes and AAC strip agree, play the matching bars or sing from the starting pitch!",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-transfer", title: "Decode three pitches on a staff: reading a playground rhyme tune",
     skillId: S_aivoMusic2ReadSolMiLa, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1855,10 +1588,8 @@ const activities: Activity[] = [
   }, [
     "The familiar melody for 'Rain, rain, go a-way' sings: sol, mi, sol-sol, mi! With mi on Line 1 and sol on Line 2, which staff positions show those first two words ('Rain, rain' = sol, mi)? Take your time; one step at a time with read-aloud available.",
     "The familiar melody for 'Rain, rain, go a-way' sings: sol, mi, sol-sol, mi! With mi on Line 1 and sol on Line 2, which staff positions show those first two words ('Rain, rain' = sol, mi)? Point, tap, or say one word to answer.",
-    "The familiar melody for 'Rain, rain, go a-way' sings: sol, mi, sol-sol, mi! With mi on Line 1 and sol on Line 2, which staff positions show those first two words ('Rain, rain' = sol, mi)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, the familiar melody for 'Rain, rain, go a-way' sings: sol, mi, sol-sol, mi! With mi on Line 1 and sol on Line 2, which staff positions show those first two words ('Rain, rain' = sol, mi)? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-read-sol-mi-la-show", title: "Decode three pitches on a staff: show what you know",
     skillId: S_aivoMusic2ReadSolMiLa, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-read-sol-mi-la","rubric-cards","help-cards"],
@@ -1869,10 +1600,8 @@ const activities: Activity[] = [
   }, [
     "With mi on Line 1 (bar E), sol on Line 2 (bar G), and la in the space above Line 2 (bar A), read this staff strip left to right: Line 2, Line 2, Space above Line 2, Line 1. Which pitch sequence matches? Take your time; one step at a time with read-aloud available.",
     "With mi on Line 1 (bar E), sol on Line 2 (bar G), and la in the space above Line 2 (bar A), read this staff strip left to right: Line 2, Line 2, Space above Line 2, Line 1. Which pitch sequence matches? Point, tap, or say one word to answer.",
-    "With mi on Line 1 (bar E), sol on Line 2 (bar G), and la in the space above Line 2 (bar A), read this staff strip left to right: Line 2, Line 2, Space above Line 2, Line 1. Which pitch sequence matches? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-line staff board with sol, mi, and la marked, three xylophone bars (G, E, A), and accessible pitch buttons on the table, with mi on Line 1 (bar E), sol on Line 2 (bar G), and la in the space above Line 2 (bar A), read this staff strip left to right: Line 2, Line 2, Space above Line 2, Line 1. Which pitch sequence matches? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-instruction", title: "Give a rhythm two contrasting parts: watch and learn",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-two-section-rhythm","steps"],
@@ -1880,10 +1609,8 @@ const activities: Activity[] = [
   }, [
     "Great composers build longer pieces by joining two contrasting rhythm sections back to back—an A section followed by a clearly different B section! Take an eight-beat strip colored blue for beats 1 to 4 (Part A) and gold for beats 5 to 8 (Part B). Fill the four blue boxes with one steady rhythm idea—for example, ta, ta, ti-ti, ta—and then fill the four gold boxes with a fresh, contrasting idea—such as ti-ti, shh, ti-ti, ta! Write down both four-beat parts with sticks or icons, then play all eight beats straight through without losing your steady pulse. One step at a time: we look at one example first, then review the key idea together.",
     "Great composers build longer pieces by joining two contrasting rhythm sections back to back—an A section followed by a clearly different B section! Take an eight-beat strip colored blue for beats 1 to 4 (Part A) and gold for beats 5 to 8 (Part B). Fill the four blue boxes with one steady rhythm idea—for example, ta, ta, ti-ti, ta—and then fill the four gold boxes with a fresh, contrasting idea—such as ti-ti, shh, ti-ti, ta! Write down both four-beat parts with sticks or icons, then play all eight beats straight through without losing your steady pulse. Watch and listen; tap, point, or say one word when ready.",
-    "Great composers build longer pieces by joining two contrasting rhythm sections back to back—an A section followed by a clearly different B section! Take an eight-beat strip colored blue for beats 1 to 4 (Part A) and gold for beats 5 to 8 (Part B). Fill the four blue boxes with one steady rhythm idea—for example, ta, ta, ti-ti, ta—and then fill the four gold boxes with a fresh, contrasting idea—such as ti-ti, shh, ti-ti, ta! Write down both four-beat parts with sticks or icons, then play all eight beats straight through without losing your steady pulse. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Great composers build longer pieces by joining two contrasting rhythm sections back to back—an A section followed by a clearly different B section! Take an eight-beat strip colored blue for beats 1 to 4 (Part A) and gold for beats 5 to 8 (Part B). Fill the four blue boxes with one steady rhythm idea—for example, ta, ta, ti-ti, ta—and then fill the four gold boxes with a fresh, contrasting idea—such as ti-ti, shh, ti-ti, ta! Write down both four-beat parts with sticks or icons, then play all eight beats straight through without losing your steady pulse.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-guided", title: "Give a rhythm two contrasting parts: try it together",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-two-section-rhythm","steps"],
@@ -1892,10 +1619,8 @@ const activities: Activity[] = [
   }, [
     "Your blue Part A strip (beats 1–4) reads: ta, ta, ta, shh. You want gold Part B (beats 5–8) to create a clearly contrasting second section totaling eight beats altogether. Which Part B works best? Take your time; one step at a time with read-aloud available.",
     "Your blue Part A strip (beats 1–4) reads: ta, ta, ta, shh. You want gold Part B (beats 5–8) to create a clearly contrasting second section totaling eight beats altogether. Which Part B works best? Point, tap, or say one word to answer.",
-    "Your blue Part A strip (beats 1–4) reads: ta, ta, ta, shh. You want gold Part B (beats 5–8) to create a clearly contrasting second section totaling eight beats altogether. Which Part B works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, your blue Part A strip (beats 1–4) reads: ta, ta, ta, shh. You want gold Part B (beats 5–8) to create a clearly contrasting second section totaling eight beats altogether. Which Part B works best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-independent", title: "Give a rhythm two contrasting parts: your turn",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-two-section-rhythm"],
@@ -1905,10 +1630,8 @@ const activities: Activity[] = [
   }, [
     "A composer creates an eight-beat two-section rhythm: Part A is 'ti-ti, ta, ti-ti, ta' and Part B is 'ta, shh, ta, shh.' How many total beats does the finished piece have, and why do the two parts contrast? Take your time; one step at a time with read-aloud available.",
     "A composer creates an eight-beat two-section rhythm: Part A is 'ti-ti, ta, ti-ti, ta' and Part B is 'ta, shh, ta, shh.' How many total beats does the finished piece have, and why do the two parts contrast? Point, tap, or say one word to answer.",
-    "A composer creates an eight-beat two-section rhythm: Part A is 'ti-ti, ta, ti-ti, ta' and Part B is 'ta, shh, ta, shh.' How many total beats does the finished piece have, and why do the two parts contrast? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, a composer creates an eight-beat two-section rhythm: Part A is 'ti-ti, ta, ti-ti, ta' and Part B is 'ta, shh, ta, shh.' How many total beats does the finished piece have, and why do the two parts contrast? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-match", title: "Give a rhythm two contrasting parts: sort and match",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-2-two-section-rhythm"],
@@ -1923,10 +1646,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of an eight-beat two-section rhythm composition to its job. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of an eight-beat two-section rhythm composition to its job. Point, tap, or slide each card to its partner.",
-    "Match each part of an eight-beat two-section rhythm composition to its job. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, match each part of an eight-beat two-section rhythm composition to its job. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-check", title: "Give a rhythm two contrasting parts: quick check",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-2-two-section-rhythm","rubric-cards"],
@@ -1936,10 +1657,8 @@ const activities: Activity[] = [
   }, [
     "Priya writes Part A (|  |  ∏  |) and Part B (∏  ∏  Z  |), where Z is a quarter rest. When she programs her sound pad, she puts Part B first and Part A second by accident. What should Priya check against her eight-beat strip? Take your time; one step at a time with read-aloud available.",
     "Priya writes Part A (|  |  ∏  |) and Part B (∏  ∏  Z  |), where Z is a quarter rest. When she programs her sound pad, she puts Part B first and Part A second by accident. What should Priya check against her eight-beat strip? Point, tap, or say one word to answer.",
-    "Priya writes Part A (|  |  ∏  |) and Part B (∏  ∏  Z  |), where Z is a quarter rest. When she programs her sound pad, she puts Part B first and Part A second by accident. What should Priya check against her eight-beat strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, priya writes Part A (|  |  ∏  |) and Part B (∏  ∏  Z  |), where Z is a quarter rest. When she programs her sound pad, she puts Part B first and Part A second by accident. What should Priya check against her eight-beat strip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-reteach", title: "Give a rhythm two contrasting parts: another way in",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-2-two-section-rhythm","steps"],
@@ -1947,10 +1666,8 @@ const activities: Activity[] = [
   }, [
     "Think of a two-section rhythm like a two-scoop ice-cream cone—two different flavors stacked right together! Scoop 1 is your blue four-beat Part A: maybe lots of smooth single 'ta' beats. Scoop 2 is your gold four-beat Part B: pick a totally different flavor with lively 'ti-ti' pairs or a dramatic silent rest! Lay all eight stick cards in one long straight line, clap beats 1 to 4 while looking at blue, then glide right into beats 5 to 8 on gold without stopping the beat between scoops. One step at a time: we look at one example first, then review the key idea together.",
     "Think of a two-section rhythm like a two-scoop ice-cream cone—two different flavors stacked right together! Scoop 1 is your blue four-beat Part A: maybe lots of smooth single 'ta' beats. Scoop 2 is your gold four-beat Part B: pick a totally different flavor with lively 'ti-ti' pairs or a dramatic silent rest! Lay all eight stick cards in one long straight line, clap beats 1 to 4 while looking at blue, then glide right into beats 5 to 8 on gold without stopping the beat between scoops. Watch and listen; tap, point, or say one word when ready.",
-    "Think of a two-section rhythm like a two-scoop ice-cream cone—two different flavors stacked right together! Scoop 1 is your blue four-beat Part A: maybe lots of smooth single 'ta' beats. Scoop 2 is your gold four-beat Part B: pick a totally different flavor with lively 'ti-ti' pairs or a dramatic silent rest! Lay all eight stick cards in one long straight line, clap beats 1 to 4 while looking at blue, then glide right into beats 5 to 8 on gold without stopping the beat between scoops. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a two-section rhythm like a two-scoop ice-cream cone—two different flavors stacked right together! Scoop 1 is your blue four-beat Part A: maybe lots of smooth single 'ta' beats. Scoop 2 is your gold four-beat Part B: pick a totally different flavor with lively 'ti-ti' pairs or a dramatic silent rest! Lay all eight stick cards in one long straight line, clap beats 1 to 4 while looking at blue, then glide right into beats 5 to 8 on gold without stopping the beat between scoops.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-transfer", title: "Give a rhythm two contrasting parts: creating a sports cheer rhythm",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g2-transfer","band:1-2"],
@@ -1961,10 +1678,8 @@ const activities: Activity[] = [
   }, [
     "Your gym class wants an eight-beat rhythm cheer with a steady opening four beats (Part A) followed by a lively contrasting four beats (Part B). Which written plan gives two contrasting four-beat sections? Take your time; one step at a time with read-aloud available.",
     "Your gym class wants an eight-beat rhythm cheer with a steady opening four beats (Part A) followed by a lively contrasting four beats (Part B). Which written plan gives two contrasting four-beat sections? Point, tap, or say one word to answer.",
-    "Your gym class wants an eight-beat rhythm cheer with a steady opening four beats (Part A) followed by a lively contrasting four beats (Part B). Which written plan gives two contrasting four-beat sections? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, your gym class wants an eight-beat rhythm cheer with a steady opening four beats (Part A) followed by a lively contrasting four beats (Part B). Which written plan gives two contrasting four-beat sections? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
-  remActivity({
+  ], "1-2", "music-g2", unclaimedLevels),
+  remWaveActivity({
     id: "music-g2-aivo-music-2-two-section-rhythm-show", title: "Give a rhythm two contrasting parts: show what you know",
     skillId: S_aivoMusic2TwoSectionRhythm, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-2-two-section-rhythm","rubric-cards","help-cards"],
@@ -1975,9 +1690,7 @@ const activities: Activity[] = [
   }, [
     "You compose Part A as 'ta, ti-ti, ta, shh' and Part B as 'ti-ti, ti-ti, ta, ta' using stick notation. Which performance shows the complete eight-beat two-section composition? Take your time; one step at a time with read-aloud available.",
     "You compose Part A as 'ta, ti-ti, ta, shh' and Part B as 'ti-ti, ti-ti, ta, ta' using stick notation. Which performance shows the complete eight-beat two-section composition? Point, tap, or say one word to answer.",
-    "You compose Part A as 'ta, ti-ti, ta, shh' and Part B as 'ti-ti, ti-ti, ta, ta' using stick notation. Which performance shows the complete eight-beat two-section composition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an eight-beat two-color strip (Part A and Part B), rhythm stick cards, and a hand drum or programmable tap pad on the table, you compose Part A as 'ta, ti-ti, ta, shh' and Part B as 'ti-ti, ti-ti, ta, ta' using stick notation. Which performance shows the complete eight-beat two-section composition? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "music-g2"),
+  ], "1-2", "music-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1997,7 +1710,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Music · Grade 2 · Skill Lessons · Fall 2026", "1-2", "a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board; large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board; four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad"),
+  levelAdaptations: remWaveLevelAdaptations("Music · Grade 2 · Skill Lessons · Fall 2026", "1-2", "a three-box Beginning-Middle-End listening map, music symbol stickers, an audio player with replay, and an AAC board; large star accent tiles and small dot beat tiles, a ribbon wand, and a two-beat and three-beat meter board; four dynamic symbol cards (pp, p, f, ff), a soft-mallet drum, and an accessible volume-step pad", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

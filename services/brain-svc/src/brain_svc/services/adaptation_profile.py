@@ -40,9 +40,6 @@ TUTOR_SUBJECTS: dict[str, str] = {
     "muse": "Creative arts",
 }
 
-SUPPORTED_LEVELS = {"SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"}
-HEAVY_SUPPORT_LEVELS = {"LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"}
-
 # Accommodation tokens (as stored in brain_states.active_accommodations) → render flags.
 ACCOMMODATION_FLAGS: dict[str, str] = {
     "read_aloud": "readAloudAuto",
@@ -147,6 +144,46 @@ def normalize_accommodations(raw: object) -> list[str]:
         if token:
             out.append(re.sub(r"[\s-]+", "_", token.strip().lower()))
     return out
+
+
+def _evidenced_accommodations(brain: dict) -> list[str]:
+    provenance = _as_dict(brain.get("xai_explanation")).get("accommodation_decisions")
+    seed_tokens, evidenced_tokens = set(), set()
+    for decision in _as_list(provenance):
+        if not isinstance(decision, dict):
+            continue
+        token = normalize_accommodations([decision.get("accommodation")])
+        if not token:
+            continue
+        if decision.get("source") in ("functioning_level_template", "learner_support_profile"):
+            seed_tokens.add(token[0])
+        else:
+            evidenced_tokens.add(token[0])
+    ignored = seed_tokens - evidenced_tokens
+    return [
+        token for token in normalize_accommodations(_as_list(brain.get("active_accommodations")))
+        if token not in ignored
+    ]
+
+
+def support_profile_accommodations(profile: object) -> list[str]:
+    """Project explicit access and communication support without inferring demand."""
+    profile = _as_dict(profile)
+    modes = _as_list(_as_dict(profile.get("communication")).get("expressive"))
+    inputs = _as_list(_as_dict(profile.get("access")).get("inputs"))
+    sensory = _as_dict(profile.get("sensory"))
+    regulation = _as_list(_as_dict(profile.get("regulation")).get("supports"))
+    accommodations = [
+        ("switch_scanning", "switch_1" in inputs or "switch_2" in inputs),
+        ("eye_gaze", "eye_gaze" in inputs),
+        ("head_pointer", "head_pointer" in inputs),
+        ("partner_assisted", "partner_assisted" in inputs),
+        ("aac_integration", "aac_symbols" in modes or "aac_text" in modes),
+        ("sign_language", "sign" in modes),
+        ("reduced_motion", sensory.get("photosensitive") is True or sensory.get("lowStimulation") is True),
+        ("movement_breaks", "movement_break" in regulation),
+    ]
+    return [name for name, requested in accommodations if requested]
 
 
 def subject_family_key(subject: str) -> str:
@@ -277,11 +314,12 @@ def derive_adaptation_profile(
     informant_assessments: list[str] | None = None,
     baseline_assessment_id: str | None = None,
     subject: str | None = None,
+    support_profile: dict | None = None,
 ) -> dict:
     """Derive the camelCase ``TutorAdaptationProfile`` payload.
 
     ``brain`` is the snake_case brain_states row snapshot (mastery_levels,
-    functioning_level_profile, active_accommodations, curriculum_alignment,
+    xai_explanation, active_accommodations, curriculum_alignment,
     version); ``baseline`` is the optional learner_profiles snapshot
     (subject_thetas, baseline_completed_at, frustration_tolerance).
     """
@@ -291,8 +329,10 @@ def derive_adaptation_profile(
 
     brain = brain or {}
     baseline = baseline or {}
-    level = str(_as_dict(brain.get("functioning_level_profile")).get("level") or "STANDARD").upper()
-    accommodations = normalize_accommodations(_as_list(brain.get("active_accommodations")))
+    accommodations = list(dict.fromkeys([
+        *_evidenced_accommodations(brain),
+        *support_profile_accommodations(support_profile),
+    ]))
 
     flags: dict[str, bool] = {
         "readAloudAuto": False,
@@ -313,16 +353,6 @@ def derive_adaptation_profile(
         flag = ACCOMMODATION_FLAGS.get(acc)
         if flag:
             flags[flag] = True
-    # Preserve the remaining legacy accessibility defaults during the transition
-    # to canonical support profiles.
-    if level in SUPPORTED_LEVELS:
-        flags["chunking"] = True
-        flags["visualsFirst"] = True
-        flags["breakReminders"] = True
-    if level in HEAVY_SUPPORT_LEVELS:
-        flags["readAloudAuto"] = True
-        flags["largeText"] = True
-        flags["confidenceGoal"] = True
     # Baseline signals refine pacing supports.
     low_frustration_tolerance = baseline.get("frustration_tolerance") == "low"
     if low_frustration_tolerance:

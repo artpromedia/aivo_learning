@@ -10,7 +10,7 @@ import type { ProfileRecommendation } from "../services/types.js";
 import {
   REBASELINE_MAX_AGE_DAYS,
   buildRebaselineCandidate,
-  buildUpwardDeliveryCandidates,
+  buildUpwardDeliveryCandidates as evaluateUpwardDeliveryCandidates,
   dedupeAgainstPending,
 } from "../services/progression-candidates.js";
 
@@ -47,6 +47,18 @@ function input(
   profile: GenerateCandidatesInput["currentProfile"] = {},
 ): GenerateCandidatesInput {
   return { learnerId: "lrn-1", signals, currentProfile: profile };
+}
+
+function completedEvidenceFor(input: GenerateCandidatesInput) {
+  return input.signals.flatMap(({ metadata: m }, index) =>
+    typeof m?.skillId === "string" && m.kind !== "snapshot"
+      ? [{ subjectKey: String(m.subjectKey ?? m.subjectId), skillId: m.skillId, sessionId: `session-${index}` }]
+      : [],
+  );
+}
+
+function buildUpwardDeliveryCandidates(input: GenerateCandidatesInput) {
+  return evaluateUpwardDeliveryCandidates(input, completedEvidenceFor(input));
 }
 
 describe("buildUpwardDeliveryCandidates", () => {
@@ -329,11 +341,22 @@ describe("snapshot evidence (single-skill web lessons)", () => {
     },
   });
 
-  it("one real movement + two snapshot peers fire the upward rule", () => {
+  it("one completed session plus snapshot peers cannot trigger an upgrade", () => {
     const recs = buildUpwardDeliveryCandidates(
       input([masterySignal({ skillId: "a" }), snapshot("b"), snapshot("c")], belowGrade),
     );
-    expect(recs).toHaveLength(1);
+    expect(recs).toHaveLength(0);
+  });
+
+  it("requires explicit confidence and two distinct completed sessions", () => {
+    const signals = [masterySignal({ skillId: "a" }), masterySignal({ skillId: "b" }), snapshot("c")];
+    const data = input(signals, belowGrade);
+    const completed = completedEvidenceFor(data);
+    expect(evaluateUpwardDeliveryCandidates(data, completed)).toHaveLength(1);
+    expect(evaluateUpwardDeliveryCandidates(data, completed.map((row) => ({ ...row, sessionId: "same" })))).toHaveLength(0);
+    expect(evaluateUpwardDeliveryCandidates(input(["a", "b", "c"].map(snapshot), belowGrade), completed)).toHaveLength(0);
+    delete signals[0]!.metadata!.confidence;
+    expect(evaluateUpwardDeliveryCandidates(data, completed)).toHaveLength(0);
   });
 
   it("snapshots never count toward the rebaseline level-shift rule", () => {
@@ -379,15 +402,24 @@ describe("dedupeAgainstPending", () => {
     expect((out[0]!.proposedValue as { subjectId: string }).subjectId).toBe("sub-ela");
   });
 
-  it("does not drop against DECLINED history", () => {
+  it.each(["APPLIED", "DECLINED", "EXPIRED"] as const)("blocks an upgrade after a recent %s downgrade until the cooldown ends", (status) => {
     const candidates = buildUpwardDeliveryCandidates(
       input(
         [masterySignal({ skillId: "a" }), masterySignal({ skillId: "b" }), masterySignal({ skillId: "c" })],
         { deliveryLevel: "3", gradeBand: "5" },
       ),
     );
-    const declined = { ...candidates[0]!, id: "old-1", status: "DECLINED" } as ProfileRecommendation;
-    expect(dedupeAgainstPending(candidates, [declined])).toHaveLength(1);
+    const closed = "2026-06-01T12:00:00.000Z";
+    const prior = {
+      ...candidates[0]!, id: "old-1", status,
+      proposedValue: { subjectKey: "sub-math", direction: "lower", from: "4", to: "3" },
+      dedupKey: null,
+      appliedAt: status === "APPLIED" ? closed : undefined,
+      decidedAt: status === "DECLINED" ? closed : null,
+      expiresAt: status === "EXPIRED" ? closed : null,
+    } satisfies ProfileRecommendation;
+    expect(dedupeAgainstPending(candidates, [prior], new Date("2026-06-15T11:59:59.999Z"))).toHaveLength(0);
+    expect(dedupeAgainstPending(candidates, [prior], new Date("2026-06-15T12:00:00.000Z"))).toHaveLength(1);
   });
 });
 

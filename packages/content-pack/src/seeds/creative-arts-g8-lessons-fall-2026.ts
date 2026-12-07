@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-art-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-art-8-write-formal-analysis", "Compose a structured formal analysis", "Creative Arts · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Compose a structured formal analysis: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess an artistic decision or concept in context. No separately authored material choice or participation routine in this pack observes that decision or concept."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-instruction", title: "Express an idea without pictured objects: worked example",
     skillId: S_aivoArt8AbstractWithElements, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-abstract-with-elements","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Nonrepresentational abstraction removes every recognizable object—no faces, clouds, hearts, or lightning bolts—so pure visual elements carry the entire emotional charge. Using strictly line, shape, and value, artists evoke unmistakable moods: jagged, colliding diagonal lines, sharp crowded triangles, and stark black-against-white value jumps communicate agitation or urgency; sweeping horizontal curves, buoyant rounded silhouettes, and gentle close-keyed light-gray transitions convey quiet serenity or relief. Because no familiar symbol tells the viewer what to feel, every edge weight, spacing interval, and tonal contrast must work cohesively toward one clear emotional direction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Nonrepresentational abstraction removes every recognizable object—no faces, clouds, hearts, or lightning bolts—so pure visual elements carry the entire emotional charge. Using strictly line, shape, and value, artists evoke unmistakable moods: jagged, colliding diagonal lines, sharp crowded triangles, and stark black-against-white value jumps communicate agitation or urgency; sweeping horizontal curves, buoyant rounded silhouettes, and gentle close-keyed light-gray transitions convey quiet serenity or relief. Because no familiar symbol tells the viewer what to feel, every edge weight, spacing interval, and tonal contrast must work cohesively toward one clear emotional direction. Listen or read along; use a key word, tap, or card when ready.",
-    "Nonrepresentational abstraction removes every recognizable object—no faces, clouds, hearts, or lightning bolts—so pure visual elements carry the entire emotional charge. Using strictly line, shape, and value, artists evoke unmistakable moods: jagged, colliding diagonal lines, sharp crowded triangles, and stark black-against-white value jumps communicate agitation or urgency; sweeping horizontal curves, buoyant rounded silhouettes, and gentle close-keyed light-gray transitions convey quiet serenity or relief. Because no familiar symbol tells the viewer what to feel, every edge weight, spacing interval, and tonal contrast must work cohesively toward one clear emotional direction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Nonrepresentational abstraction removes every recognizable object—no faces, clouds, hearts, or lightning bolts—so pure visual elements carry the entire emotional charge. Using strictly line, shape, and value, artists evoke unmistakable moods: jagged, colliding diagonal lines, sharp crowded triangles, and stark black-against-white value jumps communicate agitation or urgency; sweeping horizontal curves, buoyant rounded silhouettes, and gentle close-keyed light-gray transitions convey quiet serenity or relief. Because no familiar symbol tells the viewer what to feel, every edge weight, spacing interval, and tonal contrast must work cohesively toward one clear emotional direction.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-guided", title: "Express an idea without pictured objects: guided practice",
     skillId: S_aivoArt8AbstractWithElements, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-abstract-with-elements","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "An eighth grader sets out to build a nonrepresentational charcoal-and-ink composition expressing 'Sudden Anxiety' using only line, shape, and value. Which formal combination communicates that emotion without smuggling in recognizable pictures? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth grader sets out to build a nonrepresentational charcoal-and-ink composition expressing 'Sudden Anxiety' using only line, shape, and value. Which formal combination communicates that emotion without smuggling in recognizable pictures? Answer with a single key word, number, tap, or card choice.",
-    "An eighth grader sets out to build a nonrepresentational charcoal-and-ink composition expressing 'Sudden Anxiety' using only line, shape, and value. Which formal combination communicates that emotion without smuggling in recognizable pictures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, an eighth grader sets out to build a nonrepresentational charcoal-and-ink composition expressing 'Sudden Anxiety' using only line, shape, and value. Which formal combination communicates that emotion without smuggling in recognizable pictures? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-independent", title: "Express an idea without pictured objects: independent check",
     skillId: S_aivoArt8AbstractWithElements, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-abstract-with-elements"],
@@ -101,10 +98,8 @@ const activities: Activity[] = [
   }, [
     "You inspect a classmate's nonrepresentational value study intended to evoke 'Deep Calm.' The page displays wide, softly graded light-to-mid-gray curved bands drifting smoothly horizontally with feathered edges and zero harsh black corners. Why does this visual grammar align cleanly with the intended emotion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You inspect a classmate's nonrepresentational value study intended to evoke 'Deep Calm.' The page displays wide, softly graded light-to-mid-gray curved bands drifting smoothly horizontally with feathered edges and zero harsh black corners. Why does this visual grammar align cleanly with the intended emotion? Answer with a single key word, number, tap, or card choice.",
-    "You inspect a classmate's nonrepresentational value study intended to evoke 'Deep Calm.' The page displays wide, softly graded light-to-mid-gray curved bands drifting smoothly horizontally with feathered edges and zero harsh black corners. Why does this visual grammar align cleanly with the intended emotion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, you inspect a classmate's nonrepresentational value study intended to evoke 'Deep Calm.' The page displays wide, softly graded light-to-mid-gray curved bands drifting smoothly horizontally with feathered edges and zero harsh black corners. Why does this visual grammar align cleanly with the intended emotion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-match", title: "Express an idea without pictured objects: sort and match",
     skillId: S_aivoArt8AbstractWithElements, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-abstract-with-elements"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each nonrepresentational combination of line, shape, and value to the emotion it most effectively conveys. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each nonrepresentational combination of line, shape, and value to the emotion it most effectively conveys. Tap, slide, or name each matching pair.",
-    "Match each nonrepresentational combination of line, shape, and value to the emotion it most effectively conveys. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, match each nonrepresentational combination of line, shape, and value to the emotion it most effectively conveys. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-check", title: "Express an idea without pictured objects: formative check",
     skillId: S_aivoArt8AbstractWithElements, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-abstract-with-elements","rubric-cards"],
@@ -132,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Midway through an abstract study meant to communicate 'Quiet Grief,' a student draws tiny realistic teardrops falling across a shaded broken heart in the center. What conceptual feedback gets the piece back onto the nonrepresentational target? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through an abstract study meant to communicate 'Quiet Grief,' a student draws tiny realistic teardrops falling across a shaded broken heart in the center. What conceptual feedback gets the piece back onto the nonrepresentational target? Answer with a single key word, number, tap, or card choice.",
-    "Midway through an abstract study meant to communicate 'Quiet Grief,' a student draws tiny realistic teardrops falling across a shaded broken heart in the center. What conceptual feedback gets the piece back onto the nonrepresentational target? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, midway through an abstract study meant to communicate 'Quiet Grief,' a student draws tiny realistic teardrops falling across a shaded broken heart in the center. What conceptual feedback gets the piece back onto the nonrepresentational target? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-reteach", title: "Express an idea without pictured objects: another way in",
     skillId: S_aivoArt8AbstractWithElements, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-abstract-with-elements","steps"],
@@ -143,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Think of nonrepresentational visual art like instrumental music with no lyrics: a cello playing slow, sustained low notes conveys solemn sorrow without ever singing the word 'sad,' while screeching staccato violins signal sudden suspense. Line is your melody's contour (jagged vs. flowing, vertical vs. horizontal), shape is your rhythm and weight (spiky wedges vs. cushioned ovals, cramped vs. spacious), and value is your dynamic volume (whispered close grays vs. thunderous black-and-white collisions). Keep every pictured object out of the frame so those pure formal levers do all the expressive work. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of nonrepresentational visual art like instrumental music with no lyrics: a cello playing slow, sustained low notes conveys solemn sorrow without ever singing the word 'sad,' while screeching staccato violins signal sudden suspense. Line is your melody's contour (jagged vs. flowing, vertical vs. horizontal), shape is your rhythm and weight (spiky wedges vs. cushioned ovals, cramped vs. spacious), and value is your dynamic volume (whispered close grays vs. thunderous black-and-white collisions). Keep every pictured object out of the frame so those pure formal levers do all the expressive work. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of nonrepresentational visual art like instrumental music with no lyrics: a cello playing slow, sustained low notes conveys solemn sorrow without ever singing the word 'sad,' while screeching staccato violins signal sudden suspense. Line is your melody's contour (jagged vs. flowing, vertical vs. horizontal), shape is your rhythm and weight (spiky wedges vs. cushioned ovals, cramped vs. spacious), and value is your dynamic volume (whispered close grays vs. thunderous black-and-white collisions). Keep every pictured object out of the frame so those pure formal levers do all the expressive work. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper mirroring the lesson board while reading aloud; no response is required yet. Say: Think of nonrepresentational visual art like instrumental music with no lyrics: a cello playing slow, sustained low notes conveys solemn sorrow without ever singing the word 'sad,' while screeching staccato violins signal sudden suspense. Line is your melody's contour (jagged vs. flowing, vertical vs. horizontal), shape is your rhythm and weight (spiky wedges vs. cushioned ovals, cramped vs. spacious), and value is your dynamic volume (whispered close grays vs. thunderous black-and-white collisions). Keep every pictured object out of the frame so those pure formal levers do all the expressive work.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-transfer", title: "Express an idea without pictured objects: for a literary magazine chapter divider",
     skillId: S_aivoArt8AbstractWithElements, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -157,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "The school literary journal needs a nonrepresentational black-and-white graphic header to open its suspense section without giving away any specific story plot. Which formal plan sets a tense mood strictly through line, shape, and value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school literary journal needs a nonrepresentational black-and-white graphic header to open its suspense section without giving away any specific story plot. Which formal plan sets a tense mood strictly through line, shape, and value? Answer with a single key word, number, tap, or card choice.",
-    "The school literary journal needs a nonrepresentational black-and-white graphic header to open its suspense section without giving away any specific story plot. Which formal plan sets a tense mood strictly through line, shape, and value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, the school literary journal needs a nonrepresentational black-and-white graphic header to open its suspense section without giving away any specific story plot. Which formal plan sets a tense mood strictly through line, shape, and value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-abstract-with-elements-show", title: "Express an idea without pictured objects: show what you know",
     skillId: S_aivoArt8AbstractWithElements, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-abstract-with-elements","rubric-cards","help-cards"],
@@ -171,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two students' nonrepresentational ink-and-wash studies aimed at 'Joyful Momentum.' Piece A deploys leaping diagonal ribbons that thicken and curl upward in crisp rhythmic curves, moving from rich charcoal anchors into sparkling high-key whites with zero recognizable objects. Piece B sketches smiling stick figures jumping over stars. Why does Piece A demonstrate the Grade 8 target? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two students' nonrepresentational ink-and-wash studies aimed at 'Joyful Momentum.' Piece A deploys leaping diagonal ribbons that thicken and curl upward in crisp rhythmic curves, moving from rich charcoal anchors into sparkling high-key whites with zero recognizable objects. Piece B sketches smiling stick figures jumping over stars. Why does Piece A demonstrate the Grade 8 target? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two students' nonrepresentational ink-and-wash studies aimed at 'Joyful Momentum.' Piece A deploys leaping diagonal ribbons that thicken and curl upward in crisp rhythmic curves, moving from rich charcoal anchors into sparkling high-key whites with zero recognizable objects. Piece B sketches smiling stick figures jumping over stars. Why does Piece A demonstrate the Grade 8 target? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper on the desk, evaluate two students' nonrepresentational ink-and-wash studies aimed at 'Joyful Momentum.' Piece A deploys leaping diagonal ribbons that thicken and curl upward in crisp rhythmic curves, moving from rich charcoal anchors into sparkling high-key whites with zero recognizable objects. Piece B sketches smiling stick figures jumping over stars. Why does Piece A demonstrate the Grade 8 target? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-instruction", title: "Explain an artwork's expressive construction: worked example",
     skillId: S_aivoArt8AnnotateElementsMood, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood","steps"],
@@ -182,10 +167,8 @@ const activities: Activity[] = [
   }, [
     "Creating an evocative artwork is half the craft; articulating how separate formal choices lock together to produce that feeling turns intuition into repeatable artistic command. Effective visual annotation pairs direct physical callouts on an overlay or margin diagram with precise cause-and-effect explanations covering line, value, and texture simultaneously. Rather than listing elements mechanically ('I used dark value and rough texture'), strong annotations link every choice to viewer impact: 'Cracked dry-brush texture across the slumped charcoal contour slows the eye and evokes weathered exhaustion, while deep low-key shadows isolate the solitary beam of light.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Creating an evocative artwork is half the craft; articulating how separate formal choices lock together to produce that feeling turns intuition into repeatable artistic command. Effective visual annotation pairs direct physical callouts on an overlay or margin diagram with precise cause-and-effect explanations covering line, value, and texture simultaneously. Rather than listing elements mechanically ('I used dark value and rough texture'), strong annotations link every choice to viewer impact: 'Cracked dry-brush texture across the slumped charcoal contour slows the eye and evokes weathered exhaustion, while deep low-key shadows isolate the solitary beam of light.' Listen or read along; use a key word, tap, or card when ready.",
-    "Creating an evocative artwork is half the craft; articulating how separate formal choices lock together to produce that feeling turns intuition into repeatable artistic command. Effective visual annotation pairs direct physical callouts on an overlay or margin diagram with precise cause-and-effect explanations covering line, value, and texture simultaneously. Rather than listing elements mechanically ('I used dark value and rough texture'), strong annotations link every choice to viewer impact: 'Cracked dry-brush texture across the slumped charcoal contour slows the eye and evokes weathered exhaustion, while deep low-key shadows isolate the solitary beam of light.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens mirroring the lesson board while reading aloud; no response is required yet. Say: Creating an evocative artwork is half the craft; articulating how separate formal choices lock together to produce that feeling turns intuition into repeatable artistic command. Effective visual annotation pairs direct physical callouts on an overlay or margin diagram with precise cause-and-effect explanations covering line, value, and texture simultaneously. Rather than listing elements mechanically ('I used dark value and rough texture'), strong annotations link every choice to viewer impact: 'Cracked dry-brush texture across the slumped charcoal contour slows the eye and evokes weathered exhaustion, while deep low-key shadows isolate the solitary beam of light.'",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-guided", title: "Explain an artwork's expressive construction: guided practice",
     skillId: S_aivoArt8AnnotateElementsMood, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood","steps"],
@@ -194,10 +177,8 @@ const activities: Activity[] = [
   }, [
     "A student finishes a moody charcoal-and-ink drawing of an abandoned wooden pier in fog and attaches three numbered callout annotations. Which annotation note best links line, value, and texture directly to the intended lonely atmosphere? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student finishes a moody charcoal-and-ink drawing of an abandoned wooden pier in fog and attaches three numbered callout annotations. Which annotation note best links line, value, and texture directly to the intended lonely atmosphere? Answer with a single key word, number, tap, or card choice.",
-    "A student finishes a moody charcoal-and-ink drawing of an abandoned wooden pier in fog and attaches three numbered callout annotations. Which annotation note best links line, value, and texture directly to the intended lonely atmosphere? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, a student finishes a moody charcoal-and-ink drawing of an abandoned wooden pier in fog and attaches three numbered callout annotations. Which annotation note best links line, value, and texture directly to the intended lonely atmosphere? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-independent", title: "Explain an artwork's expressive construction: independent check",
     skillId: S_aivoArt8AnnotateElementsMood, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood"],
@@ -207,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting a peer's annotated mixed-media portrait intended to feel 'Electrifying and Restless,' you notice sharp angular ink lines and stark black-white value flashes, yet the background is filled with velvety, softly blended cotton-ball clouds. What constructive insight should surface during annotation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting a peer's annotated mixed-media portrait intended to feel 'Electrifying and Restless,' you notice sharp angular ink lines and stark black-white value flashes, yet the background is filled with velvety, softly blended cotton-ball clouds. What constructive insight should surface during annotation? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting a peer's annotated mixed-media portrait intended to feel 'Electrifying and Restless,' you notice sharp angular ink lines and stark black-white value flashes, yet the background is filled with velvety, softly blended cotton-ball clouds. What constructive insight should surface during annotation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, inspecting a peer's annotated mixed-media portrait intended to feel 'Electrifying and Restless,' you notice sharp angular ink lines and stark black-white value flashes, yet the background is filled with velvety, softly blended cotton-ball clouds. What constructive insight should surface during annotation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-match", title: "Explain an artwork's expressive construction: sort and match",
     skillId: S_aivoArt8AnnotateElementsMood, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood"],
@@ -225,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Match each studio annotation note to the formal element it ties to expressive mood. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each studio annotation note to the formal element it ties to expressive mood. Tap, slide, or name each matching pair.",
-    "Match each studio annotation note to the formal element it ties to expressive mood. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, match each studio annotation note to the formal element it ties to expressive mood. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-check", title: "Explain an artwork's expressive construction: formative check",
     skillId: S_aivoArt8AnnotateElementsMood, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood","rubric-cards"],
@@ -238,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "Why does placing numbered callout arrows onto a clear tracing overlay over your own finished artwork sharpen mood annotation better than writing a vague paragraph from memory? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does placing numbered callout arrows onto a clear tracing overlay over your own finished artwork sharpen mood annotation better than writing a vague paragraph from memory? Answer with a single key word, number, tap, or card choice.",
-    "Why does placing numbered callout arrows onto a clear tracing overlay over your own finished artwork sharpen mood annotation better than writing a vague paragraph from memory? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, why does placing numbered callout arrows onto a clear tracing overlay over your own finished artwork sharpen mood annotation better than writing a vague paragraph from memory? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-reteach", title: "Explain an artwork's expressive construction: another way in",
     skillId: S_aivoArt8AnnotateElementsMood, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Think of annotating an artwork's mood like being a film director recording a behind-the-scenes commentary track. Instead of saying 'This scene feels suspenseful,' you pause the frame and point straight to three synchronized mechanisms: 'Notice the steep diagonal shadows (line), the sudden drop into pitch dark (value), and the gritty concrete wall scraping behind the character (texture)—all three conspire to tighten the viewer's chest.' Linking Element + Exact Location + Mood Effect makes your creative reasoning crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of annotating an artwork's mood like being a film director recording a behind-the-scenes commentary track. Instead of saying 'This scene feels suspenseful,' you pause the frame and point straight to three synchronized mechanisms: 'Notice the steep diagonal shadows (line), the sudden drop into pitch dark (value), and the gritty concrete wall scraping behind the character (texture)—all three conspire to tighten the viewer's chest.' Linking Element + Exact Location + Mood Effect makes your creative reasoning crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of annotating an artwork's mood like being a film director recording a behind-the-scenes commentary track. Instead of saying 'This scene feels suspenseful,' you pause the frame and point straight to three synchronized mechanisms: 'Notice the steep diagonal shadows (line), the sudden drop into pitch dark (value), and the gritty concrete wall scraping behind the character (texture)—all three conspire to tighten the viewer's chest.' Linking Element + Exact Location + Mood Effect makes your creative reasoning crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens mirroring the lesson board while reading aloud; no response is required yet. Say: Think of annotating an artwork's mood like being a film director recording a behind-the-scenes commentary track. Instead of saying 'This scene feels suspenseful,' you pause the frame and point straight to three synchronized mechanisms: 'Notice the steep diagonal shadows (line), the sudden drop into pitch dark (value), and the gritty concrete wall scraping behind the character (texture)—all three conspire to tighten the viewer's chest.' Linking Element + Exact Location + Mood Effect makes your creative reasoning crystal clear.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-transfer", title: "Explain an artwork's expressive construction: for a museum teen-curator wall diagram",
     skillId: S_aivoArt8AnnotateElementsMood, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "A local museum invites eighth graders to write interactive callout cards beside a stormy seascape woodcut to help younger visitors decode its dramatic tension. Which three-part callout set models strong expressive annotation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A local museum invites eighth graders to write interactive callout cards beside a stormy seascape woodcut to help younger visitors decode its dramatic tension. Which three-part callout set models strong expressive annotation? Answer with a single key word, number, tap, or card choice.",
-    "A local museum invites eighth graders to write interactive callout cards beside a stormy seascape woodcut to help younger visitors decode its dramatic tension. Which three-part callout set models strong expressive annotation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, a local museum invites eighth graders to write interactive callout cards beside a stormy seascape woodcut to help younger visitors decode its dramatic tension. Which three-part callout set models strong expressive annotation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-annotate-elements-mood-show", title: "Explain an artwork's expressive construction: show what you know",
     skillId: S_aivoArt8AnnotateElementsMood, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-annotate-elements-mood","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' annotated charcoal-and-collage studies titled 'After the Storm' (intended mood: fragile quiet). Student A's overlay connects horizontal sweeping lines across calm water, pale high-key value washes opening above receding clouds, and delicate translucent torn tissue layers to the feeling of gentle exhale. Student B writes one sentence at the bottom: 'I used line, value, and texture to make a storm picture.' Which critique explains Student A's mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' annotated charcoal-and-collage studies titled 'After the Storm' (intended mood: fragile quiet). Student A's overlay connects horizontal sweeping lines across calm water, pale high-key value washes opening above receding clouds, and delicate translucent torn tissue layers to the feeling of gentle exhale. Student B writes one sentence at the bottom: 'I used line, value, and texture to make a storm picture.' Which critique explains Student A's mastery? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' annotated charcoal-and-collage studies titled 'After the Storm' (intended mood: fragile quiet). Student A's overlay connects horizontal sweeping lines across calm water, pale high-key value washes opening above receding clouds, and delicate translucent torn tissue layers to the feeling of gentle exhale. Student B writes one sentence at the bottom: 'I used line, value, and texture to make a storm picture.' Which critique explains Student A's mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens on the desk, compare two students' annotated charcoal-and-collage studies titled 'After the Storm' (intended mood: fragile quiet). Student A's overlay connects horizontal sweeping lines across calm water, pale high-key value washes opening above receding clouds, and delicate translucent torn tissue layers to the feeling of gentle exhale. Student B writes one sentence at the bottom: 'I used line, value, and texture to make a storm picture.' Which critique explains Student A's mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-instruction", title: "Defend a material choice: worked example",
     skillId: S_aivoArt8ChooseMediumFit, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-choose-medium-fit","steps"],
@@ -288,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Every artistic medium has a built-in physical temperament—its drying rate, whether it shines transparent or covers opaque, whether it reproduces cleanly in multiples, or whether it carves bold edges versus soft smoky transitions. Choosing the best medium for a stated concept means auditing at least three plausible options against your communicative goal rather than defaulting out of habit to whatever sits nearest. Defending your final selection cites concrete material behaviors—for instance, selecting translucent watercolor over heavy acrylic to capture fleeting mist, or bold carved linocut over delicate graphite for twenty repeatable protest posters. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every artistic medium has a built-in physical temperament—its drying rate, whether it shines transparent or covers opaque, whether it reproduces cleanly in multiples, or whether it carves bold edges versus soft smoky transitions. Choosing the best medium for a stated concept means auditing at least three plausible options against your communicative goal rather than defaulting out of habit to whatever sits nearest. Defending your final selection cites concrete material behaviors—for instance, selecting translucent watercolor over heavy acrylic to capture fleeting mist, or bold carved linocut over delicate graphite for twenty repeatable protest posters. Listen or read along; use a key word, tap, or card when ready.",
-    "Every artistic medium has a built-in physical temperament—its drying rate, whether it shines transparent or covers opaque, whether it reproduces cleanly in multiples, or whether it carves bold edges versus soft smoky transitions. Choosing the best medium for a stated concept means auditing at least three plausible options against your communicative goal rather than defaulting out of habit to whatever sits nearest. Defending your final selection cites concrete material behaviors—for instance, selecting translucent watercolor over heavy acrylic to capture fleeting mist, or bold carved linocut over delicate graphite for twenty repeatable protest posters. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card mirroring the lesson board while reading aloud; no response is required yet. Say: Every artistic medium has a built-in physical temperament—its drying rate, whether it shines transparent or covers opaque, whether it reproduces cleanly in multiples, or whether it carves bold edges versus soft smoky transitions. Choosing the best medium for a stated concept means auditing at least three plausible options against your communicative goal rather than defaulting out of habit to whatever sits nearest. Defending your final selection cites concrete material behaviors—for instance, selecting translucent watercolor over heavy acrylic to capture fleeting mist, or bold carved linocut over delicate graphite for twenty repeatable protest posters.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-guided", title: "Defend a material choice: guided practice",
     skillId: S_aivoArt8ChooseMediumFit, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-choose-medium-fit","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "An artist wants to create an edition of fifteen matching neighborhood flyers urging residents to protect a local creek, featuring bold high-contrast graphics readable from across a street. Comparing delicate colored pencil, translucent watercolor, and relief linocut, which choice and defense fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An artist wants to create an edition of fifteen matching neighborhood flyers urging residents to protect a local creek, featuring bold high-contrast graphics readable from across a street. Comparing delicate colored pencil, translucent watercolor, and relief linocut, which choice and defense fits best? Answer with a single key word, number, tap, or card choice.",
-    "An artist wants to create an edition of fifteen matching neighborhood flyers urging residents to protect a local creek, featuring bold high-contrast graphics readable from across a street. Comparing delicate colored pencil, translucent watercolor, and relief linocut, which choice and defense fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, an artist wants to create an edition of fifteen matching neighborhood flyers urging residents to protect a local creek, featuring bold high-contrast graphics readable from across a street. Comparing delicate colored pencil, translucent watercolor, and relief linocut, which choice and defense fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-independent", title: "Defend a material choice: independent check",
     skillId: S_aivoArt8ChooseMediumFit, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-choose-medium-fit"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "You plan a delicate, luminous memory portrait of sunlight filtering through sheer bedroom curtains where overlapping ghostly layers remain visible beneath each other. Weighing opaque heavy-body acrylic, transparent watercolor glazes, and thick modeling clay, which material defense is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You plan a delicate, luminous memory portrait of sunlight filtering through sheer bedroom curtains where overlapping ghostly layers remain visible beneath each other. Weighing opaque heavy-body acrylic, transparent watercolor glazes, and thick modeling clay, which material defense is strongest? Answer with a single key word, number, tap, or card choice.",
-    "You plan a delicate, luminous memory portrait of sunlight filtering through sheer bedroom curtains where overlapping ghostly layers remain visible beneath each other. Weighing opaque heavy-body acrylic, transparent watercolor glazes, and thick modeling clay, which material defense is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, you plan a delicate, luminous memory portrait of sunlight filtering through sheer bedroom curtains where overlapping ghostly layers remain visible beneath each other. Weighing opaque heavy-body acrylic, transparent watercolor glazes, and thick modeling clay, which material defense is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-match", title: "Defend a material choice: sort and match",
     skillId: S_aivoArt8ChooseMediumFit, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-choose-medium-fit"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Match each artistic project goal to the medium whose physical properties best serve it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each artistic project goal to the medium whose physical properties best serve it. Tap, slide, or name each matching pair.",
-    "Match each artistic project goal to the medium whose physical properties best serve it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, match each artistic project goal to the medium whose physical properties best serve it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-check", title: "Defend a material choice: formative check",
     skillId: S_aivoArt8ChooseMediumFit, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-choose-medium-fit","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "During a concept pitch, a classmate says, 'I chose watercolor instead of charcoal or digital illustration for my comic strip about heavy steel machinery simply because watercolor brushes are easier to rinse.' Why does this defense miss the mark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a concept pitch, a classmate says, 'I chose watercolor instead of charcoal or digital illustration for my comic strip about heavy steel machinery simply because watercolor brushes are easier to rinse.' Why does this defense miss the mark? Answer with a single key word, number, tap, or card choice.",
-    "During a concept pitch, a classmate says, 'I chose watercolor instead of charcoal or digital illustration for my comic strip about heavy steel machinery simply because watercolor brushes are easier to rinse.' Why does this defense miss the mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, during a concept pitch, a classmate says, 'I chose watercolor instead of charcoal or digital illustration for my comic strip about heavy steel machinery simply because watercolor brushes are easier to rinse.' Why does this defense miss the mark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-reteach", title: "Defend a material choice: another way in",
     skillId: S_aivoArt8ChooseMediumFit, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-choose-medium-fit","steps"],
@@ -355,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Think of choosing an art medium like a chef choosing a cooking tool—you would not try to grill crusty flatbread inside a soup ladle just because the ladle was sitting on the counter. Before committing to a project, line up three real studio contenders side by side and test one question against each: 'What does this material naturally love doing—crisp multiples, smoky blending, glowing transparency, sculptural volume, tactile layering—and does that physical behavior amplify my exact idea?' When medium and message pull in the same direction, the artwork feels effortless and inevitable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of choosing an art medium like a chef choosing a cooking tool—you would not try to grill crusty flatbread inside a soup ladle just because the ladle was sitting on the counter. Before committing to a project, line up three real studio contenders side by side and test one question against each: 'What does this material naturally love doing—crisp multiples, smoky blending, glowing transparency, sculptural volume, tactile layering—and does that physical behavior amplify my exact idea?' When medium and message pull in the same direction, the artwork feels effortless and inevitable. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of choosing an art medium like a chef choosing a cooking tool—you would not try to grill crusty flatbread inside a soup ladle just because the ladle was sitting on the counter. Before committing to a project, line up three real studio contenders side by side and test one question against each: 'What does this material naturally love doing—crisp multiples, smoky blending, glowing transparency, sculptural volume, tactile layering—and does that physical behavior amplify my exact idea?' When medium and message pull in the same direction, the artwork feels effortless and inevitable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card mirroring the lesson board while reading aloud; no response is required yet. Say: Think of choosing an art medium like a chef choosing a cooking tool—you would not try to grill crusty flatbread inside a soup ladle just because the ladle was sitting on the counter. Before committing to a project, line up three real studio contenders side by side and test one question against each: 'What does this material naturally love doing—crisp multiples, smoky blending, glowing transparency, sculptural volume, tactile layering—and does that physical behavior amplify my exact idea?' When medium and message pull in the same direction, the artwork feels effortless and inevitable.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-transfer", title: "Defend a material choice: when proposing a public-installation artwork",
     skillId: S_aivoArt8ChooseMediumFit, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -369,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "Your middle school commissions a weather-resistant outdoor courtyard artwork celebrating native prairie grasses that students will walk beside rain or shine. Weighing unvarnished chalk pastel, fired glazed ceramic mosaic tiles, and loose newsprint collage, which defense aligns medium with setting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your middle school commissions a weather-resistant outdoor courtyard artwork celebrating native prairie grasses that students will walk beside rain or shine. Weighing unvarnished chalk pastel, fired glazed ceramic mosaic tiles, and loose newsprint collage, which defense aligns medium with setting? Answer with a single key word, number, tap, or card choice.",
-    "Your middle school commissions a weather-resistant outdoor courtyard artwork celebrating native prairie grasses that students will walk beside rain or shine. Weighing unvarnished chalk pastel, fired glazed ceramic mosaic tiles, and loose newsprint collage, which defense aligns medium with setting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, your middle school commissions a weather-resistant outdoor courtyard artwork celebrating native prairie grasses that students will walk beside rain or shine. Weighing unvarnished chalk pastel, fired glazed ceramic mosaic tiles, and loose newsprint collage, which defense aligns medium with setting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-choose-medium-fit-show", title: "Defend a material choice: show what you know",
     skillId: S_aivoArt8ChooseMediumFit, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-choose-medium-fit","rubric-cards","help-cards"],
@@ -383,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Review Jordan's medium-selection memo for a project titled 'Fragile Urban History' combining faded local transit maps with raw weathered brickwork. Jordan compared graphite drawing, pure digital flat color, and mixed-media collage with acrylic washes, selecting mixed-media collage because actual salvaged ephemera carry literal historical wear while translucent acrylic unifies contrast. Why does Jordan's memo meet the Grade 8 standard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Jordan's medium-selection memo for a project titled 'Fragile Urban History' combining faded local transit maps with raw weathered brickwork. Jordan compared graphite drawing, pure digital flat color, and mixed-media collage with acrylic washes, selecting mixed-media collage because actual salvaged ephemera carry literal historical wear while translucent acrylic unifies contrast. Why does Jordan's memo meet the Grade 8 standard? Answer with a single key word, number, tap, or card choice.",
-    "Review Jordan's medium-selection memo for a project titled 'Fragile Urban History' combining faded local transit maps with raw weathered brickwork. Jordan compared graphite drawing, pure digital flat color, and mixed-media collage with acrylic washes, selecting mixed-media collage because actual salvaged ephemera carry literal historical wear while translucent acrylic unifies contrast. Why does Jordan's memo meet the Grade 8 standard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card on the desk, review Jordan's medium-selection memo for a project titled 'Fragile Urban History' combining faded local transit maps with raw weathered brickwork. Jordan compared graphite drawing, pure digital flat color, and mixed-media collage with acrylic washes, selecting mixed-media collage because actual salvaged ephemera carry literal historical wear while translucent acrylic unifies contrast. Why does Jordan's memo meet the Grade 8 standard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-instruction", title: "Support a claim of artistic growth: worked example",
     skillId: S_aivoArt8CompareGrowthYearly, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly","steps"],
@@ -395,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "Claiming 'I got much better at art this year' sounds encouraging, yet convincing portfolio reflection backs every growth claim with concrete side-by-side visual proof from your earliest and latest dated work. Instead of relying on broad adjectives ('neater,' 'cooler,' 'more artistic'), strong self-evaluators examine both works directly and pinpoint at least two specific technical or conceptual shifts—such as perspective accuracy, tonal range, compositional tangent control, color temperature modeling, or conceptual risk-taking—citing exact spots on both the early and late pieces to verify the change. Follow the worked example step by step; replay or pause any part before continuing.",
     "Claiming 'I got much better at art this year' sounds encouraging, yet convincing portfolio reflection backs every growth claim with concrete side-by-side visual proof from your earliest and latest dated work. Instead of relying on broad adjectives ('neater,' 'cooler,' 'more artistic'), strong self-evaluators examine both works directly and pinpoint at least two specific technical or conceptual shifts—such as perspective accuracy, tonal range, compositional tangent control, color temperature modeling, or conceptual risk-taking—citing exact spots on both the early and late pieces to verify the change. Listen or read along; use a key word, tap, or card when ready.",
-    "Claiming 'I got much better at art this year' sounds encouraging, yet convincing portfolio reflection backs every growth claim with concrete side-by-side visual proof from your earliest and latest dated work. Instead of relying on broad adjectives ('neater,' 'cooler,' 'more artistic'), strong self-evaluators examine both works directly and pinpoint at least two specific technical or conceptual shifts—such as perspective accuracy, tonal range, compositional tangent control, color temperature modeling, or conceptual risk-taking—citing exact spots on both the early and late pieces to verify the change. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Claiming 'I got much better at art this year' sounds encouraging, yet convincing portfolio reflection backs every growth claim with concrete side-by-side visual proof from your earliest and latest dated work. Instead of relying on broad adjectives ('neater,' 'cooler,' 'more artistic'), strong self-evaluators examine both works directly and pinpoint at least two specific technical or conceptual shifts—such as perspective accuracy, tonal range, compositional tangent control, color temperature modeling, or conceptual risk-taking—citing exact spots on both the early and late pieces to verify the change.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-guided", title: "Support a claim of artistic growth: guided practice",
     skillId: S_aivoArt8CompareGrowthYearly, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly","steps"],
@@ -408,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Compare Piece A (September) and Piece B (May) in the Year-Long Portfolio Pair above. Which statement names two specific, verifiable areas of artistic growth grounded in both pieces? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Piece A (September) and Piece B (May) in the Year-Long Portfolio Pair above. Which statement names two specific, verifiable areas of artistic growth grounded in both pieces? Answer with a single key word, number, tap, or card choice.",
-    "Compare Piece A (September) and Piece B (May) in the Year-Long Portfolio Pair above. Which statement names two specific, verifiable areas of artistic growth grounded in both pieces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, compare Piece A (September) and Piece B (May) in the Year-Long Portfolio Pair above. Which statement names two specific, verifiable areas of artistic growth grounded in both pieces? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-independent", title: "Support a claim of artistic growth: independent check",
     skillId: S_aivoArt8CompareGrowthYearly, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly"],
@@ -422,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "At an eighth-grade portfolio conference, Elena compares her October self-portrait with her April self-portrait. She notes that in October she darkened shadows with flat tube black and centered her head tightly with zero breathing room, whereas in April she modeled skin tones using warm-cool temperature shifts and opened deliberate negative space along the direction of her gaze. What makes Elena's claim persuasive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an eighth-grade portfolio conference, Elena compares her October self-portrait with her April self-portrait. She notes that in October she darkened shadows with flat tube black and centered her head tightly with zero breathing room, whereas in April she modeled skin tones using warm-cool temperature shifts and opened deliberate negative space along the direction of her gaze. What makes Elena's claim persuasive? Answer with a single key word, number, tap, or card choice.",
-    "At an eighth-grade portfolio conference, Elena compares her October self-portrait with her April self-portrait. She notes that in October she darkened shadows with flat tube black and centered her head tightly with zero breathing room, whereas in April she modeled skin tones using warm-cool temperature shifts and opened deliberate negative space along the direction of her gaze. What makes Elena's claim persuasive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, at an eighth-grade portfolio conference, Elena compares her October self-portrait with her April self-portrait. She notes that in October she darkened shadows with flat tube black and centered her head tightly with zero breathing room, whereas in April she modeled skin tones using warm-cool temperature shifts and opened deliberate negative space along the direction of her gaze. What makes Elena's claim persuasive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-match", title: "Support a claim of artistic growth: sort and match",
     skillId: S_aivoArt8CompareGrowthYearly, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly"],
@@ -441,10 +388,8 @@ const activities: Activity[] = [
   }, [
     "Match each portfolio-reflection excerpt to whether it offers verifiable longitudinal growth evidence or vague unsupported praise. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each portfolio-reflection excerpt to whether it offers verifiable longitudinal growth evidence or vague unsupported praise. Tap, slide, or name each matching pair.",
-    "Match each portfolio-reflection excerpt to whether it offers verifiable longitudinal growth evidence or vague unsupported praise. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, match each portfolio-reflection excerpt to whether it offers verifiable longitudinal growth evidence or vague unsupported praise. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-check", title: "Support a claim of artistic growth: formative check",
     skillId: S_aivoArt8CompareGrowthYearly, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly","rubric-cards"],
@@ -455,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Why is preserving an authentic, unedited early-year baseline piece essential—even if you feel mildly embarrassed by it in May? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is preserving an authentic, unedited early-year baseline piece essential—even if you feel mildly embarrassed by it in May? Answer with a single key word, number, tap, or card choice.",
-    "Why is preserving an authentic, unedited early-year baseline piece essential—even if you feel mildly embarrassed by it in May? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, why is preserving an authentic, unedited early-year baseline piece essential—even if you feel mildly embarrassed by it in May? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-reteach", title: "Support a claim of artistic growth: another way in",
     skillId: S_aivoArt8CompareGrowthYearly, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly","steps"],
@@ -467,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Think of supporting an artistic growth claim like presenting a science before-and-after trial. Nobody accepts 'my bridge got better' without seeing Bridge #1 beside Bridge #2 and hearing two exact measurable upgrades—say, 'added triangular trusses' and 'eliminated wobble at the center span.' Lay your earliest dated work from September right next to your May capstone and point straight to two visible changes anyone can verify with their own eyes: 'In September I did X; by May I solved that with Y.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of supporting an artistic growth claim like presenting a science before-and-after trial. Nobody accepts 'my bridge got better' without seeing Bridge #1 beside Bridge #2 and hearing two exact measurable upgrades—say, 'added triangular trusses' and 'eliminated wobble at the center span.' Lay your earliest dated work from September right next to your May capstone and point straight to two visible changes anyone can verify with their own eyes: 'In September I did X; by May I solved that with Y.' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of supporting an artistic growth claim like presenting a science before-and-after trial. Nobody accepts 'my bridge got better' without seeing Bridge #1 beside Bridge #2 and hearing two exact measurable upgrades—say, 'added triangular trusses' and 'eliminated wobble at the center span.' Lay your earliest dated work from September right next to your May capstone and point straight to two visible changes anyone can verify with their own eyes: 'In September I did X; by May I solved that with Y.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of supporting an artistic growth claim like presenting a science before-and-after trial. Nobody accepts 'my bridge got better' without seeing Bridge #1 beside Bridge #2 and hearing two exact measurable upgrades—say, 'added triangular trusses' and 'eliminated wobble at the center span.' Lay your earliest dated work from September right next to your May capstone and point straight to two visible changes anyone can verify with their own eyes: 'In September I did X; by May I solved that with Y.'",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-transfer", title: "Support a claim of artistic growth: during a high-school art placement interview",
     skillId: S_aivoArt8CompareGrowthYearly, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -482,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "A high-school studio arts panel asks you to bring one early piece and one recent piece and describe how your artistic practice evolved over eighth grade. Which preparation plan serves you best in that interview? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school studio arts panel asks you to bring one early piece and one recent piece and describe how your artistic practice evolved over eighth grade. Which preparation plan serves you best in that interview? Answer with a single key word, number, tap, or card choice.",
-    "A high-school studio arts panel asks you to bring one early piece and one recent piece and describe how your artistic practice evolved over eighth grade. Which preparation plan serves you best in that interview? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, a high-school studio arts panel asks you to bring one early piece and one recent piece and describe how your artistic practice evolved over eighth grade. Which preparation plan serves you best in that interview? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-compare-growth-yearly-show", title: "Support a claim of artistic growth: show what you know",
     skillId: S_aivoArt8CompareGrowthYearly, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-compare-growth-yearly","rubric-cards","help-cards"],
@@ -497,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two student growth summaries comparing Piece A (September) and Piece B (May) from the Year-Long Portfolio Pair. Summary 1 notes two verifiable leaps: replacing kissing border tangents with confident foreground overlap, and advancing from drifting orthogonals to consistent two-point perspective on one horizon. Summary 2 states: 'In September I was still getting used to middle school, and by May my art became way smoother and prettier.' Which critique evaluates Summary 1 accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two student growth summaries comparing Piece A (September) and Piece B (May) from the Year-Long Portfolio Pair. Summary 1 notes two verifiable leaps: replacing kissing border tangents with confident foreground overlap, and advancing from drifting orthogonals to consistent two-point perspective on one horizon. Summary 2 states: 'In September I was still getting used to middle school, and by May my art became way smoother and prettier.' Which critique evaluates Summary 1 accurately? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two student growth summaries comparing Piece A (September) and Piece B (May) from the Year-Long Portfolio Pair. Summary 1 notes two verifiable leaps: replacing kissing border tangents with confident foreground overlap, and advancing from drifting orthogonals to consistent two-point perspective on one horizon. Summary 2 states: 'In September I was still getting used to middle school, and by May my art became way smoother and prettier.' Which critique evaluates Summary 1 accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated September baseline portfolio piece and May capstone portfolio piece, side-by-side comparison rubric, magnifying callout flags, and longitudinal growth evidence worksheet on the desk, inspect two student growth summaries comparing Piece A (September) and Piece B (May) from the Year-Long Portfolio Pair. Summary 1 notes two verifiable leaps: replacing kissing border tangents with confident foreground overlap, and advancing from drifting orthogonals to consistent two-point perspective on one horizon. Summary 2 states: 'In September I was still getting used to middle school, and by May my art became way smoother and prettier.' Which critique evaluates Summary 1 accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-instruction", title: "Connect a theme across time: worked example",
     skillId: S_aivoArt8CurateThemeTimeline, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline","steps"],
@@ -509,10 +446,8 @@ const activities: Activity[] = [
   }, [
     "Curating a thematic five-work timeline spanning at least three eras or cultures is far more than placing five famous paintings in numerical year order. A strong exhibition timeline centers on one sharp guiding question—such as 'How have artists across eras depicted human labor, shelter, water, or civic protest?'—and selects chronologically ordered works from genuinely distinct historical moments and cultural traditions. Every entry earns its slot by illuminating how changing materials, beliefs, and visual strategies reshaped that shared theme from one era to the next. Follow the worked example step by step; replay or pause any part before continuing.",
     "Curating a thematic five-work timeline spanning at least three eras or cultures is far more than placing five famous paintings in numerical year order. A strong exhibition timeline centers on one sharp guiding question—such as 'How have artists across eras depicted human labor, shelter, water, or civic protest?'—and selects chronologically ordered works from genuinely distinct historical moments and cultural traditions. Every entry earns its slot by illuminating how changing materials, beliefs, and visual strategies reshaped that shared theme from one era to the next. Listen or read along; use a key word, tap, or card when ready.",
-    "Curating a thematic five-work timeline spanning at least three eras or cultures is far more than placing five famous paintings in numerical year order. A strong exhibition timeline centers on one sharp guiding question—such as 'How have artists across eras depicted human labor, shelter, water, or civic protest?'—and selects chronologically ordered works from genuinely distinct historical moments and cultural traditions. Every entry earns its slot by illuminating how changing materials, beliefs, and visual strategies reshaped that shared theme from one era to the next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template mirroring the lesson board while reading aloud; no response is required yet. Say: Curating a thematic five-work timeline spanning at least three eras or cultures is far more than placing five famous paintings in numerical year order. A strong exhibition timeline centers on one sharp guiding question—such as 'How have artists across eras depicted human labor, shelter, water, or civic protest?'—and selects chronologically ordered works from genuinely distinct historical moments and cultural traditions. Every entry earns its slot by illuminating how changing materials, beliefs, and visual strategies reshaped that shared theme from one era to the next.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-guided", title: "Connect a theme across time: guided practice",
     skillId: S_aivoArt8CurateThemeTimeline, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline","steps"],
@@ -522,10 +457,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the Draft Timeline in the Curatorial Theme stimulus above. Why does this five-work sequence fulfill the curation standard effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the Draft Timeline in the Curatorial Theme stimulus above. Why does this five-work sequence fulfill the curation standard effectively? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the Draft Timeline in the Curatorial Theme stimulus above. Why does this five-work sequence fulfill the curation standard effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, evaluate the Draft Timeline in the Curatorial Theme stimulus above. Why does this five-work sequence fulfill the curation standard effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-independent", title: "Connect a theme across time: independent check",
     skillId: S_aivoArt8CurateThemeTimeline, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline"],
@@ -536,10 +469,8 @@ const activities: Activity[] = [
   }, [
     "A student proposes a five-work timeline on the theme 'Portraits of Power' consisting of five Italian Renaissance oil paintings all painted between 1495 and 1515 in Florence. What curatorial revision is required to meet the timeline brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student proposes a five-work timeline on the theme 'Portraits of Power' consisting of five Italian Renaissance oil paintings all painted between 1495 and 1515 in Florence. What curatorial revision is required to meet the timeline brief? Answer with a single key word, number, tap, or card choice.",
-    "A student proposes a five-work timeline on the theme 'Portraits of Power' consisting of five Italian Renaissance oil paintings all painted between 1495 and 1515 in Florence. What curatorial revision is required to meet the timeline brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, a student proposes a five-work timeline on the theme 'Portraits of Power' consisting of five Italian Renaissance oil paintings all painted between 1495 and 1515 in Florence. What curatorial revision is required to meet the timeline brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-match", title: "Connect a theme across time: sort and match",
     skillId: S_aivoArt8CurateThemeTimeline, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline"],
@@ -555,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "Match each curatorial quality check on a five-work thematic timeline to the exhibition flaw it catches. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each curatorial quality check on a five-work thematic timeline to the exhibition flaw it catches. Tap, slide, or name each matching pair.",
-    "Match each curatorial quality check on a five-work thematic timeline to the exhibition flaw it catches. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, match each curatorial quality check on a five-work thematic timeline to the exhibition flaw it catches. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-check", title: "Connect a theme across time: formative check",
     skillId: S_aivoArt8CurateThemeTimeline, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline","rubric-cards"],
@@ -569,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "You assemble five chronologically ordered artworks spanning Mesopotamia, Medieval West Africa, Baroque Spain, 1930s Mexico, and contemporary Canada, yet Work 1 is a carved chariot, Work 2 is a gold weight, Work 3 is a fruit still life, Work 4 is a mural of teachers, and Work 5 is an abstract neon sign—with no shared thematic thread linking them. What is the core weakness of this timeline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You assemble five chronologically ordered artworks spanning Mesopotamia, Medieval West Africa, Baroque Spain, 1930s Mexico, and contemporary Canada, yet Work 1 is a carved chariot, Work 2 is a gold weight, Work 3 is a fruit still life, Work 4 is a mural of teachers, and Work 5 is an abstract neon sign—with no shared thematic thread linking them. What is the core weakness of this timeline? Answer with a single key word, number, tap, or card choice.",
-    "You assemble five chronologically ordered artworks spanning Mesopotamia, Medieval West Africa, Baroque Spain, 1930s Mexico, and contemporary Canada, yet Work 1 is a carved chariot, Work 2 is a gold weight, Work 3 is a fruit still life, Work 4 is a mural of teachers, and Work 5 is an abstract neon sign—with no shared thematic thread linking them. What is the core weakness of this timeline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, you assemble five chronologically ordered artworks spanning Mesopotamia, Medieval West Africa, Baroque Spain, 1930s Mexico, and contemporary Canada, yet Work 1 is a carved chariot, Work 2 is a gold weight, Work 3 is a fruit still life, Work 4 is a mural of teachers, and Work 5 is an abstract neon sign—with no shared thematic thread linking them. What is the core weakness of this timeline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-reteach", title: "Connect a theme across time: another way in",
     skillId: S_aivoArt8CurateThemeTimeline, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline","steps"],
@@ -581,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "Think of a curated five-work timeline like hosting a dinner-table conversation across five centuries and multiple corners of the globe. Every guest brings a different cultural background, era, and artistic medium—fresco, ink scroll, woven textile, woodblock, video—yet all five guests are answering the exact same fascinating question (like 'How do we honor memory?' or 'How do artists visualize movement?'). Put them in crisp chronological seats and write brief captions showing how each voice builds on or breaks from the era before. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a curated five-work timeline like hosting a dinner-table conversation across five centuries and multiple corners of the globe. Every guest brings a different cultural background, era, and artistic medium—fresco, ink scroll, woven textile, woodblock, video—yet all five guests are answering the exact same fascinating question (like 'How do we honor memory?' or 'How do artists visualize movement?'). Put them in crisp chronological seats and write brief captions showing how each voice builds on or breaks from the era before. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a curated five-work timeline like hosting a dinner-table conversation across five centuries and multiple corners of the globe. Every guest brings a different cultural background, era, and artistic medium—fresco, ink scroll, woven textile, woodblock, video—yet all five guests are answering the exact same fascinating question (like 'How do we honor memory?' or 'How do artists visualize movement?'). Put them in crisp chronological seats and write brief captions showing how each voice builds on or breaks from the era before. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a curated five-work timeline like hosting a dinner-table conversation across five centuries and multiple corners of the globe. Every guest brings a different cultural background, era, and artistic medium—fresco, ink scroll, woven textile, woodblock, video—yet all five guests are answering the exact same fascinating question (like 'How do we honor memory?' or 'How do artists visualize movement?'). Put them in crisp chronological seats and write brief captions showing how each voice builds on or breaks from the era before.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-transfer", title: "Connect a theme across time: for a school library heritage exhibition",
     skillId: S_aivoArt8CurateThemeTimeline, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -596,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "The school librarian asks your team to design a five-panel digital timeline answering 'How Have Artists Used Textiles to Tell Stories?' spanning at least three cultures or eras. Which candidate lineup fulfills every requirement cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school librarian asks your team to design a five-panel digital timeline answering 'How Have Artists Used Textiles to Tell Stories?' spanning at least three cultures or eras. Which candidate lineup fulfills every requirement cleanly? Answer with a single key word, number, tap, or card choice.",
-    "The school librarian asks your team to design a five-panel digital timeline answering 'How Have Artists Used Textiles to Tell Stories?' spanning at least three cultures or eras. Which candidate lineup fulfills every requirement cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, the school librarian asks your team to design a five-panel digital timeline answering 'How Have Artists Used Textiles to Tell Stories?' spanning at least three cultures or eras. Which candidate lineup fulfills every requirement cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-curate-theme-timeline-show", title: "Connect a theme across time: show what you know",
     skillId: S_aivoArt8CurateThemeTimeline, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-curate-theme-timeline","rubric-cards","help-cards"],
@@ -611,10 +534,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' five-work timelines on 'Architecture and Sacred Light.' Timeline A progresses chronologically across Ancient Roman Pantheon oculus (c. 125 CE), Gothic stained glass at Sainte-Chapelle (1248), Safavid tilework domes in Isfahan (1619), Tadao Ando's 'Church of the Light' in Japan (1989), and Olafur Eliasson's light installation (2003), with captions linking light handling to each era's materials. Timeline B lists five photographs of Gothic cathedrals built in France around 1250. Why does Timeline A demonstrate thematic timeline curation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' five-work timelines on 'Architecture and Sacred Light.' Timeline A progresses chronologically across Ancient Roman Pantheon oculus (c. 125 CE), Gothic stained glass at Sainte-Chapelle (1248), Safavid tilework domes in Isfahan (1619), Tadao Ando's 'Church of the Light' in Japan (1989), and Olafur Eliasson's light installation (2003), with captions linking light handling to each era's materials. Timeline B lists five photographs of Gothic cathedrals built in France around 1250. Why does Timeline A demonstrate thematic timeline curation? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' five-work timelines on 'Architecture and Sacred Light.' Timeline A progresses chronologically across Ancient Roman Pantheon oculus (c. 125 CE), Gothic stained glass at Sainte-Chapelle (1248), Safavid tilework domes in Isfahan (1619), Tadao Ando's 'Church of the Light' in Japan (1989), and Olafur Eliasson's light installation (2003), with captions linking light handling to each era's materials. Timeline B lists five photographs of Gothic cathedrals built in France around 1250. Why does Timeline A demonstrate thematic timeline curation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful global art-history archive cards with dates, regions, and media, horizontal timeline rail, thematic inquiry prompt card, and wall-caption template on the desk, compare two students' five-work timelines on 'Architecture and Sacred Light.' Timeline A progresses chronologically across Ancient Roman Pantheon oculus (c. 125 CE), Gothic stained glass at Sainte-Chapelle (1248), Safavid tilework domes in Isfahan (1619), Tadao Ando's 'Church of the Light' in Japan (1989), and Olafur Eliasson's light installation (2003), with captions linking light handling to each era's materials. Timeline B lists five photographs of Gothic cathedrals built in France around 1250. Why does Timeline A demonstrate thematic timeline curation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-instruction", title: "Use proportion as an expressive choice: worked example",
     skillId: S_aivoArt8DistortProportionMeaning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning","steps"],
@@ -622,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Accurate observational proportion is a vital studio skill—and once you know how familiar proportions behave, deliberately exaggerating or shrinking them becomes a potent expressive tool. Unlike accidental drawing errors caused by careless measuring, intentional distortion bends scale to broadcast meaning: ancient royal reliefs enlarged rulers above attendants (hierarchical scale) to assert authority; Alberto Giacometti stretched human figures into paper-thin elongated bronze silhouettes to evoke existential fragility and isolation; enlarging a musician's hands while shrinking the surrounding room spotlights devotion to craft. Effective distortion reads unmistakably purposeful because every surrounding formal choice supports the altered message. Follow the worked example step by step; replay or pause any part before continuing.",
     "Accurate observational proportion is a vital studio skill—and once you know how familiar proportions behave, deliberately exaggerating or shrinking them becomes a potent expressive tool. Unlike accidental drawing errors caused by careless measuring, intentional distortion bends scale to broadcast meaning: ancient royal reliefs enlarged rulers above attendants (hierarchical scale) to assert authority; Alberto Giacometti stretched human figures into paper-thin elongated bronze silhouettes to evoke existential fragility and isolation; enlarging a musician's hands while shrinking the surrounding room spotlights devotion to craft. Effective distortion reads unmistakably purposeful because every surrounding formal choice supports the altered message. Listen or read along; use a key word, tap, or card when ready.",
-    "Accurate observational proportion is a vital studio skill—and once you know how familiar proportions behave, deliberately exaggerating or shrinking them becomes a potent expressive tool. Unlike accidental drawing errors caused by careless measuring, intentional distortion bends scale to broadcast meaning: ancient royal reliefs enlarged rulers above attendants (hierarchical scale) to assert authority; Alberto Giacometti stretched human figures into paper-thin elongated bronze silhouettes to evoke existential fragility and isolation; enlarging a musician's hands while shrinking the surrounding room spotlights devotion to craft. Effective distortion reads unmistakably purposeful because every surrounding formal choice supports the altered message. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) mirroring the lesson board while reading aloud; no response is required yet. Say: Accurate observational proportion is a vital studio skill—and once you know how familiar proportions behave, deliberately exaggerating or shrinking them becomes a potent expressive tool. Unlike accidental drawing errors caused by careless measuring, intentional distortion bends scale to broadcast meaning: ancient royal reliefs enlarged rulers above attendants (hierarchical scale) to assert authority; Alberto Giacometti stretched human figures into paper-thin elongated bronze silhouettes to evoke existential fragility and isolation; enlarging a musician's hands while shrinking the surrounding room spotlights devotion to craft. Effective distortion reads unmistakably purposeful because every surrounding formal choice supports the altered message.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-guided", title: "Use proportion as an expressive choice: guided practice",
     skillId: S_aivoArt8DistortProportionMeaning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning","steps"],
@@ -634,10 +553,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade sculptor wants to portray a tired commuter carrying the weight of an exhausting week, using intentional proportional distortion to communicate emotional burden. Which distortion aligns directly with that meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade sculptor wants to portray a tired commuter carrying the weight of an exhausting week, using intentional proportional distortion to communicate emotional burden. Which distortion aligns directly with that meaning? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade sculptor wants to portray a tired commuter carrying the weight of an exhausting week, using intentional proportional distortion to communicate emotional burden. Which distortion aligns directly with that meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, an eighth-grade sculptor wants to portray a tired commuter carrying the weight of an exhausting week, using intentional proportional distortion to communicate emotional burden. Which distortion aligns directly with that meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-independent", title: "Use proportion as an expressive choice: independent check",
     skillId: S_aivoArt8DistortProportionMeaning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning"],
@@ -647,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Comparing two portraits of a concert pianist: Portrait 1 uses realistic classical proportions throughout; Portrait 2 dramatically enlarges the pianist's arched hands across the glowing keyboard while shrinking the head and torso smoothly into shadowed background space. How does Portrait 2's proportional choice shift the meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing two portraits of a concert pianist: Portrait 1 uses realistic classical proportions throughout; Portrait 2 dramatically enlarges the pianist's arched hands across the glowing keyboard while shrinking the head and torso smoothly into shadowed background space. How does Portrait 2's proportional choice shift the meaning? Answer with a single key word, number, tap, or card choice.",
-    "Comparing two portraits of a concert pianist: Portrait 1 uses realistic classical proportions throughout; Portrait 2 dramatically enlarges the pianist's arched hands across the glowing keyboard while shrinking the head and torso smoothly into shadowed background space. How does Portrait 2's proportional choice shift the meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, comparing two portraits of a concert pianist: Portrait 1 uses realistic classical proportions throughout; Portrait 2 dramatically enlarges the pianist's arched hands across the glowing keyboard while shrinking the head and torso smoothly into shadowed background space. How does Portrait 2's proportional choice shift the meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-match", title: "Use proportion as an expressive choice: sort and match",
     skillId: S_aivoArt8DistortProportionMeaning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning"],
@@ -665,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Match each intentional proportional distortion to the expressive meaning it creates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each intentional proportional distortion to the expressive meaning it creates. Tap, slide, or name each matching pair.",
-    "Match each intentional proportional distortion to the expressive meaning it creates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, match each intentional proportional distortion to the expressive meaning it creates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-check", title: "Use proportion as an expressive choice: formative check",
     skillId: S_aivoArt8DistortProportionMeaning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning","rubric-cards"],
@@ -678,10 +591,8 @@ const activities: Activity[] = [
   }, [
     "How can a studio viewer usually distinguish deliberate expressive distortion from an unintended anatomical mistake in a middle-school artwork? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can a studio viewer usually distinguish deliberate expressive distortion from an unintended anatomical mistake in a middle-school artwork? Answer with a single key word, number, tap, or card choice.",
-    "How can a studio viewer usually distinguish deliberate expressive distortion from an unintended anatomical mistake in a middle-school artwork? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, how can a studio viewer usually distinguish deliberate expressive distortion from an unintended anatomical mistake in a middle-school artwork? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-reteach", title: "Use proportion as an expressive choice: another way in",
     skillId: S_aivoArt8DistortProportionMeaning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning","steps"],
@@ -689,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Think of proportion like the tuning pegs on a guitar: once you know standard tuning (natural observed proportions), twisting one peg deliberately creates an unforgettable dramatic chord—whereas slipping off pitch by accident just sounds out of tune. Ask yourself what emotional truth you want to spotlight about a familiar subject—vulnerability, overwhelming authority, obsessive focus, playful whimsy—then push one proportional relationship boldly enough that viewers immediately sense, 'The artist altered this on purpose to make me feel something exact.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of proportion like the tuning pegs on a guitar: once you know standard tuning (natural observed proportions), twisting one peg deliberately creates an unforgettable dramatic chord—whereas slipping off pitch by accident just sounds out of tune. Ask yourself what emotional truth you want to spotlight about a familiar subject—vulnerability, overwhelming authority, obsessive focus, playful whimsy—then push one proportional relationship boldly enough that viewers immediately sense, 'The artist altered this on purpose to make me feel something exact.' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of proportion like the tuning pegs on a guitar: once you know standard tuning (natural observed proportions), twisting one peg deliberately creates an unforgettable dramatic chord—whereas slipping off pitch by accident just sounds out of tune. Ask yourself what emotional truth you want to spotlight about a familiar subject—vulnerability, overwhelming authority, obsessive focus, playful whimsy—then push one proportional relationship boldly enough that viewers immediately sense, 'The artist altered this on purpose to make me feel something exact.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of proportion like the tuning pegs on a guitar: once you know standard tuning (natural observed proportions), twisting one peg deliberately creates an unforgettable dramatic chord—whereas slipping off pitch by accident just sounds out of tune. Ask yourself what emotional truth you want to spotlight about a familiar subject—vulnerability, overwhelming authority, obsessive focus, playful whimsy—then push one proportional relationship boldly enough that viewers immediately sense, 'The artist altered this on purpose to make me feel something exact.'",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-transfer", title: "Use proportion as an expressive choice: for a school newspaper editorial illustration",
     skillId: S_aivoArt8DistortProportionMeaning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -703,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "The school paper runs an opinion essay warning that smartphone notifications crowd out face-to-face lunch conversations. How can your editorial illustration use intentional proportional distortion to deliver that argument without a single caption? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school paper runs an opinion essay warning that smartphone notifications crowd out face-to-face lunch conversations. How can your editorial illustration use intentional proportional distortion to deliver that argument without a single caption? Answer with a single key word, number, tap, or card choice.",
-    "The school paper runs an opinion essay warning that smartphone notifications crowd out face-to-face lunch conversations. How can your editorial illustration use intentional proportional distortion to deliver that argument without a single caption? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, the school paper runs an opinion essay warning that smartphone notifications crowd out face-to-face lunch conversations. How can your editorial illustration use intentional proportional distortion to deliver that argument without a single caption? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-distort-proportion-meaning-show", title: "Use proportion as an expressive choice: show what you know",
     skillId: S_aivoArt8DistortProportionMeaning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-distort-proportion-meaning","rubric-cards","help-cards"],
@@ -717,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Review two student sculptures based on the subject 'A Guard Dog.' Piece A renders a faithful scale model of a golden retriever sitting politely. Piece B shrinks the dog's body into a tiny compact base while massively enlarging its alert pricked ears and watchful eyes facing the doorway, with an artist statement connecting the distortion to constant vigilance. Which evaluation accurately identifies how Piece B meets the Grade 8 target? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two student sculptures based on the subject 'A Guard Dog.' Piece A renders a faithful scale model of a golden retriever sitting politely. Piece B shrinks the dog's body into a tiny compact base while massively enlarging its alert pricked ears and watchful eyes facing the doorway, with an artist statement connecting the distortion to constant vigilance. Which evaluation accurately identifies how Piece B meets the Grade 8 target? Answer with a single key word, number, tap, or card choice.",
-    "Review two student sculptures based on the subject 'A Guard Dog.' Piece A renders a faithful scale model of a golden retriever sitting politely. Piece B shrinks the dog's body into a tiny compact base while massively enlarging its alert pricked ears and watchful eyes facing the doorway, with an artist statement connecting the distortion to constant vigilance. Which evaluation accurately identifies how Piece B meets the Grade 8 target? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional reference sketches, distorted thumbnail grid, tracing overlays, graphite and charcoal sticks, and comparative examples (El Greco, ancient hierarchical reliefs, Alberto Giacometti, editorial caricature) on the desk, review two student sculptures based on the subject 'A Guard Dog.' Piece A renders a faithful scale model of a golden retriever sitting politely. Piece B shrinks the dog's body into a tiny compact base while massively enlarging its alert pricked ears and watchful eyes facing the doorway, with an artist statement connecting the distortion to constant vigilance. Which evaluation accurately identifies how Piece B meets the Grade 8 target? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-instruction", title: "Guide an evidence-focused critique: worked example",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique","steps"],
@@ -729,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "Facilitating a productive small-group art critique is an active leadership skill, not simply watching classmates take random turns saying 'I like it.' An effective student facilitator opens by confirming the artist's stated goals and preferred questions, sequences discussion from visual description before jumping to advice, gently redirects vague praise ('cool!') or personal taste ('I hate green') back to concrete evidence visible in the work, and ensures quieter or non-speaking peers using written notes, sketches, or AAC cards hold equal floor space. Good facilitation protects psychological safety while raising analytical depth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Facilitating a productive small-group art critique is an active leadership skill, not simply watching classmates take random turns saying 'I like it.' An effective student facilitator opens by confirming the artist's stated goals and preferred questions, sequences discussion from visual description before jumping to advice, gently redirects vague praise ('cool!') or personal taste ('I hate green') back to concrete evidence visible in the work, and ensures quieter or non-speaking peers using written notes, sketches, or AAC cards hold equal floor space. Good facilitation protects psychological safety while raising analytical depth. Listen or read along; use a key word, tap, or card when ready.",
-    "Facilitating a productive small-group art critique is an active leadership skill, not simply watching classmates take random turns saying 'I like it.' An effective student facilitator opens by confirming the artist's stated goals and preferred questions, sequences discussion from visual description before jumping to advice, gently redirects vague praise ('cool!') or personal taste ('I hate green') back to concrete evidence visible in the work, and ensures quieter or non-speaking peers using written notes, sketches, or AAC cards hold equal floor space. Good facilitation protects psychological safety while raising analytical depth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Facilitating a productive small-group art critique is an active leadership skill, not simply watching classmates take random turns saying 'I like it.' An effective student facilitator opens by confirming the artist's stated goals and preferred questions, sequences discussion from visual description before jumping to advice, gently redirects vague praise ('cool!') or personal taste ('I hate green') back to concrete evidence visible in the work, and ensures quieter or non-speaking peers using written notes, sketches, or AAC cards hold equal floor space. Good facilitation protects psychological safety while raising analytical depth.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-guided", title: "Guide an evidence-focused critique: guided practice",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique","steps"],
@@ -742,10 +645,8 @@ const activities: Activity[] = [
   }, [
     "Read the Small-Group Critique Excerpt above. Which facilitator intervention best redirects Speakers 1 and 2 while opening equitable space for Speaker 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the Small-Group Critique Excerpt above. Which facilitator intervention best redirects Speakers 1 and 2 while opening equitable space for Speaker 3? Answer with a single key word, number, tap, or card choice.",
-    "Read the Small-Group Critique Excerpt above. Which facilitator intervention best redirects Speakers 1 and 2 while opening equitable space for Speaker 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, read the Small-Group Critique Excerpt above. Which facilitator intervention best redirects Speakers 1 and 2 while opening equitable space for Speaker 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-independent", title: "Guide an evidence-focused critique: independent check",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique"],
@@ -756,10 +657,8 @@ const activities: Activity[] = [
   }, [
     "During a small-group critique of a clay sculpture, one talkative student dominates four straight minutes listing six things they would sculpt differently if the piece were theirs. How should the facilitator steer the conversation back on track respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a small-group critique of a clay sculpture, one talkative student dominates four straight minutes listing six things they would sculpt differently if the piece were theirs. How should the facilitator steer the conversation back on track respectfully? Answer with a single key word, number, tap, or card choice.",
-    "During a small-group critique of a clay sculpture, one talkative student dominates four straight minutes listing six things they would sculpt differently if the piece were theirs. How should the facilitator steer the conversation back on track respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, during a small-group critique of a clay sculpture, one talkative student dominates four straight minutes listing six things they would sculpt differently if the piece were theirs. How should the facilitator steer the conversation back on track respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-match", title: "Guide an evidence-focused critique: sort and match",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique"],
@@ -775,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Match each common small-group critique snag to the facilitator prompt that resolves it constructively. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common small-group critique snag to the facilitator prompt that resolves it constructively. Tap, slide, or name each matching pair.",
-    "Match each common small-group critique snag to the facilitator prompt that resolves it constructively. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, match each common small-group critique snag to the facilitator prompt that resolves it constructively. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-check", title: "Guide an evidence-focused critique: formative check",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique","rubric-cards"],
@@ -789,10 +686,8 @@ const activities: Activity[] = [
   }, [
     "Why does starting a facilitated critique with the artist naming one specific question they want help with—such as 'Does the foreground figure separate clearly from the tiled floor?'—improve group focus? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does starting a facilitated critique with the artist naming one specific question they want help with—such as 'Does the foreground figure separate clearly from the tiled floor?'—improve group focus? Answer with a single key word, number, tap, or card choice.",
-    "Why does starting a facilitated critique with the artist naming one specific question they want help with—such as 'Does the foreground figure separate clearly from the tiled floor?'—improve group focus? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, why does starting a facilitated critique with the artist naming one specific question they want help with—such as 'Does the foreground figure separate clearly from the tiled floor?'—improve group focus? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-reteach", title: "Guide an evidence-focused critique: another way in",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique","steps"],
@@ -801,10 +696,8 @@ const activities: Activity[] = [
   }, [
     "Think of a critique facilitator like a skilled podcast moderator sitting at a round table with four thinkers. You are not the sole judge delivering verdicts—you are the host keeping the conversation sharp, generous, and anchored to visible proof. Whenever a remark floats too vague ('cool!'), ask 'Where do you see that?' Whenever it drifts into taste ('I hate purple'), anchor it back to the artist's goal. And keep scanning the table so speakers, writers, and AAC users alike all get unhurried space to contribute. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a critique facilitator like a skilled podcast moderator sitting at a round table with four thinkers. You are not the sole judge delivering verdicts—you are the host keeping the conversation sharp, generous, and anchored to visible proof. Whenever a remark floats too vague ('cool!'), ask 'Where do you see that?' Whenever it drifts into taste ('I hate purple'), anchor it back to the artist's goal. And keep scanning the table so speakers, writers, and AAC users alike all get unhurried space to contribute. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a critique facilitator like a skilled podcast moderator sitting at a round table with four thinkers. You are not the sole judge delivering verdicts—you are the host keeping the conversation sharp, generous, and anchored to visible proof. Whenever a remark floats too vague ('cool!'), ask 'Where do you see that?' Whenever it drifts into taste ('I hate purple'), anchor it back to the artist's goal. And keep scanning the table so speakers, writers, and AAC users alike all get unhurried space to contribute. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a critique facilitator like a skilled podcast moderator sitting at a round table with four thinkers. You are not the sole judge delivering verdicts—you are the host keeping the conversation sharp, generous, and anchored to visible proof. Whenever a remark floats too vague ('cool!'), ask 'Where do you see that?' Whenever it drifts into taste ('I hate purple'), anchor it back to the artist's goal. And keep scanning the table so speakers, writers, and AAC users alike all get unhurried space to contribute.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-transfer", title: "Guide an evidence-focused critique: in a peer design review for a school mural",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -816,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "You facilitate a four-student feedback huddle reviewing rough sketches for a hallway mural on community science. After two teammates say only 'I love it!' and 'Maybe make it brighter,' which facilitator move raises the group's visual evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You facilitate a four-student feedback huddle reviewing rough sketches for a hallway mural on community science. After two teammates say only 'I love it!' and 'Maybe make it brighter,' which facilitator move raises the group's visual evidence? Answer with a single key word, number, tap, or card choice.",
-    "You facilitate a four-student feedback huddle reviewing rough sketches for a hallway mural on community science. After two teammates say only 'I love it!' and 'Maybe make it brighter,' which facilitator move raises the group's visual evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, you facilitate a four-student feedback huddle reviewing rough sketches for a hallway mural on community science. After two teammates say only 'I love it!' and 'Maybe make it brighter,' which facilitator move raises the group's visual evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-facilitate-small-critique-show", title: "Guide an evidence-focused critique: show what you know",
     skillId: S_aivoArt8FacilitateSmallCritique, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-facilitate-small-critique","rubric-cards","help-cards"],
@@ -831,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two eighth-grade critique facilitators leading four-person tables. Facilitator A asks the artist's opening question, nudges vague praise toward concrete visual evidence ('Point to where the rhythm speeds up'), distinguishes taste comments calmly, and invites a quieter classmate to share written notes. Facilitator B reads their own three-minute personal opinion first and checks off participation without redirecting off-topic chatter. Why does Facilitator A model effective small-group facilitation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two eighth-grade critique facilitators leading four-person tables. Facilitator A asks the artist's opening question, nudges vague praise toward concrete visual evidence ('Point to where the rhythm speeds up'), distinguishes taste comments calmly, and invites a quieter classmate to share written notes. Facilitator B reads their own three-minute personal opinion first and checks off participation without redirecting off-topic chatter. Why does Facilitator A model effective small-group facilitation? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two eighth-grade critique facilitators leading four-person tables. Facilitator A asks the artist's opening question, nudges vague praise toward concrete visual evidence ('Point to where the rhythm speeds up'), distinguishes taste comments calmly, and invites a quieter classmate to share written notes. Facilitator B reads their own three-minute personal opinion first and checks off participation without redirecting off-topic chatter. Why does Facilitator A model effective small-group facilitation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-person critique protocol agenda (Describe -> Analyze -> Interpret -> Suggest), timer-free turn tokens, evidence-stem desk cards, AAC/written participation cards, and facilitator checklist on the desk, evaluate two eighth-grade critique facilitators leading four-person tables. Facilitator A asks the artist's opening question, nudges vague praise toward concrete visual evidence ('Point to where the rhythm speeds up'), distinguishes taste comments calmly, and invites a quieter classmate to share written notes. Facilitator B reads their own three-minute personal opinion first and checks off participation without redirecting off-topic chatter. Why does Facilitator A model effective small-group facilitation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-instruction", title: "Exaggerate distance through scale: worked example",
     skillId: S_aivoArt8JumpScaleDrama, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-jump-scale-drama","steps"],
@@ -842,10 +731,8 @@ const activities: Activity[] = [
   }, [
     "Standard balanced perspective creates calm, believable space—whereas an extreme scale jump between the nearest foreground form and the farthest distant element electrifies a composition with immediate cinematic drama. Pushing a tiny foreground object (like a hand reaching forward, a single wildflower, or a bicycle handlebar) huge and cropped boldly against the front picture plane while shrinking massive distant structures (mountains, skyscrapers, crowds) tiny far below plunges the viewer physically into the scene. Skipping much of the middle ground heightens vertigo, urgency, or awe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Standard balanced perspective creates calm, believable space—whereas an extreme scale jump between the nearest foreground form and the farthest distant element electrifies a composition with immediate cinematic drama. Pushing a tiny foreground object (like a hand reaching forward, a single wildflower, or a bicycle handlebar) huge and cropped boldly against the front picture plane while shrinking massive distant structures (mountains, skyscrapers, crowds) tiny far below plunges the viewer physically into the scene. Skipping much of the middle ground heightens vertigo, urgency, or awe. Listen or read along; use a key word, tap, or card when ready.",
-    "Standard balanced perspective creates calm, believable space—whereas an extreme scale jump between the nearest foreground form and the farthest distant element electrifies a composition with immediate cinematic drama. Pushing a tiny foreground object (like a hand reaching forward, a single wildflower, or a bicycle handlebar) huge and cropped boldly against the front picture plane while shrinking massive distant structures (mountains, skyscrapers, crowds) tiny far below plunges the viewer physically into the scene. Skipping much of the middle ground heightens vertigo, urgency, or awe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Standard balanced perspective creates calm, believable space—whereas an extreme scale jump between the nearest foreground form and the farthest distant element electrifies a composition with immediate cinematic drama. Pushing a tiny foreground object (like a hand reaching forward, a single wildflower, or a bicycle handlebar) huge and cropped boldly against the front picture plane while shrinking massive distant structures (mountains, skyscrapers, crowds) tiny far below plunges the viewer physically into the scene. Skipping much of the middle ground heightens vertigo, urgency, or awe.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-guided", title: "Exaggerate distance through scale: guided practice",
     skillId: S_aivoArt8JumpScaleDrama, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-jump-scale-drama","steps"],
@@ -854,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "You want to illustrate a rock climber pausing near the summit of a sheer cliff to dramatize breathtaking height and open air. Which scale arrangement exploits an extreme near-to-far jump most powerfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to illustrate a rock climber pausing near the summit of a sheer cliff to dramatize breathtaking height and open air. Which scale arrangement exploits an extreme near-to-far jump most powerfully? Answer with a single key word, number, tap, or card choice.",
-    "You want to illustrate a rock climber pausing near the summit of a sheer cliff to dramatize breathtaking height and open air. Which scale arrangement exploits an extreme near-to-far jump most powerfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, you want to illustrate a rock climber pausing near the summit of a sheer cliff to dramatize breathtaking height and open air. Which scale arrangement exploits an extreme near-to-far jump most powerfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-independent", title: "Exaggerate distance through scale: independent check",
     skillId: S_aivoArt8JumpScaleDrama, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-jump-scale-drama"],
@@ -867,10 +752,8 @@ const activities: Activity[] = [
   }, [
     "In Katsushika Hokusai's famous woodblock compositions—and modern cinema wide-angle shots—an enormous foreground barrel hoop, wave crest, or tree branch frames a tiny distant mountain peak cleanly across open space. Why does minimizing gradual middle-ground steps intensify spatial drama? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Katsushika Hokusai's famous woodblock compositions—and modern cinema wide-angle shots—an enormous foreground barrel hoop, wave crest, or tree branch frames a tiny distant mountain peak cleanly across open space. Why does minimizing gradual middle-ground steps intensify spatial drama? Answer with a single key word, number, tap, or card choice.",
-    "In Katsushika Hokusai's famous woodblock compositions—and modern cinema wide-angle shots—an enormous foreground barrel hoop, wave crest, or tree branch frames a tiny distant mountain peak cleanly across open space. Why does minimizing gradual middle-ground steps intensify spatial drama? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, in Katsushika Hokusai's famous woodblock compositions—and modern cinema wide-angle shots—an enormous foreground barrel hoop, wave crest, or tree branch frames a tiny distant mountain peak cleanly across open space. Why does minimizing gradual middle-ground steps intensify spatial drama? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-match", title: "Exaggerate distance through scale: sort and match",
     skillId: S_aivoArt8JumpScaleDrama, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-jump-scale-drama"],
@@ -885,10 +768,8 @@ const activities: Activity[] = [
   }, [
     "Match each compositional scale setup to the spatial impact it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each compositional scale setup to the spatial impact it produces. Tap, slide, or name each matching pair.",
-    "Match each compositional scale setup to the spatial impact it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, match each compositional scale setup to the spatial impact it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-check", title: "Exaggerate distance through scale: formative check",
     skillId: S_aivoArt8JumpScaleDrama, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-jump-scale-drama","rubric-cards"],
@@ -898,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "A student tries to dramatize a crowded city marathon by drawing a runner's shoe large in the foreground and distant skyscrapers behind, yet makes the shoe only twenty percent taller than the skyscrapers and leaves a thick band of neutral sidewalks between them. What revision unleashes true extreme scale drama? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tries to dramatize a crowded city marathon by drawing a runner's shoe large in the foreground and distant skyscrapers behind, yet makes the shoe only twenty percent taller than the skyscrapers and leaves a thick band of neutral sidewalks between them. What revision unleashes true extreme scale drama? Answer with a single key word, number, tap, or card choice.",
-    "A student tries to dramatize a crowded city marathon by drawing a runner's shoe large in the foreground and distant skyscrapers behind, yet makes the shoe only twenty percent taller than the skyscrapers and leaves a thick band of neutral sidewalks between them. What revision unleashes true extreme scale drama? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, a student tries to dramatize a crowded city marathon by drawing a runner's shoe large in the foreground and distant skyscrapers behind, yet makes the shoe only twenty percent taller than the skyscrapers and leaves a thick band of neutral sidewalks between them. What revision unleashes true extreme scale drama? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-reteach", title: "Exaggerate distance through scale: another way in",
     skillId: S_aivoArt8JumpScaleDrama, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-jump-scale-drama","steps"],
@@ -909,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Think of an extreme scale jump like looking through a camera held two inches from a dandelion while an entire city skyline stretches across the horizon behind it. Your brain knows a city tower is thousands of times bigger than a flower, yet because the flower looms huge right at your nose—filling half the frame and cropping boldly off the edge—while the skyscrapers shrink to tiny toothpicks in the distance, the leap of space hits you viscerally. Commit boldly to BOTH extremes: push near forms huge and sharp, and pull far forms miniature and atmospheric. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an extreme scale jump like looking through a camera held two inches from a dandelion while an entire city skyline stretches across the horizon behind it. Your brain knows a city tower is thousands of times bigger than a flower, yet because the flower looms huge right at your nose—filling half the frame and cropping boldly off the edge—while the skyscrapers shrink to tiny toothpicks in the distance, the leap of space hits you viscerally. Commit boldly to BOTH extremes: push near forms huge and sharp, and pull far forms miniature and atmospheric. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an extreme scale jump like looking through a camera held two inches from a dandelion while an entire city skyline stretches across the horizon behind it. Your brain knows a city tower is thousands of times bigger than a flower, yet because the flower looms huge right at your nose—filling half the frame and cropping boldly off the edge—while the skyscrapers shrink to tiny toothpicks in the distance, the leap of space hits you viscerally. Commit boldly to BOTH extremes: push near forms huge and sharp, and pull far forms miniature and atmospheric. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an extreme scale jump like looking through a camera held two inches from a dandelion while an entire city skyline stretches across the horizon behind it. Your brain knows a city tower is thousands of times bigger than a flower, yet because the flower looms huge right at your nose—filling half the frame and cropping boldly off the edge—while the skyscrapers shrink to tiny toothpicks in the distance, the leap of space hits you viscerally. Commit boldly to BOTH extremes: push near forms huge and sharp, and pull far forms miniature and atmospheric.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-transfer", title: "Exaggerate distance through scale: for a graphic novel cover illustration",
     skillId: S_aivoArt8JumpScaleDrama, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -923,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "You sketch the cover of an adventure story about a lone kayaker crossing a vast glacial bay. How can an extreme foreground-to-background scale jump grab readers instantly on a crowded bookshelf? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You sketch the cover of an adventure story about a lone kayaker crossing a vast glacial bay. How can an extreme foreground-to-background scale jump grab readers instantly on a crowded bookshelf? Answer with a single key word, number, tap, or card choice.",
-    "You sketch the cover of an adventure story about a lone kayaker crossing a vast glacial bay. How can an extreme foreground-to-background scale jump grab readers instantly on a crowded bookshelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, you sketch the cover of an adventure story about a lone kayaker crossing a vast glacial bay. How can an extreme foreground-to-background scale jump grab readers instantly on a crowded bookshelf? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-jump-scale-drama-show", title: "Exaggerate distance through scale: show what you know",
     skillId: S_aivoArt8JumpScaleDrama, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-jump-scale-drama","rubric-cards","help-cards"],
@@ -937,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Compare two ink landscapes of a desert canyon trail. Drawing 1 places an enormous, sharply textured prickly-pear paddle cropping across the left foreground edge while tiny switchback hikers wind far down a pale miniature canyon floor below. Drawing 2 places medium-sized cacti, medium rocks, and medium hikers spaced politely at gradual steps across the sheet. Which critique explains why Drawing 1 creates stronger spatial drama? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two ink landscapes of a desert canyon trail. Drawing 1 places an enormous, sharply textured prickly-pear paddle cropping across the left foreground edge while tiny switchback hikers wind far down a pale miniature canyon floor below. Drawing 2 places medium-sized cacti, medium rocks, and medium hikers spaced politely at gradual steps across the sheet. Which critique explains why Drawing 1 creates stronger spatial drama? Answer with a single key word, number, tap, or card choice.",
-    "Compare two ink landscapes of a desert canyon trail. Drawing 1 places an enormous, sharply textured prickly-pear paddle cropping across the left foreground edge while tiny switchback hikers wind far down a pale miniature canyon floor below. Drawing 2 places medium-sized cacti, medium rocks, and medium hikers spaced politely at gradual steps across the sheet. Which critique explains why Drawing 1 creates stronger spatial drama? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful wide-angle reference photographs, viewfinder frame, graphite pencils, ink pens, foreground-background scale contrast thumbnails, and tracing revision sheets on the desk, compare two ink landscapes of a desert canyon trail. Drawing 1 places an enormous, sharply textured prickly-pear paddle cropping across the left foreground edge while tiny switchback hikers wind far down a pale miniature canyon floor below. Drawing 2 places medium-sized cacti, medium rocks, and medium hikers spaced politely at gradual steps across the sheet. Which critique explains why Drawing 1 creates stronger spatial drama? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-instruction", title: "Direct a complete studio process: worked example",
     skillId: S_aivoArt8ManageMultistepProcess, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-manage-multistep-process","steps"],
@@ -948,10 +821,8 @@ const activities: Activity[] = [
   }, [
     "Complex studio media—such as pulling a registered multi-stage relief print edition or taking a hand-built ceramic vessel from wet clay through drying, bisque firing, glazing, and glaze firing—cannot be improvised in one sitting. Independently directing a multi-step process requires tracking irreversible stage gates: in ceramics, wet greenware must dry bone-dry before bisque firing, glazed bases must be wiped dry-foot before kiln loading so molten glaze never fuses the pot to the shelf; in printmaking, blocks must be proofed, registration locked, editions pulled cleanly, prints dried flat on racks, and editions signed/numbered after curing. Managing each stage thoughtfully protects weeks of studio labor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex studio media—such as pulling a registered multi-stage relief print edition or taking a hand-built ceramic vessel from wet clay through drying, bisque firing, glazing, and glaze firing—cannot be improvised in one sitting. Independently directing a multi-step process requires tracking irreversible stage gates: in ceramics, wet greenware must dry bone-dry before bisque firing, glazed bases must be wiped dry-foot before kiln loading so molten glaze never fuses the pot to the shelf; in printmaking, blocks must be proofed, registration locked, editions pulled cleanly, prints dried flat on racks, and editions signed/numbered after curing. Managing each stage thoughtfully protects weeks of studio labor. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex studio media—such as pulling a registered multi-stage relief print edition or taking a hand-built ceramic vessel from wet clay through drying, bisque firing, glazing, and glaze firing—cannot be improvised in one sitting. Independently directing a multi-step process requires tracking irreversible stage gates: in ceramics, wet greenware must dry bone-dry before bisque firing, glazed bases must be wiped dry-foot before kiln loading so molten glaze never fuses the pot to the shelf; in printmaking, blocks must be proofed, registration locked, editions pulled cleanly, prints dried flat on racks, and editions signed/numbered after curing. Managing each stage thoughtfully protects weeks of studio labor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Complex studio media—such as pulling a registered multi-stage relief print edition or taking a hand-built ceramic vessel from wet clay through drying, bisque firing, glazing, and glaze firing—cannot be improvised in one sitting. Independently directing a multi-step process requires tracking irreversible stage gates: in ceramics, wet greenware must dry bone-dry before bisque firing, glazed bases must be wiped dry-foot before kiln loading so molten glaze never fuses the pot to the shelf; in printmaking, blocks must be proofed, registration locked, editions pulled cleanly, prints dried flat on racks, and editions signed/numbered after curing. Managing each stage thoughtfully protects weeks of studio labor.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-guided", title: "Direct a complete studio process: guided practice",
     skillId: S_aivoArt8ManageMultistepProcess, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-manage-multistep-process","steps"],
@@ -960,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "A student managing an independent ceramic bowl project reaches the glazing stage after bisque firing. Eager to finish, they dip the entire bowl—including the flat bottom foot—into glossy cobalt glaze and carry it directly to the glaze-firing shelf without wiping the base. What process step did they overlook, and why does it matter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student managing an independent ceramic bowl project reaches the glazing stage after bisque firing. Eager to finish, they dip the entire bowl—including the flat bottom foot—into glossy cobalt glaze and carry it directly to the glaze-firing shelf without wiping the base. What process step did they overlook, and why does it matter? Answer with a single key word, number, tap, or card choice.",
-    "A student managing an independent ceramic bowl project reaches the glazing stage after bisque firing. Eager to finish, they dip the entire bowl—including the flat bottom foot—into glossy cobalt glaze and carry it directly to the glaze-firing shelf without wiping the base. What process step did they overlook, and why does it matter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, a student managing an independent ceramic bowl project reaches the glazing stage after bisque firing. Eager to finish, they dip the entire bowl—including the flat bottom foot—into glossy cobalt glaze and carry it directly to the glaze-firing shelf without wiping the base. What process step did they overlook, and why does it matter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-independent", title: "Direct a complete studio process: independent check",
     skillId: S_aivoArt8ManageMultistepProcess, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-manage-multistep-process"],
@@ -973,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "You are independently running a two-color reduction linocut edition of six prints (light ochre layer first, dark indigo layer carved and printed second over the exact same sheets). Why must you pull ALL six light-ochre prints—plus two extra test sheets—before carving away the ochre areas for the dark indigo pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are independently running a two-color reduction linocut edition of six prints (light ochre layer first, dark indigo layer carved and printed second over the exact same sheets). Why must you pull ALL six light-ochre prints—plus two extra test sheets—before carving away the ochre areas for the dark indigo pass? Answer with a single key word, number, tap, or card choice.",
-    "You are independently running a two-color reduction linocut edition of six prints (light ochre layer first, dark indigo layer carved and printed second over the exact same sheets). Why must you pull ALL six light-ochre prints—plus two extra test sheets—before carving away the ochre areas for the dark indigo pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, you are independently running a two-color reduction linocut edition of six prints (light ochre layer first, dark indigo layer carved and printed second over the exact same sheets). Why must you pull ALL six light-ochre prints—plus two extra test sheets—before carving away the ochre areas for the dark indigo pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-match", title: "Direct a complete studio process: sort and match",
     skillId: S_aivoArt8ManageMultistepProcess, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-manage-multistep-process"],
@@ -991,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Match each studio stage in a ceramic fired-vessel workflow to its exact sequence role and readiness condition. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each studio stage in a ceramic fired-vessel workflow to its exact sequence role and readiness condition. Tap, slide, or name each matching pair.",
-    "Match each studio stage in a ceramic fired-vessel workflow to its exact sequence role and readiness condition. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, match each studio stage in a ceramic fired-vessel workflow to its exact sequence role and readiness condition. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-check", title: "Direct a complete studio process: formative check",
     skillId: S_aivoArt8ManageMultistepProcess, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-manage-multistep-process","rubric-cards"],
@@ -1004,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "During an independent printmaking edition, Maya logs each step on her studio tracker: (1) carved block proofed and revised, (2) taped registration jig verified, (3) eight impressions pulled cleanly to drying rack, (4) ink slab and brayer cleaned thoroughly, (5) six consistent dry prints curated, titled, signed, and numbered in pencil. Why did Maya pull eight impressions for a final edition of six? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an independent printmaking edition, Maya logs each step on her studio tracker: (1) carved block proofed and revised, (2) taped registration jig verified, (3) eight impressions pulled cleanly to drying rack, (4) ink slab and brayer cleaned thoroughly, (5) six consistent dry prints curated, titled, signed, and numbered in pencil. Why did Maya pull eight impressions for a final edition of six? Answer with a single key word, number, tap, or card choice.",
-    "During an independent printmaking edition, Maya logs each step on her studio tracker: (1) carved block proofed and revised, (2) taped registration jig verified, (3) eight impressions pulled cleanly to drying rack, (4) ink slab and brayer cleaned thoroughly, (5) six consistent dry prints curated, titled, signed, and numbered in pencil. Why did Maya pull eight impressions for a final edition of six? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, during an independent printmaking edition, Maya logs each step on her studio tracker: (1) carved block proofed and revised, (2) taped registration jig verified, (3) eight impressions pulled cleanly to drying rack, (4) ink slab and brayer cleaned thoroughly, (5) six consistent dry prints curated, titled, signed, and numbered in pencil. Why did Maya pull eight impressions for a final edition of six? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-reteach", title: "Direct a complete studio process: another way in",
     skillId: S_aivoArt8ManageMultistepProcess, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-manage-multistep-process","steps"],
@@ -1015,10 +878,8 @@ const activities: Activity[] = [
   }, [
     "Think of directing a multi-step studio process like running a flight pre-launch checklist—skipping step 2 cannot always be undone once step 4 fires. Whether you are guiding clay through leather-hard -> bone-dry -> bisque -> dry-footed glaze fire, or guiding a print edition through proof -> registration -> clean pulls -> flat drying -> signing/numbering, map every irreversible gate upfront, verify readiness before crossing each boundary, and care for shared tools between sessions so your work—and your studio—runs like clockwork. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of directing a multi-step studio process like running a flight pre-launch checklist—skipping step 2 cannot always be undone once step 4 fires. Whether you are guiding clay through leather-hard -> bone-dry -> bisque -> dry-footed glaze fire, or guiding a print edition through proof -> registration -> clean pulls -> flat drying -> signing/numbering, map every irreversible gate upfront, verify readiness before crossing each boundary, and care for shared tools between sessions so your work—and your studio—runs like clockwork. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of directing a multi-step studio process like running a flight pre-launch checklist—skipping step 2 cannot always be undone once step 4 fires. Whether you are guiding clay through leather-hard -> bone-dry -> bisque -> dry-footed glaze fire, or guiding a print edition through proof -> registration -> clean pulls -> flat drying -> signing/numbering, map every irreversible gate upfront, verify readiness before crossing each boundary, and care for shared tools between sessions so your work—and your studio—runs like clockwork. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Think of directing a multi-step studio process like running a flight pre-launch checklist—skipping step 2 cannot always be undone once step 4 fires. Whether you are guiding clay through leather-hard -> bone-dry -> bisque -> dry-footed glaze fire, or guiding a print edition through proof -> registration -> clean pulls -> flat drying -> signing/numbering, map every irreversible gate upfront, verify readiness before crossing each boundary, and care for shared tools between sessions so your work—and your studio—runs like clockwork.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-transfer", title: "Direct a complete studio process: when producing a handmade stitched zine run",
     skillId: S_aivoArt8ManageMultistepProcess, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1029,10 +890,8 @@ const activities: Activity[] = [
   }, [
     "You independently direct a ten-copy hand-bound artist zine combining relief-printed covers with folded interior ink pages. Which stage sequence prevents smudged spreads and misaligned pages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You independently direct a ten-copy hand-bound artist zine combining relief-printed covers with folded interior ink pages. Which stage sequence prevents smudged spreads and misaligned pages? Answer with a single key word, number, tap, or card choice.",
-    "You independently direct a ten-copy hand-bound artist zine combining relief-printed covers with folded interior ink pages. Which stage sequence prevents smudged spreads and misaligned pages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, you independently direct a ten-copy hand-bound artist zine combining relief-printed covers with folded interior ink pages. Which stage sequence prevents smudged spreads and misaligned pages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-manage-multistep-process-show", title: "Direct a complete studio process: show what you know",
     skillId: S_aivoArt8ManageMultistepProcess, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-manage-multistep-process","rubric-cards","help-cards"],
@@ -1043,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two eighth graders' independent ceramic process logs. Student A tracked balanced wall thickness, scored/slipped leather-hard attachments, slow covered drying until completely bone-dry before bisque, three even glaze coats with a wiped dry-foot base, and clean tool storage—producing an intact finished mug. Student B rushed a damp clay piece straight toward the bisque cart, left stray glaze drips on the bottom foot, and needed emergency teacher rescue at every gate. What distinguishes Student A's studio management? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two eighth graders' independent ceramic process logs. Student A tracked balanced wall thickness, scored/slipped leather-hard attachments, slow covered drying until completely bone-dry before bisque, three even glaze coats with a wiped dry-foot base, and clean tool storage—producing an intact finished mug. Student B rushed a damp clay piece straight toward the bisque cart, left stray glaze drips on the bottom foot, and needed emergency teacher rescue at every gate. What distinguishes Student A's studio management? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two eighth graders' independent ceramic process logs. Student A tracked balanced wall thickness, scored/slipped leather-hard attachments, slow covered drying until completely bone-dry before bisque, three even glaze coats with a wiped dry-foot base, and clean tool storage—producing an intact finished mug. Student B rushed a damp clay piece straight toward the bisque cart, left stray glaze drips on the bottom foot, and needed emergency teacher rescue at every gate. What distinguishes Student A's studio management? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-stage studio process checklist (e.g., ceramic bisque-glaze workflow or multi-color reduction print log), drying/firing stage tags, registration tools, tool-care checklist, and independent studio tracker on the desk, inspect two eighth graders' independent ceramic process logs. Student A tracked balanced wall thickness, scored/slipped leather-hard attachments, slow covered drying until completely bone-dry before bisque, three even glaze coats with a wiped dry-foot base, and clean tool storage—producing an intact finished mug. Student B rushed a damp clay piece straight toward the bisque cart, left stray glaze drips on the bottom foot, and needed emergency teacher rescue at every gate. What distinguishes Student A's studio management? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-instruction", title: "Reveal a crop's interpretive effect: worked example",
     skillId: S_aivoArt8RecropShiftMeaning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning","steps"],
@@ -1054,10 +911,8 @@ const activities: Activity[] = [
   }, [
     "What an artist chooses to exclude outside the border shapes meaning just as powerfully as what sits inside it. Placing two L-shaped cropping brackets over a single photograph or historical painting reveals how radically framing rewrites the story: a wide full frame establishes social context and environment; a tight vertical close-up on two hands or one facial expression shifts the narrative into private psychological intensity; an off-center asymmetrical crop leaving empty shadowed space ahead of a figure builds suspense or loneliness. Comparing three distinct crops of one master image proves that framing is an active act of interpretation. Follow the worked example step by step; replay or pause any part before continuing.",
     "What an artist chooses to exclude outside the border shapes meaning just as powerfully as what sits inside it. Placing two L-shaped cropping brackets over a single photograph or historical painting reveals how radically framing rewrites the story: a wide full frame establishes social context and environment; a tight vertical close-up on two hands or one facial expression shifts the narrative into private psychological intensity; an off-center asymmetrical crop leaving empty shadowed space ahead of a figure builds suspense or loneliness. Comparing three distinct crops of one master image proves that framing is an active act of interpretation. Listen or read along; use a key word, tap, or card when ready.",
-    "What an artist chooses to exclude outside the border shapes meaning just as powerfully as what sits inside it. Placing two L-shaped cropping brackets over a single photograph or historical painting reveals how radically framing rewrites the story: a wide full frame establishes social context and environment; a tight vertical close-up on two hands or one facial expression shifts the narrative into private psychological intensity; an off-center asymmetrical crop leaving empty shadowed space ahead of a figure builds suspense or loneliness. Comparing three distinct crops of one master image proves that framing is an active act of interpretation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart mirroring the lesson board while reading aloud; no response is required yet. Say: What an artist chooses to exclude outside the border shapes meaning just as powerfully as what sits inside it. Placing two L-shaped cropping brackets over a single photograph or historical painting reveals how radically framing rewrites the story: a wide full frame establishes social context and environment; a tight vertical close-up on two hands or one facial expression shifts the narrative into private psychological intensity; an off-center asymmetrical crop leaving empty shadowed space ahead of a figure builds suspense or loneliness. Comparing three distinct crops of one master image proves that framing is an active act of interpretation.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-guided", title: "Reveal a crop's interpretive effect: guided practice",
     skillId: S_aivoArt8RecropShiftMeaning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning","steps"],
@@ -1066,10 +921,8 @@ const activities: Activity[] = [
   }, [
     "You hold a master photograph of a crowded train platform where a young traveler stands holding a worn suitcase, smiling faintly while waving toward a departing conductor amidst bustling commuters. You test three crops with L-brackets: Crop 1 keeps the full bustling station; Crop 2 isolates tightly strictly on the traveler's clenched hand gripping the battered suitcase handle; Crop 3 frames the traveler far left staring across an empty stretch of steel tracks on the right. How does Crop 2 transform the meaning compared with Crop 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hold a master photograph of a crowded train platform where a young traveler stands holding a worn suitcase, smiling faintly while waving toward a departing conductor amidst bustling commuters. You test three crops with L-brackets: Crop 1 keeps the full bustling station; Crop 2 isolates tightly strictly on the traveler's clenched hand gripping the battered suitcase handle; Crop 3 frames the traveler far left staring across an empty stretch of steel tracks on the right. How does Crop 2 transform the meaning compared with Crop 1? Answer with a single key word, number, tap, or card choice.",
-    "You hold a master photograph of a crowded train platform where a young traveler stands holding a worn suitcase, smiling faintly while waving toward a departing conductor amidst bustling commuters. You test three crops with L-brackets: Crop 1 keeps the full bustling station; Crop 2 isolates tightly strictly on the traveler's clenched hand gripping the battered suitcase handle; Crop 3 frames the traveler far left staring across an empty stretch of steel tracks on the right. How does Crop 2 transform the meaning compared with Crop 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, you hold a master photograph of a crowded train platform where a young traveler stands holding a worn suitcase, smiling faintly while waving toward a departing conductor amidst bustling commuters. You test three crops with L-brackets: Crop 1 keeps the full bustling station; Crop 2 isolates tightly strictly on the traveler's clenched hand gripping the battered suitcase handle; Crop 3 frames the traveler far left staring across an empty stretch of steel tracks on the right. How does Crop 2 transform the meaning compared with Crop 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-independent", title: "Reveal a crop's interpretive effect: independent check",
     skillId: S_aivoArt8RecropShiftMeaning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning"],
@@ -1079,10 +932,8 @@ const activities: Activity[] = [
   }, [
     "Studying Pieter Bruegel's sprawling genre painting of a bustling winter village, a student uses L-brackets to isolate solely one tiny dark figure trudging alone across an empty frozen pond in the upper corner. What interpretive shift does this radical crop demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Studying Pieter Bruegel's sprawling genre painting of a bustling winter village, a student uses L-brackets to isolate solely one tiny dark figure trudging alone across an empty frozen pond in the upper corner. What interpretive shift does this radical crop demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Studying Pieter Bruegel's sprawling genre painting of a bustling winter village, a student uses L-brackets to isolate solely one tiny dark figure trudging alone across an empty frozen pond in the upper corner. What interpretive shift does this radical crop demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, studying Pieter Bruegel's sprawling genre painting of a bustling winter village, a student uses L-brackets to isolate solely one tiny dark figure trudging alone across an empty frozen pond in the upper corner. What interpretive shift does this radical crop demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-match", title: "Reveal a crop's interpretive effect: sort and match",
     skillId: S_aivoArt8RecropShiftMeaning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning"],
@@ -1097,10 +948,8 @@ const activities: Activity[] = [
   }, [
     "Match each cropping strategy applied to one source photograph of a busy street musician to the story shift it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cropping strategy applied to one source photograph of a busy street musician to the story shift it produces. Tap, slide, or name each matching pair.",
-    "Match each cropping strategy applied to one source photograph of a busy street musician to the story shift it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, match each cropping strategy applied to one source photograph of a busy street musician to the story shift it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-check", title: "Reveal a crop's interpretive effect: formative check",
     skillId: S_aivoArt8RecropShiftMeaning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning","rubric-cards"],
@@ -1110,10 +959,8 @@ const activities: Activity[] = [
   }, [
     "Why does testing three genuinely contrasting crops—varying scale (wide vs. tight), orientation (tall vertical vs. wide panoramic), and focal placement—teach more than trimming three nearly identical rectangles around the center subject? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does testing three genuinely contrasting crops—varying scale (wide vs. tight), orientation (tall vertical vs. wide panoramic), and focal placement—teach more than trimming three nearly identical rectangles around the center subject? Answer with a single key word, number, tap, or card choice.",
-    "Why does testing three genuinely contrasting crops—varying scale (wide vs. tight), orientation (tall vertical vs. wide panoramic), and focal placement—teach more than trimming three nearly identical rectangles around the center subject? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, why does testing three genuinely contrasting crops—varying scale (wide vs. tight), orientation (tall vertical vs. wide panoramic), and focal placement—teach more than trimming three nearly identical rectangles around the center subject? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-reteach", title: "Reveal a crop's interpretive effect: another way in",
     skillId: S_aivoArt8RecropShiftMeaning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning","steps"],
@@ -1121,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Think of your two L-shaped cropping brackets like a film editor's camera lens sliding across a single stage play. Pull wide and the audience reads the whole social setting; zoom tight onto trembling hands and the exact same moment turns suspenseful; slide the actor to the extreme left edge facing vast empty shadow and suddenly the play feels lonely or uncertain. Whenever you test three distinct crops on one image, ask: 'What clues did I hide outside the cardboard frame—and what brand-new story took over inside it?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your two L-shaped cropping brackets like a film editor's camera lens sliding across a single stage play. Pull wide and the audience reads the whole social setting; zoom tight onto trembling hands and the exact same moment turns suspenseful; slide the actor to the extreme left edge facing vast empty shadow and suddenly the play feels lonely or uncertain. Whenever you test three distinct crops on one image, ask: 'What clues did I hide outside the cardboard frame—and what brand-new story took over inside it?' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your two L-shaped cropping brackets like a film editor's camera lens sliding across a single stage play. Pull wide and the audience reads the whole social setting; zoom tight onto trembling hands and the exact same moment turns suspenseful; slide the actor to the extreme left edge facing vast empty shadow and suddenly the play feels lonely or uncertain. Whenever you test three distinct crops on one image, ask: 'What clues did I hide outside the cardboard frame—and what brand-new story took over inside it?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your two L-shaped cropping brackets like a film editor's camera lens sliding across a single stage play. Pull wide and the audience reads the whole social setting; zoom tight onto trembling hands and the exact same moment turns suspenseful; slide the actor to the extreme left edge facing vast empty shadow and suddenly the play feels lonely or uncertain. Whenever you test three distinct crops on one image, ask: 'What clues did I hide outside the cardboard frame—and what brand-new story took over inside it?'",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-transfer", title: "Reveal a crop's interpretive effect: when editing school journalism photographs",
     skillId: S_aivoArt8RecropShiftMeaning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1135,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "A classmate submits a single wide photo of a muddy varsity soccer match for two different school-paper sections: the Sports front page (emphasizing team strategy across the field) and a Personal Profile feature (spotlighting the goalkeeper's grit). How can purposeful cropping serve both stories honestly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate submits a single wide photo of a muddy varsity soccer match for two different school-paper sections: the Sports front page (emphasizing team strategy across the field) and a Personal Profile feature (spotlighting the goalkeeper's grit). How can purposeful cropping serve both stories honestly? Answer with a single key word, number, tap, or card choice.",
-    "A classmate submits a single wide photo of a muddy varsity soccer match for two different school-paper sections: the Sports front page (emphasizing team strategy across the field) and a Personal Profile feature (spotlighting the goalkeeper's grit). How can purposeful cropping serve both stories honestly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, a classmate submits a single wide photo of a muddy varsity soccer match for two different school-paper sections: the Sports front page (emphasizing team strategy across the field) and a Personal Profile feature (spotlighting the goalkeeper's grit). How can purposeful cropping serve both stories honestly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-recrop-shift-meaning-show", title: "Reveal a crop's interpretive effect: show what you know",
     skillId: S_aivoArt8RecropShiftMeaning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-recrop-shift-meaning","rubric-cards","help-cards"],
@@ -1149,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate a student's three-crop study made from one documentary photograph of a community garden harvest. Crop A (wide horizontal) highlights collaborative rows of neighbors passing baskets; Crop B (tight close-up on soil-dusted hands cradling ripe tomatoes) celebrates earthy abundance and tenderness; Crop C (asymmetrical tall vertical framing one quiet gardener against towering apartment windows) contrasts small urban greenery with dense city scale. Why does this study achieve mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate a student's three-crop study made from one documentary photograph of a community garden harvest. Crop A (wide horizontal) highlights collaborative rows of neighbors passing baskets; Crop B (tight close-up on soil-dusted hands cradling ripe tomatoes) celebrates earthy abundance and tenderness; Crop C (asymmetrical tall vertical framing one quiet gardener against towering apartment windows) contrasts small urban greenery with dense city scale. Why does this study achieve mastery? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate a student's three-crop study made from one documentary photograph of a community garden harvest. Crop A (wide horizontal) highlights collaborative rows of neighbors passing baskets; Crop B (tight close-up on soil-dusted hands cradling ripe tomatoes) celebrates earthy abundance and tenderness; Crop C (asymmetrical tall vertical framing one quiet gardener against towering apartment windows) contrasts small urban greenery with dense city scale. Why does this study achieve mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pair of cardboard L-shaped cropping viewfinders, high-resolution master photograph or classical painting print (three identical copies), mounting board, and three-crop narrative comparison chart on the desk, evaluate a student's three-crop study made from one documentary photograph of a community garden harvest. Crop A (wide horizontal) highlights collaborative rows of neighbors passing baskets; Crop B (tight close-up on soil-dusted hands cradling ripe tomatoes) celebrates earthy abundance and tenderness; Crop C (asymmetrical tall vertical framing one quiet gardener against towering apartment windows) contrasts small urban greenery with dense city scale. Why does this study achieve mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-instruction", title: "Reconstruct another work's color plan: worked example",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette","steps"],
@@ -1161,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Color schemes in memorable artworks and persuasive advertisements rarely distribute hues in equal slices; instead, designers assign strict proportional jobs—often following a hierarchy of dominant ground (roughly 60%), supporting secondary tones (roughly 30%), and small high-impact focal accents (roughly 10% or less). Reverse-engineering a work's palette means visually isolating its key colors, mixing painted paper swatches until each matches the source's exact hue, value, and muted or bright chroma under neutral light, and mounting those swatches in accurate area proportion labeled by their compositional roles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Color schemes in memorable artworks and persuasive advertisements rarely distribute hues in equal slices; instead, designers assign strict proportional jobs—often following a hierarchy of dominant ground (roughly 60%), supporting secondary tones (roughly 30%), and small high-impact focal accents (roughly 10% or less). Reverse-engineering a work's palette means visually isolating its key colors, mixing painted paper swatches until each matches the source's exact hue, value, and muted or bright chroma under neutral light, and mounting those swatches in accurate area proportion labeled by their compositional roles. Listen or read along; use a key word, tap, or card when ready.",
-    "Color schemes in memorable artworks and persuasive advertisements rarely distribute hues in equal slices; instead, designers assign strict proportional jobs—often following a hierarchy of dominant ground (roughly 60%), supporting secondary tones (roughly 30%), and small high-impact focal accents (roughly 10% or less). Reverse-engineering a work's palette means visually isolating its key colors, mixing painted paper swatches until each matches the source's exact hue, value, and muted or bright chroma under neutral light, and mounting those swatches in accurate area proportion labeled by their compositional roles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask mirroring the lesson board while reading aloud; no response is required yet. Say: Color schemes in memorable artworks and persuasive advertisements rarely distribute hues in equal slices; instead, designers assign strict proportional jobs—often following a hierarchy of dominant ground (roughly 60%), supporting secondary tones (roughly 30%), and small high-impact focal accents (roughly 10% or less). Reverse-engineering a work's palette means visually isolating its key colors, mixing painted paper swatches until each matches the source's exact hue, value, and muted or bright chroma under neutral light, and mounting those swatches in accurate area proportion labeled by their compositional roles.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-guided", title: "Reconstruct another work's color plan: guided practice",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette","steps"],
@@ -1174,10 +1013,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Vintage National Park Travel Poster in the Target Design Analysis above. When mounting mixed swatch strips to represent its palette honestly, which proportion and role labeling reflects how the poster actually works? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Vintage National Park Travel Poster in the Target Design Analysis above. When mounting mixed swatch strips to represent its palette honestly, which proportion and role labeling reflects how the poster actually works? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Vintage National Park Travel Poster in the Target Design Analysis above. When mounting mixed swatch strips to represent its palette honestly, which proportion and role labeling reflects how the poster actually works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, examine the Vintage National Park Travel Poster in the Target Design Analysis above. When mounting mixed swatch strips to represent its palette honestly, which proportion and role labeling reflects how the poster actually works? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-independent", title: "Reconstruct another work's color plan: independent check",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette"],
@@ -1188,10 +1025,8 @@ const activities: Activity[] = [
   }, [
     "While reverse-engineering the subtle palette of a Dutch Golden Age interior painting, Marcus holds his freshly mixed yellow swatch directly over the printed reproduction and notices his swatch screams far too neon bright compared with the quiet sunlit wall in the painting. What adjustment brings his swatch into faithful match? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reverse-engineering the subtle palette of a Dutch Golden Age interior painting, Marcus holds his freshly mixed yellow swatch directly over the printed reproduction and notices his swatch screams far too neon bright compared with the quiet sunlit wall in the painting. What adjustment brings his swatch into faithful match? Answer with a single key word, number, tap, or card choice.",
-    "While reverse-engineering the subtle palette of a Dutch Golden Age interior painting, Marcus holds his freshly mixed yellow swatch directly over the printed reproduction and notices his swatch screams far too neon bright compared with the quiet sunlit wall in the painting. What adjustment brings his swatch into faithful match? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, while reverse-engineering the subtle palette of a Dutch Golden Age interior painting, Marcus holds his freshly mixed yellow swatch directly over the printed reproduction and notices his swatch screams far too neon bright compared with the quiet sunlit wall in the painting. What adjustment brings his swatch into faithful match? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-match", title: "Reconstruct another work's color plan: sort and match",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette"],
@@ -1207,10 +1042,8 @@ const activities: Activity[] = [
   }, [
     "Match each color-plan role uncovered during palette reverse-engineering to its visual job inside an artwork or advertisement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each color-plan role uncovered during palette reverse-engineering to its visual job inside an artwork or advertisement. Tap, slide, or name each matching pair.",
-    "Match each color-plan role uncovered during palette reverse-engineering to its visual job inside an artwork or advertisement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, match each color-plan role uncovered during palette reverse-engineering to its visual job inside an artwork or advertisement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-check", title: "Reconstruct another work's color plan: formative check",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette","rubric-cards"],
@@ -1221,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Why is holding a small punched-hole white-or-gray isolation card directly over one spot of a target advertisement helpful when matching its exact mixed swatch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is holding a small punched-hole white-or-gray isolation card directly over one spot of a target advertisement helpful when matching its exact mixed swatch? Answer with a single key word, number, tap, or card choice.",
-    "Why is holding a small punched-hole white-or-gray isolation card directly over one spot of a target advertisement helpful when matching its exact mixed swatch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, why is holding a small punched-hole white-or-gray isolation card directly over one spot of a target advertisement helpful when matching its exact mixed swatch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-reteach", title: "Reconstruct another work's color plan: another way in",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette","steps"],
@@ -1233,10 +1064,8 @@ const activities: Activity[] = [
   }, [
     "Think of reverse-engineering an artwork's palette like decoding a chef's secret soup recipe by tasting and measuring exact proportions—not just listing 'water, broth, hot sauce' in equal cups! If you dump equal cups of hot sauce (your blazing accent color) and broth (your quiet dominant atmosphere), the recipe explodes. First isolate and match each exact muted or bright color until your painted swatch nearly vanishes when laid directly on top of the source; then size each mounted swatch to mirror how much canvas territory it controls—Dominant, Secondary, and sharp Accent. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of reverse-engineering an artwork's palette like decoding a chef's secret soup recipe by tasting and measuring exact proportions—not just listing 'water, broth, hot sauce' in equal cups! If you dump equal cups of hot sauce (your blazing accent color) and broth (your quiet dominant atmosphere), the recipe explodes. First isolate and match each exact muted or bright color until your painted swatch nearly vanishes when laid directly on top of the source; then size each mounted swatch to mirror how much canvas territory it controls—Dominant, Secondary, and sharp Accent. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of reverse-engineering an artwork's palette like decoding a chef's secret soup recipe by tasting and measuring exact proportions—not just listing 'water, broth, hot sauce' in equal cups! If you dump equal cups of hot sauce (your blazing accent color) and broth (your quiet dominant atmosphere), the recipe explodes. First isolate and match each exact muted or bright color until your painted swatch nearly vanishes when laid directly on top of the source; then size each mounted swatch to mirror how much canvas territory it controls—Dominant, Secondary, and sharp Accent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask mirroring the lesson board while reading aloud; no response is required yet. Say: Think of reverse-engineering an artwork's palette like decoding a chef's secret soup recipe by tasting and measuring exact proportions—not just listing 'water, broth, hot sauce' in equal cups! If you dump equal cups of hot sauce (your blazing accent color) and broth (your quiet dominant atmosphere), the recipe explodes. First isolate and match each exact muted or bright color until your painted swatch nearly vanishes when laid directly on top of the source; then size each mounted swatch to mirror how much canvas territory it controls—Dominant, Secondary, and sharp Accent.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-transfer", title: "Reconstruct another work's color plan: when building a brand palette for a school film festival",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1248,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "Your design committee loves the restrained moody color plan of a classic Hitchcock movie poster—dominant charcoal-teal, secondary warm cream parchment, and tiny razor-sharp scarlet accents—and wants to adapt that proportional system for the school film festival graphics. How should you apply the reconstructed color plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your design committee loves the restrained moody color plan of a classic Hitchcock movie poster—dominant charcoal-teal, secondary warm cream parchment, and tiny razor-sharp scarlet accents—and wants to adapt that proportional system for the school film festival graphics. How should you apply the reconstructed color plan? Answer with a single key word, number, tap, or card choice.",
-    "Your design committee loves the restrained moody color plan of a classic Hitchcock movie poster—dominant charcoal-teal, secondary warm cream parchment, and tiny razor-sharp scarlet accents—and wants to adapt that proportional system for the school film festival graphics. How should you apply the reconstructed color plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, your design committee loves the restrained moody color plan of a classic Hitchcock movie poster—dominant charcoal-teal, secondary warm cream parchment, and tiny razor-sharp scarlet accents—and wants to adapt that proportional system for the school film festival graphics. How should you apply the reconstructed color plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-reverse-engineer-palette-show", title: "Reconstruct another work's color plan: show what you know",
     skillId: S_aivoArt8ReverseEngineerPalette, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-reverse-engineer-palette","rubric-cards","help-cards"],
@@ -1263,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' reverse-engineered swatch boards of the National Park Travel Poster. Board 1 displays accurately muted hand-mixed gouache chips scaled proportionally (wide dusty slate-blue dominant, medium muted olive/brown secondaries, petite bright burnt-orange/ochre accents) with clear role labels. Board 2 glues five equal squares of unmixed neon construction paper (bright blue, lime green, orange, yellow, brown) with no role notes. Why does Board 1 prove deeper color analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' reverse-engineered swatch boards of the National Park Travel Poster. Board 1 displays accurately muted hand-mixed gouache chips scaled proportionally (wide dusty slate-blue dominant, medium muted olive/brown secondaries, petite bright burnt-orange/ochre accents) with clear role labels. Board 2 glues five equal squares of unmixed neon construction paper (bright blue, lime green, orange, yellow, brown) with no role notes. Why does Board 1 prove deeper color analysis? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' reverse-engineered swatch boards of the National Park Travel Poster. Board 1 displays accurately muted hand-mixed gouache chips scaled proportionally (wide dusty slate-blue dominant, medium muted olive/brown secondaries, petite bright burnt-orange/ochre accents) with clear role labels. Board 2 glues five equal squares of unmixed neon construction paper (bright blue, lime green, orange, yellow, brown) with no role notes. Why does Board 1 prove deeper color analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target artwork reproduction or editorial advertisement, proportional swatch strip template (60% Dominant / 30% Secondary / 10% Accent), acrylic or gouache mixing primaries + neutrals, palette knife, and value-chroma comparison mask on the desk, compare two students' reverse-engineered swatch boards of the National Park Travel Poster. Board 1 displays accurately muted hand-mixed gouache chips scaled proportionally (wide dusty slate-blue dominant, medium muted olive/brown secondaries, petite bright burnt-orange/ochre accents) with clear role labels. Board 2 glues five equal squares of unmixed neon construction paper (bright blue, lime green, orange, yellow, brown) with no role notes. Why does Board 1 prove deeper color analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-instruction", title: "Plan accessible project checkpoints: worked example",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline","steps"],
@@ -1274,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "Ambitious multi-week studio projects collapse in the final two days when artists plan forward vaguely ('I'll sketch for a while and see how long painting takes'). Working backward from the fixed exhibition or submission deadline eliminates last-minute panic and respects real physical studio constraints—like acrylic varnish curing, ceramic slow drying plus kiln schedules, or print drying overnight before signing. Start on the final due date and anchor dated checkpoints in reverse order—exhibition mount/documentation, final refinements, drying buffer, core studio execution, midway critique, material tests, and concept thumbnails—so every stage owns a realistic, protected slot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ambitious multi-week studio projects collapse in the final two days when artists plan forward vaguely ('I'll sketch for a while and see how long painting takes'). Working backward from the fixed exhibition or submission deadline eliminates last-minute panic and respects real physical studio constraints—like acrylic varnish curing, ceramic slow drying plus kiln schedules, or print drying overnight before signing. Start on the final due date and anchor dated checkpoints in reverse order—exhibition mount/documentation, final refinements, drying buffer, core studio execution, midway critique, material tests, and concept thumbnails—so every stage owns a realistic, protected slot. Listen or read along; use a key word, tap, or card when ready.",
-    "Ambitious multi-week studio projects collapse in the final two days when artists plan forward vaguely ('I'll sketch for a while and see how long painting takes'). Working backward from the fixed exhibition or submission deadline eliminates last-minute panic and respects real physical studio constraints—like acrylic varnish curing, ceramic slow drying plus kiln schedules, or print drying overnight before signing. Start on the final due date and anchor dated checkpoints in reverse order—exhibition mount/documentation, final refinements, drying buffer, core studio execution, midway critique, material tests, and concept thumbnails—so every stage owns a realistic, protected slot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Ambitious multi-week studio projects collapse in the final two days when artists plan forward vaguely ('I'll sketch for a while and see how long painting takes'). Working backward from the fixed exhibition or submission deadline eliminates last-minute panic and respects real physical studio constraints—like acrylic varnish curing, ceramic slow drying plus kiln schedules, or print drying overnight before signing. Start on the final due date and anchor dated checkpoints in reverse order—exhibition mount/documentation, final refinements, drying buffer, core studio execution, midway critique, material tests, and concept thumbnails—so every stage owns a realistic, protected slot.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-guided", title: "Plan accessible project checkpoints: guided practice",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline","steps"],
@@ -1286,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "Your framed acrylic-and-collage capstone is due for hallway hanging on Friday, May 22. Acrylic varnish needs 24 hours to dry before framing, and you want two class days for final touch-ups after peer critique. Working backward from May 22, where should final varnishing and peer critique sit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your framed acrylic-and-collage capstone is due for hallway hanging on Friday, May 22. Acrylic varnish needs 24 hours to dry before framing, and you want two class days for final touch-ups after peer critique. Working backward from May 22, where should final varnishing and peer critique sit? Answer with a single key word, number, tap, or card choice.",
-    "Your framed acrylic-and-collage capstone is due for hallway hanging on Friday, May 22. Acrylic varnish needs 24 hours to dry before framing, and you want two class days for final touch-ups after peer critique. Working backward from May 22, where should final varnishing and peer critique sit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, your framed acrylic-and-collage capstone is due for hallway hanging on Friday, May 22. Acrylic varnish needs 24 hours to dry before framing, and you want two class days for final touch-ups after peer critique. Working backward from May 22, where should final varnishing and peer critique sit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-independent", title: "Plan accessible project checkpoints: independent check",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline"],
@@ -1299,10 +1120,8 @@ const activities: Activity[] = [
   }, [
     "While backward-scheduling a ceramic sculpture due on October 30, Sam checks the kiln calendar: glaze firing takes 2 days, bisque firing takes 2 days, and bone-dry greenware drying takes 5 days. What is the latest realistic date Sam must finish all wet clay construction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While backward-scheduling a ceramic sculpture due on October 30, Sam checks the kiln calendar: glaze firing takes 2 days, bisque firing takes 2 days, and bone-dry greenware drying takes 5 days. What is the latest realistic date Sam must finish all wet clay construction? Answer with a single key word, number, tap, or card choice.",
-    "While backward-scheduling a ceramic sculpture due on October 30, Sam checks the kiln calendar: glaze firing takes 2 days, bisque firing takes 2 days, and bone-dry greenware drying takes 5 days. What is the latest realistic date Sam must finish all wet clay construction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, while backward-scheduling a ceramic sculpture due on October 30, Sam checks the kiln calendar: glaze firing takes 2 days, bisque firing takes 2 days, and bone-dry greenware drying takes 5 days. What is the latest realistic date Sam must finish all wet clay construction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-match", title: "Plan accessible project checkpoints: sort and match",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline"],
@@ -1317,10 +1136,8 @@ const activities: Activity[] = [
   }, [
     "Match each backward-planned studio checkpoint to its practical timing safeguard. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each backward-planned studio checkpoint to its practical timing safeguard. Tap, slide, or name each matching pair.",
-    "Match each backward-planned studio checkpoint to its practical timing safeguard. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, match each backward-planned studio checkpoint to its practical timing safeguard. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-check", title: "Plan accessible project checkpoints: formative check",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline","rubric-cards"],
@@ -1330,10 +1147,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a four-week project, an illness causes you to miss two studio days right before your midway checkpoint. How does having a dated backward schedule help you respond calmly instead of abandoning quality? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a four-week project, an illness causes you to miss two studio days right before your midway checkpoint. How does having a dated backward schedule help you respond calmly instead of abandoning quality? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a four-week project, an illness causes you to miss two studio days right before your midway checkpoint. How does having a dated backward schedule help you respond calmly instead of abandoning quality? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, halfway through a four-week project, an illness causes you to miss two studio days right before your midway checkpoint. How does having a dated backward schedule help you respond calmly instead of abandoning quality? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-reteach", title: "Plan accessible project checkpoints: another way in",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline","steps"],
@@ -1341,10 +1156,8 @@ const activities: Activity[] = [
   }, [
     "Think of backward scheduling like planning an airport departure: you do not leave your house whenever you feel ready and hope the plane waits—you start at takeoff time and subtract boarding, security, check-in, and drive time in reverse until your front-door departure time pops out unmistakably. In the art studio, takeoff is exhibition day, and security lines are non-negotiable physical waits like clay drying, print curing, kiln firing, and peer critique. Counting backward turns vague wishful timing into calm, achievable checkpoints. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of backward scheduling like planning an airport departure: you do not leave your house whenever you feel ready and hope the plane waits—you start at takeoff time and subtract boarding, security, check-in, and drive time in reverse until your front-door departure time pops out unmistakably. In the art studio, takeoff is exhibition day, and security lines are non-negotiable physical waits like clay drying, print curing, kiln firing, and peer critique. Counting backward turns vague wishful timing into calm, achievable checkpoints. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of backward scheduling like planning an airport departure: you do not leave your house whenever you feel ready and hope the plane waits—you start at takeoff time and subtract boarding, security, check-in, and drive time in reverse until your front-door departure time pops out unmistakably. In the art studio, takeoff is exhibition day, and security lines are non-negotiable physical waits like clay drying, print curing, kiln firing, and peer critique. Counting backward turns vague wishful timing into calm, achievable checkpoints. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Think of backward scheduling like planning an airport departure: you do not leave your house whenever you feel ready and hope the plane waits—you start at takeoff time and subtract boarding, security, check-in, and drive time in reverse until your front-door departure time pops out unmistakably. In the art studio, takeoff is exhibition day, and security lines are non-negotiable physical waits like clay drying, print curing, kiln firing, and peer critique. Counting backward turns vague wishful timing into calm, achievable checkpoints.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-transfer", title: "Plan accessible project checkpoints: when coordinating a collaborative hallway mural",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1355,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "Four eighth graders must unveil a painted hallway mural panel at the Spring Arts Assembly on Thursday, April 16. Primer needs 1 day to dry, grid transfer takes 1 day, layered painting takes 5 school days, critique/adjustments take 2 days, and protective matte sealing needs 1 day. Working backward, which launch plan keeps the unveiling stress-free? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four eighth graders must unveil a painted hallway mural panel at the Spring Arts Assembly on Thursday, April 16. Primer needs 1 day to dry, grid transfer takes 1 day, layered painting takes 5 school days, critique/adjustments take 2 days, and protective matte sealing needs 1 day. Working backward, which launch plan keeps the unveiling stress-free? Answer with a single key word, number, tap, or card choice.",
-    "Four eighth graders must unveil a painted hallway mural panel at the Spring Arts Assembly on Thursday, April 16. Primer needs 1 day to dry, grid transfer takes 1 day, layered painting takes 5 school days, critique/adjustments take 2 days, and protective matte sealing needs 1 day. Working backward, which launch plan keeps the unveiling stress-free? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, four eighth graders must unveil a painted hallway mural panel at the Spring Arts Assembly on Thursday, April 16. Primer needs 1 day to dry, grid transfer takes 1 day, layered painting takes 5 school days, critique/adjustments take 2 days, and protective matte sealing needs 1 day. Working backward, which launch plan keeps the unveiling stress-free? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-schedule-backwards-deadline-show", title: "Plan accessible project checkpoints: show what you know",
     skillId: S_aivoArt8ScheduleBackwardsDeadline, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-schedule-backwards-deadline","rubric-cards","help-cards"],
@@ -1369,10 +1180,8 @@ const activities: Activity[] = [
   }, [
     "Compare two eighth-grade project schedules for a five-print relief edition due Friday, November 13. Plan A counts backward from Nov 13: Nov 12 sign/number/archive dry prints; Nov 10–11 pull edition + dry flat overnight; Nov 9 proof block & refine registration jig; Nov 4–6 carve linoleum safely; Nov 2–3 finalize high-contrast transfer sketch. Plan B writes: 'Nov 2–11 work on art; Nov 12 print everything and turn in.' Why does Plan A demonstrate sound backward scheduling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two eighth-grade project schedules for a five-print relief edition due Friday, November 13. Plan A counts backward from Nov 13: Nov 12 sign/number/archive dry prints; Nov 10–11 pull edition + dry flat overnight; Nov 9 proof block & refine registration jig; Nov 4–6 carve linoleum safely; Nov 2–3 finalize high-contrast transfer sketch. Plan B writes: 'Nov 2–11 work on art; Nov 12 print everything and turn in.' Why does Plan A demonstrate sound backward scheduling? Answer with a single key word, number, tap, or card choice.",
-    "Compare two eighth-grade project schedules for a five-print relief edition due Friday, November 13. Plan A counts backward from Nov 13: Nov 12 sign/number/archive dry prints; Nov 10–11 pull edition + dry flat overnight; Nov 9 proof block & refine registration jig; Nov 4–6 carve linoleum safely; Nov 2–3 finalize high-contrast transfer sketch. Plan B writes: 'Nov 2–11 work on art; Nov 12 print everything and turn in.' Why does Plan A demonstrate sound backward scheduling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project calendar strip, backward-planning milestone board, sticky date tabs, drying/curing buffer guide, and studio checkpoint tracker on the desk, compare two eighth-grade project schedules for a five-print relief edition due Friday, November 13. Plan A counts backward from Nov 13: Nov 12 sign/number/archive dry prints; Nov 10–11 pull edition + dry flat overnight; Nov 9 proof block & refine registration jig; Nov 4–6 carve linoleum safely; Nov 2–3 finalize high-contrast transfer sketch. Plan B writes: 'Nov 2–11 work on art; Nov 12 print everything and turn in.' Why does Plan A demonstrate sound backward scheduling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-instruction", title: "Document a color-driven change in feeling: worked example",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-shift-emotional-register","steps"],
@@ -1380,10 +1189,8 @@ const activities: Activity[] = [
   }, [
     "Even without altering hue family or drawing a single new line, tuning just two optical levers—saturation (color intensity/purity) and contrast (the spread between brightest lights and deepest darks)—radically transforms an image's emotional register. High saturation paired with punchy high contrast radiates kinetic spectacle, confrontation, or vibrant pop energy; low desaturated color paired with low soft contrast produces dreamy nostalgia, hushed fog, or quiet resignation; near-desaturated tones paired with stark noir high contrast evoke gritty tension and psychological drama. Documenting exact adjustments beside side-by-side variations turns intuitive tweaking into deliberate visual storytelling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even without altering hue family or drawing a single new line, tuning just two optical levers—saturation (color intensity/purity) and contrast (the spread between brightest lights and deepest darks)—radically transforms an image's emotional register. High saturation paired with punchy high contrast radiates kinetic spectacle, confrontation, or vibrant pop energy; low desaturated color paired with low soft contrast produces dreamy nostalgia, hushed fog, or quiet resignation; near-desaturated tones paired with stark noir high contrast evoke gritty tension and psychological drama. Documenting exact adjustments beside side-by-side variations turns intuitive tweaking into deliberate visual storytelling. Listen or read along; use a key word, tap, or card when ready.",
-    "Even without altering hue family or drawing a single new line, tuning just two optical levers—saturation (color intensity/purity) and contrast (the spread between brightest lights and deepest darks)—radically transforms an image's emotional register. High saturation paired with punchy high contrast radiates kinetic spectacle, confrontation, or vibrant pop energy; low desaturated color paired with low soft contrast produces dreamy nostalgia, hushed fog, or quiet resignation; near-desaturated tones paired with stark noir high contrast evoke gritty tension and psychological drama. Documenting exact adjustments beside side-by-side variations turns intuitive tweaking into deliberate visual storytelling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log mirroring the lesson board while reading aloud; no response is required yet. Say: Even without altering hue family or drawing a single new line, tuning just two optical levers—saturation (color intensity/purity) and contrast (the spread between brightest lights and deepest darks)—radically transforms an image's emotional register. High saturation paired with punchy high contrast radiates kinetic spectacle, confrontation, or vibrant pop energy; low desaturated color paired with low soft contrast produces dreamy nostalgia, hushed fog, or quiet resignation; near-desaturated tones paired with stark noir high contrast evoke gritty tension and psychological drama. Documenting exact adjustments beside side-by-side variations turns intuitive tweaking into deliberate visual storytelling.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-guided", title: "Document a color-driven change in feeling: guided practice",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-shift-emotional-register","steps"],
@@ -1392,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Using one identical photograph of a rain-slicked neighborhood basketball court at dusk, a student creates Version B by pulling saturation down by 70 percent (leaving faint dusty color) while pushing contrast strongly upward so deep blacks crunch against gleaming wet highlights. How does Version B shift the emotional register compared with a balanced natural original? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using one identical photograph of a rain-slicked neighborhood basketball court at dusk, a student creates Version B by pulling saturation down by 70 percent (leaving faint dusty color) while pushing contrast strongly upward so deep blacks crunch against gleaming wet highlights. How does Version B shift the emotional register compared with a balanced natural original? Answer with a single key word, number, tap, or card choice.",
-    "Using one identical photograph of a rain-slicked neighborhood basketball court at dusk, a student creates Version B by pulling saturation down by 70 percent (leaving faint dusty color) while pushing contrast strongly upward so deep blacks crunch against gleaming wet highlights. How does Version B shift the emotional register compared with a balanced natural original? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, using one identical photograph of a rain-slicked neighborhood basketball court at dusk, a student creates Version B by pulling saturation down by 70 percent (leaving faint dusty color) while pushing contrast strongly upward so deep blacks crunch against gleaming wet highlights. How does Version B shift the emotional register compared with a balanced natural original? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-independent", title: "Document a color-driven change in feeling: independent check",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-shift-emotional-register"],
@@ -1405,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "You paint two acrylic variations of the same coastal lighthouse. Variation 1 compresses all tones into soft mid-values (low contrast) and grays every hue gently with its complement (low saturation). Variation 2 pairs crisp bright highlights against deep shadows (high contrast) using pure vivid cadmiums and ultramarines (high saturation). Which emotional pairing accurately matches Variations 1 and 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You paint two acrylic variations of the same coastal lighthouse. Variation 1 compresses all tones into soft mid-values (low contrast) and grays every hue gently with its complement (low saturation). Variation 2 pairs crisp bright highlights against deep shadows (high contrast) using pure vivid cadmiums and ultramarines (high saturation). Which emotional pairing accurately matches Variations 1 and 2? Answer with a single key word, number, tap, or card choice.",
-    "You paint two acrylic variations of the same coastal lighthouse. Variation 1 compresses all tones into soft mid-values (low contrast) and grays every hue gently with its complement (low saturation). Variation 2 pairs crisp bright highlights against deep shadows (high contrast) using pure vivid cadmiums and ultramarines (high saturation). Which emotional pairing accurately matches Variations 1 and 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, you paint two acrylic variations of the same coastal lighthouse. Variation 1 compresses all tones into soft mid-values (low contrast) and grays every hue gently with its complement (low saturation). Variation 2 pairs crisp bright highlights against deep shadows (high contrast) using pure vivid cadmiums and ultramarines (high saturation). Which emotional pairing accurately matches Variations 1 and 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-match", title: "Document a color-driven change in feeling: sort and match",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-shift-emotional-register"],
@@ -1423,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Match each saturation-and-contrast adjustment profile applied to one baseline portrait to its resulting emotional register. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each saturation-and-contrast adjustment profile applied to one baseline portrait to its resulting emotional register. Tap, slide, or name each matching pair.",
-    "Match each saturation-and-contrast adjustment profile applied to one baseline portrait to its resulting emotional register. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, match each saturation-and-contrast adjustment profile applied to one baseline portrait to its resulting emotional register. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-check", title: "Document a color-driven change in feeling: formative check",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-shift-emotional-register","rubric-cards"],
@@ -1436,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wants to shift a cheerful midday subway photograph into a quiet, wistful memory of leaving home, so they drag both the saturation slider and the contrast slider all the way up to +100%. Why does the resulting edit fight their intended wistful mood? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wants to shift a cheerful midday subway photograph into a quiet, wistful memory of leaving home, so they drag both the saturation slider and the contrast slider all the way up to +100%. Why does the resulting edit fight their intended wistful mood? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wants to shift a cheerful midday subway photograph into a quiet, wistful memory of leaving home, so they drag both the saturation slider and the contrast slider all the way up to +100%. Why does the resulting edit fight their intended wistful mood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, a classmate wants to shift a cheerful midday subway photograph into a quiet, wistful memory of leaving home, so they drag both the saturation slider and the contrast slider all the way up to +100%. Why does the resulting edit fight their intended wistful mood? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-reteach", title: "Document a color-driven change in feeling: another way in",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-shift-emotional-register","steps"],
@@ -1447,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "Picture saturation and contrast as two independent audio dials shaping one photograph or painting: Saturation is 'Color Volume' (whisper-muted grays ↔ shouting neon purity), and Contrast is 'Dramatic Punch' (soft dreamy mist ↔ razor-sharp light-and-dark shock). Turning both dials down wraps an image in quiet fog and memory; turning color volume down while cranking dramatic punch up gives you classic detective-film suspense; turning both dials up turns the exact same street corner into an electric graphic poster. Log exact before-and-after recipes so you can summon any emotional register on command. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture saturation and contrast as two independent audio dials shaping one photograph or painting: Saturation is 'Color Volume' (whisper-muted grays ↔ shouting neon purity), and Contrast is 'Dramatic Punch' (soft dreamy mist ↔ razor-sharp light-and-dark shock). Turning both dials down wraps an image in quiet fog and memory; turning color volume down while cranking dramatic punch up gives you classic detective-film suspense; turning both dials up turns the exact same street corner into an electric graphic poster. Log exact before-and-after recipes so you can summon any emotional register on command. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture saturation and contrast as two independent audio dials shaping one photograph or painting: Saturation is 'Color Volume' (whisper-muted grays ↔ shouting neon purity), and Contrast is 'Dramatic Punch' (soft dreamy mist ↔ razor-sharp light-and-dark shock). Turning both dials down wraps an image in quiet fog and memory; turning color volume down while cranking dramatic punch up gives you classic detective-film suspense; turning both dials up turns the exact same street corner into an electric graphic poster. Log exact before-and-after recipes so you can summon any emotional register on command. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log mirroring the lesson board while reading aloud; no response is required yet. Say: Picture saturation and contrast as two independent audio dials shaping one photograph or painting: Saturation is 'Color Volume' (whisper-muted grays ↔ shouting neon purity), and Contrast is 'Dramatic Punch' (soft dreamy mist ↔ razor-sharp light-and-dark shock). Turning both dials down wraps an image in quiet fog and memory; turning color volume down while cranking dramatic punch up gives you classic detective-film suspense; turning both dials up turns the exact same street corner into an electric graphic poster. Log exact before-and-after recipes so you can summon any emotional register on command.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-transfer", title: "Document a color-driven change in feeling: when color-grading a student short film still",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1461,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "Your media-arts group shoots a flashback scene in the school courtyard that needs to feel distinctly distant and bittersweet compared with the crisp, present-day scenes. Which saturation-and-contrast adjustment visually separates the flashback immediately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your media-arts group shoots a flashback scene in the school courtyard that needs to feel distinctly distant and bittersweet compared with the crisp, present-day scenes. Which saturation-and-contrast adjustment visually separates the flashback immediately? Answer with a single key word, number, tap, or card choice.",
-    "Your media-arts group shoots a flashback scene in the school courtyard that needs to feel distinctly distant and bittersweet compared with the crisp, present-day scenes. Which saturation-and-contrast adjustment visually separates the flashback immediately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, your media-arts group shoots a flashback scene in the school courtyard that needs to feel distinctly distant and bittersweet compared with the crisp, present-day scenes. Which saturation-and-contrast adjustment visually separates the flashback immediately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-shift-emotional-register-show", title: "Document a color-driven change in feeling: show what you know",
     skillId: S_aivoArt8ShiftEmotionalRegister, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-shift-emotional-register","rubric-cards","help-cards"],
@@ -1475,10 +1270,8 @@ const activities: Activity[] = [
   }, [
     "Examine a student's three-panel digital/painted series using one identical bicycle-in-alleyway composition: Panel 1 (Baseline neutral); Panel 2 (Saturation -65%, Contrast -40%) documented as 'hazy stillness and fading nostalgia'; Panel 3 (Saturation -75%, Contrast +60%) documented as 'sharp urban suspense and isolation.' Which critique evaluates the series accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a student's three-panel digital/painted series using one identical bicycle-in-alleyway composition: Panel 1 (Baseline neutral); Panel 2 (Saturation -65%, Contrast -40%) documented as 'hazy stillness and fading nostalgia'; Panel 3 (Saturation -75%, Contrast +60%) documented as 'sharp urban suspense and isolation.' Which critique evaluates the series accurately? Answer with a single key word, number, tap, or card choice.",
-    "Examine a student's three-panel digital/painted series using one identical bicycle-in-alleyway composition: Panel 1 (Baseline neutral); Panel 2 (Saturation -65%, Contrast -40%) documented as 'hazy stillness and fading nostalgia'; Panel 3 (Saturation -75%, Contrast +60%) documented as 'sharp urban suspense and isolation.' Which critique evaluates the series accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital image editor (saturation and contrast/curves sliders) or paired painted studies, identical source cityscape or portrait image, tonal histogram reference card, and emotional-register documentation log on the desk, examine a student's three-panel digital/painted series using one identical bicycle-in-alleyway composition: Panel 1 (Baseline neutral); Panel 2 (Saturation -65%, Contrast -40%) documented as 'hazy stillness and fading nostalgia'; Panel 3 (Saturation -75%, Contrast +60%) documented as 'sharp urban suspense and isolation.' Which critique evaluates the series accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-instruction", title: "Sequence a portfolio with purpose: worked example",
     skillId: S_aivoArt8ShowRangeSequence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-show-range-sequence","steps"],
@@ -1486,10 +1279,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade capstone portfolio does two curatorial jobs at once: demonstrating genuine range across media, subjects, or approaches, and guiding the viewer through a deliberate sequence rather than dumping pieces in random pile order. Experienced curators choreograph a portfolio like an album tracklist or exhibition gallery—opening with an unmistakable attention-grabbing work that sets your voice, pairing contrasting media or moods smoothly in the middle so pieces converse without clashing awkwardly, and closing on a resonant, memorable capstone that lingers after the viewer turns the last page. Follow the worked example step by step; replay or pause any part before continuing.",
     "An eighth-grade capstone portfolio does two curatorial jobs at once: demonstrating genuine range across media, subjects, or approaches, and guiding the viewer through a deliberate sequence rather than dumping pieces in random pile order. Experienced curators choreograph a portfolio like an album tracklist or exhibition gallery—opening with an unmistakable attention-grabbing work that sets your voice, pairing contrasting media or moods smoothly in the middle so pieces converse without clashing awkwardly, and closing on a resonant, memorable capstone that lingers after the viewer turns the last page. Listen or read along; use a key word, tap, or card when ready.",
-    "An eighth-grade capstone portfolio does two curatorial jobs at once: demonstrating genuine range across media, subjects, or approaches, and guiding the viewer through a deliberate sequence rather than dumping pieces in random pile order. Experienced curators choreograph a portfolio like an album tracklist or exhibition gallery—opening with an unmistakable attention-grabbing work that sets your voice, pairing contrasting media or moods smoothly in the middle so pieces converse without clashing awkwardly, and closing on a resonant, memorable capstone that lingers after the viewer turns the last page. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card mirroring the lesson board while reading aloud; no response is required yet. Say: An eighth-grade capstone portfolio does two curatorial jobs at once: demonstrating genuine range across media, subjects, or approaches, and guiding the viewer through a deliberate sequence rather than dumping pieces in random pile order. Experienced curators choreograph a portfolio like an album tracklist or exhibition gallery—opening with an unmistakable attention-grabbing work that sets your voice, pairing contrasting media or moods smoothly in the middle so pieces converse without clashing awkwardly, and closing on a resonant, memorable capstone that lingers after the viewer turns the last page.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-guided", title: "Sequence a portfolio with purpose: guided practice",
     skillId: S_aivoArt8ShowRangeSequence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-show-range-sequence","steps"],
@@ -1498,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "You select six strong eighth-grade works showing breadth across graphite perspective, ceramic joinery, vibrant acrylic color study, stark charcoal abstraction, relief printmaking, and digital typography. Which sequencing strategy creates the strongest intentional viewer journey? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You select six strong eighth-grade works showing breadth across graphite perspective, ceramic joinery, vibrant acrylic color study, stark charcoal abstraction, relief printmaking, and digital typography. Which sequencing strategy creates the strongest intentional viewer journey? Answer with a single key word, number, tap, or card choice.",
-    "You select six strong eighth-grade works showing breadth across graphite perspective, ceramic joinery, vibrant acrylic color study, stark charcoal abstraction, relief printmaking, and digital typography. Which sequencing strategy creates the strongest intentional viewer journey? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, you select six strong eighth-grade works showing breadth across graphite perspective, ceramic joinery, vibrant acrylic color study, stark charcoal abstraction, relief printmaking, and digital typography. Which sequencing strategy creates the strongest intentional viewer journey? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-independent", title: "Sequence a portfolio with purpose: independent check",
     skillId: S_aivoArt8ShowRangeSequence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-show-range-sequence"],
@@ -1511,10 +1300,8 @@ const activities: Activity[] = [
   }, [
     "A student assembles an eight-piece eighth-grade portfolio showcasing breadth: seven nearly identical graphite manga headshots plus one charcoal sphere. Why does this selection fall short of showing portfolio range? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student assembles an eight-piece eighth-grade portfolio showcasing breadth: seven nearly identical graphite manga headshots plus one charcoal sphere. Why does this selection fall short of showing portfolio range? Answer with a single key word, number, tap, or card choice.",
-    "A student assembles an eight-piece eighth-grade portfolio showcasing breadth: seven nearly identical graphite manga headshots plus one charcoal sphere. Why does this selection fall short of showing portfolio range? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, a student assembles an eight-piece eighth-grade portfolio showcasing breadth: seven nearly identical graphite manga headshots plus one charcoal sphere. Why does this selection fall short of showing portfolio range? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-match", title: "Sequence a portfolio with purpose: sort and match",
     skillId: S_aivoArt8ShowRangeSequence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-show-range-sequence"],
@@ -1529,10 +1316,8 @@ const activities: Activity[] = [
   }, [
     "Match each portfolio-sequencing decision to its curatorial impact on the viewer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each portfolio-sequencing decision to its curatorial impact on the viewer. Tap, slide, or name each matching pair.",
-    "Match each portfolio-sequencing decision to its curatorial impact on the viewer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, match each portfolio-sequencing decision to its curatorial impact on the viewer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-check", title: "Sequence a portfolio with purpose: formative check",
     skillId: S_aivoArt8ShowRangeSequence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-show-range-sequence","rubric-cards"],
@@ -1542,10 +1327,8 @@ const activities: Activity[] = [
   }, [
     "Before finalizing a digital slide portfolio, why is laying printed mini-thumbnails out on a single tabletop and physically shuffling their order so valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before finalizing a digital slide portfolio, why is laying printed mini-thumbnails out on a single tabletop and physically shuffling their order so valuable? Answer with a single key word, number, tap, or card choice.",
-    "Before finalizing a digital slide portfolio, why is laying printed mini-thumbnails out on a single tabletop and physically shuffling their order so valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, before finalizing a digital slide portfolio, why is laying printed mini-thumbnails out on a single tabletop and physically shuffling their order so valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-reteach", title: "Sequence a portfolio with purpose: another way in",
     skillId: S_aivoArt8ShowRangeSequence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-show-range-sequence","steps"],
@@ -1553,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "Think of sequencing a capstone portfolio like designing a museum tour—you never hide the most exciting hall behind a janitor's closet or force visitors through five identical gray rooms in a row. First gather works that prove your breadth across distinct media, subjects, and visual problems. Then arrange miniature thumbnails on your desk and test the viewer's emotional walk: Does Piece 1 hook attention immediately? Do middle pairings spark fresh visual contrasts instead of repeating? Does the final work land like a confident closing chord? Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of sequencing a capstone portfolio like designing a museum tour—you never hide the most exciting hall behind a janitor's closet or force visitors through five identical gray rooms in a row. First gather works that prove your breadth across distinct media, subjects, and visual problems. Then arrange miniature thumbnails on your desk and test the viewer's emotional walk: Does Piece 1 hook attention immediately? Do middle pairings spark fresh visual contrasts instead of repeating? Does the final work land like a confident closing chord? Listen or read along; use a key word, tap, or card when ready.",
-    "Think of sequencing a capstone portfolio like designing a museum tour—you never hide the most exciting hall behind a janitor's closet or force visitors through five identical gray rooms in a row. First gather works that prove your breadth across distinct media, subjects, and visual problems. Then arrange miniature thumbnails on your desk and test the viewer's emotional walk: Does Piece 1 hook attention immediately? Do middle pairings spark fresh visual contrasts instead of repeating? Does the final work land like a confident closing chord? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card mirroring the lesson board while reading aloud; no response is required yet. Say: Think of sequencing a capstone portfolio like designing a museum tour—you never hide the most exciting hall behind a janitor's closet or force visitors through five identical gray rooms in a row. First gather works that prove your breadth across distinct media, subjects, and visual problems. Then arrange miniature thumbnails on your desk and test the viewer's emotional walk: Does Piece 1 hook attention immediately? Do middle pairings spark fresh visual contrasts instead of repeating? Does the final work land like a confident closing chord?",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-transfer", title: "Sequence a portfolio with purpose: when hanging a class end-of-year showcase wall",
     skillId: S_aivoArt8ShowRangeSequence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1567,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Your art pod hangs six varied artworks—two quiet monochrome ink landscapes, two bright expressive acrylic portraits, one relief print edition, and one sculptural relief—along one continuous library gallery wall. Which wall sequence uses deliberate visual pacing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your art pod hangs six varied artworks—two quiet monochrome ink landscapes, two bright expressive acrylic portraits, one relief print edition, and one sculptural relief—along one continuous library gallery wall. Which wall sequence uses deliberate visual pacing? Answer with a single key word, number, tap, or card choice.",
-    "Your art pod hangs six varied artworks—two quiet monochrome ink landscapes, two bright expressive acrylic portraits, one relief print edition, and one sculptural relief—along one continuous library gallery wall. Which wall sequence uses deliberate visual pacing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, your art pod hangs six varied artworks—two quiet monochrome ink landscapes, two bright expressive acrylic portraits, one relief print edition, and one sculptural relief—along one continuous library gallery wall. Which wall sequence uses deliberate visual pacing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-show-range-sequence-show", title: "Sequence a portfolio with purpose: show what you know",
     skillId: S_aivoArt8ShowRangeSequence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-show-range-sequence","rubric-cards","help-cards"],
@@ -1581,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' six-slide capstone portfolios and curatorial notes. Portfolio 1 spans charcoal abstraction, ceramic form, two-point ink interior, relief print, color-shifted digital study, and mixed-media portrait—sequenced deliberately from a punchy tonal opener through lively media contrasts to a conceptually rich closing piece, with brief notes explaining the planned arc. Portfolio 2 stacks six unsequenced watercolor flowers photographed in arbitrary folder order. Why does Portfolio 1 meet the Grade 8 benchmark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' six-slide capstone portfolios and curatorial notes. Portfolio 1 spans charcoal abstraction, ceramic form, two-point ink interior, relief print, color-shifted digital study, and mixed-media portrait—sequenced deliberately from a punchy tonal opener through lively media contrasts to a conceptually rich closing piece, with brief notes explaining the planned arc. Portfolio 2 stacks six unsequenced watercolor flowers photographed in arbitrary folder order. Why does Portfolio 1 meet the Grade 8 benchmark? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' six-slide capstone portfolios and curatorial notes. Portfolio 1 spans charcoal abstraction, ceramic form, two-point ink interior, relief print, color-shifted digital study, and mixed-media portrait—sequenced deliberately from a punchy tonal opener through lively media contrasts to a conceptually rich closing piece, with brief notes explaining the planned arc. Portfolio 2 stacks six unsequenced watercolor flowers photographed in arbitrary folder order. Why does Portfolio 1 meet the Grade 8 benchmark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curated 6-to-8-work capstone portfolio archive, mini thumbnail storyboard index cards, portfolio pacing map (Opener -> Breadth & Dialogue -> Closer), and viewer-journey reflection card on the desk, compare two students' six-slide capstone portfolios and curatorial notes. Portfolio 1 spans charcoal abstraction, ceramic form, two-point ink interior, relief print, color-shifted digital study, and mixed-media portrait—sequenced deliberately from a punchy tonal opener through lively media contrasts to a conceptually rich closing piece, with brief notes explaining the planned arc. Portfolio 2 stacks six unsequenced watercolor flowers photographed in arbitrary folder order. Why does Portfolio 1 meet the Grade 8 benchmark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-instruction", title: "Explore one concept in different visual forms: worked example",
     skillId: S_aivoArt8VaryConceptApproaches, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches","steps"],
@@ -1592,10 +1369,8 @@ const activities: Activity[] = [
   }, [
     "Most artists fall in love with the very first visual idea that pops into their head—yet the first idea is usually the most predictable cliché shared by half the room. Generating three visually distinct planned approaches to one theme or inquiry question breaks autopilot thinking and expands creative ownership. For a single theme like 'Belonging,' Approach 1 might be an intimate realistic interior scene (narrative observation); Approach 2 might be an oversized ceramic vessel woven from contrasting mismatched clay ribbons (tactile symbolic sculpture); Approach 3 might be an abstract print series of interlocking geometric shapes shifting from isolated clusters to unified rhythm (nonrepresentational graphic design). Divergent planning ensures you choose your strongest visual vehicle rather than settling for your first reflex. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most artists fall in love with the very first visual idea that pops into their head—yet the first idea is usually the most predictable cliché shared by half the room. Generating three visually distinct planned approaches to one theme or inquiry question breaks autopilot thinking and expands creative ownership. For a single theme like 'Belonging,' Approach 1 might be an intimate realistic interior scene (narrative observation); Approach 2 might be an oversized ceramic vessel woven from contrasting mismatched clay ribbons (tactile symbolic sculpture); Approach 3 might be an abstract print series of interlocking geometric shapes shifting from isolated clusters to unified rhythm (nonrepresentational graphic design). Divergent planning ensures you choose your strongest visual vehicle rather than settling for your first reflex. Listen or read along; use a key word, tap, or card when ready.",
-    "Most artists fall in love with the very first visual idea that pops into their head—yet the first idea is usually the most predictable cliché shared by half the room. Generating three visually distinct planned approaches to one theme or inquiry question breaks autopilot thinking and expands creative ownership. For a single theme like 'Belonging,' Approach 1 might be an intimate realistic interior scene (narrative observation); Approach 2 might be an oversized ceramic vessel woven from contrasting mismatched clay ribbons (tactile symbolic sculpture); Approach 3 might be an abstract print series of interlocking geometric shapes shifting from isolated clusters to unified rhythm (nonrepresentational graphic design). Divergent planning ensures you choose your strongest visual vehicle rather than settling for your first reflex. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes mirroring the lesson board while reading aloud; no response is required yet. Say: Most artists fall in love with the very first visual idea that pops into their head—yet the first idea is usually the most predictable cliché shared by half the room. Generating three visually distinct planned approaches to one theme or inquiry question breaks autopilot thinking and expands creative ownership. For a single theme like 'Belonging,' Approach 1 might be an intimate realistic interior scene (narrative observation); Approach 2 might be an oversized ceramic vessel woven from contrasting mismatched clay ribbons (tactile symbolic sculpture); Approach 3 might be an abstract print series of interlocking geometric shapes shifting from isolated clusters to unified rhythm (nonrepresentational graphic design). Divergent planning ensures you choose your strongest visual vehicle rather than settling for your first reflex.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-guided", title: "Explore one concept in different visual forms: guided practice",
     skillId: S_aivoArt8VaryConceptApproaches, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches","steps"],
@@ -1604,10 +1379,8 @@ const activities: Activity[] = [
   }, [
     "Your guiding studio inquiry question is: 'How does technology reshape human attention?' A classmate sketches three thumbnails: Thumbnail 1 draws a teenager holding a glowing smartphone in a bedroom; Thumbnail 2 draws the exact same teenager holding the exact same smartphone sitting on a park bench; Thumbnail 3 changes the phone case color from blue to red. Why do these three thumbnails fail to represent three visually different conceptual approaches? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your guiding studio inquiry question is: 'How does technology reshape human attention?' A classmate sketches three thumbnails: Thumbnail 1 draws a teenager holding a glowing smartphone in a bedroom; Thumbnail 2 draws the exact same teenager holding the exact same smartphone sitting on a park bench; Thumbnail 3 changes the phone case color from blue to red. Why do these three thumbnails fail to represent three visually different conceptual approaches? Answer with a single key word, number, tap, or card choice.",
-    "Your guiding studio inquiry question is: 'How does technology reshape human attention?' A classmate sketches three thumbnails: Thumbnail 1 draws a teenager holding a glowing smartphone in a bedroom; Thumbnail 2 draws the exact same teenager holding the exact same smartphone sitting on a park bench; Thumbnail 3 changes the phone case color from blue to red. Why do these three thumbnails fail to represent three visually different conceptual approaches? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, your guiding studio inquiry question is: 'How does technology reshape human attention?' A classmate sketches three thumbnails: Thumbnail 1 draws a teenager holding a glowing smartphone in a bedroom; Thumbnail 2 draws the exact same teenager holding the exact same smartphone sitting on a park bench; Thumbnail 3 changes the phone case color from blue to red. Why do these three thumbnails fail to represent three visually different conceptual approaches? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-independent", title: "Explore one concept in different visual forms: independent check",
     skillId: S_aivoArt8VaryConceptApproaches, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches"],
@@ -1617,10 +1390,8 @@ const activities: Activity[] = [
   }, [
     "To answer the single thematic prompt 'Borders and Bridges,' Sofia plans: (1) a dramatic two-point perspective charcoal drawing looking down a misty pedestrian footbridge; (2) a suspended paper-cutout shadow sculpture casting overlapping bridge shadows across two separate gallery walls; and (3) a nonrepresentational triptych of fractured dark ink grids gradually linking through warm gold thread. What does Sofia's trio demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To answer the single thematic prompt 'Borders and Bridges,' Sofia plans: (1) a dramatic two-point perspective charcoal drawing looking down a misty pedestrian footbridge; (2) a suspended paper-cutout shadow sculpture casting overlapping bridge shadows across two separate gallery walls; and (3) a nonrepresentational triptych of fractured dark ink grids gradually linking through warm gold thread. What does Sofia's trio demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "To answer the single thematic prompt 'Borders and Bridges,' Sofia plans: (1) a dramatic two-point perspective charcoal drawing looking down a misty pedestrian footbridge; (2) a suspended paper-cutout shadow sculpture casting overlapping bridge shadows across two separate gallery walls; and (3) a nonrepresentational triptych of fractured dark ink grids gradually linking through warm gold thread. What does Sofia's trio demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, to answer the single thematic prompt 'Borders and Bridges,' Sofia plans: (1) a dramatic two-point perspective charcoal drawing looking down a misty pedestrian footbridge; (2) a suspended paper-cutout shadow sculpture casting overlapping bridge shadows across two separate gallery walls; and (3) a nonrepresentational triptych of fractured dark ink grids gradually linking through warm gold thread. What does Sofia's trio demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-match", title: "Explore one concept in different visual forms: sort and match",
     skillId: S_aivoArt8VaryConceptApproaches, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches"],
@@ -1635,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Match each planned visual approach to the inquiry theme 'Urban Nature Surviving in Concrete' with its conceptual mode. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each planned visual approach to the inquiry theme 'Urban Nature Surviving in Concrete' with its conceptual mode. Tap, slide, or name each matching pair.",
-    "Match each planned visual approach to the inquiry theme 'Urban Nature Surviving in Concrete' with its conceptual mode. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, match each planned visual approach to the inquiry theme 'Urban Nature Surviving in Concrete' with its conceptual mode. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-check", title: "Explore one concept in different visual forms: formative check",
     skillId: S_aivoArt8VaryConceptApproaches, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches","rubric-cards"],
@@ -1648,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "Why do professional illustrators, architects, and studio artists regularly sketch three radically different conceptual routes before investing weeks in final fabrication? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do professional illustrators, architects, and studio artists regularly sketch three radically different conceptual routes before investing weeks in final fabrication? Answer with a single key word, number, tap, or card choice.",
-    "Why do professional illustrators, architects, and studio artists regularly sketch three radically different conceptual routes before investing weeks in final fabrication? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, why do professional illustrators, architects, and studio artists regularly sketch three radically different conceptual routes before investing weeks in final fabrication? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-reteach", title: "Explore one concept in different visual forms: another way in",
     skillId: S_aivoArt8VaryConceptApproaches, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches","steps"],
@@ -1659,10 +1426,8 @@ const activities: Activity[] = [
   }, [
     "Think of translating one theme into three distinct approaches like answering one big question through three totally different lenses: Lens 1 (Literal Witness—what real-world moment shows this plainly?), Lens 2 (Symbolic Metaphor—what unexpected object, scale distortion, or material pairing captures this poetically?), and Lens 3 (Pure Visual Structure—how could abstract rhythm, space, or sculptural form embody this without recognizable scenery?). Moving through all three lenses pushes past the obvious cliché so your chosen final direction carries genuine surprise. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of translating one theme into three distinct approaches like answering one big question through three totally different lenses: Lens 1 (Literal Witness—what real-world moment shows this plainly?), Lens 2 (Symbolic Metaphor—what unexpected object, scale distortion, or material pairing captures this poetically?), and Lens 3 (Pure Visual Structure—how could abstract rhythm, space, or sculptural form embody this without recognizable scenery?). Moving through all three lenses pushes past the obvious cliché so your chosen final direction carries genuine surprise. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of translating one theme into three distinct approaches like answering one big question through three totally different lenses: Lens 1 (Literal Witness—what real-world moment shows this plainly?), Lens 2 (Symbolic Metaphor—what unexpected object, scale distortion, or material pairing captures this poetically?), and Lens 3 (Pure Visual Structure—how could abstract rhythm, space, or sculptural form embody this without recognizable scenery?). Moving through all three lenses pushes past the obvious cliché so your chosen final direction carries genuine surprise. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes mirroring the lesson board while reading aloud; no response is required yet. Say: Think of translating one theme into three distinct approaches like answering one big question through three totally different lenses: Lens 1 (Literal Witness—what real-world moment shows this plainly?), Lens 2 (Symbolic Metaphor—what unexpected object, scale distortion, or material pairing captures this poetically?), and Lens 3 (Pure Visual Structure—how could abstract rhythm, space, or sculptural form embody this without recognizable scenery?). Moving through all three lenses pushes past the obvious cliché so your chosen final direction carries genuine surprise.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-transfer", title: "Explore one concept in different visual forms: for a community climate-awareness campaign",
     skillId: S_aivoArt8VaryConceptApproaches, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1673,10 +1438,8 @@ const activities: Activity[] = [
   }, [
     "A youth climate showcase invites proposals answering the theme 'Rising Tides.' Your team wants three genuinely distinct visual proposals before voting on the mural concept. Which trio offers true conceptual breadth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A youth climate showcase invites proposals answering the theme 'Rising Tides.' Your team wants three genuinely distinct visual proposals before voting on the mural concept. Which trio offers true conceptual breadth? Answer with a single key word, number, tap, or card choice.",
-    "A youth climate showcase invites proposals answering the theme 'Rising Tides.' Your team wants three genuinely distinct visual proposals before voting on the mural concept. Which trio offers true conceptual breadth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, a youth climate showcase invites proposals answering the theme 'Rising Tides.' Your team wants three genuinely distinct visual proposals before voting on the mural concept. Which trio offers true conceptual breadth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-vary-concept-approaches-show", title: "Explore one concept in different visual forms: show what you know",
     skillId: S_aivoArt8VaryConceptApproaches, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-vary-concept-approaches","rubric-cards","help-cards"],
@@ -1687,10 +1450,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two students' concept boards for the single question 'What makes a space feel safe?' Student X plans: (1) a warm-lit charcoal interior looking out a rain-streaked window, (2) a hand-built protective ceramic cocoon vessel opening softly at the center, and (3) a mixed-media textile quilt combining family garment swatches in gentle concentric arcs. Student Y draws three nearly identical cartoons of a padlock on a bedroom door. Which evaluation identifies Student X's conceptual skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two students' concept boards for the single question 'What makes a space feel safe?' Student X plans: (1) a warm-lit charcoal interior looking out a rain-streaked window, (2) a hand-built protective ceramic cocoon vessel opening softly at the center, and (3) a mixed-media textile quilt combining family garment swatches in gentle concentric arcs. Student Y draws three nearly identical cartoons of a padlock on a bedroom door. Which evaluation identifies Student X's conceptual skill? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two students' concept boards for the single question 'What makes a space feel safe?' Student X plans: (1) a warm-lit charcoal interior looking out a rain-streaked window, (2) a hand-built protective ceramic cocoon vessel opening softly at the center, and (3) a mixed-media textile quilt combining family garment swatches in gentle concentric arcs. Student Y draws three nearly identical cartoons of a padlock on a bedroom door. Which evaluation identifies Student X's conceptual skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column concept ideation sheet, divergent brainstorming cards (literal narrative, symbolic metaphor, formal abstraction), varied format thumbnails, and material pairing notes on the desk, inspect two students' concept boards for the single question 'What makes a space feel safe?' Student X plans: (1) a warm-lit charcoal interior looking out a rain-streaked window, (2) a hand-built protective ceramic cocoon vessel opening softly at the center, and (3) a mixed-media textile quilt combining family garment swatches in gentle concentric arcs. Student Y draws three nearly identical cartoons of a padlock on a bedroom door. Which evaluation identifies Student X's conceptual skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-instruction", title: "Assess the ethics of artistic borrowing: worked example",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation","steps"],
@@ -1699,10 +1460,8 @@ const activities: Activity[] = [
   }, [
     "Artists across history have always learned from one another, yet not all artistic borrowing is ethically equivalent. Middle-school artists distinguish respectful inspiration from harmful cultural appropriation using clear, stated criteria rather than guesswork: (1) Context and significance—is the source an open shared technique or a sacred, restricted ceremonial emblem belonging to a specific community? (2) Attribution and consent—does the maker credit the originating culture honestly and honor community protocols? (3) Power and reciprocity—is an outsider profiting from or flattening a marginalized community's heritage without dialogue or respect? (4) Authentic transformation—does the new work genuinely study and engage the idea thoughtfully rather than copying exoticized stereotypes? Follow the worked example step by step; replay or pause any part before continuing.",
     "Artists across history have always learned from one another, yet not all artistic borrowing is ethically equivalent. Middle-school artists distinguish respectful inspiration from harmful cultural appropriation using clear, stated criteria rather than guesswork: (1) Context and significance—is the source an open shared technique or a sacred, restricted ceremonial emblem belonging to a specific community? (2) Attribution and consent—does the maker credit the originating culture honestly and honor community protocols? (3) Power and reciprocity—is an outsider profiting from or flattening a marginalized community's heritage without dialogue or respect? (4) Authentic transformation—does the new work genuinely study and engage the idea thoughtfully rather than copying exoticized stereotypes? Listen or read along; use a key word, tap, or card when ready.",
-    "Artists across history have always learned from one another, yet not all artistic borrowing is ethically equivalent. Middle-school artists distinguish respectful inspiration from harmful cultural appropriation using clear, stated criteria rather than guesswork: (1) Context and significance—is the source an open shared technique or a sacred, restricted ceremonial emblem belonging to a specific community? (2) Attribution and consent—does the maker credit the originating culture honestly and honor community protocols? (3) Power and reciprocity—is an outsider profiting from or flattening a marginalized community's heritage without dialogue or respect? (4) Authentic transformation—does the new work genuinely study and engage the idea thoughtfully rather than copying exoticized stereotypes? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Artists across history have always learned from one another, yet not all artistic borrowing is ethically equivalent. Middle-school artists distinguish respectful inspiration from harmful cultural appropriation using clear, stated criteria rather than guesswork: (1) Context and significance—is the source an open shared technique or a sacred, restricted ceremonial emblem belonging to a specific community? (2) Attribution and consent—does the maker credit the originating culture honestly and honor community protocols? (3) Power and reciprocity—is an outsider profiting from or flattening a marginalized community's heritage without dialogue or respect? (4) Authentic transformation—does the new work genuinely study and engage the idea thoughtfully rather than copying exoticized stereotypes?",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-guided", title: "Assess the ethics of artistic borrowing: guided practice",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation","steps"],
@@ -1712,10 +1471,8 @@ const activities: Activity[] = [
   }, [
     "Compare Case 1 and Case 2 in the Borrowing Ethics Case Dossiers above using stated ethical criteria. Which analysis accurately distinguishes the two cases? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Case 1 and Case 2 in the Borrowing Ethics Case Dossiers above using stated ethical criteria. Which analysis accurately distinguishes the two cases? Answer with a single key word, number, tap, or card choice.",
-    "Compare Case 1 and Case 2 in the Borrowing Ethics Case Dossiers above using stated ethical criteria. Which analysis accurately distinguishes the two cases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, compare Case 1 and Case 2 in the Borrowing Ethics Case Dossiers above using stated ethical criteria. Which analysis accurately distinguishes the two cases? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-independent", title: "Assess the ethics of artistic borrowing: independent check",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation"],
@@ -1726,10 +1483,8 @@ const activities: Activity[] = [
   }, [
     "An eighth grader admires traditional West African Adinkra stamped cloth symbols while researching geometric printmaking and wants to engage the tradition respectfully in a school textile project. Which studio approach upholds ethical inspiration criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth grader admires traditional West African Adinkra stamped cloth symbols while researching geometric printmaking and wants to engage the tradition respectfully in a school textile project. Which studio approach upholds ethical inspiration criteria? Answer with a single key word, number, tap, or card choice.",
-    "An eighth grader admires traditional West African Adinkra stamped cloth symbols while researching geometric printmaking and wants to engage the tradition respectfully in a school textile project. Which studio approach upholds ethical inspiration criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, an eighth grader admires traditional West African Adinkra stamped cloth symbols while researching geometric printmaking and wants to engage the tradition respectfully in a school textile project. Which studio approach upholds ethical inspiration criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-match", title: "Assess the ethics of artistic borrowing: sort and match",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation"],
@@ -1745,10 +1500,8 @@ const activities: Activity[] = [
   }, [
     "Match each artistic borrowing criterion to the ethical question it guides a studio artist to ask. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each artistic borrowing criterion to the ethical question it guides a studio artist to ask. Tap, slide, or name each matching pair.",
-    "Match each artistic borrowing criterion to the ethical question it guides a studio artist to ask. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, match each artistic borrowing criterion to the ethical question it guides a studio artist to ask. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-check", title: "Assess the ethics of artistic borrowing: formative check",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation","rubric-cards"],
@@ -1759,10 +1512,8 @@ const activities: Activity[] = [
   }, [
     "Why is applying stated, transparent ethical criteria more constructive during art-history discussions than relying on a snap 'never borrow anything' or 'everything is fair game' rule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is applying stated, transparent ethical criteria more constructive during art-history discussions than relying on a snap 'never borrow anything' or 'everything is fair game' rule? Answer with a single key word, number, tap, or card choice.",
-    "Why is applying stated, transparent ethical criteria more constructive during art-history discussions than relying on a snap 'never borrow anything' or 'everything is fair game' rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, why is applying stated, transparent ethical criteria more constructive during art-history discussions than relying on a snap 'never borrow anything' or 'everything is fair game' rule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-reteach", title: "Assess the ethics of artistic borrowing: another way in",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation","steps"],
@@ -1771,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Think of the line between respectful inspiration and appropriation like the difference between being an invited, attentive guest at someone's table versus sneaking into their family heirloom chest to sell souvenirs. Respectful inspiration listens deeply, learns the history and boundaries (knowing when something is sacred or off-limits), names and honors the source openly, and translates broad artistic principles into honest original work. Appropriation strips away context, erases credit, flattens living culture into trend costume, or profits off heritage that isn't yours to take. Checking four calm questions—Context, Credit, Consent/Power, and Transformation—keeps your creative practice both curious and accountable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of the line between respectful inspiration and appropriation like the difference between being an invited, attentive guest at someone's table versus sneaking into their family heirloom chest to sell souvenirs. Respectful inspiration listens deeply, learns the history and boundaries (knowing when something is sacred or off-limits), names and honors the source openly, and translates broad artistic principles into honest original work. Appropriation strips away context, erases credit, flattens living culture into trend costume, or profits off heritage that isn't yours to take. Checking four calm questions—Context, Credit, Consent/Power, and Transformation—keeps your creative practice both curious and accountable. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of the line between respectful inspiration and appropriation like the difference between being an invited, attentive guest at someone's table versus sneaking into their family heirloom chest to sell souvenirs. Respectful inspiration listens deeply, learns the history and boundaries (knowing when something is sacred or off-limits), names and honors the source openly, and translates broad artistic principles into honest original work. Appropriation strips away context, erases credit, flattens living culture into trend costume, or profits off heritage that isn't yours to take. Checking four calm questions—Context, Credit, Consent/Power, and Transformation—keeps your creative practice both curious and accountable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of the line between respectful inspiration and appropriation like the difference between being an invited, attentive guest at someone's table versus sneaking into their family heirloom chest to sell souvenirs. Respectful inspiration listens deeply, learns the history and boundaries (knowing when something is sacred or off-limits), names and honors the source openly, and translates broad artistic principles into honest original work. Appropriation strips away context, erases credit, flattens living culture into trend costume, or profits off heritage that isn't yours to take. Checking four calm questions—Context, Credit, Consent/Power, and Transformation—keeps your creative practice both curious and accountable.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-transfer", title: "Assess the ethics of artistic borrowing: when designing a school theater poster",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1786,10 +1535,8 @@ const activities: Activity[] = [
   }, [
     "The school drama club stages a contemporary adaptation of a folk tale originating in Oaxaca, Mexico, and asks you to design the hallway poster. How can you apply borrowing ethics responsibly in your poster research and design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school drama club stages a contemporary adaptation of a folk tale originating in Oaxaca, Mexico, and asks you to design the hallway poster. How can you apply borrowing ethics responsibly in your poster research and design? Answer with a single key word, number, tap, or card choice.",
-    "The school drama club stages a contemporary adaptation of a folk tale originating in Oaxaca, Mexico, and asks you to design the hallway poster. How can you apply borrowing ethics responsibly in your poster research and design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, the school drama club stages a contemporary adaptation of a folk tale originating in Oaxaca, Mexico, and asks you to design the hallway poster. How can you apply borrowing ethics responsibly in your poster research and design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-weigh-inspiration-appropriation-show", title: "Assess the ethics of artistic borrowing: show what you know",
     skillId: S_aivoArt8WeighInspirationAppropriation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-weigh-inspiration-appropriation","rubric-cards","help-cards"],
@@ -1801,10 +1548,8 @@ const activities: Activity[] = [
   }, [
     "Examine a student's case-study verdict on two mural proposals: Proposal A hires local Diné (Navajo) weaver-artists as paid co-designers and credits community stories on a civic mural; Proposal B lets an outside ad agency slap sacred sandpainting imagery onto a soda billboard with zero consultation or attribution. The student concludes Proposal A exemplifies respectful collaboration/inspiration while Proposal B exemplifies harmful appropriation—citing consent, sacred context, attribution, and reciprocity. Why is this assessment rigorous? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a student's case-study verdict on two mural proposals: Proposal A hires local Diné (Navajo) weaver-artists as paid co-designers and credits community stories on a civic mural; Proposal B lets an outside ad agency slap sacred sandpainting imagery onto a soda billboard with zero consultation or attribution. The student concludes Proposal A exemplifies respectful collaboration/inspiration while Proposal B exemplifies harmful appropriation—citing consent, sacred context, attribution, and reciprocity. Why is this assessment rigorous? Answer with a single key word, number, tap, or card choice.",
-    "Examine a student's case-study verdict on two mural proposals: Proposal A hires local Diné (Navajo) weaver-artists as paid co-designers and credits community stories on a civic mural; Proposal B lets an outside ad agency slap sacred sandpainting imagery onto a soda billboard with zero consultation or attribution. The student concludes Proposal A exemplifies respectful collaboration/inspiration while Proposal B exemplifies harmful appropriation—citing consent, sacred context, attribution, and reciprocity. Why is this assessment rigorous? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four historical and contemporary borrowing case dossiers, ethics evaluation criteria chart (Permission & Attribution, Cultural Context & Sacredness, Power & Reciprocity, Creative Transformation), and structured deliberation sheet on the desk, examine a student's case-study verdict on two mural proposals: Proposal A hires local Diné (Navajo) weaver-artists as paid co-designers and credits community stories on a civic mural; Proposal B lets an outside ad agency slap sacred sandpainting imagery onto a soda billboard with zero consultation or attribution. The student concludes Proposal A exemplifies respectful collaboration/inspiration while Proposal B exemplifies harmful appropriation—citing consent, sacred context, attribution, and reciprocity. Why is this assessment rigorous? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-instruction", title: "Compose a structured formal analysis: worked example",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-write-formal-analysis","steps"],
@@ -1813,10 +1558,8 @@ const activities: Activity[] = [
   }, [
     "A structured formal analysis—often modeled on Edmund Feldman's four-stage framework—guides a reader logically through an unfamiliar artwork without skipping steps or leaping blindly to unsupported opinions. Stage 1 (Description) inventories strictly verifiable facts: subject, medium, scale, shapes, colors, and placement. Stage 2 (Analysis) examines how those elements interact through principles like focal emphasis, contrast, spatial recession, and texture hierarchy. Stage 3 (Interpretation) synthesizes that visual evidence into a plausible reading of mood, theme, or narrative meaning. Stage 4 (Evaluation) delivers a reasoned judgment of how effectively the formal construction achieves its expressive impact. Follow the worked example step by step; replay or pause any part before continuing.",
     "A structured formal analysis—often modeled on Edmund Feldman's four-stage framework—guides a reader logically through an unfamiliar artwork without skipping steps or leaping blindly to unsupported opinions. Stage 1 (Description) inventories strictly verifiable facts: subject, medium, scale, shapes, colors, and placement. Stage 2 (Analysis) examines how those elements interact through principles like focal emphasis, contrast, spatial recession, and texture hierarchy. Stage 3 (Interpretation) synthesizes that visual evidence into a plausible reading of mood, theme, or narrative meaning. Stage 4 (Evaluation) delivers a reasoned judgment of how effectively the formal construction achieves its expressive impact. Listen or read along; use a key word, tap, or card when ready.",
-    "A structured formal analysis—often modeled on Edmund Feldman's four-stage framework—guides a reader logically through an unfamiliar artwork without skipping steps or leaping blindly to unsupported opinions. Stage 1 (Description) inventories strictly verifiable facts: subject, medium, scale, shapes, colors, and placement. Stage 2 (Analysis) examines how those elements interact through principles like focal emphasis, contrast, spatial recession, and texture hierarchy. Stage 3 (Interpretation) synthesizes that visual evidence into a plausible reading of mood, theme, or narrative meaning. Stage 4 (Evaluation) delivers a reasoned judgment of how effectively the formal construction achieves its expressive impact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide mirroring the lesson board while reading aloud; no response is required yet. Say: A structured formal analysis—often modeled on Edmund Feldman's four-stage framework—guides a reader logically through an unfamiliar artwork without skipping steps or leaping blindly to unsupported opinions. Stage 1 (Description) inventories strictly verifiable facts: subject, medium, scale, shapes, colors, and placement. Stage 2 (Analysis) examines how those elements interact through principles like focal emphasis, contrast, spatial recession, and texture hierarchy. Stage 3 (Interpretation) synthesizes that visual evidence into a plausible reading of mood, theme, or narrative meaning. Stage 4 (Evaluation) delivers a reasoned judgment of how effectively the formal construction achieves its expressive impact.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-guided", title: "Compose a structured formal analysis: guided practice",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-write-formal-analysis","steps"],
@@ -1826,10 +1569,8 @@ const activities: Activity[] = [
   }, [
     "Using the 'Nocturne Courtyard' stimulus above, which excerpt correctly models Stage 1 (Description) cleanly before moving into analysis or interpretation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 'Nocturne Courtyard' stimulus above, which excerpt correctly models Stage 1 (Description) cleanly before moving into analysis or interpretation? Answer with a single key word, number, tap, or card choice.",
-    "Using the 'Nocturne Courtyard' stimulus above, which excerpt correctly models Stage 1 (Description) cleanly before moving into analysis or interpretation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, using the 'Nocturne Courtyard' stimulus above, which excerpt correctly models Stage 1 (Description) cleanly before moving into analysis or interpretation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-independent", title: "Compose a structured formal analysis: independent check",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-write-formal-analysis"],
@@ -1840,10 +1581,8 @@ const activities: Activity[] = [
   }, [
     "In an essay analyzing 'Nocturne Courtyard', Maya has just finished Stage 1 Description. Which paragraph properly executes Stage 2 (Analysis) by examining how visual elements and design principles operate together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an essay analyzing 'Nocturne Courtyard', Maya has just finished Stage 1 Description. Which paragraph properly executes Stage 2 (Analysis) by examining how visual elements and design principles operate together? Answer with a single key word, number, tap, or card choice.",
-    "In an essay analyzing 'Nocturne Courtyard', Maya has just finished Stage 1 Description. Which paragraph properly executes Stage 2 (Analysis) by examining how visual elements and design principles operate together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, in an essay analyzing 'Nocturne Courtyard', Maya has just finished Stage 1 Description. Which paragraph properly executes Stage 2 (Analysis) by examining how visual elements and design principles operate together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-match", title: "Compose a structured formal analysis: sort and match",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-8-write-formal-analysis"],
@@ -1859,10 +1598,8 @@ const activities: Activity[] = [
   }, [
     "Match each excerpt from a formal analysis of 'Nocturne Courtyard' to its exact Feldman stage. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each excerpt from a formal analysis of 'Nocturne Courtyard' to its exact Feldman stage. Tap, slide, or name each matching pair.",
-    "Match each excerpt from a formal analysis of 'Nocturne Courtyard' to its exact Feldman stage. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, match each excerpt from a formal analysis of 'Nocturne Courtyard' to its exact Feldman stage. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-check", title: "Compose a structured formal analysis: formative check",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-8-write-formal-analysis","rubric-cards"],
@@ -1873,10 +1610,8 @@ const activities: Activity[] = [
   }, [
     "Why does moving sequentially from Description -> Analysis -> Interpretation -> Evaluation make an evaluation of an unfamiliar artwork dramatically more credible than opening immediately with your final verdict? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does moving sequentially from Description -> Analysis -> Interpretation -> Evaluation make an evaluation of an unfamiliar artwork dramatically more credible than opening immediately with your final verdict? Answer with a single key word, number, tap, or card choice.",
-    "Why does moving sequentially from Description -> Analysis -> Interpretation -> Evaluation make an evaluation of an unfamiliar artwork dramatically more credible than opening immediately with your final verdict? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, why does moving sequentially from Description -> Analysis -> Interpretation -> Evaluation make an evaluation of an unfamiliar artwork dramatically more credible than opening immediately with your final verdict? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-reteach", title: "Compose a structured formal analysis: another way in",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-8-write-formal-analysis","steps"],
@@ -1885,10 +1620,8 @@ const activities: Activity[] = [
   }, [
     "Think of formal analysis as climbing four sturdy studio steps in order without leaping over the middle two. Step 1 (Description): 'What is literally in front of my eyes?' (pure inventory). Step 2 (Analysis): 'How are the parts engineered to steer my eye?' (contrast, balance, rhythm, brushwork, space). Step 3 (Interpretation): 'Given that visual machinery, what mood, story, or question does the work evoke?' Step 4 (Evaluation): 'How compellingly do those choices carry out the piece's power?' Climbing all four steps in order transforms a hunch about an unfamiliar work into an airtight visual essay. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of formal analysis as climbing four sturdy studio steps in order without leaping over the middle two. Step 1 (Description): 'What is literally in front of my eyes?' (pure inventory). Step 2 (Analysis): 'How are the parts engineered to steer my eye?' (contrast, balance, rhythm, brushwork, space). Step 3 (Interpretation): 'Given that visual machinery, what mood, story, or question does the work evoke?' Step 4 (Evaluation): 'How compellingly do those choices carry out the piece's power?' Climbing all four steps in order transforms a hunch about an unfamiliar work into an airtight visual essay. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of formal analysis as climbing four sturdy studio steps in order without leaping over the middle two. Step 1 (Description): 'What is literally in front of my eyes?' (pure inventory). Step 2 (Analysis): 'How are the parts engineered to steer my eye?' (contrast, balance, rhythm, brushwork, space). Step 3 (Interpretation): 'Given that visual machinery, what mood, story, or question does the work evoke?' Step 4 (Evaluation): 'How compellingly do those choices carry out the piece's power?' Climbing all four steps in order transforms a hunch about an unfamiliar work into an airtight visual essay. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide mirroring the lesson board while reading aloud; no response is required yet. Say: Think of formal analysis as climbing four sturdy studio steps in order without leaping over the middle two. Step 1 (Description): 'What is literally in front of my eyes?' (pure inventory). Step 2 (Analysis): 'How are the parts engineered to steer my eye?' (contrast, balance, rhythm, brushwork, space). Step 3 (Interpretation): 'Given that visual machinery, what mood, story, or question does the work evoke?' Step 4 (Evaluation): 'How compellingly do those choices carry out the piece's power?' Climbing all four steps in order transforms a hunch about an unfamiliar work into an airtight visual essay.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-transfer", title: "Compose a structured formal analysis: when reviewing an unfamiliar exhibition piece",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g8-transfer","band:6-8"],
@@ -1900,10 +1633,8 @@ const activities: Activity[] = [
   }, [
     "On a field trip, you stand before a striking contemporary sculpture with its wall plaque temporarily missing: twisted blackened steel beams cradle a glowing, paper-thin translucent porcelain bowl suspended inches above the concrete floor. Which note sequence builds a complete formal analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a field trip, you stand before a striking contemporary sculpture with its wall plaque temporarily missing: twisted blackened steel beams cradle a glowing, paper-thin translucent porcelain bowl suspended inches above the concrete floor. Which note sequence builds a complete formal analysis? Answer with a single key word, number, tap, or card choice.",
-    "On a field trip, you stand before a striking contemporary sculpture with its wall plaque temporarily missing: twisted blackened steel beams cradle a glowing, paper-thin translucent porcelain bowl suspended inches above the concrete floor. Which note sequence builds a complete formal analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, on a field trip, you stand before a striking contemporary sculpture with its wall plaque temporarily missing: twisted blackened steel beams cradle a glowing, paper-thin translucent porcelain bowl suspended inches above the concrete floor. Which note sequence builds a complete formal analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
-  remActivity({
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g8-aivo-art-8-write-formal-analysis-show", title: "Compose a structured formal analysis: show what you know",
     skillId: S_aivoArt8WriteFormalAnalysis, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-8-write-formal-analysis","rubric-cards","help-cards"],
@@ -1915,9 +1646,7 @@ const activities: Activity[] = [
   }, [
     "Compare two eighth-grade formal analyses of 'Nocturne Courtyard'. Essay A opens with an objective inventory of walls, wet cobbles, amber light, and empty chair; next analyzes warm-cool contrast, diagonal shadow lines, and impasto-versus-glaze texture; next interprets quiet anticipation of an absent figure; and closes by evaluating how disciplined light control achieves poignant atmosphere. Essay B opens 'This painting is depressing and amazing,' guesses a long fictional detective plot about a missing jewel, and never mentions brushwork or light contrast. Why does Essay A fulfill formal analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two eighth-grade formal analyses of 'Nocturne Courtyard'. Essay A opens with an objective inventory of walls, wet cobbles, amber light, and empty chair; next analyzes warm-cool contrast, diagonal shadow lines, and impasto-versus-glaze texture; next interprets quiet anticipation of an absent figure; and closes by evaluating how disciplined light control achieves poignant atmosphere. Essay B opens 'This painting is depressing and amazing,' guesses a long fictional detective plot about a missing jewel, and never mentions brushwork or light contrast. Why does Essay A fulfill formal analysis? Answer with a single key word, number, tap, or card choice.",
-    "Compare two eighth-grade formal analyses of 'Nocturne Courtyard'. Essay A opens with an objective inventory of walls, wet cobbles, amber light, and empty chair; next analyzes warm-cool contrast, diagonal shadow lines, and impasto-versus-glaze texture; next interprets quiet anticipation of an absent figure; and closes by evaluating how disciplined light control achieves poignant atmosphere. Essay B opens 'This painting is depressing and amazing,' guesses a long fictional detective plot about a missing jewel, and never mentions brushwork or light contrast. Why does Essay A fulfill formal analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unfamiliar museum artwork reproduction (label withheld initially), four-stage Feldman formal-analysis scaffold (Description -> Analysis -> Interpretation -> Evaluation), visual-evidence checklist, and editing guide on the desk, compare two eighth-grade formal analyses of 'Nocturne Courtyard'. Essay A opens with an objective inventory of walls, wet cobbles, amber light, and empty chair; next analyzes warm-cool contrast, diagonal shadow lines, and impasto-versus-glaze texture; next interprets quiet anticipation of an absent figure; and closes by evaluating how disciplined light control achieves poignant atmosphere. Essay B opens 'This painting is depressing and amazing,' guesses a long fictional detective plot about a missing jewel, and never mentions brushwork or light contrast. Why does Essay A fulfill formal analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "creative-arts-g8"),
+  ], "6-8", "creative-arts-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1937,7 +1666,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Creative Arts · Grade 8 · Skill Lessons · Fall 2026", "6-8", "compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper; finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens; medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card"),
+  levelAdaptations: remWaveLevelAdaptations("Creative Arts · Grade 8 · Skill Lessons · Fall 2026", "6-8", "compressed charcoal, black India ink, bamboo nibs, flat washes, gray cut-paper tonal swatches, and 12x16 heavy drawing paper; finished studio work or high-resolution study print, tracing-paper callout overlay, numbered leader-line tags, three-element annotation chart (Line, Value, Texture), and fine pigment pens; medium comparison matrix (charcoal, watercolor, acrylic, linocut print, clay, digital vector, collage), material test swatches, concept brief sheet, and decision justification card", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

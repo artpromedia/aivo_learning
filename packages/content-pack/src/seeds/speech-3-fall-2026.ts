@@ -17,7 +17,7 @@
  * real-object routines with observable responses.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const WORD_CHUNKS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><circle cx='40' cy='14' r='4' fill='#e05252'/><circle cx='100' cy='14' r='4' fill='#e05252'/><circle cx='160' cy='14' r='4' fill='#e05252'/><circle cx='220' cy='14' r='4' fill='#e05252'/><rect x='14' y='24' width='52' height='30' rx='5' fill='#ffe0a3' stroke='#c8956c' stroke-width='2'/><text x='40' y='45' font-size='16' text-anchor='middle'>wa</text><rect x='74' y='24' width='52' height='30' rx='5' fill='#c3e6cb' stroke='#5a9367' stroke-width='2'/><text x='100' y='45' font-size='16' text-anchor='middle'>ter</text><rect x='134' y='24' width='52' height='30' rx='5' fill='#bde0fe' stroke='#5588aa' stroke-width='2'/><text x='160' y='45' font-size='16' text-anchor='middle'>mel</text><rect x='194' y='24' width='52' height='30' rx='5' fill='#f5c6cb' stroke='#aa3355' stroke-width='2'/><text x='220' y='45' font-size='16' text-anchor='middle'>on</text><path d='M130 60 v12' stroke='#666' stroke-width='2'/><polygon points='130,78 125,70 135,70' fill='#666'/><text x='130' y='98' font-size='20' text-anchor='middle'>watermelon</text></svg>`;
 const STORY_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 110'><rect x='6' y='14' width='82' height='78' rx='6' fill='#fff' stroke='#5588aa' stroke-width='2'/><text x='47' y='30' font-size='10' text-anchor='middle' fill='#336699'>BEGINNING</text><circle cx='34' cy='50' r='8' fill='#fcd7a1' stroke='#c8956c'/><path d='M26 68 q8 -10 16 0' fill='#7fb3d5' stroke='#34608a'/><circle cx='62' cy='48' r='7' fill='none' stroke='#d9534f' stroke-width='2'/><path d='M62 55 v12' stroke='#d9534f' stroke-width='2'/><text x='47' y='88' font-size='9' text-anchor='middle' fill='#666'>who + where</text><polygon points='94,53 102,48 102,58' fill='#888'/><rect x='104' y='14' width='82' height='78' rx='6' fill='#fff' stroke='#e0a800' stroke-width='2'/><text x='145' y='30' font-size='10' text-anchor='middle' fill='#a67c00'>MIDDLE</text><polygon points='145,38 133,58 143,58 135,76 157,52 147,52 155,38' fill='#e0a800'/><text x='145' y='88' font-size='9' text-anchor='middle' fill='#666'>what happened</text><polygon points='192,53 200,48 200,58' fill='#888'/><rect x='202' y='14' width='82' height='78' rx='6' fill='#fff' stroke='#2e8b57' stroke-width='2'/><text x='243' y='30' font-size='10' text-anchor='middle' fill='#2e8b57'>END</text><line x1='230' y1='38' x2='230' y2='76' stroke='#555' stroke-width='2'/><rect x='230' y='38' width='24' height='16' fill='#fff' stroke='#555'/><rect x='230' y='38' width='8' height='8' fill='#555'/><rect x='246' y='38' width='8' height='8' fill='#555'/><rect x='238' y='46' width='8' height='8' fill='#555'/><text x='243' y='88' font-size='9' text-anchor='middle' fill='#666'>how it wrapped up</text></svg>`;
@@ -714,7 +714,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const speech3Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const speech3Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

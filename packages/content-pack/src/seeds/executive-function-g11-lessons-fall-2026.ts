@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-executive-function-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-executive-function-11-transfer-the-strategy", "Check a strategy before moving it to another domain", "Executive Function · Grade 11 · Skill Lessons · Fall 2026 · Grade 11", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Check a strategy before moving it to another domain: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a particular planning or regulation strategy. The pack lacks a separately authored concrete routine for observing the learner using that strategy with supports."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-instruction", title: "Create references that can be reused: worked example",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "Many tools return across eleventh-grade classes. Unit conversions, citation rules, and data formulas show up in several courses. Daily lecture notebooks bury those tools inside dated pages you rarely open again. A reusable reference system pulls key rules onto clean cards or digital pages tagged by topic. Each card holds four items: a topic title, short steps with units, one worked example, and course links. Plain-text headings also help screen readers and keyboard search jump straight to the rule you need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many tools return across eleventh-grade classes. Unit conversions, citation rules, and data formulas show up in several courses. Daily lecture notebooks bury those tools inside dated pages you rarely open again. A reusable reference system pulls key rules onto clean cards or digital pages tagged by topic. Each card holds four items: a topic title, short steps with units, one worked example, and course links. Plain-text headings also help screen readers and keyboard search jump straight to the rule you need. Listen or read along; use a key word, tap, or card when ready.",
-    "Many tools return across eleventh-grade classes. Unit conversions, citation rules, and data formulas show up in several courses. Daily lecture notebooks bury those tools inside dated pages you rarely open again. A reusable reference system pulls key rules onto clean cards or digital pages tagged by topic. Each card holds four items: a topic title, short steps with units, one worked example, and course links. Plain-text headings also help screen readers and keyboard search jump straight to the rule you need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels mirroring the lesson board while reading aloud; no response is required yet. Say: Many tools return across eleventh-grade classes. Unit conversions, citation rules, and data formulas show up in several courses. Daily lecture notebooks bury those tools inside dated pages you rarely open again. A reusable reference system pulls key rules onto clean cards or digital pages tagged by topic. Each card holds four items: a topic title, short steps with units, one worked example, and course links. Plain-text headings also help screen readers and keyboard search jump straight to the rule you need.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-guided", title: "Create references that can be reused: guided practice",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Amara uses dimensional analysis in both AP Chemistry and Honors Physics. Right now, her steps sit scattered across 40 pages of dated class notes. Using the Card Schema, how should she build a reusable entry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amara uses dimensional analysis in both AP Chemistry and Honors Physics. Right now, her steps sit scattered across 40 pages of dated class notes. Using the Card Schema, how should she build a reusable entry? Answer with a single key word, number, tap, or card choice.",
-    "Amara uses dimensional analysis in both AP Chemistry and Honors Physics. Right now, her steps sit scattered across 40 pages of dated class notes. Using the Card Schema, how should she build a reusable entry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, amara uses dimensional analysis in both AP Chemistry and Honors Physics. Right now, her steps sit scattered across 40 pages of dated class notes. Using the Card Schema, how should she build a reusable entry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-independent", title: "Create references that can be reused: independent check",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Devon takes dual-enrollment psychology (APA citations) and eleventh-grade English (MLA citations) during the same term. He often mixes up where publication years belong. Which reference card will serve him best in both classes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon takes dual-enrollment psychology (APA citations) and eleventh-grade English (MLA citations) during the same term. He often mixes up where publication years belong. Which reference card will serve him best in both classes? Answer with a single key word, number, tap, or card choice.",
-    "Devon takes dual-enrollment psychology (APA citations) and eleventh-grade English (MLA citations) during the same term. He often mixes up where publication years belong. Which reference card will serve him best in both classes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, devon takes dual-enrollment psychology (APA citations) and eleventh-grade English (MLA citations) during the same term. He often mixes up where publication years belong. Which reference card will serve him best in both classes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-match", title: "Create references that can be reused: sort and match",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Match each card design choice to the way it affects retrieval across courses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each card design choice to the way it affects retrieval across courses. Tap, slide, or name each matching pair.",
-    "Match each card design choice to the way it affects retrieval across courses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, match each card design choice to the way it affects retrieval across courses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-check", title: "Create references that can be reused: formative check",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Card Schema keep each rule to four short lines paired with one worked example? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Card Schema keep each rule to four short lines paired with one worked example? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Card Schema keep each rule to four short lines paired with one worked example? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, why does the Card Schema keep each rule to four short lines paired with one worked example? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-reteach", title: "Create references that can be reused: another way in",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system","steps"],
@@ -138,10 +129,8 @@ const activities: Activity[] = [
   }, [
     "Treat your reference deck like a clean shop manual instead of a stack of daily journals. Daily notes record what happened in class today. Reference cards hold tools you will reuse next month or in another subject. Pull out the core method, add a clear topic heading you can find by tab, voice, keyboard, or switch, and attach one worked sample so the rule stays clear later. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your reference deck like a clean shop manual instead of a stack of daily journals. Daily notes record what happened in class today. Reference cards hold tools you will reuse next month or in another subject. Pull out the core method, add a clear topic heading you can find by tab, voice, keyboard, or switch, and attach one worked sample so the rule stays clear later. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your reference deck like a clean shop manual instead of a stack of daily journals. Daily notes record what happened in class today. Reference cards hold tools you will reuse next month or in another subject. Pull out the core method, add a clear topic heading you can find by tab, voice, keyboard, or switch, and attach one worked sample so the rule stays clear later. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your reference deck like a clean shop manual instead of a stack of daily journals. Daily notes record what happened in class today. Reference cards hold tools you will reuse next month or in another subject. Pull out the core method, add a clear topic heading you can find by tab, voice, keyboard, or switch, and attach one worked sample so the rule stays clear later.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-transfer", title: "Create references that can be reused: automotive tech apprenticeship",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -152,10 +141,8 @@ const activities: Activity[] = [
   }, [
     "In a vocational automotive placement, Malik uses torque specs, Ohm's law checks, and safety lists that overlap with high-school physics. Which personal setup keeps those rules ready in both settings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a vocational automotive placement, Malik uses torque specs, Ohm's law checks, and safety lists that overlap with high-school physics. Which personal setup keeps those rules ready in both settings? Answer with a single key word, number, tap, or card choice.",
-    "In a vocational automotive placement, Malik uses torque specs, Ohm's law checks, and safety lists that overlap with high-school physics. Which personal setup keeps those rules ready in both settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, in a vocational automotive placement, Malik uses torque specs, Ohm's law checks, and safety lists that overlap with high-school physics. Which personal setup keeps those rules ready in both settings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-build-reference-system-show", title: "Create references that can be reused: show what you know",
     skillId: S_aivoExecutiveFunction11BuildReferenceSystem, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-build-reference-system","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Nadia uses a screen reader and wants her algebra, stats, and economics graphing rules in one system before senior year. Today she only has unformatted photos of class whiteboards. What is her best redesign? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia uses a screen reader and wants her algebra, stats, and economics graphing rules in one system before senior year. Today she only has unformatted photos of class whiteboards. What is her best redesign? Answer with a single key word, number, tap, or card choice.",
-    "Nadia uses a screen reader and wants her algebra, stats, and economics graphing rules in one system before senior year. Today she only has unformatted photos of class whiteboards. What is her best redesign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels on the desk, nadia uses a screen reader and wants her algebra, stats, and economics graphing rules in one system before senior year. Today she only has unformatted photos of class whiteboards. What is her best redesign? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-instruction", title: "Use a provisional interpretation productively: worked example",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "Open-ended tasks like history essays and lab reports rarely hand you a final answer on day one. Waiting for total certainty before starting freezes your work. On the other hand, clinging to your first hunch ignores new facts. The commit-then-revise method balances action with honesty. Pick a clear working claim based on early sources, label it Version 1, and use it to guide your next check. When stronger data arrive, update your claim cleanly to Version 2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Open-ended tasks like history essays and lab reports rarely hand you a final answer on day one. Waiting for total certainty before starting freezes your work. On the other hand, clinging to your first hunch ignores new facts. The commit-then-revise method balances action with honesty. Pick a clear working claim based on early sources, label it Version 1, and use it to guide your next check. When stronger data arrive, update your claim cleanly to Version 2. Listen or read along; use a key word, tap, or card when ready.",
-    "Open-ended tasks like history essays and lab reports rarely hand you a final answer on day one. Waiting for total certainty before starting freezes your work. On the other hand, clinging to your first hunch ignores new facts. The commit-then-revise method balances action with honesty. Pick a clear working claim based on early sources, label it Version 1, and use it to guide your next check. When stronger data arrive, update your claim cleanly to Version 2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards mirroring the lesson board while reading aloud; no response is required yet. Say: Open-ended tasks like history essays and lab reports rarely hand you a final answer on day one. Waiting for total certainty before starting freezes your work. On the other hand, clinging to your first hunch ignores new facts. The commit-then-revise method balances action with honesty. Pick a clear working claim based on early sources, label it Version 1, and use it to guide your next check. When stronger data arrive, update your claim cleanly to Version 2.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-guided", title: "Use a provisional interpretation productively: guided practice",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "In a history seminar on 1930s city transit, Tessa reads two editorials and writes Claim v1: 'Officials expanded streetcars mainly to lower fares.' Later she finds council minutes showing land developers funded the lines to sell new lots. What should Tessa do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a history seminar on 1930s city transit, Tessa reads two editorials and writes Claim v1: 'Officials expanded streetcars mainly to lower fares.' Later she finds council minutes showing land developers funded the lines to sell new lots. What should Tessa do next? Answer with a single key word, number, tap, or card choice.",
-    "In a history seminar on 1930s city transit, Tessa reads two editorials and writes Claim v1: 'Officials expanded streetcars mainly to lower fares.' Later she finds council minutes showing land developers funded the lines to sell new lots. What should Tessa do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, in a history seminar on 1930s city transit, Tessa reads two editorials and writes Claim v1: 'Officials expanded streetcars mainly to lower fares.' Later she finds council minutes showing land developers funded the lines to sell new lots. What should Tessa do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-independent", title: "Use a provisional interpretation productively: independent check",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise"],
@@ -204,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "In science class, Carlos tests why algae grew fast in a local pond. After measuring warm water, he forms a working claim blaming summer heat. Later test strips show high fertilizer runoff while shaded water stayed cool. What reflects disciplined revision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In science class, Carlos tests why algae grew fast in a local pond. After measuring warm water, he forms a working claim blaming summer heat. Later test strips show high fertilizer runoff while shaded water stayed cool. What reflects disciplined revision? Answer with a single key word, number, tap, or card choice.",
-    "In science class, Carlos tests why algae grew fast in a local pond. After measuring warm water, he forms a working claim blaming summer heat. Later test strips show high fertilizer runoff while shaded water stayed cool. What reflects disciplined revision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, in science class, Carlos tests why algae grew fast in a local pond. After measuring warm water, he forms a working claim blaming summer heat. Later test strips show high fertilizer runoff while shaded water stayed cool. What reflects disciplined revision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-match", title: "Use a provisional interpretation productively: sort and match",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise"],
@@ -222,10 +201,8 @@ const activities: Activity[] = [
   }, [
     "Sort each study step as a working claim, a stalled start, or sticking to a first guess. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each study step as a working claim, a stalled start, or sticking to a first guess. Tap, slide, or name each matching pair.",
-    "Sort each study step as a working claim, a stalled start, or sticking to a first guess. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, sort each study step as a working claim, a stalled start, or sticking to a first guess. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-check", title: "Use a provisional interpretation productively: formative check",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise","rubric-cards"],
@@ -235,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Why does saving Version 1 beside Version 2 help inside an open project log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does saving Version 1 beside Version 2 help inside an open project log? Answer with a single key word, number, tap, or card choice.",
-    "Why does saving Version 1 beside Version 2 help inside an open project log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, why does saving Version 1 beside Version 2 help inside an open project log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-reteach", title: "Use a provisional interpretation productively: another way in",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Picture a working claim like a penciled path on a trail map, not wet cement. Without a first route, you stand still at the trailhead unsure which files to read or which variables to test. Once you begin, fresh facts act like trail signs showing where the evidence really leads. Logging each shift by text, voice note, or AAC turns revising your view into a strength. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a working claim like a penciled path on a trail map, not wet cement. Without a first route, you stand still at the trailhead unsure which files to read or which variables to test. Once you begin, fresh facts act like trail signs showing where the evidence really leads. Logging each shift by text, voice note, or AAC turns revising your view into a strength. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a working claim like a penciled path on a trail map, not wet cement. Without a first route, you stand still at the trailhead unsure which files to read or which variables to test. Once you begin, fresh facts act like trail signs showing where the evidence really leads. Logging each shift by text, voice note, or AAC turns revising your view into a strength. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a working claim like a penciled path on a trail map, not wet cement. Without a first route, you stand still at the trailhead unsure which files to read or which variables to test. Once you begin, fresh facts act like trail signs showing where the evidence really leads. Logging each shift by text, voice note, or AAC turns revising your view into a strength.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-transfer", title: "Use a provisional interpretation productively: student journalism editorial desk",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -261,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Covering a drop in school-lunch sales for the campus paper, Priya starts with a working angle blaming menu variety. Interviews with 30 students and transit logs instead show late morning buses cut into first-lunch lines. How should Priya respond before filing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Covering a drop in school-lunch sales for the campus paper, Priya starts with a working angle blaming menu variety. Interviews with 30 students and transit logs instead show late morning buses cut into first-lunch lines. How should Priya respond before filing? Answer with a single key word, number, tap, or card choice.",
-    "Covering a drop in school-lunch sales for the campus paper, Priya starts with a working angle blaming menu variety. Interviews with 30 students and transit logs instead show late morning buses cut into first-lunch lines. How should Priya respond before filing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, covering a drop in school-lunch sales for the campus paper, Priya starts with a working angle blaming menu variety. Interviews with 30 students and transit logs instead show late morning buses cut into first-lunch lines. How should Priya respond before filing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-commit-then-revise-show", title: "Use a provisional interpretation productively: show what you know",
     skillId: S_aivoExecutiveFunction11CommitThenRevise, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-commit-then-revise","rubric-cards","help-cards"],
@@ -275,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "For a civic proposal on crosswalk safety, Omar first suggests brighter paint after one afternoon walk. Three years of city traffic data then show evening glare and short walk signals cause most close calls. What is Omar's strongest next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a civic proposal on crosswalk safety, Omar first suggests brighter paint after one afternoon walk. Three years of city traffic data then show evening glare and short walk signals cause most close calls. What is Omar's strongest next move? Answer with a single key word, number, tap, or card choice.",
-    "For a civic proposal on crosswalk safety, Omar first suggests brighter paint after one afternoon walk. Three years of city traffic data then show evening glare and short walk signals cause most close calls. What is Omar's strongest next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards on the desk, for a civic proposal on crosswalk safety, Omar first suggests brighter paint after one afternoon walk. Three years of city traffic data then show evening glare and short walk signals cause most close calls. What is Omar's strongest next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-instruction", title: "Keep complex work visible outside memory: worked example",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work","steps"],
@@ -287,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Complex junior-year tasks overload working memory fast. Multi-step chemistry math, synthesis essays, and aid budgets ask you to juggle too many moving parts in your head. Putting interim steps on paper, a screen, or voice notes frees your brain to reason cleanly. When someone interrupts you, labeled mid-steps let you pick up at Step 2 instead of starting over. Any accessible format works well, from spreadsheets and outlines to typed scratchpads and diagrams. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex junior-year tasks overload working memory fast. Multi-step chemistry math, synthesis essays, and aid budgets ask you to juggle too many moving parts in your head. Putting interim steps on paper, a screen, or voice notes frees your brain to reason cleanly. When someone interrupts you, labeled mid-steps let you pick up at Step 2 instead of starting over. Any accessible format works well, from spreadsheets and outlines to typed scratchpads and diagrams. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex junior-year tasks overload working memory fast. Multi-step chemistry math, synthesis essays, and aid budgets ask you to juggle too many moving parts in your head. Putting interim steps on paper, a screen, or voice notes frees your brain to reason cleanly. When someone interrupts you, labeled mid-steps let you pick up at Step 2 instead of starting over. Any accessible format works well, from spreadsheets and outlines to typed scratchpads and diagrams. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc mirroring the lesson board while reading aloud; no response is required yet. Say: Complex junior-year tasks overload working memory fast. Multi-step chemistry math, synthesis essays, and aid budgets ask you to juggle too many moving parts in your head. Putting interim steps on paper, a screen, or voice notes frees your brain to reason cleanly. When someone interrupts you, labeled mid-steps let you pick up at Step 2 instead of starting over. Any accessible format works well, from spreadsheets and outlines to typed scratchpads and diagrams.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-guided", title: "Keep complex work visible outside memory: guided practice",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "In a chemistry problem converting grams of gas to liters, Leo tries holding molar mass, mole ratios, and volume steps in his head. Whenever the hall bell rings, he loses his place. Using the Protocol, what should Leo change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a chemistry problem converting grams of gas to liters, Leo tries holding molar mass, mole ratios, and volume steps in his head. Whenever the hall bell rings, he loses his place. Using the Protocol, what should Leo change? Answer with a single key word, number, tap, or card choice.",
-    "In a chemistry problem converting grams of gas to liters, Leo tries holding molar mass, mole ratios, and volume steps in his head. Whenever the hall bell rings, he loses his place. Using the Protocol, what should Leo change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, in a chemistry problem converting grams of gas to liters, Leo tries holding molar mass, mole ratios, and volume steps in his head. Whenever the hall bell rings, he loses his place. Using the Protocol, what should Leo change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-independent", title: "Keep complex work visible outside memory: independent check",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Comparing four historical speeches for a take-home essay, Simone reads all four texts and tries holding every disagreement in memory before typing. Twenty minutes in, she mixes up which author cited the 1848 petition. Which move fixes this snag? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing four historical speeches for a take-home essay, Simone reads all four texts and tries holding every disagreement in memory before typing. Twenty minutes in, she mixes up which author cited the 1848 petition. Which move fixes this snag? Answer with a single key word, number, tap, or card choice.",
-    "Comparing four historical speeches for a take-home essay, Simone reads all four texts and tries holding every disagreement in memory before typing. Twenty minutes in, she mixes up which author cited the 1848 petition. Which move fixes this snag? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, comparing four historical speeches for a take-home essay, Simone reads all four texts and tries holding every disagreement in memory before typing. Twenty minutes in, she mixes up which author cited the 1848 petition. Which move fixes this snag? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-match", title: "Keep complex work visible outside memory: sort and match",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Match each complex high-school task to the external interim product that lowers memory load. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each complex high-school task to the external interim product that lowers memory load. Tap, slide, or name each matching pair.",
-    "Match each complex high-school task to the external interim product that lowers memory load. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, match each complex high-school task to the external interim product that lowers memory load. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-check", title: "Keep complex work visible outside memory: formative check",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing 'Biweekly Net Pay = $312' better than jotting a bare '312' during multi-step work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing 'Biweekly Net Pay = $312' better than jotting a bare '312' during multi-step work? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing 'Biweekly Net Pay = $312' better than jotting a bare '312' during multi-step work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, why is writing 'Biweekly Net Pay = $312' better than jotting a bare '312' during multi-step work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-reteach", title: "Keep complex work visible outside memory: another way in",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work","steps"],
@@ -356,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "Working memory is a small desk, not a giant storage room. Pile five facts, four numbers, and three rules on that small desk at once, and pieces slide off. Externalizing gives you a clear pegboard beside the desk. Sketch a rough outline, label each solved sub-step, or dictate key ideas into a doc so your mind only checks one link at a time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Working memory is a small desk, not a giant storage room. Pile five facts, four numbers, and three rules on that small desk at once, and pieces slide off. Externalizing gives you a clear pegboard beside the desk. Sketch a rough outline, label each solved sub-step, or dictate key ideas into a doc so your mind only checks one link at a time. Listen or read along; use a key word, tap, or card when ready.",
-    "Working memory is a small desk, not a giant storage room. Pile five facts, four numbers, and three rules on that small desk at once, and pieces slide off. Externalizing gives you a clear pegboard beside the desk. Sketch a rough outline, label each solved sub-step, or dictate key ideas into a doc so your mind only checks one link at a time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc mirroring the lesson board while reading aloud; no response is required yet. Say: Working memory is a small desk, not a giant storage room. Pile five facts, four numbers, and three rules on that small desk at once, and pieces slide off. Externalizing gives you a clear pegboard beside the desk. Sketch a rough outline, label each solved sub-step, or dictate key ideas into a doc so your mind only checks one link at a time.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-transfer", title: "Keep complex work visible outside memory: community theater lighting booth",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -370,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "Programming 18 lighting cues for a school play, Hannah hears quick verbal changes from the director while tracking channels and scene cues. How should she keep those mid-rehearsal changes clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Programming 18 lighting cues for a school play, Hannah hears quick verbal changes from the director while tracking channels and scene cues. How should she keep those mid-rehearsal changes clear? Answer with a single key word, number, tap, or card choice.",
-    "Programming 18 lighting cues for a school play, Hannah hears quick verbal changes from the director while tracking channels and scene cues. How should she keep those mid-rehearsal changes clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, programming 18 lighting cues for a school play, Hannah hears quick verbal changes from the director while tracking channels and scene cues. How should she keep those mid-rehearsal changes clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-externalize-interim-work-show", title: "Keep complex work visible outside memory: show what you know",
     skillId: S_aivoExecutiveFunction11ExternalizeInterimWork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-externalize-interim-work","rubric-cards","help-cards"],
@@ -384,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "Drafting an economics memo comparing three transit plans across cost, riders, and upkeep, Tariq feels worn out trying to weigh nine trade-offs in his head first. What is his best externalizing move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Drafting an economics memo comparing three transit plans across cost, riders, and upkeep, Tariq feels worn out trying to weigh nine trade-offs in his head first. What is his best externalizing move? Answer with a single key word, number, tap, or card choice.",
-    "Drafting an economics memo comparing three transit plans across cost, riders, and upkeep, Tariq feels worn out trying to weigh nine trade-offs in his head first. What is his best externalizing move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc on the desk, drafting an economics memo comparing three transit plans across cost, riders, and upkeep, Tariq feels worn out trying to weigh nine trade-offs in his head first. What is his best externalizing move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-instruction", title: "Anticipate crowded periods in a term: worked example",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load","steps"],
@@ -396,10 +349,8 @@ const activities: Activity[] = [
   }, [
     "Checking only this week's task list hides heavy pileups until they hit. Mapping a full term's syllabi, job shifts, and application due dates onto one grid exposes crunch weeks early. Look at Week 6 in the map: an exam, a paper, a talk, and a scholarship essay all land together. Separate fixed events like class exams from flexible projects like drafts and forms. Shifting flexible starts back into light periods like Weeks 4 and 5 smooths the load and protects your sleep. Follow the worked example step by step; replay or pause any part before continuing.",
     "Checking only this week's task list hides heavy pileups until they hit. Mapping a full term's syllabi, job shifts, and application due dates onto one grid exposes crunch weeks early. Look at Week 6 in the map: an exam, a paper, a talk, and a scholarship essay all land together. Separate fixed events like class exams from flexible projects like drafts and forms. Shifting flexible starts back into light periods like Weeks 4 and 5 smooths the load and protects your sleep. Listen or read along; use a key word, tap, or card when ready.",
-    "Checking only this week's task list hides heavy pileups until they hit. Mapping a full term's syllabi, job shifts, and application due dates onto one grid exposes crunch weeks early. Look at Week 6 in the map: an exam, a paper, a talk, and a scholarship essay all land together. Separate fixed events like class exams from flexible projects like drafts and forms. Shifting flexible starts back into light periods like Weeks 4 and 5 smooths the load and protects your sleep. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags mirroring the lesson board while reading aloud; no response is required yet. Say: Checking only this week's task list hides heavy pileups until they hit. Mapping a full term's syllabi, job shifts, and application due dates onto one grid exposes crunch weeks early. Look at Week 6 in the map: an exam, a paper, a talk, and a scholarship essay all land together. Separate fixed events like class exams from flexible projects like drafts and forms. Shifting flexible starts back into light periods like Weeks 4 and 5 smooths the load and protects your sleep.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-guided", title: "Anticipate crowded periods in a term: guided practice",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load","steps"],
@@ -409,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Spring Term Workload Map. Week 6 hits 26 hours with work shifts, while Week 5 sits at 10 hours. Which shift uses the full-term view wisely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Spring Term Workload Map. Week 6 hits 26 hours with work shifts, while Week 5 sits at 10 hours. Which shift uses the full-term view wisely? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Spring Term Workload Map. Week 6 hits 26 hours with work shifts, while Week 5 sits at 10 hours. Which shift uses the full-term view wisely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, look at the Spring Term Workload Map. Week 6 hits 26 hours with work shifts, while Week 5 sits at 10 hours. Which shift uses the full-term view wisely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-independent", title: "Anticipate crowded periods in a term: independent check",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load"],
@@ -422,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "Elena maps her fall term and spots a Week 11 crunch: a 7-hour English paper, 4-hour physics lab, 4-hour college essay, and fixed 5-hour calculus exam. Week 9 has only 4 hours of light tasks. What is her best move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena maps her fall term and spots a Week 11 crunch: a 7-hour English paper, 4-hour physics lab, 4-hour college essay, and fixed 5-hour calculus exam. Week 9 has only 4 hours of light tasks. What is her best move? Answer with a single key word, number, tap, or card choice.",
-    "Elena maps her fall term and spots a Week 11 crunch: a 7-hour English paper, 4-hour physics lab, 4-hour college essay, and fixed 5-hour calculus exam. Week 9 has only 4 hours of light tasks. What is her best move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, elena maps her fall term and spots a Week 11 crunch: a 7-hour English paper, 4-hour physics lab, 4-hour college essay, and fixed 5-hour calculus exam. Week 9 has only 4 hours of light tasks. What is her best move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-match", title: "Anticipate crowded periods in a term: sort and match",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load"],
@@ -440,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Sort each semester task as either fixed on the calendar or flexible enough to start early. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each semester task as either fixed on the calendar or flexible enough to start early. Tap, slide, or name each matching pair.",
-    "Sort each semester task as either fixed on the calendar or flexible enough to start early. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, sort each semester task as either fixed on the calendar or flexible enough to start early. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-check", title: "Anticipate crowded periods in a term: formative check",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load","rubric-cards"],
@@ -453,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Why does putting every syllabus on one term grid in Week 1 beat checking class portals week by week? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does putting every syllabus on one term grid in Week 1 beat checking class portals week by week? Answer with a single key word, number, tap, or card choice.",
-    "Why does putting every syllabus on one term grid in Week 1 beat checking class portals week by week? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, why does putting every syllabus on one term grid in Week 1 beat checking class portals week by week? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-reteach", title: "Anticipate crowded periods in a term: another way in",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Think of a term like loading boxes onto twelve train cars. Leaving Cars 4 and 5 nearly empty while stacking four heavy crates on Car 6 stalls the whole train. Put every syllabus date and job shift on one calendar—digital, color-coded, or screen-reader table. Spot the crowded car weeks ahead, then slide flexible drafts and forms into the open cars earlier. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a term like loading boxes onto twelve train cars. Leaving Cars 4 and 5 nearly empty while stacking four heavy crates on Car 6 stalls the whole train. Put every syllabus date and job shift on one calendar—digital, color-coded, or screen-reader table. Spot the crowded car weeks ahead, then slide flexible drafts and forms into the open cars earlier. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a term like loading boxes onto twelve train cars. Leaving Cars 4 and 5 nearly empty while stacking four heavy crates on Car 6 stalls the whole train. Put every syllabus date and job shift on one calendar—digital, color-coded, or screen-reader table. Spot the crowded car weeks ahead, then slide flexible drafts and forms into the open cars earlier. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a term like loading boxes onto twelve train cars. Leaving Cars 4 and 5 nearly empty while stacking four heavy crates on Car 6 stalls the whole train. Put every syllabus date and job shift on one calendar—digital, color-coded, or screen-reader table. Spot the crowded car weeks ahead, then slide flexible drafts and forms into the open cars earlier.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-transfer", title: "Anticipate crowded periods in a term: hospital volunteer term schedule",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -479,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "Marco pairs classes with a 6-hour weekly hospital shift and a Week 12 certification test. His term map shows Week 12 also holds a Spanish talk and biology poster, while Week 10 is light. How should Marco rebalance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marco pairs classes with a 6-hour weekly hospital shift and a Week 12 certification test. His term map shows Week 12 also holds a Spanish talk and biology poster, while Week 10 is light. How should Marco rebalance? Answer with a single key word, number, tap, or card choice.",
-    "Marco pairs classes with a 6-hour weekly hospital shift and a Week 12 certification test. His term map shows Week 12 also holds a Spanish talk and biology poster, while Week 10 is light. How should Marco rebalance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, marco pairs classes with a 6-hour weekly hospital shift and a Week 12 certification test. His term map shows Week 12 also holds a Spanish talk and biology poster, while Week 10 is light. How should Marco rebalance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-map-semester-load-show", title: "Anticipate crowded periods in a term: show what you know",
     skillId: S_aivoExecutiveFunction11MapSemesterLoad, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-map-semester-load","rubric-cards","help-cards"],
@@ -493,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "Kayla's term grid shows Week 8 packs a 5-hour history essay, 4-hour music recital, 3-hour scholarship upload, and 4-hour math test plus 8 work hours (24 hours total). Week 7 has only 5 school hours. Which plan balances her effort? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Kayla's term grid shows Week 8 packs a 5-hour history essay, 4-hour music recital, 3-hour scholarship upload, and 4-hour math test plus 8 work hours (24 hours total). Week 7 has only 5 school hours. Which plan balances her effort? Answer with a single key word, number, tap, or card choice.",
-    "Kayla's term grid shows Week 8 packs a 5-hour history essay, 4-hour music recital, 3-hour scholarship upload, and 4-hour math test plus 8 work hours (24 hours total). Week 7 has only 5 school hours. Which plan balances her effort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week term wall or digital syllabus grid, color-coded workload markers, shift schedule, and adjustable milestone sticky flags on the desk, kayla's term grid shows Week 8 packs a 5-hour history essay, 4-hour music recital, 3-hour scholarship upload, and 4-hour math test plus 8 work hours (24 hours total). Week 7 has only 5 school hours. Which plan balances her effort? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-instruction", title: "Balance long-term demands within real capacity: worked example",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget","steps"],
@@ -505,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "A monthly time budget works like a bank account. You cannot spend hours that already belong to classes, paid shifts, travel, meals, or real rest. Many juniors glance at blank calendar squares and assume every waking hour is usable work time. Subtracting fixed duties and recovery reveals your true flexible pool—here, 80 hours across October. Fitting study, applications, and a small reserve inside that cap prevents burnout. Follow the worked example step by step; replay or pause any part before continuing.",
     "A monthly time budget works like a bank account. You cannot spend hours that already belong to classes, paid shifts, travel, meals, or real rest. Many juniors glance at blank calendar squares and assume every waking hour is usable work time. Subtracting fixed duties and recovery reveals your true flexible pool—here, 80 hours across October. Fitting study, applications, and a small reserve inside that cap prevents burnout. Listen or read along; use a key word, tap, or card when ready.",
-    "A monthly time budget works like a bank account. You cannot spend hours that already belong to classes, paid shifts, travel, meals, or real rest. Many juniors glance at blank calendar squares and assume every waking hour is usable work time. Subtracting fixed duties and recovery reveals your true flexible pool—here, 80 hours across October. Fitting study, applications, and a small reserve inside that cap prevents burnout. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet mirroring the lesson board while reading aloud; no response is required yet. Say: A monthly time budget works like a bank account. You cannot spend hours that already belong to classes, paid shifts, travel, meals, or real rest. Many juniors glance at blank calendar squares and assume every waking hour is usable work time. Subtracting fixed duties and recovery reveals your true flexible pool—here, 80 hours across October. Fitting study, applications, and a small reserve inside that cap prevents burnout.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-guided", title: "Balance long-term demands within real capacity: guided practice",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget","steps"],
@@ -518,10 +453,8 @@ const activities: Activity[] = [
   }, [
     "Look at the October Budget (80 flexible hours, fully booked). Suppose the café manager offers 6 extra shift hours per week (24 hours for the month). If the student says yes without changing anything else, what happens? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the October Budget (80 flexible hours, fully booked). Suppose the café manager offers 6 extra shift hours per week (24 hours for the month). If the student says yes without changing anything else, what happens? Answer with a single key word, number, tap, or card choice.",
-    "Look at the October Budget (80 flexible hours, fully booked). Suppose the café manager offers 6 extra shift hours per week (24 hours for the month). If the student says yes without changing anything else, what happens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, look at the October Budget (80 flexible hours, fully booked). Suppose the café manager offers 6 extra shift hours per week (24 hours for the month). If the student says yes without changing anything else, what happens? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-independent", title: "Balance long-term demands within real capacity: independent check",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget"],
@@ -531,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "In November, Jordan has 64 usable flexible hours after school, job, travel, and rest. He budgets 36 hours for classes, 14 for his trade portfolio, and 8 for reserve (58 hours total). A friend invites him to a 12-hour club build. What is the honest call? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In November, Jordan has 64 usable flexible hours after school, job, travel, and rest. He budgets 36 hours for classes, 14 for his trade portfolio, and 8 for reserve (58 hours total). A friend invites him to a 12-hour club build. What is the honest call? Answer with a single key word, number, tap, or card choice.",
-    "In November, Jordan has 64 usable flexible hours after school, job, travel, and rest. He budgets 36 hours for classes, 14 for his trade portfolio, and 8 for reserve (58 hours total). A friend invites him to a 12-hour club build. What is the honest call? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, in November, Jordan has 64 usable flexible hours after school, job, travel, and rest. He budgets 36 hours for classes, 14 for his trade portfolio, and 8 for reserve (58 hours total). A friend invites him to a 12-hour club build. What is the honest call? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-match", title: "Balance long-term demands within real capacity: sort and match",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget"],
@@ -549,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Sort each monthly item as a protected baseline block or a flexible capacity choice. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each monthly item as a protected baseline block or a flexible capacity choice. Tap, slide, or name each matching pair.",
-    "Sort each monthly item as a protected baseline block or a flexible capacity choice. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, sort each monthly item as a protected baseline block or a flexible capacity choice. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-check", title: "Balance long-term demands within real capacity: formative check",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget","rubric-cards"],
@@ -562,10 +491,8 @@ const activities: Activity[] = [
   }, [
     "Why does the October Budget keep both daily rest in the baseline and an 8-hour monthly reserve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the October Budget keep both daily rest in the baseline and an 8-hour monthly reserve? Answer with a single key word, number, tap, or card choice.",
-    "Why does the October Budget keep both daily rest in the baseline and an 8-hour monthly reserve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, why does the October Budget keep both daily rest in the baseline and an 8-hour monthly reserve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-reteach", title: "Balance long-term demands within real capacity: another way in",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget","steps"],
@@ -574,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "Think of each week like a 20-liter water tank. Classes, shifts, bus rides, meals, and genuine rest fill 16 liters before you open a planner. Treating all 20 liters as empty causes spills the day a headache or extra lab lands. Find your true flexible pool first using a calculator, table, or block chart. Then give each goal an honest slice inside that cap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of each week like a 20-liter water tank. Classes, shifts, bus rides, meals, and genuine rest fill 16 liters before you open a planner. Treating all 20 liters as empty causes spills the day a headache or extra lab lands. Find your true flexible pool first using a calculator, table, or block chart. Then give each goal an honest slice inside that cap. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of each week like a 20-liter water tank. Classes, shifts, bus rides, meals, and genuine rest fill 16 liters before you open a planner. Treating all 20 liters as empty causes spills the day a headache or extra lab lands. Find your true flexible pool first using a calculator, table, or block chart. Then give each goal an honest slice inside that cap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of each week like a 20-liter water tank. Classes, shifts, bus rides, meals, and genuine rest fill 16 liters before you open a planner. Treating all 20 liters as empty causes spills the day a headache or extra lab lands. Find your true flexible pool first using a calculator, table, or block chart. Then give each goal an honest slice inside that cap.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-transfer", title: "Balance long-term demands within real capacity: trade apprenticeship prep month",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -588,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "Prepping for a spring electrical-trade test while working 16 hours weekly, Renee has 60 usable hours in March. Classes take 34 hours, test math takes 14, and reserve takes 6 (54 total). Her boss offers a 10-hour weekend shift. How should Renee decide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Prepping for a spring electrical-trade test while working 16 hours weekly, Renee has 60 usable hours in March. Classes take 34 hours, test math takes 14, and reserve takes 6 (54 total). Her boss offers a 10-hour weekend shift. How should Renee decide? Answer with a single key word, number, tap, or card choice.",
-    "Prepping for a spring electrical-trade test while working 16 hours weekly, Renee has 60 usable hours in March. Classes take 34 hours, test math takes 14, and reserve takes 6 (54 total). Her boss offers a 10-hour weekend shift. How should Renee decide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, prepping for a spring electrical-trade test while working 16 hours weekly, Renee has 60 usable hours in March. Classes take 34 hours, test math takes 14, and reserve takes 6 (54 total). Her boss offers a 10-hour weekend shift. How should Renee decide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-monthly-time-budget-show", title: "Balance long-term demands within real capacity: show what you know",
     skillId: S_aivoExecutiveFunction11MonthlyTimeBudget, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-monthly-time-budget","rubric-cards","help-cards"],
@@ -602,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "Isaiah's February budget shows 72 usable flexible hours after fixed duties and rest. His wish list totals 90 hours: 42 coursework, 20 college search, 16 extra track trips, and 12 driving practice. What reflects a realistic monthly budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Isaiah's February budget shows 72 usable flexible hours after fixed duties and rest. His wish list totals 90 hours: 42 coursework, 20 college search, 16 extra track trips, and 12 driving practice. What reflects a realistic monthly budget? Answer with a single key word, number, tap, or card choice.",
-    "Isaiah's February budget shows 72 usable flexible hours after fixed duties and rest. His wish list totals 90 hours: 42 coursework, 20 college search, 16 extra track trips, and 12 driving practice. What reflects a realistic monthly budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly hour-allocation ledger, fixed-commitment worksheet, energy-buffer checklist, and calculator or spreadsheet on the desk, isaiah's February budget shows 72 usable flexible hours after fixed duties and rest. His wish list totals 90 hours: 42 coursework, 20 college search, 16 extra track trips, and 12 driving practice. What reflects a realistic monthly budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-instruction", title: "Track a long application process accurately: worked example",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-organize-applications","steps"],
@@ -614,10 +535,8 @@ const activities: Activity[] = [
   }, [
     "College forms, trade programs, FAFSA steps, and scholarships stretch over months. Each target asks for slightly different drafts, records, and reference letters. Dumping files into Downloads as 'essay_final_FINAL.docx' makes it easy to upload the wrong copy. Pair two clear habits instead. Keep one master tracker listing due dates, document statuses, and the next action. Store files in separate org folders using dated version names so every draft stays unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "College forms, trade programs, FAFSA steps, and scholarships stretch over months. Each target asks for slightly different drafts, records, and reference letters. Dumping files into Downloads as 'essay_final_FINAL.docx' makes it easy to upload the wrong copy. Pair two clear habits instead. Keep one master tracker listing due dates, document statuses, and the next action. Store files in separate org folders using dated version names so every draft stays unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "College forms, trade programs, FAFSA steps, and scholarships stretch over months. Each target asks for slightly different drafts, records, and reference letters. Dumping files into Downloads as 'essay_final_FINAL.docx' makes it easy to upload the wrong copy. Pair two clear habits instead. Keep one master tracker listing due dates, document statuses, and the next action. Store files in separate org folders using dated version names so every draft stays unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts mirroring the lesson board while reading aloud; no response is required yet. Say: College forms, trade programs, FAFSA steps, and scholarships stretch over months. Each target asks for slightly different drafts, records, and reference letters. Dumping files into Downloads as 'essay_final_FINAL.docx' makes it easy to upload the wrong copy. Pair two clear habits instead. Keep one master tracker listing due dates, document statuses, and the next action. Store files in separate org folders using dated version names so every draft stays unmistakable.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-guided", title: "Track a long application process accurately: guided practice",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-organize-applications","steps"],
@@ -627,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Master Table Excerpt. On October 22, the student edits the StateTech essay into a third draft. Which filename and tracker update keep every version clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Master Table Excerpt. On October 22, the student edits the StateTech essay into a third draft. Which filename and tracker update keep every version clear? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Master Table Excerpt. On October 22, the student edits the StateTech essay into a third draft. Which filename and tracker update keep every version clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, look at the Master Table Excerpt. On October 22, the student edits the StateTech essay into a third draft. Which filename and tracker update keep every version clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-independent", title: "Track a long application process accurately: independent check",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-organize-applications"],
@@ -640,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Maya applies to three nursing internships that each need a resume, vaccine record, and custom 400-word note. Last month she sent Clinic A a letter naming Clinic B. Which change prevents that mix-up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya applies to three nursing internships that each need a resume, vaccine record, and custom 400-word note. Last month she sent Clinic A a letter naming Clinic B. Which change prevents that mix-up? Answer with a single key word, number, tap, or card choice.",
-    "Maya applies to three nursing internships that each need a resume, vaccine record, and custom 400-word note. Last month she sent Clinic A a letter naming Clinic B. Which change prevents that mix-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, maya applies to three nursing internships that each need a resume, vaccine record, and custom 400-word note. Last month she sent Clinic A a letter naming Clinic B. Which change prevents that mix-up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-match", title: "Track a long application process accurately: sort and match",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-organize-applications"],
@@ -658,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "Match each application risk to the tracking habit that prevents it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each application risk to the tracking habit that prevents it. Tap, slide, or name each matching pair.",
-    "Match each application risk to the tracking habit that prevents it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, match each application risk to the tracking habit that prevents it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-check", title: "Track a long application process accurately: formative check",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-organize-applications","rubric-cards"],
@@ -671,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Why does the master tracker include a 'Next Action' column beside each document instead of only the final due date? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the master tracker include a 'Next Action' column beside each document instead of only the final due date? Answer with a single key word, number, tap, or card choice.",
-    "Why does the master tracker include a 'Next Action' column beside each document instead of only the final due date? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, why does the master tracker include a 'Next Action' column beside each document instead of only the final due date? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-reteach", title: "Track a long application process accurately: another way in",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-organize-applications","steps"],
@@ -683,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Treat a multi-month application season like running a clean mail desk. Every package needs the right target label, the right contents, and a clear status tag. Give each program its own folder, stamp drafts with date + org + version, and track pending steps in one accessible table—spreadsheet, screen-reader list, or tabbed binder. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a multi-month application season like running a clean mail desk. Every package needs the right target label, the right contents, and a clear status tag. Give each program its own folder, stamp drafts with date + org + version, and track pending steps in one accessible table—spreadsheet, screen-reader list, or tabbed binder. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a multi-month application season like running a clean mail desk. Every package needs the right target label, the right contents, and a clear status tag. Give each program its own folder, stamp drafts with date + org + version, and track pending steps in one accessible table—spreadsheet, screen-reader list, or tabbed binder. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a multi-month application season like running a clean mail desk. Every package needs the right target label, the right contents, and a clear status tag. Give each program its own folder, stamp drafts with date + org + version, and track pending steps in one accessible table—spreadsheet, screen-reader list, or tabbed binder.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-transfer", title: "Track a long application process accurately: youth civic fellowship application",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -697,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Over four months, Andre applies to a youth fellowship, county internship, and two trade grants. Two programs require official school transcripts and mentor signatures. How should Andre organize from month one? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over four months, Andre applies to a youth fellowship, county internship, and two trade grants. Two programs require official school transcripts and mentor signatures. How should Andre organize from month one? Answer with a single key word, number, tap, or card choice.",
-    "Over four months, Andre applies to a youth fellowship, county internship, and two trade grants. Two programs require official school transcripts and mentor signatures. How should Andre organize from month one? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, over four months, Andre applies to a youth fellowship, county internship, and two trade grants. Two programs require official school transcripts and mentor signatures. How should Andre organize from month one? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-organize-applications-show", title: "Track a long application process accurately: show what you know",
     skillId: S_aivoExecutiveFunction11OrganizeApplications, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-organize-applications","rubric-cards","help-cards"],
@@ -711,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Two weeks before three December scholarships close, Sofia finds six files named 'Statement_Edit.docx' and 'Final2.pdf'. She also cannot recall whether transcripts went out to two committees. What is her best fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two weeks before three December scholarships close, Sofia finds six files named 'Statement_Edit.docx' and 'Final2.pdf'. She also cannot recall whether transcripts went out to two committees. What is her best fix? Answer with a single key word, number, tap, or card choice.",
-    "Two weeks before three December scholarships close, Sofia finds six files named 'Statement_Edit.docx' and 'Final2.pdf'. She also cannot recall whether transcripts went out to two committees. What is her best fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-month application master tracker, folder-naming guide, version-control cheat sheet, and accessible reminder alerts on the desk, two weeks before three December scholarships close, Sofia finds six files named 'Statement_Edit.docx' and 'Final2.pdf'. She also cannot recall whether transcripts went out to two committees. What is her best fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-instruction", title: "Maintain quality by planning recovery: worked example",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions","steps"],
@@ -723,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Pushing straight through a three-hour paper or lab session looks productive, yet late-session quality drops sharply without breaks. After about 50 minutes of heavy thinking, focus wears thin and small errors multiply. Good pacing puts the hardest work first while energy is fresh. It then adds real screen-off breaks before exhaustion hits and uses a mid-session check to guide Block 3. Stopping early when errors repeat protects both your work and your health. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pushing straight through a three-hour paper or lab session looks productive, yet late-session quality drops sharply without breaks. After about 50 minutes of heavy thinking, focus wears thin and small errors multiply. Good pacing puts the hardest work first while energy is fresh. It then adds real screen-off breaks before exhaustion hits and uses a mid-session check to guide Block 3. Stopping early when errors repeat protects both your work and your health. Listen or read along; use a key word, tap, or card when ready.",
-    "Pushing straight through a three-hour paper or lab session looks productive, yet late-session quality drops sharply without breaks. After about 50 minutes of heavy thinking, focus wears thin and small errors multiply. Good pacing puts the hardest work first while energy is fresh. It then adds real screen-off breaks before exhaustion hits and uses a mid-session check to guide Block 3. Stopping early when errors repeat protects both your work and your health. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu mirroring the lesson board while reading aloud; no response is required yet. Say: Pushing straight through a three-hour paper or lab session looks productive, yet late-session quality drops sharply without breaks. After about 50 minutes of heavy thinking, focus wears thin and small errors multiply. Good pacing puts the hardest work first while energy is fresh. It then adds real screen-off breaks before exhaustion hits and uses a mid-session check to guide Block 3. Stopping early when errors repeat protects both your work and your health.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-guided", title: "Maintain quality by planning recovery: guided practice",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions","steps"],
@@ -736,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "During Saturday's 180-minute session, Malik finishes Block 1 feeling sharp and considers skipping Break 1 to keep rolling nonstop. Based on the Pacing Plan, what is his strongest choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Saturday's 180-minute session, Malik finishes Block 1 feeling sharp and considers skipping Break 1 to keep rolling nonstop. Based on the Pacing Plan, what is his strongest choice? Answer with a single key word, number, tap, or card choice.",
-    "During Saturday's 180-minute session, Malik finishes Block 1 feeling sharp and considers skipping Break 1 to keep rolling nonstop. Based on the Pacing Plan, what is his strongest choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, during Saturday's 180-minute session, Malik finishes Block 1 feeling sharp and considers skipping Break 1 to keep rolling nonstop. Based on the Pacing Plan, what is his strongest choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-independent", title: "Maintain quality by planning recovery: independent check",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions"],
@@ -749,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Keiko plans a 150-minute (2.5-hour) Sunday block to write a history analysis, check quotes, and format her reference list. Which plan best protects her late-session work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Keiko plans a 150-minute (2.5-hour) Sunday block to write a history analysis, check quotes, and format her reference list. Which plan best protects her late-session work? Answer with a single key word, number, tap, or card choice.",
-    "Keiko plans a 150-minute (2.5-hour) Sunday block to write a history analysis, check quotes, and format her reference list. Which plan best protects her late-session work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, keiko plans a 150-minute (2.5-hour) Sunday block to write a history analysis, check quotes, and format her reference list. Which plan best protects her late-session work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-match", title: "Maintain quality by planning recovery: sort and match",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions"],
@@ -767,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Match each task or fatigue cue in a 3-hour session to the pacing move that protects quality. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each task or fatigue cue in a 3-hour session to the pacing move that protects quality. Tap, slide, or name each matching pair.",
-    "Match each task or fatigue cue in a 3-hour session to the pacing move that protects quality. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, match each task or fatigue cue in a 3-hour session to the pacing move that protects quality. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-check", title: "Maintain quality by planning recovery: formative check",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions","rubric-cards"],
@@ -780,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "Why does the 3-Hour Plan save the final 15 minutes for saving files and writing a restart line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the 3-Hour Plan save the final 15 minutes for saving files and writing a restart line? Answer with a single key word, number, tap, or card choice.",
-    "Why does the 3-Hour Plan save the final 15 minutes for saving files and writing a restart line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, why does the 3-Hour Plan save the final 15 minutes for saving files and writing a restart line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-reteach", title: "Maintain quality by planning recovery: another way in",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions","steps"],
@@ -792,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Treat a three-hour study block like a steady hike, not an all-out dash. Hikers pause for water at planned markers before their legs shake. Put demanding thinking in Block 1, step away from screens during breaks—using rest, hydration, movement, or sensory resets that fit your body—and let a mid-session quality check tell you whether to edit lightly or wrap up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a three-hour study block like a steady hike, not an all-out dash. Hikers pause for water at planned markers before their legs shake. Put demanding thinking in Block 1, step away from screens during breaks—using rest, hydration, movement, or sensory resets that fit your body—and let a mid-session quality check tell you whether to edit lightly or wrap up. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a three-hour study block like a steady hike, not an all-out dash. Hikers pause for water at planned markers before their legs shake. Put demanding thinking in Block 1, step away from screens during breaks—using rest, hydration, movement, or sensory resets that fit your body—and let a mid-session quality check tell you whether to edit lightly or wrap up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a three-hour study block like a steady hike, not an all-out dash. Hikers pause for water at planned markers before their legs shake. Put demanding thinking in Block 1, step away from screens during breaks—using rest, hydration, movement, or sensory resets that fit your body—and let a mid-session quality check tell you whether to edit lightly or wrap up.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-transfer", title: "Maintain quality by planning recovery: graphic design portfolio studio",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -806,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "In a 2.5-hour studio block polishing portfolio layouts, Owen notices at minute 110 that he keeps misaligning margins and missing typos in captions. What pacing choice shows strong self-management? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 2.5-hour studio block polishing portfolio layouts, Owen notices at minute 110 that he keeps misaligning margins and missing typos in captions. What pacing choice shows strong self-management? Answer with a single key word, number, tap, or card choice.",
-    "In a 2.5-hour studio block polishing portfolio layouts, Owen notices at minute 110 that he keeps misaligning margins and missing typos in captions. What pacing choice shows strong self-management? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, in a 2.5-hour studio block polishing portfolio layouts, Owen notices at minute 110 that he keeps misaligning margins and missing typos in captions. What pacing choice shows strong self-management? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-pace-long-sessions-show", title: "Maintain quality by planning recovery: show what you know",
     skillId: S_aivoExecutiveFunction11PaceLongSessions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-pace-long-sessions","rubric-cards","help-cards"],
@@ -820,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Zoe sets a 3-hour Saturday block for calculus proofs (high demand) and binder tabs (low demand). She often hyperfocuses until a headache triggers sign slips. Which session layout fits her needs best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Zoe sets a 3-hour Saturday block for calculus proofs (high demand) and binder tabs (low demand). She often hyperfocuses until a headache triggers sign slips. Which session layout fits her needs best? Answer with a single key word, number, tap, or card choice.",
-    "Zoe sets a 3-hour Saturday block for calculus proofs (high demand) and binder tabs (low demand). She often hyperfocuses until a headache triggers sign slips. Which session layout fits her needs best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful visual pacing timer or gentle chime app, 3-hour session block sheet, quality-checkpoint checklist, and sensory-break menu on the desk, zoe sets a 3-hour Saturday block for calculus proofs (high demand) and binder tabs (low demand). She often hyperfocuses until a headache triggers sign slips. Which session layout fits her needs best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-instruction", title: "Repair a gap in capturing information: worked example",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips","steps"],
@@ -832,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "Missing a step or losing a spoken direction happens to everyone. Telling yourself to 'just try harder to remember' rarely fixes anything. Working memory has natural limits, especially in loud hallways or busy shifts. Treat each slip as a clue about your capture setup instead. Trace back to the exact spot where the detail leaked—never written down, jotted on a stray scrap, or never checked on time—and add one concrete patch. Follow the worked example step by step; replay or pause any part before continuing.",
     "Missing a step or losing a spoken direction happens to everyone. Telling yourself to 'just try harder to remember' rarely fixes anything. Working memory has natural limits, especially in loud hallways or busy shifts. Treat each slip as a clue about your capture setup instead. Trace back to the exact spot where the detail leaked—never written down, jotted on a stray scrap, or never checked on time—and add one concrete patch. Listen or read along; use a key word, tap, or card when ready.",
-    "Missing a step or losing a spoken direction happens to everyone. Telling yourself to 'just try harder to remember' rarely fixes anything. Working memory has natural limits, especially in loud hallways or busy shifts. Treat each slip as a clue about your capture setup instead. Trace back to the exact spot where the detail leaked—never written down, jotted on a stray scrap, or never checked on time—and add one concrete patch. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Missing a step or losing a spoken direction happens to everyone. Telling yourself to 'just try harder to remember' rarely fixes anything. Working memory has natural limits, especially in loud hallways or busy shifts. Treat each slip as a clue about your capture setup instead. Trace back to the exact spot where the detail leaked—never written down, jotted on a stray scrap, or never checked on time—and add one concrete patch.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-guided", title: "Repair a gap in capturing information: guided practice",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips","steps"],
@@ -845,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "During robotics cleanup, the mentor says aloud that safety forms are due Thursday. Sam nods while holding tools, writes nothing down, and arrives Thursday empty-handed. Using the Diagnostic Log, what is the best root-cause patch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During robotics cleanup, the mentor says aloud that safety forms are due Thursday. Sam nods while holding tools, writes nothing down, and arrives Thursday empty-handed. Using the Diagnostic Log, what is the best root-cause patch? Answer with a single key word, number, tap, or card choice.",
-    "During robotics cleanup, the mentor says aloud that safety forms are due Thursday. Sam nods while holding tools, writes nothing down, and arrives Thursday empty-handed. Using the Diagnostic Log, what is the best root-cause patch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, during robotics cleanup, the mentor says aloud that safety forms are due Thursday. Sam nods while holding tools, writes nothing down, and arrives Thursday empty-handed. Using the Diagnostic Log, what is the best root-cause patch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-independent", title: "Repair a gap in capturing information: independent check",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips"],
@@ -858,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Aaliyah writes homework cleanly in her planner at 2:45 PM, yet still forgets Monday tasks because the planner stays zipped inside her bag until bedtime. Where is the gap, and what patch fixes it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aaliyah writes homework cleanly in her planner at 2:45 PM, yet still forgets Monday tasks because the planner stays zipped inside her bag until bedtime. Where is the gap, and what patch fixes it? Answer with a single key word, number, tap, or card choice.",
-    "Aaliyah writes homework cleanly in her planner at 2:45 PM, yet still forgets Monday tasks because the planner stays zipped inside her bag until bedtime. Where is the gap, and what patch fixes it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, aaliyah writes homework cleanly in her planner at 2:45 PM, yet still forgets Monday tasks because the planner stays zipped inside her bag until bedtime. Where is the gap, and what patch fixes it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-match", title: "Repair a gap in capturing information: sort and match",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips"],
@@ -876,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Match each repeated memory slip to the exact system leak it points to. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each repeated memory slip to the exact system leak it points to. Tap, slide, or name each matching pair.",
-    "Match each repeated memory slip to the exact system leak it points to. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, match each repeated memory slip to the exact system leak it points to. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-check", title: "Repair a gap in capturing information: formative check",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips","rubric-cards"],
@@ -889,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Why does tracing a capture gap work better than blaming a missed task on 'being forgetful'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does tracing a capture gap work better than blaming a missed task on 'being forgetful'? Answer with a single key word, number, tap, or card choice.",
-    "Why does tracing a capture gap work better than blaming a missed task on 'being forgetful'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, why does tracing a capture gap work better than blaming a missed task on 'being forgetful'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-reteach", title: "Repair a gap in capturing information: another way in",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips","steps"],
@@ -901,10 +780,8 @@ const activities: Activity[] = [
   }, [
     "Picture your reminder routine like water pipes running to a sink. If water never arrives, blaming the faucet fixes nothing—you check the pipe for the loose joint. Did a spoken request vanish before capture, hide on a scrap of paper, or sit inside an unopened app? Patch that one joint with a trusted inbox, whiteboard photo, text recap, or evening bag check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your reminder routine like water pipes running to a sink. If water never arrives, blaming the faucet fixes nothing—you check the pipe for the loose joint. Did a spoken request vanish before capture, hide on a scrap of paper, or sit inside an unopened app? Patch that one joint with a trusted inbox, whiteboard photo, text recap, or evening bag check. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your reminder routine like water pipes running to a sink. If water never arrives, blaming the faucet fixes nothing—you check the pipe for the loose joint. Did a spoken request vanish before capture, hide on a scrap of paper, or sit inside an unopened app? Patch that one joint with a trusted inbox, whiteboard photo, text recap, or evening bag check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your reminder routine like water pipes running to a sink. If water never arrives, blaming the faucet fixes nothing—you check the pipe for the loose joint. Did a spoken request vanish before capture, hide on a scrap of paper, or sit inside an unopened app? Patch that one joint with a trusted inbox, whiteboard photo, text recap, or evening bag check.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-transfer", title: "Repair a gap in capturing information: part-time pharmacy counter clerk",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -915,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "At a pharmacy-clerk job, Darius hears two spoken restock requests from the lead tech while ringing up customers. After lunch, he forgets the second request. Which workplace patch fixes that leak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a pharmacy-clerk job, Darius hears two spoken restock requests from the lead tech while ringing up customers. After lunch, he forgets the second request. Which workplace patch fixes that leak? Answer with a single key word, number, tap, or card choice.",
-    "At a pharmacy-clerk job, Darius hears two spoken restock requests from the lead tech while ringing up customers. After lunch, he forgets the second request. Which workplace patch fixes that leak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, at a pharmacy-clerk job, Darius hears two spoken restock requests from the lead tech while ringing up customers. After lunch, he forgets the second request. Which workplace patch fixes that leak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-patch-memory-slips-show", title: "Repair a gap in capturing information: show what you know",
     skillId: S_aivoExecutiveFunction11PatchMemorySlips, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-patch-memory-slips","rubric-cards","help-cards"],
@@ -929,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "In three weeks, Priya twice forgot to attach PDF rubrics when emailing lab partners, even though the files sat ready in her folder. Which move uses the Capture-Gap Diagnostic approach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In three weeks, Priya twice forgot to attach PDF rubrics when emailing lab partners, even though the files sat ready in her folder. Which move uses the Capture-Gap Diagnostic approach? Answer with a single key word, number, tap, or card choice.",
-    "In three weeks, Priya twice forgot to attach PDF rubrics when emailing lab partners, even though the files sat ready in her folder. Which move uses the Capture-Gap Diagnostic approach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capture-gap diagnostic log, single-inbox capture tool (phone, notebook, or AAC notes), and system-patch checklist on the desk, in three weeks, Priya twice forgot to attach PDF rubrics when emailing lab partners, even though the files sat ready in her folder. Which move uses the Capture-Gap Diagnostic approach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-instruction", title: "Review an outcome without inventing certainty: worked example",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome","steps"],
@@ -941,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "After a rough test grade or a rejected internship, two extremes pull at you. One claims every detail was your fault. The other blames outside luck so nothing changes next time. An honest postmortem splits controllable habits from outside events using real evidence. A fire drill or tough applicant pool genuinely affects results. Starting two nights early or skipping practice drafts also lowers your odds. Naming both columns calmly lets you improve without faking certainty. Follow the worked example step by step; replay or pause any part before continuing.",
     "After a rough test grade or a rejected internship, two extremes pull at you. One claims every detail was your fault. The other blames outside luck so nothing changes next time. An honest postmortem splits controllable habits from outside events using real evidence. A fire drill or tough applicant pool genuinely affects results. Starting two nights early or skipping practice drafts also lowers your odds. Naming both columns calmly lets you improve without faking certainty. Listen or read along; use a key word, tap, or card when ready.",
-    "After a rough test grade or a rejected internship, two extremes pull at you. One claims every detail was your fault. The other blames outside luck so nothing changes next time. An honest postmortem splits controllable habits from outside events using real evidence. A fire drill or tough applicant pool genuinely affects results. Starting two nights early or skipping practice drafts also lowers your odds. Naming both columns calmly lets you improve without faking certainty. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet mirroring the lesson board while reading aloud; no response is required yet. Say: After a rough test grade or a rejected internship, two extremes pull at you. One claims every detail was your fault. The other blames outside luck so nothing changes next time. An honest postmortem splits controllable habits from outside events using real evidence. A fire drill or tough applicant pool genuinely affects results. Starting two nights early or skipping practice drafts also lowers your odds. Naming both columns calmly lets you improve without faking certainty.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-guided", title: "Review an outcome without inventing certainty: guided practice",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome","steps"],
@@ -954,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "Review the U.S. History Postmortem above. Which takeaway separates controllable prep from external events honestly without stretching either side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the U.S. History Postmortem above. Which takeaway separates controllable prep from external events honestly without stretching either side? Answer with a single key word, number, tap, or card choice.",
-    "Review the U.S. History Postmortem above. Which takeaway separates controllable prep from external events honestly without stretching either side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, review the U.S. History Postmortem above. Which takeaway separates controllable prep from external events honestly without stretching either side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-independent", title: "Review an outcome without inventing certainty: independent check",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome"],
@@ -967,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Noah applies to a coding internship with 120 applicants for 6 spots and is not picked. Reviewing his work, he uploaded two hours before the cutoff with two broken GitHub links. Which postmortem note is most honest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah applies to a coding internship with 120 applicants for 6 spots and is not picked. Reviewing his work, he uploaded two hours before the cutoff with two broken GitHub links. Which postmortem note is most honest? Answer with a single key word, number, tap, or card choice.",
-    "Noah applies to a coding internship with 120 applicants for 6 spots and is not picked. Reviewing his work, he uploaded two hours before the cutoff with two broken GitHub links. Which postmortem note is most honest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, noah applies to a coding internship with 120 applicants for 6 spots and is not picked. Reviewing his work, he uploaded two hours before the cutoff with two broken GitHub links. Which postmortem note is most honest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-match", title: "Review an outcome without inventing certainty: sort and match",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome"],
@@ -985,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Sort each debate tournament factor as a controllable process input or an outside event. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each debate tournament factor as a controllable process input or an outside event. Tap, slide, or name each matching pair.",
-    "Sort each debate tournament factor as a controllable process input or an outside event. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, sort each debate tournament factor as a controllable process input or an outside event. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-check", title: "Review an outcome without inventing certainty: formative check",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome","rubric-cards"],
@@ -998,10 +863,8 @@ const activities: Activity[] = [
   }, [
     "Why does an honest review avoid claiming 'Fixing X would have guaranteed a win'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does an honest review avoid claiming 'Fixing X would have guaranteed a win'? Answer with a single key word, number, tap, or card choice.",
-    "Why does an honest review avoid claiming 'Fixing X would have guaranteed a win'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, why does an honest review avoid claiming 'Fixing X would have guaranteed a win'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-reteach", title: "Review an outcome without inventing certainty: another way in",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome","steps"],
@@ -1010,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Think of reviewing game film after a close match. Draw a line down the center of a page. On the left, list dials your hands control: start dates, practice style, link checks, and asking for accommodations early. On the right, list the weather: other applicants, room disruptions, and grading noise. Seeing both sides keeps you grounded and focused on useful tweaks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of reviewing game film after a close match. Draw a line down the center of a page. On the left, list dials your hands control: start dates, practice style, link checks, and asking for accommodations early. On the right, list the weather: other applicants, room disruptions, and grading noise. Seeing both sides keeps you grounded and focused on useful tweaks. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of reviewing game film after a close match. Draw a line down the center of a page. On the left, list dials your hands control: start dates, practice style, link checks, and asking for accommodations early. On the right, list the weather: other applicants, room disruptions, and grading noise. Seeing both sides keeps you grounded and focused on useful tweaks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of reviewing game film after a close match. Draw a line down the center of a page. On the left, list dials your hands control: start dates, practice style, link checks, and asking for accommodations early. On the right, list the weather: other applicants, room disruptions, and grading noise. Seeing both sides keeps you grounded and focused on useful tweaks.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-transfer", title: "Review an outcome without inventing certainty: part-time cafe shift review",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -1024,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "On a busy Friday cafe shift, Elena's counter fell behind when a surprise tour bus of 35 guests arrived right as the receipt printer jammed. She had also skipped restocking cups before the rush. What should she tell her shift lead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a busy Friday cafe shift, Elena's counter fell behind when a surprise tour bus of 35 guests arrived right as the receipt printer jammed. She had also skipped restocking cups before the rush. What should she tell her shift lead? Answer with a single key word, number, tap, or card choice.",
-    "On a busy Friday cafe shift, Elena's counter fell behind when a surprise tour bus of 35 guests arrived right as the receipt printer jammed. She had also skipped restocking cups before the rush. What should she tell her shift lead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, on a busy Friday cafe shift, Elena's counter fell behind when a surprise tour bus of 35 guests arrived right as the receipt printer jammed. She had also skipped restocking cups before the rush. What should she tell her shift lead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-postmortem-the-outcome-show", title: "Review an outcome without inventing certainty: show what you know",
     skillId: S_aivoExecutiveFunction11PostmortemTheOutcome, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-postmortem-the-outcome","rubric-cards","help-cards"],
@@ -1038,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "Mateo is not chosen after a scholarship interview. His notes show strong clarity with his prepared AAC/text card, yet he skipped checking the fund's local service mission. The panel also later noted budget cuts halved awards this year. Which summary fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mateo is not chosen after a scholarship interview. His notes show strong clarity with his prepared AAC/text card, yet he skipped checking the fund's local service mission. The panel also later noted budget cuts halved awards this year. Which summary fits best? Answer with a single key word, number, tap, or card choice.",
-    "Mateo is not chosen after a scholarship interview. His notes show strong clarity with his prepared AAC/text card, yet he skipped checking the fund's local service mission. The panel also later noted budget cuts halved awards this year. Which summary fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful outcome postmortem two-column chart, controllable vs. external factor tags, evidence log, and AAC or typed reflection sheet on the desk, mateo is not chosen after a scholarship interview. His notes show strong clarity with his prepared AAC/text card, yet he skipped checking the fund's local service mission. The panel also later noted budget cuts halved awards this year. Which summary fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-instruction", title: "Find a restart small enough to use: worked example",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Big projects rarely freeze because you do not care. They stall when the next line on your list is huge or fuzzy—like 'Do FAFSA' or 'Write 8-page paper.' Staring at a giant label fuels avoidance while days slip away. Restarting takes two calm moves. First, name the exact snag blocking you, such as a missing login or blank-page worry. Then shrink the very next physical step until it feels small enough to start right now. Follow the worked example step by step; replay or pause any part before continuing.",
     "Big projects rarely freeze because you do not care. They stall when the next line on your list is huge or fuzzy—like 'Do FAFSA' or 'Write 8-page paper.' Staring at a giant label fuels avoidance while days slip away. Restarting takes two calm moves. First, name the exact snag blocking you, such as a missing login or blank-page worry. Then shrink the very next physical step until it feels small enough to start right now. Listen or read along; use a key word, tap, or card when ready.",
-    "Big projects rarely freeze because you do not care. They stall when the next line on your list is huge or fuzzy—like 'Do FAFSA' or 'Write 8-page paper.' Staring at a giant label fuels avoidance while days slip away. Restarting takes two calm moves. First, name the exact snag blocking you, such as a missing login or blank-page worry. Then shrink the very next physical step until it feels small enough to start right now. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check mirroring the lesson board while reading aloud; no response is required yet. Say: Big projects rarely freeze because you do not care. They stall when the next line on your list is huge or fuzzy—like 'Do FAFSA' or 'Write 8-page paper.' Staring at a giant label fuels avoidance while days slip away. Restarting takes two calm moves. First, name the exact snag blocking you, such as a missing login or blank-page worry. Then shrink the very next physical step until it feels small enough to start right now.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-guided", title: "Find a restart small enough to use: guided practice",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step","steps"],
@@ -1063,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Jordan's summer-internship form has sat untouched for six days because the portal asks for a 600-word essay and blank pages make him freeze. Using the Stall-Restart Protocol, which step shrinks the stuck point well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan's summer-internship form has sat untouched for six days because the portal asks for a 600-word essay and blank pages make him freeze. Using the Stall-Restart Protocol, which step shrinks the stuck point well? Answer with a single key word, number, tap, or card choice.",
-    "Jordan's summer-internship form has sat untouched for six days because the portal asks for a 600-word essay and blank pages make him freeze. Using the Stall-Restart Protocol, which step shrinks the stuck point well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, jordan's summer-internship form has sat untouched for six days because the portal asks for a 600-word essay and blank pages make him freeze. Using the Stall-Restart Protocol, which step shrinks the stuck point well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-independent", title: "Find a restart small enough to use: independent check",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step"],
@@ -1076,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Chloe has put off fixing her biology lab report for five days. Checking her stuck point, she sees she does not grasp how to compute percent yield from her mass table. Which shrunken step targets the real snag? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chloe has put off fixing her biology lab report for five days. Checking her stuck point, she sees she does not grasp how to compute percent yield from her mass table. Which shrunken step targets the real snag? Answer with a single key word, number, tap, or card choice.",
-    "Chloe has put off fixing her biology lab report for five days. Checking her stuck point, she sees she does not grasp how to compute percent yield from her mass table. Which shrunken step targets the real snag? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, chloe has put off fixing her biology lab report for five days. Checking her stuck point, she sees she does not grasp how to compute percent yield from her mass table. Which shrunken step targets the real snag? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-match", title: "Find a restart small enough to use: sort and match",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step"],
@@ -1094,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "Match each stalled project snag to the shrunken restart step that unfreezes it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stalled project snag to the shrunken restart step that unfreezes it. Tap, slide, or name each matching pair.",
-    "Match each stalled project snag to the shrunken restart step that unfreezes it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, match each stalled project snag to the shrunken restart step that unfreezes it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-check", title: "Find a restart small enough to use: formative check",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step","rubric-cards"],
@@ -1107,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Why does naming the exact snag BEFORE shrinking the step work better than picking any random easy chore? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does naming the exact snag BEFORE shrinking the step work better than picking any random easy chore? Answer with a single key word, number, tap, or card choice.",
-    "Why does naming the exact snag BEFORE shrinking the step work better than picking any random easy chore? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, why does naming the exact snag BEFORE shrinking the step work better than picking any random easy chore? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-reteach", title: "Find a restart small enough to use: another way in",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step","steps"],
@@ -1119,10 +966,8 @@ const activities: Activity[] = [
   }, [
     "When a heavy crate will not slide, shoving harder at the same stuck corner only drains your strength. Pause and shine a light on the snag—missing info, messy files, or blank-page nerves. Cut your very next move down to one clear step via typing, voice, switch scan, or pen. Taking one small step breaks the freeze fast. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a heavy crate will not slide, shoving harder at the same stuck corner only drains your strength. Pause and shine a light on the snag—missing info, messy files, or blank-page nerves. Cut your very next move down to one clear step via typing, voice, switch scan, or pen. Taking one small step breaks the freeze fast. Listen or read along; use a key word, tap, or card when ready.",
-    "When a heavy crate will not slide, shoving harder at the same stuck corner only drains your strength. Pause and shine a light on the snag—missing info, messy files, or blank-page nerves. Cut your very next move down to one clear step via typing, voice, switch scan, or pen. Taking one small step breaks the freeze fast. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check mirroring the lesson board while reading aloud; no response is required yet. Say: When a heavy crate will not slide, shoving harder at the same stuck corner only drains your strength. Pause and shine a light on the snag—missing info, messy files, or blank-page nerves. Cut your very next move down to one clear step via typing, voice, switch scan, or pen. Taking one small step breaks the freeze fast.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-transfer", title: "Find a restart small enough to use: regional art showcase prep",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -1133,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Prepping six clay pieces and an artist note for a regional show, Dev has avoided writing for a week because talking about his art feels awkward. Which shrunken restart gets him moving? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Prepping six clay pieces and an artist note for a regional show, Dev has avoided writing for a week because talking about his art feels awkward. Which shrunken restart gets him moving? Answer with a single key word, number, tap, or card choice.",
-    "Prepping six clay pieces and an artist note for a regional show, Dev has avoided writing for a week because talking about his art feels awkward. Which shrunken restart gets him moving? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, prepping six clay pieces and an artist note for a regional show, Dev has avoided writing for a week because talking about his art feels awkward. Which shrunken restart gets him moving? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-shrink-the-stuck-step-show", title: "Find a restart small enough to use: show what you know",
     skillId: S_aivoExecutiveFunction11ShrinkTheStuckStep, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-shrink-the-stuck-step","rubric-cards","help-cards"],
@@ -1147,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "For ten days, Hannah avoided her history film because 25 raw interview clips feel overwhelming to cut into a 6-minute story. What shows mastery of shrinking the stuck step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For ten days, Hannah avoided her history film because 25 raw interview clips feel overwhelming to cut into a 6-minute story. What shows mastery of shrinking the stuck step? Answer with a single key word, number, tap, or card choice.",
-    "For ten days, Hannah avoided her history film because 25 raw interview clips feel overwhelming to cut into a 6-minute story. What shows mastery of shrinking the stuck step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful stall-diagnosis card, 5-minute micro-step builder, assistive-tech dictation or starter template, and visual progress check on the desk, for ten days, Hannah avoided her history film because 25 raw interview clips feel overwhelming to cut into a 6-minute story. What shows mastery of shrinking the stuck step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-instruction", title: "Give self-directed work a start trigger: worked example",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work","steps"],
@@ -1159,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Through tenth grade, almost every school task carries a teacher due date that nudges you to start. In eleventh grade, many valuable goals have no immediate deadline—like test prep, trade math, college lists, or portfolio work. Waiting to feel 'in the mood' lets months slip by untouched. Build your own start trigger instead. Tie a short 20-to-25-minute starter block to an existing routine, and pre-stage the exact book or tab so starting takes little effort. Follow the worked example step by step; replay or pause any part before continuing.",
     "Through tenth grade, almost every school task carries a teacher due date that nudges you to start. In eleventh grade, many valuable goals have no immediate deadline—like test prep, trade math, college lists, or portfolio work. Waiting to feel 'in the mood' lets months slip by untouched. Build your own start trigger instead. Tie a short 20-to-25-minute starter block to an existing routine, and pre-stage the exact book or tab so starting takes little effort. Listen or read along; use a key word, tap, or card when ready.",
-    "Through tenth grade, almost every school task carries a teacher due date that nudges you to start. In eleventh grade, many valuable goals have no immediate deadline—like test prep, trade math, college lists, or portfolio work. Waiting to feel 'in the mood' lets months slip by untouched. Build your own start trigger instead. Tie a short 20-to-25-minute starter block to an existing routine, and pre-stage the exact book or tab so starting takes little effort. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log mirroring the lesson board while reading aloud; no response is required yet. Say: Through tenth grade, almost every school task carries a teacher due date that nudges you to start. In eleventh grade, many valuable goals have no immediate deadline—like test prep, trade math, college lists, or portfolio work. Waiting to feel 'in the mood' lets months slip by untouched. Build your own start trigger instead. Tie a short 20-to-25-minute starter block to an existing routine, and pre-stage the exact book or tab so starting takes little effort.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-guided", title: "Give self-directed work a start trigger: guided practice",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Marcus wants steady math practice for an electrical-union exam four months away, yet weeks pass with zero work done. Using the Start-Trigger Blueprint, which self-set trigger is most reliable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus wants steady math practice for an electrical-union exam four months away, yet weeks pass with zero work done. Using the Start-Trigger Blueprint, which self-set trigger is most reliable? Answer with a single key word, number, tap, or card choice.",
-    "Marcus wants steady math practice for an electrical-union exam four months away, yet weeks pass with zero work done. Using the Start-Trigger Blueprint, which self-set trigger is most reliable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, marcus wants steady math practice for an electrical-union exam four months away, yet weeks pass with zero work done. Using the Start-Trigger Blueprint, which self-set trigger is most reliable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-independent", title: "Give self-directed work a start trigger: independent check",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work"],
@@ -1185,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Layla wants to compare affordable nursing programs this spring even though applications open in fall. Her wish 'Research colleges on weekends' keeps failing. What should replace it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Layla wants to compare affordable nursing programs this spring even though applications open in fall. Her wish 'Research colleges on weekends' keeps failing. What should replace it? Answer with a single key word, number, tap, or card choice.",
-    "Layla wants to compare affordable nursing programs this spring even though applications open in fall. Her wish 'Research colleges on weekends' keeps failing. What should replace it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, layla wants to compare affordable nursing programs this spring even though applications open in fall. Her wish 'Research colleges on weekends' keeps failing. What should replace it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-match", title: "Give self-directed work a start trigger: sort and match",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work"],
@@ -1203,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Sort each statement as a concrete start trigger or a vague wish likely to drift. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each statement as a concrete start trigger or a vague wish likely to drift. Tap, slide, or name each matching pair.",
-    "Sort each statement as a concrete start trigger or a vague wish likely to drift. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, sort each statement as a concrete start trigger or a vague wish likely to drift. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-check", title: "Give self-directed work a start trigger: formative check",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work","rubric-cards"],
@@ -1216,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Why does pre-staging your tool—like bookmarking a practice tab or leaving a workbook open—help a start trigger work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does pre-staging your tool—like bookmarking a practice tab or leaving a workbook open—help a start trigger work? Answer with a single key word, number, tap, or card choice.",
-    "Why does pre-staging your tool—like bookmarking a practice tab or leaving a workbook open—help a start trigger work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, why does pre-staging your tool—like bookmarking a practice tab or leaving a workbook open—help a start trigger work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-reteach", title: "Give self-directed work a start trigger: another way in",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work","steps"],
@@ -1228,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "When no bell rings to begin, you build the starting cue yourself. Pick an anchor that already runs like clockwork—an afternoon snack, stepping off the bus, or finishing breakfast. Put your tool within reach (a pinned tab, AAC cue button, or open binder) and pair it with one crisp 20-minute goal so starting takes no debate. Follow the worked example step by step; replay or pause any part before continuing.",
     "When no bell rings to begin, you build the starting cue yourself. Pick an anchor that already runs like clockwork—an afternoon snack, stepping off the bus, or finishing breakfast. Put your tool within reach (a pinned tab, AAC cue button, or open binder) and pair it with one crisp 20-minute goal so starting takes no debate. Listen or read along; use a key word, tap, or card when ready.",
-    "When no bell rings to begin, you build the starting cue yourself. Pick an anchor that already runs like clockwork—an afternoon snack, stepping off the bus, or finishing breakfast. Put your tool within reach (a pinned tab, AAC cue button, or open binder) and pair it with one crisp 20-minute goal so starting takes no debate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log mirroring the lesson board while reading aloud; no response is required yet. Say: When no bell rings to begin, you build the starting cue yourself. Pick an anchor that already runs like clockwork—an afternoon snack, stepping off the bus, or finishing breakfast. Put your tool within reach (a pinned tab, AAC cue button, or open binder) and pair it with one crisp 20-minute goal so starting takes no debate.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-transfer", title: "Give self-directed work a start trigger: independent coding portfolio project",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -1242,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "To prep for a summer tech apprenticeship, Javier wants to build a small accessible web app with no class grade attached. After two empty weeks, which cue gets steady progress rolling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To prep for a summer tech apprenticeship, Javier wants to build a small accessible web app with no class grade attached. After two empty weeks, which cue gets steady progress rolling? Answer with a single key word, number, tap, or card choice.",
-    "To prep for a summer tech apprenticeship, Javier wants to build a small accessible web app with no class grade attached. After two empty weeks, which cue gets steady progress rolling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, to prep for a summer tech apprenticeship, Javier wants to build a small accessible web app with no class grade attached. After two empty weeks, which cue gets steady progress rolling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-start-undeadlined-work-show", title: "Give self-directed work a start trigger: show what you know",
     skillId: S_aivoExecutiveFunction11StartUndeadlinedWork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-start-undeadlined-work","rubric-cards","help-cards"],
@@ -1256,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "Brianna wants to practice business emails and study the driver's manual over two months before turning eighteen, with no school due date. Which plan shows strong start-trigger design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Brianna wants to practice business emails and study the driver's manual over two months before turning eighteen, with no school due date. Which plan shows strong start-trigger design? Answer with a single key word, number, tap, or card choice.",
-    "Brianna wants to practice business emails and study the driver's manual over two months before turning eighteen, with no school due date. Which plan shows strong start-trigger design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful implementation-intention cue card, recurring calendar trigger, low-friction starter kit, and weekly habit check-in log on the desk, brianna wants to practice business emails and study the driver's manual over two months before turning eighteen, with no school due date. Which plan shows strong start-trigger design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-instruction", title: "Adjust an approach before the term is over: worked example",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends","steps"],
@@ -1268,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Waiting for final report cards leaves no time to change how a class turns out. Logging scores, start times, and teacher notes together across Weeks 1 to 5 exposes clear trends early. In the log above, quizzes average near 90 percent while labs sit in the low 70s. The repeated note shows why: starting one night ahead crowds out error analysis every single time. Spotting that trend mid-term lets you make one sharp fix while half the term remains. Follow the worked example step by step; replay or pause any part before continuing.",
     "Waiting for final report cards leaves no time to change how a class turns out. Logging scores, start times, and teacher notes together across Weeks 1 to 5 exposes clear trends early. In the log above, quizzes average near 90 percent while labs sit in the low 70s. The repeated note shows why: starting one night ahead crowds out error analysis every single time. Spotting that trend mid-term lets you make one sharp fix while half the term remains. Listen or read along; use a key word, tap, or card when ready.",
-    "Waiting for final report cards leaves no time to change how a class turns out. Logging scores, start times, and teacher notes together across Weeks 1 to 5 exposes clear trends early. In the log above, quizzes average near 90 percent while labs sit in the low 70s. The repeated note shows why: starting one night ahead crowds out error analysis every single time. Spotting that trend mid-term lets you make one sharp fix while half the term remains. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet mirroring the lesson board while reading aloud; no response is required yet. Say: Waiting for final report cards leaves no time to change how a class turns out. Logging scores, start times, and teacher notes together across Weeks 1 to 5 exposes clear trends early. In the log above, quizzes average near 90 percent while labs sit in the low 70s. The repeated note shows why: starting one night ahead crowds out error analysis every single time. Spotting that trend mid-term lets you make one sharp fix while half the term remains.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-guided", title: "Adjust an approach before the term is over: guided practice",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends","steps"],
@@ -1281,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Check the Weeks 1–5 Science Trend Log. Which mid-term strategy shift directly repairs the pattern in the records? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Weeks 1–5 Science Trend Log. Which mid-term strategy shift directly repairs the pattern in the records? Answer with a single key word, number, tap, or card choice.",
-    "Check the Weeks 1–5 Science Trend Log. Which mid-term strategy shift directly repairs the pattern in the records? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, check the Weeks 1–5 Science Trend Log. Which mid-term strategy shift directly repairs the pattern in the records? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-independent", title: "Adjust an approach before the term is over: independent check",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends"],
@@ -1294,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through fall term, Caleb logs Precalculus trends: daily homework averages 95%, while three tests average 72% with notes reading 'Solid setups, sign slips near end of period.' Five weeks remain. What is Caleb's best shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through fall term, Caleb logs Precalculus trends: daily homework averages 95%, while three tests average 72% with notes reading 'Solid setups, sign slips near end of period.' Five weeks remain. What is Caleb's best shift? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through fall term, Caleb logs Precalculus trends: daily homework averages 95%, while three tests average 72% with notes reading 'Solid setups, sign slips near end of period.' Five weeks remain. What is Caleb's best shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, halfway through fall term, Caleb logs Precalculus trends: daily homework averages 95%, while three tests average 72% with notes reading 'Solid setups, sign slips near end of period.' Five weeks remain. What is Caleb's best shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-match", title: "Adjust an approach before the term is over: sort and match",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends"],
@@ -1312,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Match each mid-term pattern across grades, timing, and feedback to the targeted shift it calls for. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mid-term pattern across grades, timing, and feedback to the targeted shift it calls for. Tap, slide, or name each matching pair.",
-    "Match each mid-term pattern across grades, timing, and feedback to the targeted shift it calls for. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, match each mid-term pattern across grades, timing, and feedback to the targeted shift it calls for. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-check", title: "Adjust an approach before the term is over: formative check",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends","rubric-cards"],
@@ -1325,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Why does logging start times and teacher notes beside grades help more than tracking scores alone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does logging start times and teacher notes beside grades help more than tracking scores alone? Answer with a single key word, number, tap, or card choice.",
-    "Why does logging start times and teacher notes beside grades help more than tracking scores alone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, why does logging start times and teacher notes beside grades help more than tracking scores alone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-reteach", title: "Adjust an approach before the term is over: another way in",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends","steps"],
@@ -1337,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Treat a mid-term check like reading a fuel gauge halfway through a road trip instead of waiting until the tank runs dry. Keep four columns in a simple sheet or notebook: Task, Start Date, Score, and Repeated Note. Scan down the rows in Week 5. Where scores dip repeatedly, the repeated note points straight to the fix—starting earlier, using assistive proof tools, or tweaking study methods. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a mid-term check like reading a fuel gauge halfway through a road trip instead of waiting until the tank runs dry. Keep four columns in a simple sheet or notebook: Task, Start Date, Score, and Repeated Note. Scan down the rows in Week 5. Where scores dip repeatedly, the repeated note points straight to the fix—starting earlier, using assistive proof tools, or tweaking study methods. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a mid-term check like reading a fuel gauge halfway through a road trip instead of waiting until the tank runs dry. Keep four columns in a simple sheet or notebook: Task, Start Date, Score, and Repeated Note. Scan down the rows in Week 5. Where scores dip repeatedly, the repeated note points straight to the fix—starting earlier, using assistive proof tools, or tweaking study methods. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a mid-term check like reading a fuel gauge halfway through a road trip instead of waiting until the tank runs dry. Keep four columns in a simple sheet or notebook: Task, Start Date, Score, and Repeated Note. Scan down the rows in Week 5. Where scores dip repeatedly, the repeated note points straight to the fix—starting earlier, using assistive proof tools, or tweaking study methods.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-transfer", title: "Adjust an approach before the term is over: dual-enrollment writing workshop",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -1351,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "After three college-writing drafts, Nadia logs a steady note: 'Sharp thesis and quotes, yet transitions jump—drafts uploaded right before midnight.' Half the term remains. Which adjustment fits her data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After three college-writing drafts, Nadia logs a steady note: 'Sharp thesis and quotes, yet transitions jump—drafts uploaded right before midnight.' Half the term remains. Which adjustment fits her data? Answer with a single key word, number, tap, or card choice.",
-    "After three college-writing drafts, Nadia logs a steady note: 'Sharp thesis and quotes, yet transitions jump—drafts uploaded right before midnight.' Half the term remains. Which adjustment fits her data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, after three college-writing drafts, Nadia logs a steady note: 'Sharp thesis and quotes, yet transitions jump—drafts uploaded right before midnight.' Half the term remains. Which adjustment fits her data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-track-term-trends-show", title: "Adjust an approach before the term is over: show what you know",
     skillId: S_aivoExecutiveFunction11TrackTermTrends, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-track-term-trends","rubric-cards","help-cards"],
@@ -1365,10 +1176,8 @@ const activities: Activity[] = [
   }, [
     "Midway through spring, Andre's log shows four Economics sets scored 76%–79% with one repeated note ('Graphs clear; explanations omit unit labels'). He always does them Sunday night after a 6-hour shift. Which fix targets the trend? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through spring, Andre's log shows four Economics sets scored 76%–79% with one repeated note ('Graphs clear; explanations omit unit labels'). He always does them Sunday night after a 6-hour shift. Which fix targets the trend? Answer with a single key word, number, tap, or card choice.",
-    "Midway through spring, Andre's log shows four Economics sets scored 76%–79% with one repeated note ('Graphs clear; explanations omit unit labels'). He always does them Sunday night after a 6-hour shift. Which fix targets the trend? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 6-week grade-and-feedback log, error-pattern tally chart, strategy-adjustment memo, and accessible spreadsheet on the desk, midway through spring, Andre's log shows four Economics sets scored 76%–79% with one repeated note ('Graphs clear; explanations omit unit labels'). He always does them Sunday night after a 6-hour shift. Which fix targets the trend? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-instruction", title: "Check a strategy before moving it to another domain: worked example",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy","steps"],
@@ -1377,10 +1186,8 @@ const activities: Activity[] = [
   }, [
     "You already use smart tools outside class—like game-film review, music rehearsal loops, debate prep, or code debugging. Yet many students treat schoolwork like a totally separate world. Transferring a strategy means borrowing the core move that helps in one area and testing how it fits a new task. Good transfer is never blind copy-paste. Check what carries over cleanly, tweak the format for the new subject, and drop the tool if a trial shows poor fit. Follow the worked example step by step; replay or pause any part before continuing.",
     "You already use smart tools outside class—like game-film review, music rehearsal loops, debate prep, or code debugging. Yet many students treat schoolwork like a totally separate world. Transferring a strategy means borrowing the core move that helps in one area and testing how it fits a new task. Good transfer is never blind copy-paste. Check what carries over cleanly, tweak the format for the new subject, and drop the tool if a trial shows poor fit. Listen or read along; use a key word, tap, or card when ready.",
-    "You already use smart tools outside class—like game-film review, music rehearsal loops, debate prep, or code debugging. Yet many students treat schoolwork like a totally separate world. Transferring a strategy means borrowing the core move that helps in one area and testing how it fits a new task. Good transfer is never blind copy-paste. Check what carries over cleanly, tweak the format for the new subject, and drop the tool if a trial shows poor fit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric mirroring the lesson board while reading aloud; no response is required yet. Say: You already use smart tools outside class—like game-film review, music rehearsal loops, debate prep, or code debugging. Yet many students treat schoolwork like a totally separate world. Transferring a strategy means borrowing the core move that helps in one area and testing how it fits a new task. Good transfer is never blind copy-paste. Check what carries over cleanly, tweak the format for the new subject, and drop the tool if a trial shows poor fit.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-guided", title: "Check a strategy before moving it to another domain: guided practice",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy","steps"],
@@ -1390,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "Sofia thrives at music 'slow-looping'—isolating the exact four tricky bars of a violin piece and rehearsing those bars before playing the full song. She tests this tool on Precalculus sets. What is the best adapted fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia thrives at music 'slow-looping'—isolating the exact four tricky bars of a violin piece and rehearsing those bars before playing the full song. She tests this tool on Precalculus sets. What is the best adapted fit? Answer with a single key word, number, tap, or card choice.",
-    "Sofia thrives at music 'slow-looping'—isolating the exact four tricky bars of a violin piece and rehearsing those bars before playing the full song. She tests this tool on Precalculus sets. What is the best adapted fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, sofia thrives at music 'slow-looping'—isolating the exact four tricky bars of a violin piece and rehearsing those bars before playing the full song. She tests this tool on Precalculus sets. What is the best adapted fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-independent", title: "Check a strategy before moving it to another domain: independent check",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy"],
@@ -1403,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "In chess club, Marcus reviews every match by flagging the one turning-point move where his plan weakened rather than replaying routine openings. He tries that move on returned Chemistry exams. What shows smart transfer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In chess club, Marcus reviews every match by flagging the one turning-point move where his plan weakened rather than replaying routine openings. He tries that move on returned Chemistry exams. What shows smart transfer? Answer with a single key word, number, tap, or card choice.",
-    "In chess club, Marcus reviews every match by flagging the one turning-point move where his plan weakened rather than replaying routine openings. He tries that move on returned Chemistry exams. What shows smart transfer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, in chess club, Marcus reviews every match by flagging the one turning-point move where his plan weakened rather than replaying routine openings. He tries that move on returned Chemistry exams. What shows smart transfer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-match", title: "Check a strategy before moving it to another domain: sort and match",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy"],
@@ -1421,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-domain strategy transfer to the judgment of how well it fits. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-domain strategy transfer to the judgment of how well it fits. Tap, slide, or name each matching pair.",
-    "Match each cross-domain strategy transfer to the judgment of how well it fits. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, match each cross-domain strategy transfer to the judgment of how well it fits. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-check", title: "Check a strategy before moving it to another domain: formative check",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy","rubric-cards"],
@@ -1434,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "After borrowing a work or club habit for a new class, how should you judge whether to keep, adapt, or drop it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After borrowing a work or club habit for a new class, how should you judge whether to keep, adapt, or drop it? Answer with a single key word, number, tap, or card choice.",
-    "After borrowing a work or club habit for a new class, how should you judge whether to keep, adapt, or drop it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, after borrowing a work or club habit for a new class, how should you judge whether to keep, adapt, or drop it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-reteach", title: "Check a strategy before moving it to another domain: another way in",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy","steps"],
@@ -1446,10 +1245,8 @@ const activities: Activity[] = [
   }, [
     "Think of your strategies like tools you carry between workshops. A tape measure works just as well for sewing as for carpentry, whereas a wood chisel ruins cloth. When a habit helps in sports, cooking, gaming, or work shifts, name its core move—such as staging supplies or isolating errors. Try it in a new class, adjust the format, and let real results guide your call. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your strategies like tools you carry between workshops. A tape measure works just as well for sewing as for carpentry, whereas a wood chisel ruins cloth. When a habit helps in sports, cooking, gaming, or work shifts, name its core move—such as staging supplies or isolating errors. Try it in a new class, adjust the format, and let real results guide your call. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your strategies like tools you carry between workshops. A tape measure works just as well for sewing as for carpentry, whereas a wood chisel ruins cloth. When a habit helps in sports, cooking, gaming, or work shifts, name its core move—such as staging supplies or isolating errors. Try it in a new class, adjust the format, and let real results guide your call. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your strategies like tools you carry between workshops. A tape measure works just as well for sewing as for carpentry, whereas a wood chisel ruins cloth. When a habit helps in sports, cooking, gaming, or work shifts, name its core move—such as staging supplies or isolating errors. Try it in a new class, adjust the format, and let real results guide your call.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-transfer", title: "Check a strategy before moving it to another domain: culinary prep to biology lab",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g11-transfer","band:9-12"],
@@ -1460,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "On restaurant prep shifts, Carmen uses 'mise en place'—measuring and arranging every item in order before cooking. She wants to bring that habit into multi-step biology labs where she feels scattered. Which transfer works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On restaurant prep shifts, Carmen uses 'mise en place'—measuring and arranging every item in order before cooking. She wants to bring that habit into multi-step biology labs where she feels scattered. Which transfer works best? Answer with a single key word, number, tap, or card choice.",
-    "On restaurant prep shifts, Carmen uses 'mise en place'—measuring and arranging every item in order before cooking. She wants to bring that habit into multi-step biology labs where she feels scattered. Which transfer works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, on restaurant prep shifts, Carmen uses 'mise en place'—measuring and arranging every item in order before cooking. She wants to bring that habit into multi-step biology labs where she feels scattered. Which transfer works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
-  remActivity({
+  ], "9-12", "executive-function-g11", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g11-aivo-executive-function-11-transfer-the-strategy-show", title: "Check a strategy before moving it to another domain: show what you know",
     skillId: S_aivoExecutiveFunction11TransferTheStrategy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-11-transfer-the-strategy","rubric-cards","help-cards"],
@@ -1474,9 +1269,7 @@ const activities: Activity[] = [
   }, [
     "Devon debugs Python code by testing one small function at a time before merging files. He tests that habit on a 1,500-word scholarship essay, yet editing isolated lines makes his story feel choppy. What shows strong fit judgment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon debugs Python code by testing one small function at a time before merging files. He tests that habit on a 1,500-word scholarship essay, yet editing isolated lines makes his story feel choppy. What shows strong fit judgment? Answer with a single key word, number, tap, or card choice.",
-    "Devon debugs Python code by testing one small function at a time before merging files. He tests that habit on a 1,500-word scholarship essay, yet editing isolated lines makes his story feel choppy. What shows strong fit judgment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cross-domain strategy-fit matrix, transfer test log, adaptation notes card, and screen-reader or print rubric on the desk, devon debugs Python code by testing one small function at a time before merging files. He tests that habit on a 1,500-word scholarship essay, yet editing isolated lines makes his story feel choppy. What shows strong fit judgment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "executive-function-g11"),
+  ], "9-12", "executive-function-g11", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1496,7 +1289,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Executive Function · Grade 11 · Skill Lessons · Fall 2026", "9-12", "tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels; working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards; scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc"),
+  levelAdaptations: remWaveLevelAdaptations("Executive Function · Grade 11 · Skill Lessons · Fall 2026", "9-12", "tagged digital or tabbed binder reference deck, cross-course formula and citation cards, screen-reader headings template, and AAC or keyboard search labels; working-hypothesis log sheet, evidence-update columns, speech-to-text or keyboard outline doc, and revision stamp cards; scratch-work column template, digital whiteboard or voice-memo outline, labeled variable table, and AAC or switch-accessible draft doc", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

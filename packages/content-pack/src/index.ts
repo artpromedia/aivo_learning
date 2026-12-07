@@ -281,6 +281,25 @@ export {
 } from "./scene-client.js";
 
 export {
+  ARTICULATION_PRACTICE_SETS,
+  SPANISH_ARTICULATION_OBSERVATION_NOTES,
+  INTERVENTION_DRAFT_PACKS,
+  getInterventionDraftPack,
+  getNumberSenseManipulatives,
+  numberSenseManipulativeSteps,
+  type ArticulationLocale,
+  type DraftIntervention,
+  type InterventionFlag,
+  type InterventionManipulatives,
+  type WordPosition,
+  EARLY_LEARNING_ACTIVITY_PACKS,
+  EARLY_LEARNING_REQUEST_KEYS,
+  getEarlyLearningActivityPack,
+  toEarlyLearningTrialRecord,
+  type EarlyLearningActivity,
+  type EarlyLearningActivityPack,
+  type EarlyLearningAgeRegister,
+  type EarlyLearningSequence,
   SEEDED_PACKS,
   assertSeedRegistryValid,
   getSeededPack,
@@ -294,6 +313,8 @@ export {
 export { SUPERSEDED_SEEDED_PACKS, getSupersededSeededPack } from "./seeds/superseded/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+// CX11: eye-contact and masking content lint (also run by the publish floor).
+export * from "./content-lint.js";
 export * from "./math-workbench.js";
 export * from "./scenes/math-workbenches.js";
 export * from "./nova-math.js";

@@ -124,13 +124,24 @@ diagnoses, IEP text, functioning levels, raw accommodations, mastery or
 assessment data — enforced by a strict schema that rejects unknown keys
 plus a leak-audit test over every learner-visible string.
 
+Owner decision VD3 allows a separate `OverviewLevelInput` for both composers.
+It carries the delivery level and optional reading demand of the generation
+cell that produced the lesson actually served. Lesson Shell uses the served
+script record. Learning Studio pins the generation winner's input, including
+reserve generations. Authored content and older Studio rows without a
+generation level use the standard narration pace. The composers use simpler
+copy where available and the early-reader narration pace when the reading
+demand is K–2, falling back to the delivery band when reading demand is absent.
+
 Profiles collapse into **personalization classes** P0 neutral · P1 pacing ·
 P2 modality · P3 access (design §5) for review sampling and caching. The
 cache key is
 `sha256(lessonContentHash · profileFingerprint · locale · tutorSlug ·
-storyboardVersion)` where the fingerprint hashes only safe render flags +
-pacing + tutor + composer version — **no learnerId, email, name, tenant
-name, diagnosis, assessment id, IEP id or school id**, proven by tests.
+storyboardVersion · overviewLevel)`. The fingerprint includes the served
+cell's level when available, alongside safe render flags, pacing, tutor and
+composer version. Neither identity includes learner, mastery, functioning
+level, diagnosis, IEP, school or contact information. Learners at the same
+lesson cell with the same presentation profile share one overview asset.
 `session_unique` generation (per-session visual seed) is contract-reserved,
 pilot-only, flag-gated and not the default; it is not implemented in v1.
 
@@ -186,11 +197,17 @@ lesson is."
 
 ## Decision 9 — Duration policy
 
-Target 90 s; composed timelines clamp to 75–110 s by flex rules (design
+The short preview targets 90 s. Composed timelines clamp to 75–110 s by flex rules (design
 §6): pacing multiplies scene durations, chunking splits the concept scene,
 scenes 4–5 (concept + worked example) never drop. The composer validates
 the final duration and fails closed (descriptor absent) rather than
 serving an out-of-policy asset.
+
+VD1 adds the 180–300 s overview as the first offer when it is ready and
+fits the learner's presentation needs. The preview remains available and
+becomes the first offer when the overview is unavailable or the learner's
+pacing support or presentation preference calls for the shorter option.
+VD6 uses explainer engagement only for that offer order and playback pace.
 
 ## Decision 10 — Cross-device resume
 
@@ -213,9 +230,9 @@ Status: Accepted · 2026-10-22 (Profile Visibility & Recap pack, Prompt 1 §7–
 
 - **Expanded explanation** (`lesson-explainer-expanded/1`): an optional
   180–300 s sectioned preview or recap, or a 45–300 s targeted reteach,
-  composed only from the validated lesson plus a reviewed (digest-bound)
-  explanation extension — never padded; honestly `not_applicable` when the
-  reviewed material is too thin. The v1 quick contract is unchanged.
+  composed from the validated lesson plus a digest-bound authored extension
+  or a verified generated extension under VD2. The composer reports
+  `not_applicable` when the approved material cannot fill the duration.
 - **Exposure**: every keyed item an explanation narrates enters the
   session's durable exposure ledger before the script leaves the server;
   playback events stay engagement only.
@@ -227,8 +244,9 @@ Status: Accepted · 2026-10-22 (Profile Visibility & Recap pack, Prompt 1 §7–
   rendition; storage is private (local disk or S3) behind an authenticated,
   relationship-checked range route. Late results never attach to a retired
   asset; a retention sweep purges retired/expired bytes.
-- **Language**: narration is English-only; non-English and target-language
-  (Lingua) assets are never voiced by the renderer.
+- **Language**: generated expanded overviews currently compose in English.
+  An unsupported locale receives a typed reason. Local renderer voices use
+  libflite for English and espeak-ng for other supported storyboard assets.
 - Details: `docs/personalized-lesson-explainer.md` §"Encoded video and
   expanded explanations".
 

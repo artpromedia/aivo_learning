@@ -58,12 +58,13 @@ env:
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
   AIVO_OWNED_TTS_ENABLED: "true"
   AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
-  # Hard wall-clock timeout per render job (5 min); timed-out jobs abort cleanly
-  # and mark descriptors for storyboard + client-TTS fallback.
+  # Attempt deadline is at least five minutes or three times the storyboard
+  # duration, up to the cap. A timed-out attempt is eligible for one retry.
   EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
+  EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS: "1200000"
   # Maximum render attempts before routing to dead_lettered state.
   EXPLAINER_RENDER_MAX_ATTEMPTS: "3"
-  # Route exhausted/timed-out render jobs to dead-letter state so pending never lasts forever.
+  # Route render jobs to the dead-letter state once their retries are exhausted.
   EXPLAINER_RENDER_DEAD_LETTER_ENABLED: "true"
   # Maximum active queue depth (queued + running + quality_check) before backpressure.
   EXPLAINER_RENDER_MAX_QUEUE_DEPTH: "200"

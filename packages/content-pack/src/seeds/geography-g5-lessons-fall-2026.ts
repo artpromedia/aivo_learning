@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-geography-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-5-weigh-farming-impacts", "Weigh the gains and costs of a farm practice", "Geography · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Weigh the gains and costs of a farm practice: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-instruction", title: "Tell where the land builds up or wears away: worked example",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Earth's surface is constantly reshaped by two opposing kinds of processes: constructive processes that build land UP at a specific spot, and destructive processes that wear land DOWN at a specific spot. Volcanic eruptions pouring cooling lava along Hawaii's shore, tectonic forces uplifting mountain ridges, and rivers depositing silt to grow a delta all cause local land gain. Conversely, rushing river erosion carving a canyon, ocean waves undercutting sea cliffs, and glaciers scraping mountain valleys all cause local land loss. Crucially, Earth material does not simply disappear when worn away—geographers trace where moved material travels, because rock eroded from an upstream cliff often settles downstream to build up a sandbar or delta. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earth's surface is constantly reshaped by two opposing kinds of processes: constructive processes that build land UP at a specific spot, and destructive processes that wear land DOWN at a specific spot. Volcanic eruptions pouring cooling lava along Hawaii's shore, tectonic forces uplifting mountain ridges, and rivers depositing silt to grow a delta all cause local land gain. Conversely, rushing river erosion carving a canyon, ocean waves undercutting sea cliffs, and glaciers scraping mountain valleys all cause local land loss. Crucially, Earth material does not simply disappear when worn away—geographers trace where moved material travels, because rock eroded from an upstream cliff often settles downstream to build up a sandbar or delta. Listen or read along; use a key word, tap, or card when ready.",
-    "Earth's surface is constantly reshaped by two opposing kinds of processes: constructive processes that build land UP at a specific spot, and destructive processes that wear land DOWN at a specific spot. Volcanic eruptions pouring cooling lava along Hawaii's shore, tectonic forces uplifting mountain ridges, and rivers depositing silt to grow a delta all cause local land gain. Conversely, rushing river erosion carving a canyon, ocean waves undercutting sea cliffs, and glaciers scraping mountain valleys all cause local land loss. Crucially, Earth material does not simply disappear when worn away—geographers trace where moved material travels, because rock eroded from an upstream cliff often settles downstream to build up a sandbar or delta. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos mirroring the lesson board while reading aloud; no response is required yet. Say: Earth's surface is constantly reshaped by two opposing kinds of processes: constructive processes that build land UP at a specific spot, and destructive processes that wear land DOWN at a specific spot. Volcanic eruptions pouring cooling lava along Hawaii's shore, tectonic forces uplifting mountain ridges, and rivers depositing silt to grow a delta all cause local land gain. Conversely, rushing river erosion carving a canyon, ocean waves undercutting sea cliffs, and glaciers scraping mountain valleys all cause local land loss. Crucially, Earth material does not simply disappear when worn away—geographers trace where moved material travels, because rock eroded from an upstream cliff often settles downstream to build up a sandbar or delta.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-guided", title: "Tell where the land builds up or wears away: guided practice",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "Trace a river system from mountain to sea: high in the canyon, swift rapids undercut rock walls and carry pebbles away; at the coast, calm bay water slows the river and drops silt to form new marsh islands. How should you classify the process at each specific location? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace a river system from mountain to sea: high in the canyon, swift rapids undercut rock walls and carry pebbles away; at the coast, calm bay water slows the river and drops silt to form new marsh islands. How should you classify the process at each specific location? Answer with a single key word, number, tap, or card choice.",
-    "Trace a river system from mountain to sea: high in the canyon, swift rapids undercut rock walls and carry pebbles away; at the coast, calm bay water slows the river and drops silt to form new marsh islands. How should you classify the process at each specific location? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, trace a river system from mountain to sea: high in the canyon, swift rapids undercut rock walls and carry pebbles away; at the coast, calm bay water slows the river and drops silt to form new marsh islands. How should you classify the process at each specific location? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-independent", title: "Tell where the land builds up or wears away: independent check",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "On a sandy ocean coast, strong winter storm waves scour sand off North Cliff (shrinking the beach by 15 feet), and a coastal current carries that sand two miles south where calmer cove water piles it into a wider spit at South Point. Which statement accurately tracks both processes and where the sand goes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a sandy ocean coast, strong winter storm waves scour sand off North Cliff (shrinking the beach by 15 feet), and a coastal current carries that sand two miles south where calmer cove water piles it into a wider spit at South Point. Which statement accurately tracks both processes and where the sand goes? Answer with a single key word, number, tap, or card choice.",
-    "On a sandy ocean coast, strong winter storm waves scour sand off North Cliff (shrinking the beach by 15 feet), and a coastal current carries that sand two miles south where calmer cove water piles it into a wider spit at South Point. Which statement accurately tracks both processes and where the sand goes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, on a sandy ocean coast, strong winter storm waves scour sand off North Cliff (shrinking the beach by 15 feet), and a coastal current carries that sand two miles south where calmer cove water piles it into a wider spit at South Point. Which statement accurately tracks both processes and where the sand goes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-match", title: "Tell where the land builds up or wears away: sort and match",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes"],
@@ -117,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Classify each location-specific Earth process by whether it builds up land (local gain) or wears down land (local loss). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each location-specific Earth process by whether it builds up land (local gain) or wears down land (local loss). Tap, slide, or name each matching pair.",
-    "Classify each location-specific Earth process by whether it builds up land (local gain) or wears down land (local loss). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, classify each location-specific Earth process by whether it builds up land (local gain) or wears down land (local loss). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-check", title: "Tell where the land builds up or wears away: formative check",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "A classmate says, 'Weathering and erosion make rocks vanish forever, so Earth shrinks smaller every year.' How does tracing sediment movement correct that idea? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate says, 'Weathering and erosion make rocks vanish forever, so Earth shrinks smaller every year.' How does tracing sediment movement correct that idea? Answer with a single key word, number, tap, or card choice.",
-    "A classmate says, 'Weathering and erosion make rocks vanish forever, so Earth shrinks smaller every year.' How does tracing sediment movement correct that idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, a classmate says, 'Weathering and erosion make rocks vanish forever, so Earth shrinks smaller every year.' How does tracing sediment movement correct that idea? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-reteach", title: "Tell where the land builds up or wears away: another way in",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "When classifying any Earth process, zoom into ONE exact spot on the diagram and ask: 'Is rock or soil being ADDED here (+) or REMOVED here (-)?' Lava erupting onto a slope, plates folding upward, or mud settling at a river mouth all get a plus sign (+) for building up. Waves battering a cliff, glaciers grinding rock, or streams carving gullies all get a minus sign (-) for wearing down. Finally, draw one arrow from every minus-sign erosion spot to show where water, wind, or ice carries that sediment next! Follow the worked example step by step; replay or pause any part before continuing.",
     "When classifying any Earth process, zoom into ONE exact spot on the diagram and ask: 'Is rock or soil being ADDED here (+) or REMOVED here (-)?' Lava erupting onto a slope, plates folding upward, or mud settling at a river mouth all get a plus sign (+) for building up. Waves battering a cliff, glaciers grinding rock, or streams carving gullies all get a minus sign (-) for wearing down. Finally, draw one arrow from every minus-sign erosion spot to show where water, wind, or ice carries that sediment next! Listen or read along; use a key word, tap, or card when ready.",
-    "When classifying any Earth process, zoom into ONE exact spot on the diagram and ask: 'Is rock or soil being ADDED here (+) or REMOVED here (-)?' Lava erupting onto a slope, plates folding upward, or mud settling at a river mouth all get a plus sign (+) for building up. Waves battering a cliff, glaciers grinding rock, or streams carving gullies all get a minus sign (-) for wearing down. Finally, draw one arrow from every minus-sign erosion spot to show where water, wind, or ice carries that sediment next! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos mirroring the lesson board while reading aloud; no response is required yet. Say: When classifying any Earth process, zoom into ONE exact spot on the diagram and ask: 'Is rock or soil being ADDED here (+) or REMOVED here (-)?' Lava erupting onto a slope, plates folding upward, or mud settling at a river mouth all get a plus sign (+) for building up. Waves battering a cliff, glaciers grinding rock, or streams carving gullies all get a minus sign (-) for wearing down. Finally, draw one arrow from every minus-sign erosion spot to show where water, wind, or ice carries that sediment next!",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-transfer", title: "Tell where the land builds up or wears away: interpreting a national park geology trail",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Along a desert park trail, wind blasts sand against a sandstone arch (slowly thinning its rock pillars) and sweeps loose grains across a valley floor where they pile into tall crescent dunes against a ridge. How would a park sign classify both locations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Along a desert park trail, wind blasts sand against a sandstone arch (slowly thinning its rock pillars) and sweeps loose grains across a valley floor where they pile into tall crescent dunes against a ridge. How would a park sign classify both locations? Answer with a single key word, number, tap, or card choice.",
-    "Along a desert park trail, wind blasts sand against a sandstone arch (slowly thinning its rock pillars) and sweeps loose grains across a valley floor where they pile into tall crescent dunes against a ridge. How would a park sign classify both locations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, along a desert park trail, wind blasts sand against a sandstone arch (slowly thinning its rock pillars) and sweeps loose grains across a valley floor where they pile into tall crescent dunes against a ridge. How would a park sign classify both locations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-classify-earth-processes-show", title: "Tell where the land builds up or wears away: show what you know",
     skillId: S_aivoGeography5ClassifyEarthProcesses, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-classify-earth-processes","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Look at five mapped sites: (1) Lava hardening on a volcanic island shore; (2) Ocean surf undercutting a chalk cliff; (3) River silt extending a bay delta; (4) Glacier carving a U-shaped mountain trough; (5) Wind blowing eroded soil onto a leeward dune ridge. Which grouping sorts all five accurately and tracks material movement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at five mapped sites: (1) Lava hardening on a volcanic island shore; (2) Ocean surf undercutting a chalk cliff; (3) River silt extending a bay delta; (4) Glacier carving a U-shaped mountain trough; (5) Wind blowing eroded soil onto a leeward dune ridge. Which grouping sorts all five accurately and tracks material movement? Answer with a single key word, number, tap, or card choice.",
-    "Look at five mapped sites: (1) Lava hardening on a volcanic island shore; (2) Ocean surf undercutting a chalk cliff; (3) River silt extending a bay delta; (4) Glacier carving a U-shaped mountain trough; (5) Wind blowing eroded soil onto a leeward dune ridge. Which grouping sorts all five accurately and tracks material movement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos on the desk, look at five mapped sites: (1) Lava hardening on a volcanic island shore; (2) Ocean surf undercutting a chalk cliff; (3) River silt extending a bay delta; (4) Glacier carving a U-shaped mountain trough; (5) Wind blowing eroded soil onto a leeward dune ridge. Which grouping sorts all five accurately and tracks material movement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-instruction", title: "Compare two periods of immigration: worked example",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves","steps"],
@@ -177,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "Over the last two centuries, different immigration waves brought newcomers from changing world regions to the United States for varied combinations of reasons—and newcomers settled in different places depending on arrival ports, jobs, and family networks. Compare two documented waves: in the 1840s–1850s, severe potato blight and rural poverty pressed many Irish families toward Northeast port cities like Boston and New York, while many German immigrants sought farmland or fled 1848 political unrest and settled in Midwest towns like Milwaukee and St. Louis. By contrast, in the 1880s–1920s, millions arrived from Southern and Eastern Europe (such as Italy, Poland, and Russia) and East Asia, settling heavily in industrial factory cities like Chicago and Pittsburgh or West Coast farming and rail hubs. Even inside one wave, motives were never uniform—some sought wages, others safety, and others reunion with relatives. Follow the worked example step by step; replay or pause any part before continuing.",
     "Over the last two centuries, different immigration waves brought newcomers from changing world regions to the United States for varied combinations of reasons—and newcomers settled in different places depending on arrival ports, jobs, and family networks. Compare two documented waves: in the 1840s–1850s, severe potato blight and rural poverty pressed many Irish families toward Northeast port cities like Boston and New York, while many German immigrants sought farmland or fled 1848 political unrest and settled in Midwest towns like Milwaukee and St. Louis. By contrast, in the 1880s–1920s, millions arrived from Southern and Eastern Europe (such as Italy, Poland, and Russia) and East Asia, settling heavily in industrial factory cities like Chicago and Pittsburgh or West Coast farming and rail hubs. Even inside one wave, motives were never uniform—some sought wages, others safety, and others reunion with relatives. Listen or read along; use a key word, tap, or card when ready.",
-    "Over the last two centuries, different immigration waves brought newcomers from changing world regions to the United States for varied combinations of reasons—and newcomers settled in different places depending on arrival ports, jobs, and family networks. Compare two documented waves: in the 1840s–1850s, severe potato blight and rural poverty pressed many Irish families toward Northeast port cities like Boston and New York, while many German immigrants sought farmland or fled 1848 political unrest and settled in Midwest towns like Milwaukee and St. Louis. By contrast, in the 1880s–1920s, millions arrived from Southern and Eastern Europe (such as Italy, Poland, and Russia) and East Asia, settling heavily in industrial factory cities like Chicago and Pittsburgh or West Coast farming and rail hubs. Even inside one wave, motives were never uniform—some sought wages, others safety, and others reunion with relatives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: Over the last two centuries, different immigration waves brought newcomers from changing world regions to the United States for varied combinations of reasons—and newcomers settled in different places depending on arrival ports, jobs, and family networks. Compare two documented waves: in the 1840s–1850s, severe potato blight and rural poverty pressed many Irish families toward Northeast port cities like Boston and New York, while many German immigrants sought farmland or fled 1848 political unrest and settled in Midwest towns like Milwaukee and St. Louis. By contrast, in the 1880s–1920s, millions arrived from Southern and Eastern Europe (such as Italy, Poland, and Russia) and East Asia, settling heavily in industrial factory cities like Chicago and Pittsburgh or West Coast farming and rail hubs. Even inside one wave, motives were never uniform—some sought wages, others safety, and others reunion with relatives.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-guided", title: "Compare two periods of immigration: guided practice",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves","steps"],
@@ -189,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Compare two dated source packets: Wave 1 (1845–1855) documents heavy Irish migration through Boston and New York during the potato famine alongside German migration to Midwest farms; Wave 2 (1890–1915) documents large Italian and Polish migrations into Ellis Island and industrial factory cities like Chicago and Pittsburgh. Which comparison accurately contrasts origins, reasons, and destinations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two dated source packets: Wave 1 (1845–1855) documents heavy Irish migration through Boston and New York during the potato famine alongside German migration to Midwest farms; Wave 2 (1890–1915) documents large Italian and Polish migrations into Ellis Island and industrial factory cities like Chicago and Pittsburgh. Which comparison accurately contrasts origins, reasons, and destinations? Answer with a single key word, number, tap, or card choice.",
-    "Compare two dated source packets: Wave 1 (1845–1855) documents heavy Irish migration through Boston and New York during the potato famine alongside German migration to Midwest farms; Wave 2 (1890–1915) documents large Italian and Polish migrations into Ellis Island and industrial factory cities like Chicago and Pittsburgh. Which comparison accurately contrasts origins, reasons, and destinations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, compare two dated source packets: Wave 1 (1845–1855) documents heavy Irish migration through Boston and New York during the potato famine alongside German migration to Midwest farms; Wave 2 (1890–1915) documents large Italian and Polish migrations into Ellis Island and industrial factory cities like Chicago and Pittsburgh. Which comparison accurately contrasts origins, reasons, and destinations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-independent", title: "Compare two periods of immigration: independent check",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "A primary-source packet on 1890–1910 Italian immigration includes three letters: Letter A describes leaving southern Italy because rocky hillsides yielded tiny harvests; Letter B describes a stonecutter invited by his brother who already owned a shop in Philadelphia; Letter C describes a music teacher seeking conservatory work in New York. What does reading all three letters teach us? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A primary-source packet on 1890–1910 Italian immigration includes three letters: Letter A describes leaving southern Italy because rocky hillsides yielded tiny harvests; Letter B describes a stonecutter invited by his brother who already owned a shop in Philadelphia; Letter C describes a music teacher seeking conservatory work in New York. What does reading all three letters teach us? Answer with a single key word, number, tap, or card choice.",
-    "A primary-source packet on 1890–1910 Italian immigration includes three letters: Letter A describes leaving southern Italy because rocky hillsides yielded tiny harvests; Letter B describes a stonecutter invited by his brother who already owned a shop in Philadelphia; Letter C describes a music teacher seeking conservatory work in New York. What does reading all three letters teach us? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, a primary-source packet on 1890–1910 Italian immigration includes three letters: Letter A describes leaving southern Italy because rocky hillsides yielded tiny harvests; Letter B describes a stonecutter invited by his brother who already owned a shop in Philadelphia; Letter C describes a music teacher seeking conservatory work in New York. What does reading all three letters teach us? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-match", title: "Compare two periods of immigration: sort and match",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves"],
@@ -218,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "Match each dated historical immigration source to the wave element it helps compare. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each dated historical immigration source to the wave element it helps compare. Tap, slide, or name each matching pair.",
-    "Match each dated historical immigration source to the wave element it helps compare. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, match each dated historical immigration source to the wave element it helps compare. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-check", title: "Compare two periods of immigration: formative check",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves","rubric-cards"],
@@ -230,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "Compare Wave A (1850s–1870s Chinese migration to California during the Gold Rush and transcontinental railroad construction) with Wave B (post-1965 migration from India, Mexico, and the Philippines following the 1965 Immigration Act, settling in major coastal and Sunbelt metros). Which statement highlights a genuine geographic difference between the two waves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Wave A (1850s–1870s Chinese migration to California during the Gold Rush and transcontinental railroad construction) with Wave B (post-1965 migration from India, Mexico, and the Philippines following the 1965 Immigration Act, settling in major coastal and Sunbelt metros). Which statement highlights a genuine geographic difference between the two waves? Answer with a single key word, number, tap, or card choice.",
-    "Compare Wave A (1850s–1870s Chinese migration to California during the Gold Rush and transcontinental railroad construction) with Wave B (post-1965 migration from India, Mexico, and the Philippines following the 1965 Immigration Act, settling in major coastal and Sunbelt metros). Which statement highlights a genuine geographic difference between the two waves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, compare Wave A (1850s–1870s Chinese migration to California during the Gold Rush and transcontinental railroad construction) with Wave B (post-1965 migration from India, Mexico, and the Philippines following the 1965 Immigration Act, settling in major coastal and Sunbelt metros). Which statement highlights a genuine geographic difference between the two waves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-reteach", title: "Compare two periods of immigration: another way in",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves","steps"],
@@ -241,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Compare two immigration waves cleanly using a four-row matrix: Row 1 = Dates, Row 2 = Origin Regions, Row 3 = Documented Reasons (remember to note more than one motive because no group thinks identically!), and Row 4 = Key Settlement Regions. Fill Column 1 for the earlier wave and Column 2 for the later wave straight from dated maps and primary letters. Then read straight across each row to state how origins shifted, how destinations shifted with new jobs or ports, and how individual families' reasons varied. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare two immigration waves cleanly using a four-row matrix: Row 1 = Dates, Row 2 = Origin Regions, Row 3 = Documented Reasons (remember to note more than one motive because no group thinks identically!), and Row 4 = Key Settlement Regions. Fill Column 1 for the earlier wave and Column 2 for the later wave straight from dated maps and primary letters. Then read straight across each row to state how origins shifted, how destinations shifted with new jobs or ports, and how individual families' reasons varied. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare two immigration waves cleanly using a four-row matrix: Row 1 = Dates, Row 2 = Origin Regions, Row 3 = Documented Reasons (remember to note more than one motive because no group thinks identically!), and Row 4 = Key Settlement Regions. Fill Column 1 for the earlier wave and Column 2 for the later wave straight from dated maps and primary letters. Then read straight across each row to state how origins shifted, how destinations shifted with new jobs or ports, and how individual families' reasons varied. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: Compare two immigration waves cleanly using a four-row matrix: Row 1 = Dates, Row 2 = Origin Regions, Row 3 = Documented Reasons (remember to note more than one motive because no group thinks identically!), and Row 4 = Key Settlement Regions. Fill Column 1 for the earlier wave and Column 2 for the later wave straight from dated maps and primary letters. Then read straight across each row to state how origins shifted, how destinations shifted with new jobs or ports, and how individual families' reasons varied.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-transfer", title: "Compare two periods of immigration: researching a local heritage archive",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -254,10 +227,8 @@ const activities: Activity[] = [
   }, [
     "A Minnesota heritage archive displays two dated migration maps: Map 1 (1870–1890) traces Swedish and Norwegian families moving to prairie wheat farms and lumber towns; Map 2 (1975–2000) traces Hmong and Somali refugees and families resettling in Minneapolis–St. Paul neighborhoods near community centers and metro employers. Which comparison is supported by both maps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Minnesota heritage archive displays two dated migration maps: Map 1 (1870–1890) traces Swedish and Norwegian families moving to prairie wheat farms and lumber towns; Map 2 (1975–2000) traces Hmong and Somali refugees and families resettling in Minneapolis–St. Paul neighborhoods near community centers and metro employers. Which comparison is supported by both maps? Answer with a single key word, number, tap, or card choice.",
-    "A Minnesota heritage archive displays two dated migration maps: Map 1 (1870–1890) traces Swedish and Norwegian families moving to prairie wheat farms and lumber towns; Map 2 (1975–2000) traces Hmong and Somali refugees and families resettling in Minneapolis–St. Paul neighborhoods near community centers and metro employers. Which comparison is supported by both maps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, a Minnesota heritage archive displays two dated migration maps: Map 1 (1870–1890) traces Swedish and Norwegian families moving to prairie wheat farms and lumber towns; Map 2 (1975–2000) traces Hmong and Somali refugees and families resettling in Minneapolis–St. Paul neighborhoods near community centers and metro employers. Which comparison is supported by both maps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-immigration-waves-show", title: "Compare two periods of immigration: show what you know",
     skillId: S_aivoGeography5CompareImmigrationWaves, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-immigration-waves","rubric-cards","help-cards"],
@@ -267,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "Using two dated summaries—Wave 1 (1840s–1850s: Ireland and Germany; potato blight, political upheaval, and farmland opportunities; Boston, New York, Milwaukee, St. Louis) and Wave 2 (1970s–2000s: Latin America and Asia; family reunification, university study, economic jobs, and fleeing regional conflict; Los Angeles, Houston, New York, Miami)—which analysis best compares both waves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using two dated summaries—Wave 1 (1840s–1850s: Ireland and Germany; potato blight, political upheaval, and farmland opportunities; Boston, New York, Milwaukee, St. Louis) and Wave 2 (1970s–2000s: Latin America and Asia; family reunification, university study, economic jobs, and fleeing regional conflict; Los Angeles, Houston, New York, Miami)—which analysis best compares both waves? Answer with a single key word, number, tap, or card choice.",
-    "Using two dated summaries—Wave 1 (1840s–1850s: Ireland and Germany; potato blight, political upheaval, and farmland opportunities; Boston, New York, Milwaukee, St. Louis) and Wave 2 (1970s–2000s: Latin America and Asia; family reunification, university study, economic jobs, and fleeing regional conflict; Los Angeles, Houston, New York, Miami)—which analysis best compares both waves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables on the desk, using two dated summaries—Wave 1 (1840s–1850s: Ireland and Germany; potato blight, political upheaval, and farmland opportunities; Boston, New York, Milwaukee, St. Louis) and Wave 2 (1970s–2000s: Latin America and Asia; family reunification, university study, economic jobs, and fleeing regional conflict; Los Angeles, Houston, New York, Miami)—which analysis best compares both waves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-instruction", title: "Compare physical and daily-life traits across regions: worked example",
     skillId: S_aivoGeography5CompareRegionTraits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-region-traits","steps"],
@@ -278,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "When comparing two world regions far apart on the globe, geographers use matched fact tables so both regions are checked against the exact same questions: elevation, landforms, climate, water access, and daily life. Place the High Andes of Peru beside the Lowland Amazon Basin just to the east! The High Andes table lists 10,000–13,000 ft mountain plateaus, cool thin air with chilly nights, terraced hillside potato farms, alpaca wool clothing, and winding mountain roads. The Amazon Basin table lists low flat rainforest under 600 ft, hot humid rain all year, riverboat highways, stilted wooden homes, and cassava and river-fish diets. Comparing matching rows lets us anchor every daily-life contrast in specific map and table evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing two world regions far apart on the globe, geographers use matched fact tables so both regions are checked against the exact same questions: elevation, landforms, climate, water access, and daily life. Place the High Andes of Peru beside the Lowland Amazon Basin just to the east! The High Andes table lists 10,000–13,000 ft mountain plateaus, cool thin air with chilly nights, terraced hillside potato farms, alpaca wool clothing, and winding mountain roads. The Amazon Basin table lists low flat rainforest under 600 ft, hot humid rain all year, riverboat highways, stilted wooden homes, and cassava and river-fish diets. Comparing matching rows lets us anchor every daily-life contrast in specific map and table evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing two world regions far apart on the globe, geographers use matched fact tables so both regions are checked against the exact same questions: elevation, landforms, climate, water access, and daily life. Place the High Andes of Peru beside the Lowland Amazon Basin just to the east! The High Andes table lists 10,000–13,000 ft mountain plateaus, cool thin air with chilly nights, terraced hillside potato farms, alpaca wool clothing, and winding mountain roads. The Amazon Basin table lists low flat rainforest under 600 ft, hot humid rain all year, riverboat highways, stilted wooden homes, and cassava and river-fish diets. Comparing matching rows lets us anchor every daily-life contrast in specific map and table evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing two world regions far apart on the globe, geographers use matched fact tables so both regions are checked against the exact same questions: elevation, landforms, climate, water access, and daily life. Place the High Andes of Peru beside the Lowland Amazon Basin just to the east! The High Andes table lists 10,000–13,000 ft mountain plateaus, cool thin air with chilly nights, terraced hillside potato farms, alpaca wool clothing, and winding mountain roads. The Amazon Basin table lists low flat rainforest under 600 ft, hot humid rain all year, riverboat highways, stilted wooden homes, and cassava and river-fish diets. Comparing matching rows lets us anchor every daily-life contrast in specific map and table evidence.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-guided", title: "Compare physical and daily-life traits across regions: guided practice",
     skillId: S_aivoGeography5CompareRegionTraits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-region-traits","steps"],
@@ -290,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Examine a matched table comparing Coastal Norway (Fjord Subarctic) and Southern Greece (Mediterranean Coast). Norway lists steep glaciated sea inlets, cool damp summers, icy snowy inland winters, timber ferries, and hydroelectricity. Greece lists dry rocky hills, hot sunny rainless summers, mild wet winters, olive groves, and whitewashed stone towns. Which contrast ties a daily-life difference directly to table evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a matched table comparing Coastal Norway (Fjord Subarctic) and Southern Greece (Mediterranean Coast). Norway lists steep glaciated sea inlets, cool damp summers, icy snowy inland winters, timber ferries, and hydroelectricity. Greece lists dry rocky hills, hot sunny rainless summers, mild wet winters, olive groves, and whitewashed stone towns. Which contrast ties a daily-life difference directly to table evidence? Answer with a single key word, number, tap, or card choice.",
-    "Examine a matched table comparing Coastal Norway (Fjord Subarctic) and Southern Greece (Mediterranean Coast). Norway lists steep glaciated sea inlets, cool damp summers, icy snowy inland winters, timber ferries, and hydroelectricity. Greece lists dry rocky hills, hot sunny rainless summers, mild wet winters, olive groves, and whitewashed stone towns. Which contrast ties a daily-life difference directly to table evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, examine a matched table comparing Coastal Norway (Fjord Subarctic) and Southern Greece (Mediterranean Coast). Norway lists steep glaciated sea inlets, cool damp summers, icy snowy inland winters, timber ferries, and hydroelectricity. Greece lists dry rocky hills, hot sunny rainless summers, mild wet winters, olive groves, and whitewashed stone towns. Which contrast ties a daily-life difference directly to table evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-independent", title: "Compare physical and daily-life traits across regions: independent check",
     skillId: S_aivoGeography5CompareRegionTraits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-region-traits"],
@@ -302,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Compare two Asian regions from a fact table: Region 1 (Tibetan Plateau) has 14,000+ ft elevation, dry cold winds, short alpine grass, yak herding, and thick wool robes; Region 2 (Mekong River Delta) has flat sea-level mudplains, tropical monsoon rain, flooded rice paddies, floating boat markets, and airy cotton clothes. Which physical trait pair best explains why Region 2 grows flooded rice while Region 1 relies on yak herding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two Asian regions from a fact table: Region 1 (Tibetan Plateau) has 14,000+ ft elevation, dry cold winds, short alpine grass, yak herding, and thick wool robes; Region 2 (Mekong River Delta) has flat sea-level mudplains, tropical monsoon rain, flooded rice paddies, floating boat markets, and airy cotton clothes. Which physical trait pair best explains why Region 2 grows flooded rice while Region 1 relies on yak herding? Answer with a single key word, number, tap, or card choice.",
-    "Compare two Asian regions from a fact table: Region 1 (Tibetan Plateau) has 14,000+ ft elevation, dry cold winds, short alpine grass, yak herding, and thick wool robes; Region 2 (Mekong River Delta) has flat sea-level mudplains, tropical monsoon rain, flooded rice paddies, floating boat markets, and airy cotton clothes. Which physical trait pair best explains why Region 2 grows flooded rice while Region 1 relies on yak herding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, compare two Asian regions from a fact table: Region 1 (Tibetan Plateau) has 14,000+ ft elevation, dry cold winds, short alpine grass, yak herding, and thick wool robes; Region 2 (Mekong River Delta) has flat sea-level mudplains, tropical monsoon rain, flooded rice paddies, floating boat markets, and airy cotton clothes. Which physical trait pair best explains why Region 2 grows flooded rice while Region 1 relies on yak herding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-match", title: "Compare physical and daily-life traits across regions: sort and match",
     skillId: S_aivoGeography5CompareRegionTraits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-region-traits"],
@@ -319,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Match each world-region physical profile from a fact table to the daily-life adaptation supported by that profile. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each world-region physical profile from a fact table to the daily-life adaptation supported by that profile. Tap, slide, or name each matching pair.",
-    "Match each world-region physical profile from a fact table to the daily-life adaptation supported by that profile. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, match each world-region physical profile from a fact table to the daily-life adaptation supported by that profile. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-check", title: "Compare physical and daily-life traits across regions: formative check",
     skillId: S_aivoGeography5CompareRegionTraits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-region-traits","rubric-cards"],
@@ -331,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "A student reads matched tables for the Sahara Desert and Monsoon South Asia and writes: 'People in South Asia wear lighter clothes simply because they like cotton better than people in the Arctic.' How can the student strengthen that comparison with geographic evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student reads matched tables for the Sahara Desert and Monsoon South Asia and writes: 'People in South Asia wear lighter clothes simply because they like cotton better than people in the Arctic.' How can the student strengthen that comparison with geographic evidence? Answer with a single key word, number, tap, or card choice.",
-    "A student reads matched tables for the Sahara Desert and Monsoon South Asia and writes: 'People in South Asia wear lighter clothes simply because they like cotton better than people in the Arctic.' How can the student strengthen that comparison with geographic evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, a student reads matched tables for the Sahara Desert and Monsoon South Asia and writes: 'People in South Asia wear lighter clothes simply because they like cotton better than people in the Arctic.' How can the student strengthen that comparison with geographic evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-reteach", title: "Compare physical and daily-life traits across regions: another way in",
     skillId: S_aivoGeography5CompareRegionTraits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-compare-region-traits","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "When two world-region fact tables sit side by side, treat them like a paired science experiment. Pick two physical rows first—for example, Elevation and Annual Rainfall—and circle the big number gap between Region A and Region B. Next, drop down to the Daily Life row (housing, transport, crops, or clothing) and ask: 'Which circled physical gap helps explain this human pattern?' Always quote one concrete number or landform from the table in your answer so your comparison rests on evidence, not guesses. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two world-region fact tables sit side by side, treat them like a paired science experiment. Pick two physical rows first—for example, Elevation and Annual Rainfall—and circle the big number gap between Region A and Region B. Next, drop down to the Daily Life row (housing, transport, crops, or clothing) and ask: 'Which circled physical gap helps explain this human pattern?' Always quote one concrete number or landform from the table in your answer so your comparison rests on evidence, not guesses. Listen or read along; use a key word, tap, or card when ready.",
-    "When two world-region fact tables sit side by side, treat them like a paired science experiment. Pick two physical rows first—for example, Elevation and Annual Rainfall—and circle the big number gap between Region A and Region B. Next, drop down to the Daily Life row (housing, transport, crops, or clothing) and ask: 'Which circled physical gap helps explain this human pattern?' Always quote one concrete number or landform from the table in your answer so your comparison rests on evidence, not guesses. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards mirroring the lesson board while reading aloud; no response is required yet. Say: When two world-region fact tables sit side by side, treat them like a paired science experiment. Pick two physical rows first—for example, Elevation and Annual Rainfall—and circle the big number gap between Region A and Region B. Next, drop down to the Daily Life row (housing, transport, crops, or clothing) and ask: 'Which circled physical gap helps explain this human pattern?' Always quote one concrete number or landform from the table in your answer so your comparison rests on evidence, not guesses.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-transfer", title: "Compare physical and daily-life traits across regions: editing a student world atlas page",
     skillId: S_aivoGeography5CompareRegionTraits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -355,10 +312,8 @@ const activities: Activity[] = [
   }, [
     "An atlas spread compares Japan's mountainous archipelago (steep forested islands, narrow coastal plains, deep Pacific harbors, high-speed rail linking coastal cities, rich seafood traditions) with Mongolia's landlocked steppe (high dry interior plateau, wide grasslands, freezing winters, nomadic felt gers and horse/sheep herding). Which caption accurately pairs two physical traits with one daily-life contrast? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An atlas spread compares Japan's mountainous archipelago (steep forested islands, narrow coastal plains, deep Pacific harbors, high-speed rail linking coastal cities, rich seafood traditions) with Mongolia's landlocked steppe (high dry interior plateau, wide grasslands, freezing winters, nomadic felt gers and horse/sheep herding). Which caption accurately pairs two physical traits with one daily-life contrast? Answer with a single key word, number, tap, or card choice.",
-    "An atlas spread compares Japan's mountainous archipelago (steep forested islands, narrow coastal plains, deep Pacific harbors, high-speed rail linking coastal cities, rich seafood traditions) with Mongolia's landlocked steppe (high dry interior plateau, wide grasslands, freezing winters, nomadic felt gers and horse/sheep herding). Which caption accurately pairs two physical traits with one daily-life contrast? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, an atlas spread compares Japan's mountainous archipelago (steep forested islands, narrow coastal plains, deep Pacific harbors, high-speed rail linking coastal cities, rich seafood traditions) with Mongolia's landlocked steppe (high dry interior plateau, wide grasslands, freezing winters, nomadic felt gers and horse/sheep herding). Which caption accurately pairs two physical traits with one daily-life contrast? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-compare-region-traits-show", title: "Compare physical and daily-life traits across regions: show what you know",
     skillId: S_aivoGeography5CompareRegionTraits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-compare-region-traits","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Use two matched fact tables: Region North (Canadian Subarctic Shield: thin rocky soil, long freezing winters averaging 5°F in January, dense boreal forests and lakes; timber, ice roads, insulated homes) and Region South (Central Valley of Chile: mild Mediterranean climate averaging 48°F in winter and 82°F in summer, irrigated fertile valleys between Andes and coast; vineyards, orchards, year-round highways). Which comparison satisfies every criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use two matched fact tables: Region North (Canadian Subarctic Shield: thin rocky soil, long freezing winters averaging 5°F in January, dense boreal forests and lakes; timber, ice roads, insulated homes) and Region South (Central Valley of Chile: mild Mediterranean climate averaging 48°F in winter and 82°F in summer, irrigated fertile valleys between Andes and coast; vineyards, orchards, year-round highways). Which comparison satisfies every criterion? Answer with a single key word, number, tap, or card choice.",
-    "Use two matched fact tables: Region North (Canadian Subarctic Shield: thin rocky soil, long freezing winters averaging 5°F in January, dense boreal forests and lakes; timber, ice roads, insulated homes) and Region South (Central Valley of Chile: mild Mediterranean climate averaging 48°F in winter and 82°F in summer, irrigated fertile valleys between Andes and coast; vineyards, orchards, year-round highways). Which comparison satisfies every criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards on the desk, use two matched fact tables: Region North (Canadian Subarctic Shield: thin rocky soil, long freezing winters averaging 5°F in January, dense boreal forests and lakes; timber, ice roads, insulated homes) and Region South (Central Valley of Chile: mild Mediterranean climate averaging 48°F in winter and 82°F in summer, irrigated fertile valleys between Andes and coast; vineyards, orchards, year-round highways). Which comparison satisfies every criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-instruction", title: "Read a reclaimed landscape: worked example",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation","steps"],
@@ -379,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Across history, people have not only adapted to existing landforms—they have created brand-new usable land from shallow water and restored damaged landscapes back to health. In the Netherlands, engineers turned shallow coastal sea beds and marshes into fertile farmland called polders by constructing sturdy earthen dikes (seawalls), cutting grids of drainage canals, and running windmills—and later electric pumps—continuously to lift water back over the dikes. On the restoration side, damaged gravel quarries and drained marshes like sections of Florida's Everglades are repaired by tearing out old drainage levees, re-grading bare pits, restoring natural sheet water flow, and replanting native grasses. Both creating and restoring land require major engineering, money, materials, and ongoing long-term maintenance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Across history, people have not only adapted to existing landforms—they have created brand-new usable land from shallow water and restored damaged landscapes back to health. In the Netherlands, engineers turned shallow coastal sea beds and marshes into fertile farmland called polders by constructing sturdy earthen dikes (seawalls), cutting grids of drainage canals, and running windmills—and later electric pumps—continuously to lift water back over the dikes. On the restoration side, damaged gravel quarries and drained marshes like sections of Florida's Everglades are repaired by tearing out old drainage levees, re-grading bare pits, restoring natural sheet water flow, and replanting native grasses. Both creating and restoring land require major engineering, money, materials, and ongoing long-term maintenance. Listen or read along; use a key word, tap, or card when ready.",
-    "Across history, people have not only adapted to existing landforms—they have created brand-new usable land from shallow water and restored damaged landscapes back to health. In the Netherlands, engineers turned shallow coastal sea beds and marshes into fertile farmland called polders by constructing sturdy earthen dikes (seawalls), cutting grids of drainage canals, and running windmills—and later electric pumps—continuously to lift water back over the dikes. On the restoration side, damaged gravel quarries and drained marshes like sections of Florida's Everglades are repaired by tearing out old drainage levees, re-grading bare pits, restoring natural sheet water flow, and replanting native grasses. Both creating and restoring land require major engineering, money, materials, and ongoing long-term maintenance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards mirroring the lesson board while reading aloud; no response is required yet. Say: Across history, people have not only adapted to existing landforms—they have created brand-new usable land from shallow water and restored damaged landscapes back to health. In the Netherlands, engineers turned shallow coastal sea beds and marshes into fertile farmland called polders by constructing sturdy earthen dikes (seawalls), cutting grids of drainage canals, and running windmills—and later electric pumps—continuously to lift water back over the dikes. On the restoration side, damaged gravel quarries and drained marshes like sections of Florida's Everglades are repaired by tearing out old drainage levees, re-grading bare pits, restoring natural sheet water flow, and replanting native grasses. Both creating and restoring land require major engineering, money, materials, and ongoing long-term maintenance.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-guided", title: "Read a reclaimed landscape: guided practice",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation","steps"],
@@ -391,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "Examine a before-and-after diagram of a Dutch polder (Flevoland). Initial condition: shallow Zuiderzee sea floor under water. Changes shown: a massive enclosing dike wall built across the bay, drainage ditches carved across the mud, and electric pumping stations running year-round. Which summary accurately captures the initial condition, two physical changes, and one ongoing requirement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a before-and-after diagram of a Dutch polder (Flevoland). Initial condition: shallow Zuiderzee sea floor under water. Changes shown: a massive enclosing dike wall built across the bay, drainage ditches carved across the mud, and electric pumping stations running year-round. Which summary accurately captures the initial condition, two physical changes, and one ongoing requirement? Answer with a single key word, number, tap, or card choice.",
-    "Examine a before-and-after diagram of a Dutch polder (Flevoland). Initial condition: shallow Zuiderzee sea floor under water. Changes shown: a massive enclosing dike wall built across the bay, drainage ditches carved across the mud, and electric pumping stations running year-round. Which summary accurately captures the initial condition, two physical changes, and one ongoing requirement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, examine a before-and-after diagram of a Dutch polder (Flevoland). Initial condition: shallow Zuiderzee sea floor under water. Changes shown: a massive enclosing dike wall built across the bay, drainage ditches carved across the mud, and electric pumping stations running year-round. Which summary accurately captures the initial condition, two physical changes, and one ongoing requirement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-independent", title: "Read a reclaimed landscape: independent check",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation"],
@@ -403,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "Compare an 1855 map and an 1885 map of Boston's Back Bay. In 1855, Back Bay was a wide, muddy tidal flat along the Charles River; by 1885, it was dry city blocks lined with brick streets and parks. Historical records note steam shovels excavated gravel from hills nine miles away and trains ran round-the-clock for twenty-five years to fill the basin behind granite seawalls. What did creating this new land take? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare an 1855 map and an 1885 map of Boston's Back Bay. In 1855, Back Bay was a wide, muddy tidal flat along the Charles River; by 1885, it was dry city blocks lined with brick streets and parks. Historical records note steam shovels excavated gravel from hills nine miles away and trains ran round-the-clock for twenty-five years to fill the basin behind granite seawalls. What did creating this new land take? Answer with a single key word, number, tap, or card choice.",
-    "Compare an 1855 map and an 1885 map of Boston's Back Bay. In 1855, Back Bay was a wide, muddy tidal flat along the Charles River; by 1885, it was dry city blocks lined with brick streets and parks. Historical records note steam shovels excavated gravel from hills nine miles away and trains ran round-the-clock for twenty-five years to fill the basin behind granite seawalls. What did creating this new land take? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, compare an 1855 map and an 1885 map of Boston's Back Bay. In 1855, Back Bay was a wide, muddy tidal flat along the Charles River; by 1885, it was dry city blocks lined with brick streets and parks. Historical records note steam shovels excavated gravel from hills nine miles away and trains ran round-the-clock for twenty-five years to fill the basin behind granite seawalls. What did creating this new land take? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-match", title: "Read a reclaimed landscape: sort and match",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation"],
@@ -420,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "Match each documented land-reclamation or restoration case to the key physical change and requirement involved. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each documented land-reclamation or restoration case to the key physical change and requirement involved. Tap, slide, or name each matching pair.",
-    "Match each documented land-reclamation or restoration case to the key physical change and requirement involved. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, match each documented land-reclamation or restoration case to the key physical change and requirement involved. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-check", title: "Read a reclaimed landscape: formative check",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation","rubric-cards"],
@@ -432,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "After a former surface gravel mine leaves steep bare rock pits and muddy acidic runoff, a county restores the 200-acre site into a wildlife park. Which pair names two physical restoration changes plus a realistic requirement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a former surface gravel mine leaves steep bare rock pits and muddy acidic runoff, a county restores the 200-acre site into a wildlife park. Which pair names two physical restoration changes plus a realistic requirement? Answer with a single key word, number, tap, or card choice.",
-    "After a former surface gravel mine leaves steep bare rock pits and muddy acidic runoff, a county restores the 200-acre site into a wildlife park. Which pair names two physical restoration changes plus a realistic requirement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, after a former surface gravel mine leaves steep bare rock pits and muddy acidic runoff, a county restores the 200-acre site into a wildlife park. Which pair names two physical restoration changes plus a realistic requirement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-reteach", title: "Read a reclaimed landscape: another way in",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation","steps"],
@@ -443,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Read any reclaimed or restored landscape diagram in four crisp boxes: (1) Before—what was the damaged or underwater starting state? (2) Physical Change A—how did people alter water or seawalls/drainage? (3) Physical Change B—how did people alter earth, fill, soil, or plants? (4) What It Took—name the engineering, heavy materials, labor, funding, or ongoing pump and upkeep care required so the land stays usable or healthy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read any reclaimed or restored landscape diagram in four crisp boxes: (1) Before—what was the damaged or underwater starting state? (2) Physical Change A—how did people alter water or seawalls/drainage? (3) Physical Change B—how did people alter earth, fill, soil, or plants? (4) What It Took—name the engineering, heavy materials, labor, funding, or ongoing pump and upkeep care required so the land stays usable or healthy. Listen or read along; use a key word, tap, or card when ready.",
-    "Read any reclaimed or restored landscape diagram in four crisp boxes: (1) Before—what was the damaged or underwater starting state? (2) Physical Change A—how did people alter water or seawalls/drainage? (3) Physical Change B—how did people alter earth, fill, soil, or plants? (4) What It Took—name the engineering, heavy materials, labor, funding, or ongoing pump and upkeep care required so the land stays usable or healthy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards mirroring the lesson board while reading aloud; no response is required yet. Say: Read any reclaimed or restored landscape diagram in four crisp boxes: (1) Before—what was the damaged or underwater starting state? (2) Physical Change A—how did people alter water or seawalls/drainage? (3) Physical Change B—how did people alter earth, fill, soil, or plants? (4) What It Took—name the engineering, heavy materials, labor, funding, or ongoing pump and upkeep care required so the land stays usable or healthy.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-transfer", title: "Read a reclaimed landscape: visiting a restored urban waterfront park",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -456,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "A city turns a polluted, concrete-lined industrial barge slip into a living tidal wetland park. Before-and-after maps show workers removing contaminated factory soil, breaking up vertical concrete bulkheads into gently sloping marsh shelves, and planting native cordgrass—supported by a multi-year clean-water grant and seasonal invasive-weed crews. Which element represents an ongoing requirement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city turns a polluted, concrete-lined industrial barge slip into a living tidal wetland park. Before-and-after maps show workers removing contaminated factory soil, breaking up vertical concrete bulkheads into gently sloping marsh shelves, and planting native cordgrass—supported by a multi-year clean-water grant and seasonal invasive-weed crews. Which element represents an ongoing requirement? Answer with a single key word, number, tap, or card choice.",
-    "A city turns a polluted, concrete-lined industrial barge slip into a living tidal wetland park. Before-and-after maps show workers removing contaminated factory soil, breaking up vertical concrete bulkheads into gently sloping marsh shelves, and planting native cordgrass—supported by a multi-year clean-water grant and seasonal invasive-weed crews. Which element represents an ongoing requirement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, a city turns a polluted, concrete-lined industrial barge slip into a living tidal wetland park. Before-and-after maps show workers removing contaminated factory soil, breaking up vertical concrete bulkheads into gently sloping marsh shelves, and planting native cordgrass—supported by a multi-year clean-water grant and seasonal invasive-weed crews. Which element represents an ongoing requirement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-describe-land-reclamation-show", title: "Read a reclaimed landscape: show what you know",
     skillId: S_aivoGeography5DescribeLandReclamation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-describe-land-reclamation","rubric-cards","help-cards"],
@@ -469,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Review a restoration diagram for a drained prairie pothole wetland in Iowa: Initial condition (1950): underground clay drain tiles emptied the marsh into dry cornfields that suffered severe downstream flooding. Restoration (2018): crews broke the drain tiles, built a low earthen water-holding berm, and seeded native sedges and prairie flowers, backed by watershed funding and five years of water-level tracking. Which summary covers every required detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a restoration diagram for a drained prairie pothole wetland in Iowa: Initial condition (1950): underground clay drain tiles emptied the marsh into dry cornfields that suffered severe downstream flooding. Restoration (2018): crews broke the drain tiles, built a low earthen water-holding berm, and seeded native sedges and prairie flowers, backed by watershed funding and five years of water-level tracking. Which summary covers every required detail? Answer with a single key word, number, tap, or card choice.",
-    "Review a restoration diagram for a drained prairie pothole wetland in Iowa: Initial condition (1950): underground clay drain tiles emptied the marsh into dry cornfields that suffered severe downstream flooding. Restoration (2018): crews broke the drain tiles, built a low earthen water-holding berm, and seeded native sedges and prairie flowers, backed by watershed funding and five years of water-level tracking. Which summary covers every required detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after reclamation maps, Dutch polder cross-sections, wetland restoration diagrams, and requirement cards on the desk, review a restoration diagram for a drained prairie pothole wetland in Iowa: Initial condition (1950): underground clay drain tiles emptied the marsh into dry cornfields that suffered severe downstream flooding. Restoration (2018): crews broke the drain tiles, built a low earthen water-holding berm, and seeded native sedges and prairie flowers, backed by watershed funding and five years of water-level tracking. Which summary covers every required detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-instruction", title: "Explain why one city grew: worked example",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-city-growth","steps"],
@@ -480,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Major cities grow rapidly when geographic advantages—such as deep ports, canal or railroad crossroads, and booming industries—stack together over specific decades. Look at Chicago's dated records: in 1840, Chicago was a small lakefront town of about 4,500 residents; by 1890, its population had surged past 1.1 million! Why? Contextual maps mark clear dated turning points: the 1848 Illinois and Michigan Canal connected Lake Michigan shipping to the Mississippi River system, converging 1850s–1870s railroads made Chicago the nation's central rail hub, and the 1865 Union Stock Yards plus grain elevators turned raw prairie farm goods into massive industrial jobs. Pairing two dated population snapshots with two dated growth factors proves HOW and WHEN a city expanded. Follow the worked example step by step; replay or pause any part before continuing.",
     "Major cities grow rapidly when geographic advantages—such as deep ports, canal or railroad crossroads, and booming industries—stack together over specific decades. Look at Chicago's dated records: in 1840, Chicago was a small lakefront town of about 4,500 residents; by 1890, its population had surged past 1.1 million! Why? Contextual maps mark clear dated turning points: the 1848 Illinois and Michigan Canal connected Lake Michigan shipping to the Mississippi River system, converging 1850s–1870s railroads made Chicago the nation's central rail hub, and the 1865 Union Stock Yards plus grain elevators turned raw prairie farm goods into massive industrial jobs. Pairing two dated population snapshots with two dated growth factors proves HOW and WHEN a city expanded. Listen or read along; use a key word, tap, or card when ready.",
-    "Major cities grow rapidly when geographic advantages—such as deep ports, canal or railroad crossroads, and booming industries—stack together over specific decades. Look at Chicago's dated records: in 1840, Chicago was a small lakefront town of about 4,500 residents; by 1890, its population had surged past 1.1 million! Why? Contextual maps mark clear dated turning points: the 1848 Illinois and Michigan Canal connected Lake Michigan shipping to the Mississippi River system, converging 1850s–1870s railroads made Chicago the nation's central rail hub, and the 1865 Union Stock Yards plus grain elevators turned raw prairie farm goods into massive industrial jobs. Pairing two dated population snapshots with two dated growth factors proves HOW and WHEN a city expanded. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats mirroring the lesson board while reading aloud; no response is required yet. Say: Major cities grow rapidly when geographic advantages—such as deep ports, canal or railroad crossroads, and booming industries—stack together over specific decades. Look at Chicago's dated records: in 1840, Chicago was a small lakefront town of about 4,500 residents; by 1890, its population had surged past 1.1 million! Why? Contextual maps mark clear dated turning points: the 1848 Illinois and Michigan Canal connected Lake Michigan shipping to the Mississippi River system, converging 1850s–1870s railroads made Chicago the nation's central rail hub, and the 1865 Union Stock Yards plus grain elevators turned raw prairie farm goods into massive industrial jobs. Pairing two dated population snapshots with two dated growth factors proves HOW and WHEN a city expanded.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-guided", title: "Explain why one city grew: guided practice",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-city-growth","steps"],
@@ -492,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Examine dated records for Seattle, Washington: Population rose from 3,500 in 1880 to 237,000 in 1910. Contextual maps note: (1) Seattle sits on deep-water Puget Sound; (2) the Great Northern Railway reached Seattle in 1893; (3) the 1897 Klondike Gold Rush made Seattle the main ship-and-supply outfitting port for Alaska-bound miners. Which explanation connects population growth to TWO dated factors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine dated records for Seattle, Washington: Population rose from 3,500 in 1880 to 237,000 in 1910. Contextual maps note: (1) Seattle sits on deep-water Puget Sound; (2) the Great Northern Railway reached Seattle in 1893; (3) the 1897 Klondike Gold Rush made Seattle the main ship-and-supply outfitting port for Alaska-bound miners. Which explanation connects population growth to TWO dated factors? Answer with a single key word, number, tap, or card choice.",
-    "Examine dated records for Seattle, Washington: Population rose from 3,500 in 1880 to 237,000 in 1910. Contextual maps note: (1) Seattle sits on deep-water Puget Sound; (2) the Great Northern Railway reached Seattle in 1893; (3) the 1897 Klondike Gold Rush made Seattle the main ship-and-supply outfitting port for Alaska-bound miners. Which explanation connects population growth to TWO dated factors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, examine dated records for Seattle, Washington: Population rose from 3,500 in 1880 to 237,000 in 1910. Contextual maps note: (1) Seattle sits on deep-water Puget Sound; (2) the Great Northern Railway reached Seattle in 1893; (3) the 1897 Klondike Gold Rush made Seattle the main ship-and-supply outfitting port for Alaska-bound miners. Which explanation connects population growth to TWO dated factors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-independent", title: "Explain why one city grew: independent check",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-city-growth"],
@@ -504,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "New York City grew from about 124,000 residents in 1820 to over 813,000 in 1860. Historical maps mark two key factors: its deep, ice-free Atlantic harbor and the 1825 opening of the Erie Canal connecting Great Lakes interior grain and lumber straight to New York docks. How did those two features work together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "New York City grew from about 124,000 residents in 1820 to over 813,000 in 1860. Historical maps mark two key factors: its deep, ice-free Atlantic harbor and the 1825 opening of the Erie Canal connecting Great Lakes interior grain and lumber straight to New York docks. How did those two features work together? Answer with a single key word, number, tap, or card choice.",
-    "New York City grew from about 124,000 residents in 1820 to over 813,000 in 1860. Historical maps mark two key factors: its deep, ice-free Atlantic harbor and the 1825 opening of the Erie Canal connecting Great Lakes interior grain and lumber straight to New York docks. How did those two features work together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, new York City grew from about 124,000 residents in 1820 to over 813,000 in 1860. Historical maps mark two key factors: its deep, ice-free Atlantic harbor and the 1825 opening of the Erie Canal connecting Great Lakes interior grain and lumber straight to New York docks. How did those two features work together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-match", title: "Explain why one city grew: sort and match",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-city-growth"],
@@ -521,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Match each dated urban growth milestone to the geographic growth factor it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each dated urban growth milestone to the geographic growth factor it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each dated urban growth milestone to the geographic growth factor it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, match each dated urban growth milestone to the geographic growth factor it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-check", title: "Explain why one city grew: formative check",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-city-growth","rubric-cards"],
@@ -533,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "A student tries to explain why Pittsburgh grew from 46,000 in 1850 to 321,000 in 1900 by citing 'the opening of Pittsburgh International Airport in 1952.' Why does checking dates show that factor cannot explain the 1850–1900 surge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tries to explain why Pittsburgh grew from 46,000 in 1850 to 321,000 in 1900 by citing 'the opening of Pittsburgh International Airport in 1952.' Why does checking dates show that factor cannot explain the 1850–1900 surge? Answer with a single key word, number, tap, or card choice.",
-    "A student tries to explain why Pittsburgh grew from 46,000 in 1850 to 321,000 in 1900 by citing 'the opening of Pittsburgh International Airport in 1952.' Why does checking dates show that factor cannot explain the 1850–1900 surge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, a student tries to explain why Pittsburgh grew from 46,000 in 1850 to 321,000 in 1900 by citing 'the opening of Pittsburgh International Airport in 1952.' Why does checking dates show that factor cannot explain the 1850–1900 surge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-reteach", title: "Explain why one city grew: another way in",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-city-growth","steps"],
@@ -544,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "Always check city growth like a detective checking an alibi—the DATES must match! First, write down the two population observations and their years (for example, 1850 = 50,000 -> 1900 = 300,000). Second, scan your contextual map and timeline ONLY for factors operating BEFORE or DURING that exact window—such as a deep harbor, a newly opened canal or railroad junction, or a major factory or port boom. Third, name TWO dated factors and explain how each brought trade, transport, or jobs that pulled people to live there. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check city growth like a detective checking an alibi—the DATES must match! First, write down the two population observations and their years (for example, 1850 = 50,000 -> 1900 = 300,000). Second, scan your contextual map and timeline ONLY for factors operating BEFORE or DURING that exact window—such as a deep harbor, a newly opened canal or railroad junction, or a major factory or port boom. Third, name TWO dated factors and explain how each brought trade, transport, or jobs that pulled people to live there. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check city growth like a detective checking an alibi—the DATES must match! First, write down the two population observations and their years (for example, 1850 = 50,000 -> 1900 = 300,000). Second, scan your contextual map and timeline ONLY for factors operating BEFORE or DURING that exact window—such as a deep harbor, a newly opened canal or railroad junction, or a major factory or port boom. Third, name TWO dated factors and explain how each brought trade, transport, or jobs that pulled people to live there. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats mirroring the lesson board while reading aloud; no response is required yet. Say: Always check city growth like a detective checking an alibi—the DATES must match! First, write down the two population observations and their years (for example, 1850 = 50,000 -> 1900 = 300,000). Second, scan your contextual map and timeline ONLY for factors operating BEFORE or DURING that exact window—such as a deep harbor, a newly opened canal or railroad junction, or a major factory or port boom. Third, name TWO dated factors and explain how each brought trade, transport, or jobs that pulled people to live there.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-transfer", title: "Explain why one city grew: building a regional museum timeline",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -557,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "Dated census data shows Houston, Texas grew from 45,000 in 1900 to 292,000 in 1930. Contextual records show: (1) the 1901 Spindletop oil discovery nearby launched regional oil refining and company offices; (2) the dredged 1914 Houston Ship Channel connected inland Houston to ocean tankers in the Gulf of Mexico. Which museum label explains this 1900–1930 surge accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Dated census data shows Houston, Texas grew from 45,000 in 1900 to 292,000 in 1930. Contextual records show: (1) the 1901 Spindletop oil discovery nearby launched regional oil refining and company offices; (2) the dredged 1914 Houston Ship Channel connected inland Houston to ocean tankers in the Gulf of Mexico. Which museum label explains this 1900–1930 surge accurately? Answer with a single key word, number, tap, or card choice.",
-    "Dated census data shows Houston, Texas grew from 45,000 in 1900 to 292,000 in 1930. Contextual records show: (1) the 1901 Spindletop oil discovery nearby launched regional oil refining and company offices; (2) the dredged 1914 Houston Ship Channel connected inland Houston to ocean tankers in the Gulf of Mexico. Which museum label explains this 1900–1930 surge accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, dated census data shows Houston, Texas grew from 45,000 in 1900 to 292,000 in 1930. Contextual records show: (1) the 1901 Spindletop oil discovery nearby launched regional oil refining and company offices; (2) the dredged 1914 Houston Ship Channel connected inland Houston to ocean tankers in the Gulf of Mexico. Which museum label explains this 1900–1930 surge accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-city-growth-show", title: "Explain why one city grew: show what you know",
     skillId: S_aivoGeography5ExplainCityGrowth, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-city-growth","rubric-cards","help-cards"],
@@ -570,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Use two population records for St. Louis (1830: 5,000; 1870: 311,000) and a timeline map noting: (1) site just below the Mississippi-Missouri river confluence; (2) 1830s–1850s steamboat hub outfitting westward trail supply wagons; (3) 1850s–1860s eastern rail lines reaching the riverbanks and fueling flour mills and brickworks. Which explanation accurately supports two dated growth factors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use two population records for St. Louis (1830: 5,000; 1870: 311,000) and a timeline map noting: (1) site just below the Mississippi-Missouri river confluence; (2) 1830s–1850s steamboat hub outfitting westward trail supply wagons; (3) 1850s–1860s eastern rail lines reaching the riverbanks and fueling flour mills and brickworks. Which explanation accurately supports two dated growth factors? Answer with a single key word, number, tap, or card choice.",
-    "Use two population records for St. Louis (1830: 5,000; 1870: 311,000) and a timeline map noting: (1) site just below the Mississippi-Missouri river confluence; (2) 1830s–1850s steamboat hub outfitting westward trail supply wagons; (3) 1850s–1860s eastern rail lines reaching the riverbanks and fueling flour mills and brickworks. Which explanation accurately supports two dated growth factors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated city population tables, historic port/railroad maps, industry timeline cards, and cause-evidence mats on the desk, use two population records for St. Louis (1830: 5,000; 1870: 311,000) and a timeline map noting: (1) site just below the Mississippi-Missouri river confluence; (2) 1830s–1850s steamboat hub outfitting westward trail supply wagons; (3) 1850s–1860s eastern rail lines reaching the riverbanks and fueling flour mills and brickworks. Which explanation accurately supports two dated growth factors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-instruction", title: "Find a place that fits two regions: worked example",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries","steps"],
@@ -581,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Political borders between countries or states look sharp because governments draw exact surveyed lines on the ground—yet most geographic regions have fuzzy edges where one place genuinely belongs to two regions at the same time! Lay two legitimate maps over each other to see why: on a physical continent map, Mexico lies firmly inside North America; on a cultural-language map, Mexico lies firmly inside Latin America because Spanish is its main language alongside vibrant Indigenous languages and shared Latin American history. Neither map is mistaken—each uses a different valid criterion, creating an overlap zone along the edges of regions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Political borders between countries or states look sharp because governments draw exact surveyed lines on the ground—yet most geographic regions have fuzzy edges where one place genuinely belongs to two regions at the same time! Lay two legitimate maps over each other to see why: on a physical continent map, Mexico lies firmly inside North America; on a cultural-language map, Mexico lies firmly inside Latin America because Spanish is its main language alongside vibrant Indigenous languages and shared Latin American history. Neither map is mistaken—each uses a different valid criterion, creating an overlap zone along the edges of regions. Listen or read along; use a key word, tap, or card when ready.",
-    "Political borders between countries or states look sharp because governments draw exact surveyed lines on the ground—yet most geographic regions have fuzzy edges where one place genuinely belongs to two regions at the same time! Lay two legitimate maps over each other to see why: on a physical continent map, Mexico lies firmly inside North America; on a cultural-language map, Mexico lies firmly inside Latin America because Spanish is its main language alongside vibrant Indigenous languages and shared Latin American history. Neither map is mistaken—each uses a different valid criterion, creating an overlap zone along the edges of regions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards mirroring the lesson board while reading aloud; no response is required yet. Say: Political borders between countries or states look sharp because governments draw exact surveyed lines on the ground—yet most geographic regions have fuzzy edges where one place genuinely belongs to two regions at the same time! Lay two legitimate maps over each other to see why: on a physical continent map, Mexico lies firmly inside North America; on a cultural-language map, Mexico lies firmly inside Latin America because Spanish is its main language alongside vibrant Indigenous languages and shared Latin American history. Neither map is mistaken—each uses a different valid criterion, creating an overlap zone along the edges of regions.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-guided", title: "Find a place that fits two regions: guided practice",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries","steps"],
@@ -593,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Lay two legitimate US regional maps over each other: Map 1 (US Census regional scheme) places Maryland in the South; Map 2 (a coastal urban-corridor map tracking high-speed rail and metro density from Boston to Washington, D.C.) places Maryland in the Northeast Megalopolis. Why does Maryland fit both regions at once? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lay two legitimate US regional maps over each other: Map 1 (US Census regional scheme) places Maryland in the South; Map 2 (a coastal urban-corridor map tracking high-speed rail and metro density from Boston to Washington, D.C.) places Maryland in the Northeast Megalopolis. Why does Maryland fit both regions at once? Answer with a single key word, number, tap, or card choice.",
-    "Lay two legitimate US regional maps over each other: Map 1 (US Census regional scheme) places Maryland in the South; Map 2 (a coastal urban-corridor map tracking high-speed rail and metro density from Boston to Washington, D.C.) places Maryland in the Northeast Megalopolis. Why does Maryland fit both regions at once? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, lay two legitimate US regional maps over each other: Map 1 (US Census regional scheme) places Maryland in the South; Map 2 (a coastal urban-corridor map tracking high-speed rail and metro density from Boston to Washington, D.C.) places Maryland in the Northeast Megalopolis. Why does Maryland fit both regions at once? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-independent", title: "Find a place that fits two regions: independent check",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries"],
@@ -605,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Compare two valid world maps: a physical continent map places Egypt in Africa (west of the Red Sea), while a cultural-historical map places Egypt in the Middle East (Arabic-speaking, arid Southwest Asia–North Africa corridor). Which explanation best accounts for Egypt fitting both? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two valid world maps: a physical continent map places Egypt in Africa (west of the Red Sea), while a cultural-historical map places Egypt in the Middle East (Arabic-speaking, arid Southwest Asia–North Africa corridor). Which explanation best accounts for Egypt fitting both? Answer with a single key word, number, tap, or card choice.",
-    "Compare two valid world maps: a physical continent map places Egypt in Africa (west of the Red Sea), while a cultural-historical map places Egypt in the Middle East (Arabic-speaking, arid Southwest Asia–North Africa corridor). Which explanation best accounts for Egypt fitting both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, compare two valid world maps: a physical continent map places Egypt in Africa (west of the Red Sea), while a cultural-historical map places Egypt in the Middle East (Arabic-speaking, arid Southwest Asia–North Africa corridor). Which explanation best accounts for Egypt fitting both? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-match", title: "Find a place that fits two regions: sort and match",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries"],
@@ -622,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Match each overlapping place to the two separate regional criteria that legitimately include it in two regions at once. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each overlapping place to the two separate regional criteria that legitimately include it in two regions at once. Tap, slide, or name each matching pair.",
-    "Match each overlapping place to the two separate regional criteria that legitimately include it in two regions at once. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, match each overlapping place to the two separate regional criteria that legitimately include it in two regions at once. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-check", title: "Find a place that fits two regions: formative check",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries","rubric-cards"],
@@ -634,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "A student argues: 'If Oklahoma is placed in the Southwest on one climate map and in the South on a Census map, one of the maps must contain a printing error.' How does understanding fuzzy regional boundaries answer that student? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues: 'If Oklahoma is placed in the Southwest on one climate map and in the South on a Census map, one of the maps must contain a printing error.' How does understanding fuzzy regional boundaries answer that student? Answer with a single key word, number, tap, or card choice.",
-    "A student argues: 'If Oklahoma is placed in the Southwest on one climate map and in the South on a Census map, one of the maps must contain a printing error.' How does understanding fuzzy regional boundaries answer that student? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, a student argues: 'If Oklahoma is placed in the Southwest on one climate map and in the South on a Census map, one of the maps must contain a printing error.' How does understanding fuzzy regional boundaries answer that student? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-reteach", title: "Find a place that fits two regions: another way in",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries","steps"],
@@ -645,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "Use two overlapping transparent circles (a Venn diagram) over a real map to see fuzzy boundaries right away! Label Circle 1 with Map A's exact rule (for example, 'Located on the North American continent'). Label Circle 2 with Map B's exact rule (for example, 'Spanish- or Portuguese-speaking Latin American cultural heritage'). Place Mexico right inside the overlapping lens in the middle! Whenever a place satisfies two separate, legitimate map rules at once, it shows why regional edges blend rather than snapping off cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use two overlapping transparent circles (a Venn diagram) over a real map to see fuzzy boundaries right away! Label Circle 1 with Map A's exact rule (for example, 'Located on the North American continent'). Label Circle 2 with Map B's exact rule (for example, 'Spanish- or Portuguese-speaking Latin American cultural heritage'). Place Mexico right inside the overlapping lens in the middle! Whenever a place satisfies two separate, legitimate map rules at once, it shows why regional edges blend rather than snapping off cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Use two overlapping transparent circles (a Venn diagram) over a real map to see fuzzy boundaries right away! Label Circle 1 with Map A's exact rule (for example, 'Located on the North American continent'). Label Circle 2 with Map B's exact rule (for example, 'Spanish- or Portuguese-speaking Latin American cultural heritage'). Place Mexico right inside the overlapping lens in the middle! Whenever a place satisfies two separate, legitimate map rules at once, it shows why regional edges blend rather than snapping off cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use two overlapping transparent circles (a Venn diagram) over a real map to see fuzzy boundaries right away! Label Circle 1 with Map A's exact rule (for example, 'Located on the North American continent'). Label Circle 2 with Map B's exact rule (for example, 'Spanish- or Portuguese-speaking Latin American cultural heritage'). Place Mexico right inside the overlapping lens in the middle! Whenever a place satisfies two separate, legitimate map rules at once, it shows why regional edges blend rather than snapping off cleanly.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-transfer", title: "Find a place that fits two regions: planning a world-music festival map",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -658,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Festival organizers sort performers by world regions. A band from Istanbul, Turkey plays on the European stage on Saturday (because western Istanbul sits in Europe across the Bosporus Strait) and joins an Anatolian/Southwest Asian showcase on Sunday (because most of Turkey's landmass sits in Asia). What geographic idea does Istanbul illustrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Festival organizers sort performers by world regions. A band from Istanbul, Turkey plays on the European stage on Saturday (because western Istanbul sits in Europe across the Bosporus Strait) and joins an Anatolian/Southwest Asian showcase on Sunday (because most of Turkey's landmass sits in Asia). What geographic idea does Istanbul illustrate? Answer with a single key word, number, tap, or card choice.",
-    "Festival organizers sort performers by world regions. A band from Istanbul, Turkey plays on the European stage on Saturday (because western Istanbul sits in Europe across the Bosporus Strait) and joins an Anatolian/Southwest Asian showcase on Sunday (because most of Turkey's landmass sits in Asia). What geographic idea does Istanbul illustrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, festival organizers sort performers by world regions. A band from Istanbul, Turkey plays on the European stage on Saturday (because western Istanbul sits in Europe across the Bosporus Strait) and joins an Anatolian/Southwest Asian showcase on Sunday (because most of Turkey's landmass sits in Asia). What geographic idea does Istanbul illustrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-fuzzy-boundaries-show", title: "Find a place that fits two regions: show what you know",
     skillId: S_aivoGeography5ExplainFuzzyBoundaries, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-fuzzy-boundaries","rubric-cards","help-cards"],
@@ -671,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Overlay two legitimate maps of the central United States: Map A defines the Great Plains by semi-arid grassland under 20 inches of yearly rain (including western Kansas and eastern Colorado); Map B defines the Mountain West by states containing major Rocky Mountain ranges (including all of Colorado). Which statement accurately identifies the overlap and both criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Overlay two legitimate maps of the central United States: Map A defines the Great Plains by semi-arid grassland under 20 inches of yearly rain (including western Kansas and eastern Colorado); Map B defines the Mountain West by states containing major Rocky Mountain ranges (including all of Colorado). Which statement accurately identifies the overlap and both criteria? Answer with a single key word, number, tap, or card choice.",
-    "Overlay two legitimate maps of the central United States: Map A defines the Great Plains by semi-arid grassland under 20 inches of yearly rain (including western Kansas and eastern Colorado); Map B defines the Mountain West by states containing major Rocky Mountain ranges (including all of Colorado). Which statement accurately identifies the overlap and both criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent regional-overlay maps (physical, political, linguistic, economic), overlap rings, and criteria cards on the desk, overlay two legitimate maps of the central United States: Map A defines the Great Plains by semi-arid grassland under 20 inches of yearly rain (including western Kansas and eastern Colorado); Map B defines the Mountain West by states containing major Rocky Mountain ranges (including all of Colorado). Which statement accurately identifies the overlap and both criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-instruction", title: "Connect source and user regions: worked example",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade","steps"],
@@ -682,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Key natural resources are spread unevenly across Earth's crust and climate belts, while large populations and factories that need those resources often sit thousands of miles away. Overlaying a production map with a consumption map immediately explains global resource trade! For example, Chile's arid Atacama Desert and Australia hold vast lithium and iron-ore reserves, yet major electric-battery and steel manufacturing hubs cluster in East Asia, Europe, and North America. Tracing an ocean shipping lane from an exporting port like Antofagasta, Chile across the Pacific to Japanese or US ports links physical supply surplus directly to industrial demand. Follow the worked example step by step; replay or pause any part before continuing.",
     "Key natural resources are spread unevenly across Earth's crust and climate belts, while large populations and factories that need those resources often sit thousands of miles away. Overlaying a production map with a consumption map immediately explains global resource trade! For example, Chile's arid Atacama Desert and Australia hold vast lithium and iron-ore reserves, yet major electric-battery and steel manufacturing hubs cluster in East Asia, Europe, and North America. Tracing an ocean shipping lane from an exporting port like Antofagasta, Chile across the Pacific to Japanese or US ports links physical supply surplus directly to industrial demand. Listen or read along; use a key word, tap, or card when ready.",
-    "Key natural resources are spread unevenly across Earth's crust and climate belts, while large populations and factories that need those resources often sit thousands of miles away. Overlaying a production map with a consumption map immediately explains global resource trade! For example, Chile's arid Atacama Desert and Australia hold vast lithium and iron-ore reserves, yet major electric-battery and steel manufacturing hubs cluster in East Asia, Europe, and North America. Tracing an ocean shipping lane from an exporting port like Antofagasta, Chile across the Pacific to Japanese or US ports links physical supply surplus directly to industrial demand. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables mirroring the lesson board while reading aloud; no response is required yet. Say: Key natural resources are spread unevenly across Earth's crust and climate belts, while large populations and factories that need those resources often sit thousands of miles away. Overlaying a production map with a consumption map immediately explains global resource trade! For example, Chile's arid Atacama Desert and Australia hold vast lithium and iron-ore reserves, yet major electric-battery and steel manufacturing hubs cluster in East Asia, Europe, and North America. Tracing an ocean shipping lane from an exporting port like Antofagasta, Chile across the Pacific to Japanese or US ports links physical supply surplus directly to industrial demand.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-guided", title: "Connect source and user regions: guided practice",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade","steps"],
@@ -694,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Compare two world maps: Map 1 (Coffee Production) shows dense coffee harvests in tropical highlands of Colombia, Brazil, and Ethiopia; Map 2 (Coffee Consumption) shows high consumer demand across temperate Europe, Canada, and the United States where winters are too cold for coffee shrubs. What explains the heavy maritime trade between these regions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two world maps: Map 1 (Coffee Production) shows dense coffee harvests in tropical highlands of Colombia, Brazil, and Ethiopia; Map 2 (Coffee Consumption) shows high consumer demand across temperate Europe, Canada, and the United States where winters are too cold for coffee shrubs. What explains the heavy maritime trade between these regions? Answer with a single key word, number, tap, or card choice.",
-    "Compare two world maps: Map 1 (Coffee Production) shows dense coffee harvests in tropical highlands of Colombia, Brazil, and Ethiopia; Map 2 (Coffee Consumption) shows high consumer demand across temperate Europe, Canada, and the United States where winters are too cold for coffee shrubs. What explains the heavy maritime trade between these regions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, compare two world maps: Map 1 (Coffee Production) shows dense coffee harvests in tropical highlands of Colombia, Brazil, and Ethiopia; Map 2 (Coffee Consumption) shows high consumer demand across temperate Europe, Canada, and the United States where winters are too cold for coffee shrubs. What explains the heavy maritime trade between these regions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-independent", title: "Connect source and user regions: independent check",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade"],
@@ -706,10 +607,8 @@ const activities: Activity[] = [
   }, [
     "Examine a pair of industrial maps: Australia and northern Brazil show massive iron-ore mining clusters far exceeding local factory use, while Japan and South Korea have very little domestic iron ore yet operate huge shipbuilding and automotive steel plants. Which trade flow and route accurately connect source and user? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a pair of industrial maps: Australia and northern Brazil show massive iron-ore mining clusters far exceeding local factory use, while Japan and South Korea have very little domestic iron ore yet operate huge shipbuilding and automotive steel plants. Which trade flow and route accurately connect source and user? Answer with a single key word, number, tap, or card choice.",
-    "Examine a pair of industrial maps: Australia and northern Brazil show massive iron-ore mining clusters far exceeding local factory use, while Japan and South Korea have very little domestic iron ore yet operate huge shipbuilding and automotive steel plants. Which trade flow and route accurately connect source and user? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, examine a pair of industrial maps: Australia and northern Brazil show massive iron-ore mining clusters far exceeding local factory use, while Japan and South Korea have very little domestic iron ore yet operate huge shipbuilding and automotive steel plants. Which trade flow and route accurately connect source and user? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-match", title: "Connect source and user regions: sort and match",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade"],
@@ -723,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Match each global resource trade link to the supply-and-demand pair driving it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each global resource trade link to the supply-and-demand pair driving it. Tap, slide, or name each matching pair.",
-    "Match each global resource trade link to the supply-and-demand pair driving it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, match each global resource trade link to the supply-and-demand pair driving it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-check", title: "Connect source and user regions: formative check",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade","rubric-cards"],
@@ -735,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "On a world energy map, Japan imports nearly all of its crude oil and liquefied natural gas by tanker from the Persian Gulf and Australia, while Norway exports surplus North Sea oil and hydroelectricity to neighboring European countries. Why does Norway export energy while Japan imports it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a world energy map, Japan imports nearly all of its crude oil and liquefied natural gas by tanker from the Persian Gulf and Australia, while Norway exports surplus North Sea oil and hydroelectricity to neighboring European countries. Why does Norway export energy while Japan imports it? Answer with a single key word, number, tap, or card choice.",
-    "On a world energy map, Japan imports nearly all of its crude oil and liquefied natural gas by tanker from the Persian Gulf and Australia, while Norway exports surplus North Sea oil and hydroelectricity to neighboring European countries. Why does Norway export energy while Japan imports it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, on a world energy map, Japan imports nearly all of its crude oil and liquefied natural gas by tanker from the Persian Gulf and Australia, while Norway exports surplus North Sea oil and hydroelectricity to neighboring European countries. Why does Norway export energy while Japan imports it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-reteach", title: "Connect source and user regions: another way in",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade","steps"],
@@ -746,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Every resource trade story runs on a simple three-part bridge: Surplus Source -> Plausible Route -> High-Demand User. First, check Map 1 (Production) to circle a region that digs, pumps, or grows far MORE of a resource than it uses locally. Second, check Map 2 (Use) to circle a region whose factories or cities need that resource yet have little of their own. Third, trace a realistic water, rail, or pipeline route between their ports or hubs—never draw a truck route across an ocean! Naming supply surplus on one end and demand on the other completes the explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every resource trade story runs on a simple three-part bridge: Surplus Source -> Plausible Route -> High-Demand User. First, check Map 1 (Production) to circle a region that digs, pumps, or grows far MORE of a resource than it uses locally. Second, check Map 2 (Use) to circle a region whose factories or cities need that resource yet have little of their own. Third, trace a realistic water, rail, or pipeline route between their ports or hubs—never draw a truck route across an ocean! Naming supply surplus on one end and demand on the other completes the explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "Every resource trade story runs on a simple three-part bridge: Surplus Source -> Plausible Route -> High-Demand User. First, check Map 1 (Production) to circle a region that digs, pumps, or grows far MORE of a resource than it uses locally. Second, check Map 2 (Use) to circle a region whose factories or cities need that resource yet have little of their own. Third, trace a realistic water, rail, or pipeline route between their ports or hubs—never draw a truck route across an ocean! Naming supply surplus on one end and demand on the other completes the explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables mirroring the lesson board while reading aloud; no response is required yet. Say: Every resource trade story runs on a simple three-part bridge: Surplus Source -> Plausible Route -> High-Demand User. First, check Map 1 (Production) to circle a region that digs, pumps, or grows far MORE of a resource than it uses locally. Second, check Map 2 (Use) to circle a region whose factories or cities need that resource yet have little of their own. Third, trace a realistic water, rail, or pipeline route between their ports or hubs—never draw a truck route across an ocean! Naming supply surplus on one end and demand on the other completes the explanation.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-transfer", title: "Connect source and user regions: tracing a smartphone supply chain",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -759,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A museum exhibit maps how copper reaches electronics factories: major copper mines cluster in Peru and Chile along the Andes, while dense cable and circuit-board factories operate in eastern China and California. Sea freighters haul refined copper across the Pacific Ocean. Which factor best explains why copper moves along this route? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum exhibit maps how copper reaches electronics factories: major copper mines cluster in Peru and Chile along the Andes, while dense cable and circuit-board factories operate in eastern China and California. Sea freighters haul refined copper across the Pacific Ocean. Which factor best explains why copper moves along this route? Answer with a single key word, number, tap, or card choice.",
-    "A museum exhibit maps how copper reaches electronics factories: major copper mines cluster in Peru and Chile along the Andes, while dense cable and circuit-board factories operate in eastern China and California. Sea freighters haul refined copper across the Pacific Ocean. Which factor best explains why copper moves along this route? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, a museum exhibit maps how copper reaches electronics factories: major copper mines cluster in Peru and Chile along the Andes, while dense cable and circuit-board factories operate in eastern China and California. Sea freighters haul refined copper across the Pacific Ocean. Which factor best explains why copper moves along this route? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-explain-resource-trade-show", title: "Connect source and user regions: show what you know",
     skillId: S_aivoGeography5ExplainResourceTrade, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-explain-resource-trade","rubric-cards","help-cards"],
@@ -772,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two supplied maps of North America: Map 1 marks dense potash fertilizer mines in Saskatchewan, Canada; Map 2 marks intense corn and soybean farming across the US Midwest Corn Belt (Iowa, Illinois, Indiana) needing potassium nutrients. Rail corridors run southeast from Saskatchewan into Chicago and Des Moines. Which summary links source, user, route, and cause? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two supplied maps of North America: Map 1 marks dense potash fertilizer mines in Saskatchewan, Canada; Map 2 marks intense corn and soybean farming across the US Midwest Corn Belt (Iowa, Illinois, Indiana) needing potassium nutrients. Rail corridors run southeast from Saskatchewan into Chicago and Des Moines. Which summary links source, user, route, and cause? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two supplied maps of North America: Map 1 marks dense potash fertilizer mines in Saskatchewan, Canada; Map 2 marks intense corn and soybean farming across the US Midwest Corn Belt (Iowa, Illinois, Indiana) needing potassium nutrients. Rail corridors run southeast from Saskatchewan into Chicago and Des Moines. Which summary links source, user, route, and cause? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired global resource-production and consumption maps, shipping-lane overlays, and supply/demand tables on the desk, inspect two supplied maps of North America: Map 1 marks dense potash fertilizer mines in Saskatchewan, Canada; Map 2 marks intense corn and soybean farming across the US Midwest Corn Belt (Iowa, Illinois, Indiana) needing potassium nutrients. Rail corridors run southeast from Saskatchewan into Chicago and Des Moines. Which summary links source, user, route, and cause? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-instruction", title: "Connect a historic event to its setting: worked example",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-link-geography-history","steps"],
@@ -783,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "Landforms, waterways, and mountain passes have repeatedly shaped major historical turning points—though careful geographers remember that geography influences events alongside human decisions, technology, and alliances rather than acting as the ONLY cause! Consider the 1781 Siege of Yorktown during the American Revolution: British forces camped on a narrow Virginia peninsula flanked by the York and James Rivers opening into Chesapeake Bay. That coastal terrain let the French navy blockade sea escape while American and French troops sealed the land neck—yet victory also depended on George Washington's march strategy, the Franco-American alliance, and supply timing. Showing how terrain shaped an outcome WITHOUT ignoring human choices is sharp historical geography. Follow the worked example step by step; replay or pause any part before continuing.",
     "Landforms, waterways, and mountain passes have repeatedly shaped major historical turning points—though careful geographers remember that geography influences events alongside human decisions, technology, and alliances rather than acting as the ONLY cause! Consider the 1781 Siege of Yorktown during the American Revolution: British forces camped on a narrow Virginia peninsula flanked by the York and James Rivers opening into Chesapeake Bay. That coastal terrain let the French navy blockade sea escape while American and French troops sealed the land neck—yet victory also depended on George Washington's march strategy, the Franco-American alliance, and supply timing. Showing how terrain shaped an outcome WITHOUT ignoring human choices is sharp historical geography. Listen or read along; use a key word, tap, or card when ready.",
-    "Landforms, waterways, and mountain passes have repeatedly shaped major historical turning points—though careful geographers remember that geography influences events alongside human decisions, technology, and alliances rather than acting as the ONLY cause! Consider the 1781 Siege of Yorktown during the American Revolution: British forces camped on a narrow Virginia peninsula flanked by the York and James Rivers opening into Chesapeake Bay. That coastal terrain let the French navy blockade sea escape while American and French troops sealed the land neck—yet victory also depended on George Washington's march strategy, the Franco-American alliance, and supply timing. Showing how terrain shaped an outcome WITHOUT ignoring human choices is sharp historical geography. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts mirroring the lesson board while reading aloud; no response is required yet. Say: Landforms, waterways, and mountain passes have repeatedly shaped major historical turning points—though careful geographers remember that geography influences events alongside human decisions, technology, and alliances rather than acting as the ONLY cause! Consider the 1781 Siege of Yorktown during the American Revolution: British forces camped on a narrow Virginia peninsula flanked by the York and James Rivers opening into Chesapeake Bay. That coastal terrain let the French navy blockade sea escape while American and French troops sealed the land neck—yet victory also depended on George Washington's march strategy, the Franco-American alliance, and supply timing. Showing how terrain shaped an outcome WITHOUT ignoring human choices is sharp historical geography.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-guided", title: "Connect a historic event to its setting: guided practice",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-link-geography-history","steps"],
@@ -795,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "Look at an 18th-century Appalachian relief map marking Cumberland Gap—a narrow natural notch cutting through steep mountain ridges between Virginia, Tennessee, and Kentucky. Historical journals note Daniel Boone's crew widened a trail through this gap in 1775, guiding thousands of settlers westward. How did geography shape this migration without being its sole cause? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at an 18th-century Appalachian relief map marking Cumberland Gap—a narrow natural notch cutting through steep mountain ridges between Virginia, Tennessee, and Kentucky. Historical journals note Daniel Boone's crew widened a trail through this gap in 1775, guiding thousands of settlers westward. How did geography shape this migration without being its sole cause? Answer with a single key word, number, tap, or card choice.",
-    "Look at an 18th-century Appalachian relief map marking Cumberland Gap—a narrow natural notch cutting through steep mountain ridges between Virginia, Tennessee, and Kentucky. Historical journals note Daniel Boone's crew widened a trail through this gap in 1775, guiding thousands of settlers westward. How did geography shape this migration without being its sole cause? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, look at an 18th-century Appalachian relief map marking Cumberland Gap—a narrow natural notch cutting through steep mountain ridges between Virginia, Tennessee, and Kentucky. Historical journals note Daniel Boone's crew widened a trail through this gap in 1775, guiding thousands of settlers westward. How did geography shape this migration without being its sole cause? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-independent", title: "Connect a historic event to its setting: independent check",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-link-geography-history"],
@@ -807,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Examine a 1904–1914 map of the Isthmus of Panama showing only 50 miles of land separating the Atlantic and Pacific Oceans, paired with records of lock engineering, mosquito disease control, and tens of thousands of Caribbean laborers. Why did the Panama Canal succeed in that location? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a 1904–1914 map of the Isthmus of Panama showing only 50 miles of land separating the Atlantic and Pacific Oceans, paired with records of lock engineering, mosquito disease control, and tens of thousands of Caribbean laborers. Why did the Panama Canal succeed in that location? Answer with a single key word, number, tap, or card choice.",
-    "Examine a 1904–1914 map of the Isthmus of Panama showing only 50 miles of land separating the Atlantic and Pacific Oceans, paired with records of lock engineering, mosquito disease control, and tens of thousands of Caribbean laborers. Why did the Panama Canal succeed in that location? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, examine a 1904–1914 map of the Isthmus of Panama showing only 50 miles of land separating the Atlantic and Pacific Oceans, paired with records of lock engineering, mosquito disease control, and tens of thousands of Caribbean laborers. Why did the Panama Canal succeed in that location? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-match", title: "Connect a historic event to its setting: sort and match",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-link-geography-history"],
@@ -824,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Match each historical event to the key geographic feature that helped shape what happened alongside human actions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each historical event to the key geographic feature that helped shape what happened alongside human actions. Tap, slide, or name each matching pair.",
-    "Match each historical event to the key geographic feature that helped shape what happened alongside human actions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, match each historical event to the key geographic feature that helped shape what happened alongside human actions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-check", title: "Connect a historic event to its setting: formative check",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-link-geography-history","rubric-cards"],
@@ -836,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "A student writes: 'The Battle of Gettysburg was decided 100% by the height of Cemetery Ridge, so leadership, troop numbers, and supplies did not matter at all.' How should a fifth-grade geographer revise that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes: 'The Battle of Gettysburg was decided 100% by the height of Cemetery Ridge, so leadership, troop numbers, and supplies did not matter at all.' How should a fifth-grade geographer revise that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student writes: 'The Battle of Gettysburg was decided 100% by the height of Cemetery Ridge, so leadership, troop numbers, and supplies did not matter at all.' How should a fifth-grade geographer revise that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, a student writes: 'The Battle of Gettysburg was decided 100% by the height of Cemetery Ridge, so leadership, troop numbers, and supplies did not matter at all.' How should a fifth-grade geographer revise that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-reteach", title: "Connect a historic event to its setting: another way in",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-link-geography-history","steps"],
@@ -847,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "Think of historical geography as a stage AND its actors! First, point to the Stage (the exact terrain feature on the map—a peninsula, a mountain gap, a narrow isthmus, a river crossing, or a high ridge) and state what physical advantage or barrier it created. Second, point to the Actors (the dated human choices, engineering, alliances, or resources noted in the historical source). Connect both with a balanced frame: 'The [terrain feature] helped shape the event by ___, working alongside [human action/factor].' That avoids overclaiming geography as the lone cause. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of historical geography as a stage AND its actors! First, point to the Stage (the exact terrain feature on the map—a peninsula, a mountain gap, a narrow isthmus, a river crossing, or a high ridge) and state what physical advantage or barrier it created. Second, point to the Actors (the dated human choices, engineering, alliances, or resources noted in the historical source). Connect both with a balanced frame: 'The [terrain feature] helped shape the event by ___, working alongside [human action/factor].' That avoids overclaiming geography as the lone cause. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of historical geography as a stage AND its actors! First, point to the Stage (the exact terrain feature on the map—a peninsula, a mountain gap, a narrow isthmus, a river crossing, or a high ridge) and state what physical advantage or barrier it created. Second, point to the Actors (the dated human choices, engineering, alliances, or resources noted in the historical source). Connect both with a balanced frame: 'The [terrain feature] helped shape the event by ___, working alongside [human action/factor].' That avoids overclaiming geography as the lone cause. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts mirroring the lesson board while reading aloud; no response is required yet. Say: Think of historical geography as a stage AND its actors! First, point to the Stage (the exact terrain feature on the map—a peninsula, a mountain gap, a narrow isthmus, a river crossing, or a high ridge) and state what physical advantage or barrier it created. Second, point to the Actors (the dated human choices, engineering, alliances, or resources noted in the historical source). Connect both with a balanced frame: 'The [terrain feature] helped shape the event by ___, working alongside [human action/factor].' That avoids overclaiming geography as the lone cause.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-transfer", title: "Connect a historic event to its setting: exploring a historic canal museum",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -860,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "An exhibit on the 1825 Erie Canal shows the Mohawk River Valley—the only low, gentle gap cutting across the Appalachian Mountain chain in the northern United States—alongside New York State funding laws and thousands of Irish and local laborers who dug 363 miles of channel and 83 locks. Which caption reflects balanced historical geography? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An exhibit on the 1825 Erie Canal shows the Mohawk River Valley—the only low, gentle gap cutting across the Appalachian Mountain chain in the northern United States—alongside New York State funding laws and thousands of Irish and local laborers who dug 363 miles of channel and 83 locks. Which caption reflects balanced historical geography? Answer with a single key word, number, tap, or card choice.",
-    "An exhibit on the 1825 Erie Canal shows the Mohawk River Valley—the only low, gentle gap cutting across the Appalachian Mountain chain in the northern United States—alongside New York State funding laws and thousands of Irish and local laborers who dug 363 miles of channel and 83 locks. Which caption reflects balanced historical geography? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, an exhibit on the 1825 Erie Canal shows the Mohawk River Valley—the only low, gentle gap cutting across the Appalachian Mountain chain in the northern United States—alongside New York State funding laws and thousands of Irish and local laborers who dug 363 miles of channel and 83 locks. Which caption reflects balanced historical geography? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-link-geography-history-show", title: "Connect a historic event to its setting: show what you know",
     skillId: S_aivoGeography5LinkGeographyHistory, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-link-geography-history","rubric-cards","help-cards"],
@@ -873,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "Examine a map of ancient and colonial New Orleans sited on a crescent bend of the lower Mississippi River near the Gulf of Mexico, paired with 1718 French colonial records noting control of upriver trade, plus levee construction and port laws. Which analysis links geography to history most accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a map of ancient and colonial New Orleans sited on a crescent bend of the lower Mississippi River near the Gulf of Mexico, paired with 1718 French colonial records noting control of upriver trade, plus levee construction and port laws. Which analysis links geography to history most accurately? Answer with a single key word, number, tap, or card choice.",
-    "Examine a map of ancient and colonial New Orleans sited on a crescent bend of the lower Mississippi River near the Gulf of Mexico, paired with 1718 French colonial records noting control of upriver trade, plus levee construction and port laws. Which analysis links geography to history most accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical event terrain maps (Yorktown, Cumberland Gap, Panama Canal, Gettysburg), source excerpts, and multi-cause charts on the desk, examine a map of ancient and colonial New Orleans sited on a crescent bend of the lower Mississippi River near the Gulf of Mexico, paired with 1718 French colonial records noting control of upriver trade, plus levee construction and port laws. Which analysis links geography to history most accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-instruction", title: "Locate broad world regions and example countries: worked example",
     skillId: S_aivoGeography5LocateWorldRegions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-locate-world-regions","steps"],
@@ -884,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "World-region maps group nearly two hundred countries into broad clusters—such as Latin America, Europe, Sub-Saharan Africa, North Africa & Southwest Asia, South Asia, and East Asia—so geographers can compare patterns across the globe. Always read the map scheme's legend first! Under a standard school world-region scheme, Brazil and Peru lie in Latin America; Japan and South Korea lie in East Asia; Kenya and Nigeria lie in Sub-Saharan Africa; France and Poland lie in Europe; and India and Nepal lie in South Asia. Good map readers also flag boundary cases noted by the scheme—such as Mexico (North American landmass, Latin American cultural region) or Turkey (spanning Europe and Southwest Asia). Follow the worked example step by step; replay or pause any part before continuing.",
     "World-region maps group nearly two hundred countries into broad clusters—such as Latin America, Europe, Sub-Saharan Africa, North Africa & Southwest Asia, South Asia, and East Asia—so geographers can compare patterns across the globe. Always read the map scheme's legend first! Under a standard school world-region scheme, Brazil and Peru lie in Latin America; Japan and South Korea lie in East Asia; Kenya and Nigeria lie in Sub-Saharan Africa; France and Poland lie in Europe; and India and Nepal lie in South Asia. Good map readers also flag boundary cases noted by the scheme—such as Mexico (North American landmass, Latin American cultural region) or Turkey (spanning Europe and Southwest Asia). Listen or read along; use a key word, tap, or card when ready.",
-    "World-region maps group nearly two hundred countries into broad clusters—such as Latin America, Europe, Sub-Saharan Africa, North Africa & Southwest Asia, South Asia, and East Asia—so geographers can compare patterns across the globe. Always read the map scheme's legend first! Under a standard school world-region scheme, Brazil and Peru lie in Latin America; Japan and South Korea lie in East Asia; Kenya and Nigeria lie in Sub-Saharan Africa; France and Poland lie in Europe; and India and Nepal lie in South Asia. Good map readers also flag boundary cases noted by the scheme—such as Mexico (North American landmass, Latin American cultural region) or Turkey (spanning Europe and Southwest Asia). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts mirroring the lesson board while reading aloud; no response is required yet. Say: World-region maps group nearly two hundred countries into broad clusters—such as Latin America, Europe, Sub-Saharan Africa, North Africa & Southwest Asia, South Asia, and East Asia—so geographers can compare patterns across the globe. Always read the map scheme's legend first! Under a standard school world-region scheme, Brazil and Peru lie in Latin America; Japan and South Korea lie in East Asia; Kenya and Nigeria lie in Sub-Saharan Africa; France and Poland lie in Europe; and India and Nepal lie in South Asia. Good map readers also flag boundary cases noted by the scheme—such as Mexico (North American landmass, Latin American cultural region) or Turkey (spanning Europe and Southwest Asia).",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-guided", title: "Locate broad world regions and example countries: guided practice",
     skillId: S_aivoGeography5LocateWorldRegions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-locate-world-regions","steps"],
@@ -896,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "On a standard world-region map, locate East Asia (along the western Pacific rim) and Sub-Saharan Africa (south of the Sahara Desert). Which pairing places TWO accurate example countries inside each of those two regions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a standard world-region map, locate East Asia (along the western Pacific rim) and Sub-Saharan Africa (south of the Sahara Desert). Which pairing places TWO accurate example countries inside each of those two regions? Answer with a single key word, number, tap, or card choice.",
-    "On a standard world-region map, locate East Asia (along the western Pacific rim) and Sub-Saharan Africa (south of the Sahara Desert). Which pairing places TWO accurate example countries inside each of those two regions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, on a standard world-region map, locate East Asia (along the western Pacific rim) and Sub-Saharan Africa (south of the Sahara Desert). Which pairing places TWO accurate example countries inside each of those two regions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-independent", title: "Locate broad world regions and example countries: independent check",
     skillId: S_aivoGeography5LocateWorldRegions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-locate-world-regions"],
@@ -908,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "Look at a supplied world-region scheme that includes Latin America, Europe, and South Asia, and flags Mexico and Turkey as boundary cases. Which set correctly matches two countries to Latin America and explains Mexico's boundary note? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a supplied world-region scheme that includes Latin America, Europe, and South Asia, and flags Mexico and Turkey as boundary cases. Which set correctly matches two countries to Latin America and explains Mexico's boundary note? Answer with a single key word, number, tap, or card choice.",
-    "Look at a supplied world-region scheme that includes Latin America, Europe, and South Asia, and flags Mexico and Turkey as boundary cases. Which set correctly matches two countries to Latin America and explains Mexico's boundary note? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, look at a supplied world-region scheme that includes Latin America, Europe, and South Asia, and flags Mexico and Turkey as boundary cases. Which set correctly matches two countries to Latin America and explains Mexico's boundary note? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-match", title: "Locate broad world regions and example countries: sort and match",
     skillId: S_aivoGeography5LocateWorldRegions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-locate-world-regions"],
@@ -925,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of example countries to the broad world region where it sits on a standard world-region map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of example countries to the broad world region where it sits on a standard world-region map. Tap, slide, or name each matching pair.",
-    "Match each pair of example countries to the broad world region where it sits on a standard world-region map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, match each pair of example countries to the broad world region where it sits on a standard world-region map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-check", title: "Locate broad world regions and example countries: formative check",
     skillId: S_aivoGeography5LocateWorldRegions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-locate-world-regions","rubric-cards"],
@@ -937,10 +802,8 @@ const activities: Activity[] = [
   }, [
     "A student locates India and Bangladesh on a world-region map and labels them 'East Asia,' then places Egypt in 'Sub-Saharan Africa.' Using a standard world-region scheme, what corrections are needed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student locates India and Bangladesh on a world-region map and labels them 'East Asia,' then places Egypt in 'Sub-Saharan Africa.' Using a standard world-region scheme, what corrections are needed? Answer with a single key word, number, tap, or card choice.",
-    "A student locates India and Bangladesh on a world-region map and labels them 'East Asia,' then places Egypt in 'Sub-Saharan Africa.' Using a standard world-region scheme, what corrections are needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, a student locates India and Bangladesh on a world-region map and labels them 'East Asia,' then places Egypt in 'Sub-Saharan Africa.' Using a standard world-region scheme, what corrections are needed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-reteach", title: "Locate broad world regions and example countries: another way in",
     skillId: S_aivoGeography5LocateWorldRegions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-locate-world-regions","steps"],
@@ -948,10 +811,8 @@ const activities: Activity[] = [
   }, [
     "Learn broad world regions by anchoring each region to a clear landmark shape on the map and two memorable partner countries! Latin America stretches from Mexico through South America (think Brazil + Peru, with Mexico as the North/Latin boundary case). Europe sits north of the Mediterranean Sea (France + Poland). Sub-Saharan Africa covers Africa south of the Sahara Desert (Kenya + Nigeria). North Africa & Southwest Asia bridges the Sahara and Arabian Peninsula (Morocco + Jordan, with Egypt straddling Africa and Asia). South Asia forms the triangular Indian peninsula (India + Nepal). East Asia faces the Pacific east of the Himalayas (China + Japan + South Korea). Follow the worked example step by step; replay or pause any part before continuing.",
     "Learn broad world regions by anchoring each region to a clear landmark shape on the map and two memorable partner countries! Latin America stretches from Mexico through South America (think Brazil + Peru, with Mexico as the North/Latin boundary case). Europe sits north of the Mediterranean Sea (France + Poland). Sub-Saharan Africa covers Africa south of the Sahara Desert (Kenya + Nigeria). North Africa & Southwest Asia bridges the Sahara and Arabian Peninsula (Morocco + Jordan, with Egypt straddling Africa and Asia). South Asia forms the triangular Indian peninsula (India + Nepal). East Asia faces the Pacific east of the Himalayas (China + Japan + South Korea). Listen or read along; use a key word, tap, or card when ready.",
-    "Learn broad world regions by anchoring each region to a clear landmark shape on the map and two memorable partner countries! Latin America stretches from Mexico through South America (think Brazil + Peru, with Mexico as the North/Latin boundary case). Europe sits north of the Mediterranean Sea (France + Poland). Sub-Saharan Africa covers Africa south of the Sahara Desert (Kenya + Nigeria). North Africa & Southwest Asia bridges the Sahara and Arabian Peninsula (Morocco + Jordan, with Egypt straddling Africa and Asia). South Asia forms the triangular Indian peninsula (India + Nepal). East Asia faces the Pacific east of the Himalayas (China + Japan + South Korea). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts mirroring the lesson board while reading aloud; no response is required yet. Say: Learn broad world regions by anchoring each region to a clear landmark shape on the map and two memorable partner countries! Latin America stretches from Mexico through South America (think Brazil + Peru, with Mexico as the North/Latin boundary case). Europe sits north of the Mediterranean Sea (France + Poland). Sub-Saharan Africa covers Africa south of the Sahara Desert (Kenya + Nigeria). North Africa & Southwest Asia bridges the Sahara and Arabian Peninsula (Morocco + Jordan, with Egypt straddling Africa and Asia). South Asia forms the triangular Indian peninsula (India + Nepal). East Asia faces the Pacific east of the Himalayas (China + Japan + South Korea).",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-transfer", title: "Locate broad world regions and example countries: sorting international pen-pal postcards",
     skillId: S_aivoGeography5LocateWorldRegions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -961,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Your school receives postcards from six partner classrooms: Buenos Aires (Argentina), Lima (Peru), Seoul (South Korea), Tokyo (Japan), Nairobi (Kenya), and Accra (Ghana). To mount them on three regional bulletin boards using a standard world-region map, how should you group them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school receives postcards from six partner classrooms: Buenos Aires (Argentina), Lima (Peru), Seoul (South Korea), Tokyo (Japan), Nairobi (Kenya), and Accra (Ghana). To mount them on three regional bulletin boards using a standard world-region map, how should you group them? Answer with a single key word, number, tap, or card choice.",
-    "Your school receives postcards from six partner classrooms: Buenos Aires (Argentina), Lima (Peru), Seoul (South Korea), Tokyo (Japan), Nairobi (Kenya), and Accra (Ghana). To mount them on three regional bulletin boards using a standard world-region map, how should you group them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, your school receives postcards from six partner classrooms: Buenos Aires (Argentina), Lima (Peru), Seoul (South Korea), Tokyo (Japan), Nairobi (Kenya), and Accra (Ghana). To mount them on three regional bulletin boards using a standard world-region map, how should you group them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-locate-world-regions-show", title: "Locate broad world regions and example countries: show what you know",
     skillId: S_aivoGeography5LocateWorldRegions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-locate-world-regions","rubric-cards","help-cards"],
@@ -974,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Using a supplied world-region scheme dividing the globe into Latin America, Europe, North Africa & Southwest Asia, Sub-Saharan Africa, South Asia, and East Asia (with Russia and Turkey marked as transcontinental boundary cases), which summary accurately locates three regions with two countries each plus one boundary case? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a supplied world-region scheme dividing the globe into Latin America, Europe, North Africa & Southwest Asia, Sub-Saharan Africa, South Asia, and East Asia (with Russia and Turkey marked as transcontinental boundary cases), which summary accurately locates three regions with two countries each plus one boundary case? Answer with a single key word, number, tap, or card choice.",
-    "Using a supplied world-region scheme dividing the globe into Latin America, Europe, North Africa & Southwest Asia, Sub-Saharan Africa, South Asia, and East Asia (with Russia and Turkey marked as transcontinental boundary cases), which summary accurately locates three regions with two countries each plus one boundary case? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world-region scheme wall maps, country locator decks, boundary-case flags, and continent-vs-region charts on the desk, using a supplied world-region scheme dividing the globe into Latin America, Europe, North Africa & Southwest Asia, Sub-Saharan Africa, South Asia, and East Asia (with Russia and Turkey marked as transcontinental boundary cases), which summary accurately locates three regions with two countries each plus one boundary case? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-instruction", title: "Score possible park sites: worked example",
     skillId: S_aivoGeography5RateParkSites, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-rate-park-sites","steps"],
@@ -985,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "When a neighborhood has two or three empty parcels and funding for only one public park, geographers avoid arguing by gut feeling—they build a shared criteria scorecard! Suppose our class agrees on three criteria scored 1 (poor) to 5 (excellent): Accessible Paths & Transit, Mature Shade Canopy, and Flat Play Space. On the table, Cedar Lot scores 5 + 4 + 4 = 13/15, Hilltop Strip scores 2 + 5 + 2 = 9/15, and Rail Yard Edge scores 3 + 1 + 5 = 9/15. Scoring every candidate on the exact same criteria makes trade-offs visible and lets us link our final park recommendation directly to clear numbers. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a neighborhood has two or three empty parcels and funding for only one public park, geographers avoid arguing by gut feeling—they build a shared criteria scorecard! Suppose our class agrees on three criteria scored 1 (poor) to 5 (excellent): Accessible Paths & Transit, Mature Shade Canopy, and Flat Play Space. On the table, Cedar Lot scores 5 + 4 + 4 = 13/15, Hilltop Strip scores 2 + 5 + 2 = 9/15, and Rail Yard Edge scores 3 + 1 + 5 = 9/15. Scoring every candidate on the exact same criteria makes trade-offs visible and lets us link our final park recommendation directly to clear numbers. Listen or read along; use a key word, tap, or card when ready.",
-    "When a neighborhood has two or three empty parcels and funding for only one public park, geographers avoid arguing by gut feeling—they build a shared criteria scorecard! Suppose our class agrees on three criteria scored 1 (poor) to 5 (excellent): Accessible Paths & Transit, Mature Shade Canopy, and Flat Play Space. On the table, Cedar Lot scores 5 + 4 + 4 = 13/15, Hilltop Strip scores 2 + 5 + 2 = 9/15, and Rail Yard Edge scores 3 + 1 + 5 = 9/15. Scoring every candidate on the exact same criteria makes trade-offs visible and lets us link our final park recommendation directly to clear numbers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos mirroring the lesson board while reading aloud; no response is required yet. Say: When a neighborhood has two or three empty parcels and funding for only one public park, geographers avoid arguing by gut feeling—they build a shared criteria scorecard! Suppose our class agrees on three criteria scored 1 (poor) to 5 (excellent): Accessible Paths & Transit, Mature Shade Canopy, and Flat Play Space. On the table, Cedar Lot scores 5 + 4 + 4 = 13/15, Hilltop Strip scores 2 + 5 + 2 = 9/15, and Rail Yard Edge scores 3 + 1 + 5 = 9/15. Scoring every candidate on the exact same criteria makes trade-offs visible and lets us link our final park recommendation directly to clear numbers.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-guided", title: "Score possible park sites: guided practice",
     skillId: S_aivoGeography5RateParkSites, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-rate-park-sites","steps"],
@@ -997,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Rate two candidate neighborhood park sites on a 1–5 scale across three class criteria: Riverbank Parcel scores Accessible Ramp/Paths = 4, Shade Trees = 5, Flood Safety = 2 (total 11/15). Oak Corner scores Accessible Ramp/Paths = 5, Shade Trees = 4, Flood Safety = 5 (total 14/15). Which recommendation links cleanly to the scorecard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rate two candidate neighborhood park sites on a 1–5 scale across three class criteria: Riverbank Parcel scores Accessible Ramp/Paths = 4, Shade Trees = 5, Flood Safety = 2 (total 11/15). Oak Corner scores Accessible Ramp/Paths = 5, Shade Trees = 4, Flood Safety = 5 (total 14/15). Which recommendation links cleanly to the scorecard? Answer with a single key word, number, tap, or card choice.",
-    "Rate two candidate neighborhood park sites on a 1–5 scale across three class criteria: Riverbank Parcel scores Accessible Ramp/Paths = 4, Shade Trees = 5, Flood Safety = 2 (total 11/15). Oak Corner scores Accessible Ramp/Paths = 5, Shade Trees = 4, Flood Safety = 5 (total 14/15). Which recommendation links cleanly to the scorecard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, rate two candidate neighborhood park sites on a 1–5 scale across three class criteria: Riverbank Parcel scores Accessible Ramp/Paths = 4, Shade Trees = 5, Flood Safety = 2 (total 11/15). Oak Corner scores Accessible Ramp/Paths = 5, Shade Trees = 4, Flood Safety = 5 (total 14/15). Which recommendation links cleanly to the scorecard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-independent", title: "Score possible park sites: independent check",
     skillId: S_aivoGeography5RateParkSites, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-rate-park-sites"],
@@ -1009,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "Three lots are scored 1–5 on Sidewalk/Bus Access, Tree Shade, and Quietness Away from Highway Traffic: Site A earns 5 + 4 + 4 = 13; Site B earns 2 + 5 + 5 = 12; Site C earns 4 + 2 + 3 = 9. Based strictly on these equal-weight criteria scores, which site should the class recommend? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three lots are scored 1–5 on Sidewalk/Bus Access, Tree Shade, and Quietness Away from Highway Traffic: Site A earns 5 + 4 + 4 = 13; Site B earns 2 + 5 + 5 = 12; Site C earns 4 + 2 + 3 = 9. Based strictly on these equal-weight criteria scores, which site should the class recommend? Answer with a single key word, number, tap, or card choice.",
-    "Three lots are scored 1–5 on Sidewalk/Bus Access, Tree Shade, and Quietness Away from Highway Traffic: Site A earns 5 + 4 + 4 = 13; Site B earns 2 + 5 + 5 = 12; Site C earns 4 + 2 + 3 = 9. Based strictly on these equal-weight criteria scores, which site should the class recommend? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, three lots are scored 1–5 on Sidewalk/Bus Access, Tree Shade, and Quietness Away from Highway Traffic: Site A earns 5 + 4 + 4 = 13; Site B earns 2 + 5 + 5 = 12; Site C earns 4 + 2 + 3 = 9. Based strictly on these equal-weight criteria scores, which site should the class recommend? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-match", title: "Score possible park sites: sort and match",
     skillId: S_aivoGeography5RateParkSites, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-rate-park-sites"],
@@ -1026,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Match each field observation at a proposed park parcel to the class evaluation criterion it provides evidence for. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each field observation at a proposed park parcel to the class evaluation criterion it provides evidence for. Tap, slide, or name each matching pair.",
-    "Match each field observation at a proposed park parcel to the class evaluation criterion it provides evidence for. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, match each field observation at a proposed park parcel to the class evaluation criterion it provides evidence for. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-check", title: "Score possible park sites: formative check",
     skillId: S_aivoGeography5RateParkSites, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-rate-park-sites","rubric-cards"],
@@ -1038,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "Two candidate park sites tie at 10 total points on a three-criterion table: Site X scores Wheelchair Access = 5, Shade = 2, Parking = 3 (10); Site Y scores Wheelchair Access = 2, Shade = 4, Parking = 4 (10). Before scoring, the class agreed that Wheelchair Access is its #1 top priority. Which site should win the tiebreaker, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two candidate park sites tie at 10 total points on a three-criterion table: Site X scores Wheelchair Access = 5, Shade = 2, Parking = 3 (10); Site Y scores Wheelchair Access = 2, Shade = 4, Parking = 4 (10). Before scoring, the class agreed that Wheelchair Access is its #1 top priority. Which site should win the tiebreaker, and why? Answer with a single key word, number, tap, or card choice.",
-    "Two candidate park sites tie at 10 total points on a three-criterion table: Site X scores Wheelchair Access = 5, Shade = 2, Parking = 3 (10); Site Y scores Wheelchair Access = 2, Shade = 4, Parking = 4 (10). Before scoring, the class agreed that Wheelchair Access is its #1 top priority. Which site should win the tiebreaker, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, two candidate park sites tie at 10 total points on a three-criterion table: Site X scores Wheelchair Access = 5, Shade = 2, Parking = 3 (10); Site Y scores Wheelchair Access = 2, Shade = 4, Parking = 4 (10). Before scoring, the class agreed that Wheelchair Access is its #1 top priority. Which site should win the tiebreaker, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-reteach", title: "Score possible park sites: another way in",
     skillId: S_aivoGeography5RateParkSites, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-rate-park-sites","steps"],
@@ -1049,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Rating park sites fairly works just like judging a fair contest with one rubric. Step 1: list the exact criteria your class agreed on—like Accessible Routes, Shade, and Safety—at the top of the table. Step 2: inspect site clues for Parcel A and assign an honest 1–5 score in each column, then do the exact same for Parcel B and Parcel C. Step 3: add each row carefully and double-check the math! Step 4: state your choice in one clear sentence that quotes BOTH the winning total and the specific criteria where it stood out. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rating park sites fairly works just like judging a fair contest with one rubric. Step 1: list the exact criteria your class agreed on—like Accessible Routes, Shade, and Safety—at the top of the table. Step 2: inspect site clues for Parcel A and assign an honest 1–5 score in each column, then do the exact same for Parcel B and Parcel C. Step 3: add each row carefully and double-check the math! Step 4: state your choice in one clear sentence that quotes BOTH the winning total and the specific criteria where it stood out. Listen or read along; use a key word, tap, or card when ready.",
-    "Rating park sites fairly works just like judging a fair contest with one rubric. Step 1: list the exact criteria your class agreed on—like Accessible Routes, Shade, and Safety—at the top of the table. Step 2: inspect site clues for Parcel A and assign an honest 1–5 score in each column, then do the exact same for Parcel B and Parcel C. Step 3: add each row carefully and double-check the math! Step 4: state your choice in one clear sentence that quotes BOTH the winning total and the specific criteria where it stood out. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos mirroring the lesson board while reading aloud; no response is required yet. Say: Rating park sites fairly works just like judging a fair contest with one rubric. Step 1: list the exact criteria your class agreed on—like Accessible Routes, Shade, and Safety—at the top of the table. Step 2: inspect site clues for Parcel A and assign an honest 1–5 score in each column, then do the exact same for Parcel B and Parcel C. Step 3: add each row carefully and double-check the math! Step 4: state your choice in one clear sentence that quotes BOTH the winning total and the specific criteria where it stood out.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-transfer", title: "Score possible park sites: presenting to a town parks board",
     skillId: S_aivoGeography5RateParkSites, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1062,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Fifth-graders present a scorecard for a new skate-and-garden plaza (1–5 per criterion: Bus/Walk Access, Shade, Drainage): Maple Plaza scores 5 + 4 + 4 = 13; Quarry Basin scores 1 + 3 + 2 = 6; West Strip scores 4 + 1 + 5 = 10. Which statement accurately defends the recommendation to the parks board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Fifth-graders present a scorecard for a new skate-and-garden plaza (1–5 per criterion: Bus/Walk Access, Shade, Drainage): Maple Plaza scores 5 + 4 + 4 = 13; Quarry Basin scores 1 + 3 + 2 = 6; West Strip scores 4 + 1 + 5 = 10. Which statement accurately defends the recommendation to the parks board? Answer with a single key word, number, tap, or card choice.",
-    "Fifth-graders present a scorecard for a new skate-and-garden plaza (1–5 per criterion: Bus/Walk Access, Shade, Drainage): Maple Plaza scores 5 + 4 + 4 = 13; Quarry Basin scores 1 + 3 + 2 = 6; West Strip scores 4 + 1 + 5 = 10. Which statement accurately defends the recommendation to the parks board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, fifth-graders present a scorecard for a new skate-and-garden plaza (1–5 per criterion: Bus/Walk Access, Shade, Drainage): Maple Plaza scores 5 + 4 + 4 = 13; Quarry Basin scores 1 + 3 + 2 = 6; West Strip scores 4 + 1 + 5 = 10. Which statement accurately defends the recommendation to the parks board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-rate-park-sites-show", title: "Score possible park sites: show what you know",
     skillId: S_aivoGeography5RateParkSites, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-rate-park-sites","rubric-cards","help-cards"],
@@ -1075,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Review a three-site park scorecard (1–5 scale on Wheelchair-Accessible Paths, Mature Shade Canopy, and Nearby Housing Access): Parcel North = 5 + 5 + 4 (14); Parcel East = 3 + 4 + 4 (11); Parcel South = 2 + 2 + 5 (9). Which final recommendation accurately uses the table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a three-site park scorecard (1–5 scale on Wheelchair-Accessible Paths, Mature Shade Canopy, and Nearby Housing Access): Parcel North = 5 + 5 + 4 (14); Parcel East = 3 + 4 + 4 (11); Parcel South = 2 + 2 + 5 (9). Which final recommendation accurately uses the table? Answer with a single key word, number, tap, or card choice.",
-    "Review a three-site park scorecard (1–5 scale on Wheelchair-Accessible Paths, Mature Shade Canopy, and Nearby Housing Access): Parcel North = 5 + 5 + 4 (14); Parcel East = 3 + 4 + 4 (11); Parcel South = 2 + 2 + 5 (9). Which final recommendation accurately uses the table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful candidate park site maps, class criteria scorecards (1–5 scale), weighted-priority notes, and site photos on the desk, review a three-site park scorecard (1–5 scale on Wheelchair-Accessible Paths, Mature Shade Canopy, and Nearby Housing Access): Parcel North = 5 + 5 + 4 (14); Parcel East = 3 + 4 + 4 (11); Parcel South = 2 + 2 + 5 (9). Which final recommendation accurately uses the table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-instruction", title: "Compare how high two routes climb: worked example",
     skillId: S_aivoGeography5ReadElevationMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-read-elevation-map","steps"],
@@ -1086,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "An elevation map shows how high land rises above sea level using either color-elevation bands or thin curving lines called contour lines—where every point along one contour line shares the exact same elevation. Always check the map key for the contour interval (the vertical height jump between neighboring lines, such as 100 feet or 50 meters). To determine which of two trails climbs higher, trace each route from start to finish and record the highest contour line or elevation band it crosses—ignoring which trail looks longer on flat paper! Remember too that tightly packed contour lines warn of a steep climb, while widely spaced lines show a gentle slope. Follow the worked example step by step; replay or pause any part before continuing.",
     "An elevation map shows how high land rises above sea level using either color-elevation bands or thin curving lines called contour lines—where every point along one contour line shares the exact same elevation. Always check the map key for the contour interval (the vertical height jump between neighboring lines, such as 100 feet or 50 meters). To determine which of two trails climbs higher, trace each route from start to finish and record the highest contour line or elevation band it crosses—ignoring which trail looks longer on flat paper! Remember too that tightly packed contour lines warn of a steep climb, while widely spaced lines show a gentle slope. Listen or read along; use a key word, tap, or card when ready.",
-    "An elevation map shows how high land rises above sea level using either color-elevation bands or thin curving lines called contour lines—where every point along one contour line shares the exact same elevation. Always check the map key for the contour interval (the vertical height jump between neighboring lines, such as 100 feet or 50 meters). To determine which of two trails climbs higher, trace each route from start to finish and record the highest contour line or elevation band it crosses—ignoring which trail looks longer on flat paper! Remember too that tightly packed contour lines warn of a steep climb, while widely spaced lines show a gentle slope. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn mirroring the lesson board while reading aloud; no response is required yet. Say: An elevation map shows how high land rises above sea level using either color-elevation bands or thin curving lines called contour lines—where every point along one contour line shares the exact same elevation. Always check the map key for the contour interval (the vertical height jump between neighboring lines, such as 100 feet or 50 meters). To determine which of two trails climbs higher, trace each route from start to finish and record the highest contour line or elevation band it crosses—ignoring which trail looks longer on flat paper! Remember too that tightly packed contour lines warn of a steep climb, while widely spaced lines show a gentle slope.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-guided", title: "Compare how high two routes climb: guided practice",
     skillId: S_aivoGeography5ReadElevationMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-read-elevation-map","steps"],
@@ -1098,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Read a park topographic map with a contour interval of 50 meters. Both Trail Pine and Trail Eagle begin at the 200-meter trailhead. Trail Pine crosses the 250 m, 300 m, and 350 m contour lines before looping back down. Trail Eagle crosses the 250 m, 300 m, 350 m, 400 m, 450 m, and 500 m contour lines. Which route reaches higher ground, and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read a park topographic map with a contour interval of 50 meters. Both Trail Pine and Trail Eagle begin at the 200-meter trailhead. Trail Pine crosses the 250 m, 300 m, and 350 m contour lines before looping back down. Trail Eagle crosses the 250 m, 300 m, 350 m, 400 m, 450 m, and 500 m contour lines. Which route reaches higher ground, and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Read a park topographic map with a contour interval of 50 meters. Both Trail Pine and Trail Eagle begin at the 200-meter trailhead. Trail Pine crosses the 250 m, 300 m, and 350 m contour lines before looping back down. Trail Eagle crosses the 250 m, 300 m, 350 m, 400 m, 450 m, and 500 m contour lines. Which route reaches higher ground, and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, read a park topographic map with a contour interval of 50 meters. Both Trail Pine and Trail Eagle begin at the 200-meter trailhead. Trail Pine crosses the 250 m, 300 m, and 350 m contour lines before looping back down. Trail Eagle crosses the 250 m, 300 m, 350 m, 400 m, 450 m, and 500 m contour lines. Which route reaches higher ground, and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-independent", title: "Compare how high two routes climb: independent check",
     skillId: S_aivoGeography5ReadElevationMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-read-elevation-map"],
@@ -1110,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "A layered relief elevation map uses this key: green = 0–300 m, yellow = 300–600 m, orange = 600–900 m, brown = 900–1,200 m. Highway 1 winds strictly through green and yellow zones from start to finish; Highway 2 crosses green, yellow, orange, and into the brown mountain pass before descending. Which highway crosses higher ground? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A layered relief elevation map uses this key: green = 0–300 m, yellow = 300–600 m, orange = 600–900 m, brown = 900–1,200 m. Highway 1 winds strictly through green and yellow zones from start to finish; Highway 2 crosses green, yellow, orange, and into the brown mountain pass before descending. Which highway crosses higher ground? Answer with a single key word, number, tap, or card choice.",
-    "A layered relief elevation map uses this key: green = 0–300 m, yellow = 300–600 m, orange = 600–900 m, brown = 900–1,200 m. Highway 1 winds strictly through green and yellow zones from start to finish; Highway 2 crosses green, yellow, orange, and into the brown mountain pass before descending. Which highway crosses higher ground? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, a layered relief elevation map uses this key: green = 0–300 m, yellow = 300–600 m, orange = 600–900 m, brown = 900–1,200 m. Highway 1 winds strictly through green and yellow zones from start to finish; Highway 2 crosses green, yellow, orange, and into the brown mountain pass before descending. Which highway crosses higher ground? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-match", title: "Compare how high two routes climb: sort and match",
     skillId: S_aivoGeography5ReadElevationMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-read-elevation-map"],
@@ -1127,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Match each elevation-map visual clue to what it tells a hiker or route planner. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each elevation-map visual clue to what it tells a hiker or route planner. Tap, slide, or name each matching pair.",
-    "Match each elevation-map visual clue to what it tells a hiker or route planner. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, match each elevation-map visual clue to what it tells a hiker or route planner. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-check", title: "Compare how high two routes climb: formative check",
     skillId: S_aivoGeography5ReadElevationMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-read-elevation-map","rubric-cards"],
@@ -1139,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "On an elevation map, Route X is 8 miles long and follows a flat river canyon staying right along the 400-foot contour line. Route Y is only 4 miles long yet climbs directly over a ridge crossing the 1,400-foot contour line. Which route crosses higher ground? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On an elevation map, Route X is 8 miles long and follows a flat river canyon staying right along the 400-foot contour line. Route Y is only 4 miles long yet climbs directly over a ridge crossing the 1,400-foot contour line. Which route crosses higher ground? Answer with a single key word, number, tap, or card choice.",
-    "On an elevation map, Route X is 8 miles long and follows a flat river canyon staying right along the 400-foot contour line. Route Y is only 4 miles long yet climbs directly over a ridge crossing the 1,400-foot contour line. Which route crosses higher ground? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, on an elevation map, Route X is 8 miles long and follows a flat river canyon staying right along the 400-foot contour line. Route Y is only 4 miles long yet climbs directly over a ridge crossing the 1,400-foot contour line. Which route crosses higher ground? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-reteach", title: "Compare how high two routes climb: another way in",
     skillId: S_aivoGeography5ReadElevationMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-read-elevation-map","steps"],
@@ -1150,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "Think of contour lines and relief layers like stacked foam pancakes forming a hill! Before tracing any route, put your finger on the map key to find the jump between layers (for instance, +100 ft per contour line or green -> yellow -> brown). Trace Route A carefully from beginning to end and write down the single HIGHEST number or color layer it touches. Then trace Route B and write down its HIGHEST number or layer. Compare those two peak numbers—not how long or curvy the lines look—to name the higher route with proof. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of contour lines and relief layers like stacked foam pancakes forming a hill! Before tracing any route, put your finger on the map key to find the jump between layers (for instance, +100 ft per contour line or green -> yellow -> brown). Trace Route A carefully from beginning to end and write down the single HIGHEST number or color layer it touches. Then trace Route B and write down its HIGHEST number or layer. Compare those two peak numbers—not how long or curvy the lines look—to name the higher route with proof. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of contour lines and relief layers like stacked foam pancakes forming a hill! Before tracing any route, put your finger on the map key to find the jump between layers (for instance, +100 ft per contour line or green -> yellow -> brown). Trace Route A carefully from beginning to end and write down the single HIGHEST number or color layer it touches. Then trace Route B and write down its HIGHEST number or layer. Compare those two peak numbers—not how long or curvy the lines look—to name the higher route with proof. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn mirroring the lesson board while reading aloud; no response is required yet. Say: Think of contour lines and relief layers like stacked foam pancakes forming a hill! Before tracing any route, put your finger on the map key to find the jump between layers (for instance, +100 ft per contour line or green -> yellow -> brown). Trace Route A carefully from beginning to end and write down the single HIGHEST number or color layer it touches. Then trace Route B and write down its HIGHEST number or layer. Compare those two peak numbers—not how long or curvy the lines look—to name the higher route with proof.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-transfer", title: "Compare how high two routes climb: choosing an accessible bicycle trail",
     skillId: S_aivoGeography5ReadElevationMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1163,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "A regional bike map uses a 100-foot contour interval. Both routes leave Civic Park at 200 feet. Riverway Path stays along the 200-foot contour and rises only once across the 300-foot line; Ridge Loop climbs across the 300-foot, 400-foot, 500-foot, and 600-foot contour lines before returning. Which route reaches higher ground, and which stays lower for an easier ride? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional bike map uses a 100-foot contour interval. Both routes leave Civic Park at 200 feet. Riverway Path stays along the 200-foot contour and rises only once across the 300-foot line; Ridge Loop climbs across the 300-foot, 400-foot, 500-foot, and 600-foot contour lines before returning. Which route reaches higher ground, and which stays lower for an easier ride? Answer with a single key word, number, tap, or card choice.",
-    "A regional bike map uses a 100-foot contour interval. Both routes leave Civic Park at 200 feet. Riverway Path stays along the 200-foot contour and rises only once across the 300-foot line; Ridge Loop climbs across the 300-foot, 400-foot, 500-foot, and 600-foot contour lines before returning. Which route reaches higher ground, and which stays lower for an easier ride? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, a regional bike map uses a 100-foot contour interval. Both routes leave Civic Park at 200 feet. Riverway Path stays along the 200-foot contour and rises only once across the 300-foot line; Ridge Loop climbs across the 300-foot, 400-foot, 500-foot, and 600-foot contour lines before returning. Which route reaches higher ground, and which stays lower for an easier ride? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-read-elevation-map-show", title: "Compare how high two routes climb: show what you know",
     skillId: S_aivoGeography5ReadElevationMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-read-elevation-map","rubric-cards","help-cards"],
@@ -1176,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a contour map with 200-meter contour intervals: Route North starts at 400 m, crosses the 600 m and 800 m contour lines (without reaching 1,000 m), and descends; Route South starts at 400 m and stays entirely below the 600 m contour line. Which conclusion accurately names the higher route with key evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a contour map with 200-meter contour intervals: Route North starts at 400 m, crosses the 600 m and 800 m contour lines (without reaching 1,000 m), and descends; Route South starts at 400 m and stays entirely below the 600 m contour line. Which conclusion accurately names the higher route with key evidence? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a contour map with 200-meter contour intervals: Route North starts at 400 m, crosses the 600 m and 800 m contour lines (without reaching 1,000 m), and descends; Route South starts at 400 m and stays entirely below the 600 m contour line. Which conclusion accurately names the higher route with key evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful topographic contour maps, color-layered relief models, contour-interval guides, and route-tracing yarn on the desk, inspect a contour map with 200-meter contour intervals: Route North starts at 400 m, crosses the 600 m and 800 m contour lines (without reaching 1,000 m), and descends; Route South starts at 400 m and stays entirely below the 600 m contour line. Which conclusion accurately names the higher route with key evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-instruction", title: "Test latitude as a clue to warmth: worked example",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate","steps"],
@@ -1187,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Distance from the Equator—measured by absolute latitude in degrees north OR south of 0°—is the biggest clue to a city's average warmth! Near the Equator (low latitude), sunlight strikes Earth almost straight overhead all year, heating cities like Singapore (1°N, ~81°F average). Moving poleward to mid-latitudes and high latitudes spreads sunlight over a wider tilted area, producing cooler averages: Miami (26°N, ~77°F), Chicago (42°N, ~50°F), and Fairbanks (65°N, ~27°F). Yet latitude is NOT the only climate control! High mountain elevation or warm ocean currents create striking exceptions—for instance, Quito, Ecuador sits right at 0° latitude yet averages a brisk 57°F because it perches 9,350 feet high in the Andes Mountains. Follow the worked example step by step; replay or pause any part before continuing.",
     "Distance from the Equator—measured by absolute latitude in degrees north OR south of 0°—is the biggest clue to a city's average warmth! Near the Equator (low latitude), sunlight strikes Earth almost straight overhead all year, heating cities like Singapore (1°N, ~81°F average). Moving poleward to mid-latitudes and high latitudes spreads sunlight over a wider tilted area, producing cooler averages: Miami (26°N, ~77°F), Chicago (42°N, ~50°F), and Fairbanks (65°N, ~27°F). Yet latitude is NOT the only climate control! High mountain elevation or warm ocean currents create striking exceptions—for instance, Quito, Ecuador sits right at 0° latitude yet averages a brisk 57°F because it perches 9,350 feet high in the Andes Mountains. Listen or read along; use a key word, tap, or card when ready.",
-    "Distance from the Equator—measured by absolute latitude in degrees north OR south of 0°—is the biggest clue to a city's average warmth! Near the Equator (low latitude), sunlight strikes Earth almost straight overhead all year, heating cities like Singapore (1°N, ~81°F average). Moving poleward to mid-latitudes and high latitudes spreads sunlight over a wider tilted area, producing cooler averages: Miami (26°N, ~77°F), Chicago (42°N, ~50°F), and Fairbanks (65°N, ~27°F). Yet latitude is NOT the only climate control! High mountain elevation or warm ocean currents create striking exceptions—for instance, Quito, Ecuador sits right at 0° latitude yet averages a brisk 57°F because it perches 9,350 feet high in the Andes Mountains. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards mirroring the lesson board while reading aloud; no response is required yet. Say: Distance from the Equator—measured by absolute latitude in degrees north OR south of 0°—is the biggest clue to a city's average warmth! Near the Equator (low latitude), sunlight strikes Earth almost straight overhead all year, heating cities like Singapore (1°N, ~81°F average). Moving poleward to mid-latitudes and high latitudes spreads sunlight over a wider tilted area, producing cooler averages: Miami (26°N, ~77°F), Chicago (42°N, ~50°F), and Fairbanks (65°N, ~27°F). Yet latitude is NOT the only climate control! High mountain elevation or warm ocean currents create striking exceptions—for instance, Quito, Ecuador sits right at 0° latitude yet averages a brisk 57°F because it perches 9,350 feet high in the Andes Mountains.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-guided", title: "Test latitude as a clue to warmth: guided practice",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate","steps"],
@@ -1199,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Order these four lowland cities from closest to farthest from the Equator and check their 30-year annual average temperatures: Singapore (1°N, 81°F), Miami (26°N, 77°F), Chicago (42°N, 50°F), and Fairbanks (65°N, 27°F). What broad relationship appears across all four? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Order these four lowland cities from closest to farthest from the Equator and check their 30-year annual average temperatures: Singapore (1°N, 81°F), Miami (26°N, 77°F), Chicago (42°N, 50°F), and Fairbanks (65°N, 27°F). What broad relationship appears across all four? Answer with a single key word, number, tap, or card choice.",
-    "Order these four lowland cities from closest to farthest from the Equator and check their 30-year annual average temperatures: Singapore (1°N, 81°F), Miami (26°N, 77°F), Chicago (42°N, 50°F), and Fairbanks (65°N, 27°F). What broad relationship appears across all four? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, order these four lowland cities from closest to farthest from the Equator and check their 30-year annual average temperatures: Singapore (1°N, 81°F), Miami (26°N, 77°F), Chicago (42°N, 50°F), and Fairbanks (65°N, 27°F). What broad relationship appears across all four? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-independent", title: "Test latitude as a clue to warmth: independent check",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate"],
@@ -1211,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Look at a five-city latitude and average-temperature table: Singapore (1°N, 50 ft elevation, 81°F), Quito (0° latitude, 9,350 ft elevation, 57°F), Cairo (30°N, 75 ft elevation, 72°F), Paris (49°N, 115 ft elevation, 54°F), and Fairbanks (65°N, 440 ft elevation, 27°F). Which city breaks the simple latitude pattern, and which physical control explains it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a five-city latitude and average-temperature table: Singapore (1°N, 50 ft elevation, 81°F), Quito (0° latitude, 9,350 ft elevation, 57°F), Cairo (30°N, 75 ft elevation, 72°F), Paris (49°N, 115 ft elevation, 54°F), and Fairbanks (65°N, 440 ft elevation, 27°F). Which city breaks the simple latitude pattern, and which physical control explains it? Answer with a single key word, number, tap, or card choice.",
-    "Look at a five-city latitude and average-temperature table: Singapore (1°N, 50 ft elevation, 81°F), Quito (0° latitude, 9,350 ft elevation, 57°F), Cairo (30°N, 75 ft elevation, 72°F), Paris (49°N, 115 ft elevation, 54°F), and Fairbanks (65°N, 440 ft elevation, 27°F). Which city breaks the simple latitude pattern, and which physical control explains it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, look at a five-city latitude and average-temperature table: Singapore (1°N, 50 ft elevation, 81°F), Quito (0° latitude, 9,350 ft elevation, 57°F), Cairo (30°N, 75 ft elevation, 72°F), Paris (49°N, 115 ft elevation, 54°F), and Fairbanks (65°N, 440 ft elevation, 27°F). Which city breaks the simple latitude pattern, and which physical control explains it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-match", title: "Test latitude as a clue to warmth: sort and match",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate"],
@@ -1228,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Match each climate pattern or city exception to the geographic factor that best explains it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each climate pattern or city exception to the geographic factor that best explains it. Tap, slide, or name each matching pair.",
-    "Match each climate pattern or city exception to the geographic factor that best explains it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, match each climate pattern or city exception to the geographic factor that best explains it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-check", title: "Test latitude as a clue to warmth: formative check",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate","rubric-cards"],
@@ -1240,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "A student sorts four cities by latitude: City A (35°S), City B (10°N), City C (55°N), City D (20°S). Which order correctly ranks them from CLOSEST to FARTHEST from the Equator (using absolute latitude)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sorts four cities by latitude: City A (35°S), City B (10°N), City C (55°N), City D (20°S). Which order correctly ranks them from CLOSEST to FARTHEST from the Equator (using absolute latitude)? Answer with a single key word, number, tap, or card choice.",
-    "A student sorts four cities by latitude: City A (35°S), City B (10°N), City C (55°N), City D (20°S). Which order correctly ranks them from CLOSEST to FARTHEST from the Equator (using absolute latitude)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, a student sorts four cities by latitude: City A (35°S), City B (10°N), City C (55°N), City D (20°S). Which order correctly ranks them from CLOSEST to FARTHEST from the Equator (using absolute latitude)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-reteach", title: "Test latitude as a clue to warmth: another way in",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate","steps"],
@@ -1251,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "Test latitude as a warmth clue in three organized steps! Step 1 (Ignore N or S for Distance): write each city's absolute distance from 0°—so 20°S is 20 degrees away and 35°N is 35 degrees away—and rank cities from smallest degree number (closest to Equator) to largest degree number (closest to pole). Step 2 (Check the Trend): scan the multi-year average temperatures alongside your ranked list; normally they cool down smoothly from top to bottom. Step 3 (Flag Any Exception): if one city jumps out way cooler or warmer than its neighbors in latitude, check the Elevation or Ocean Current column for the hidden climate control! Follow the worked example step by step; replay or pause any part before continuing.",
     "Test latitude as a warmth clue in three organized steps! Step 1 (Ignore N or S for Distance): write each city's absolute distance from 0°—so 20°S is 20 degrees away and 35°N is 35 degrees away—and rank cities from smallest degree number (closest to Equator) to largest degree number (closest to pole). Step 2 (Check the Trend): scan the multi-year average temperatures alongside your ranked list; normally they cool down smoothly from top to bottom. Step 3 (Flag Any Exception): if one city jumps out way cooler or warmer than its neighbors in latitude, check the Elevation or Ocean Current column for the hidden climate control! Listen or read along; use a key word, tap, or card when ready.",
-    "Test latitude as a warmth clue in three organized steps! Step 1 (Ignore N or S for Distance): write each city's absolute distance from 0°—so 20°S is 20 degrees away and 35°N is 35 degrees away—and rank cities from smallest degree number (closest to Equator) to largest degree number (closest to pole). Step 2 (Check the Trend): scan the multi-year average temperatures alongside your ranked list; normally they cool down smoothly from top to bottom. Step 3 (Flag Any Exception): if one city jumps out way cooler or warmer than its neighbors in latitude, check the Elevation or Ocean Current column for the hidden climate control! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards mirroring the lesson board while reading aloud; no response is required yet. Say: Test latitude as a warmth clue in three organized steps! Step 1 (Ignore N or S for Distance): write each city's absolute distance from 0°—so 20°S is 20 degrees away and 35°N is 35 degrees away—and rank cities from smallest degree number (closest to Equator) to largest degree number (closest to pole). Step 2 (Check the Trend): scan the multi-year average temperatures alongside your ranked list; normally they cool down smoothly from top to bottom. Step 3 (Flag Any Exception): if one city jumps out way cooler or warmer than its neighbors in latitude, check the Elevation or Ocean Current column for the hidden climate control!",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-transfer", title: "Test latitude as a clue to warmth: checking a South American climate table",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1264,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "Rank four South American cities by distance from the Equator: Manaus, Brazil (3°S, 300 ft, 81°F); La Paz, Bolivia (16°S, 11,940 ft, 48°F); Buenos Aires, Argentina (35°S, 80 ft, 64°F); Ushuaia, Argentina (55°S, 100 ft, 42°F). Which city is the clear exception to the latitude-warmth order, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rank four South American cities by distance from the Equator: Manaus, Brazil (3°S, 300 ft, 81°F); La Paz, Bolivia (16°S, 11,940 ft, 48°F); Buenos Aires, Argentina (35°S, 80 ft, 64°F); Ushuaia, Argentina (55°S, 100 ft, 42°F). Which city is the clear exception to the latitude-warmth order, and why? Answer with a single key word, number, tap, or card choice.",
-    "Rank four South American cities by distance from the Equator: Manaus, Brazil (3°S, 300 ft, 81°F); La Paz, Bolivia (16°S, 11,940 ft, 48°F); Buenos Aires, Argentina (35°S, 80 ft, 64°F); Ushuaia, Argentina (55°S, 100 ft, 42°F). Which city is the clear exception to the latitude-warmth order, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, rank four South American cities by distance from the Equator: Manaus, Brazil (3°S, 300 ft, 81°F); La Paz, Bolivia (16°S, 11,940 ft, 48°F); Buenos Aires, Argentina (35°S, 80 ft, 64°F); Ushuaia, Argentina (55°S, 100 ft, 42°F). Which city is the clear exception to the latitude-warmth order, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-relate-latitude-climate-show", title: "Test latitude as a clue to warmth: show what you know",
     skillId: S_aivoGeography5RelateLatitudeClimate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-relate-latitude-climate","rubric-cards","help-cards"],
@@ -1277,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "Analyze four cities: Bangkok (14°N, sea level, 83°F), Mexico City (19°N, 7,350 ft, 62°F), Tokyo (36°N, sea level, 60°F), and Anchorage (61°N, sea level, 37°F). Which statement accurately ranks them by absolute latitude, describes the broad trend, and explains the exception? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Analyze four cities: Bangkok (14°N, sea level, 83°F), Mexico City (19°N, 7,350 ft, 62°F), Tokyo (36°N, sea level, 60°F), and Anchorage (61°N, sea level, 37°F). Which statement accurately ranks them by absolute latitude, describes the broad trend, and explains the exception? Answer with a single key word, number, tap, or card choice.",
-    "Analyze four cities: Bangkok (14°N, sea level, 83°F), Mexico City (19°N, 7,350 ft, 62°F), Tokyo (36°N, sea level, 60°F), and Anchorage (61°N, sea level, 37°F). Which statement accurately ranks them by absolute latitude, describes the broad trend, and explains the exception? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful latitude-and-temperature city data tables, globe sunlight-angle models, and exception-analysis cards on the desk, analyze four cities: Bangkok (14°N, sea level, 83°F), Mexico City (19°N, 7,350 ft, 62°F), Tokyo (36°N, sea level, 60°F), and Anchorage (61°N, sea level, 37°F). Which statement accurately ranks them by absolute latitude, describes the broad trend, and explains the exception? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-instruction", title: "Place major features from memory: worked example",
     skillId: S_aivoGeography5SketchMentalMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map","steps"],
@@ -1288,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "A mental map is the internal geographic picture you carry in your head of where major places sit in relation to one another—and sketching or describing one from memory lets you test and sharpen your spatial sense! For the contiguous United States, anchor five core macro-features first: the Pacific Ocean borders the west coast; the Atlantic Ocean borders the east coast; the Rocky Mountains run north-to-south through the western interior; the Appalachian Mountains run northeast-to-southwest in the eastern interior; and the Mississippi River flows north-to-south down the middle into the Gulf of Mexico (with the Great Lakes clustered along the north-central border). Comparing your quick sketch against a reference map and fixing even one misplaced feature strengthens your mental map permanently. Follow the worked example step by step; replay or pause any part before continuing.",
     "A mental map is the internal geographic picture you carry in your head of where major places sit in relation to one another—and sketching or describing one from memory lets you test and sharpen your spatial sense! For the contiguous United States, anchor five core macro-features first: the Pacific Ocean borders the west coast; the Atlantic Ocean borders the east coast; the Rocky Mountains run north-to-south through the western interior; the Appalachian Mountains run northeast-to-southwest in the eastern interior; and the Mississippi River flows north-to-south down the middle into the Gulf of Mexico (with the Great Lakes clustered along the north-central border). Comparing your quick sketch against a reference map and fixing even one misplaced feature strengthens your mental map permanently. Listen or read along; use a key word, tap, or card when ready.",
-    "A mental map is the internal geographic picture you carry in your head of where major places sit in relation to one another—and sketching or describing one from memory lets you test and sharpen your spatial sense! For the contiguous United States, anchor five core macro-features first: the Pacific Ocean borders the west coast; the Atlantic Ocean borders the east coast; the Rocky Mountains run north-to-south through the western interior; the Appalachian Mountains run northeast-to-southwest in the eastern interior; and the Mississippi River flows north-to-south down the middle into the Gulf of Mexico (with the Great Lakes clustered along the north-central border). Comparing your quick sketch against a reference map and fixing even one misplaced feature strengthens your mental map permanently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases mirroring the lesson board while reading aloud; no response is required yet. Say: A mental map is the internal geographic picture you carry in your head of where major places sit in relation to one another—and sketching or describing one from memory lets you test and sharpen your spatial sense! For the contiguous United States, anchor five core macro-features first: the Pacific Ocean borders the west coast; the Atlantic Ocean borders the east coast; the Rocky Mountains run north-to-south through the western interior; the Appalachian Mountains run northeast-to-southwest in the eastern interior; and the Mississippi River flows north-to-south down the middle into the Gulf of Mexico (with the Great Lakes clustered along the north-central border). Comparing your quick sketch against a reference map and fixing even one misplaced feature strengthens your mental map permanently.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-guided", title: "Place major features from memory: guided practice",
     skillId: S_aivoGeography5SketchMentalMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map","steps"],
@@ -1300,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "A fifth-grader sketches a mental map of the contiguous United States from memory and places: (1) Pacific Ocean on the west coast, (2) Atlantic Ocean on the east coast, (3) Mississippi River flowing north-to-south down the center into the Gulf of Mexico, (4) Rocky Mountains along the east coast beside the Atlantic, and (5) Great Lakes along the northern central border. Checking against a reference atlas, which single feature must be moved? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth-grader sketches a mental map of the contiguous United States from memory and places: (1) Pacific Ocean on the west coast, (2) Atlantic Ocean on the east coast, (3) Mississippi River flowing north-to-south down the center into the Gulf of Mexico, (4) Rocky Mountains along the east coast beside the Atlantic, and (5) Great Lakes along the northern central border. Checking against a reference atlas, which single feature must be moved? Answer with a single key word, number, tap, or card choice.",
-    "A fifth-grader sketches a mental map of the contiguous United States from memory and places: (1) Pacific Ocean on the west coast, (2) Atlantic Ocean on the east coast, (3) Mississippi River flowing north-to-south down the center into the Gulf of Mexico, (4) Rocky Mountains along the east coast beside the Atlantic, and (5) Great Lakes along the northern central border. Checking against a reference atlas, which single feature must be moved? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, a fifth-grader sketches a mental map of the contiguous United States from memory and places: (1) Pacific Ocean on the west coast, (2) Atlantic Ocean on the east coast, (3) Mississippi River flowing north-to-south down the center into the Gulf of Mexico, (4) Rocky Mountains along the east coast beside the Atlantic, and (5) Great Lakes along the northern central border. Checking against a reference atlas, which single feature must be moved? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-independent", title: "Place major features from memory: independent check",
     skillId: S_aivoGeography5SketchMentalMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map"],
@@ -1312,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "You verbally describe a mental map of the contiguous United States to a partner: 'Start at the Pacific Ocean on the west edge, head east across the Rocky Mountains, keep going east across the central plains until you reach the Mississippi River flowing south to the Gulf of Mexico, continue east over the Appalachian Mountains, and end at the Atlantic Ocean.' Which spatial check confirms this mental map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You verbally describe a mental map of the contiguous United States to a partner: 'Start at the Pacific Ocean on the west edge, head east across the Rocky Mountains, keep going east across the central plains until you reach the Mississippi River flowing south to the Gulf of Mexico, continue east over the Appalachian Mountains, and end at the Atlantic Ocean.' Which spatial check confirms this mental map? Answer with a single key word, number, tap, or card choice.",
-    "You verbally describe a mental map of the contiguous United States to a partner: 'Start at the Pacific Ocean on the west edge, head east across the Rocky Mountains, keep going east across the central plains until you reach the Mississippi River flowing south to the Gulf of Mexico, continue east over the Appalachian Mountains, and end at the Atlantic Ocean.' Which spatial check confirms this mental map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, you verbally describe a mental map of the contiguous United States to a partner: 'Start at the Pacific Ocean on the west edge, head east across the Rocky Mountains, keep going east across the central plains until you reach the Mississippi River flowing south to the Gulf of Mexico, continue east over the Appalachian Mountains, and end at the Atlantic Ocean.' Which spatial check confirms this mental map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-match", title: "Place major features from memory: sort and match",
     skillId: S_aivoGeography5SketchMentalMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map"],
@@ -1329,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "Match each of these major United States physical features to its broad relative position on a mental map of the contiguous country. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each of these major United States physical features to its broad relative position on a mental map of the contiguous country. Tap, slide, or name each matching pair.",
-    "Match each of these major United States physical features to its broad relative position on a mental map of the contiguous country. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, match each of these major United States physical features to its broad relative position on a mental map of the contiguous country. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-check", title: "Place major features from memory: formative check",
     skillId: S_aivoGeography5SketchMentalMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map","rubric-cards"],
@@ -1341,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "After comparing her mental-map sketch against a classroom reference map, Elena notices she drew the Great Lakes along the southern Gulf Coast instead of the northern border with Canada. Why is comparing a sketch to a reference map and repairing one error a core geographic habit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After comparing her mental-map sketch against a classroom reference map, Elena notices she drew the Great Lakes along the southern Gulf Coast instead of the northern border with Canada. Why is comparing a sketch to a reference map and repairing one error a core geographic habit? Answer with a single key word, number, tap, or card choice.",
-    "After comparing her mental-map sketch against a classroom reference map, Elena notices she drew the Great Lakes along the southern Gulf Coast instead of the northern border with Canada. Why is comparing a sketch to a reference map and repairing one error a core geographic habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, after comparing her mental-map sketch against a classroom reference map, Elena notices she drew the Great Lakes along the southern Gulf Coast instead of the northern border with Canada. Why is comparing a sketch to a reference map and repairing one error a core geographic habit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-reteach", title: "Place major features from memory: another way in",
     skillId: S_aivoGeography5SketchMentalMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map","steps"],
@@ -1352,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Build a rock-solid US mental map in five easy west-to-east steps across a blank sheet of paper—no fancy art skills needed! Touch the left edge: Pacific Ocean. Move a hand-width right: tall Rocky Mountains. Move to the middle: north-south Mississippi River emptying south into the Gulf of Mexico, with the five Great Lakes tucked near the top-center border. Move a hand-width right: older Appalachian Mountains. Touch the right edge: Atlantic Ocean. Lay a real reference map beside your sketch, check each of the five positions, and circle and slide any feature that landed on the wrong side. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a rock-solid US mental map in five easy west-to-east steps across a blank sheet of paper—no fancy art skills needed! Touch the left edge: Pacific Ocean. Move a hand-width right: tall Rocky Mountains. Move to the middle: north-south Mississippi River emptying south into the Gulf of Mexico, with the five Great Lakes tucked near the top-center border. Move a hand-width right: older Appalachian Mountains. Touch the right edge: Atlantic Ocean. Lay a real reference map beside your sketch, check each of the five positions, and circle and slide any feature that landed on the wrong side. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a rock-solid US mental map in five easy west-to-east steps across a blank sheet of paper—no fancy art skills needed! Touch the left edge: Pacific Ocean. Move a hand-width right: tall Rocky Mountains. Move to the middle: north-south Mississippi River emptying south into the Gulf of Mexico, with the five Great Lakes tucked near the top-center border. Move a hand-width right: older Appalachian Mountains. Touch the right edge: Atlantic Ocean. Lay a real reference map beside your sketch, check each of the five positions, and circle and slide any feature that landed on the wrong side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases mirroring the lesson board while reading aloud; no response is required yet. Say: Build a rock-solid US mental map in five easy west-to-east steps across a blank sheet of paper—no fancy art skills needed! Touch the left edge: Pacific Ocean. Move a hand-width right: tall Rocky Mountains. Move to the middle: north-south Mississippi River emptying south into the Gulf of Mexico, with the five Great Lakes tucked near the top-center border. Move a hand-width right: older Appalachian Mountains. Touch the right edge: Atlantic Ocean. Lay a real reference map beside your sketch, check each of the five positions, and circle and slide any feature that landed on the wrong side.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-transfer", title: "Place major features from memory: following a national radio news report",
     skillId: S_aivoGeography5SketchMentalMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1365,10 +1162,8 @@ const activities: Activity[] = [
   }, [
     "A radio weather report announces a winter storm moving from the Pacific Northwest across the Rocky Mountains, dropping snow around the Great Lakes, and pushing over the Appalachian Mountains toward the Atlantic coast. Without looking at a wall map, which direction is this storm traveling across your mental map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A radio weather report announces a winter storm moving from the Pacific Northwest across the Rocky Mountains, dropping snow around the Great Lakes, and pushing over the Appalachian Mountains toward the Atlantic coast. Without looking at a wall map, which direction is this storm traveling across your mental map? Answer with a single key word, number, tap, or card choice.",
-    "A radio weather report announces a winter storm moving from the Pacific Northwest across the Rocky Mountains, dropping snow around the Great Lakes, and pushing over the Appalachian Mountains toward the Atlantic coast. Without looking at a wall map, which direction is this storm traveling across your mental map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, a radio weather report announces a winter storm moving from the Pacific Northwest across the Rocky Mountains, dropping snow around the Great Lakes, and pushing over the Appalachian Mountains toward the Atlantic coast. Without looking at a wall map, which direction is this storm traveling across your mental map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-sketch-mental-map-show", title: "Place major features from memory: show what you know",
     skillId: S_aivoGeography5SketchMentalMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-sketch-mental-map","rubric-cards","help-cards"],
@@ -1378,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a student's memory map of five US features: Pacific Ocean (west coast), Rocky Mountains (western interior), Mississippi River (central north-to-south to Gulf of Mexico), Appalachian Mountains (eastern interior), and Gulf of Mexico (drawn on the far northern Canadian border). Which review accurately evaluates the map and names the exact correction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a student's memory map of five US features: Pacific Ocean (west coast), Rocky Mountains (western interior), Mississippi River (central north-to-south to Gulf of Mexico), Appalachian Mountains (eastern interior), and Gulf of Mexico (drawn on the far northern Canadian border). Which review accurately evaluates the map and names the exact correction? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a student's memory map of five US features: Pacific Ocean (west coast), Rocky Mountains (western interior), Mississippi River (central north-to-south to Gulf of Mexico), Appalachian Mountains (eastern interior), and Gulf of Mexico (drawn on the far northern Canadian border). Which review accurately evaluates the map and names the exact correction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank country outline frames, movable feature tiles (oceans, Rockies, Appalachians, Mississippi River, Great Lakes), and reference US atlases on the desk, inspect a student's memory map of five US features: Pacific Ocean (west coast), Rocky Mountains (western interior), Mississippi River (central north-to-south to Gulf of Mexico), Appalachian Mountains (eastern interior), and Gulf of Mexico (drawn on the far northern Canadian border). Which review accurately evaluates the map and names the exact correction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-instruction", title: "Follow a current to a coast: worked example",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents","steps"],
@@ -1389,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Huge rivers of moving seawater called ocean currents loop steadily around Earth's ocean basins, carrying heat from the tropics toward the poles and chilly polar water back toward the Equator. On a current map, red arrows mark warm currents and blue arrows mark cold currents—and tracing each arrow's direction shows which coasts it warms or cools! In the North Atlantic, the warm Gulf Stream and North Atlantic Current flow northeastward from the Gulf of Mexico past the US East Coast across to Western Europe, keeping British and Norwegian ports remarkably mild and ice-free in winter. Along the US West Coast, the cold California Current flows southward from cool northern waters, bringing crisp summer breezes and coastal fog to San Francisco. Follow the worked example step by step; replay or pause any part before continuing.",
     "Huge rivers of moving seawater called ocean currents loop steadily around Earth's ocean basins, carrying heat from the tropics toward the poles and chilly polar water back toward the Equator. On a current map, red arrows mark warm currents and blue arrows mark cold currents—and tracing each arrow's direction shows which coasts it warms or cools! In the North Atlantic, the warm Gulf Stream and North Atlantic Current flow northeastward from the Gulf of Mexico past the US East Coast across to Western Europe, keeping British and Norwegian ports remarkably mild and ice-free in winter. Along the US West Coast, the cold California Current flows southward from cool northern waters, bringing crisp summer breezes and coastal fog to San Francisco. Listen or read along; use a key word, tap, or card when ready.",
-    "Huge rivers of moving seawater called ocean currents loop steadily around Earth's ocean basins, carrying heat from the tropics toward the poles and chilly polar water back toward the Equator. On a current map, red arrows mark warm currents and blue arrows mark cold currents—and tracing each arrow's direction shows which coasts it warms or cools! In the North Atlantic, the warm Gulf Stream and North Atlantic Current flow northeastward from the Gulf of Mexico past the US East Coast across to Western Europe, keeping British and Norwegian ports remarkably mild and ice-free in winter. Along the US West Coast, the cold California Current flows southward from cool northern waters, bringing crisp summer breezes and coastal fog to San Francisco. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards mirroring the lesson board while reading aloud; no response is required yet. Say: Huge rivers of moving seawater called ocean currents loop steadily around Earth's ocean basins, carrying heat from the tropics toward the poles and chilly polar water back toward the Equator. On a current map, red arrows mark warm currents and blue arrows mark cold currents—and tracing each arrow's direction shows which coasts it warms or cools! In the North Atlantic, the warm Gulf Stream and North Atlantic Current flow northeastward from the Gulf of Mexico past the US East Coast across to Western Europe, keeping British and Norwegian ports remarkably mild and ice-free in winter. Along the US West Coast, the cold California Current flows southward from cool northern waters, bringing crisp summer breezes and coastal fog to San Francisco.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-guided", title: "Follow a current to a coast: guided practice",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents","steps"],
@@ -1401,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Trace the red arrow of the Gulf Stream and North Atlantic Current on a labeled ocean map: it flows northeast from the warm Gulf of Mexico up the US East Coast and crosses to Great Britain and Norway. Compare climate observations at 51°N: London, UK averages 41°F in January (mostly rain), while inland Calgary, Canada at the same 51°N latitude averages 19°F (deep snow). What explains London's milder winters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the red arrow of the Gulf Stream and North Atlantic Current on a labeled ocean map: it flows northeast from the warm Gulf of Mexico up the US East Coast and crosses to Great Britain and Norway. Compare climate observations at 51°N: London, UK averages 41°F in January (mostly rain), while inland Calgary, Canada at the same 51°N latitude averages 19°F (deep snow). What explains London's milder winters? Answer with a single key word, number, tap, or card choice.",
-    "Trace the red arrow of the Gulf Stream and North Atlantic Current on a labeled ocean map: it flows northeast from the warm Gulf of Mexico up the US East Coast and crosses to Great Britain and Norway. Compare climate observations at 51°N: London, UK averages 41°F in January (mostly rain), while inland Calgary, Canada at the same 51°N latitude averages 19°F (deep snow). What explains London's milder winters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, trace the red arrow of the Gulf Stream and North Atlantic Current on a labeled ocean map: it flows northeast from the warm Gulf of Mexico up the US East Coast and crosses to Great Britain and Norway. Compare climate observations at 51°N: London, UK averages 41°F in January (mostly rain), while inland Calgary, Canada at the same 51°N latitude averages 19°F (deep snow). What explains London's milder winters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-independent", title: "Follow a current to a coast: independent check",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents"],
@@ -1413,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "On a Pacific ocean-current map, trace the blue arrow of the cold California Current flowing southward along Oregon and California, and compare summer July average highs: coastal San Francisco (38°N) averages 67°F with frequent fog, while inland Sacramento just 90 miles east averages 92°F. How does tracing the California Current explain San Francisco's cool summers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a Pacific ocean-current map, trace the blue arrow of the cold California Current flowing southward along Oregon and California, and compare summer July average highs: coastal San Francisco (38°N) averages 67°F with frequent fog, while inland Sacramento just 90 miles east averages 92°F. How does tracing the California Current explain San Francisco's cool summers? Answer with a single key word, number, tap, or card choice.",
-    "On a Pacific ocean-current map, trace the blue arrow of the cold California Current flowing southward along Oregon and California, and compare summer July average highs: coastal San Francisco (38°N) averages 67°F with frequent fog, while inland Sacramento just 90 miles east averages 92°F. How does tracing the California Current explain San Francisco's cool summers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, on a Pacific ocean-current map, trace the blue arrow of the cold California Current flowing southward along Oregon and California, and compare summer July average highs: coastal San Francisco (38°N) averages 67°F with frequent fog, while inland Sacramento just 90 miles east averages 92°F. How does tracing the California Current explain San Francisco's cool summers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-match", title: "Follow a current to a coast: sort and match",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents"],
@@ -1430,10 +1217,8 @@ const activities: Activity[] = [
   }, [
     "Match each major ocean current and its flow direction to the coast and climate effect it helps shape. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each major ocean current and its flow direction to the coast and climate effect it helps shape. Tap, slide, or name each matching pair.",
-    "Match each major ocean current and its flow direction to the coast and climate effect it helps shape. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, match each major ocean current and its flow direction to the coast and climate effect it helps shape. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-check", title: "Follow a current to a coast: formative check",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents","rubric-cards"],
@@ -1442,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "Trace the cold Peru (Humboldt) Current moving northward from chilly Antarctic waters along the western coast of South America past Chile and Peru. Because cold ocean water cools overlying air and suppresses heavy raincloud formation, which coastal climate observation matches Peru's shoreline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the cold Peru (Humboldt) Current moving northward from chilly Antarctic waters along the western coast of South America past Chile and Peru. Because cold ocean water cools overlying air and suppresses heavy raincloud formation, which coastal climate observation matches Peru's shoreline? Answer with a single key word, number, tap, or card choice.",
-    "Trace the cold Peru (Humboldt) Current moving northward from chilly Antarctic waters along the western coast of South America past Chile and Peru. Because cold ocean water cools overlying air and suppresses heavy raincloud formation, which coastal climate observation matches Peru's shoreline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, trace the cold Peru (Humboldt) Current moving northward from chilly Antarctic waters along the western coast of South America past Chile and Peru. Because cold ocean water cools overlying air and suppresses heavy raincloud formation, which coastal climate observation matches Peru's shoreline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-reteach", title: "Follow a current to a coast: another way in",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents","steps"],
@@ -1453,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Read an ocean-current map in two tactile moves! Move 1 (Follow the Arrow Tail to Tip): put your finger on the arrow tail—does it come FROM warm equatorial waters (red = warm current) or FROM chilly polar waters (blue = cold current)? Never trace an arrow backwards! Move 2 (Touch the Neighboring Coast): slide your finger off the arrow onto the shoreline it brushes past. Warm red currents deliver milder, often moister air to adjacent coasts (like the Gulf Stream warming Britain), while cold blue currents chill coastal air and often bring cool fog or dry shores (like the California and Peru Currents). Follow the worked example step by step; replay or pause any part before continuing.",
     "Read an ocean-current map in two tactile moves! Move 1 (Follow the Arrow Tail to Tip): put your finger on the arrow tail—does it come FROM warm equatorial waters (red = warm current) or FROM chilly polar waters (blue = cold current)? Never trace an arrow backwards! Move 2 (Touch the Neighboring Coast): slide your finger off the arrow onto the shoreline it brushes past. Warm red currents deliver milder, often moister air to adjacent coasts (like the Gulf Stream warming Britain), while cold blue currents chill coastal air and often bring cool fog or dry shores (like the California and Peru Currents). Listen or read along; use a key word, tap, or card when ready.",
-    "Read an ocean-current map in two tactile moves! Move 1 (Follow the Arrow Tail to Tip): put your finger on the arrow tail—does it come FROM warm equatorial waters (red = warm current) or FROM chilly polar waters (blue = cold current)? Never trace an arrow backwards! Move 2 (Touch the Neighboring Coast): slide your finger off the arrow onto the shoreline it brushes past. Warm red currents deliver milder, often moister air to adjacent coasts (like the Gulf Stream warming Britain), while cold blue currents chill coastal air and often bring cool fog or dry shores (like the California and Peru Currents). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards mirroring the lesson board while reading aloud; no response is required yet. Say: Read an ocean-current map in two tactile moves! Move 1 (Follow the Arrow Tail to Tip): put your finger on the arrow tail—does it come FROM warm equatorial waters (red = warm current) or FROM chilly polar waters (blue = cold current)? Never trace an arrow backwards! Move 2 (Touch the Neighboring Coast): slide your finger off the arrow onto the shoreline it brushes past. Warm red currents deliver milder, often moister air to adjacent coasts (like the Gulf Stream warming Britain), while cold blue currents chill coastal air and often bring cool fog or dry shores (like the California and Peru Currents).",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-transfer", title: "Follow a current to a coast: comparing two Atlantic harbor climates",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1466,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "Compare two North Atlantic ports near 48°N–50°N: St. John's in Newfoundland, Canada sits beside the southward-flowing cold Labrador Current (averaging 24°F in January with spring sea ice offshore), while coastal southwestern England sits beside the northeastward-flowing warm North Atlantic Current (averaging 44°F in January with ice-free harbors). What drives this cross-ocean contrast? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two North Atlantic ports near 48°N–50°N: St. John's in Newfoundland, Canada sits beside the southward-flowing cold Labrador Current (averaging 24°F in January with spring sea ice offshore), while coastal southwestern England sits beside the northeastward-flowing warm North Atlantic Current (averaging 44°F in January with ice-free harbors). What drives this cross-ocean contrast? Answer with a single key word, number, tap, or card choice.",
-    "Compare two North Atlantic ports near 48°N–50°N: St. John's in Newfoundland, Canada sits beside the southward-flowing cold Labrador Current (averaging 24°F in January with spring sea ice offshore), while coastal southwestern England sits beside the northeastward-flowing warm North Atlantic Current (averaging 44°F in January with ice-free harbors). What drives this cross-ocean contrast? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, compare two North Atlantic ports near 48°N–50°N: St. John's in Newfoundland, Canada sits beside the southward-flowing cold Labrador Current (averaging 24°F in January with spring sea ice offshore), while coastal southwestern England sits beside the northeastward-flowing warm North Atlantic Current (averaging 44°F in January with ice-free harbors). What drives this cross-ocean contrast? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-trace-ocean-currents-show", title: "Follow a current to a coast: show what you know",
     skillId: S_aivoGeography5TraceOceanCurrents, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-trace-ocean-currents","rubric-cards","help-cards"],
@@ -1479,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "On a tactile ocean-current map, you trace Arrow 1 (warm Gulf Stream/North Atlantic Current flowing northeast past the US East Coast to Western Europe) and Arrow 2 (cold California Current flowing south along the US West Coast). Which statement accurately matches both currents' directions and coastal observations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a tactile ocean-current map, you trace Arrow 1 (warm Gulf Stream/North Atlantic Current flowing northeast past the US East Coast to Western Europe) and Arrow 2 (cold California Current flowing south along the US West Coast). Which statement accurately matches both currents' directions and coastal observations? Answer with a single key word, number, tap, or card choice.",
-    "On a tactile ocean-current map, you trace Arrow 1 (warm Gulf Stream/North Atlantic Current flowing northeast past the US East Coast to Western Europe) and Arrow 2 (cold California Current flowing south along the US West Coast). Which statement accurately matches both currents' directions and coastal observations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world ocean-current maps with red (warm) and blue (cold) directional arrows, tactile arrow strips, and coastal climate cards on the desk, on a tactile ocean-current map, you trace Arrow 1 (warm Gulf Stream/North Atlantic Current flowing northeast past the US East Coast to Western Europe) and Arrow 2 (cold California Current flowing south along the US West Coast). Which statement accurately matches both currents' directions and coastal observations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-instruction", title: "Track how a cultural practice travels: worked example",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion","steps"],
@@ -1490,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "Cultural diffusion is the spread of a cultural practice—like a style of music, a sport, or an architectural form—from its hearth (place of origin) to new regions across time. Geographers map at least three dated locations AND identify the specific transmission mechanism—such as human migration, live touring, or mass media (radio, vinyl records, television, and internet)—that carried it onward! Trace jazz music as an example: rooted in late-1890s/early-1900s New Orleans, jazz traveled north via African American musicians moving to Chicago and New York during the Great Migration (1915–1930), and then spread globally to Paris and Tokyo (1920s–1950s) through phonograph records, radio broadcasts, and touring bands. Follow the worked example step by step; replay or pause any part before continuing.",
     "Cultural diffusion is the spread of a cultural practice—like a style of music, a sport, or an architectural form—from its hearth (place of origin) to new regions across time. Geographers map at least three dated locations AND identify the specific transmission mechanism—such as human migration, live touring, or mass media (radio, vinyl records, television, and internet)—that carried it onward! Trace jazz music as an example: rooted in late-1890s/early-1900s New Orleans, jazz traveled north via African American musicians moving to Chicago and New York during the Great Migration (1915–1930), and then spread globally to Paris and Tokyo (1920s–1950s) through phonograph records, radio broadcasts, and touring bands. Listen or read along; use a key word, tap, or card when ready.",
-    "Cultural diffusion is the spread of a cultural practice—like a style of music, a sport, or an architectural form—from its hearth (place of origin) to new regions across time. Geographers map at least three dated locations AND identify the specific transmission mechanism—such as human migration, live touring, or mass media (radio, vinyl records, television, and internet)—that carried it onward! Trace jazz music as an example: rooted in late-1890s/early-1900s New Orleans, jazz traveled north via African American musicians moving to Chicago and New York during the Great Migration (1915–1930), and then spread globally to Paris and Tokyo (1920s–1950s) through phonograph records, radio broadcasts, and touring bands. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) mirroring the lesson board while reading aloud; no response is required yet. Say: Cultural diffusion is the spread of a cultural practice—like a style of music, a sport, or an architectural form—from its hearth (place of origin) to new regions across time. Geographers map at least three dated locations AND identify the specific transmission mechanism—such as human migration, live touring, or mass media (radio, vinyl records, television, and internet)—that carried it onward! Trace jazz music as an example: rooted in late-1890s/early-1900s New Orleans, jazz traveled north via African American musicians moving to Chicago and New York during the Great Migration (1915–1930), and then spread globally to Paris and Tokyo (1920s–1950s) through phonograph records, radio broadcasts, and touring bands.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-guided", title: "Track how a cultural practice travels: guided practice",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion","steps"],
@@ -1502,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Trace three dated stops in the diffusion of hip-hop music: (1) 1973—born at block parties in the Bronx, New York; (2) 1980s—spread across the United States to Los Angeles and Atlanta via cassette mixtapes, radio stations, and touring concerts; (3) 1990s–2000s—adopted and blended with local languages in London, Paris, and Seoul via television music channels and internet streaming. Which mechanism accelerated its 1990s–2000s global reach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace three dated stops in the diffusion of hip-hop music: (1) 1973—born at block parties in the Bronx, New York; (2) 1980s—spread across the United States to Los Angeles and Atlanta via cassette mixtapes, radio stations, and touring concerts; (3) 1990s–2000s—adopted and blended with local languages in London, Paris, and Seoul via television music channels and internet streaming. Which mechanism accelerated its 1990s–2000s global reach? Answer with a single key word, number, tap, or card choice.",
-    "Trace three dated stops in the diffusion of hip-hop music: (1) 1973—born at block parties in the Bronx, New York; (2) 1980s—spread across the United States to Los Angeles and Atlanta via cassette mixtapes, radio stations, and touring concerts; (3) 1990s–2000s—adopted and blended with local languages in London, Paris, and Seoul via television music channels and internet streaming. Which mechanism accelerated its 1990s–2000s global reach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, trace three dated stops in the diffusion of hip-hop music: (1) 1973—born at block parties in the Bronx, New York; (2) 1980s—spread across the United States to Los Angeles and Atlanta via cassette mixtapes, radio stations, and touring concerts; (3) 1990s–2000s—adopted and blended with local languages in London, Paris, and Seoul via television music channels and internet streaming. Which mechanism accelerated its 1990s–2000s global reach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-independent", title: "Track how a cultural practice travels: independent check",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion"],
@@ -1514,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "Read a route map for Association Football (soccer): (1) 1863—formal rules codified in London, England; (2) 1880s–1890s—British sailors, railway engineers, and schoolteachers moving for work founded clubs in Buenos Aires, Argentina and Montevideo, Uruguay; (3) 1930–present—international World Cup matches and television broadcasts spread the sport to nearly every nation. How did transmission shift between Stage 2 and Stage 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read a route map for Association Football (soccer): (1) 1863—formal rules codified in London, England; (2) 1880s–1890s—British sailors, railway engineers, and schoolteachers moving for work founded clubs in Buenos Aires, Argentina and Montevideo, Uruguay; (3) 1930–present—international World Cup matches and television broadcasts spread the sport to nearly every nation. How did transmission shift between Stage 2 and Stage 3? Answer with a single key word, number, tap, or card choice.",
-    "Read a route map for Association Football (soccer): (1) 1863—formal rules codified in London, England; (2) 1880s–1890s—British sailors, railway engineers, and schoolteachers moving for work founded clubs in Buenos Aires, Argentina and Montevideo, Uruguay; (3) 1930–present—international World Cup matches and television broadcasts spread the sport to nearly every nation. How did transmission shift between Stage 2 and Stage 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, read a route map for Association Football (soccer): (1) 1863—formal rules codified in London, England; (2) 1880s–1890s—British sailors, railway engineers, and schoolteachers moving for work founded clubs in Buenos Aires, Argentina and Montevideo, Uruguay; (3) 1930–present—international World Cup matches and television broadcasts spread the sport to nearly every nation. How did transmission shift between Stage 2 and Stage 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-match", title: "Track how a cultural practice travels: sort and match",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion"],
@@ -1531,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world example of cultural diffusion to the primary transmission mechanism that carried the practice onward. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world example of cultural diffusion to the primary transmission mechanism that carried the practice onward. Tap, slide, or name each matching pair.",
-    "Match each real-world example of cultural diffusion to the primary transmission mechanism that carried the practice onward. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, match each real-world example of cultural diffusion to the primary transmission mechanism that carried the practice onward. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-check", title: "Track how a cultural practice travels: formative check",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion","rubric-cards"],
@@ -1543,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Trace reggae music across three documented dates: late-1960s Kingston, Jamaica (origin) -> early-1970s London, UK (Jamaican immigrant communities and local record labels) -> late-1970s–1980s North America and Africa (vinyl albums and international concert tours). How did the London stop change the way reggae spread? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace reggae music across three documented dates: late-1960s Kingston, Jamaica (origin) -> early-1970s London, UK (Jamaican immigrant communities and local record labels) -> late-1970s–1980s North America and Africa (vinyl albums and international concert tours). How did the London stop change the way reggae spread? Answer with a single key word, number, tap, or card choice.",
-    "Trace reggae music across three documented dates: late-1960s Kingston, Jamaica (origin) -> early-1970s London, UK (Jamaican immigrant communities and local record labels) -> late-1970s–1980s North America and Africa (vinyl albums and international concert tours). How did the London stop change the way reggae spread? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, trace reggae music across three documented dates: late-1960s Kingston, Jamaica (origin) -> early-1970s London, UK (Jamaican immigrant communities and local record labels) -> late-1970s–1980s North America and Africa (vinyl albums and international concert tours). How did the London stop change the way reggae spread? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-reteach", title: "Track how a cultural practice travels: another way in",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion","steps"],
@@ -1554,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "Track cultural diffusion like mapping a relay race with dated batons! First, pin at least THREE dated locations on your map in time order: Stop 1 (where the practice began), Stop 2 (an intermediate hub), and Stop 3 (a broader regional or global destination). Second, label EVERY connecting arrow with its exact transmission mechanism: did people move permanently (Migration), visit briefly to perform (Touring), or beam sound and video across distances (Media)? Third, notice how a major hub stop—like Chicago for jazz or London for reggae—often speeds up and reshapes how the practice travels next. Follow the worked example step by step; replay or pause any part before continuing.",
     "Track cultural diffusion like mapping a relay race with dated batons! First, pin at least THREE dated locations on your map in time order: Stop 1 (where the practice began), Stop 2 (an intermediate hub), and Stop 3 (a broader regional or global destination). Second, label EVERY connecting arrow with its exact transmission mechanism: did people move permanently (Migration), visit briefly to perform (Touring), or beam sound and video across distances (Media)? Third, notice how a major hub stop—like Chicago for jazz or London for reggae—often speeds up and reshapes how the practice travels next. Listen or read along; use a key word, tap, or card when ready.",
-    "Track cultural diffusion like mapping a relay race with dated batons! First, pin at least THREE dated locations on your map in time order: Stop 1 (where the practice began), Stop 2 (an intermediate hub), and Stop 3 (a broader regional or global destination). Second, label EVERY connecting arrow with its exact transmission mechanism: did people move permanently (Migration), visit briefly to perform (Touring), or beam sound and video across distances (Media)? Third, notice how a major hub stop—like Chicago for jazz or London for reggae—often speeds up and reshapes how the practice travels next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) mirroring the lesson board while reading aloud; no response is required yet. Say: Track cultural diffusion like mapping a relay race with dated batons! First, pin at least THREE dated locations on your map in time order: Stop 1 (where the practice began), Stop 2 (an intermediate hub), and Stop 3 (a broader regional or global destination). Second, label EVERY connecting arrow with its exact transmission mechanism: did people move permanently (Migration), visit briefly to perform (Touring), or beam sound and video across distances (Media)? Third, notice how a major hub stop—like Chicago for jazz or London for reggae—often speeds up and reshapes how the practice travels next.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-transfer", title: "Track how a cultural practice travels: curating a school music-history podcast",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1567,10 +1332,8 @@ const activities: Activity[] = [
   }, [
     "Your class tracks salsa music: (1) early 1900s—Cuban son and Puerto Rican plena rhythms develop in Havana and San Juan; (2) 1940s–1960s—Puerto Rican and Cuban migrants bring these rhythms to New York City neighborhoods where musicians blend them with jazz horns; (3) 1970s–1990s—New York record labels and touring orchestras carry salsa back across Colombia, Venezuela, and worldwide. Which statement tracks all three steps accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class tracks salsa music: (1) early 1900s—Cuban son and Puerto Rican plena rhythms develop in Havana and San Juan; (2) 1940s–1960s—Puerto Rican and Cuban migrants bring these rhythms to New York City neighborhoods where musicians blend them with jazz horns; (3) 1970s–1990s—New York record labels and touring orchestras carry salsa back across Colombia, Venezuela, and worldwide. Which statement tracks all three steps accurately? Answer with a single key word, number, tap, or card choice.",
-    "Your class tracks salsa music: (1) early 1900s—Cuban son and Puerto Rican plena rhythms develop in Havana and San Juan; (2) 1940s–1960s—Puerto Rican and Cuban migrants bring these rhythms to New York City neighborhoods where musicians blend them with jazz horns; (3) 1970s–1990s—New York record labels and touring orchestras carry salsa back across Colombia, Venezuela, and worldwide. Which statement tracks all three steps accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, your class tracks salsa music: (1) early 1900s—Cuban son and Puerto Rican plena rhythms develop in Havana and San Juan; (2) 1940s–1960s—Puerto Rican and Cuban migrants bring these rhythms to New York City neighborhoods where musicians blend them with jazz horns; (3) 1970s–1990s—New York record labels and touring orchestras carry salsa back across Colombia, Venezuela, and worldwide. Which statement tracks all three steps accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-track-cultural-diffusion-show", title: "Track how a cultural practice travels: show what you know",
     skillId: S_aivoGeography5TrackCulturalDiffusion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-track-cultural-diffusion","rubric-cards","help-cards"],
@@ -1580,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "Review a three-stop route card for blue jeans: (1) 1873—Levi Strauss and Jacob Davis patent riveted denim work pants in San Francisco for California miners; (2) 1930s–1950s—Hollywood Western movies and traveling rodeo shows popularize jeans across the entire United States; (3) 1950s–1980s—exported US films, rock-and-roll albums, and international clothing retailers spread jeans across Europe and Japan. Which analysis accurately maps locations and mechanisms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a three-stop route card for blue jeans: (1) 1873—Levi Strauss and Jacob Davis patent riveted denim work pants in San Francisco for California miners; (2) 1930s–1950s—Hollywood Western movies and traveling rodeo shows popularize jeans across the entire United States; (3) 1950s–1980s—exported US films, rock-and-roll albums, and international clothing retailers spread jeans across Europe and Japan. Which analysis accurately maps locations and mechanisms? Answer with a single key word, number, tap, or card choice.",
-    "Review a three-stop route card for blue jeans: (1) 1873—Levi Strauss and Jacob Davis patent riveted denim work pants in San Francisco for California miners; (2) 1930s–1950s—Hollywood Western movies and traveling rodeo shows popularize jeans across the entire United States; (3) 1950s–1980s—exported US films, rock-and-roll albums, and international clothing retailers spread jeans across Europe and Japan. Which analysis accurately maps locations and mechanisms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural-diffusion route maps, dated timeline strips (jazz, hip-hop, soccer, reggae), and mechanism tags (migration, touring, media) on the desk, review a three-stop route card for blue jeans: (1) 1873—Levi Strauss and Jacob Davis patent riveted denim work pants in San Francisco for California miners; (2) 1930s–1950s—Hollywood Western movies and traveling rodeo shows popularize jeans across the entire United States; (3) 1950s–1980s—exported US films, rock-and-roll albums, and international clothing retailers spread jeans across Europe and Japan. Which analysis accurately maps locations and mechanisms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-instruction", title: "Find a location from latitude and longitude: worked example",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude","steps"],
@@ -1591,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "A global coordinate pair—latitude and longitude—lets geographers pinpoint any spot on Earth within a few degrees, just like an address grid wrapped around the planet. Always read and write LATITUDE FIRST (degrees North or South of the 0° Equator, from 0° to 90°), followed by LONGITUDE SECOND (degrees East or West of the 0° Prime Meridian, from 0° to 180°). Remember: latitude lines run horizontally like ladder rungs measuring north-south position, while longitude lines run vertically from pole to pole measuring east-west position. For example, New Orleans lies near 30°N, 90°W (north of the Equator, west of the Prime Meridian), whereas Sydney, Australia lies near 34°S, 151°E (south of the Equator, east of the Prime Meridian). Follow the worked example step by step; replay or pause any part before continuing.",
     "A global coordinate pair—latitude and longitude—lets geographers pinpoint any spot on Earth within a few degrees, just like an address grid wrapped around the planet. Always read and write LATITUDE FIRST (degrees North or South of the 0° Equator, from 0° to 90°), followed by LONGITUDE SECOND (degrees East or West of the 0° Prime Meridian, from 0° to 180°). Remember: latitude lines run horizontally like ladder rungs measuring north-south position, while longitude lines run vertically from pole to pole measuring east-west position. For example, New Orleans lies near 30°N, 90°W (north of the Equator, west of the Prime Meridian), whereas Sydney, Australia lies near 34°S, 151°E (south of the Equator, east of the Prime Meridian). Listen or read along; use a key word, tap, or card when ready.",
-    "A global coordinate pair—latitude and longitude—lets geographers pinpoint any spot on Earth within a few degrees, just like an address grid wrapped around the planet. Always read and write LATITUDE FIRST (degrees North or South of the 0° Equator, from 0° to 90°), followed by LONGITUDE SECOND (degrees East or West of the 0° Prime Meridian, from 0° to 180°). Remember: latitude lines run horizontally like ladder rungs measuring north-south position, while longitude lines run vertically from pole to pole measuring east-west position. For example, New Orleans lies near 30°N, 90°W (north of the Equator, west of the Prime Meridian), whereas Sydney, Australia lies near 34°S, 151°E (south of the Equator, east of the Prime Meridian). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables mirroring the lesson board while reading aloud; no response is required yet. Say: A global coordinate pair—latitude and longitude—lets geographers pinpoint any spot on Earth within a few degrees, just like an address grid wrapped around the planet. Always read and write LATITUDE FIRST (degrees North or South of the 0° Equator, from 0° to 90°), followed by LONGITUDE SECOND (degrees East or West of the 0° Prime Meridian, from 0° to 180°). Remember: latitude lines run horizontally like ladder rungs measuring north-south position, while longitude lines run vertically from pole to pole measuring east-west position. For example, New Orleans lies near 30°N, 90°W (north of the Equator, west of the Prime Meridian), whereas Sydney, Australia lies near 34°S, 151°E (south of the Equator, east of the Prime Meridian).",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-guided", title: "Find a location from latitude and longitude: guided practice",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude","steps"],
@@ -1603,10 +1362,8 @@ const activities: Activity[] = [
   }, [
     "Locate Cairo, Egypt on a world graticule map with 15° grid intervals: Cairo sits right on the 30°N latitude line (north of the Equator) and just past the 30°E longitude line (east of the Prime Meridian), at roughly 30°N, 31°E. Which coordinate pair accurately locates Cairo in proper latitude-first order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Locate Cairo, Egypt on a world graticule map with 15° grid intervals: Cairo sits right on the 30°N latitude line (north of the Equator) and just past the 30°E longitude line (east of the Prime Meridian), at roughly 30°N, 31°E. Which coordinate pair accurately locates Cairo in proper latitude-first order? Answer with a single key word, number, tap, or card choice.",
-    "Locate Cairo, Egypt on a world graticule map with 15° grid intervals: Cairo sits right on the 30°N latitude line (north of the Equator) and just past the 30°E longitude line (east of the Prime Meridian), at roughly 30°N, 31°E. Which coordinate pair accurately locates Cairo in proper latitude-first order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, locate Cairo, Egypt on a world graticule map with 15° grid intervals: Cairo sits right on the 30°N latitude line (north of the Equator) and just past the 30°E longitude line (east of the Prime Meridian), at roughly 30°N, 31°E. Which coordinate pair accurately locates Cairo in proper latitude-first order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-independent", title: "Find a location from latitude and longitude: independent check",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude"],
@@ -1615,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "A coordinate table lists three cities: Denver (40°N, 105°W), Lima (12°S, 77°W), and Tokyo (36°N, 140°E). Which city sits in the Southern and Western Hemispheres, just south of the Equator along western South America? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coordinate table lists three cities: Denver (40°N, 105°W), Lima (12°S, 77°W), and Tokyo (36°N, 140°E). Which city sits in the Southern and Western Hemispheres, just south of the Equator along western South America? Answer with a single key word, number, tap, or card choice.",
-    "A coordinate table lists three cities: Denver (40°N, 105°W), Lima (12°S, 77°W), and Tokyo (36°N, 140°E). Which city sits in the Southern and Western Hemispheres, just south of the Equator along western South America? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, a coordinate table lists three cities: Denver (40°N, 105°W), Lima (12°S, 77°W), and Tokyo (36°N, 140°E). Which city sits in the Southern and Western Hemispheres, just south of the Equator along western South America? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-match", title: "Find a location from latitude and longitude: sort and match",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude"],
@@ -1632,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "Match each latitude-and-longitude coordinate pair to the world city and hemisphere check where it plots on a graticule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each latitude-and-longitude coordinate pair to the world city and hemisphere check where it plots on a graticule. Tap, slide, or name each matching pair.",
-    "Match each latitude-and-longitude coordinate pair to the world city and hemisphere check where it plots on a graticule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, match each latitude-and-longitude coordinate pair to the world city and hemisphere check where it plots on a graticule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-check", title: "Find a location from latitude and longitude: formative check",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude","rubric-cards"],
@@ -1644,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to plot New Orleans (30°N, 90°W) on a world graticule, but accidentally swaps the two numbers and plots 90°N, 30°W. Where did the student's pin actually land, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants to plot New Orleans (30°N, 90°W) on a world graticule, but accidentally swaps the two numbers and plots 90°N, 30°W. Where did the student's pin actually land, and why? Answer with a single key word, number, tap, or card choice.",
-    "A student wants to plot New Orleans (30°N, 90°W) on a world graticule, but accidentally swaps the two numbers and plots 90°N, 30°W. Where did the student's pin actually land, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, a student wants to plot New Orleans (30°N, 90°W) on a world graticule, but accidentally swaps the two numbers and plots 90°N, 30°W. Where did the student's pin actually land, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-reteach", title: "Find a location from latitude and longitude: another way in",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude","steps"],
@@ -1655,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Plot any coordinate without ever mixing up the two numbers using the 'Elevator First, Hallway Second' rule! First number = Latitude (N or S): ride the elevator UP from 0° Equator for N or DOWN for S, stopping right at your latitude line (or estimating between grid lines like 30° and 45°). Second number = Longitude (E or W): walk sideways along that floor—RIGHT of 0° Prime Meridian for E or LEFT for W—until you meet your longitude line. Double-check both compass letters (N/S and E/W) before dropping your pin! Follow the worked example step by step; replay or pause any part before continuing.",
     "Plot any coordinate without ever mixing up the two numbers using the 'Elevator First, Hallway Second' rule! First number = Latitude (N or S): ride the elevator UP from 0° Equator for N or DOWN for S, stopping right at your latitude line (or estimating between grid lines like 30° and 45°). Second number = Longitude (E or W): walk sideways along that floor—RIGHT of 0° Prime Meridian for E or LEFT for W—until you meet your longitude line. Double-check both compass letters (N/S and E/W) before dropping your pin! Listen or read along; use a key word, tap, or card when ready.",
-    "Plot any coordinate without ever mixing up the two numbers using the 'Elevator First, Hallway Second' rule! First number = Latitude (N or S): ride the elevator UP from 0° Equator for N or DOWN for S, stopping right at your latitude line (or estimating between grid lines like 30° and 45°). Second number = Longitude (E or W): walk sideways along that floor—RIGHT of 0° Prime Meridian for E or LEFT for W—until you meet your longitude line. Double-check both compass letters (N/S and E/W) before dropping your pin! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables mirroring the lesson board while reading aloud; no response is required yet. Say: Plot any coordinate without ever mixing up the two numbers using the 'Elevator First, Hallway Second' rule! First number = Latitude (N or S): ride the elevator UP from 0° Equator for N or DOWN for S, stopping right at your latitude line (or estimating between grid lines like 30° and 45°). Second number = Longitude (E or W): walk sideways along that floor—RIGHT of 0° Prime Meridian for E or LEFT for W—until you meet your longitude line. Double-check both compass letters (N/S and E/W) before dropping your pin!",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-transfer", title: "Find a location from latitude and longitude: tracking a research vessel at sea",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1668,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "A marine biology ship radios three weekly checkpoints on a 10°-interval Pacific grid: Week 1 at 20°N, 156°W (near Hawaii); Week 2 at 0°, 140°W (crossing the Equator in the central Pacific); Week 3 at 34°S, 151°E (arriving in Sydney Harbor). Which direction did the vessel generally travel from Week 1 to Week 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A marine biology ship radios three weekly checkpoints on a 10°-interval Pacific grid: Week 1 at 20°N, 156°W (near Hawaii); Week 2 at 0°, 140°W (crossing the Equator in the central Pacific); Week 3 at 34°S, 151°E (arriving in Sydney Harbor). Which direction did the vessel generally travel from Week 1 to Week 3? Answer with a single key word, number, tap, or card choice.",
-    "A marine biology ship radios three weekly checkpoints on a 10°-interval Pacific grid: Week 1 at 20°N, 156°W (near Hawaii); Week 2 at 0°, 140°W (crossing the Equator in the central Pacific); Week 3 at 34°S, 151°E (arriving in Sydney Harbor). Which direction did the vessel generally travel from Week 1 to Week 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, a marine biology ship radios three weekly checkpoints on a 10°-interval Pacific grid: Week 1 at 20°N, 156°W (near Hawaii); Week 2 at 0°, 140°W (crossing the Equator in the central Pacific); Week 3 at 34°S, 151°E (arriving in Sydney Harbor). Which direction did the vessel generally travel from Week 1 to Week 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-use-latitude-longitude-show", title: "Find a location from latitude and longitude: show what you know",
     skillId: S_aivoGeography5UseLatitudeLongitude, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-use-latitude-longitude","rubric-cards","help-cards"],
@@ -1681,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "Plot three coordinates on a world graticule with 15° intervals: Point A (51°N, 0°), Point B (34°S, 18°E), and Point C (0°, 78°W). Which set correctly identifies the hemisphere location and landmark match for all three? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Plot three coordinates on a world graticule with 15° intervals: Point A (51°N, 0°), Point B (34°S, 18°E), and Point C (0°, 78°W). Which set correctly identifies the hemisphere location and landmark match for all three? Answer with a single key word, number, tap, or card choice.",
-    "Plot three coordinates on a world graticule with 15° intervals: Point A (51°N, 0°), Point B (34°S, 18°E), and Point C (0°, 78°W). Which set correctly identifies the hemisphere location and landmark match for all three? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world and regional graticule maps (10° and 15° intervals), tactile grid rulers, and coordinate locator tables on the desk, plot three coordinates on a world graticule with 15° intervals: Point A (51°N, 0°), Point B (34°S, 18°E), and Point C (0°, 78°W). Which set correctly identifies the hemisphere location and landmark match for all three? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-instruction", title: "Weigh the gains and costs of a farm practice: worked example",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts","steps"],
@@ -1692,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "Modern farming practices like irrigation and chemical fertilizers help feed billions of people—yet each practice brings real environmental trade-offs that geographers weigh carefully alongside practical solutions. Irrigation delivers steady water to dry valley crops, turning arid fields into abundant orchards and vegetable farms; however, heavy pumping can lower underground aquifers, shrink downstream rivers, and leave salty mineral crusts in soil as open ditch water evaporates. Similarly, nitrogen and phosphorus fertilizers boost grain harvests per acre, yet heavy rain can wash excess nutrients into streams and bays, triggering algae blooms that drain oxygen needed by fish. Farmers reduce these harms through targeted practices like buried drip irrigation, soil-moisture sensors, soil testing before fertilizing, and grassy buffer strips along creeks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Modern farming practices like irrigation and chemical fertilizers help feed billions of people—yet each practice brings real environmental trade-offs that geographers weigh carefully alongside practical solutions. Irrigation delivers steady water to dry valley crops, turning arid fields into abundant orchards and vegetable farms; however, heavy pumping can lower underground aquifers, shrink downstream rivers, and leave salty mineral crusts in soil as open ditch water evaporates. Similarly, nitrogen and phosphorus fertilizers boost grain harvests per acre, yet heavy rain can wash excess nutrients into streams and bays, triggering algae blooms that drain oxygen needed by fish. Farmers reduce these harms through targeted practices like buried drip irrigation, soil-moisture sensors, soil testing before fertilizing, and grassy buffer strips along creeks. Listen or read along; use a key word, tap, or card when ready.",
-    "Modern farming practices like irrigation and chemical fertilizers help feed billions of people—yet each practice brings real environmental trade-offs that geographers weigh carefully alongside practical solutions. Irrigation delivers steady water to dry valley crops, turning arid fields into abundant orchards and vegetable farms; however, heavy pumping can lower underground aquifers, shrink downstream rivers, and leave salty mineral crusts in soil as open ditch water evaporates. Similarly, nitrogen and phosphorus fertilizers boost grain harvests per acre, yet heavy rain can wash excess nutrients into streams and bays, triggering algae blooms that drain oxygen needed by fish. Farmers reduce these harms through targeted practices like buried drip irrigation, soil-moisture sensors, soil testing before fertilizing, and grassy buffer strips along creeks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards mirroring the lesson board while reading aloud; no response is required yet. Say: Modern farming practices like irrigation and chemical fertilizers help feed billions of people—yet each practice brings real environmental trade-offs that geographers weigh carefully alongside practical solutions. Irrigation delivers steady water to dry valley crops, turning arid fields into abundant orchards and vegetable farms; however, heavy pumping can lower underground aquifers, shrink downstream rivers, and leave salty mineral crusts in soil as open ditch water evaporates. Similarly, nitrogen and phosphorus fertilizers boost grain harvests per acre, yet heavy rain can wash excess nutrients into streams and bays, triggering algae blooms that drain oxygen needed by fish. Farmers reduce these harms through targeted practices like buried drip irrigation, soil-moisture sensors, soil testing before fertilizing, and grassy buffer strips along creeks.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-guided", title: "Weigh the gains and costs of a farm practice: guided practice",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts","steps"],
@@ -1704,10 +1447,8 @@ const activities: Activity[] = [
   }, [
     "Read a case study of an arid valley using open flood-ditch irrigation: Crops yield three times more lettuce and melons per acre, yet local well levels dropped 40 feet over twenty years and white salt buildup is reducing yields on lower plots. Which summary accurately weighs a benefit, an environmental cost, and one feasible harm-reduction method? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read a case study of an arid valley using open flood-ditch irrigation: Crops yield three times more lettuce and melons per acre, yet local well levels dropped 40 feet over twenty years and white salt buildup is reducing yields on lower plots. Which summary accurately weighs a benefit, an environmental cost, and one feasible harm-reduction method? Answer with a single key word, number, tap, or card choice.",
-    "Read a case study of an arid valley using open flood-ditch irrigation: Crops yield three times more lettuce and melons per acre, yet local well levels dropped 40 feet over twenty years and white salt buildup is reducing yields on lower plots. Which summary accurately weighs a benefit, an environmental cost, and one feasible harm-reduction method? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, read a case study of an arid valley using open flood-ditch irrigation: Crops yield three times more lettuce and melons per acre, yet local well levels dropped 40 feet over twenty years and white salt buildup is reducing yields on lower plots. Which summary accurately weighs a benefit, an environmental cost, and one feasible harm-reduction method? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-independent", title: "Weigh the gains and costs of a farm practice: independent check",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts"],
@@ -1716,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "In a Midwest watershed, corn farmers spread heavy doses of nitrogen fertilizer before spring storms. Harvest bushels per acre climbed strongly, yet summer monitoring in the downstream bay recorded massive green algae blooms and low-oxygen zones harming crabs and fish. Which feasible farming practice reduces this off-site water cost while keeping fields productive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a Midwest watershed, corn farmers spread heavy doses of nitrogen fertilizer before spring storms. Harvest bushels per acre climbed strongly, yet summer monitoring in the downstream bay recorded massive green algae blooms and low-oxygen zones harming crabs and fish. Which feasible farming practice reduces this off-site water cost while keeping fields productive? Answer with a single key word, number, tap, or card choice.",
-    "In a Midwest watershed, corn farmers spread heavy doses of nitrogen fertilizer before spring storms. Harvest bushels per acre climbed strongly, yet summer monitoring in the downstream bay recorded massive green algae blooms and low-oxygen zones harming crabs and fish. Which feasible farming practice reduces this off-site water cost while keeping fields productive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, in a Midwest watershed, corn farmers spread heavy doses of nitrogen fertilizer before spring storms. Harvest bushels per acre climbed strongly, yet summer monitoring in the downstream bay recorded massive green algae blooms and low-oxygen zones harming crabs and fish. Which feasible farming practice reduces this off-site water cost while keeping fields productive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-match", title: "Weigh the gains and costs of a farm practice: sort and match",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts"],
@@ -1733,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Match each irrigation or fertilizer case detail to whether it represents a crop benefit, an environmental cost, or a harm-reduction practice. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each irrigation or fertilizer case detail to whether it represents a crop benefit, an environmental cost, or a harm-reduction practice. Tap, slide, or name each matching pair.",
-    "Match each irrigation or fertilizer case detail to whether it represents a crop benefit, an environmental cost, or a harm-reduction practice. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, match each irrigation or fertilizer case detail to whether it represents a crop benefit, an environmental cost, or a harm-reduction practice. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-check", title: "Weigh the gains and costs of a farm practice: formative check",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts","rubric-cards"],
@@ -1745,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "A farm switches from overhead spray sprinklers running at hot midday to low-pressure drip lines guided by soil-moisture sensors. Why does this switch reduce environmental costs without sacrificing crop harvests? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A farm switches from overhead spray sprinklers running at hot midday to low-pressure drip lines guided by soil-moisture sensors. Why does this switch reduce environmental costs without sacrificing crop harvests? Answer with a single key word, number, tap, or card choice.",
-    "A farm switches from overhead spray sprinklers running at hot midday to low-pressure drip lines guided by soil-moisture sensors. Why does this switch reduce environmental costs without sacrificing crop harvests? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, a farm switches from overhead spray sprinklers running at hot midday to low-pressure drip lines guided by soil-moisture sensors. Why does this switch reduce environmental costs without sacrificing crop harvests? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-reteach", title: "Weigh the gains and costs of a farm practice: another way in",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts","steps"],
@@ -1756,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Weigh any farm practice cleanly using a three-column balance chart: Gain (+), Cost (-), and Smart Fix (✓). In Column 1 (Gain), write what the practice adds to food production—more bushels per acre or steady harvests in dry weather. In Column 2 (Cost), trace ONE real side effect on nearby soil, groundwater, or downstream creeks—like shrinking aquifers, salty soil, or nutrient runoff causing algae blooms. In Column 3 (Smart Fix), choose a realistic change farmers actually use—like drip lines, soil testing, cover crops, or creekside buffer strips—that keeps food growing while cutting the harm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Weigh any farm practice cleanly using a three-column balance chart: Gain (+), Cost (-), and Smart Fix (✓). In Column 1 (Gain), write what the practice adds to food production—more bushels per acre or steady harvests in dry weather. In Column 2 (Cost), trace ONE real side effect on nearby soil, groundwater, or downstream creeks—like shrinking aquifers, salty soil, or nutrient runoff causing algae blooms. In Column 3 (Smart Fix), choose a realistic change farmers actually use—like drip lines, soil testing, cover crops, or creekside buffer strips—that keeps food growing while cutting the harm. Listen or read along; use a key word, tap, or card when ready.",
-    "Weigh any farm practice cleanly using a three-column balance chart: Gain (+), Cost (-), and Smart Fix (✓). In Column 1 (Gain), write what the practice adds to food production—more bushels per acre or steady harvests in dry weather. In Column 2 (Cost), trace ONE real side effect on nearby soil, groundwater, or downstream creeks—like shrinking aquifers, salty soil, or nutrient runoff causing algae blooms. In Column 3 (Smart Fix), choose a realistic change farmers actually use—like drip lines, soil testing, cover crops, or creekside buffer strips—that keeps food growing while cutting the harm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards mirroring the lesson board while reading aloud; no response is required yet. Say: Weigh any farm practice cleanly using a three-column balance chart: Gain (+), Cost (-), and Smart Fix (✓). In Column 1 (Gain), write what the practice adds to food production—more bushels per acre or steady harvests in dry weather. In Column 2 (Cost), trace ONE real side effect on nearby soil, groundwater, or downstream creeks—like shrinking aquifers, salty soil, or nutrient runoff causing algae blooms. In Column 3 (Smart Fix), choose a realistic change farmers actually use—like drip lines, soil testing, cover crops, or creekside buffer strips—that keeps food growing while cutting the harm.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-transfer", title: "Weigh the gains and costs of a farm practice: advising a watershed stewardship council",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g5-transfer","band:3-5"],
@@ -1769,10 +1502,8 @@ const activities: Activity[] = [
   }, [
     "A county agricultural report shows hillside berry farms rely on spring fertilizer for high berry yields, yet rain is washing phosphorus down sloped rows into Trout Lake, clouding the water with algae. Council members want a plan that protects both local berry harvests and Trout Lake. Which recommendation balances both goals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county agricultural report shows hillside berry farms rely on spring fertilizer for high berry yields, yet rain is washing phosphorus down sloped rows into Trout Lake, clouding the water with algae. Council members want a plan that protects both local berry harvests and Trout Lake. Which recommendation balances both goals? Answer with a single key word, number, tap, or card choice.",
-    "A county agricultural report shows hillside berry farms rely on spring fertilizer for high berry yields, yet rain is washing phosphorus down sloped rows into Trout Lake, clouding the water with algae. Council members want a plan that protects both local berry harvests and Trout Lake. Which recommendation balances both goals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, a county agricultural report shows hillside berry farms rely on spring fertilizer for high berry yields, yet rain is washing phosphorus down sloped rows into Trout Lake, clouding the water with algae. Council members want a plan that protects both local berry harvests and Trout Lake. Which recommendation balances both goals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
-  remActivity({
+  ], "3-5", "geography-g5", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g5-aivo-geography-5-weigh-farming-impacts-show", title: "Weigh the gains and costs of a farm practice: show what you know",
     skillId: S_aivoGeography5WeighFarmingImpacts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-5-weigh-farming-impacts","rubric-cards","help-cards"],
@@ -1782,9 +1513,7 @@ const activities: Activity[] = [
   }, [
     "Evaluate an irrigation case on the dry High Plains: Center-pivot groundwater irrigation transformed semi-arid ranchland into major corn and wheat production, yet the underlying Ogallala Aquifer is dropping much faster than rainfall refills it. Which response connects the crop benefit, documented environmental cost, and a feasible harm-reduction strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate an irrigation case on the dry High Plains: Center-pivot groundwater irrigation transformed semi-arid ranchland into major corn and wheat production, yet the underlying Ogallala Aquifer is dropping much faster than rainfall refills it. Which response connects the crop benefit, documented environmental cost, and a feasible harm-reduction strategy? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate an irrigation case on the dry High Plains: Center-pivot groundwater irrigation transformed semi-arid ranchland into major corn and wheat production, yet the underlying Ogallala Aquifer is dropping much faster than rainfall refills it. Which response connects the crop benefit, documented environmental cost, and a feasible harm-reduction strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful irrigation and fertilizer case-study diagrams, benefit-cost-solution tables, and watershed runoff cards on the desk, evaluate an irrigation case on the dry High Plains: Center-pivot groundwater irrigation transformed semi-arid ranchland into major corn and wheat production, yet the underlying Ogallala Aquifer is dropping much faster than rainfall refills it. Which response connects the crop benefit, documented environmental cost, and a feasible harm-reduction strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g5"),
+  ], "3-5", "geography-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1804,7 +1533,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 5 · Skill Lessons · Fall 2026", "3-5", "Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos; dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables; matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 5 · Skill Lessons · Fall 2026", "3-5", "Earth-process diagram cards, local-gain/loss sorting mats, sediment-flow arrows, and landform case photos; dated immigration-wave maps, port arrival charts, primary-source letters, and two-wave comparison tables; matched world-region fact tables, climate-and-elevation maps, and regional living-pattern cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

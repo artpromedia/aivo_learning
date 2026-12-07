@@ -24,10 +24,13 @@ export async function readDiscoveryRelease(db: DiscoveryReader, tenantId: string
   return row as DiscoveryRelease;
 }
 
-export function sessionMatchesRelease(release: DiscoveryRelease, row: { sessionData: unknown }): boolean {
+export function sessionMatchesRelease(release: DiscoveryRelease, row: { sessionData: unknown; profileRevisionId?: string | null }): boolean {
   if (!release.managed) return true;
-  const data = row.sessionData as { lessonShell?: { governingProfileRevisionId?: string } } | null;
-  return release.active_revision_id !== null && data?.lessonShell?.governingProfileRevisionId === release.active_revision_id;
+  const data = row.sessionData as { format?: string; studio?: unknown; lessonShell?: { governingProfileRevisionId?: string } } | null;
+  const revision = data?.format === "LESSON_STUDIO_V1" && data.studio
+    ? row.profileRevisionId
+    : data?.lessonShell?.governingProfileRevisionId;
+  return release.active_revision_id !== null && revision === release.active_revision_id;
 }
 
 /* ------------------------- Learner surface hold ------------------------- */

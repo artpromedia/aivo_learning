@@ -21,7 +21,8 @@
 #
 # A teaching studio replaces the step's controls and its button row ends the
 # column the same way (helpers/drive-teaching-studio.yaml), so its controls
-# settle here too.
+# settle here too, as does a generated Studio task's Send
+# (helpers/drive-generated-studio.yaml).
 appId: com.aivo.mobile
 ---
 - runFlow:
@@ -33,12 +34,12 @@ appId: com.aivo.mobile
       - runFlow:
           when:
             visible:
-              id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
+              id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
           commands:
             - repeat:
                 while:
                   visible:
-                    id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
+                    id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
                     below:
                       id: "lesson-support-fab-slot"
                 times: 8
@@ -52,6 +53,6 @@ appId: com.aivo.mobile
                 end: "97%, 45%"
                 duration: 1500
             - assertNotVisible:
-                id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
+                id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done|studio-send)"
                 below:
                   id: "lesson-support-fab-slot"

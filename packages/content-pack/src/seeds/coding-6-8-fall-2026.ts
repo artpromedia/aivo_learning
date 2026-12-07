@@ -44,7 +44,7 @@
  * authored variant; inline-SVG checksums are computed at seal time.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 168'><rect x='100' y='4' width='100' height='24' rx='5' fill='#2a4d8f'/><text x='150' y='21' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif'>ClubHub</text><path d='M150 28 V36 M77 36 H223 M77 36 V44 M223 36 V44 M150 36 V102 M77 102 H223 M77 102 V108 M223 102 V108' stroke='#555' stroke-width='2' fill='none'/><g fill='#eef3fb' stroke='#2a4d8f' stroke-width='1.5'><rect x='8' y='44' width='138' height='54' rx='5'/><rect x='154' y='44' width='138' height='54' rx='5'/><rect x='8' y='108' width='138' height='54' rx='5'/><rect x='154' y='108' width='138' height='54' rx='5'/></g><g font-family='sans-serif' font-size='8.5' fill='#1b2b4a'><text x='16' y='59' font-size='10' font-weight='bold'>1 getRequest</text><text x='16' y='75'>in: form answers</text><text x='16' y='90'>out: name, grade, club</text><text x='162' y='59' font-size='10' font-weight='bold'>2 checkSpace</text><text x='162' y='75'>in: club</text><text x='162' y='90'>out: true or false</text><text x='16' y='123' font-size='10' font-weight='bold'>3 addMember</text><text x='16' y='139'>in: name, club</text><text x='16' y='154'>out: roster, spotsLeft - 1</text><text x='162' y='123' font-size='10' font-weight='bold'>4 printRoster</text><text x='162' y='139'>in: club</text><text x='162' y='154'>out: list for the advisor</text></g></svg>`;
 
@@ -1002,7 +1002,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

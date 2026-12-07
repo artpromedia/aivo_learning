@@ -261,12 +261,15 @@ export async function advanceFamilyDeletion(
     }
     if (review) {
       await wait("processing", review);
+      // The function decides which records it dates: a family record, or an
+      // unknown-context one it places as family (0501: a B2C_FAMILY tenant, no
+      // school, no active enrollment). A school record is left alone.
       await tx.execute(sql`SELECT public.aivo_safety_record_account_closed(s.subject_id)
         FROM ${familyDeletionSubjects} s JOIN learners l ON l.id=s.subject_id
         WHERE s.request_id=${id}::uuid AND s.subject_type='learner' AND s.disposition='erase'
           AND l.tenant_id=${tenantId}::uuid AND l.parent_id=${userId}::uuid
           AND EXISTS (SELECT 1 FROM ${learnerAdultAlerts} a WHERE a.learner_id=l.id AND a.tenant_id=l.tenant_id
-            AND a.reason='safety_concern' AND a.service_context='family' AND a.account_closed_at IS NULL)`);
+            AND a.reason='safety_concern' AND a.account_closed_at IS NULL)`);
       return true;
     }
     const [objects] = rows(

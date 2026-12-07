@@ -30,7 +30,7 @@ from typing import Any
 
 logger = logging.getLogger("mastery-svc.skill_registry")
 
-_state: dict[str, Any] = {"ids": None, "path": None}
+_state: dict[str, Any] = {"ids": None, "path": None, "reading_components": {}}
 
 _CATALOGUE_REL = Path("packages") / "skill-graphs" / "data" / "catalogue.generated.json"
 
@@ -81,6 +81,11 @@ def _known_ids() -> frozenset[str] | None:
     try:
         doc = json.loads(path.read_text())
         ids = frozenset(normalize_skill_id(s["id"]) for s in doc["skills"])
+        components = {
+            normalize_skill_id(skill["id"]): _READING_SUBDOMAINS[skill["subDomain"]]
+            for skill in doc["skills"]
+            if skill.get("subject") == "reading" and skill.get("subDomain") in _READING_SUBDOMAINS
+        }
     except Exception as exc:
         logger.error(
             json.dumps(
@@ -90,7 +95,23 @@ def _known_ids() -> frozenset[str] | None:
         return None
     _state["ids"] = ids
     _state["path"] = str(path)
+    _state["reading_components"] = components
     return ids
+
+
+_READING_SUBDOMAINS = {
+    "phonics-word-recognition": "decoding",
+    "literature": "comprehension",
+    "informational-text": "comprehension",
+}
+
+
+def reading_component(skill_id: str) -> str | None:
+    """Use the catalogue's explicit domains. Leave generic reading, fluency,
+    and phonological awareness outside these two measures."""
+    if _known_ids() is None:
+        return None
+    return _state["reading_components"].get(normalize_skill_id(skill_id))
 
 
 class UnknownSkillId(Exception):
@@ -129,3 +150,4 @@ def check_new_skill(skill_id: str) -> str:
 def _reset_for_tests() -> None:
     _state["ids"] = None
     _state["path"] = None
+    _state["reading_components"] = {}

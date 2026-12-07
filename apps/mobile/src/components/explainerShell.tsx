@@ -1,20 +1,22 @@
 /**
  * Personalized Lesson Explainer, native renderer (ADR 0017; design
- * §8–§9 phone/tablet, §14 states, §22 approved copy).
+ * §8–§9 phone/tablet, §14 states, §22 approved copy; AG2 / EX6).
  *
  * Same behavioural contract as the web ExplainerCard, on the canonical
  * runtime: the server owns the storyboard + ledger (via the shared
  * useLessonSession slice); this file only renders one honest presentation
- * per state. Narration is expo-speech through @mobile/speak (the platform
- * TTS path, no media dependency, no autoplay: audio starts only from the
- * Watch tap). Captions default on. "Start lesson" stays OUTSIDE the card
- * (the WelcomeCard actions below it), so the lesson is always one action
- * away in every state. Switch scanning reaches every control via
- * ScanTarget; the seek surface is a platform-adjustable element
- * (increment/decrement seeks ±5s).
+ * per state. When a ready encoded MP4 rendition is present and the device
+ * is online, ExplainerVideoPlayerNative plays it via `expo-video` with
+ * WebVTT captions on by default and the same 48 dp ScanTarget / switch-access
+ * controls. Whenever the rendition is absent, fails, or the device is offline,
+ * ExplainerPlayerNative plays the timed storyboard with expo-speech through
+ * @mobile/speak. No autoplay audio: playback starts only from the Watch tap.
+ * "Start lesson" stays OUTSIDE the card (the WelcomeCard actions below it),
+ * so the lesson is always one action away in every state.
  */
 import * as React from "react";
 import { AccessibilityInfo, View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { useNetworkState } from "expo-network";
 import { Text } from "./ApprovedType";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import {
@@ -26,12 +28,15 @@ import {
   type ExplainerScene,
   type ExplainerScript,
 } from "@aivo/lesson-media";
+import { explainerMediaHref } from "@/lib/api/profile-visibility";
 import { C, colorWithAlpha, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { pickCaptionsRendition, pickPlayableVideoRendition } from "@mobile/lib/webvtt";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { DirArrow } from "@mobile/components/DirArrow";
+import { ExplainerVideoPlayerNative } from "./ExplainerVideoPlayerNative";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
@@ -53,7 +58,34 @@ export interface ExplainerCardNativeProps {
 export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   const { explainer, view, tutor, onBegin, onSkip, onReplay, onEvent } = props;
   const t = useTranslations("learner.lesson.explainer");
+  const { isConnected, isInternetReachable } = useNetworkState();
+  const isOffline = isConnected === false || isInternetReachable === false;
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
+  const [videoFailed, setVideoFailed] = React.useState(false);
+  const offlineFallbackLoggedRef = React.useRef<string | null>(null);
+  // P1: preserve learner pause state and playhead across network or error
+  // switches between native video and storyboard, so audio never restarts
+  // after a learner pauses.
+  const playbackSnapshotRef = React.useRef<{ playing: boolean; playheadMs: number }>({
+    playing: true,
+    playheadMs: 0,
+  });
+
+  React.useEffect(() => {
+    setVideoFailed(false);
+    offlineFallbackLoggedRef.current = null;
+    playbackSnapshotRef.current = { playing: true, playheadMs: 0 };
+  }, [explainer.explainerId]);
+
+  React.useEffect(() => {
+    if (view !== "playing") {
+      playbackSnapshotRef.current = { playing: true, playheadMs: 0 };
+    }
+  }, [view]);
+
+  const handlePlaybackStateChange = React.useCallback((nextPlaying: boolean, nextPlayheadMs: number) => {
+    playbackSnapshotRef.current = { playing: nextPlaying, playheadMs: nextPlayheadMs };
+  }, []);
 
   const shownRef = React.useRef(false);
   React.useEffect(() => {
@@ -62,6 +94,25 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
       onEvent("explainer_shown", { status: explainer.status });
     }
   }, [view, explainer.status, onEvent]);
+
+  const readyVideoCandidate =
+    explainer.render?.status === "ready" &&
+    explainer.playbackMode !== "storyboard_client_tts" &&
+    !explainer.fallbackReason
+      ? pickPlayableVideoRendition(explainer.media)
+      : null;
+
+  React.useEffect(() => {
+    if (
+      view === "playing" &&
+      isOffline &&
+      readyVideoCandidate &&
+      offlineFallbackLoggedRef.current !== explainer.explainerId
+    ) {
+      offlineFallbackLoggedRef.current = explainer.explainerId;
+      onEvent("explainer_fallback_used", { fallbackKind: "storyboard_client_tts", cause: "offline" });
+    }
+  }, [view, isOffline, readyVideoCandidate, explainer.explainerId, onEvent]);
 
   if (view === "hidden") return null;
   const script = explainer.script;
@@ -118,9 +169,44 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   // moved there, not duplicated here, so it is visible in every player state
   // and reports the state it was actually pressed in.
   if (view === "playing") {
+    const readyVideo = !isOffline && !videoFailed ? readyVideoCandidate : null;
+    const videoUrl = readyVideo ? explainerMediaHref(readyVideo.endpoint) : null;
+    const captionsRendition = readyVideo ? pickCaptionsRendition(explainer.media) : null;
+    const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
+    const { playing: resumePlaying, playheadMs: resumePlayheadMs } = playbackSnapshotRef.current;
+
     return (
-      <View style={[s.card, { backgroundColor: tutor.tint, borderColor: tutor.border }]}>
-        <ExplainerPlayerNative {...props} script={script} />
+      <View
+        testID="explainer-playing-surface"
+        style={[s.card, { backgroundColor: tutor.tint, borderColor: tutor.border }]}
+      >
+        {videoUrl ? (
+          <ExplainerVideoPlayerNativeWrapper
+            {...props}
+            script={script}
+            videoUrl={videoUrl}
+            captionsUrl={captionsUrl}
+            durationMs={readyVideo?.durationMs ?? script.totalDurationMs}
+            initialPlaying={resumePlaying}
+            initialPlayheadMs={resumePlayheadMs}
+            onPlaybackStateChange={handlePlaybackStateChange}
+            onVideoError={() => {
+              setVideoFailed(true);
+              onEvent("explainer_fallback_used", {
+                fallbackKind: "storyboard_client_tts",
+                cause: "video_error",
+              });
+            }}
+          />
+        ) : (
+          <ExplainerPlayerNative
+            {...props}
+            script={script}
+            initialPlaying={resumePlaying}
+            initialPlayheadMs={resumePlayheadMs}
+            onPlaybackStateChange={handlePlaybackStateChange}
+          />
+        )}
       </View>
     );
   }
@@ -227,28 +313,105 @@ function useOsReducedMotion(): boolean {
   return reduced;
 }
 
+function ExplainerVideoPlayerNativeWrapper({
+  script,
+  tutor,
+  largeText,
+  reducedMotion: reducedMotionPref,
+  tablet,
+  videoUrl,
+  captionsUrl,
+  durationMs,
+  initialPlaying,
+  initialPlayheadMs,
+  onPlaybackStateChange,
+  onComplete,
+  onSkip,
+  onEvent,
+  onVideoError,
+}: ExplainerCardNativeProps & {
+  script: ExplainerScript;
+  videoUrl: string;
+  captionsUrl: string | null;
+  durationMs: number;
+  initialPlaying: boolean;
+  initialPlayheadMs: number;
+  onPlaybackStateChange: (playing: boolean, playheadMs: number) => void;
+  onVideoError: () => void;
+}) {
+  const t = useTranslations("learner.lesson.explainer");
+  const reducedMotion = useOsReducedMotion() || reducedMotionPref;
+  const fallbackCues = React.useMemo(
+    () => globalCues(script).map((c) => ({ startMs: c.startMs, endMs: c.endMs, text: c.text })),
+    [script],
+  );
+  const chapters = React.useMemo(() => {
+    let offset = 0;
+    return script.scenes.map((entry) => {
+      const startMs = offset;
+      offset += entry.durationMs;
+      return { id: entry.id, label: entry.label, startMs };
+    });
+  }, [script]);
+
+  return (
+    <ExplainerVideoPlayerNative
+      videoUrl={videoUrl}
+      captionsUrl={captionsUrl}
+      durationMs={durationMs}
+      accentColor={tutor.color}
+      accentTint={tutor.tint}
+      accentBorder={tutor.border}
+      a11yPlayerLabel={t("a11yPlayer", { tutor: tutor.name })}
+      largeText={largeText}
+      reducedMotion={reducedMotion}
+      tablet={tablet}
+      autoStart={initialPlaying}
+      initialPlayheadMs={initialPlayheadMs}
+      onPlaybackStateChange={onPlaybackStateChange}
+      fallbackCues={fallbackCues}
+      chapters={chapters}
+      transcript={script.transcript}
+      onComplete={onComplete}
+      onSkip={onSkip}
+      onEvent={onEvent}
+      onError={onVideoError}
+    />
+  );
+}
+
 function ExplainerPlayerNative({
   script,
   tutor,
   largeText,
   reducedMotion: reducedMotionPref,
   tablet,
+  initialPlaying = true,
+  initialPlayheadMs = 0,
+  onPlaybackStateChange,
   onComplete,
   onSkip,
   onEvent,
-}: ExplainerCardNativeProps & { script: ExplainerScript }) {
+}: ExplainerCardNativeProps & {
+  script: ExplainerScript;
+  initialPlaying?: boolean;
+  initialPlayheadMs?: number;
+  onPlaybackStateChange?: (playing: boolean, playheadMs: number) => void;
+}) {
   const t = useTranslations("learner.lesson.explainer");
   const { width } = useWindowDimensions();
   const reducedMotion = useOsReducedMotion() || reducedMotionPref;
-  const [playing, setPlaying] = React.useState(true);
-  const [playheadMs, setPlayheadMs] = React.useState(0);
+  const total = script.totalDurationMs;
+  const maxInitialMs = total > 1000 ? total - 1000 : Math.max(0, total - 1);
+  const clampedInitialMs = total > 0 ? Math.max(0, Math.min(maxInitialMs, initialPlayheadMs)) : 0;
+  const [playing, setPlaying] = React.useState(initialPlaying);
+  const [playheadMs, setPlayheadMs] = React.useState(clampedInitialMs);
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
   const cues = React.useMemo(() => globalCues(script), [script]);
-  const total = script.totalDurationMs;
   const scene = sceneAt(script, playheadMs);
   const activeCue = cueAt(cues, playheadMs);
 
@@ -256,9 +419,14 @@ function ExplainerPlayerNative({
   const lastTickRef = React.useRef<number | null>(null);
   const playingRef = React.useRef(playing);
   playingRef.current = playing;
+  const playheadMsRef = React.useRef(playheadMs);
+  playheadMsRef.current = playheadMs;
   const speedRef = React.useRef(speed);
   speedRef.current = speed;
   const doneRef = React.useRef(false);
+  const onPlaybackStateChangeRef = React.useRef(onPlaybackStateChange);
+  onPlaybackStateChangeRef.current = onPlaybackStateChange;
+
   React.useEffect(() => {
     const timer = setInterval(() => {
       if (!playingRef.current || doneRef.current) {
@@ -268,7 +436,11 @@ function ExplainerPlayerNative({
       const now = Date.now();
       const dt = lastTickRef.current == null ? 100 : Math.min(500, now - lastTickRef.current);
       lastTickRef.current = now;
-      setPlayheadMs((ms) => Math.min(total, ms + dt * speedRef.current));
+      setPlayheadMs((ms) => {
+        const nextMs = Math.min(total, ms + dt * speedRef.current);
+        onPlaybackStateChangeRef.current?.(playingRef.current, nextMs);
+        return nextMs;
+      });
     }, 100);
     return () => clearInterval(timer);
   }, [total]);
@@ -276,14 +448,15 @@ function ExplainerPlayerNative({
   const captionsOnRef = React.useRef(captionsOn);
   captionsOnRef.current = captionsOn;
   React.useEffect(() => {
-    if (done || playheadMs < total) return;
+    if (done || total <= 0 || !playing || playheadMs < total) return;
     doneRef.current = true;
     setDone(true);
     setPlaying(false);
     stopSpeaking();
+    onPlaybackStateChangeRef.current?.(false, total);
     onComplete({ watchedPct: 100, speedUsed: speedRef.current, captionsOn: captionsOnRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playheadMs, total, done]);
+  }, [playheadMs, total, done, playing]);
 
   // One utterance per cue; leaving the screen stops narration (the caller
   // unmounts this player and TutorStage stops speech on unmount too).
@@ -302,6 +475,7 @@ function ExplainerPlayerNative({
     (ms: number, kind?: "replay10") => {
       const clamped = Math.max(0, Math.min(total, ms));
       setPlayheadMs(clamped);
+      onPlaybackStateChangeRef.current?.(playingRef.current, clamped);
       spokenRef.current = null;
       stopSpeaking();
       if (clamped < total && doneRef.current) {
@@ -317,12 +491,13 @@ function ExplainerPlayerNative({
     setPlaying((was) => {
       const next = !was;
       if (!next) stopSpeaking();
+      onPlaybackStateChangeRef.current?.(next, playheadMsRef.current);
       onEvent(next ? "explainer_played" : "explainer_paused", {
-        positionBucket: Math.floor(playheadMs / 5000) * 5,
+        positionBucket: Math.floor(playheadMsRef.current / 5000) * 5,
       });
       return next;
     });
-  }, [onEvent, playheadMs]);
+  }, [onEvent]);
 
   const cycleSpeed = React.useCallback(() => {
     setSpeed((current) => {

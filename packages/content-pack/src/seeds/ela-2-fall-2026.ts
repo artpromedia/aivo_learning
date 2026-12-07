@@ -17,7 +17,7 @@
  * authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const UMBRELLA_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 160'><path d='M110 20 C60 20 30 55 25 80 L195 80 C190 55 160 20 110 20 Z' fill='#e74c3c' stroke='#922' stroke-width='3'/><line x1='110' y1='80' x2='110' y2='140' stroke='#555' stroke-width='5'/><path d='M110 140 q0 12 -14 12' fill='none' stroke='#555' stroke-width='5'/><text x='110' y='60' font-size='18' fill='#fff' text-anchor='middle' font-family='sans-serif'>MAIN IDEA</text><g fill='#3498db'><ellipse cx='45' cy='115' rx='9' ry='13'/><ellipse cx='110' cy='105' rx='9' ry='13'/><ellipse cx='175' cy='115' rx='9' ry='13'/></g><g font-size='9' fill='#036' text-anchor='middle' font-family='sans-serif'><text x='45' y='142'>detail</text><text x='110' y='132'>detail</text><text x='175' y='142'>detail</text></g></svg>`;
 const BEAVER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120'><rect x='0' y='80' width='220' height='40' fill='#7ec8e3'/><ellipse cx='70' cy='75' rx='34' ry='22' fill='#8b5a2b'/><circle cx='103' cy='62' r='14' fill='#8b5a2b'/><circle cx='108' cy='58' r='2.5' fill='#222'/><rect x='111' y='66' width='6' height='7' rx='1' fill='#fff'/><ellipse cx='30' cy='82' rx='16' ry='8' fill='#5c3317'/><g stroke='#5c3317' stroke-width='6' stroke-linecap='round'><line x1='140' y1='96' x2='190' y2='70'/><line x1='145' y1='104' x2='200' y2='86'/><line x1='150' y1='88' x2='195' y2='98'/><line x1='155' y1='78' x2='205' y2='76'/></g></svg>`;
@@ -888,7 +888,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

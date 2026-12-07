@@ -18,6 +18,7 @@
  *    NEVER learning evidence: nothing here feeds mastery, stars, hints or
  *    confidence.
  */
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import {
   pgTable,
   text,
@@ -245,6 +246,9 @@ export const lessonExplainerRenderJobs = pgTable(
     leaseExpiresAt: timestamp("lease_expires_at"),
     nextAttemptAt: timestamp("next_attempt_at").notNull().defaultNow(),
     requestedByTenantId: varchar("requested_by_tenant_id", { length: 128 }),
+    /** Generated clips may run only for a job admitted through overview prewarm. */
+    aheadOfTime: boolean("ahead_of_time").notNull().default(false),
+    overviewLevel: jsonb("overview_level").$type<OverviewLevelInput>(),
     lastError: text("last_error"),
     qcReport: jsonb("qc_report"),
     timings: jsonb("timings"),

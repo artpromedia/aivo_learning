@@ -1,12 +1,21 @@
 import * as React from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { useNetworkState } from "expo-network";
 import { Text } from "./ApprovedType";
 import type { LessonSupportsWire } from "@aivo/lesson-shell/client";
 import type { ExpandedExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSessionView, SupportsReconcileNotice } from "@/lib/lesson-shell/useLessonSession";
-import { requestExpandedExplanation, type ExplanationPurpose } from "@/lib/api/profile-visibility";
+import {
+  explainerMediaHref,
+  getExpandedExplanation,
+  requestExpandedExplanation,
+  type ExplanationPurpose,
+} from "@/lib/api/profile-visibility";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
+import { ScanTarget } from "@mobile/components/SwitchScan";
+import { buildTimedFallbackCues, pickCaptionsRendition, pickPlayableVideoRendition } from "@mobile/lib/webvtt";
+import { ExplainerVideoPlayerNative } from "./ExplainerVideoPlayerNative";
 
 /**
  * Native parity for the web RequiredSupportsStrip / AccessBarrierNotice /
@@ -14,6 +23,9 @@ import { useTranslations } from "@mobile/i18n";
  * required supports never fade, an unavailable one is an access fact with a
  * retry, and the longer explanation is optional and never a gate.
  */
+
+const EXPANDED_POLL_MS = 4000;
+const EXPANDED_MAX_POLLS = 30;
 
 const NOTICE_KEY: Record<SupportsReconcileNotice, string> = {
   authority_withdrawn: "reconcile.authorityWithdrawn",
@@ -107,24 +119,114 @@ export function AccessBarrierNoticeNative({ supportKeys, supports }: { supportKe
 }
 
 /**
- * Optional longer explanation, text-first on native: this app has no in-app
- * video player, so a ready render is still read as sections and transcript.
+ * Optional longer explanation on native (AG2 / EX6): plays the server's ready
+ * MP4 rendition via `expo-video` (WebVTT captions on by default, 48 dp ScanTarget
+ * controls, ±5 s seek, zero autoplay audio) when online, and falls back seamlessly
+ * to the sections and transcript whenever the rendition is absent, pending, failed,
+ * or the device is offline.
  */
-export function ExpandedExplanationNative({ sessionId, purpose, focusStepId }: { sessionId: string; purpose: ExplanationPurpose; focusStepId?: string }) {
+export function ExpandedExplanationNative({
+  sessionId,
+  purpose,
+  focusStepId,
+  largeText = false,
+  reducedMotion = false,
+  tablet = false,
+}: {
+  sessionId: string;
+  purpose: ExplanationPurpose;
+  focusStepId?: string;
+  largeText?: boolean;
+  reducedMotion?: boolean;
+  tablet?: boolean;
+}) {
   const t = useTranslations("learner.lesson.expanded");
+  const { isConnected, isInternetReachable } = useNetworkState();
+  const isOffline = isConnected === false || isInternetReachable === false;
   const [phase, setPhase] = React.useState<"offer" | "loading" | "open" | "error">("offer");
   const [desc, setDesc] = React.useState<ExpandedExplainerDescriptor | null>(null);
   const [sectionIdx, setSectionIdx] = React.useState(0);
   const [showTranscript, setShowTranscript] = React.useState(false);
+  const [mediaFailed, setMediaFailed] = React.useState(false);
+  const [seekRequest, setSeekRequest] = React.useState<{ ms: number; seq: number } | null>(null);
+  const [pollTick, setPollTick] = React.useState(0);
+  const polls = React.useRef(0);
+  const mountedRef = React.useRef(true);
+  const requestSeqRef = React.useRef(0);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestSeqRef.current += 1;
+    };
+  }, []);
+
+  // Reset local state and invalidate any in-flight request whenever the target
+  // session, purpose, or focus step changes so stale responses never overwrite.
+  React.useEffect(() => {
+    requestSeqRef.current += 1;
+    polls.current = 0;
+    setPhase("offer");
+    setDesc(null);
+    setSectionIdx(0);
+    setShowTranscript(false);
+    setMediaFailed(false);
+    setSeekRequest(null);
+    setPollTick(0);
+  }, [sessionId, purpose, focusStepId]);
 
   const open = async () => {
+    const seq = ++requestSeqRef.current;
     setPhase("loading");
-    const res = await requestExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
-    if (res.status === "success" && res.data) {
-      setDesc(res.data);
-      setPhase("open");
-    } else setPhase("error");
+    setMediaFailed(false);
+    polls.current = 0;
+    setPollTick(0);
+    try {
+      const res = await requestExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
+      if (!mountedRef.current || requestSeqRef.current !== seq) return;
+      if (res.status === "success" && res.data) {
+        setDesc(res.data);
+        setSectionIdx(0);
+        setPhase("open");
+      } else {
+        setPhase("error");
+      }
+    } catch {
+      if (!mountedRef.current || requestSeqRef.current !== seq) return;
+      setPhase("error");
+    }
   };
+
+  React.useEffect(() => {
+    const isFallback = desc?.playbackMode === "storyboard_client_tts" || Boolean(desc?.fallbackReason);
+    if (phase !== "open" || !desc?.render?.pending || isFallback || isOffline || polls.current >= EXPANDED_MAX_POLLS) {
+      return;
+    }
+    let cancelled = false;
+    const pollSeq = requestSeqRef.current;
+    const id = setTimeout(async () => {
+      polls.current += 1;
+      try {
+        const res = await getExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
+        if (cancelled || !mountedRef.current || requestSeqRef.current !== pollSeq) return;
+        if (res.status === "success" && res.data) {
+          setDesc(res.data);
+          return;
+        }
+      } catch {
+        if (cancelled || !mountedRef.current || requestSeqRef.current !== pollSeq) return;
+      }
+      // Transient poll failure: schedule the next bounded retry instead of stalling.
+      if (!cancelled && mountedRef.current && requestSeqRef.current === pollSeq && polls.current < EXPANDED_MAX_POLLS) {
+        setPollTick((n) => n + 1);
+      }
+    }, EXPANDED_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [phase, desc, isOffline, pollTick, sessionId, purpose, focusStepId]);
 
   if (phase === "offer" || phase === "loading") {
     return (
@@ -158,37 +260,84 @@ export function ExpandedExplanationNative({ sessionId, purpose, focusStepId }: {
   const section = sections[sectionIdx] ?? null;
   const sectionText = section ? transcript.find((b) => b.startMs >= section.startMs && b.startMs < section.startMs + section.durationMs) : null;
   const render = desc.render;
+  const forceStoryboard = desc.playbackMode === "storyboard_client_tts" || Boolean(desc.fallbackReason);
+  const videoRendition =
+    !isOffline && !mediaFailed && !forceStoryboard && render?.status === "ready"
+      ? pickPlayableVideoRendition(desc.media)
+      : null;
+  const videoUrl = videoRendition ? explainerMediaHref(videoRendition.endpoint) : null;
+  const captionsRendition = videoRendition ? pickCaptionsRendition(desc.media) : null;
+  const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
+  const durationSec = videoRendition?.durationMs ? videoRendition.durationMs / 1000 : desc.durationSec;
+  const durationMs = videoRendition?.durationMs ?? (desc.durationSec ? desc.durationSec * 1000 : 180_000);
+  // Short, timed fallback captions derived from the server transcript so captions
+  // stay readable (≤2 lines) even when the WebVTT track is absent, slow, or fails.
+  const fallbackCues = buildTimedFallbackCues(transcript, durationMs, largeText ? 48 : 56);
+
   return (
     <View testID="expanded-explanation" style={st.panel}>
       <Text accessibilityRole="header" style={st.title}>{t(`title.${desc.purpose}`)}</Text>
       <Text style={st.meta}>
-        {desc.durationSec ? t("duration", { minutes: Math.max(1, Math.round(desc.durationSec / 60)) }) : ""}
-        {desc.durationSec && desc.language ? " · " : ""}
+        {durationSec ? t("duration", { minutes: Math.max(1, Math.round(durationSec / 60)) }) : ""}
+        {durationSec && desc.language ? " · " : ""}
         {desc.language ? t("language", { language: desc.language.toUpperCase() }) : ""}
+        {render?.narration === "synthetic_voice" ? ` · ${t("syntheticVoice")}` : ""}
       </Text>
-      <Text testID="expanded-render-state" style={st.meta}>
-        {render?.pending
-          ? t("render.pending")
-          : render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired"
-            ? t("render.failed")
-            : t("render.textOnly")}
-      </Text>
+      {videoUrl ? (
+        <ExplainerVideoPlayerNative
+          testID="expanded-video"
+          videoUrl={videoUrl}
+          captionsUrl={captionsUrl}
+          durationMs={durationMs}
+          accentColor={C.primary}
+          accentTint={C.primaryWash}
+          accentBorder={C.border}
+          a11yPlayerLabel={t(`title.${desc.purpose}`)}
+          largeText={largeText}
+          reducedMotion={reducedMotion}
+          tablet={tablet}
+          autoStart={false}
+          fallbackCues={fallbackCues}
+          chapters={sections.map((s) => ({ id: s.id, label: s.title, startMs: s.startMs }))}
+          seekRequest={seekRequest}
+          onError={() => setMediaFailed(true)}
+        />
+      ) : (
+        <Text testID="expanded-render-state" style={st.meta}>
+          {render?.pending && !forceStoryboard
+            ? t("render.pending")
+            : mediaFailed || forceStoryboard || render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired"
+              ? t("render.failed")
+              : t("render.textOnly")}
+        </Text>
+      )}
       {sections.length > 0 ? (
         <View accessibilityLabel={t("sections")} style={st.row}>
           {sections.map((s, i) => (
-            <Pressable
+            <ScanTarget
               key={s.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: i === sectionIdx }}
-              onPress={() => setSectionIdx(i)}
-              style={[st.chip, i === sectionIdx ? st.chipOn : null, { minHeight: 44, justifyContent: "center" }]}
+              label={s.title}
+              onActivate={() => {
+                setSectionIdx(i);
+                if (videoUrl) setSeekRequest((prev) => ({ ms: s.startMs, seq: (prev?.seq ?? 0) + 1 }));
+              }}
             >
-              <Text style={st.chipText}>{s.title}</Text>
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: i === sectionIdx }}
+                onPress={() => {
+                  setSectionIdx(i);
+                  if (videoUrl) setSeekRequest((prev) => ({ ms: s.startMs, seq: (prev?.seq ?? 0) + 1 }));
+                }}
+                style={[st.chip, i === sectionIdx ? st.chipOn : null, { minHeight: 48, justifyContent: "center" }]}
+              >
+                <Text style={st.chipText}>{s.title}</Text>
+              </Pressable>
+            </ScanTarget>
           ))}
         </View>
       ) : null}
-      {sectionText ? (
+      {!videoUrl && sectionText ? (
         <View testID="expanded-section-text" style={{ gap: 2 }}>
           <Text style={st.body}>{sectionText.text}</Text>
           {sectionText.description ? <Text style={st.meta}>{sectionText.description}</Text> : null}

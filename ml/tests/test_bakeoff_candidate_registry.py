@@ -33,6 +33,7 @@ from aivo_ml.acquisition.upstream_recheck import (
     recheck_candidate,
     refuse_weight_download,
 )
+from aivo_ml.acquisition.video_layout import VIDEO_ARTIFACTS, video_layout_for_record
 from aivo_ml.training.qlora import (
     ARCHITECTURE_TARGET_MODULE_CANDIDATES,
     VISION_SUBTREE_MARKERS as QLORA_VISION_MARKERS,
@@ -55,7 +56,7 @@ def test_committed_registry_validates_clean():
     assert report["valid"], report
     assert report["rejectedCandidates"] == []
     # 4 bake-off records (CC-29 pairs), 4 CC-38 records, and the OmniEdu challenger.
-    assert len(report["records"]) == 9
+    assert len(report["records"]) == 9 + len(VIDEO_ARTIFACTS)
     # The evidence path is repo-relative, never a host directory.
     assert report["registryDir"] == "ml/acquisition-candidates"
 
@@ -75,7 +76,7 @@ def test_committed_records_are_paired_across_stages():
         assert paired["architectureFamily"] == record["architectureFamily"]
 
 
-SERVING_FAMILIES = {"aivo-tutor", "aivo-reasoner"}
+SERVING_FAMILIES = {"aivo-tutor", "aivo-reasoner", "aivo-video"}
 SERVING_RECORDS = {
     "qwen3.5-35b-a3b": ("aivo-tutor", "default-tutoring", "bf16", "qwen3_5_moe"),
     "qwen3.5-35b-a3b-fp8": ("aivo-tutor", "default-tutoring", "fp8", "qwen3_5_moe"),
@@ -140,6 +141,9 @@ def test_committed_records_pin_every_weight_shard_from_lfs_metadata():
     """The recheck pins upstream weight digests WITHOUT downloading them."""
     records, _ = load_registry(REGISTRY)
     for slug, record in records.items():
+        if video_layout_for_record(record) is not None and record.get("revision") is None:
+            assert "upstreamRecheck" not in record
+            continue
         block = record["upstreamRecheck"]
         assert block["weightsDownloaded"] is False, slug
         assert block["weightFilesDigestPinned"] is True, slug

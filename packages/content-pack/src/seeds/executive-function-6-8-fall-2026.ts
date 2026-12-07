@@ -41,7 +41,7 @@
  * is self-asserted and the curriculum owner's approval of the PR is the
  * review of record (same posture as the K12-4 waves).
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const milestones = "aivo.executive-function.6.map-weekly-milestones";
@@ -843,7 +843,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const executiveFunction68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const executiveFunction68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: date,

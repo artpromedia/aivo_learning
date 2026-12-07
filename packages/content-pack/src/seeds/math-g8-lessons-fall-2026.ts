@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 31 skill(s) in `ccss-math-1-8`, `k12w1-math-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -95,8 +94,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-8-sp-a-4", "Two-way tables for two categories", "Math · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Two-way tables for two categories: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-instruction", title: "Rules of integer exponents: worked example",
     skillId: S_ccssMath8EeA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-1","steps"],
@@ -104,10 +105,8 @@ const activities: Activity[] = [
   }, [
     "Properties of integer exponents extend whole-number power rules seamlessly to zero and negative integers. When multiplying powers with the same base, add exponents (a^m × a^n = a^(m+n)); when dividing, subtract exponents (a^m / a^n = a^(m-n)); and when raising a power to a power, multiply exponents ((a^m)^n = a^(mn)). For any nonzero base a, a^0 = 1 and a^-n = 1 / a^n, meaning a negative exponent signals a reciprocal rather than a negative number. For example, 3^2 × 3^-5 = 3^(2 + (-5)) = 3^-3 = 1 / 3^3 = 1/27, and (2^3)^2 / 2^8 = 2^6 / 2^8 = 2^-2 = 1/4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Properties of integer exponents extend whole-number power rules seamlessly to zero and negative integers. When multiplying powers with the same base, add exponents (a^m × a^n = a^(m+n)); when dividing, subtract exponents (a^m / a^n = a^(m-n)); and when raising a power to a power, multiply exponents ((a^m)^n = a^(mn)). For any nonzero base a, a^0 = 1 and a^-n = 1 / a^n, meaning a negative exponent signals a reciprocal rather than a negative number. For example, 3^2 × 3^-5 = 3^(2 + (-5)) = 3^-3 = 1 / 3^3 = 1/27, and (2^3)^2 / 2^8 = 2^6 / 2^8 = 2^-2 = 1/4. Listen or read along; use a key word, tap, or card when ready.",
-    "Properties of integer exponents extend whole-number power rules seamlessly to zero and negative integers. When multiplying powers with the same base, add exponents (a^m × a^n = a^(m+n)); when dividing, subtract exponents (a^m / a^n = a^(m-n)); and when raising a power to a power, multiply exponents ((a^m)^n = a^(mn)). For any nonzero base a, a^0 = 1 and a^-n = 1 / a^n, meaning a negative exponent signals a reciprocal rather than a negative number. For example, 3^2 × 3^-5 = 3^(2 + (-5)) = 3^-3 = 1 / 3^3 = 1/27, and (2^3)^2 / 2^8 = 2^6 / 2^8 = 2^-2 = 1/4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Properties of integer exponents extend whole-number power rules seamlessly to zero and negative integers. When multiplying powers with the same base, add exponents (a^m × a^n = a^(m+n)); when dividing, subtract exponents (a^m / a^n = a^(m-n)); and when raising a power to a power, multiply exponents ((a^m)^n = a^(mn)). For any nonzero base a, a^0 = 1 and a^-n = 1 / a^n, meaning a negative exponent signals a reciprocal rather than a negative number. For example, 3^2 × 3^-5 = 3^(2 + (-5)) = 3^-3 = 1 / 3^3 = 1/27, and (2^3)^2 / 2^8 = 2^6 / 2^8 = 2^-2 = 1/4.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-guided", title: "Rules of integer exponents: guided practice",
     skillId: S_ccssMath8EeA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-1","steps"],
@@ -116,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Apply the product rule and negative-exponent rule to rewrite 5^4 × 5^-6 as an equivalent simplified fraction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the product rule and negative-exponent rule to rewrite 5^4 × 5^-6 as an equivalent simplified fraction. Answer with a single key word, number, tap, or card choice.",
-    "Apply the product rule and negative-exponent rule to rewrite 5^4 × 5^-6 as an equivalent simplified fraction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, apply the product rule and negative-exponent rule to rewrite 5^4 × 5^-6 as an equivalent simplified fraction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-independent", title: "Rules of integer exponents: independent check",
     skillId: S_ccssMath8EeA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-1"],
@@ -128,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "Use the power-of-a-power rule and product rule to find the exact numerical value of (2^-3)^2 × 2^8. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the power-of-a-power rule and product rule to find the exact numerical value of (2^-3)^2 × 2^8. Answer with a single key word, number, tap, or card choice.",
-    "Use the power-of-a-power rule and product rule to find the exact numerical value of (2^-3)^2 × 2^8. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, use the power-of-a-power rule and product rule to find the exact numerical value of (2^-3)^2 × 2^8. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-match", title: "Rules of integer exponents: sort and match",
     skillId: S_ccssMath8EeA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-1"],
@@ -145,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "Match each expression containing integer exponents to its simplified numerical value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each expression containing integer exponents to its simplified numerical value. Tap, slide, or name each matching pair.",
-    "Match each expression containing integer exponents to its simplified numerical value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, match each expression containing integer exponents to its simplified numerical value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-check", title: "Rules of integer exponents: formative check",
     skillId: S_ccssMath8EeA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-1","rubric-cards"],
@@ -157,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "Which power of 10 and value is equivalent to the quotient 10^-2 / 10^-5? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which power of 10 and value is equivalent to the quotient 10^-2 / 10^-5? Answer with a single key word, number, tap, or card choice.",
-    "Which power of 10 and value is equivalent to the quotient 10^-2 / 10^-5? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, which power of 10 and value is equivalent to the quotient 10^-2 / 10^-5? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-reteach", title: "Rules of integer exponents: another way in",
     skillId: S_ccssMath8EeA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-1","steps"],
@@ -168,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Build a descending pattern table for base 2 to see why zero and negative exponents behave the way they do: 2^3 = 8, 2^2 = 4, 2^1 = 2, 2^0 = 1, 2^-1 = 1/2, and 2^-2 = 1/4. Each time the exponent drops by 1, the value divides by 2—so a negative exponent shrinks a positive base into a positive fraction, never a negative sign. When dividing negative exponents like 10^-2 / 10^-5, write out -2 - (-5) = -2 + 5 = 3 carefully before simplifying. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a descending pattern table for base 2 to see why zero and negative exponents behave the way they do: 2^3 = 8, 2^2 = 4, 2^1 = 2, 2^0 = 1, 2^-1 = 1/2, and 2^-2 = 1/4. Each time the exponent drops by 1, the value divides by 2—so a negative exponent shrinks a positive base into a positive fraction, never a negative sign. When dividing negative exponents like 10^-2 / 10^-5, write out -2 - (-5) = -2 + 5 = 3 carefully before simplifying. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a descending pattern table for base 2 to see why zero and negative exponents behave the way they do: 2^3 = 8, 2^2 = 4, 2^1 = 2, 2^0 = 1, 2^-1 = 1/2, and 2^-2 = 1/4. Each time the exponent drops by 1, the value divides by 2—so a negative exponent shrinks a positive base into a positive fraction, never a negative sign. When dividing negative exponents like 10^-2 / 10^-5, write out -2 - (-5) = -2 + 5 = 3 carefully before simplifying. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Build a descending pattern table for base 2 to see why zero and negative exponents behave the way they do: 2^3 = 8, 2^2 = 4, 2^1 = 2, 2^0 = 1, 2^-1 = 1/2, and 2^-2 = 1/4. Each time the exponent drops by 1, the value divides by 2—so a negative exponent shrinks a positive base into a positive fraction, never a negative sign. When dividing negative exponents like 10^-2 / 10^-5, write out -2 - (-5) = -2 + 5 = 3 carefully before simplifying.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-transfer", title: "Rules of integer exponents: in an acoustics studio",
     skillId: S_ccssMath8EeA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -181,10 +170,8 @@ const activities: Activity[] = [
   }, [
     "An audio engineer compares two sound-intensity levels by computing the ratio 10^7 / 10^10. What simplified fraction equals this intensity ratio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An audio engineer compares two sound-intensity levels by computing the ratio 10^7 / 10^10. What simplified fraction equals this intensity ratio? Answer with a single key word, number, tap, or card choice.",
-    "An audio engineer compares two sound-intensity levels by computing the ratio 10^7 / 10^10. What simplified fraction equals this intensity ratio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, an audio engineer compares two sound-intensity levels by computing the ratio 10^7 / 10^10. What simplified fraction equals this intensity ratio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-1-show", title: "Rules of integer exponents: show what you know",
     skillId: S_ccssMath8EeA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-1","rubric-cards","help-cards"],
@@ -194,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "Simplify the nested exponential expression (3^2 × 3^-4)^2 and express the result as a unit fraction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify the nested exponential expression (3^2 × 3^-4)^2 and express the result as a unit fraction. Answer with a single key word, number, tap, or card choice.",
-    "Simplify the nested exponential expression (3^2 × 3^-4)^2 and express the result as a unit fraction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards on the desk, simplify the nested exponential expression (3^2 × 3^-4)^2 and express the result as a unit fraction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-instruction", title: "Square roots and cube roots: worked example",
     skillId: S_ccssMath8EeA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-2","steps"],
@@ -205,10 +190,8 @@ const activities: Activity[] = [
   }, [
     "Square root (√) and cube root (∛) symbols represent solutions to equations of the form x² = p and x³ = p for positive rational p. Because both a positive number and its opposite produce the same positive square, x² = p has two real solutions, x = √p and x = -√p—for example, x² = 49 gives x = 7 or x = -7, and √(9/25) = 3/5. Cubing preserves sign, so x³ = p has exactly one real solution, x = ∛p—for instance, x³ = 64 gives x = 4. When p is not a perfect square, such as p = 2, √2 cannot be written as any ratio of integers and is irrational. Follow the worked example step by step; replay or pause any part before continuing.",
     "Square root (√) and cube root (∛) symbols represent solutions to equations of the form x² = p and x³ = p for positive rational p. Because both a positive number and its opposite produce the same positive square, x² = p has two real solutions, x = √p and x = -√p—for example, x² = 49 gives x = 7 or x = -7, and √(9/25) = 3/5. Cubing preserves sign, so x³ = p has exactly one real solution, x = ∛p—for instance, x³ = 64 gives x = 4. When p is not a perfect square, such as p = 2, √2 cannot be written as any ratio of integers and is irrational. Listen or read along; use a key word, tap, or card when ready.",
-    "Square root (√) and cube root (∛) symbols represent solutions to equations of the form x² = p and x³ = p for positive rational p. Because both a positive number and its opposite produce the same positive square, x² = p has two real solutions, x = √p and x = -√p—for example, x² = 49 gives x = 7 or x = -7, and √(9/25) = 3/5. Cubing preserves sign, so x³ = p has exactly one real solution, x = ∛p—for instance, x³ = 64 gives x = 4. When p is not a perfect square, such as p = 2, √2 cannot be written as any ratio of integers and is irrational. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Square root (√) and cube root (∛) symbols represent solutions to equations of the form x² = p and x³ = p for positive rational p. Because both a positive number and its opposite produce the same positive square, x² = p has two real solutions, x = √p and x = -√p—for example, x² = 49 gives x = 7 or x = -7, and √(9/25) = 3/5. Cubing preserves sign, so x³ = p has exactly one real solution, x = ∛p—for instance, x³ = 64 gives x = 4. When p is not a perfect square, such as p = 2, √2 cannot be written as any ratio of integers and is irrational.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-guided", title: "Square roots and cube roots: guided practice",
     skillId: S_ccssMath8EeA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-2","steps"],
@@ -217,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Determine all real solutions to the squared equation x² = 81/16 using square roots of numerator and denominator. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine all real solutions to the squared equation x² = 81/16 using square roots of numerator and denominator. Answer with a single key word, number, tap, or card choice.",
-    "Determine all real solutions to the squared equation x² = 81/16 using square roots of numerator and denominator. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, determine all real solutions to the squared equation x² = 81/16 using square roots of numerator and denominator. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-independent", title: "Square roots and cube roots: independent check",
     skillId: S_ccssMath8EeA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-2"],
@@ -229,10 +210,8 @@ const activities: Activity[] = [
   }, [
     "Find the exact real solution to the cubic equation x³ = 125/8. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the exact real solution to the cubic equation x³ = 125/8. Answer with a single key word, number, tap, or card choice.",
-    "Find the exact real solution to the cubic equation x³ = 125/8. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, find the exact real solution to the cubic equation x³ = 125/8. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-match", title: "Square roots and cube roots: sort and match",
     skillId: S_ccssMath8EeA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-2"],
@@ -246,10 +225,8 @@ const activities: Activity[] = [
   }, [
     "Match each root equation or radical on the left to its exact solution or number classification on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each root equation or radical on the left to its exact solution or number classification on the right. Tap, slide, or name each matching pair.",
-    "Match each root equation or radical on the left to its exact solution or number classification on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, match each root equation or radical on the left to its exact solution or number classification on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-check", title: "Square roots and cube roots: formative check",
     skillId: S_ccssMath8EeA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-2","rubric-cards"],
@@ -258,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately evaluates and classifies both √2 and ∛64? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately evaluates and classifies both √2 and ∛64? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately evaluates and classifies both √2 and ∛64? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, which statement accurately evaluates and classifies both √2 and ∛64? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-reteach", title: "Square roots and cube roots: another way in",
     skillId: S_ccssMath8EeA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-2","steps"],
@@ -269,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "Link each root symbol to geometry: √p gives the side length of a square whose area is p, while ∛p gives the edge length of a cube whose volume is p. Memorizing small perfect squares up to 15² = 225 and small perfect cubes up to 6³ = 216 makes fraction roots immediate. For algebra equations, run a quick sign check: even powers (x² = p) accept both + and - roots, whereas odd powers (x³ = p) match only the original sign. Follow the worked example step by step; replay or pause any part before continuing.",
     "Link each root symbol to geometry: √p gives the side length of a square whose area is p, while ∛p gives the edge length of a cube whose volume is p. Memorizing small perfect squares up to 15² = 225 and small perfect cubes up to 6³ = 216 makes fraction roots immediate. For algebra equations, run a quick sign check: even powers (x² = p) accept both + and - roots, whereas odd powers (x³ = p) match only the original sign. Listen or read along; use a key word, tap, or card when ready.",
-    "Link each root symbol to geometry: √p gives the side length of a square whose area is p, while ∛p gives the edge length of a cube whose volume is p. Memorizing small perfect squares up to 15² = 225 and small perfect cubes up to 6³ = 216 makes fraction roots immediate. For algebra equations, run a quick sign check: even powers (x² = p) accept both + and - roots, whereas odd powers (x³ = p) match only the original sign. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Link each root symbol to geometry: √p gives the side length of a square whose area is p, while ∛p gives the edge length of a cube whose volume is p. Memorizing small perfect squares up to 15² = 225 and small perfect cubes up to 6³ = 216 makes fraction roots immediate. For algebra equations, run a quick sign check: even powers (x² = p) accept both + and - roots, whereas odd powers (x³ = p) match only the original sign.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-transfer", title: "Square roots and cube roots: in a ceramics workshop",
     skillId: S_ccssMath8EeA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -282,10 +255,8 @@ const activities: Activity[] = [
   }, [
     "A cubical kiln mold holds 343 cubic inches of clay (s³ = 343), and a square floor tile has an area of 2 square feet (w² = 2). What are the exact positive edge lengths s and w? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cubical kiln mold holds 343 cubic inches of clay (s³ = 343), and a square floor tile has an area of 2 square feet (w² = 2). What are the exact positive edge lengths s and w? Answer with a single key word, number, tap, or card choice.",
-    "A cubical kiln mold holds 343 cubic inches of clay (s³ = 343), and a square floor tile has an area of 2 square feet (w² = 2). What are the exact positive edge lengths s and w? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, a cubical kiln mold holds 343 cubic inches of clay (s³ = 343), and a square floor tile has an area of 2 square feet (w² = 2). What are the exact positive edge lengths s and w? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-2-show", title: "Square roots and cube roots: show what you know",
     skillId: S_ccssMath8EeA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-2","rubric-cards","help-cards"],
@@ -295,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Solve x³ = 1/27 for x, and state whether the positive solution y to y² = 2 is rational or irrational. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve x³ = 1/27 for x, and state whether the positive solution y to y² = 2 is rational or irrational. Answer with a single key word, number, tap, or card choice.",
-    "Solve x³ = 1/27 for x, and state whether the positive solution y to y² = 2 is rational or irrational. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards on the desk, solve x³ = 1/27 for x, and state whether the positive solution y to y² = 2 is rational or irrational. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-instruction", title: "Sizes as single digits times powers of ten: worked example",
     skillId: S_ccssMath8EeA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-3","steps"],
@@ -306,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "Very large and very small measurements are easier to grasp and compare when estimated as a single digit times an integer power of 10. Round the leading digit and count decimal shifts: a population of 328,000,000 rounds to 3 × 10^8, while a strand thickness of 0.000041 meters rounds to 4 × 10^-5 meters. To find roughly how many times as large one quantity is than another, divide the single-digit factors and subtract the powers of 10—for example, (8 × 10^9) ÷ (2 × 10^7) = 4 × 10^2 = 400 times as large. Follow the worked example step by step; replay or pause any part before continuing.",
     "Very large and very small measurements are easier to grasp and compare when estimated as a single digit times an integer power of 10. Round the leading digit and count decimal shifts: a population of 328,000,000 rounds to 3 × 10^8, while a strand thickness of 0.000041 meters rounds to 4 × 10^-5 meters. To find roughly how many times as large one quantity is than another, divide the single-digit factors and subtract the powers of 10—for example, (8 × 10^9) ÷ (2 × 10^7) = 4 × 10^2 = 400 times as large. Listen or read along; use a key word, tap, or card when ready.",
-    "Very large and very small measurements are easier to grasp and compare when estimated as a single digit times an integer power of 10. Round the leading digit and count decimal shifts: a population of 328,000,000 rounds to 3 × 10^8, while a strand thickness of 0.000041 meters rounds to 4 × 10^-5 meters. To find roughly how many times as large one quantity is than another, divide the single-digit factors and subtract the powers of 10—for example, (8 × 10^9) ÷ (2 × 10^7) = 4 × 10^2 = 400 times as large. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Very large and very small measurements are easier to grasp and compare when estimated as a single digit times an integer power of 10. Round the leading digit and count decimal shifts: a population of 328,000,000 rounds to 3 × 10^8, while a strand thickness of 0.000041 meters rounds to 4 × 10^-5 meters. To find roughly how many times as large one quantity is than another, divide the single-digit factors and subtract the powers of 10—for example, (8 × 10^9) ÷ (2 × 10^7) = 4 × 10^2 = 400 times as large.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-guided", title: "Sizes as single digits times powers of ten: guided practice",
     skillId: S_ccssMath8EeA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-3","steps"],
@@ -318,10 +285,8 @@ const activities: Activity[] = [
   }, [
     "Round 6,890,000,000 to a single digit times an integer power of 10. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Round 6,890,000,000 to a single digit times an integer power of 10. Answer with a single key word, number, tap, or card choice.",
-    "Round 6,890,000,000 to a single digit times an integer power of 10. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, round 6,890,000,000 to a single digit times an integer power of 10. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-independent", title: "Sizes as single digits times powers of ten: independent check",
     skillId: S_ccssMath8EeA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-3"],
@@ -330,10 +295,8 @@ const activities: Activity[] = [
   }, [
     "Express the tiny measurement 0.00000812 as a single digit times an integer power of 10. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Express the tiny measurement 0.00000812 as a single digit times an integer power of 10. Answer with a single key word, number, tap, or card choice.",
-    "Express the tiny measurement 0.00000812 as a single digit times an integer power of 10. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, express the tiny measurement 0.00000812 as a single digit times an integer power of 10. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-match", title: "Sizes as single digits times powers of ten: sort and match",
     skillId: S_ccssMath8EeA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-3"],
@@ -347,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Match each extreme standard-form measurement to its closest single-digit-times-power-of-10 estimate. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each extreme standard-form measurement to its closest single-digit-times-power-of-10 estimate. Tap, slide, or name each matching pair.",
-    "Match each extreme standard-form measurement to its closest single-digit-times-power-of-10 estimate. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, match each extreme standard-form measurement to its closest single-digit-times-power-of-10 estimate. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-check", title: "Sizes as single digits times powers of ten: formative check",
     skillId: S_ccssMath8EeA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-3","rubric-cards"],
@@ -359,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "Metro Area A has about 6 × 10^6 residents and Town B has about 3 × 10^4 residents. Roughly how many times as large is Metro Area A's population as Town B's? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Metro Area A has about 6 × 10^6 residents and Town B has about 3 × 10^4 residents. Roughly how many times as large is Metro Area A's population as Town B's? Answer with a single key word, number, tap, or card choice.",
-    "Metro Area A has about 6 × 10^6 residents and Town B has about 3 × 10^4 residents. Roughly how many times as large is Metro Area A's population as Town B's? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, metro Area A has about 6 × 10^6 residents and Town B has about 3 × 10^4 residents. Roughly how many times as large is Metro Area A's population as Town B's? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-reteach", title: "Sizes as single digits times powers of ten: another way in",
     skillId: S_ccssMath8EeA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-3","steps"],
@@ -370,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Count decimal hops rather than just counting zeros, because digits other than zero also occupy place-value slots. For a huge number like 7,000,000,000, moving the decimal left 9 hops leaves one digit (7) in front, giving 7 × 10^9. For a tiny decimal like 0.000008, moving the decimal right 6 hops lands directly after the 8, giving 8 × 10^-6. When dividing two powers of 10 with negative exponents, double-check signs: 10^-6 ÷ 10^-8 = 10^(-6 - (-8)) = 10^2 = 100. Follow the worked example step by step; replay or pause any part before continuing.",
     "Count decimal hops rather than just counting zeros, because digits other than zero also occupy place-value slots. For a huge number like 7,000,000,000, moving the decimal left 9 hops leaves one digit (7) in front, giving 7 × 10^9. For a tiny decimal like 0.000008, moving the decimal right 6 hops lands directly after the 8, giving 8 × 10^-6. When dividing two powers of 10 with negative exponents, double-check signs: 10^-6 ÷ 10^-8 = 10^(-6 - (-8)) = 10^2 = 100. Listen or read along; use a key word, tap, or card when ready.",
-    "Count decimal hops rather than just counting zeros, because digits other than zero also occupy place-value slots. For a huge number like 7,000,000,000, moving the decimal left 9 hops leaves one digit (7) in front, giving 7 × 10^9. For a tiny decimal like 0.000008, moving the decimal right 6 hops lands directly after the 8, giving 8 × 10^-6. When dividing two powers of 10 with negative exponents, double-check signs: 10^-6 ÷ 10^-8 = 10^(-6 - (-8)) = 10^2 = 100. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Count decimal hops rather than just counting zeros, because digits other than zero also occupy place-value slots. For a huge number like 7,000,000,000, moving the decimal left 9 hops leaves one digit (7) in front, giving 7 × 10^9. For a tiny decimal like 0.000008, moving the decimal right 6 hops lands directly after the 8, giving 8 × 10^-6. When dividing two powers of 10 with negative exponents, double-check signs: 10^-6 ÷ 10^-8 = 10^(-6 - (-8)) = 10^2 = 100.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-transfer", title: "Sizes as single digits times powers of ten: in a microbiology lab",
     skillId: S_ccssMath8EeA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -383,10 +340,8 @@ const activities: Activity[] = [
   }, [
     "A red blood cell measures about 8 × 10^-6 meters across and a virus particle measures about 2 × 10^-8 meters across. About how many times wider is the red blood cell than the virus? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A red blood cell measures about 8 × 10^-6 meters across and a virus particle measures about 2 × 10^-8 meters across. About how many times wider is the red blood cell than the virus? Answer with a single key word, number, tap, or card choice.",
-    "A red blood cell measures about 8 × 10^-6 meters across and a virus particle measures about 2 × 10^-8 meters across. About how many times wider is the red blood cell than the virus? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, a red blood cell measures about 8 × 10^-6 meters across and a virus particle measures about 2 × 10^-8 meters across. About how many times wider is the red blood cell than the virus? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-3-show", title: "Sizes as single digits times powers of ten: show what you know",
     skillId: S_ccssMath8EeA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-3","rubric-cards","help-cards"],
@@ -396,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Earth's mass is about 6 × 10^24 kg and Mars's mass is about 6 × 10^23 kg, while a dust speck weighs 0.0000029 kg. How many times as massive is Earth as Mars, and how is the dust speck best estimated? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Earth's mass is about 6 × 10^24 kg and Mars's mass is about 6 × 10^23 kg, while a dust speck weighs 0.0000029 kg. How many times as massive is Earth as Mars, and how is the dust speck best estimated? Answer with a single key word, number, tap, or card choice.",
-    "Earth's mass is about 6 × 10^24 kg and Mars's mass is about 6 × 10^23 kg, while a dust speck weighs 0.0000029 kg. How many times as massive is Earth as Mars, and how is the dust speck best estimated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards on the desk, earth's mass is about 6 × 10^24 kg and Mars's mass is about 6 × 10^23 kg, while a dust speck weighs 0.0000029 kg. How many times as massive is Earth as Mars, and how is the dust speck best estimated? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-instruction", title: "Compute in scientific notation: worked example",
     skillId: S_ccssMath8EeA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-4","steps"],
@@ -407,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Proper scientific notation writes any positive number as a × 10^n where 1 ≤ a < 10 and n is an integer. To multiply or divide, operate on the decimal factors and add or subtract the exponents, then re-normalize if the front factor leaves [1, 10)—for instance, (4 × 10^5)(3 × 10^4) = 12 × 10^9 = 1.2 × 10^10. To add or subtract—even when one number is written in ordinary decimal form—match the powers of 10 first: 2.5 × 10^4 + 3,000 = 2.5 × 10^4 + 0.3 × 10^4 = 2.8 × 10^4. Technology often displays scientific notation with E, so 8.5E-7 means 8.5 × 10^-7, and choosing sensible units keeps measurements readable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Proper scientific notation writes any positive number as a × 10^n where 1 ≤ a < 10 and n is an integer. To multiply or divide, operate on the decimal factors and add or subtract the exponents, then re-normalize if the front factor leaves [1, 10)—for instance, (4 × 10^5)(3 × 10^4) = 12 × 10^9 = 1.2 × 10^10. To add or subtract—even when one number is written in ordinary decimal form—match the powers of 10 first: 2.5 × 10^4 + 3,000 = 2.5 × 10^4 + 0.3 × 10^4 = 2.8 × 10^4. Technology often displays scientific notation with E, so 8.5E-7 means 8.5 × 10^-7, and choosing sensible units keeps measurements readable. Listen or read along; use a key word, tap, or card when ready.",
-    "Proper scientific notation writes any positive number as a × 10^n where 1 ≤ a < 10 and n is an integer. To multiply or divide, operate on the decimal factors and add or subtract the exponents, then re-normalize if the front factor leaves [1, 10)—for instance, (4 × 10^5)(3 × 10^4) = 12 × 10^9 = 1.2 × 10^10. To add or subtract—even when one number is written in ordinary decimal form—match the powers of 10 first: 2.5 × 10^4 + 3,000 = 2.5 × 10^4 + 0.3 × 10^4 = 2.8 × 10^4. Technology often displays scientific notation with E, so 8.5E-7 means 8.5 × 10^-7, and choosing sensible units keeps measurements readable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Proper scientific notation writes any positive number as a × 10^n where 1 ≤ a < 10 and n is an integer. To multiply or divide, operate on the decimal factors and add or subtract the exponents, then re-normalize if the front factor leaves [1, 10)—for instance, (4 × 10^5)(3 × 10^4) = 12 × 10^9 = 1.2 × 10^10. To add or subtract—even when one number is written in ordinary decimal form—match the powers of 10 first: 2.5 × 10^4 + 3,000 = 2.5 × 10^4 + 0.3 × 10^4 = 2.8 × 10^4. Technology often displays scientific notation with E, so 8.5E-7 means 8.5 × 10^-7, and choosing sensible units keeps measurements readable.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-guided", title: "Compute in scientific notation: guided practice",
     skillId: S_ccssMath8EeA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-4","steps"],
@@ -419,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "Multiply (2.4 × 10^5) × (5 × 10^3) and normalize the product into proper scientific notation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Multiply (2.4 × 10^5) × (5 × 10^3) and normalize the product into proper scientific notation. Answer with a single key word, number, tap, or card choice.",
-    "Multiply (2.4 × 10^5) × (5 × 10^3) and normalize the product into proper scientific notation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, multiply (2.4 × 10^5) × (5 × 10^3) and normalize the product into proper scientific notation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-independent", title: "Compute in scientific notation: independent check",
     skillId: S_ccssMath8EeA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-4"],
@@ -431,10 +380,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the mixed-form sum 4.6 × 10^5 + 32,000 and write the final answer in proper scientific notation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the mixed-form sum 4.6 × 10^5 + 32,000 and write the final answer in proper scientific notation. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the mixed-form sum 4.6 × 10^5 + 32,000 and write the final answer in proper scientific notation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, evaluate the mixed-form sum 4.6 × 10^5 + 32,000 and write the final answer in proper scientific notation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-match", title: "Compute in scientific notation: sort and match",
     skillId: S_ccssMath8EeA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-4"],
@@ -448,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Match each scientific-notation calculation or calculator readout to its equivalent value in proper scientific notation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each scientific-notation calculation or calculator readout to its equivalent value in proper scientific notation. Tap, slide, or name each matching pair.",
-    "Match each scientific-notation calculation or calculator readout to its equivalent value in proper scientific notation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, match each scientific-notation calculation or calculator readout to its equivalent value in proper scientific notation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-check", title: "Compute in scientific notation: formative check",
     skillId: S_ccssMath8EeA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-4","rubric-cards"],
@@ -460,10 +405,8 @@ const activities: Activity[] = [
   }, [
     "Geologists measure a continental plate drifting 3.5 × 10^-5 kilometers per year. Which converted unit produces the clearest everyday measurement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Geologists measure a continental plate drifting 3.5 × 10^-5 kilometers per year. Which converted unit produces the clearest everyday measurement? Answer with a single key word, number, tap, or card choice.",
-    "Geologists measure a continental plate drifting 3.5 × 10^-5 kilometers per year. Which converted unit produces the clearest everyday measurement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, geologists measure a continental plate drifting 3.5 × 10^-5 kilometers per year. Which converted unit produces the clearest everyday measurement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-reteach", title: "Compute in scientific notation: another way in",
     skillId: S_ccssMath8EeA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-a-4","steps"],
@@ -471,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "Separate the rules by operation so they never collide. Multiplication and division work directly across different powers of 10 (multiply or divide front numbers, add or subtract exponents). Addition and subtraction require matching exponents first, just like lining up place values in column addition. Finish every calculation with a normalization scan: if the front factor is 10 or larger, shift its decimal left once and add 1 to the exponent; if it is under 1, shift right once and subtract 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Separate the rules by operation so they never collide. Multiplication and division work directly across different powers of 10 (multiply or divide front numbers, add or subtract exponents). Addition and subtraction require matching exponents first, just like lining up place values in column addition. Finish every calculation with a normalization scan: if the front factor is 10 or larger, shift its decimal left once and add 1 to the exponent; if it is under 1, shift right once and subtract 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Separate the rules by operation so they never collide. Multiplication and division work directly across different powers of 10 (multiply or divide front numbers, add or subtract exponents). Addition and subtraction require matching exponents first, just like lining up place values in column addition. Finish every calculation with a normalization scan: if the front factor is 10 or larger, shift its decimal left once and add 1 to the exponent; if it is under 1, shift right once and subtract 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Separate the rules by operation so they never collide. Multiplication and division work directly across different powers of 10 (multiply or divide front numbers, add or subtract exponents). Addition and subtraction require matching exponents first, just like lining up place values in column addition. Finish every calculation with a normalization scan: if the front factor is 10 or larger, shift its decimal left once and add 1 to the exponent; if it is under 1, shift right once and subtract 1.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-transfer", title: "Compute in scientific notation: at a space observatory",
     skillId: S_ccssMath8EeA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -484,10 +425,8 @@ const activities: Activity[] = [
   }, [
     "A radar pulse travels at 3 × 10^5 kilometers per second. Express the total kilometers the pulse travels in 400 seconds in proper scientific notation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A radar pulse travels at 3 × 10^5 kilometers per second. Express the total kilometers the pulse travels in 400 seconds in proper scientific notation. Answer with a single key word, number, tap, or card choice.",
-    "A radar pulse travels at 3 × 10^5 kilometers per second. Express the total kilometers the pulse travels in 400 seconds in proper scientific notation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, a radar pulse travels at 3 × 10^5 kilometers per second. Express the total kilometers the pulse travels in 400 seconds in proper scientific notation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-a-4-show", title: "Compute in scientific notation: show what you know",
     skillId: S_ccssMath8EeA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-a-4","rubric-cards","help-cards"],
@@ -497,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "Divide 4.5 × 10^-3 by the standard decimal 900 and report the quotient in proper scientific notation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide 4.5 × 10^-3 by the standard decimal 900 and report the quotient in proper scientific notation. Answer with a single key word, number, tap, or card choice.",
-    "Divide 4.5 × 10^-3 by the standard decimal 900 and report the quotient in proper scientific notation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scientific-notation operation mats, unit-conversion reference cards, scientific calculator displays, and dry-erase boards on the desk, divide 4.5 × 10^-3 by the standard decimal 900 and report the quotient in proper scientific notation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-instruction", title: "Graph proportional relationships: worked example",
     skillId: S_ccssMath8EeB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-5","steps"],
@@ -508,10 +445,8 @@ const activities: Activity[] = [
   }, [
     "Every proportional relationship y = kx graphs as a straight line passing through the origin (0, 0), and the line's slope k = y / x equals the unit rate. Because steepness reflects the unit rate directly, comparing two proportional relationships presented in different formats—such as an equation, a table, a graph, and a verbal description—means finding each relationship's unit rate in identical units. For instance, if Pump A's line passes through (0, 0) and (4, 30), its unit rate is 30 / 4 = 7.5 gallons per minute; compared with Pump B's rule y = 6.8x, Pump A has the steeper graph and greater flow rate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every proportional relationship y = kx graphs as a straight line passing through the origin (0, 0), and the line's slope k = y / x equals the unit rate. Because steepness reflects the unit rate directly, comparing two proportional relationships presented in different formats—such as an equation, a table, a graph, and a verbal description—means finding each relationship's unit rate in identical units. For instance, if Pump A's line passes through (0, 0) and (4, 30), its unit rate is 30 / 4 = 7.5 gallons per minute; compared with Pump B's rule y = 6.8x, Pump A has the steeper graph and greater flow rate. Listen or read along; use a key word, tap, or card when ready.",
-    "Every proportional relationship y = kx graphs as a straight line passing through the origin (0, 0), and the line's slope k = y / x equals the unit rate. Because steepness reflects the unit rate directly, comparing two proportional relationships presented in different formats—such as an equation, a table, a graph, and a verbal description—means finding each relationship's unit rate in identical units. For instance, if Pump A's line passes through (0, 0) and (4, 30), its unit rate is 30 / 4 = 7.5 gallons per minute; compared with Pump B's rule y = 6.8x, Pump A has the steeper graph and greater flow rate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every proportional relationship y = kx graphs as a straight line passing through the origin (0, 0), and the line's slope k = y / x equals the unit rate. Because steepness reflects the unit rate directly, comparing two proportional relationships presented in different formats—such as an equation, a table, a graph, and a verbal description—means finding each relationship's unit rate in identical units. For instance, if Pump A's line passes through (0, 0) and (4, 30), its unit rate is 30 / 4 = 7.5 gallons per minute; compared with Pump B's rule y = 6.8x, Pump A has the steeper graph and greater flow rate.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-guided", title: "Graph proportional relationships: guided practice",
     skillId: S_ccssMath8EeB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-5","steps"],
@@ -520,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "A proportional graph passes through (0, 0) and (6, 27), where x is hours and y is miles biked. What is the slope of the line and its unit-rate meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional graph passes through (0, 0) and (6, 27), where x is hours and y is miles biked. What is the slope of the line and its unit-rate meaning? Answer with a single key word, number, tap, or card choice.",
-    "A proportional graph passes through (0, 0) and (6, 27), where x is hours and y is miles biked. What is the slope of the line and its unit-rate meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, a proportional graph passes through (0, 0) and (6, 27), where x is hours and y is miles biked. What is the slope of the line and its unit-rate meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-independent", title: "Graph proportional relationships: independent check",
     skillId: S_ccssMath8EeB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-5"],
@@ -532,10 +465,8 @@ const activities: Activity[] = [
   }, [
     "Printer A prints according to y = 18x pages in x minutes, while Printer B's table lists (3, 48) and (5, 80) pages. Which printer has the greater unit rate, and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Printer A prints according to y = 18x pages in x minutes, while Printer B's table lists (3, 48) and (5, 80) pages. Which printer has the greater unit rate, and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Printer A prints according to y = 18x pages in x minutes, while Printer B's table lists (3, 48) and (5, 80) pages. Which printer has the greater unit rate, and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, printer A prints according to y = 18x pages in x minutes, while Printer B's table lists (3, 48) and (5, 80) pages. Which printer has the greater unit rate, and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-match", title: "Graph proportional relationships: sort and match",
     skillId: S_ccssMath8EeB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-5"],
@@ -549,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Match each proportional representation on the left to its exact slope (unit rate) on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each proportional representation on the left to its exact slope (unit rate) on the right. Tap, slide, or name each matching pair.",
-    "Match each proportional representation on the left to its exact slope (unit rate) on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, match each proportional representation on the left to its exact slope (unit rate) on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-check", title: "Graph proportional relationships: formative check",
     skillId: S_ccssMath8EeB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-5","rubric-cards"],
@@ -561,10 +490,8 @@ const activities: Activity[] = [
   }, [
     "Train X follows d = 68t miles in t hours, while Train Y's proportional graph runs through (0, 0) and (2.5, 180). Which train maintains the greater constant rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Train X follows d = 68t miles in t hours, while Train Y's proportional graph runs through (0, 0) and (2.5, 180). Which train maintains the greater constant rate? Answer with a single key word, number, tap, or card choice.",
-    "Train X follows d = 68t miles in t hours, while Train Y's proportional graph runs through (0, 0) and (2.5, 180). Which train maintains the greater constant rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, train X follows d = 68t miles in t hours, while Train Y's proportional graph runs through (0, 0) and (2.5, 180). Which train maintains the greater constant rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-reteach", title: "Graph proportional relationships: another way in",
     skillId: S_ccssMath8EeB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-5","steps"],
@@ -572,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "Put every proportional relationship on equal footing by translating it to the single number sitting at x = 1: that y-value IS both the unit rate and the slope. From an equation y = kx, read k directly; from a graph or table, pick one clean point (x, y) other than the origin and divide y by x (never x by y). Checking the units 'y-units per 1 x-unit' guards against flipping the fraction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Put every proportional relationship on equal footing by translating it to the single number sitting at x = 1: that y-value IS both the unit rate and the slope. From an equation y = kx, read k directly; from a graph or table, pick one clean point (x, y) other than the origin and divide y by x (never x by y). Checking the units 'y-units per 1 x-unit' guards against flipping the fraction. Listen or read along; use a key word, tap, or card when ready.",
-    "Put every proportional relationship on equal footing by translating it to the single number sitting at x = 1: that y-value IS both the unit rate and the slope. From an equation y = kx, read k directly; from a graph or table, pick one clean point (x, y) other than the origin and divide y by x (never x by y). Checking the units 'y-units per 1 x-unit' guards against flipping the fraction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Put every proportional relationship on equal footing by translating it to the single number sitting at x = 1: that y-value IS both the unit rate and the slope. From an equation y = kx, read k directly; from a graph or table, pick one clean point (x, y) other than the origin and divide y by x (never x by y). Checking the units 'y-units per 1 x-unit' guards against flipping the fraction.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-transfer", title: "Graph proportional relationships: in a community garden",
     skillId: S_ccssMath8EeB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -585,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "Drip Line 1 delivers y = 1.4x gallons over x minutes, while Drip Line 2's proportional graph passes through (0, 0) and (5, 6.25). Over a 20-minute watering cycle, which line delivers more water and how much more? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Drip Line 1 delivers y = 1.4x gallons over x minutes, while Drip Line 2's proportional graph passes through (0, 0) and (5, 6.25). Over a 20-minute watering cycle, which line delivers more water and how much more? Answer with a single key word, number, tap, or card choice.",
-    "Drip Line 1 delivers y = 1.4x gallons over x minutes, while Drip Line 2's proportional graph passes through (0, 0) and (5, 6.25). Over a 20-minute watering cycle, which line delivers more water and how much more? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, drip Line 1 delivers y = 1.4x gallons over x minutes, while Drip Line 2's proportional graph passes through (0, 0) and (5, 6.25). Over a 20-minute watering cycle, which line delivers more water and how much more? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-5-show", title: "Graph proportional relationships: show what you know",
     skillId: S_ccssMath8EeB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-5","rubric-cards","help-cards"],
@@ -598,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Solar Panel P generates 42 watt-hours in 6 hours proportionally, whereas Solar Panel Q's graph passes through (0, 0) and (4, 34). Compare their slopes to identify which panel outputs more energy per hour. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solar Panel P generates 42 watt-hours in 6 hours proportionally, whereas Solar Panel Q's graph passes through (0, 0) and (4, 34). Compare their slopes to identify which panel outputs more energy per hour. Answer with a single key word, number, tap, or card choice.",
-    "Solar Panel P generates 42 watt-hours in 6 hours proportionally, whereas Solar Panel Q's graph passes through (0, 0) and (4, 34). Compare their slopes to identify which panel outputs more energy per hour. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful first-quadrant coordinate grids, transparent straightedges, multi-format rate comparison cards, and dry-erase boards on the desk, solar Panel P generates 42 watt-hours in 6 hours proportionally, whereas Solar Panel Q's graph passes through (0, 0) and (4, 34). Compare their slopes to identify which panel outputs more energy per hour. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-instruction", title: "Why slope is the same everywhere: worked example",
     skillId: S_ccssMath8EeB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-6","steps"],
@@ -609,10 +530,8 @@ const activities: Activity[] = [
   }, [
     "Why does any pair of distinct points on a non-vertical straight line give the exact same slope? Sketch right triangles beneath two segments of the line with horizontal and vertical legs parallel to the axes. Because horizontal lines are parallel and vertical lines are parallel, corresponding acute angles are congruent, so the right triangles are similar by AA similarity—forcing their rise-to-run leg ratios to be identical everywhere on the line. Applying this constant slope m to a slope triangle from (0, 0) to (x, y) yields y / x = m, or y = mx; applying it from (0, b) to (x, y) yields (y - b) / x = m, which rearranges directly into y = mx + b. Follow the worked example step by step; replay or pause any part before continuing.",
     "Why does any pair of distinct points on a non-vertical straight line give the exact same slope? Sketch right triangles beneath two segments of the line with horizontal and vertical legs parallel to the axes. Because horizontal lines are parallel and vertical lines are parallel, corresponding acute angles are congruent, so the right triangles are similar by AA similarity—forcing their rise-to-run leg ratios to be identical everywhere on the line. Applying this constant slope m to a slope triangle from (0, 0) to (x, y) yields y / x = m, or y = mx; applying it from (0, b) to (x, y) yields (y - b) / x = m, which rearranges directly into y = mx + b. Listen or read along; use a key word, tap, or card when ready.",
-    "Why does any pair of distinct points on a non-vertical straight line give the exact same slope? Sketch right triangles beneath two segments of the line with horizontal and vertical legs parallel to the axes. Because horizontal lines are parallel and vertical lines are parallel, corresponding acute angles are congruent, so the right triangles are similar by AA similarity—forcing their rise-to-run leg ratios to be identical everywhere on the line. Applying this constant slope m to a slope triangle from (0, 0) to (x, y) yields y / x = m, or y = mx; applying it from (0, b) to (x, y) yields (y - b) / x = m, which rearranges directly into y = mx + b. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats mirroring the lesson board while reading aloud; no response is required yet. Say: Why does any pair of distinct points on a non-vertical straight line give the exact same slope? Sketch right triangles beneath two segments of the line with horizontal and vertical legs parallel to the axes. Because horizontal lines are parallel and vertical lines are parallel, corresponding acute angles are congruent, so the right triangles are similar by AA similarity—forcing their rise-to-run leg ratios to be identical everywhere on the line. Applying this constant slope m to a slope triangle from (0, 0) to (x, y) yields y / x = m, or y = mx; applying it from (0, b) to (x, y) yields (y - b) / x = m, which rearranges directly into y = mx + b.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-guided", title: "Why slope is the same everywhere: guided practice",
     skillId: S_ccssMath8EeB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-6","steps"],
@@ -621,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "Right slope triangle ABC on a line has horizontal leg 4 and vertical leg 6, while a larger slope triangle DEF on the same line has horizontal leg 10. Why can we find DEF's vertical leg, and what is it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Right slope triangle ABC on a line has horizontal leg 4 and vertical leg 6, while a larger slope triangle DEF on the same line has horizontal leg 10. Why can we find DEF's vertical leg, and what is it? Answer with a single key word, number, tap, or card choice.",
-    "Right slope triangle ABC on a line has horizontal leg 4 and vertical leg 6, while a larger slope triangle DEF on the same line has horizontal leg 10. Why can we find DEF's vertical leg, and what is it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, right slope triangle ABC on a line has horizontal leg 4 and vertical leg 6, while a larger slope triangle DEF on the same line has horizontal leg 10. Why can we find DEF's vertical leg, and what is it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-independent", title: "Why slope is the same everywhere: independent check",
     skillId: S_ccssMath8EeB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-6"],
@@ -633,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "A line crosses the y-axis at (0, 5) with constant slope m = -3. Which equation follows directly from setting the slope triangle ratio (y - 5) / (x - 0) equal to -3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A line crosses the y-axis at (0, 5) with constant slope m = -3. Which equation follows directly from setting the slope triangle ratio (y - 5) / (x - 0) equal to -3? Answer with a single key word, number, tap, or card choice.",
-    "A line crosses the y-axis at (0, 5) with constant slope m = -3. Which equation follows directly from setting the slope triangle ratio (y - 5) / (x - 0) equal to -3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, a line crosses the y-axis at (0, 5) with constant slope m = -3. Which equation follows directly from setting the slope triangle ratio (y - 5) / (x - 0) equal to -3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-match", title: "Why slope is the same everywhere: sort and match",
     skillId: S_ccssMath8EeB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-6"],
@@ -650,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in the similar-triangles slope explanation to the algebraic or geometric conclusion it establishes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in the similar-triangles slope explanation to the algebraic or geometric conclusion it establishes. Tap, slide, or name each matching pair.",
-    "Match each step in the similar-triangles slope explanation to the algebraic or geometric conclusion it establishes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, match each step in the similar-triangles slope explanation to the algebraic or geometric conclusion it establishes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-check", title: "Why slope is the same everywhere: formative check",
     skillId: S_ccssMath8EeB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-6","rubric-cards"],
@@ -662,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Points (-2, 1), (2, 4), and (10, 10) lie along the same line. Which pair of rise-to-run ratios verifies the similarity of their two adjacent slope triangles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Points (-2, 1), (2, 4), and (10, 10) lie along the same line. Which pair of rise-to-run ratios verifies the similarity of their two adjacent slope triangles? Answer with a single key word, number, tap, or card choice.",
-    "Points (-2, 1), (2, 4), and (10, 10) lie along the same line. Which pair of rise-to-run ratios verifies the similarity of their two adjacent slope triangles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, points (-2, 1), (2, 4), and (10, 10) lie along the same line. Which pair of rise-to-run ratios verifies the similarity of their two adjacent slope triangles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-reteach", title: "Why slope is the same everywhere: another way in",
     skillId: S_ccssMath8EeB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-b-6","steps"],
@@ -673,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Picture a straight ramp fitted with staircase steps of different widths: a tiny step (run 2, rise 3) and a triple-size step (run 6, rise 9) fit snugly under the same straight ramp because their angles match identically. Scaling the horizontal leg always scales the vertical leg by the exact same multiplier, keeping rise/run fixed at m. Starting one leg at the y-intercept (0, b) makes the vertical leg y - b and the horizontal leg x, turning (y - b) / x = m into y = mx + b in two quick algebra steps. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a straight ramp fitted with staircase steps of different widths: a tiny step (run 2, rise 3) and a triple-size step (run 6, rise 9) fit snugly under the same straight ramp because their angles match identically. Scaling the horizontal leg always scales the vertical leg by the exact same multiplier, keeping rise/run fixed at m. Starting one leg at the y-intercept (0, b) makes the vertical leg y - b and the horizontal leg x, turning (y - b) / x = m into y = mx + b in two quick algebra steps. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a straight ramp fitted with staircase steps of different widths: a tiny step (run 2, rise 3) and a triple-size step (run 6, rise 9) fit snugly under the same straight ramp because their angles match identically. Scaling the horizontal leg always scales the vertical leg by the exact same multiplier, keeping rise/run fixed at m. Starting one leg at the y-intercept (0, b) makes the vertical leg y - b and the horizontal leg x, turning (y - b) / x = m into y = mx + b in two quick algebra steps. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a straight ramp fitted with staircase steps of different widths: a tiny step (run 2, rise 3) and a triple-size step (run 6, rise 9) fit snugly under the same straight ramp because their angles match identically. Scaling the horizontal leg always scales the vertical leg by the exact same multiplier, keeping rise/run fixed at m. Starting one leg at the y-intercept (0, b) makes the vertical leg y - b and the horizontal leg x, turning (y - b) / x = m into y = mx + b in two quick algebra steps.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-transfer", title: "Why slope is the same everywhere: at an architectural studio",
     skillId: S_ccssMath8EeB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -686,10 +595,8 @@ const activities: Activity[] = [
   }, [
     "An accessibility ramp rises 2 feet over a 24-foot horizontal run, and a blueprint detail shows a straight 9-foot horizontal section of the same ramp. Using similar slope triangles, what vertical rise spans that 9-foot section? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An accessibility ramp rises 2 feet over a 24-foot horizontal run, and a blueprint detail shows a straight 9-foot horizontal section of the same ramp. Using similar slope triangles, what vertical rise spans that 9-foot section? Answer with a single key word, number, tap, or card choice.",
-    "An accessibility ramp rises 2 feet over a 24-foot horizontal run, and a blueprint detail shows a straight 9-foot horizontal section of the same ramp. Using similar slope triangles, what vertical rise spans that 9-foot section? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, an accessibility ramp rises 2 feet over a 24-foot horizontal run, and a blueprint detail shows a straight 9-foot horizontal section of the same ramp. Using similar slope triangles, what vertical rise spans that 9-foot section? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-b-6-show", title: "Why slope is the same everywhere: show what you know",
     skillId: S_ccssMath8EeB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-b-6","rubric-cards","help-cards"],
@@ -699,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "A straight line passes through (0, -4) and (6, 5). Using similar slope triangles linking (0, -4) to any point (x, y) on the line, write the derived linear equation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A straight line passes through (0, -4) and (6, 5). Using similar slope triangles linking (0, -4) to any point (x, y) on the line, write the derived linear equation. Answer with a single key word, number, tap, or card choice.",
-    "A straight line passes through (0, -4) and (6, 5). Using similar slope triangles linking (0, -4) to any point (x, y) on the line, write the derived linear equation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right slope-triangle cutouts, colored straightedges, and similarity proof mats on the desk, a straight line passes through (0, -4) and (6, 5). Using similar slope triangles linking (0, -4) to any point (x, y) on the line, write the derived linear equation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-instruction", title: "One, none, or every number: worked example",
     skillId: S_ccssMath8EeC7a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7a","steps"],
@@ -710,10 +615,8 @@ const activities: Activity[] = [
   }, [
     "Simplifying a one-variable linear equation reveals exactly how many solutions exist by reducing it to one of three canonical outcomes. When variable terms do not cancel, the equation simplifies to x = a (such as 5x - 3 = 2x + 9, giving x = 4), meaning exactly one solution. When variable terms cancel and leave a true numerical identity a = a (such as 2(3x + 4) = 6x + 8, giving 8 = 8), every real number satisfies the equation—infinitely many solutions. When variable terms cancel and leave a contradiction a = b with a ≠ b (such as 4x + 5 = 4x - 1, giving 5 = -1), no number makes it true—no solution. Follow the worked example step by step; replay or pause any part before continuing.",
     "Simplifying a one-variable linear equation reveals exactly how many solutions exist by reducing it to one of three canonical outcomes. When variable terms do not cancel, the equation simplifies to x = a (such as 5x - 3 = 2x + 9, giving x = 4), meaning exactly one solution. When variable terms cancel and leave a true numerical identity a = a (such as 2(3x + 4) = 6x + 8, giving 8 = 8), every real number satisfies the equation—infinitely many solutions. When variable terms cancel and leave a contradiction a = b with a ≠ b (such as 4x + 5 = 4x - 1, giving 5 = -1), no number makes it true—no solution. Listen or read along; use a key word, tap, or card when ready.",
-    "Simplifying a one-variable linear equation reveals exactly how many solutions exist by reducing it to one of three canonical outcomes. When variable terms do not cancel, the equation simplifies to x = a (such as 5x - 3 = 2x + 9, giving x = 4), meaning exactly one solution. When variable terms cancel and leave a true numerical identity a = a (such as 2(3x + 4) = 6x + 8, giving 8 = 8), every real number satisfies the equation—infinitely many solutions. When variable terms cancel and leave a contradiction a = b with a ≠ b (such as 4x + 5 = 4x - 1, giving 5 = -1), no number makes it true—no solution. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Simplifying a one-variable linear equation reveals exactly how many solutions exist by reducing it to one of three canonical outcomes. When variable terms do not cancel, the equation simplifies to x = a (such as 5x - 3 = 2x + 9, giving x = 4), meaning exactly one solution. When variable terms cancel and leave a true numerical identity a = a (such as 2(3x + 4) = 6x + 8, giving 8 = 8), every real number satisfies the equation—infinitely many solutions. When variable terms cancel and leave a contradiction a = b with a ≠ b (such as 4x + 5 = 4x - 1, giving 5 = -1), no number makes it true—no solution.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-guided", title: "One, none, or every number: guided practice",
     skillId: S_ccssMath8EeC7a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7a","steps"],
@@ -722,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Expand and simplify 3(2x - 5) = 6x - 15 to identify how many solutions the equation has. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand and simplify 3(2x - 5) = 6x - 15 to identify how many solutions the equation has. Answer with a single key word, number, tap, or card choice.",
-    "Expand and simplify 3(2x - 5) = 6x - 15 to identify how many solutions the equation has. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, expand and simplify 3(2x - 5) = 6x - 15 to identify how many solutions the equation has. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-independent", title: "One, none, or every number: independent check",
     skillId: S_ccssMath8EeC7a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7a"],
@@ -734,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "Simplify both sides of 4(x + 3) - x = 3x + 7 to determine its solution count. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify both sides of 4(x + 3) - x = 3x + 7 to determine its solution count. Answer with a single key word, number, tap, or card choice.",
-    "Simplify both sides of 4(x + 3) - x = 3x + 7 to determine its solution count. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, simplify both sides of 4(x + 3) - x = 3x + 7 to determine its solution count. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-match", title: "One, none, or every number: sort and match",
     skillId: S_ccssMath8EeC7a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7a"],
@@ -751,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Classify each linear equation by whether simplifying it produces one solution, infinitely many solutions, or no solution. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each linear equation by whether simplifying it produces one solution, infinitely many solutions, or no solution. Tap, slide, or name each matching pair.",
-    "Classify each linear equation by whether simplifying it produces one solution, infinitely many solutions, or no solution. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, classify each linear equation by whether simplifying it produces one solution, infinitely many solutions, or no solution. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-check", title: "One, none, or every number: formative check",
     skillId: S_ccssMath8EeC7a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7a","rubric-cards"],
@@ -763,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "For which constant values of c will the linear equation 5x + c = 5x + 11 have no solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For which constant values of c will the linear equation 5x + c = 5x + 11 have no solution? Answer with a single key word, number, tap, or card choice.",
-    "For which constant values of c will the linear equation 5x + c = 5x + 11 have no solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, for which constant values of c will the linear equation 5x + c = 5x + 11 have no solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-reteach", title: "One, none, or every number: another way in",
     skillId: S_ccssMath8EeC7a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7a","steps"],
@@ -774,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "Compare the simplified left and right sides as mx + b expressions before solving further. If the x-coefficients differ (like 5x and 3x), subtracting the smaller one leaves a nonzero coefficient, guaranteeing one exact answer—even if that answer turns out to be x = 0! Only when the x-coefficients match identically do the x-terms vanish: matching constants mean every x works (identity), while unequal constants mean no x can ever balance the equation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare the simplified left and right sides as mx + b expressions before solving further. If the x-coefficients differ (like 5x and 3x), subtracting the smaller one leaves a nonzero coefficient, guaranteeing one exact answer—even if that answer turns out to be x = 0! Only when the x-coefficients match identically do the x-terms vanish: matching constants mean every x works (identity), while unequal constants mean no x can ever balance the equation. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare the simplified left and right sides as mx + b expressions before solving further. If the x-coefficients differ (like 5x and 3x), subtracting the smaller one leaves a nonzero coefficient, guaranteeing one exact answer—even if that answer turns out to be x = 0! Only when the x-coefficients match identically do the x-terms vanish: matching constants mean every x works (identity), while unequal constants mean no x can ever balance the equation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Compare the simplified left and right sides as mx + b expressions before solving further. If the x-coefficients differ (like 5x and 3x), subtracting the smaller one leaves a nonzero coefficient, guaranteeing one exact answer—even if that answer turns out to be x = 0! Only when the x-coefficients match identically do the x-terms vanish: matching constants mean every x works (identity), while unequal constants mean no x can ever balance the equation.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-transfer", title: "One, none, or every number: comparing two print-shop quotes",
     skillId: S_ccssMath8EeC7a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -787,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Print Shop A charges 4x + 18 dollars for x banners, while Print Shop B charges 2(2x + 9) dollars. For how many banner quantities x do the two shops charge identical totals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Print Shop A charges 4x + 18 dollars for x banners, while Print Shop B charges 2(2x + 9) dollars. For how many banner quantities x do the two shops charge identical totals? Answer with a single key word, number, tap, or card choice.",
-    "Print Shop A charges 4x + 18 dollars for x banners, while Print Shop B charges 2(2x + 9) dollars. For how many banner quantities x do the two shops charge identical totals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, print Shop A charges 4x + 18 dollars for x banners, while Print Shop B charges 2(2x + 9) dollars. For how many banner quantities x do the two shops charge identical totals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7a-show", title: "One, none, or every number: show what you know",
     skillId: S_ccssMath8EeC7a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7a","rubric-cards","help-cards"],
@@ -800,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "Determine the constant k that causes the equation k(x + 4) = 3x + 12 to have infinitely many solutions. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the constant k that causes the equation k(x + 4) = 3x + 12 to have infinitely many solutions. Answer with a single key word, number, tap, or card choice.",
-    "Determine the constant k that causes the equation k(x + 4) = 3x + 12 to have infinitely many solutions. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful equation-sorting cards, balance-scale diagrams, color-coded variable/constant strips, and dry-erase boards on the desk, determine the constant k that causes the equation k(x + 4) = 3x + 12 to have infinitely many solutions. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-instruction", title: "Solve any linear equation: worked example",
     skillId: S_ccssMath8EeC7b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7b","steps"],
@@ -811,10 +700,8 @@ const activities: Activity[] = [
   }, [
     "Multi-step linear equations with rational coefficients yield to an organized sequence of inverse operations: distribute to clear parentheses, multiply every term by the least common denominator if fractions appear, combine like terms on each side, move variable terms to one side and constants to the other, and divide by the remaining coefficient. For example, solving (1/2)(6x - 8) = 2x + 5 starts by distributing to 3x - 4 = 2x + 5, subtracting 2x gives x - 4 = 5, and adding 4 yields x = 9. Substituting back verifies both sides: (1/2)(54 - 8) = 23 and 2(9) + 5 = 23. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multi-step linear equations with rational coefficients yield to an organized sequence of inverse operations: distribute to clear parentheses, multiply every term by the least common denominator if fractions appear, combine like terms on each side, move variable terms to one side and constants to the other, and divide by the remaining coefficient. For example, solving (1/2)(6x - 8) = 2x + 5 starts by distributing to 3x - 4 = 2x + 5, subtracting 2x gives x - 4 = 5, and adding 4 yields x = 9. Substituting back verifies both sides: (1/2)(54 - 8) = 23 and 2(9) + 5 = 23. Listen or read along; use a key word, tap, or card when ready.",
-    "Multi-step linear equations with rational coefficients yield to an organized sequence of inverse operations: distribute to clear parentheses, multiply every term by the least common denominator if fractions appear, combine like terms on each side, move variable terms to one side and constants to the other, and divide by the remaining coefficient. For example, solving (1/2)(6x - 8) = 2x + 5 starts by distributing to 3x - 4 = 2x + 5, subtracting 2x gives x - 4 = 5, and adding 4 yields x = 9. Substituting back verifies both sides: (1/2)(54 - 8) = 23 and 2(9) + 5 = 23. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Multi-step linear equations with rational coefficients yield to an organized sequence of inverse operations: distribute to clear parentheses, multiply every term by the least common denominator if fractions appear, combine like terms on each side, move variable terms to one side and constants to the other, and divide by the remaining coefficient. For example, solving (1/2)(6x - 8) = 2x + 5 starts by distributing to 3x - 4 = 2x + 5, subtracting 2x gives x - 4 = 5, and adding 4 yields x = 9. Substituting back verifies both sides: (1/2)(54 - 8) = 23 and 2(9) + 5 = 23.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-guided", title: "Solve any linear equation: guided practice",
     skillId: S_ccssMath8EeC7b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7b","steps"],
@@ -823,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Distribute and collect like terms to solve 4(2x - 3) + 5 = 3x + 18 for x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Distribute and collect like terms to solve 4(2x - 3) + 5 = 3x + 18 for x. Answer with a single key word, number, tap, or card choice.",
-    "Distribute and collect like terms to solve 4(2x - 3) + 5 = 3x + 18 for x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, distribute and collect like terms to solve 4(2x - 3) + 5 = 3x + 18 for x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-independent", title: "Solve any linear equation: independent check",
     skillId: S_ccssMath8EeC7b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7b"],
@@ -835,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Find the exact solution to the rational-coefficient equation (2/3)x - 4 = (1/2)x + 1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the exact solution to the rational-coefficient equation (2/3)x - 4 = (1/2)x + 1. Answer with a single key word, number, tap, or card choice.",
-    "Find the exact solution to the rational-coefficient equation (2/3)x - 4 = (1/2)x + 1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, find the exact solution to the rational-coefficient equation (2/3)x - 4 = (1/2)x + 1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-match", title: "Solve any linear equation: sort and match",
     skillId: S_ccssMath8EeC7b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7b"],
@@ -852,10 +735,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-step linear equation to the exact value of x that makes both sides equal. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-step linear equation to the exact value of x that makes both sides equal. Tap, slide, or name each matching pair.",
-    "Match each multi-step linear equation to the exact value of x that makes both sides equal. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, match each multi-step linear equation to the exact value of x that makes both sides equal. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-check", title: "Solve any linear equation: formative check",
     skillId: S_ccssMath8EeC7b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7b","rubric-cards"],
@@ -864,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "Solve -3(x - 6) + 2x = 4(x - 3) + 5 by distributing carefully and collecting like terms. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve -3(x - 6) + 2x = 4(x - 3) + 5 by distributing carefully and collecting like terms. Answer with a single key word, number, tap, or card choice.",
-    "Solve -3(x - 6) + 2x = 4(x - 3) + 5 by distributing carefully and collecting like terms. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, solve -3(x - 6) + 2x = 4(x - 3) + 5 by distributing carefully and collecting like terms. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-reteach", title: "Solve any linear equation: another way in",
     skillId: S_ccssMath8EeC7b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-7b","steps"],
@@ -875,10 +754,8 @@ const activities: Activity[] = [
   }, [
     "Two quick checkpoints prevent almost every algebra slip. First, whenever a negative sign sits before parentheses—like -3(x - 6)—draw arrows to both terms so you get -3x + 18 rather than -3x - 18. Second, if you clear fractions by multiplying by a common denominator (such as 6), multiply EVERY term on both sides, including whole-number constants. Finish by plugging your number into the original equation to confirm both sides match. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two quick checkpoints prevent almost every algebra slip. First, whenever a negative sign sits before parentheses—like -3(x - 6)—draw arrows to both terms so you get -3x + 18 rather than -3x - 18. Second, if you clear fractions by multiplying by a common denominator (such as 6), multiply EVERY term on both sides, including whole-number constants. Finish by plugging your number into the original equation to confirm both sides match. Listen or read along; use a key word, tap, or card when ready.",
-    "Two quick checkpoints prevent almost every algebra slip. First, whenever a negative sign sits before parentheses—like -3(x - 6)—draw arrows to both terms so you get -3x + 18 rather than -3x - 18. Second, if you clear fractions by multiplying by a common denominator (such as 6), multiply EVERY term on both sides, including whole-number constants. Finish by plugging your number into the original equation to confirm both sides match. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Two quick checkpoints prevent almost every algebra slip. First, whenever a negative sign sits before parentheses—like -3(x - 6)—draw arrows to both terms so you get -3x + 18 rather than -3x - 18. Second, if you clear fractions by multiplying by a common denominator (such as 6), multiply EVERY term on both sides, including whole-number constants. Finish by plugging your number into the original equation to confirm both sides match.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-transfer", title: "Solve any linear equation: organizing a band fundraiser",
     skillId: S_ccssMath8EeC7b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -888,10 +765,8 @@ const activities: Activity[] = [
   }, [
     "Jazz Club starts with $45 and earns $6.50 per ticket, while Choir starts with $90 and earns $4.25 per ticket, modeled by 45 + 6.5t = 90 + 4.25t. After how many tickets t do both groups hold equal funds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jazz Club starts with $45 and earns $6.50 per ticket, while Choir starts with $90 and earns $4.25 per ticket, modeled by 45 + 6.5t = 90 + 4.25t. After how many tickets t do both groups hold equal funds? Answer with a single key word, number, tap, or card choice.",
-    "Jazz Club starts with $45 and earns $6.50 per ticket, while Choir starts with $90 and earns $4.25 per ticket, modeled by 45 + 6.5t = 90 + 4.25t. After how many tickets t do both groups hold equal funds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, jazz Club starts with $45 and earns $6.50 per ticket, while Choir starts with $90 and earns $4.25 per ticket, modeled by 45 + 6.5t = 90 + 4.25t. After how many tickets t do both groups hold equal funds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-7b-show", title: "Solve any linear equation: show what you know",
     skillId: S_ccssMath8EeC7b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-7b","rubric-cards","help-cards"],
@@ -901,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Solve (3/5)(10w - 15) - 2w = 7 - 4w for the variable w. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve (3/5)(10w - 15) - 2w = 7 - 4w for the variable w. Answer with a single key word, number, tap, or card choice.",
-    "Solve (3/5)(10w - 15) - 2w = 7 - 4w for the variable w. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step equation checklists, fraction-clearing reference strips, algebra tiles, and dry-erase boards on the desk, solve (3/5)(10w - 15) - 2w = 7 - 4w for the variable w. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-instruction", title: "A system's solution is a crossing point: worked example",
     skillId: S_ccssMath8EeC8a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8a","steps"],
@@ -912,10 +785,8 @@ const activities: Activity[] = [
   }, [
     "Every point (x, y) plotted on a linear graph is a pair of numbers that satisfies that line's equation. When two linear equations are graphed on the same coordinate plane, a point where the two lines cross lies on BOTH graphs at once—meaning its coordinates make BOTH equations true simultaneously. For example, y = 2x + 1 and y = -x + 7 intersect at (2, 5) because 2(2) + 1 = 5 and -2 + 7 = 5. Any point lying on only one line satisfies just that single equation and is not a solution to the system. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every point (x, y) plotted on a linear graph is a pair of numbers that satisfies that line's equation. When two linear equations are graphed on the same coordinate plane, a point where the two lines cross lies on BOTH graphs at once—meaning its coordinates make BOTH equations true simultaneously. For example, y = 2x + 1 and y = -x + 7 intersect at (2, 5) because 2(2) + 1 = 5 and -2 + 7 = 5. Any point lying on only one line satisfies just that single equation and is not a solution to the system. Listen or read along; use a key word, tap, or card when ready.",
-    "Every point (x, y) plotted on a linear graph is a pair of numbers that satisfies that line's equation. When two linear equations are graphed on the same coordinate plane, a point where the two lines cross lies on BOTH graphs at once—meaning its coordinates make BOTH equations true simultaneously. For example, y = 2x + 1 and y = -x + 7 intersect at (2, 5) because 2(2) + 1 = 5 and -2 + 7 = 5. Any point lying on only one line satisfies just that single equation and is not a solution to the system. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every point (x, y) plotted on a linear graph is a pair of numbers that satisfies that line's equation. When two linear equations are graphed on the same coordinate plane, a point where the two lines cross lies on BOTH graphs at once—meaning its coordinates make BOTH equations true simultaneously. For example, y = 2x + 1 and y = -x + 7 intersect at (2, 5) because 2(2) + 1 = 5 and -2 + 7 = 5. Any point lying on only one line satisfies just that single equation and is not a solution to the system.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-guided", title: "A system's solution is a crossing point: guided practice",
     skillId: S_ccssMath8EeC8a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8a","steps"],
@@ -924,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "Lines y = 3x - 2 and y = x + 4 are plotted on the same grid. Which ordered pair is their intersection point and solution to the system? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lines y = 3x - 2 and y = x + 4 are plotted on the same grid. Which ordered pair is their intersection point and solution to the system? Answer with a single key word, number, tap, or card choice.",
-    "Lines y = 3x - 2 and y = x + 4 are plotted on the same grid. Which ordered pair is their intersection point and solution to the system? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, lines y = 3x - 2 and y = x + 4 are plotted on the same grid. Which ordered pair is their intersection point and solution to the system? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-independent", title: "A system's solution is a crossing point: independent check",
     skillId: S_ccssMath8EeC8a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8a"],
@@ -936,10 +805,8 @@ const activities: Activity[] = [
   }, [
     "Why is the ordered pair (4, 1) NOT a solution to the system x + y = 5 and 2x - y = 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is the ordered pair (4, 1) NOT a solution to the system x + y = 5 and 2x - y = 4? Answer with a single key word, number, tap, or card choice.",
-    "Why is the ordered pair (4, 1) NOT a solution to the system x + y = 5 and 2x - y = 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, why is the ordered pair (4, 1) NOT a solution to the system x + y = 5 and 2x - y = 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-match", title: "A system's solution is a crossing point: sort and match",
     skillId: S_ccssMath8EeC8a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8a"],
@@ -953,10 +820,8 @@ const activities: Activity[] = [
   }, [
     "Match each graphical arrangement of two lines or a point to its algebraic meaning for a linear system. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each graphical arrangement of two lines or a point to its algebraic meaning for a linear system. Tap, slide, or name each matching pair.",
-    "Match each graphical arrangement of two lines or a point to its algebraic meaning for a linear system. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, match each graphical arrangement of two lines or a point to its algebraic meaning for a linear system. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-check", title: "A system's solution is a crossing point: formative check",
     skillId: S_ccssMath8EeC8a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8a","rubric-cards"],
@@ -965,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Which ordered pair marks the single crossing point of the graphed lines y = -2x + 11 and y = 0.5x + 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which ordered pair marks the single crossing point of the graphed lines y = -2x + 11 and y = 0.5x + 1? Answer with a single key word, number, tap, or card choice.",
-    "Which ordered pair marks the single crossing point of the graphed lines y = -2x + 11 and y = 0.5x + 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, which ordered pair marks the single crossing point of the graphed lines y = -2x + 11 and y = 0.5x + 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-reteach", title: "A system's solution is a crossing point: another way in",
     skillId: S_ccssMath8EeC8a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8a","steps"],
@@ -976,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Imagine each linear equation as a club membership list containing all (x, y) pairs that make it true; graphing the line draws its entire membership across the coordinate plane. A solution to a system of two equations is a point that belongs to BOTH clubs simultaneously—visually, the exact intersection point where the two lines touch. Testing a candidate point in only one equation is never enough; always verify both. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine each linear equation as a club membership list containing all (x, y) pairs that make it true; graphing the line draws its entire membership across the coordinate plane. A solution to a system of two equations is a point that belongs to BOTH clubs simultaneously—visually, the exact intersection point where the two lines touch. Testing a candidate point in only one equation is never enough; always verify both. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine each linear equation as a club membership list containing all (x, y) pairs that make it true; graphing the line draws its entire membership across the coordinate plane. A solution to a system of two equations is a point that belongs to BOTH clubs simultaneously—visually, the exact intersection point where the two lines touch. Testing a candidate point in only one equation is never enough; always verify both. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine each linear equation as a club membership list containing all (x, y) pairs that make it true; graphing the line draws its entire membership across the coordinate plane. A solution to a system of two equations is a point that belongs to BOTH clubs simultaneously—visually, the exact intersection point where the two lines touch. Testing a candidate point in only one equation is never enough; always verify both.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-transfer", title: "A system's solution is a crossing point: mapping two park trails",
     skillId: S_ccssMath8EeC8a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -989,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "On a park coordinate map, North Trail follows y = x + 2 and Ridge Trail follows y = -2x + 14. At which coordinates do the two trails intersect for a shared trailhead sign? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a park coordinate map, North Trail follows y = x + 2 and Ridge Trail follows y = -2x + 14. At which coordinates do the two trails intersect for a shared trailhead sign? Answer with a single key word, number, tap, or card choice.",
-    "On a park coordinate map, North Trail follows y = x + 2 and Ridge Trail follows y = -2x + 14. At which coordinates do the two trails intersect for a shared trailhead sign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, on a park coordinate map, North Trail follows y = x + 2 and Ridge Trail follows y = -2x + 14. At which coordinates do the two trails intersect for a shared trailhead sign? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8a-show", title: "A system's solution is a crossing point: show what you know",
     skillId: S_ccssMath8EeC8a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8a","rubric-cards","help-cards"],
@@ -1002,10 +861,8 @@ const activities: Activity[] = [
   }, [
     "Two graphed lines intersect at the point (-2, 5). Which system of two linear equations has (-2, 5) as its exact solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two graphed lines intersect at the point (-2, 5). Which system of two linear equations has (-2, 5) as its exact solution? Answer with a single key word, number, tap, or card choice.",
-    "Two graphed lines intersect at the point (-2, 5). Which system of two linear equations has (-2, 5) as its exact solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, dual-color pencils, ordered-pair verification tables, and dry-erase boards on the desk, two graphed lines intersect at the point (-2, 5). Which system of two linear equations has (-2, 5) as its exact solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-instruction", title: "Solve a pair of linear equations: worked example",
     skillId: S_ccssMath8EeC8b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8b","steps"],
@@ -1013,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "Algebraic methods find exact solutions to simultaneous linear equations even when lines cross off grid marks. Use substitution when one variable is already isolated—for example, plugging y = 2x - 1 into 3x + y = 14 gives 5x - 1 = 14, so x = 3 and y = 5. Use elimination when coefficients align so adding or subtracting cancels a variable cleanly—adding x + y = 11 and x - y = 3 gives 2x = 14, so x = 7 and y = 4. Always inspect first: identical slopes with different intercepts (like 3x + 2y = 5 and 3x + 2y = 9) signal parallel lines with no solution, while equivalent multiples signal infinitely many solutions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Algebraic methods find exact solutions to simultaneous linear equations even when lines cross off grid marks. Use substitution when one variable is already isolated—for example, plugging y = 2x - 1 into 3x + y = 14 gives 5x - 1 = 14, so x = 3 and y = 5. Use elimination when coefficients align so adding or subtracting cancels a variable cleanly—adding x + y = 11 and x - y = 3 gives 2x = 14, so x = 7 and y = 4. Always inspect first: identical slopes with different intercepts (like 3x + 2y = 5 and 3x + 2y = 9) signal parallel lines with no solution, while equivalent multiples signal infinitely many solutions. Listen or read along; use a key word, tap, or card when ready.",
-    "Algebraic methods find exact solutions to simultaneous linear equations even when lines cross off grid marks. Use substitution when one variable is already isolated—for example, plugging y = 2x - 1 into 3x + y = 14 gives 5x - 1 = 14, so x = 3 and y = 5. Use elimination when coefficients align so adding or subtracting cancels a variable cleanly—adding x + y = 11 and x - y = 3 gives 2x = 14, so x = 7 and y = 4. Always inspect first: identical slopes with different intercepts (like 3x + 2y = 5 and 3x + 2y = 9) signal parallel lines with no solution, while equivalent multiples signal infinitely many solutions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Algebraic methods find exact solutions to simultaneous linear equations even when lines cross off grid marks. Use substitution when one variable is already isolated—for example, plugging y = 2x - 1 into 3x + y = 14 gives 5x - 1 = 14, so x = 3 and y = 5. Use elimination when coefficients align so adding or subtracting cancels a variable cleanly—adding x + y = 11 and x - y = 3 gives 2x = 14, so x = 7 and y = 4. Always inspect first: identical slopes with different intercepts (like 3x + 2y = 5 and 3x + 2y = 9) signal parallel lines with no solution, while equivalent multiples signal infinitely many solutions.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-guided", title: "Solve a pair of linear equations: guided practice",
     skillId: S_ccssMath8EeC8b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8b","steps"],
@@ -1025,10 +880,8 @@ const activities: Activity[] = [
   }, [
     "Use substitution to find the exact ordered pair (x, y) that solves y = 2x - 1 and 3x + y = 14. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use substitution to find the exact ordered pair (x, y) that solves y = 2x - 1 and 3x + y = 14. Answer with a single key word, number, tap, or card choice.",
-    "Use substitution to find the exact ordered pair (x, y) that solves y = 2x - 1 and 3x + y = 14. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, use substitution to find the exact ordered pair (x, y) that solves y = 2x - 1 and 3x + y = 14. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-independent", title: "Solve a pair of linear equations: independent check",
     skillId: S_ccssMath8EeC8b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8b"],
@@ -1037,10 +890,8 @@ const activities: Activity[] = [
   }, [
     "Use elimination to solve the linear system 2x + 3y = 19 and 2x - y = 7. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use elimination to solve the linear system 2x + 3y = 19 and 2x - y = 7. Answer with a single key word, number, tap, or card choice.",
-    "Use elimination to solve the linear system 2x + 3y = 19 and 2x - y = 7. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, use elimination to solve the linear system 2x + 3y = 19 and 2x - y = 7. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-match", title: "Solve a pair of linear equations: sort and match",
     skillId: S_ccssMath8EeC8b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8b"],
@@ -1054,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of simultaneous linear equations to its exact solution or inspection classification. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of simultaneous linear equations to its exact solution or inspection classification. Tap, slide, or name each matching pair.",
-    "Match each pair of simultaneous linear equations to its exact solution or inspection classification. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, match each pair of simultaneous linear equations to its exact solution or inspection classification. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-check", title: "Solve a pair of linear equations: formative check",
     skillId: S_ccssMath8EeC8b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8b","rubric-cards"],
@@ -1066,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "By inspecting the coefficients of 5x - 2y = 8 and 10x - 4y = 20 without graphing, how many solutions does the system have? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "By inspecting the coefficients of 5x - 2y = 8 and 10x - 4y = 20 without graphing, how many solutions does the system have? Answer with a single key word, number, tap, or card choice.",
-    "By inspecting the coefficients of 5x - 2y = 8 and 10x - 4y = 20 without graphing, how many solutions does the system have? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, by inspecting the coefficients of 5x - 2y = 8 and 10x - 4y = 20 without graphing, how many solutions does the system have? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-reteach", title: "Solve a pair of linear equations: another way in",
     skillId: S_ccssMath8EeC8b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8b","steps"],
@@ -1077,10 +924,8 @@ const activities: Activity[] = [
   }, [
     "Match the method to the structure of the system. If either equation begins with y = or x =, substitution is fastest; if columns of x and y line up in standard form Ax + By = C, elimination avoids fractions. Remember to find BOTH coordinates—stopping after finding x leaves half the ordered pair missing—and always check whether scaling one equation produces the same left side as the other to catch parallel or coincident lines at a glance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Match the method to the structure of the system. If either equation begins with y = or x =, substitution is fastest; if columns of x and y line up in standard form Ax + By = C, elimination avoids fractions. Remember to find BOTH coordinates—stopping after finding x leaves half the ordered pair missing—and always check whether scaling one equation produces the same left side as the other to catch parallel or coincident lines at a glance. Listen or read along; use a key word, tap, or card when ready.",
-    "Match the method to the structure of the system. If either equation begins with y = or x =, substitution is fastest; if columns of x and y line up in standard form Ax + By = C, elimination avoids fractions. Remember to find BOTH coordinates—stopping after finding x leaves half the ordered pair missing—and always check whether scaling one equation produces the same left side as the other to catch parallel or coincident lines at a glance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Match the method to the structure of the system. If either equation begins with y = or x =, substitution is fastest; if columns of x and y line up in standard form Ax + By = C, elimination avoids fractions. Remember to find BOTH coordinates—stopping after finding x leaves half the ordered pair missing—and always check whether scaling one equation produces the same left side as the other to catch parallel or coincident lines at a glance.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-transfer", title: "Solve a pair of linear equations: in a robotics workshop",
     skillId: S_ccssMath8EeC8b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1090,10 +935,8 @@ const activities: Activity[] = [
   }, [
     "Two motor-testing modes require currents a and b (in amps) satisfying 3a + 2b = 26 and a + 2b = 14. What ordered pair (a, b) satisfies both power constraints? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two motor-testing modes require currents a and b (in amps) satisfying 3a + 2b = 26 and a + 2b = 14. What ordered pair (a, b) satisfies both power constraints? Answer with a single key word, number, tap, or card choice.",
-    "Two motor-testing modes require currents a and b (in amps) satisfying 3a + 2b = 26 and a + 2b = 14. What ordered pair (a, b) satisfies both power constraints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, two motor-testing modes require currents a and b (in amps) satisfying 3a + 2b = 26 and a + 2b = 14. What ordered pair (a, b) satisfies both power constraints? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8b-show", title: "Solve a pair of linear equations: show what you know",
     skillId: S_ccssMath8EeC8b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8b","rubric-cards","help-cards"],
@@ -1103,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "Solve the system 3x + 4y = 25 and 2x - y = 2 algebraically and report the ordered pair (x, y). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the system 3x + 4y = 25 and 2x - y = 2 algebraically and report the ordered pair (x, y). Answer with a single key word, number, tap, or card choice.",
-    "Solve the system 3x + 4y = 25 and 2x - y = 2 algebraically and report the ordered pair (x, y). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful substitution and elimination workmats, coordinate graphing grids, system-inspection sorting cards, and dry-erase boards on the desk, solve the system 3x + 4y = 25 and 2x - y = 2 algebraically and report the ordered pair (x, y). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-instruction", title: "Stories that need two equations: worked example",
     skillId: S_ccssMath8EeC8c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8c","steps"],
@@ -1114,10 +955,8 @@ const activities: Activity[] = [
   }, [
     "Real-world problems involving two unknown quantities and two separate constraints translate naturally into a system of two linear equations. Begin by defining each variable with clear units, write one equation for each condition—often a quantity equation and a total-value equation—solve the system algebraically, and check that the answer makes sense in the story. For example, if 30 tickets (adult tickets a at $12 and student tickets s at $7) collect $285, then a + s = 30 and 12a + 7s = 285; substituting s = 30 - a gives 5a + 210 = 285, yielding 15 adult and 15 student tickets. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real-world problems involving two unknown quantities and two separate constraints translate naturally into a system of two linear equations. Begin by defining each variable with clear units, write one equation for each condition—often a quantity equation and a total-value equation—solve the system algebraically, and check that the answer makes sense in the story. For example, if 30 tickets (adult tickets a at $12 and student tickets s at $7) collect $285, then a + s = 30 and 12a + 7s = 285; substituting s = 30 - a gives 5a + 210 = 285, yielding 15 adult and 15 student tickets. Listen or read along; use a key word, tap, or card when ready.",
-    "Real-world problems involving two unknown quantities and two separate constraints translate naturally into a system of two linear equations. Begin by defining each variable with clear units, write one equation for each condition—often a quantity equation and a total-value equation—solve the system algebraically, and check that the answer makes sense in the story. For example, if 30 tickets (adult tickets a at $12 and student tickets s at $7) collect $285, then a + s = 30 and 12a + 7s = 285; substituting s = 30 - a gives 5a + 210 = 285, yielding 15 adult and 15 student tickets. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Real-world problems involving two unknown quantities and two separate constraints translate naturally into a system of two linear equations. Begin by defining each variable with clear units, write one equation for each condition—often a quantity equation and a total-value equation—solve the system algebraically, and check that the answer makes sense in the story. For example, if 30 tickets (adult tickets a at $12 and student tickets s at $7) collect $285, then a + s = 30 and 12a + 7s = 285; substituting s = 30 - a gives 5a + 210 = 285, yielding 15 adult and 15 student tickets.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-guided", title: "Stories that need two equations: guided practice",
     skillId: S_ccssMath8EeC8c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8c","steps"],
@@ -1126,10 +965,8 @@ const activities: Activity[] = [
   }, [
     "Two integers have a sum of 42 and a difference of 10, giving the system x + y = 42 and x - y = 10. What are the two integers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two integers have a sum of 42 and a difference of 10, giving the system x + y = 42 and x - y = 10. What are the two integers? Answer with a single key word, number, tap, or card choice.",
-    "Two integers have a sum of 42 and a difference of 10, giving the system x + y = 42 and x - y = 10. What are the two integers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, two integers have a sum of 42 and a difference of 10, giving the system x + y = 42 and x - y = 10. What are the two integers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-independent", title: "Stories that need two equations: independent check",
     skillId: S_ccssMath8EeC8c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8c"],
@@ -1138,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "A community theater sold 80 tickets for $615 total, charging $6 for balcony seats and $9 for main-floor seats. How many main-floor tickets were sold? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A community theater sold 80 tickets for $615 total, charging $6 for balcony seats and $9 for main-floor seats. How many main-floor tickets were sold? Answer with a single key word, number, tap, or card choice.",
-    "A community theater sold 80 tickets for $615 total, charging $6 for balcony seats and $9 for main-floor seats. How many main-floor tickets were sold? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, a community theater sold 80 tickets for $615 total, charging $6 for balcony seats and $9 for main-floor seats. How many main-floor tickets were sold? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-match", title: "Stories that need two equations: sort and match",
     skillId: S_ccssMath8EeC8c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8c"],
@@ -1155,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-condition word problem to the system of linear equations that models it accurately. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-condition word problem to the system of linear equations that models it accurately. Tap, slide, or name each matching pair.",
-    "Match each two-condition word problem to the system of linear equations that models it accurately. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, match each two-condition word problem to the system of linear equations that models it accurately. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-check", title: "Stories that need two equations: formative check",
     skillId: S_ccssMath8EeC8c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8c","rubric-cards"],
@@ -1167,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Streaming Plan A charges a $15 activation fee plus $8 per month, while Plan B charges no activation fee and $11 per month. After how many months do both plans cost the same total, and what is that cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Streaming Plan A charges a $15 activation fee plus $8 per month, while Plan B charges no activation fee and $11 per month. After how many months do both plans cost the same total, and what is that cost? Answer with a single key word, number, tap, or card choice.",
-    "Streaming Plan A charges a $15 activation fee plus $8 per month, while Plan B charges no activation fee and $11 per month. After how many months do both plans cost the same total, and what is that cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, streaming Plan A charges a $15 activation fee plus $8 per month, while Plan B charges no activation fee and $11 per month. After how many months do both plans cost the same total, and what is that cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-reteach", title: "Stories that need two equations: another way in",
     skillId: S_ccssMath8EeC8c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ee-c-8c","steps"],
@@ -1178,10 +1009,8 @@ const activities: Activity[] = [
   }, [
     "Read every word problem twice with two highlighters: highlight the first constraint in one color (such as total items or one service plan) and the second constraint in another color (such as total dollars or the competing plan). Label your variables clearly before writing equations—like m = main-floor tickets—so you report the specific quantity the question asks for at the end. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every word problem twice with two highlighters: highlight the first constraint in one color (such as total items or one service plan) and the second constraint in another color (such as total dollars or the competing plan). Label your variables clearly before writing equations—like m = main-floor tickets—so you report the specific quantity the question asks for at the end. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every word problem twice with two highlighters: highlight the first constraint in one color (such as total items or one service plan) and the second constraint in another color (such as total dollars or the competing plan). Label your variables clearly before writing equations—like m = main-floor tickets—so you report the specific quantity the question asks for at the end. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Read every word problem twice with two highlighters: highlight the first constraint in one color (such as total items or one service plan) and the second constraint in another color (such as total dollars or the competing plan). Label your variables clearly before writing equations—like m = main-floor tickets—so you report the specific quantity the question asks for at the end.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-transfer", title: "Stories that need two equations: at a science museum cafe",
     skillId: S_ccssMath8EeC8c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1191,10 +1020,8 @@ const activities: Activity[] = [
   }, [
     "Ordering 2 sandwiches and 3 smoothies costs $29, while ordering 2 sandwiches and 1 smoothie costs $19. What is the individual price of one sandwich and one smoothie? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ordering 2 sandwiches and 3 smoothies costs $29, while ordering 2 sandwiches and 1 smoothie costs $19. What is the individual price of one sandwich and one smoothie? Answer with a single key word, number, tap, or card choice.",
-    "Ordering 2 sandwiches and 3 smoothies costs $29, while ordering 2 sandwiches and 1 smoothie costs $19. What is the individual price of one sandwich and one smoothie? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, ordering 2 sandwiches and 3 smoothies costs $29, while ordering 2 sandwiches and 1 smoothie costs $19. What is the individual price of one sandwich and one smoothie? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ee-c-8c-show", title: "Stories that need two equations: show what you know",
     skillId: S_ccssMath8EeC8c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ee-c-8c","rubric-cards","help-cards"],
@@ -1204,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "A field-trip fleet uses 8-passenger small vans and 12-passenger large vans. Using 11 vans altogether carries exactly 108 students with every seat filled. How many large vans are used? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A field-trip fleet uses 8-passenger small vans and 12-passenger large vans. Using 11 vans altogether carries exactly 108 students with every seat filled. How many large vans are used? Answer with a single key word, number, tap, or card choice.",
-    "A field-trip fleet uses 8-passenger small vans and 12-passenger large vans. Using 11 vans altogether carries exactly 108 students with every seat filled. How many large vans are used? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-variable modeling templates, context-to-equation translation cards, graph paper, and dry-erase boards on the desk, a field-trip fleet uses 8-passenger small vans and 12-passenger large vans. Using 11 vans altogether carries exactly 108 students with every seat filled. How many large vans are used? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-instruction", title: "A function's graph is its pairs: worked example",
     skillId: S_ccssMath8FA1Graph, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-1-graph","steps"],
@@ -1215,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "A function is a rule that assigns to each input x exactly one output y, and the graph of a function is the set of all input-output ordered pairs (x, y) generated by that rule. Two different inputs may share the same output—for example, (-3, 9) and (3, 9) both sit on y = x², and every input still has only one output. By contrast, if a single input x pairs with two distinct outputs—such as (4, 2) and (4, -2), which stack directly on the same vertical line—the graph does NOT represent a function. Follow the worked example step by step; replay or pause any part before continuing.",
     "A function is a rule that assigns to each input x exactly one output y, and the graph of a function is the set of all input-output ordered pairs (x, y) generated by that rule. Two different inputs may share the same output—for example, (-3, 9) and (3, 9) both sit on y = x², and every input still has only one output. By contrast, if a single input x pairs with two distinct outputs—such as (4, 2) and (4, -2), which stack directly on the same vertical line—the graph does NOT represent a function. Listen or read along; use a key word, tap, or card when ready.",
-    "A function is a rule that assigns to each input x exactly one output y, and the graph of a function is the set of all input-output ordered pairs (x, y) generated by that rule. Two different inputs may share the same output—for example, (-3, 9) and (3, 9) both sit on y = x², and every input still has only one output. By contrast, if a single input x pairs with two distinct outputs—such as (4, 2) and (4, -2), which stack directly on the same vertical line—the graph does NOT represent a function. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: A function is a rule that assigns to each input x exactly one output y, and the graph of a function is the set of all input-output ordered pairs (x, y) generated by that rule. Two different inputs may share the same output—for example, (-3, 9) and (3, 9) both sit on y = x², and every input still has only one output. By contrast, if a single input x pairs with two distinct outputs—such as (4, 2) and (4, -2), which stack directly on the same vertical line—the graph does NOT represent a function.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-guided", title: "A function's graph is its pairs: guided practice",
     skillId: S_ccssMath8FA1Graph, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-1-graph","steps"],
@@ -1227,10 +1050,8 @@ const activities: Activity[] = [
   }, [
     "A coordinate graph displays the four points (-2, 5), (0, 1), (3, 5), and (4, 7). Does this set of plotted pairs represent a function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coordinate graph displays the four points (-2, 5), (0, 1), (3, 5), and (4, 7). Does this set of plotted pairs represent a function? Answer with a single key word, number, tap, or card choice.",
-    "A coordinate graph displays the four points (-2, 5), (0, 1), (3, 5), and (4, 7). Does this set of plotted pairs represent a function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, a coordinate graph displays the four points (-2, 5), (0, 1), (3, 5), and (4, 7). Does this set of plotted pairs represent a function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-independent", title: "A function's graph is its pairs: independent check",
     skillId: S_ccssMath8FA1Graph, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-1-graph"],
@@ -1239,10 +1060,8 @@ const activities: Activity[] = [
   }, [
     "Which set of plotted ordered pairs does NOT define a function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which set of plotted ordered pairs does NOT define a function? Answer with a single key word, number, tap, or card choice.",
-    "Which set of plotted ordered pairs does NOT define a function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, which set of plotted ordered pairs does NOT define a function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-match", title: "A function's graph is its pairs: sort and match",
     skillId: S_ccssMath8FA1Graph, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-1-graph"],
@@ -1256,10 +1075,8 @@ const activities: Activity[] = [
   }, [
     "Classify each graph or set of input-output pairs as either Function or Not a function. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each graph or set of input-output pairs as either Function or Not a function. Tap, slide, or name each matching pair.",
-    "Classify each graph or set of input-output pairs as either Function or Not a function. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, classify each graph or set of input-output pairs as either Function or Not a function. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-check", title: "A function's graph is its pairs: formative check",
     skillId: S_ccssMath8FA1Graph, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-1-graph","rubric-cards"],
@@ -1268,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "The point (6, -4) belongs to the graph of a function. Which conclusion must follow about its input-output pairs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The point (6, -4) belongs to the graph of a function. Which conclusion must follow about its input-output pairs? Answer with a single key word, number, tap, or card choice.",
-    "The point (6, -4) belongs to the graph of a function. Which conclusion must follow about its input-output pairs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, the point (6, -4) belongs to the graph of a function. Which conclusion must follow about its input-output pairs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-reteach", title: "A function's graph is its pairs: another way in",
     skillId: S_ccssMath8FA1Graph, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-1-graph","steps"],
@@ -1279,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Picture a function like a well-behaved vending machine: each button code is an input x, and the snack delivered is the output y. Two different buttons (say x = -2 and x = 2) are totally allowed to dispense the same snack (y = 4). What breaks the rule is pressing one button (say x = 2) and getting two different outputs (y = 3 and y = -1)—on a coordinate grid, those points stack vertically on the line x = 2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a function like a well-behaved vending machine: each button code is an input x, and the snack delivered is the output y. Two different buttons (say x = -2 and x = 2) are totally allowed to dispense the same snack (y = 4). What breaks the rule is pressing one button (say x = 2) and getting two different outputs (y = 3 and y = -1)—on a coordinate grid, those points stack vertically on the line x = 2. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a function like a well-behaved vending machine: each button code is an input x, and the snack delivered is the output y. Two different buttons (say x = -2 and x = 2) are totally allowed to dispense the same snack (y = 4). What breaks the rule is pressing one button (say x = 2) and getting two different outputs (y = 3 and y = -1)—on a coordinate grid, those points stack vertically on the line x = 2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a function like a well-behaved vending machine: each button code is an input x, and the snack delivered is the output y. Two different buttons (say x = -2 and x = 2) are totally allowed to dispense the same snack (y = 4). What breaks the rule is pressing one button (say x = 2) and getting two different outputs (y = 3 and y = -1)—on a coordinate grid, those points stack vertically on the line x = 2.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-transfer", title: "A function's graph is its pairs: reviewing a weather station log",
     skillId: S_ccssMath8FA1Graph, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1292,10 +1105,8 @@ const activities: Activity[] = [
   }, [
     "An automated sensor plots outdoor temperature T at each hour h of a 24-hour day as points (h, T). Why is every valid hourly temperature graph a function of time h? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An automated sensor plots outdoor temperature T at each hour h of a 24-hour day as points (h, T). Why is every valid hourly temperature graph a function of time h? Answer with a single key word, number, tap, or card choice.",
-    "An automated sensor plots outdoor temperature T at each hour h of a 24-hour day as points (h, T). Why is every valid hourly temperature graph a function of time h? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, an automated sensor plots outdoor temperature T at each hour h of a 24-hour day as points (h, T). Why is every valid hourly temperature graph a function of time h? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-1-graph-show", title: "A function's graph is its pairs: show what you know",
     skillId: S_ccssMath8FA1Graph, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-1-graph","rubric-cards","help-cards"],
@@ -1305,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "A plotted relation consists of (-3, 2), (1, 5), (k, 8), and (4, -1). For which value of k does the graph break the definition of a function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A plotted relation consists of (-3, 2), (1, 5), (k, 8), and (4, -1). For which value of k does the graph break the definition of a function? Answer with a single key word, number, tap, or card choice.",
-    "A plotted relation consists of (-3, 2), (1, 5), (k, 8), and (4, -1). For which value of k does the graph break the definition of a function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output mapping diagrams, coordinate plotting boards, vertical-line test strips, and ordered-pair sorting cards on the desk, a plotted relation consists of (-3, 2), (1, 5), (k, 8), and (4, -1). For which value of k does the graph break the definition of a function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-instruction", title: "Compare functions across formats: worked example",
     skillId: S_ccssMath8FA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-2","steps"],
@@ -1316,10 +1125,8 @@ const activities: Activity[] = [
   }, [
     "Comparing two linear functions shown in different formats—algebraic equation, coordinate graph, table of values, or verbal description—becomes straightforward when you extract the same two numbers for each: its rate of change (slope m = Δy / Δx) and its initial value (y-intercept b, where x = 0). For example, Function A given by y = 4x + 12 has slope 4 and initial value 12, while Function B given by table (0, 15), (2, 22), (4, 29) has slope (22 - 15) / 2 = 3.5 and initial value 15. Comparing those pairs shows Function A grows faster while Function B starts higher. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing two linear functions shown in different formats—algebraic equation, coordinate graph, table of values, or verbal description—becomes straightforward when you extract the same two numbers for each: its rate of change (slope m = Δy / Δx) and its initial value (y-intercept b, where x = 0). For example, Function A given by y = 4x + 12 has slope 4 and initial value 12, while Function B given by table (0, 15), (2, 22), (4, 29) has slope (22 - 15) / 2 = 3.5 and initial value 15. Comparing those pairs shows Function A grows faster while Function B starts higher. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing two linear functions shown in different formats—algebraic equation, coordinate graph, table of values, or verbal description—becomes straightforward when you extract the same two numbers for each: its rate of change (slope m = Δy / Δx) and its initial value (y-intercept b, where x = 0). For example, Function A given by y = 4x + 12 has slope 4 and initial value 12, while Function B given by table (0, 15), (2, 22), (4, 29) has slope (22 - 15) / 2 = 3.5 and initial value 15. Comparing those pairs shows Function A grows faster while Function B starts higher. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing two linear functions shown in different formats—algebraic equation, coordinate graph, table of values, or verbal description—becomes straightforward when you extract the same two numbers for each: its rate of change (slope m = Δy / Δx) and its initial value (y-intercept b, where x = 0). For example, Function A given by y = 4x + 12 has slope 4 and initial value 12, while Function B given by table (0, 15), (2, 22), (4, 29) has slope (22 - 15) / 2 = 3.5 and initial value 15. Comparing those pairs shows Function A grows faster while Function B starts higher.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-guided", title: "Compare functions across formats: guided practice",
     skillId: S_ccssMath8FA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-2","steps"],
@@ -1328,10 +1135,8 @@ const activities: Activity[] = [
   }, [
     "Function P follows y = -2.5x + 20, while Function Q is shown in a table with (0, 14), (2, 8), and (4, 2). Which function has the steeper rate of change (larger magnitude of slope)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Function P follows y = -2.5x + 20, while Function Q is shown in a table with (0, 14), (2, 8), and (4, 2). Which function has the steeper rate of change (larger magnitude of slope)? Answer with a single key word, number, tap, or card choice.",
-    "Function P follows y = -2.5x + 20, while Function Q is shown in a table with (0, 14), (2, 8), and (4, 2). Which function has the steeper rate of change (larger magnitude of slope)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, function P follows y = -2.5x + 20, while Function Q is shown in a table with (0, 14), (2, 8), and (4, 2). Which function has the steeper rate of change (larger magnitude of slope)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-independent", title: "Compare functions across formats: independent check",
     skillId: S_ccssMath8FA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-2"],
@@ -1340,10 +1145,8 @@ const activities: Activity[] = [
   }, [
     "Function R begins at 18 and increases by 4 for every +1 step in x, while Function S's line passes through (2, 22) and (6, 42). How do their initial values (at x = 0) compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Function R begins at 18 and increases by 4 for every +1 step in x, while Function S's line passes through (2, 22) and (6, 42). How do their initial values (at x = 0) compare? Answer with a single key word, number, tap, or card choice.",
-    "Function R begins at 18 and increases by 4 for every +1 step in x, while Function S's line passes through (2, 22) and (6, 42). How do their initial values (at x = 0) compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, function R begins at 18 and increases by 4 for every +1 step in x, while Function S's line passes through (2, 22) and (6, 42). How do their initial values (at x = 0) compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-match", title: "Compare functions across formats: sort and match",
     skillId: S_ccssMath8FA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-2"],
@@ -1357,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-format pair of linear functions to the accurate comparison of their slopes and initial values. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-format pair of linear functions to the accurate comparison of their slopes and initial values. Tap, slide, or name each matching pair.",
-    "Match each cross-format pair of linear functions to the accurate comparison of their slopes and initial values. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, match each cross-format pair of linear functions to the accurate comparison of their slopes and initial values. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-check", title: "Compare functions across formats: formative check",
     skillId: S_ccssMath8FA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-2","rubric-cards"],
@@ -1369,10 +1170,8 @@ const activities: Activity[] = [
   }, [
     "Drone A's height in feet after t seconds is h = 120 - 6t, while Drone B's table lists (0, 105), (5, 70), and (10, 35). Which statement compares their descent rates and starting heights accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Drone A's height in feet after t seconds is h = 120 - 6t, while Drone B's table lists (0, 105), (5, 70), and (10, 35). Which statement compares their descent rates and starting heights accurately? Answer with a single key word, number, tap, or card choice.",
-    "Drone A's height in feet after t seconds is h = 120 - 6t, while Drone B's table lists (0, 105), (5, 70), and (10, 35). Which statement compares their descent rates and starting heights accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, drone A's height in feet after t seconds is h = 120 - 6t, while Drone B's table lists (0, 105), (5, 70), and (10, 35). Which statement compares their descent rates and starting heights accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-reteach", title: "Compare functions across formats: another way in",
     skillId: S_ccssMath8FA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-2","steps"],
@@ -1380,10 +1179,8 @@ const activities: Activity[] = [
   }, [
     "Translate both functions onto a mini comparison table with two boxes: Slope (m) and Start at x = 0 (b). Watch out for tables whose x-values jump by 2, 3, or 5—always divide Δy by Δx rather than reading Δy alone. And if a table or graph skips x = 0, step backward using the slope until x = 0 so you compare true initial values. Follow the worked example step by step; replay or pause any part before continuing.",
     "Translate both functions onto a mini comparison table with two boxes: Slope (m) and Start at x = 0 (b). Watch out for tables whose x-values jump by 2, 3, or 5—always divide Δy by Δx rather than reading Δy alone. And if a table or graph skips x = 0, step backward using the slope until x = 0 so you compare true initial values. Listen or read along; use a key word, tap, or card when ready.",
-    "Translate both functions onto a mini comparison table with two boxes: Slope (m) and Start at x = 0 (b). Watch out for tables whose x-values jump by 2, 3, or 5—always divide Δy by Δx rather than reading Δy alone. And if a table or graph skips x = 0, step backward using the slope until x = 0 so you compare true initial values. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Translate both functions onto a mini comparison table with two boxes: Slope (m) and Start at x = 0 (b). Watch out for tables whose x-values jump by 2, 3, or 5—always divide Δy by Δx rather than reading Δy alone. And if a table or graph skips x = 0, step backward using the slope until x = 0 so you compare true initial values.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-transfer", title: "Compare functions across formats: comparing two savings accounts",
     skillId: S_ccssMath8FA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1393,10 +1190,8 @@ const activities: Activity[] = [
   }, [
     "Account X's balance follows B = 25w + 80 after w weeks, whereas Account Y's linear graph runs through (0, 110) and (4, 190). After 10 weeks, which account holds more money and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Account X's balance follows B = 25w + 80 after w weeks, whereas Account Y's linear graph runs through (0, 110) and (4, 190). After 10 weeks, which account holds more money and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Account X's balance follows B = 25w + 80 after w weeks, whereas Account Y's linear graph runs through (0, 110) and (4, 190). After 10 weeks, which account holds more money and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, account X's balance follows B = 25w + 80 after w weeks, whereas Account Y's linear graph runs through (0, 110) and (4, 190). After 10 weeks, which account holds more money and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-2-show", title: "Compare functions across formats: show what you know",
     skillId: S_ccssMath8FA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-2","rubric-cards","help-cards"],
@@ -1406,10 +1201,8 @@ const activities: Activity[] = [
   }, [
     "Gym Alpha charges a $40 sign-up fee plus $18 per month, while Gym Beta's cost table shows 2 months for $74 and 5 months for $137. Which gym has the lower monthly rate, and what are the two rates? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Gym Alpha charges a $40 sign-up fee plus $18 per month, while Gym Beta's cost table shows 2 months for $74 and 5 months for $137. Which gym has the lower monthly rate, and what are the two rates? Answer with a single key word, number, tap, or card choice.",
-    "Gym Alpha charges a $40 sign-up fee plus $18 per month, while Gym Beta's cost table shows 2 months for $74 and 5 months for $137. Which gym has the lower monthly rate, and what are the two rates? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-representation function cards (equations, graphs, tables, descriptions), rate-and-intercept comparison mats, and dry-erase boards on the desk, gym Alpha charges a $40 sign-up fee plus $18 per month, while Gym Beta's cost table shows 2 months for $74 and 5 months for $137. Which gym has the lower monthly rate, and what are the two rates? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-instruction", title: "Linear functions make straight lines: worked example",
     skillId: S_ccssMath8FA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-3","steps"],
@@ -1417,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "A function is linear if and only if it can be written in the form y = mx + b (for constants m and b), producing a straight-line graph whose rate of change stays constant across equal input steps. Functions that bend into curves are nonlinear—common examples include squaring (A = s²), cubing (y = x³), dividing by the variable (y = 24 / x), or placing the variable in an exponent (y = 2^x). Testing three evenly spaced inputs immediately exposes curvature: if the consecutive changes in y are unequal, the graph cannot be a straight line. Follow the worked example step by step; replay or pause any part before continuing.",
     "A function is linear if and only if it can be written in the form y = mx + b (for constants m and b), producing a straight-line graph whose rate of change stays constant across equal input steps. Functions that bend into curves are nonlinear—common examples include squaring (A = s²), cubing (y = x³), dividing by the variable (y = 24 / x), or placing the variable in an exponent (y = 2^x). Testing three evenly spaced inputs immediately exposes curvature: if the consecutive changes in y are unequal, the graph cannot be a straight line. Listen or read along; use a key word, tap, or card when ready.",
-    "A function is linear if and only if it can be written in the form y = mx + b (for constants m and b), producing a straight-line graph whose rate of change stays constant across equal input steps. Functions that bend into curves are nonlinear—common examples include squaring (A = s²), cubing (y = x³), dividing by the variable (y = 24 / x), or placing the variable in an exponent (y = 2^x). Testing three evenly spaced inputs immediately exposes curvature: if the consecutive changes in y are unequal, the graph cannot be a straight line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: A function is linear if and only if it can be written in the form y = mx + b (for constants m and b), producing a straight-line graph whose rate of change stays constant across equal input steps. Functions that bend into curves are nonlinear—common examples include squaring (A = s²), cubing (y = x³), dividing by the variable (y = 24 / x), or placing the variable in an exponent (y = 2^x). Testing three evenly spaced inputs immediately exposes curvature: if the consecutive changes in y are unequal, the graph cannot be a straight line.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-guided", title: "Linear functions make straight lines: guided practice",
     skillId: S_ccssMath8FA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-3","steps"],
@@ -1429,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "Examine the three algebraic rules below and identify which equation defines a nonlinear function. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the three algebraic rules below and identify which equation defines a nonlinear function. Answer with a single key word, number, tap, or card choice.",
-    "Examine the three algebraic rules below and identify which equation defines a nonlinear function. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, examine the three algebraic rules below and identify which equation defines a nonlinear function. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-independent", title: "Linear functions make straight lines: independent check",
     skillId: S_ccssMath8FA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-3"],
@@ -1441,10 +1230,8 @@ const activities: Activity[] = [
   }, [
     "Table 1 lists (1, 4), (2, 7), (3, 10), (4, 13), while Table 2 lists (1, 2), (2, 5), (3, 10), (4, 17). Which table represents a linear function, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Table 1 lists (1, 4), (2, 7), (3, 10), (4, 13), while Table 2 lists (1, 2), (2, 5), (3, 10), (4, 17). Which table represents a linear function, and why? Answer with a single key word, number, tap, or card choice.",
-    "Table 1 lists (1, 4), (2, 7), (3, 10), (4, 13), while Table 2 lists (1, 2), (2, 5), (3, 10), (4, 17). Which table represents a linear function, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, table 1 lists (1, 4), (2, 7), (3, 10), (4, 13), while Table 2 lists (1, 2), (2, 5), (3, 10), (4, 17). Which table represents a linear function, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-match", title: "Linear functions make straight lines: sort and match",
     skillId: S_ccssMath8FA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-3"],
@@ -1458,10 +1245,8 @@ const activities: Activity[] = [
   }, [
     "Sort each function rule on the left as Linear or Nonlinear on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each function rule on the left as Linear or Nonlinear on the right. Tap, slide, or name each matching pair.",
-    "Sort each function rule on the left as Linear or Nonlinear on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, sort each function rule on the left as Linear or Nonlinear on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-check", title: "Linear functions make straight lines: formative check",
     skillId: S_ccssMath8FA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-3","rubric-cards"],
@@ -1470,10 +1255,8 @@ const activities: Activity[] = [
   }, [
     "The area function A(s) = s² contains the points (1, 1), (2, 4), and (3, 9). How do these three points show that A(s) is nonlinear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The area function A(s) = s² contains the points (1, 1), (2, 4), and (3, 9). How do these three points show that A(s) is nonlinear? Answer with a single key word, number, tap, or card choice.",
-    "The area function A(s) = s² contains the points (1, 1), (2, 4), and (3, 9). How do these three points show that A(s) is nonlinear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, the area function A(s) = s² contains the points (1, 1), (2, 4), and (3, 9). How do these three points show that A(s) is nonlinear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-reteach", title: "Linear functions make straight lines: another way in",
     skillId: S_ccssMath8FA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-a-3","steps"],
@@ -1481,10 +1264,8 @@ const activities: Activity[] = [
   }, [
     "Check both appearance and behavior before classifying a rule. An equation like 2x + 5y = 15 or y = (x + 6) / 3 may look unfamiliar at first, yet isolating y turns it cleanly into y = mx + b—still a straight line! In contrast, any rule with x², x³, √x, or x in a denominator makes the output jump by changing amounts over equal x-steps, forcing the plotted graph to curve. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check both appearance and behavior before classifying a rule. An equation like 2x + 5y = 15 or y = (x + 6) / 3 may look unfamiliar at first, yet isolating y turns it cleanly into y = mx + b—still a straight line! In contrast, any rule with x², x³, √x, or x in a denominator makes the output jump by changing amounts over equal x-steps, forcing the plotted graph to curve. Listen or read along; use a key word, tap, or card when ready.",
-    "Check both appearance and behavior before classifying a rule. An equation like 2x + 5y = 15 or y = (x + 6) / 3 may look unfamiliar at first, yet isolating y turns it cleanly into y = mx + b—still a straight line! In contrast, any rule with x², x³, √x, or x in a denominator makes the output jump by changing amounts over equal x-steps, forcing the plotted graph to curve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Check both appearance and behavior before classifying a rule. An equation like 2x + 5y = 15 or y = (x + 6) / 3 may look unfamiliar at first, yet isolating y turns it cleanly into y = mx + b—still a straight line! In contrast, any rule with x², x³, √x, or x in a denominator makes the output jump by changing amounts over equal x-steps, forcing the plotted graph to curve.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-transfer", title: "Linear functions make straight lines: in a woodworking shop",
     skillId: S_ccssMath8FA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1494,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "A frame maker compares the perimeter of a square window P = 4s with the glass area A = s² as side length s increases from 1 ft to 4 ft. How are the two functions classified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A frame maker compares the perimeter of a square window P = 4s with the glass area A = s² as side length s increases from 1 ft to 4 ft. How are the two functions classified? Answer with a single key word, number, tap, or card choice.",
-    "A frame maker compares the perimeter of a square window P = 4s with the glass area A = s² as side length s increases from 1 ft to 4 ft. How are the two functions classified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, a frame maker compares the perimeter of a square window P = 4s with the glass area A = s² as side length s increases from 1 ft to 4 ft. How are the two functions classified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-a-3-show", title: "Linear functions make straight lines: show what you know",
     skillId: S_ccssMath8FA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-a-3","rubric-cards","help-cards"],
@@ -1507,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Compare the equations 2x + 5y = 15 and y = x³ - 2 to identify which one is linear and write its y = mx + b form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the equations 2x + 5y = 15 and y = x³ - 2 to identify which one is linear and write its y = mx + b form. Answer with a single key word, number, tap, or card choice.",
-    "Compare the equations 2x + 5y = 15 and y = x³ - 2 to identify which one is linear and write its y = mx + b form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-versus-nonlinear equation cards, first-difference table strips, coordinate graphing grids, and dry-erase boards on the desk, compare the equations 2x + 5y = 15 and y = x³ - 2 to identify which one is linear and write its y = mx + b form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-instruction", title: "Build a linear model: worked example",
     skillId: S_ccssMath8FB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-4","steps"],
@@ -1518,10 +1295,8 @@ const activities: Activity[] = [
   }, [
     "Constructing a linear function y = mx + b to model a real relationship requires two steps: compute the constant rate of change m = (y₂ - y₁) / (x₂ - x₁) from any two ordered pairs, then substitute one pair into y = mx + b to solve for the initial value b. Always translate both parameters back into the story's units: m tells how much y changes per 1 unit of x, and b tells the starting value of y when x = 0. For instance, a tank holding 540 L at 3 min and 465 L at 8 min drains at m = (465 - 540) / (8 - 3) = -15 L/min, and 540 = -15(3) + b yields b = 585 L, giving V = -15t + 585. Follow the worked example step by step; replay or pause any part before continuing.",
     "Constructing a linear function y = mx + b to model a real relationship requires two steps: compute the constant rate of change m = (y₂ - y₁) / (x₂ - x₁) from any two ordered pairs, then substitute one pair into y = mx + b to solve for the initial value b. Always translate both parameters back into the story's units: m tells how much y changes per 1 unit of x, and b tells the starting value of y when x = 0. For instance, a tank holding 540 L at 3 min and 465 L at 8 min drains at m = (465 - 540) / (8 - 3) = -15 L/min, and 540 = -15(3) + b yields b = 585 L, giving V = -15t + 585. Listen or read along; use a key word, tap, or card when ready.",
-    "Constructing a linear function y = mx + b to model a real relationship requires two steps: compute the constant rate of change m = (y₂ - y₁) / (x₂ - x₁) from any two ordered pairs, then substitute one pair into y = mx + b to solve for the initial value b. Always translate both parameters back into the story's units: m tells how much y changes per 1 unit of x, and b tells the starting value of y when x = 0. For instance, a tank holding 540 L at 3 min and 465 L at 8 min drains at m = (465 - 540) / (8 - 3) = -15 L/min, and 540 = -15(3) + b yields b = 585 L, giving V = -15t + 585. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Constructing a linear function y = mx + b to model a real relationship requires two steps: compute the constant rate of change m = (y₂ - y₁) / (x₂ - x₁) from any two ordered pairs, then substitute one pair into y = mx + b to solve for the initial value b. Always translate both parameters back into the story's units: m tells how much y changes per 1 unit of x, and b tells the starting value of y when x = 0. For instance, a tank holding 540 L at 3 min and 465 L at 8 min drains at m = (465 - 540) / (8 - 3) = -15 L/min, and 540 = -15(3) + b yields b = 585 L, giving V = -15t + 585.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-guided", title: "Build a linear model: guided practice",
     skillId: S_ccssMath8FB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-4","steps"],
@@ -1530,10 +1305,8 @@ const activities: Activity[] = [
   }, [
     "A linear function passes through the ordered pairs (2, 13) and (6, 29). Compute its rate of change m and initial value b to write its equation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A linear function passes through the ordered pairs (2, 13) and (6, 29). Compute its rate of change m and initial value b to write its equation. Answer with a single key word, number, tap, or card choice.",
-    "A linear function passes through the ordered pairs (2, 13) and (6, 29). Compute its rate of change m and initial value b to write its equation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, a linear function passes through the ordered pairs (2, 13) and (6, 29). Compute its rate of change m and initial value b to write its equation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-independent", title: "Build a linear model: independent check",
     skillId: S_ccssMath8FB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-4"],
@@ -1542,10 +1315,8 @@ const activities: Activity[] = [
   }, [
     "A tablet battery drains linearly, reading 76% after 2 hours of video streaming and 40% after 5 hours. Write the function for battery percent B after h hours and state the initial charge. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tablet battery drains linearly, reading 76% after 2 hours of video streaming and 40% after 5 hours. Write the function for battery percent B after h hours and state the initial charge. Answer with a single key word, number, tap, or card choice.",
-    "A tablet battery drains linearly, reading 76% after 2 hours of video streaming and 40% after 5 hours. Write the function for battery percent B after h hours and state the initial charge. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, a tablet battery drains linearly, reading 76% after 2 hours of video streaming and 40% after 5 hours. Write the function for battery percent B after h hours and state the initial charge. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-match", title: "Build a linear model: sort and match",
     skillId: S_ccssMath8FB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-4"],
@@ -1559,10 +1330,8 @@ const activities: Activity[] = [
   }, [
     "Match each linear data set or verbal description to the exact function equation that models it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each linear data set or verbal description to the exact function equation that models it. Tap, slide, or name each matching pair.",
-    "Match each linear data set or verbal description to the exact function equation that models it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, match each linear data set or verbal description to the exact function equation that models it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-check", title: "Build a linear model: formative check",
     skillId: S_ccssMath8FB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-4","rubric-cards"],
@@ -1571,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "A plumber's invoice C (in dollars) for h hours of work follows C = 65h + 45. What do the numbers 65 and 45 represent in context? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A plumber's invoice C (in dollars) for h hours of work follows C = 65h + 45. What do the numbers 65 and 45 represent in context? Answer with a single key word, number, tap, or card choice.",
-    "A plumber's invoice C (in dollars) for h hours of work follows C = 65h + 45. What do the numbers 65 and 45 represent in context? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, a plumber's invoice C (in dollars) for h hours of work follows C = 65h + 45. What do the numbers 65 and 45 represent in context? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-reteach", title: "Build a linear model: another way in",
     skillId: S_ccssMath8FB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-4","steps"],
@@ -1582,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "Avoid grabbing the first y-value you see as b—the initial value b ONLY occurs when x = 0. Find the slope m = (y₂ - y₁) / (x₂ - x₁) first, substitute one point to solve for b, and then plug the SECOND point into your finished rule as a built-in verification. If the second point checks out, your model is rock solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Avoid grabbing the first y-value you see as b—the initial value b ONLY occurs when x = 0. Find the slope m = (y₂ - y₁) / (x₂ - x₁) first, substitute one point to solve for b, and then plug the SECOND point into your finished rule as a built-in verification. If the second point checks out, your model is rock solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Avoid grabbing the first y-value you see as b—the initial value b ONLY occurs when x = 0. Find the slope m = (y₂ - y₁) / (x₂ - x₁) first, substitute one point to solve for b, and then plug the SECOND point into your finished rule as a built-in verification. If the second point checks out, your model is rock solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Avoid grabbing the first y-value you see as b—the initial value b ONLY occurs when x = 0. Find the slope m = (y₂ - y₁) / (x₂ - x₁) first, substitute one point to solve for b, and then plug the SECOND point into your finished rule as a built-in verification. If the second point checks out, your model is rock solid.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-transfer", title: "Build a linear model: in a school greenhouse",
     skillId: S_ccssMath8FB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1595,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "A bamboo shoot grows at a constant daily rate, measuring 14 cm tall on Day 3 and 38 cm tall on Day 9. Which linear function models its height H (in cm) on Day d? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bamboo shoot grows at a constant daily rate, measuring 14 cm tall on Day 3 and 38 cm tall on Day 9. Which linear function models its height H (in cm) on Day d? Answer with a single key word, number, tap, or card choice.",
-    "A bamboo shoot grows at a constant daily rate, measuring 14 cm tall on Day 3 and 38 cm tall on Day 9. Which linear function models its height H (in cm) on Day d? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, a bamboo shoot grows at a constant daily rate, measuring 14 cm tall on Day 3 and 38 cm tall on Day 9. Which linear function models its height H (in cm) on Day d? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-4-show", title: "Build a linear model: show what you know",
     skillId: S_ccssMath8FB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-4","rubric-cards","help-cards"],
@@ -1608,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "A hot-air balloon descends at a steady rate, passing 620 meters at 4 minutes and 380 meters at 10 minutes. Write the altitude function A(t) and interpret its initial value. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hot-air balloon descends at a steady rate, passing 620 meters at 4 minutes and 380 meters at 10 minutes. Write the altitude function A(t) and interpret its initial value. Answer with a single key word, number, tap, or card choice.",
-    "A hot-air balloon descends at a steady rate, passing 620 meters at 4 minutes and 380 meters at 10 minutes. Write the altitude function A(t) and interpret its initial value. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-modeling graphic organizers, two-point slope cards, contextual rate-and-start templates, and dry-erase boards on the desk, a hot-air balloon descends at a steady rate, passing 620 meters at 4 minutes and 380 meters at 10 minutes. Write the altitude function A(t) and interpret its initial value. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-instruction", title: "Read a graph's story: worked example",
     skillId: S_ccssMath8FB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-5","steps"],
@@ -1619,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "Qualitative graphs tell the story of how two quantities relate without needing exact numbers on every tick mark. Moving strictly left to right along the horizontal axis, a rising graph shows an increasing function, a falling graph shows a decreasing function, and a horizontal segment shows a constant output. Straight segments signal linear behavior with a steady rate of change, whereas curves signal nonlinear behavior where the rate speeds up or slows down—like hot tea cooling sharply at first and then leveling off toward room temperature. Follow the worked example step by step; replay or pause any part before continuing.",
     "Qualitative graphs tell the story of how two quantities relate without needing exact numbers on every tick mark. Moving strictly left to right along the horizontal axis, a rising graph shows an increasing function, a falling graph shows a decreasing function, and a horizontal segment shows a constant output. Straight segments signal linear behavior with a steady rate of change, whereas curves signal nonlinear behavior where the rate speeds up or slows down—like hot tea cooling sharply at first and then leveling off toward room temperature. Listen or read along; use a key word, tap, or card when ready.",
-    "Qualitative graphs tell the story of how two quantities relate without needing exact numbers on every tick mark. Moving strictly left to right along the horizontal axis, a rising graph shows an increasing function, a falling graph shows a decreasing function, and a horizontal segment shows a constant output. Straight segments signal linear behavior with a steady rate of change, whereas curves signal nonlinear behavior where the rate speeds up or slows down—like hot tea cooling sharply at first and then leveling off toward room temperature. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Qualitative graphs tell the story of how two quantities relate without needing exact numbers on every tick mark. Moving strictly left to right along the horizontal axis, a rising graph shows an increasing function, a falling graph shows a decreasing function, and a horizontal segment shows a constant output. Straight segments signal linear behavior with a steady rate of change, whereas curves signal nonlinear behavior where the rate speeds up or slows down—like hot tea cooling sharply at first and then leveling off toward room temperature.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-guided", title: "Read a graph's story: guided practice",
     skillId: S_ccssMath8FB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-5","steps"],
@@ -1631,10 +1390,8 @@ const activities: Activity[] = [
   }, [
     "On a distance-from-home versus time graph, the segment from 10 minutes to 20 minutes is completely horizontal at 3 miles. What does that section show about the traveler? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a distance-from-home versus time graph, the segment from 10 minutes to 20 minutes is completely horizontal at 3 miles. What does that section show about the traveler? Answer with a single key word, number, tap, or card choice.",
-    "On a distance-from-home versus time graph, the segment from 10 minutes to 20 minutes is completely horizontal at 3 miles. What does that section show about the traveler? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, on a distance-from-home versus time graph, the segment from 10 minutes to 20 minutes is completely horizontal at 3 miles. What does that section show about the traveler? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-independent", title: "Read a graph's story: independent check",
     skillId: S_ccssMath8FB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-5"],
@@ -1643,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "A cyclist climbs a hill at a steady pace for 15 minutes, coasts downhill at a steeper steady pace for 5 minutes, and rides along a flat ridge for 10 minutes. Which elevation-versus-time sketch fits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cyclist climbs a hill at a steady pace for 15 minutes, coasts downhill at a steeper steady pace for 5 minutes, and rides along a flat ridge for 10 minutes. Which elevation-versus-time sketch fits? Answer with a single key word, number, tap, or card choice.",
-    "A cyclist climbs a hill at a steady pace for 15 minutes, coasts downhill at a steeper steady pace for 5 minutes, and rides along a flat ridge for 10 minutes. Which elevation-versus-time sketch fits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, a cyclist climbs a hill at a steady pace for 15 minutes, coasts downhill at a steeper steady pace for 5 minutes, and rides along a flat ridge for 10 minutes. Which elevation-versus-time sketch fits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-match", title: "Read a graph's story: sort and match",
     skillId: S_ccssMath8FB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-5"],
@@ -1660,10 +1415,8 @@ const activities: Activity[] = [
   }, [
     "Match each qualitative graph shape (read left to right) to the functional behavior it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each qualitative graph shape (read left to right) to the functional behavior it represents. Tap, slide, or name each matching pair.",
-    "Match each qualitative graph shape (read left to right) to the functional behavior it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, match each qualitative graph shape (read left to right) to the functional behavior it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-check", title: "Read a graph's story: formative check",
     skillId: S_ccssMath8FB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-5","rubric-cards"],
@@ -1672,10 +1425,8 @@ const activities: Activity[] = [
   }, [
     "Water pours at a constant volume per second into a wide-bottomed flask that tapers to a narrow neck. How does the water-height versus time graph look as the flask fills? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Water pours at a constant volume per second into a wide-bottomed flask that tapers to a narrow neck. How does the water-height versus time graph look as the flask fills? Answer with a single key word, number, tap, or card choice.",
-    "Water pours at a constant volume per second into a wide-bottomed flask that tapers to a narrow neck. How does the water-height versus time graph look as the flask fills? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, water pours at a constant volume per second into a wide-bottomed flask that tapers to a narrow neck. How does the water-height versus time graph look as the flask fills? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-reteach", title: "Read a graph's story: another way in",
     skillId: S_ccssMath8FB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-f-b-5","steps"],
@@ -1683,10 +1434,8 @@ const activities: Activity[] = [
   }, [
     "Read both axis titles before narrating a graph—a horizontal line on a distance-from-home graph means standing still, whereas a horizontal line on a speed-versus-time graph means moving at constant speed! Break complex graphs into intervals at every corner or turning point, describing each interval with two words: direction (increasing, decreasing, or constant) and shape (linear or nonlinear). Follow the worked example step by step; replay or pause any part before continuing.",
     "Read both axis titles before narrating a graph—a horizontal line on a distance-from-home graph means standing still, whereas a horizontal line on a speed-versus-time graph means moving at constant speed! Break complex graphs into intervals at every corner or turning point, describing each interval with two words: direction (increasing, decreasing, or constant) and shape (linear or nonlinear). Listen or read along; use a key word, tap, or card when ready.",
-    "Read both axis titles before narrating a graph—a horizontal line on a distance-from-home graph means standing still, whereas a horizontal line on a speed-versus-time graph means moving at constant speed! Break complex graphs into intervals at every corner or turning point, describing each interval with two words: direction (increasing, decreasing, or constant) and shape (linear or nonlinear). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Read both axis titles before narrating a graph—a horizontal line on a distance-from-home graph means standing still, whereas a horizontal line on a speed-versus-time graph means moving at constant speed! Break complex graphs into intervals at every corner or turning point, describing each interval with two words: direction (increasing, decreasing, or constant) and shape (linear or nonlinear).",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-transfer", title: "Read a graph's story: in a physics motion lab",
     skillId: S_ccssMath8FB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1696,10 +1445,8 @@ const activities: Activity[] = [
   }, [
     "A model rocket launches straight upward, slows under gravity to reach its peak height at 3 seconds, and accelerates downward until landing at 6 seconds. Which height-versus-time sketch matches its flight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A model rocket launches straight upward, slows under gravity to reach its peak height at 3 seconds, and accelerates downward until landing at 6 seconds. Which height-versus-time sketch matches its flight? Answer with a single key word, number, tap, or card choice.",
-    "A model rocket launches straight upward, slows under gravity to reach its peak height at 3 seconds, and accelerates downward until landing at 6 seconds. Which height-versus-time sketch matches its flight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, a model rocket launches straight upward, slows under gravity to reach its peak height at 3 seconds, and accelerates downward until landing at 6 seconds. Which height-versus-time sketch matches its flight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-f-b-5-show", title: "Read a graph's story: show what you know",
     skillId: S_ccssMath8FB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-f-b-5","rubric-cards","help-cards"],
@@ -1709,10 +1456,8 @@ const activities: Activity[] = [
   }, [
     "A baking sheet removed from a 350°F oven cools sharply during the first 10 minutes, cools more slowly over the next 20 minutes, and levels off near 72°F. Which qualitative description matches its temperature-versus-time graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A baking sheet removed from a 350°F oven cools sharply during the first 10 minutes, cools more slowly over the next 20 minutes, and levels off near 72°F. Which qualitative description matches its temperature-versus-time graph? Answer with a single key word, number, tap, or card choice.",
-    "A baking sheet removed from a 350°F oven cools sharply during the first 10 minutes, cools more slowly over the next 20 minutes, and levels off near 72°F. Which qualitative description matches its temperature-versus-time graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful qualitative graph storyboards, unlabeled axis sketch cards, container-filling diagrams, and dry-erase boards on the desk, a baking sheet removed from a 350°F oven cools sharply during the first 10 minutes, cools more slowly over the next 20 minutes, and levels off near 72°F. Which qualitative description matches its temperature-versus-time graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-instruction", title: "What rigid motions keep safe: worked example",
     skillId: S_ccssMath8GA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-1","steps"],
@@ -1720,10 +1465,8 @@ const activities: Activity[] = [
   }, [
     "Translations (slides), reflections (flips), and rotations (turns) are rigid motions: they reposition a figure without stretching, shrinking, or distorting its shape. Tracing a figure onto patty paper and applying any slide, flip, or turn verifies three fundamental invariants: (1) segments map to segments of identical length, (2) angles map to angles of identical degree measure, and (3) parallel lines map to parallel lines. Position on the plane changes—and reflections reverse clockwise versus counterclockwise orientation—yet all measurements stay intact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Translations (slides), reflections (flips), and rotations (turns) are rigid motions: they reposition a figure without stretching, shrinking, or distorting its shape. Tracing a figure onto patty paper and applying any slide, flip, or turn verifies three fundamental invariants: (1) segments map to segments of identical length, (2) angles map to angles of identical degree measure, and (3) parallel lines map to parallel lines. Position on the plane changes—and reflections reverse clockwise versus counterclockwise orientation—yet all measurements stay intact. Listen or read along; use a key word, tap, or card when ready.",
-    "Translations (slides), reflections (flips), and rotations (turns) are rigid motions: they reposition a figure without stretching, shrinking, or distorting its shape. Tracing a figure onto patty paper and applying any slide, flip, or turn verifies three fundamental invariants: (1) segments map to segments of identical length, (2) angles map to angles of identical degree measure, and (3) parallel lines map to parallel lines. Position on the plane changes—and reflections reverse clockwise versus counterclockwise orientation—yet all measurements stay intact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Translations (slides), reflections (flips), and rotations (turns) are rigid motions: they reposition a figure without stretching, shrinking, or distorting its shape. Tracing a figure onto patty paper and applying any slide, flip, or turn verifies three fundamental invariants: (1) segments map to segments of identical length, (2) angles map to angles of identical degree measure, and (3) parallel lines map to parallel lines. Position on the plane changes—and reflections reverse clockwise versus counterclockwise orientation—yet all measurements stay intact.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-guided", title: "What rigid motions keep safe: guided practice",
     skillId: S_ccssMath8GA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-1","steps"],
@@ -1732,10 +1475,8 @@ const activities: Activity[] = [
   }, [
     "Trapezoid ABCD has parallel bases AB = 9 cm and DC = 15 cm with ∠A = 112°. After reflecting ABCD across a vertical line to form A'B'C'D', what holds true for A'B', D'C', and ∠A'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trapezoid ABCD has parallel bases AB = 9 cm and DC = 15 cm with ∠A = 112°. After reflecting ABCD across a vertical line to form A'B'C'D', what holds true for A'B', D'C', and ∠A'? Answer with a single key word, number, tap, or card choice.",
-    "Trapezoid ABCD has parallel bases AB = 9 cm and DC = 15 cm with ∠A = 112°. After reflecting ABCD across a vertical line to form A'B'C'D', what holds true for A'B', D'C', and ∠A'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, trapezoid ABCD has parallel bases AB = 9 cm and DC = 15 cm with ∠A = 112°. After reflecting ABCD across a vertical line to form A'B'C'D', what holds true for A'B', D'C', and ∠A'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-independent", title: "What rigid motions keep safe: independent check",
     skillId: S_ccssMath8GA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-1"],
@@ -1744,10 +1485,8 @@ const activities: Activity[] = [
   }, [
     "Segment PQ measures 7.5 units and meets segment QR at a 48° angle. After rotating the figure 90° counterclockwise about the origin to form P'Q'R', what are the length of P'Q' and the measure of ∠P'Q'R'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Segment PQ measures 7.5 units and meets segment QR at a 48° angle. After rotating the figure 90° counterclockwise about the origin to form P'Q'R', what are the length of P'Q' and the measure of ∠P'Q'R'? Answer with a single key word, number, tap, or card choice.",
-    "Segment PQ measures 7.5 units and meets segment QR at a 48° angle. After rotating the figure 90° counterclockwise about the origin to form P'Q'R', what are the length of P'Q' and the measure of ∠P'Q'R'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, segment PQ measures 7.5 units and meets segment QR at a 48° angle. After rotating the figure 90° counterclockwise about the origin to form P'Q'R', what are the length of P'Q' and the measure of ∠P'Q'R'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-match", title: "What rigid motions keep safe: sort and match",
     skillId: S_ccssMath8GA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-1"],
@@ -1761,10 +1500,8 @@ const activities: Activity[] = [
   }, [
     "Sort each geometric property by whether rigid motions always preserve it or can change it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each geometric property by whether rigid motions always preserve it or can change it. Tap, slide, or name each matching pair.",
-    "Sort each geometric property by whether rigid motions always preserve it or can change it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, sort each geometric property by whether rigid motions always preserve it or can change it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-check", title: "What rigid motions keep safe: formative check",
     skillId: S_ccssMath8GA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-1","rubric-cards"],
@@ -1773,10 +1510,8 @@ const activities: Activity[] = [
   }, [
     "Parallel lines m and n sit 6 units apart. After translating both lines 4 units right and 5 units down, how are their images m' and n' related? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Parallel lines m and n sit 6 units apart. After translating both lines 4 units right and 5 units down, how are their images m' and n' related? Answer with a single key word, number, tap, or card choice.",
-    "Parallel lines m and n sit 6 units apart. After translating both lines 4 units right and 5 units down, how are their images m' and n' related? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, parallel lines m and n sit 6 units apart. After translating both lines 4 units right and 5 units down, how are their images m' and n' related? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-reteach", title: "What rigid motions keep safe: another way in",
     skillId: S_ccssMath8GA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-1","steps"],
@@ -1784,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "Picture cutting a polygon out of rigid cardboard and moving it across a desk: sliding it (translation), turning it around a thumbtack (rotation), or flipping it over (reflection) cannot stretch an edge, warp a corner angle, or bend two parallel rails into crossing lines. Whenever a question asks for an image's length or angle measure after a rigid motion, match corresponding letters (like A to A') and carry the original measurement straight over. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture cutting a polygon out of rigid cardboard and moving it across a desk: sliding it (translation), turning it around a thumbtack (rotation), or flipping it over (reflection) cannot stretch an edge, warp a corner angle, or bend two parallel rails into crossing lines. Whenever a question asks for an image's length or angle measure after a rigid motion, match corresponding letters (like A to A') and carry the original measurement straight over. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture cutting a polygon out of rigid cardboard and moving it across a desk: sliding it (translation), turning it around a thumbtack (rotation), or flipping it over (reflection) cannot stretch an edge, warp a corner angle, or bend two parallel rails into crossing lines. Whenever a question asks for an image's length or angle measure after a rigid motion, match corresponding letters (like A to A') and carry the original measurement straight over. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture cutting a polygon out of rigid cardboard and moving it across a desk: sliding it (translation), turning it around a thumbtack (rotation), or flipping it over (reflection) cannot stretch an edge, warp a corner angle, or bend two parallel rails into crossing lines. Whenever a question asks for an image's length or angle measure after a rigid motion, match corresponding letters (like A to A') and carry the original measurement straight over.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-transfer", title: "What rigid motions keep safe: in a graphic design studio",
     skillId: S_ccssMath8GA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1797,10 +1530,8 @@ const activities: Activity[] = [
   }, [
     "A designer translates a right-triangular logo 12 mm right and rotates it 180° for a repeating banner. If the original logo has sides 5 cm, 12 cm, and 13 cm with a 90° corner, what are the side lengths and corner angle of the image? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A designer translates a right-triangular logo 12 mm right and rotates it 180° for a repeating banner. If the original logo has sides 5 cm, 12 cm, and 13 cm with a 90° corner, what are the side lengths and corner angle of the image? Answer with a single key word, number, tap, or card choice.",
-    "A designer translates a right-triangular logo 12 mm right and rotates it 180° for a repeating banner. If the original logo has sides 5 cm, 12 cm, and 13 cm with a 90° corner, what are the side lengths and corner angle of the image? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, a designer translates a right-triangular logo 12 mm right and rotates it 180° for a repeating banner. If the original logo has sides 5 cm, 12 cm, and 13 cm with a 90° corner, what are the side lengths and corner angle of the image? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-1-show", title: "What rigid motions keep safe: show what you know",
     skillId: S_ccssMath8GA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-1","rubric-cards","help-cards"],
@@ -1810,10 +1541,8 @@ const activities: Activity[] = [
   }, [
     "Parallelogram JKLM has JK parallel to ML, JK = 11 units, and ∠K = 74°. It undergoes a translation followed by a reflection across the x-axis to produce J'K'L'M'. Which conclusion is guaranteed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Parallelogram JKLM has JK parallel to ML, JK = 11 units, and ∠K = 74°. It undergoes a translation followed by a reflection across the x-axis to produce J'K'L'M'. Which conclusion is guaranteed? Answer with a single key word, number, tap, or card choice.",
-    "Parallelogram JKLM has JK parallel to ML, JK = 11 units, and ∠K = 74°. It undergoes a translation followed by a reflection across the x-axis to produce J'K'L'M'. Which conclusion is guaranteed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful patty-paper tracing sheets, geometric polygon cutouts, protractors, parallel-line grids, and dry-erase boards on the desk, parallelogram JKLM has JK parallel to ML, JK = 11 units, and ∠K = 74°. It undergoes a translation followed by a reflection across the x-axis to produce J'K'L'M'. Which conclusion is guaranteed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-instruction", title: "Congruent means a rigid path exists: worked example",
     skillId: S_ccssMath8GA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-2","steps"],
@@ -1821,10 +1550,8 @@ const activities: Activity[] = [
   }, [
     "Two flat figures are congruent (≅) if and only if a sequence of rigid motions—translations, reflections, and rotations—carries the first figure exactly onto the second. Proving congruence requires naming each rigid motion completely (shift vector, line of reflection, or rotation center, angle, and direction) and verifying that every vertex lands on its corresponding image vertex. For example, △ABC with A(1, 2), B(4, 2), C(1, 5) maps onto A'(-1, 6), B'(-4, 6), C'(-1, 9) by reflecting across the y-axis to (-1, 2), (-4, 2), (-1, 5) and then translating 4 units up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two flat figures are congruent (≅) if and only if a sequence of rigid motions—translations, reflections, and rotations—carries the first figure exactly onto the second. Proving congruence requires naming each rigid motion completely (shift vector, line of reflection, or rotation center, angle, and direction) and verifying that every vertex lands on its corresponding image vertex. For example, △ABC with A(1, 2), B(4, 2), C(1, 5) maps onto A'(-1, 6), B'(-4, 6), C'(-1, 9) by reflecting across the y-axis to (-1, 2), (-4, 2), (-1, 5) and then translating 4 units up. Listen or read along; use a key word, tap, or card when ready.",
-    "Two flat figures are congruent (≅) if and only if a sequence of rigid motions—translations, reflections, and rotations—carries the first figure exactly onto the second. Proving congruence requires naming each rigid motion completely (shift vector, line of reflection, or rotation center, angle, and direction) and verifying that every vertex lands on its corresponding image vertex. For example, △ABC with A(1, 2), B(4, 2), C(1, 5) maps onto A'(-1, 6), B'(-4, 6), C'(-1, 9) by reflecting across the y-axis to (-1, 2), (-4, 2), (-1, 5) and then translating 4 units up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Two flat figures are congruent (≅) if and only if a sequence of rigid motions—translations, reflections, and rotations—carries the first figure exactly onto the second. Proving congruence requires naming each rigid motion completely (shift vector, line of reflection, or rotation center, angle, and direction) and verifying that every vertex lands on its corresponding image vertex. For example, △ABC with A(1, 2), B(4, 2), C(1, 5) maps onto A'(-1, 6), B'(-4, 6), C'(-1, 9) by reflecting across the y-axis to (-1, 2), (-4, 2), (-1, 5) and then translating 4 units up.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-guided", title: "Congruent means a rigid path exists: guided practice",
     skillId: S_ccssMath8GA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-2","steps"],
@@ -1833,10 +1560,8 @@ const activities: Activity[] = [
   }, [
     "Triangle PQR has vertices P(2, 1), Q(5, 1), R(2, 4), and triangle P'Q'R' has vertices P'(-2, -3), Q'(-5, -3), R'(-2, 0). Which rigid-motion sequence proves △PQR ≅ △P'Q'R'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle PQR has vertices P(2, 1), Q(5, 1), R(2, 4), and triangle P'Q'R' has vertices P'(-2, -3), Q'(-5, -3), R'(-2, 0). Which rigid-motion sequence proves △PQR ≅ △P'Q'R'? Answer with a single key word, number, tap, or card choice.",
-    "Triangle PQR has vertices P(2, 1), Q(5, 1), R(2, 4), and triangle P'Q'R' has vertices P'(-2, -3), Q'(-5, -3), R'(-2, 0). Which rigid-motion sequence proves △PQR ≅ △P'Q'R'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, triangle PQR has vertices P(2, 1), Q(5, 1), R(2, 4), and triangle P'Q'R' has vertices P'(-2, -3), Q'(-5, -3), R'(-2, 0). Which rigid-motion sequence proves △PQR ≅ △P'Q'R'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-independent", title: "Congruent means a rigid path exists: independent check",
     skillId: S_ccssMath8GA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-2"],
@@ -1845,10 +1570,8 @@ const activities: Activity[] = [
   }, [
     "Rectangle ABCD with vertices A(1, 1), B(4, 1), C(4, 3), D(1, 3) is congruent to A'(2, 1), B'(2, 4), C'(0, 4), D'(0, 1). Which sequence of rigid motions maps ABCD onto A'B'C'D'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rectangle ABCD with vertices A(1, 1), B(4, 1), C(4, 3), D(1, 3) is congruent to A'(2, 1), B'(2, 4), C'(0, 4), D'(0, 1). Which sequence of rigid motions maps ABCD onto A'B'C'D'? Answer with a single key word, number, tap, or card choice.",
-    "Rectangle ABCD with vertices A(1, 1), B(4, 1), C(4, 3), D(1, 3) is congruent to A'(2, 1), B'(2, 4), C'(0, 4), D'(0, 1). Which sequence of rigid motions maps ABCD onto A'B'C'D'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, rectangle ABCD with vertices A(1, 1), B(4, 1), C(4, 3), D(1, 3) is congruent to A'(2, 1), B'(2, 4), C'(0, 4), D'(0, 1). Which sequence of rigid motions maps ABCD onto A'B'C'D'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-match", title: "Congruent means a rigid path exists: sort and match",
     skillId: S_ccssMath8GA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-2"],
@@ -1862,10 +1585,8 @@ const activities: Activity[] = [
   }, [
     "Match each vertex mapping on the left to the rigid-motion sequence that carries the pre-image onto the image. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each vertex mapping on the left to the rigid-motion sequence that carries the pre-image onto the image. Tap, slide, or name each matching pair.",
-    "Match each vertex mapping on the left to the rigid-motion sequence that carries the pre-image onto the image. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, match each vertex mapping on the left to the rigid-motion sequence that carries the pre-image onto the image. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-check", title: "Congruent means a rigid path exists: formative check",
     skillId: S_ccssMath8GA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-2","rubric-cards"],
@@ -1874,10 +1595,8 @@ const activities: Activity[] = [
   }, [
     "Triangle DEF has side lengths 6, 8, and 10, while triangle XYZ has side lengths 3, 4, and 5. Can any sequence of translations, reflections, and rotations prove △DEF ≅ △XYZ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle DEF has side lengths 6, 8, and 10, while triangle XYZ has side lengths 3, 4, and 5. Can any sequence of translations, reflections, and rotations prove △DEF ≅ △XYZ? Answer with a single key word, number, tap, or card choice.",
-    "Triangle DEF has side lengths 6, 8, and 10, while triangle XYZ has side lengths 3, 4, and 5. Can any sequence of translations, reflections, and rotations prove △DEF ≅ △XYZ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, triangle DEF has side lengths 6, 8, and 10, while triangle XYZ has side lengths 3, 4, and 5. Can any sequence of translations, reflections, and rotations prove △DEF ≅ △XYZ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-reteach", title: "Congruent means a rigid path exists: another way in",
     skillId: S_ccssMath8GA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-2","steps"],
@@ -1885,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "When building a congruence path between two figures, check orientation first: trace A → B → C on both figures. If one runs clockwise and the other runs counterclockwise, you need a reflection; if both spin the same direction, use a rotation and/or translation. Always verify your sequence on EVERY vertex—landing just one vertex is not enough if the figure faces the wrong way. Follow the worked example step by step; replay or pause any part before continuing.",
     "When building a congruence path between two figures, check orientation first: trace A → B → C on both figures. If one runs clockwise and the other runs counterclockwise, you need a reflection; if both spin the same direction, use a rotation and/or translation. Always verify your sequence on EVERY vertex—landing just one vertex is not enough if the figure faces the wrong way. Listen or read along; use a key word, tap, or card when ready.",
-    "When building a congruence path between two figures, check orientation first: trace A → B → C on both figures. If one runs clockwise and the other runs counterclockwise, you need a reflection; if both spin the same direction, use a rotation and/or translation. Always verify your sequence on EVERY vertex—landing just one vertex is not enough if the figure faces the wrong way. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When building a congruence path between two figures, check orientation first: trace A → B → C on both figures. If one runs clockwise and the other runs counterclockwise, you need a reflection; if both spin the same direction, use a rotation and/or translation. Always verify your sequence on EVERY vertex—landing just one vertex is not enough if the figure faces the wrong way.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-transfer", title: "Congruent means a rigid path exists: designing a tiled mosaic",
     skillId: S_ccssMath8GA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1898,10 +1615,8 @@ const activities: Activity[] = [
   }, [
     "A right-triangular mosaic tile occupies vertices (0, 0), (3, 0), and (3, 2), and an identical partner tile sits at (0, 5), (-3, 5), and (-3, 3). Which sequence carries the first tile onto the second? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A right-triangular mosaic tile occupies vertices (0, 0), (3, 0), and (3, 2), and an identical partner tile sits at (0, 5), (-3, 5), and (-3, 3). Which sequence carries the first tile onto the second? Answer with a single key word, number, tap, or card choice.",
-    "A right-triangular mosaic tile occupies vertices (0, 0), (3, 0), and (3, 2), and an identical partner tile sits at (0, 5), (-3, 5), and (-3, 3). Which sequence carries the first tile onto the second? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, a right-triangular mosaic tile occupies vertices (0, 0), (3, 0), and (3, 2), and an identical partner tile sits at (0, 5), (-3, 5), and (-3, 3). Which sequence carries the first tile onto the second? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-2-show", title: "Congruent means a rigid path exists: show what you know",
     skillId: S_ccssMath8GA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-2","rubric-cards","help-cards"],
@@ -1911,10 +1626,8 @@ const activities: Activity[] = [
   }, [
     "Which sequence of rigid motions maps △KLM with K(-4, 2), L(-1, 2), M(-1, 6) onto △K'L'M' with K'(4, -3), L'(1, -3), M'(1, -7)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sequence of rigid motions maps △KLM with K(-4, 2), L(-1, 2), M(-1, 6) onto △K'L'M' with K'(4, -3), L'(1, -3), M'(1, -7)? Answer with a single key word, number, tap, or card choice.",
-    "Which sequence of rigid motions maps △KLM with K(-4, 2), L(-1, 2), M(-1, 6) onto △K'L'M' with K'(4, -3), L'(1, -3), M'(1, -7)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, transparent tracing overlays, transformation-sequence strips, and dry-erase boards on the desk, which sequence of rigid motions maps △KLM with K(-4, 2), L(-1, 2), M(-1, 6) onto △K'L'M' with K'(4, -3), L'(1, -3), M'(1, -7)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-instruction", title: "Transformations in coordinates: worked example",
     skillId: S_ccssMath8GA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-3","steps"],
@@ -1922,10 +1635,8 @@ const activities: Activity[] = [
   }, [
     "Coordinate rules express every Grade 8 transformation as a clean algebraic formula on (x, y). Translating a units horizontally and b units vertically maps (x, y) → (x + a, y + b). Reflecting across the x-axis negates y, giving (x, -y), whereas reflecting across the y-axis negates x, giving (-x, y). Rotating about the origin maps (x, y) → (-y, x) for 90° counterclockwise, (y, -x) for 90° clockwise, and (-x, -y) for 180°. Dilating from the origin with scale factor k > 0 multiplies both coordinates: (x, y) → (kx, ky). Follow the worked example step by step; replay or pause any part before continuing.",
     "Coordinate rules express every Grade 8 transformation as a clean algebraic formula on (x, y). Translating a units horizontally and b units vertically maps (x, y) → (x + a, y + b). Reflecting across the x-axis negates y, giving (x, -y), whereas reflecting across the y-axis negates x, giving (-x, y). Rotating about the origin maps (x, y) → (-y, x) for 90° counterclockwise, (y, -x) for 90° clockwise, and (-x, -y) for 180°. Dilating from the origin with scale factor k > 0 multiplies both coordinates: (x, y) → (kx, ky). Listen or read along; use a key word, tap, or card when ready.",
-    "Coordinate rules express every Grade 8 transformation as a clean algebraic formula on (x, y). Translating a units horizontally and b units vertically maps (x, y) → (x + a, y + b). Reflecting across the x-axis negates y, giving (x, -y), whereas reflecting across the y-axis negates x, giving (-x, y). Rotating about the origin maps (x, y) → (-y, x) for 90° counterclockwise, (y, -x) for 90° clockwise, and (-x, -y) for 180°. Dilating from the origin with scale factor k > 0 multiplies both coordinates: (x, y) → (kx, ky). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Coordinate rules express every Grade 8 transformation as a clean algebraic formula on (x, y). Translating a units horizontally and b units vertically maps (x, y) → (x + a, y + b). Reflecting across the x-axis negates y, giving (x, -y), whereas reflecting across the y-axis negates x, giving (-x, y). Rotating about the origin maps (x, y) → (-y, x) for 90° counterclockwise, (y, -x) for 90° clockwise, and (-x, -y) for 180°. Dilating from the origin with scale factor k > 0 multiplies both coordinates: (x, y) → (kx, ky).",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-guided", title: "Transformations in coordinates: guided practice",
     skillId: S_ccssMath8GA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-3","steps"],
@@ -1934,10 +1645,8 @@ const activities: Activity[] = [
   }, [
     "Apply a dilation centered at the origin with scale factor k = 1.5 to vertex A(-4, 6). What are the coordinates of image A'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply a dilation centered at the origin with scale factor k = 1.5 to vertex A(-4, 6). What are the coordinates of image A'? Answer with a single key word, number, tap, or card choice.",
-    "Apply a dilation centered at the origin with scale factor k = 1.5 to vertex A(-4, 6). What are the coordinates of image A'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, apply a dilation centered at the origin with scale factor k = 1.5 to vertex A(-4, 6). What are the coordinates of image A'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-independent", title: "Transformations in coordinates: independent check",
     skillId: S_ccssMath8GA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-3"],
@@ -1946,10 +1655,8 @@ const activities: Activity[] = [
   }, [
     "Vertex B(5, -2) is rotated 90° counterclockwise about the origin. What are the coordinates of B'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vertex B(5, -2) is rotated 90° counterclockwise about the origin. What are the coordinates of B'? Answer with a single key word, number, tap, or card choice.",
-    "Vertex B(5, -2) is rotated 90° counterclockwise about the origin. What are the coordinates of B'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, vertex B(5, -2) is rotated 90° counterclockwise about the origin. What are the coordinates of B'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-match", title: "Transformations in coordinates: sort and match",
     skillId: S_ccssMath8GA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-3"],
@@ -1963,10 +1670,8 @@ const activities: Activity[] = [
   }, [
     "Match each coordinate rule on the left to the geometric transformation it performs on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each coordinate rule on the left to the geometric transformation it performs on the right. Tap, slide, or name each matching pair.",
-    "Match each coordinate rule on the left to the geometric transformation it performs on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, match each coordinate rule on the left to the geometric transformation it performs on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-check", title: "Transformations in coordinates: formative check",
     skillId: S_ccssMath8GA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-3","rubric-cards"],
@@ -1975,10 +1680,8 @@ const activities: Activity[] = [
   }, [
     "Point C(-3, 8) is reflected across the x-axis and then translated 5 units right and 2 units up. What are the final coordinates of C''? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Point C(-3, 8) is reflected across the x-axis and then translated 5 units right and 2 units up. What are the final coordinates of C''? Answer with a single key word, number, tap, or card choice.",
-    "Point C(-3, 8) is reflected across the x-axis and then translated 5 units right and 2 units up. What are the final coordinates of C''? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, point C(-3, 8) is reflected across the x-axis and then translated 5 units right and 2 units up. What are the final coordinates of C''? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-reteach", title: "Transformations in coordinates: another way in",
     skillId: S_ccssMath8GA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-3","steps"],
@@ -1986,10 +1689,8 @@ const activities: Activity[] = [
   }, [
     "Never guess a rotation or reflection sign rule from memory alone—test it on the sample point (3, 1) in Quadrant I! Turning (3, 1) a quarter-turn counterclockwise moves it into Quadrant II at (-1, 3), confirming (x, y) → (-y, x); flipping across the x-axis drops it into Quadrant IV at (3, -1), confirming (x, y) → (x, -y). And for origin-centered dilations, always multiply both coordinates by k. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never guess a rotation or reflection sign rule from memory alone—test it on the sample point (3, 1) in Quadrant I! Turning (3, 1) a quarter-turn counterclockwise moves it into Quadrant II at (-1, 3), confirming (x, y) → (-y, x); flipping across the x-axis drops it into Quadrant IV at (3, -1), confirming (x, y) → (x, -y). And for origin-centered dilations, always multiply both coordinates by k. Listen or read along; use a key word, tap, or card when ready.",
-    "Never guess a rotation or reflection sign rule from memory alone—test it on the sample point (3, 1) in Quadrant I! Turning (3, 1) a quarter-turn counterclockwise moves it into Quadrant II at (-1, 3), confirming (x, y) → (-y, x); flipping across the x-axis drops it into Quadrant IV at (3, -1), confirming (x, y) → (x, -y). And for origin-centered dilations, always multiply both coordinates by k. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Never guess a rotation or reflection sign rule from memory alone—test it on the sample point (3, 1) in Quadrant I! Turning (3, 1) a quarter-turn counterclockwise moves it into Quadrant II at (-1, 3), confirming (x, y) → (-y, x); flipping across the x-axis drops it into Quadrant IV at (3, -1), confirming (x, y) → (x, -y). And for origin-centered dilations, always multiply both coordinates by k.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-transfer", title: "Transformations in coordinates: in a 2D game engine",
     skillId: S_ccssMath8GA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -1999,10 +1700,8 @@ const activities: Activity[] = [
   }, [
     "A spacecraft sprite has nose vertex (6, -9). The engine shrinks the sprite using an origin-centered dilation of scale factor 1/3, then shifts it with (x, y) → (x + 4, y - 1). Where is the nose vertex now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A spacecraft sprite has nose vertex (6, -9). The engine shrinks the sprite using an origin-centered dilation of scale factor 1/3, then shifts it with (x, y) → (x + 4, y - 1). Where is the nose vertex now? Answer with a single key word, number, tap, or card choice.",
-    "A spacecraft sprite has nose vertex (6, -9). The engine shrinks the sprite using an origin-centered dilation of scale factor 1/3, then shifts it with (x, y) → (x + 4, y - 1). Where is the nose vertex now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, a spacecraft sprite has nose vertex (6, -9). The engine shrinks the sprite using an origin-centered dilation of scale factor 1/3, then shifts it with (x, y) → (x + 4, y - 1). Where is the nose vertex now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-3-show", title: "Transformations in coordinates: show what you know",
     skillId: S_ccssMath8GA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-3","rubric-cards","help-cards"],
@@ -2012,10 +1711,8 @@ const activities: Activity[] = [
   }, [
     "Triangle RST has vertices R(2, -4), S(6, -4), and T(2, 2). After an origin-centered dilation with scale factor k = 2.5 followed by a reflection across the y-axis, what are the coordinates of T''? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle RST has vertices R(2, -4), S(6, -4), and T(2, 2). After an origin-centered dilation with scale factor k = 2.5 followed by a reflection across the y-axis, what are the coordinates of T''? Answer with a single key word, number, tap, or card choice.",
-    "Triangle RST has vertices R(2, -4), S(6, -4), and T(2, 2). After an origin-centered dilation with scale factor k = 2.5 followed by a reflection across the y-axis, what are the coordinates of T''? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-rule reference cards, four-quadrant graphing boards, dilation ray-tracing rulers, and dry-erase boards on the desk, triangle RST has vertices R(2, -4), S(6, -4), and T(2, 2). After an origin-centered dilation with scale factor k = 2.5 followed by a reflection across the y-axis, what are the coordinates of T''? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-instruction", title: "Similar means congruent after rescaling: worked example",
     skillId: S_ccssMath8GA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-4","steps"],
@@ -2023,10 +1720,8 @@ const activities: Activity[] = [
   }, [
     "Two flat figures are similar (~) if and only if one can be mapped onto the other by a sequence of rigid motions (translations, reflections, rotations) combined with a dilation. Because rigid motions keep side lengths and angles unchanged while a dilation preserves every angle and scales every side length by one constant factor k, similar figures always have congruent corresponding angles and proportional corresponding sides. For example, a 3 × 5 rectangle and a rotated 9 × 15 rectangle are similar through an origin dilation of scale factor k = 3 and a 90° rotation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two flat figures are similar (~) if and only if one can be mapped onto the other by a sequence of rigid motions (translations, reflections, rotations) combined with a dilation. Because rigid motions keep side lengths and angles unchanged while a dilation preserves every angle and scales every side length by one constant factor k, similar figures always have congruent corresponding angles and proportional corresponding sides. For example, a 3 × 5 rectangle and a rotated 9 × 15 rectangle are similar through an origin dilation of scale factor k = 3 and a 90° rotation. Listen or read along; use a key word, tap, or card when ready.",
-    "Two flat figures are similar (~) if and only if one can be mapped onto the other by a sequence of rigid motions (translations, reflections, rotations) combined with a dilation. Because rigid motions keep side lengths and angles unchanged while a dilation preserves every angle and scales every side length by one constant factor k, similar figures always have congruent corresponding angles and proportional corresponding sides. For example, a 3 × 5 rectangle and a rotated 9 × 15 rectangle are similar through an origin dilation of scale factor k = 3 and a 90° rotation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats mirroring the lesson board while reading aloud; no response is required yet. Say: Two flat figures are similar (~) if and only if one can be mapped onto the other by a sequence of rigid motions (translations, reflections, rotations) combined with a dilation. Because rigid motions keep side lengths and angles unchanged while a dilation preserves every angle and scales every side length by one constant factor k, similar figures always have congruent corresponding angles and proportional corresponding sides. For example, a 3 × 5 rectangle and a rotated 9 × 15 rectangle are similar through an origin dilation of scale factor k = 3 and a 90° rotation.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-guided", title: "Similar means congruent after rescaling: guided practice",
     skillId: S_ccssMath8GA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-4","steps"],
@@ -2035,10 +1730,8 @@ const activities: Activity[] = [
   }, [
     "Triangle ABC has vertices A(0, 0), B(4, 0), C(0, 2), and triangle A'B'C' has vertices A'(0, 0), B'(-12, 0), C'(0, 6). Which sequence proves △ABC ~ △A'B'C'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle ABC has vertices A(0, 0), B(4, 0), C(0, 2), and triangle A'B'C' has vertices A'(0, 0), B'(-12, 0), C'(0, 6). Which sequence proves △ABC ~ △A'B'C'? Answer with a single key word, number, tap, or card choice.",
-    "Triangle ABC has vertices A(0, 0), B(4, 0), C(0, 2), and triangle A'B'C' has vertices A'(0, 0), B'(-12, 0), C'(0, 6). Which sequence proves △ABC ~ △A'B'C'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, triangle ABC has vertices A(0, 0), B(4, 0), C(0, 2), and triangle A'B'C' has vertices A'(0, 0), B'(-12, 0), C'(0, 6). Which sequence proves △ABC ~ △A'B'C'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-independent", title: "Similar means congruent after rescaling: independent check",
     skillId: S_ccssMath8GA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-4"],
@@ -2047,10 +1740,8 @@ const activities: Activity[] = [
   }, [
     "Rectangle M measures 4 cm by 6 cm, and Rectangle N measures 10 cm by 14 cm. Are Rectangles M and N similar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rectangle M measures 4 cm by 6 cm, and Rectangle N measures 10 cm by 14 cm. Are Rectangles M and N similar? Answer with a single key word, number, tap, or card choice.",
-    "Rectangle M measures 4 cm by 6 cm, and Rectangle N measures 10 cm by 14 cm. Are Rectangles M and N similar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, rectangle M measures 4 cm by 6 cm, and Rectangle N measures 10 cm by 14 cm. Are Rectangles M and N similar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-match", title: "Similar means congruent after rescaling: sort and match",
     skillId: S_ccssMath8GA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-4"],
@@ -2064,10 +1755,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of two-dimensional figures to its similarity classification and reason. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of two-dimensional figures to its similarity classification and reason. Tap, slide, or name each matching pair.",
-    "Match each pair of two-dimensional figures to its similarity classification and reason. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, match each pair of two-dimensional figures to its similarity classification and reason. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-check", title: "Similar means congruent after rescaling: formative check",
     skillId: S_ccssMath8GA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-4","rubric-cards"],
@@ -2076,10 +1765,8 @@ const activities: Activity[] = [
   }, [
     "Polygon P undergoes an origin dilation of scale factor 1/2 followed by a translation 6 units right to form Polygon P'. If an original side is 14 units and an original angle is 65°, what are the matching side and angle in P'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Polygon P undergoes an origin dilation of scale factor 1/2 followed by a translation 6 units right to form Polygon P'. If an original side is 14 units and an original angle is 65°, what are the matching side and angle in P'? Answer with a single key word, number, tap, or card choice.",
-    "Polygon P undergoes an origin dilation of scale factor 1/2 followed by a translation 6 units right to form Polygon P'. If an original side is 14 units and an original angle is 65°, what are the matching side and angle in P'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, polygon P undergoes an origin dilation of scale factor 1/2 followed by a translation 6 units right to form Polygon P'. If an original side is 14 units and an original angle is 65°, what are the matching side and angle in P'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-reteach", title: "Similar means congruent after rescaling: another way in",
     skillId: S_ccssMath8GA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-4","steps"],
@@ -2087,10 +1774,8 @@ const activities: Activity[] = [
   }, [
     "Remember two essential distinctions for similarity. First, dilations MULTIPLY every side by the same scale factor k, whereas adding the same constant to length and width (like turning 4 × 6 into 10 × 14 by adding 6) distorts the shape and never produces similarity. Second, dilations NEVER multiply angle measures—an image triangle zoomed by factor 3 still has angles summing to 180°, identical to the original angles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember two essential distinctions for similarity. First, dilations MULTIPLY every side by the same scale factor k, whereas adding the same constant to length and width (like turning 4 × 6 into 10 × 14 by adding 6) distorts the shape and never produces similarity. Second, dilations NEVER multiply angle measures—an image triangle zoomed by factor 3 still has angles summing to 180°, identical to the original angles. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember two essential distinctions for similarity. First, dilations MULTIPLY every side by the same scale factor k, whereas adding the same constant to length and width (like turning 4 × 6 into 10 × 14 by adding 6) distorts the shape and never produces similarity. Second, dilations NEVER multiply angle measures—an image triangle zoomed by factor 3 still has angles summing to 180°, identical to the original angles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats mirroring the lesson board while reading aloud; no response is required yet. Say: Remember two essential distinctions for similarity. First, dilations MULTIPLY every side by the same scale factor k, whereas adding the same constant to length and width (like turning 4 × 6 into 10 × 14 by adding 6) distorts the shape and never produces similarity. Second, dilations NEVER multiply angle measures—an image triangle zoomed by factor 3 still has angles summing to 180°, identical to the original angles.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-transfer", title: "Similar means congruent after rescaling: in a photo-printing studio",
     skillId: S_ccssMath8GA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2100,10 +1785,8 @@ const activities: Activity[] = [
   }, [
     "A designer enlarges an 8 in wide by 6 in tall landscape photo using a dilation of scale factor 1.5 and rotates it 90° to hang vertically. What frame dimensions fit the similar vertical print exactly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A designer enlarges an 8 in wide by 6 in tall landscape photo using a dilation of scale factor 1.5 and rotates it 90° to hang vertically. What frame dimensions fit the similar vertical print exactly? Answer with a single key word, number, tap, or card choice.",
-    "A designer enlarges an 8 in wide by 6 in tall landscape photo using a dilation of scale factor 1.5 and rotates it 90° to hang vertically. What frame dimensions fit the similar vertical print exactly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, a designer enlarges an 8 in wide by 6 in tall landscape photo using a dilation of scale factor 1.5 and rotates it 90° to hang vertically. What frame dimensions fit the similar vertical print exactly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-4-show", title: "Similar means congruent after rescaling: show what you know",
     skillId: S_ccssMath8GA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-4","rubric-cards","help-cards"],
@@ -2113,10 +1796,8 @@ const activities: Activity[] = [
   }, [
     "Triangle DEF has vertices D(2, 2), E(6, 2), F(2, 4), and similar triangle D'E'F' has vertices D'(1, -2), E'(3, -2), F'(1, -1). Which transformation sequence maps △DEF onto △D'E'F'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle DEF has vertices D(2, 2), E(6, 2), F(2, 4), and similar triangle D'E'F' has vertices D'(1, -2), E'(3, -2), F'(1, -1). Which transformation sequence maps △DEF onto △D'E'F'? Answer with a single key word, number, tap, or card choice.",
-    "Triangle DEF has vertices D(2, 2), E(6, 2), F(2, 4), and similar triangle D'E'F' has vertices D'(1, -2), E'(3, -2), F'(1, -1). Which transformation sequence maps △DEF onto △D'E'F'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scale-factor ratio cards, coordinate grids, similar-polygon cutouts, and transformation-sequence workmats on the desk, triangle DEF has vertices D(2, 2), E(6, 2), F(2, 4), and similar triangle D'E'F' has vertices D'(1, -2), E'(3, -2), F'(1, -1). Which transformation sequence maps △DEF onto △D'E'F'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-instruction", title: "Angle arguments: worked example",
     skillId: S_ccssMath8GA5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-5","steps"],
@@ -2124,10 +1805,8 @@ const activities: Activity[] = [
   }, [
     "Informal geometric arguments explain why angle theorems hold universally without measuring every figure. Drawing a line through one vertex of a triangle parallel to its opposite base forms two alternate interior angles matching the base angles; alongside the top angle, all three fill a straight line, proving every triangle's interior angles sum to 180°. Because an exterior angle forms a linear pair (180°) with its adjacent interior angle, it always equals the sum of the two remote interior angles. Likewise, if two triangles share two pairs of congruent angles, their third angles are forced equal, establishing Angle-Angle (AA) similarity. Follow the worked example step by step; replay or pause any part before continuing.",
     "Informal geometric arguments explain why angle theorems hold universally without measuring every figure. Drawing a line through one vertex of a triangle parallel to its opposite base forms two alternate interior angles matching the base angles; alongside the top angle, all three fill a straight line, proving every triangle's interior angles sum to 180°. Because an exterior angle forms a linear pair (180°) with its adjacent interior angle, it always equals the sum of the two remote interior angles. Likewise, if two triangles share two pairs of congruent angles, their third angles are forced equal, establishing Angle-Angle (AA) similarity. Listen or read along; use a key word, tap, or card when ready.",
-    "Informal geometric arguments explain why angle theorems hold universally without measuring every figure. Drawing a line through one vertex of a triangle parallel to its opposite base forms two alternate interior angles matching the base angles; alongside the top angle, all three fill a straight line, proving every triangle's interior angles sum to 180°. Because an exterior angle forms a linear pair (180°) with its adjacent interior angle, it always equals the sum of the two remote interior angles. Likewise, if two triangles share two pairs of congruent angles, their third angles are forced equal, establishing Angle-Angle (AA) similarity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Informal geometric arguments explain why angle theorems hold universally without measuring every figure. Drawing a line through one vertex of a triangle parallel to its opposite base forms two alternate interior angles matching the base angles; alongside the top angle, all three fill a straight line, proving every triangle's interior angles sum to 180°. Because an exterior angle forms a linear pair (180°) with its adjacent interior angle, it always equals the sum of the two remote interior angles. Likewise, if two triangles share two pairs of congruent angles, their third angles are forced equal, establishing Angle-Angle (AA) similarity.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-guided", title: "Angle arguments: guided practice",
     skillId: S_ccssMath8GA5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-5","steps"],
@@ -2136,10 +1815,8 @@ const activities: Activity[] = [
   }, [
     "In △ABC, the two remote interior angles are ∠A = 47° and ∠B = 68°. Apply the Exterior Angle Theorem to find the exterior angle at vertex C. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In △ABC, the two remote interior angles are ∠A = 47° and ∠B = 68°. Apply the Exterior Angle Theorem to find the exterior angle at vertex C. Answer with a single key word, number, tap, or card choice.",
-    "In △ABC, the two remote interior angles are ∠A = 47° and ∠B = 68°. Apply the Exterior Angle Theorem to find the exterior angle at vertex C. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, in △ABC, the two remote interior angles are ∠A = 47° and ∠B = 68°. Apply the Exterior Angle Theorem to find the exterior angle at vertex C. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-independent", title: "Angle arguments: independent check",
     skillId: S_ccssMath8GA5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-5"],
@@ -2148,10 +1825,8 @@ const activities: Activity[] = [
   }, [
     "Parallel lines p and q are cut by transversal t, forming alternate interior angles of (3x + 14)° and (5x - 18)°. What is the degree measure of each angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Parallel lines p and q are cut by transversal t, forming alternate interior angles of (3x + 14)° and (5x - 18)°. What is the degree measure of each angle? Answer with a single key word, number, tap, or card choice.",
-    "Parallel lines p and q are cut by transversal t, forming alternate interior angles of (3x + 14)° and (5x - 18)°. What is the degree measure of each angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, parallel lines p and q are cut by transversal t, forming alternate interior angles of (3x + 14)° and (5x - 18)°. What is the degree measure of each angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-match", title: "Angle arguments: sort and match",
     skillId: S_ccssMath8GA5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-5"],
@@ -2165,10 +1840,8 @@ const activities: Activity[] = [
   }, [
     "Match each geometric setup on the left to the angle theorem or similarity criterion it establishes on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geometric setup on the left to the angle theorem or similarity criterion it establishes on the right. Tap, slide, or name each matching pair.",
-    "Match each geometric setup on the left to the angle theorem or similarity criterion it establishes on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, match each geometric setup on the left to the angle theorem or similarity criterion it establishes on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-check", title: "Angle arguments: formative check",
     skillId: S_ccssMath8GA5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-5","rubric-cards"],
@@ -2177,10 +1850,8 @@ const activities: Activity[] = [
   }, [
     "Triangle JKL has angles 52° and 74°, while triangle MNP has angles 52° and 54°. Are △JKL and △MNP similar, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle JKL has angles 52° and 74°, while triangle MNP has angles 52° and 54°. Are △JKL and △MNP similar, and why? Answer with a single key word, number, tap, or card choice.",
-    "Triangle JKL has angles 52° and 74°, while triangle MNP has angles 52° and 54°. Are △JKL and △MNP similar, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, triangle JKL has angles 52° and 74°, while triangle MNP has angles 52° and 54°. Are △JKL and △MNP similar, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-reteach", title: "Angle arguments: another way in",
     skillId: S_ccssMath8GA5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-a-5","steps"],
@@ -2188,10 +1859,8 @@ const activities: Activity[] = [
   }, [
     "When a transversal crosses two parallel lines, every one of the eight angles is either the acute angle or its supplement (180° minus the acute angle)—alternate interior and corresponding angles are equal, while same-side interior angles sum to 180°. When testing two triangles for AA similarity, never stop just because the two listed angles look different: compute the hidden third angle using 180° first so you can compare all three pairs. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a transversal crosses two parallel lines, every one of the eight angles is either the acute angle or its supplement (180° minus the acute angle)—alternate interior and corresponding angles are equal, while same-side interior angles sum to 180°. When testing two triangles for AA similarity, never stop just because the two listed angles look different: compute the hidden third angle using 180° first so you can compare all three pairs. Listen or read along; use a key word, tap, or card when ready.",
-    "When a transversal crosses two parallel lines, every one of the eight angles is either the acute angle or its supplement (180° minus the acute angle)—alternate interior and corresponding angles are equal, while same-side interior angles sum to 180°. When testing two triangles for AA similarity, never stop just because the two listed angles look different: compute the hidden third angle using 180° first so you can compare all three pairs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When a transversal crosses two parallel lines, every one of the eight angles is either the acute angle or its supplement (180° minus the acute angle)—alternate interior and corresponding angles are equal, while same-side interior angles sum to 180°. When testing two triangles for AA similarity, never stop just because the two listed angles look different: compute the hidden third angle using 180° first so you can compare all three pairs.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-transfer", title: "Angle arguments: inspecting a bridge truss",
     skillId: S_ccssMath8GA5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2201,10 +1870,8 @@ const activities: Activity[] = [
   }, [
     "Two parallel horizontal steel beams are connected by a diagonal brace that meets the top beam at an interior 58° angle. What is the same-side interior angle where the brace meets the bottom beam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two parallel horizontal steel beams are connected by a diagonal brace that meets the top beam at an interior 58° angle. What is the same-side interior angle where the brace meets the bottom beam? Answer with a single key word, number, tap, or card choice.",
-    "Two parallel horizontal steel beams are connected by a diagonal brace that meets the top beam at an interior 58° angle. What is the same-side interior angle where the brace meets the bottom beam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, two parallel horizontal steel beams are connected by a diagonal brace that meets the top beam at an interior 58° angle. What is the same-side interior angle where the brace meets the bottom beam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-a-5-show", title: "Angle arguments: show what you know",
     skillId: S_ccssMath8GA5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-a-5","rubric-cards","help-cards"],
@@ -2214,10 +1881,8 @@ const activities: Activity[] = [
   }, [
     "An exterior angle of a triangle measures 128°, and one of its remote interior angles measures 49°. Find the measures of the remaining two interior angles of the triangle. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An exterior angle of a triangle measures 128°, and one of its remote interior angles measures 49°. Find the measures of the remaining two interior angles of the triangle. Answer with a single key word, number, tap, or card choice.",
-    "An exterior angle of a triangle measures 128°, and one of its remote interior angles measures 49°. Find the measures of the remaining two interior angles of the triangle. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-line transversal diagrams, triangle tear-off angle strips, angle-relationship proof cards, and dry-erase boards on the desk, an exterior angle of a triangle measures 128°, and one of its remote interior angles measures 49°. Find the measures of the remaining two interior angles of the triangle. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-instruction", title: "Prove the Pythagorean relationship: worked example",
     skillId: S_ccssMath8GB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-6","steps"],
@@ -2225,10 +1890,8 @@ const activities: Activity[] = [
   }, [
     "An area dissection proof explains why a² + b² = c² holds for EVERY right triangle. Arrange four identical right triangles (legs a and b, hypotenuse c) inside a square of side (a + b) in two ways: Arrangement 1 places the triangles in the four corners leaving a tilted inner square of area c², while Arrangement 2 pairs the same four triangles into two a × b rectangles leaving two squares of areas a² and b². Removing four congruent triangles from equal (a + b)² squares proves a² + b² = c². Its converse works in reverse: if a triangle's sides satisfy a² + b² = c², constructing a right triangle with legs a and b yields hypotenuse √(a² + b²) = c, forcing both triangles to be congruent and proving the original triangle has a 90° angle. Follow the worked example step by step; replay or pause any part before continuing.",
     "An area dissection proof explains why a² + b² = c² holds for EVERY right triangle. Arrange four identical right triangles (legs a and b, hypotenuse c) inside a square of side (a + b) in two ways: Arrangement 1 places the triangles in the four corners leaving a tilted inner square of area c², while Arrangement 2 pairs the same four triangles into two a × b rectangles leaving two squares of areas a² and b². Removing four congruent triangles from equal (a + b)² squares proves a² + b² = c². Its converse works in reverse: if a triangle's sides satisfy a² + b² = c², constructing a right triangle with legs a and b yields hypotenuse √(a² + b²) = c, forcing both triangles to be congruent and proving the original triangle has a 90° angle. Listen or read along; use a key word, tap, or card when ready.",
-    "An area dissection proof explains why a² + b² = c² holds for EVERY right triangle. Arrange four identical right triangles (legs a and b, hypotenuse c) inside a square of side (a + b) in two ways: Arrangement 1 places the triangles in the four corners leaving a tilted inner square of area c², while Arrangement 2 pairs the same four triangles into two a × b rectangles leaving two squares of areas a² and b². Removing four congruent triangles from equal (a + b)² squares proves a² + b² = c². Its converse works in reverse: if a triangle's sides satisfy a² + b² = c², constructing a right triangle with legs a and b yields hypotenuse √(a² + b²) = c, forcing both triangles to be congruent and proving the original triangle has a 90° angle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: An area dissection proof explains why a² + b² = c² holds for EVERY right triangle. Arrange four identical right triangles (legs a and b, hypotenuse c) inside a square of side (a + b) in two ways: Arrangement 1 places the triangles in the four corners leaving a tilted inner square of area c², while Arrangement 2 pairs the same four triangles into two a × b rectangles leaving two squares of areas a² and b². Removing four congruent triangles from equal (a + b)² squares proves a² + b² = c². Its converse works in reverse: if a triangle's sides satisfy a² + b² = c², constructing a right triangle with legs a and b yields hypotenuse √(a² + b²) = c, forcing both triangles to be congruent and proving the original triangle has a 90° angle.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-guided", title: "Prove the Pythagorean relationship: guided practice",
     skillId: S_ccssMath8GB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-6","steps"],
@@ -2237,10 +1900,8 @@ const activities: Activity[] = [
   }, [
     "In the (a + b) × (a + b) square-dissection proof, both outer squares have identical area and each holds four congruent right triangles of total area 2ab. What step completes the proof that a² + b² = c²? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the (a + b) × (a + b) square-dissection proof, both outer squares have identical area and each holds four congruent right triangles of total area 2ab. What step completes the proof that a² + b² = c²? Answer with a single key word, number, tap, or card choice.",
-    "In the (a + b) × (a + b) square-dissection proof, both outer squares have identical area and each holds four congruent right triangles of total area 2ab. What step completes the proof that a² + b² = c²? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, in the (a + b) × (a + b) square-dissection proof, both outer squares have identical area and each holds four congruent right triangles of total area 2ab. What step completes the proof that a² + b² = c²? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-independent", title: "Prove the Pythagorean relationship: independent check",
     skillId: S_ccssMath8GB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-6"],
@@ -2249,10 +1910,8 @@ const activities: Activity[] = [
   }, [
     "To prove the converse of the Pythagorean Theorem for a triangle with sides a, b, c satisfying a² + b² = c², you construct a helper right triangle with legs a and b. Why does that establish the original triangle is a right triangle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To prove the converse of the Pythagorean Theorem for a triangle with sides a, b, c satisfying a² + b² = c², you construct a helper right triangle with legs a and b. Why does that establish the original triangle is a right triangle? Answer with a single key word, number, tap, or card choice.",
-    "To prove the converse of the Pythagorean Theorem for a triangle with sides a, b, c satisfying a² + b² = c², you construct a helper right triangle with legs a and b. Why does that establish the original triangle is a right triangle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, to prove the converse of the Pythagorean Theorem for a triangle with sides a, b, c satisfying a² + b² = c², you construct a helper right triangle with legs a and b. Why does that establish the original triangle is a right triangle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-match", title: "Prove the Pythagorean relationship: sort and match",
     skillId: S_ccssMath8GB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-6"],
@@ -2266,10 +1925,8 @@ const activities: Activity[] = [
   }, [
     "Match each triangle side-length triple to what the converse of the Pythagorean Theorem proves about it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each triangle side-length triple to what the converse of the Pythagorean Theorem proves about it. Tap, slide, or name each matching pair.",
-    "Match each triangle side-length triple to what the converse of the Pythagorean Theorem proves about it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, match each triangle side-length triple to what the converse of the Pythagorean Theorem proves about it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-check", title: "Prove the Pythagorean relationship: formative check",
     skillId: S_ccssMath8GB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-6","rubric-cards"],
@@ -2278,10 +1935,8 @@ const activities: Activity[] = [
   }, [
     "In the algebraic area proof, equating the outer square (a + b)² to the inner c² square plus four triangles of area (1/2)ab produces a² + 2ab + b² = c² + 2ab. Which final step proves the theorem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the algebraic area proof, equating the outer square (a + b)² to the inner c² square plus four triangles of area (1/2)ab produces a² + 2ab + b² = c² + 2ab. Which final step proves the theorem? Answer with a single key word, number, tap, or card choice.",
-    "In the algebraic area proof, equating the outer square (a + b)² to the inner c² square plus four triangles of area (1/2)ab produces a² + 2ab + b² = c² + 2ab. Which final step proves the theorem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, in the algebraic area proof, equating the outer square (a + b)² to the inner c² square plus four triangles of area (1/2)ab produces a² + 2ab + b² = c² + 2ab. Which final step proves the theorem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-reteach", title: "Prove the Pythagorean relationship: another way in",
     skillId: S_ccssMath8GB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-6","steps"],
@@ -2289,10 +1944,8 @@ const activities: Activity[] = [
   }, [
     "Keep the logical arrow straight: the Pythagorean Theorem starts FROM a 90° right angle and proves a² + b² = c²; the converse starts FROM the numerical test a² + b² = c² (with c always the longest side) and proves the angle opposite side c is 90°. In the dissection proof, check why the tilted inner shape truly has 90° corners: along each straight edge of the outer square, the two acute angles of the right triangles add to 90°, leaving 180° - 90° = 90° for the inner corner. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep the logical arrow straight: the Pythagorean Theorem starts FROM a 90° right angle and proves a² + b² = c²; the converse starts FROM the numerical test a² + b² = c² (with c always the longest side) and proves the angle opposite side c is 90°. In the dissection proof, check why the tilted inner shape truly has 90° corners: along each straight edge of the outer square, the two acute angles of the right triangles add to 90°, leaving 180° - 90° = 90° for the inner corner. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep the logical arrow straight: the Pythagorean Theorem starts FROM a 90° right angle and proves a² + b² = c²; the converse starts FROM the numerical test a² + b² = c² (with c always the longest side) and proves the angle opposite side c is 90°. In the dissection proof, check why the tilted inner shape truly has 90° corners: along each straight edge of the outer square, the two acute angles of the right triangles add to 90°, leaving 180° - 90° = 90° for the inner corner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep the logical arrow straight: the Pythagorean Theorem starts FROM a 90° right angle and proves a² + b² = c²; the converse starts FROM the numerical test a² + b² = c² (with c always the longest side) and proves the angle opposite side c is 90°. In the dissection proof, check why the tilted inner shape truly has 90° corners: along each straight edge of the outer square, the two acute angles of the right triangles add to 90°, leaving 180° - 90° = 90° for the inner corner.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-transfer", title: "Prove the Pythagorean relationship: framing a theater stage",
     skillId: S_ccssMath8GB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2302,10 +1955,8 @@ const activities: Activity[] = [
   }, [
     "Stage carpenters check whether a corner frame is square by marking 6 feet along one beam and 8 feet along the adjoining beam. Which diagonal brace length between those marks proves a 90° corner by the converse? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stage carpenters check whether a corner frame is square by marking 6 feet along one beam and 8 feet along the adjoining beam. Which diagonal brace length between those marks proves a 90° corner by the converse? Answer with a single key word, number, tap, or card choice.",
-    "Stage carpenters check whether a corner frame is square by marking 6 feet along one beam and 8 feet along the adjoining beam. Which diagonal brace length between those marks proves a 90° corner by the converse? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, stage carpenters check whether a corner frame is square by marking 6 feet along one beam and 8 feet along the adjoining beam. Which diagonal brace length between those marks proves a 90° corner by the converse? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-6-show", title: "Prove the Pythagorean relationship: show what you know",
     skillId: S_ccssMath8GB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-6","rubric-cards","help-cards"],
@@ -2315,10 +1966,8 @@ const activities: Activity[] = [
   }, [
     "A triangular bracket has side lengths 10 cm, 24 cm, and 26 cm. Use the converse of the Pythagorean Theorem to determine whether it is a right triangle and locate the 90° angle if one exists. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A triangular bracket has side lengths 10 cm, 24 cm, and 26 cm. Use the converse of the Pythagorean Theorem to determine whether it is a right triangle and locate the 90° angle if one exists. Answer with a single key word, number, tap, or card choice.",
-    "A triangular bracket has side lengths 10 cm, 24 cm, and 26 cm. Use the converse of the Pythagorean Theorem to determine whether it is a right triangle and locate the 90° angle if one exists. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-triangle square-dissection puzzle kits, grid-square cutouts, converse verification cards, and dry-erase boards on the desk, a triangular bracket has side lengths 10 cm, 24 cm, and 26 cm. Use the converse of the Pythagorean Theorem to determine whether it is a right triangle and locate the 90° angle if one exists. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-instruction", title: "Apply the Pythagorean theorem: worked example",
     skillId: S_ccssMath8GB7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-7","steps"],
@@ -2326,10 +1975,8 @@ const activities: Activity[] = [
   }, [
     "Applying the Pythagorean Theorem a² + b² = c² solves for any unknown side of a right triangle once you identify the hypotenuse c—always the longest side directly opposite the 90° angle. Add squares when solving for c, and subtract the known leg's square from c² when solving for a missing leg. In three-dimensional solids such as rectangular prisms, cones, or pyramids, locate a hidden 2D right triangle: for a box of dimensions l × w × h, first find the base diagonal d_base² = l² + w², then combine vertically with height h to get the interior 3D diagonal d_space = √(l² + w² + h²). Follow the worked example step by step; replay or pause any part before continuing.",
     "Applying the Pythagorean Theorem a² + b² = c² solves for any unknown side of a right triangle once you identify the hypotenuse c—always the longest side directly opposite the 90° angle. Add squares when solving for c, and subtract the known leg's square from c² when solving for a missing leg. In three-dimensional solids such as rectangular prisms, cones, or pyramids, locate a hidden 2D right triangle: for a box of dimensions l × w × h, first find the base diagonal d_base² = l² + w², then combine vertically with height h to get the interior 3D diagonal d_space = √(l² + w² + h²). Listen or read along; use a key word, tap, or card when ready.",
-    "Applying the Pythagorean Theorem a² + b² = c² solves for any unknown side of a right triangle once you identify the hypotenuse c—always the longest side directly opposite the 90° angle. Add squares when solving for c, and subtract the known leg's square from c² when solving for a missing leg. In three-dimensional solids such as rectangular prisms, cones, or pyramids, locate a hidden 2D right triangle: for a box of dimensions l × w × h, first find the base diagonal d_base² = l² + w², then combine vertically with height h to get the interior 3D diagonal d_space = √(l² + w² + h²). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Applying the Pythagorean Theorem a² + b² = c² solves for any unknown side of a right triangle once you identify the hypotenuse c—always the longest side directly opposite the 90° angle. Add squares when solving for c, and subtract the known leg's square from c² when solving for a missing leg. In three-dimensional solids such as rectangular prisms, cones, or pyramids, locate a hidden 2D right triangle: for a box of dimensions l × w × h, first find the base diagonal d_base² = l² + w², then combine vertically with height h to get the interior 3D diagonal d_space = √(l² + w² + h²).",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-guided", title: "Apply the Pythagorean theorem: guided practice",
     skillId: S_ccssMath8GB7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-7","steps"],
@@ -2338,10 +1985,8 @@ const activities: Activity[] = [
   }, [
     "A 17-foot ladder rests against a vertical wall with its bottom 8 feet out from the base of the wall. How many feet up the wall does the top of the ladder reach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 17-foot ladder rests against a vertical wall with its bottom 8 feet out from the base of the wall. How many feet up the wall does the top of the ladder reach? Answer with a single key word, number, tap, or card choice.",
-    "A 17-foot ladder rests against a vertical wall with its bottom 8 feet out from the base of the wall. How many feet up the wall does the top of the ladder reach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, a 17-foot ladder rests against a vertical wall with its bottom 8 feet out from the base of the wall. How many feet up the wall does the top of the ladder reach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-independent", title: "Apply the Pythagorean theorem: independent check",
     skillId: S_ccssMath8GB7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-7"],
@@ -2350,10 +1995,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular shipping crate measures 6 inches long, 8 inches wide, and 24 inches tall. What is the length of the longest straight metal rod that fits diagonally inside from a bottom corner to the opposite top corner? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular shipping crate measures 6 inches long, 8 inches wide, and 24 inches tall. What is the length of the longest straight metal rod that fits diagonally inside from a bottom corner to the opposite top corner? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular shipping crate measures 6 inches long, 8 inches wide, and 24 inches tall. What is the length of the longest straight metal rod that fits diagonally inside from a bottom corner to the opposite top corner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, a rectangular shipping crate measures 6 inches long, 8 inches wide, and 24 inches tall. What is the length of the longest straight metal rod that fits diagonally inside from a bottom corner to the opposite top corner? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-match", title: "Apply the Pythagorean theorem: sort and match",
     skillId: S_ccssMath8GB7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-7"],
@@ -2367,10 +2010,8 @@ const activities: Activity[] = [
   }, [
     "Match each 2D or 3D right-triangle problem to its exact missing side length. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 2D or 3D right-triangle problem to its exact missing side length. Tap, slide, or name each matching pair.",
-    "Match each 2D or 3D right-triangle problem to its exact missing side length. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, match each 2D or 3D right-triangle problem to its exact missing side length. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-check", title: "Apply the Pythagorean theorem: formative check",
     skillId: S_ccssMath8GB7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-7","rubric-cards"],
@@ -2379,10 +2020,8 @@ const activities: Activity[] = [
   }, [
     "A square pyramid has a base edge of 12 cm and a vertical height of 8 cm from the center of the base to the apex. What is the slant height along a triangular face from the midpoint of a base edge to the apex? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square pyramid has a base edge of 12 cm and a vertical height of 8 cm from the center of the base to the apex. What is the slant height along a triangular face from the midpoint of a base edge to the apex? Answer with a single key word, number, tap, or card choice.",
-    "A square pyramid has a base edge of 12 cm and a vertical height of 8 cm from the center of the base to the apex. What is the slant height along a triangular face from the midpoint of a base edge to the apex? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, a square pyramid has a base edge of 12 cm and a vertical height of 8 cm from the center of the base to the apex. What is the slant height along a triangular face from the midpoint of a base edge to the apex? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-reteach", title: "Apply the Pythagorean theorem: another way in",
     skillId: S_ccssMath8GB7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-7","steps"],
@@ -2390,10 +2029,8 @@ const activities: Activity[] = [
   }, [
     "Draw an arrow from the 90° box straight across to the hypotenuse and label it c before writing a single number. If c is the missing side, you ADD the squared legs; if a leg is missing, you SUBTRACT so the leg comes out shorter than c. On pyramids and cones, check whether a base measurement is a full edge or diameter—you need HALF the base edge (or the radius) as the horizontal leg of the internal right triangle. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw an arrow from the 90° box straight across to the hypotenuse and label it c before writing a single number. If c is the missing side, you ADD the squared legs; if a leg is missing, you SUBTRACT so the leg comes out shorter than c. On pyramids and cones, check whether a base measurement is a full edge or diameter—you need HALF the base edge (or the radius) as the horizontal leg of the internal right triangle. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw an arrow from the 90° box straight across to the hypotenuse and label it c before writing a single number. If c is the missing side, you ADD the squared legs; if a leg is missing, you SUBTRACT so the leg comes out shorter than c. On pyramids and cones, check whether a base measurement is a full edge or diameter—you need HALF the base edge (or the radius) as the horizontal leg of the internal right triangle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw an arrow from the 90° box straight across to the hypotenuse and label it c before writing a single number. If c is the missing side, you ADD the squared legs; if a leg is missing, you SUBTRACT so the leg comes out shorter than c. On pyramids and cones, check whether a base measurement is a full edge or diameter—you need HALF the base edge (or the radius) as the horizontal leg of the internal right triangle.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-transfer", title: "Apply the Pythagorean theorem: installing a radio mast",
     skillId: S_ccssMath8GB7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2403,10 +2040,8 @@ const activities: Activity[] = [
   }, [
     "A stabilizing guy wire runs straight from the top of a 20-meter vertical antenna tower to a ground anchor 21 meters from the tower's base. What is the exact length of the wire? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A stabilizing guy wire runs straight from the top of a 20-meter vertical antenna tower to a ground anchor 21 meters from the tower's base. What is the exact length of the wire? Answer with a single key word, number, tap, or card choice.",
-    "A stabilizing guy wire runs straight from the top of a 20-meter vertical antenna tower to a ground anchor 21 meters from the tower's base. What is the exact length of the wire? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, a stabilizing guy wire runs straight from the top of a 20-meter vertical antenna tower to a ground anchor 21 meters from the tower's base. What is the exact length of the wire? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-7-show", title: "Apply the Pythagorean theorem: show what you know",
     skillId: S_ccssMath8GB7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-7","rubric-cards","help-cards"],
@@ -2416,10 +2051,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular equipment locker has interior dimensions 12 inches wide, 16 inches deep, and 15 inches high. Find the exact length of its interior 3D diagonal. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular equipment locker has interior dimensions 12 inches wide, 16 inches deep, and 15 inches high. Find the exact length of its interior 3D diagonal. Answer with a single key word, number, tap, or card choice.",
-    "A rectangular equipment locker has interior dimensions 12 inches wide, 16 inches deep, and 15 inches high. Find the exact length of its interior 3D diagonal. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2D and 3D right-triangle slicing models, clear rectangular prism boxes, scientific calculators, and dry-erase boards on the desk, a rectangular equipment locker has interior dimensions 12 inches wide, 16 inches deep, and 15 inches high. Find the exact length of its interior 3D diagonal. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-instruction", title: "Distance between any two points: worked example",
     skillId: S_ccssMath8GB8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-8","steps"],
@@ -2427,10 +2060,8 @@ const activities: Activity[] = [
   }, [
     "Finding the straight-line distance between two points (x₁, y₁) and (x₂, y₂) on a coordinate plane uses a right triangle drawn parallel to the axes. Move horizontally from x₁ to x₂ to form a leg of length |x₂ - x₁| and vertically from y₁ to y₂ to form a leg of length |y₂ - y₁|; the diagonal segment connecting the two points is the hypotenuse, giving d = √((x₂ - x₁)² + (y₂ - y₁)²). For example, from (-3, 2) to (5, 8), the horizontal leg spans |5 - (-3)| = 8 and the vertical leg spans |8 - 2| = 6, so d = √(8² + 6²) = √100 = 10 units. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finding the straight-line distance between two points (x₁, y₁) and (x₂, y₂) on a coordinate plane uses a right triangle drawn parallel to the axes. Move horizontally from x₁ to x₂ to form a leg of length |x₂ - x₁| and vertically from y₁ to y₂ to form a leg of length |y₂ - y₁|; the diagonal segment connecting the two points is the hypotenuse, giving d = √((x₂ - x₁)² + (y₂ - y₁)²). For example, from (-3, 2) to (5, 8), the horizontal leg spans |5 - (-3)| = 8 and the vertical leg spans |8 - 2| = 6, so d = √(8² + 6²) = √100 = 10 units. Listen or read along; use a key word, tap, or card when ready.",
-    "Finding the straight-line distance between two points (x₁, y₁) and (x₂, y₂) on a coordinate plane uses a right triangle drawn parallel to the axes. Move horizontally from x₁ to x₂ to form a leg of length |x₂ - x₁| and vertically from y₁ to y₂ to form a leg of length |y₂ - y₁|; the diagonal segment connecting the two points is the hypotenuse, giving d = √((x₂ - x₁)² + (y₂ - y₁)²). For example, from (-3, 2) to (5, 8), the horizontal leg spans |5 - (-3)| = 8 and the vertical leg spans |8 - 2| = 6, so d = √(8² + 6²) = √100 = 10 units. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Finding the straight-line distance between two points (x₁, y₁) and (x₂, y₂) on a coordinate plane uses a right triangle drawn parallel to the axes. Move horizontally from x₁ to x₂ to form a leg of length |x₂ - x₁| and vertically from y₁ to y₂ to form a leg of length |y₂ - y₁|; the diagonal segment connecting the two points is the hypotenuse, giving d = √((x₂ - x₁)² + (y₂ - y₁)²). For example, from (-3, 2) to (5, 8), the horizontal leg spans |5 - (-3)| = 8 and the vertical leg spans |8 - 2| = 6, so d = √(8² + 6²) = √100 = 10 units.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-guided", title: "Distance between any two points: guided practice",
     skillId: S_ccssMath8GB8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-8","steps"],
@@ -2439,10 +2070,8 @@ const activities: Activity[] = [
   }, [
     "Construct a coordinate right triangle between A(-2, 1) and B(3, 13) to find the exact straight-line distance AB. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Construct a coordinate right triangle between A(-2, 1) and B(3, 13) to find the exact straight-line distance AB. Answer with a single key word, number, tap, or card choice.",
-    "Construct a coordinate right triangle between A(-2, 1) and B(3, 13) to find the exact straight-line distance AB. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, construct a coordinate right triangle between A(-2, 1) and B(3, 13) to find the exact straight-line distance AB. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-independent", title: "Distance between any two points: independent check",
     skillId: S_ccssMath8GB8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-8"],
@@ -2451,10 +2080,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the exact distance between points P(-4, -5) and Q(4, 10) in the coordinate plane. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the exact distance between points P(-4, -5) and Q(4, 10) in the coordinate plane. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the exact distance between points P(-4, -5) and Q(4, 10) in the coordinate plane. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, calculate the exact distance between points P(-4, -5) and Q(4, 10) in the coordinate plane. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-match", title: "Distance between any two points: sort and match",
     skillId: S_ccssMath8GB8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-8"],
@@ -2468,10 +2095,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of coordinate points on the left to the exact distance between them on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of coordinate points on the left to the exact distance between them on the right. Tap, slide, or name each matching pair.",
-    "Match each pair of coordinate points on the left to the exact distance between them on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, match each pair of coordinate points on the left to the exact distance between them on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-check", title: "Distance between any two points: formative check",
     skillId: S_ccssMath8GB8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-8","rubric-cards"],
@@ -2480,10 +2105,8 @@ const activities: Activity[] = [
   }, [
     "Triangle XYZ has vertices X(1, 1), Y(5, 4), and Z(5, 1) on a coordinate grid. What is the exact perimeter of △XYZ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Triangle XYZ has vertices X(1, 1), Y(5, 4), and Z(5, 1) on a coordinate grid. What is the exact perimeter of △XYZ? Answer with a single key word, number, tap, or card choice.",
-    "Triangle XYZ has vertices X(1, 1), Y(5, 4), and Z(5, 1) on a coordinate grid. What is the exact perimeter of △XYZ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, triangle XYZ has vertices X(1, 1), Y(5, 4), and Z(5, 1) on a coordinate grid. What is the exact perimeter of △XYZ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-reteach", title: "Distance between any two points: another way in",
     skillId: S_ccssMath8GB8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-b-8","steps"],
@@ -2491,10 +2114,8 @@ const activities: Activity[] = [
   }, [
     "When points sit in different quadrants, watch sign subtraction carefully: moving from x = -4 to x = +4 crosses zero and covers 8 grid units, NOT 0 units! Sketch the right-angle corner at (x₂, y₁), count or compute both positive leg lengths first, and then apply a² + b² = c². If the sum of squares is not a perfect square—like 81 + 16 = 97—write √97 for the exact distance. Follow the worked example step by step; replay or pause any part before continuing.",
     "When points sit in different quadrants, watch sign subtraction carefully: moving from x = -4 to x = +4 crosses zero and covers 8 grid units, NOT 0 units! Sketch the right-angle corner at (x₂, y₁), count or compute both positive leg lengths first, and then apply a² + b² = c². If the sum of squares is not a perfect square—like 81 + 16 = 97—write √97 for the exact distance. Listen or read along; use a key word, tap, or card when ready.",
-    "When points sit in different quadrants, watch sign subtraction carefully: moving from x = -4 to x = +4 crosses zero and covers 8 grid units, NOT 0 units! Sketch the right-angle corner at (x₂, y₁), count or compute both positive leg lengths first, and then apply a² + b² = c². If the sum of squares is not a perfect square—like 81 + 16 = 97—write √97 for the exact distance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When points sit in different quadrants, watch sign subtraction carefully: moving from x = -4 to x = +4 crosses zero and covers 8 grid units, NOT 0 units! Sketch the right-angle corner at (x₂, y₁), count or compute both positive leg lengths first, and then apply a² + b² = c². If the sum of squares is not a perfect square—like 81 + 16 = 97—write √97 for the exact distance.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-transfer", title: "Distance between any two points: planning a drone delivery route",
     skillId: S_ccssMath8GB8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2504,10 +2125,8 @@ const activities: Activity[] = [
   }, [
     "On a campus grid where 1 unit equals 10 meters, an automated drone flies straight from the library at (-6, 4) to the science lab at (3, -8). How many meters long is the direct flight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a campus grid where 1 unit equals 10 meters, an automated drone flies straight from the library at (-6, 4) to the science lab at (3, -8). How many meters long is the direct flight? Answer with a single key word, number, tap, or card choice.",
-    "On a campus grid where 1 unit equals 10 meters, an automated drone flies straight from the library at (-6, 4) to the science lab at (3, -8). How many meters long is the direct flight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, on a campus grid where 1 unit equals 10 meters, an automated drone flies straight from the library at (-6, 4) to the science lab at (3, -8). How many meters long is the direct flight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-b-8-show", title: "Distance between any two points: show what you know",
     skillId: S_ccssMath8GB8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-b-8","rubric-cards","help-cards"],
@@ -2517,10 +2136,8 @@ const activities: Activity[] = [
   }, [
     "Determine the exact distance between M(-7, 3) and N(2, 7) in the coordinate plane, leaving your answer in exact radical form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the exact distance between M(-7, 3) and N(2, 7) in the coordinate plane, leaving your answer in exact radical form. Answer with a single key word, number, tap, or card choice.",
-    "Determine the exact distance between M(-7, 3) and N(2, 7) in the coordinate plane, leaving your answer in exact radical form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant coordinate grids, right-triangle leg highlighters, centimeter rulers, and dry-erase boards on the desk, determine the exact distance between M(-7, 3) and N(2, 7) in the coordinate plane, leaving your answer in exact radical form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-instruction", title: "Cones, cylinders, and spheres: worked example",
     skillId: S_ccssMath8GC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-c-9","steps"],
@@ -2528,10 +2145,8 @@ const activities: Activity[] = [
   }, [
     "Curved three-dimensional solids share three closely connected volume formulas using radius r and height h. A cylinder has volume V = πr²h (circular base area times height); a cone with the exact same radius and height holds one-third as much, V = (1/3)πr²h; and a sphere of radius r has volume V = (4/3)πr³. Always check whether a problem provides diameter d instead of radius r = d / 2 before substituting. For example, a cone with diameter 6 cm (so r = 3 cm) and height 10 cm has exact volume (1/3)π(3²)(10) = 30π cm³. Follow the worked example step by step; replay or pause any part before continuing.",
     "Curved three-dimensional solids share three closely connected volume formulas using radius r and height h. A cylinder has volume V = πr²h (circular base area times height); a cone with the exact same radius and height holds one-third as much, V = (1/3)πr²h; and a sphere of radius r has volume V = (4/3)πr³. Always check whether a problem provides diameter d instead of radius r = d / 2 before substituting. For example, a cone with diameter 6 cm (so r = 3 cm) and height 10 cm has exact volume (1/3)π(3²)(10) = 30π cm³. Listen or read along; use a key word, tap, or card when ready.",
-    "Curved three-dimensional solids share three closely connected volume formulas using radius r and height h. A cylinder has volume V = πr²h (circular base area times height); a cone with the exact same radius and height holds one-third as much, V = (1/3)πr²h; and a sphere of radius r has volume V = (4/3)πr³. Always check whether a problem provides diameter d instead of radius r = d / 2 before substituting. For example, a cone with diameter 6 cm (so r = 3 cm) and height 10 cm has exact volume (1/3)π(3²)(10) = 30π cm³. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Curved three-dimensional solids share three closely connected volume formulas using radius r and height h. A cylinder has volume V = πr²h (circular base area times height); a cone with the exact same radius and height holds one-third as much, V = (1/3)πr²h; and a sphere of radius r has volume V = (4/3)πr³. Always check whether a problem provides diameter d instead of radius r = d / 2 before substituting. For example, a cone with diameter 6 cm (so r = 3 cm) and height 10 cm has exact volume (1/3)π(3²)(10) = 30π cm³.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-guided", title: "Cones, cylinders, and spheres: guided practice",
     skillId: S_ccssMath8GC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-c-9","steps"],
@@ -2540,10 +2155,8 @@ const activities: Activity[] = [
   }, [
     "A cylindrical water tumbler has radius 4 cm and height 9 cm. Find its exact volume in terms of π. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cylindrical water tumbler has radius 4 cm and height 9 cm. Find its exact volume in terms of π. Answer with a single key word, number, tap, or card choice.",
-    "A cylindrical water tumbler has radius 4 cm and height 9 cm. Find its exact volume in terms of π. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, a cylindrical water tumbler has radius 4 cm and height 9 cm. Find its exact volume in terms of π. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-independent", title: "Cones, cylinders, and spheres: independent check",
     skillId: S_ccssMath8GC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-c-9"],
@@ -2552,10 +2165,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the exact volume, in terms of π, of a solid sphere whose diameter is 12 inches. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the exact volume, in terms of π, of a solid sphere whose diameter is 12 inches. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the exact volume, in terms of π, of a solid sphere whose diameter is 12 inches. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, calculate the exact volume, in terms of π, of a solid sphere whose diameter is 12 inches. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-match", title: "Cones, cylinders, and spheres: sort and match",
     skillId: S_ccssMath8GC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-c-9"],
@@ -2569,10 +2180,8 @@ const activities: Activity[] = [
   }, [
     "Match each curved solid and its dimensions to its exact volume expressed in terms of π. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each curved solid and its dimensions to its exact volume expressed in terms of π. Tap, slide, or name each matching pair.",
-    "Match each curved solid and its dimensions to its exact volume expressed in terms of π. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, match each curved solid and its dimensions to its exact volume expressed in terms of π. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-check", title: "Cones, cylinders, and spheres: formative check",
     skillId: S_ccssMath8GC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-c-9","rubric-cards"],
@@ -2581,10 +2190,8 @@ const activities: Activity[] = [
   }, [
     "A cone and a cylinder have the exact same base radius and the exact same height. If the cone holds 54π cm³ of sand, what is the exact volume of the cylinder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cone and a cylinder have the exact same base radius and the exact same height. If the cone holds 54π cm³ of sand, what is the exact volume of the cylinder? Answer with a single key word, number, tap, or card choice.",
-    "A cone and a cylinder have the exact same base radius and the exact same height. If the cone holds 54π cm³ of sand, what is the exact volume of the cylinder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, a cone and a cylinder have the exact same base radius and the exact same height. If the cone holds 54π cm³ of sand, what is the exact volume of the cylinder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-reteach", title: "Cones, cylinders, and spheres: another way in",
     skillId: S_ccssMath8GC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-g-c-9","steps"],
@@ -2592,10 +2199,8 @@ const activities: Activity[] = [
   }, [
     "Anchor all three formulas to a single cylinder of radius r and height h: V_cylinder = πr²h. A matching cone fills exactly 1/3 of that cylinder, so divide by 3. A sphere of radius r fits snugly inside a cylinder of height 2r (volume 2πr³) and fills exactly 2/3 of it, giving (2/3)(2πr³) = (4/3)πr³. Circle the word 'diameter' whenever it appears so you halve it to radius r BEFORE squaring or cubing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor all three formulas to a single cylinder of radius r and height h: V_cylinder = πr²h. A matching cone fills exactly 1/3 of that cylinder, so divide by 3. A sphere of radius r fits snugly inside a cylinder of height 2r (volume 2πr³) and fills exactly 2/3 of it, giving (2/3)(2πr³) = (4/3)πr³. Circle the word 'diameter' whenever it appears so you halve it to radius r BEFORE squaring or cubing. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor all three formulas to a single cylinder of radius r and height h: V_cylinder = πr²h. A matching cone fills exactly 1/3 of that cylinder, so divide by 3. A sphere of radius r fits snugly inside a cylinder of height 2r (volume 2πr³) and fills exactly 2/3 of it, giving (2/3)(2πr³) = (4/3)πr³. Circle the word 'diameter' whenever it appears so you halve it to radius r BEFORE squaring or cubing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor all three formulas to a single cylinder of radius r and height h: V_cylinder = πr²h. A matching cone fills exactly 1/3 of that cylinder, so divide by 3. A sphere of radius r fits snugly inside a cylinder of height 2r (volume 2πr³) and fills exactly 2/3 of it, giving (2/3)(2πr³) = (4/3)πr³. Circle the word 'diameter' whenever it appears so you halve it to radius r BEFORE squaring or cubing.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-transfer", title: "Cones, cylinders, and spheres: in a culinary design kitchen",
     skillId: S_ccssMath8GC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2605,10 +2210,8 @@ const activities: Activity[] = [
   }, [
     "A pastry chef pairs a conical piping bag (radius 3 in, height 8 in) with a hemispherical mixing bowl (half of a sphere of radius 3 in). What is the combined exact volume of both containers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A pastry chef pairs a conical piping bag (radius 3 in, height 8 in) with a hemispherical mixing bowl (half of a sphere of radius 3 in). What is the combined exact volume of both containers? Answer with a single key word, number, tap, or card choice.",
-    "A pastry chef pairs a conical piping bag (radius 3 in, height 8 in) with a hemispherical mixing bowl (half of a sphere of radius 3 in). What is the combined exact volume of both containers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, a pastry chef pairs a conical piping bag (radius 3 in, height 8 in) with a hemispherical mixing bowl (half of a sphere of radius 3 in). What is the combined exact volume of both containers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-g-c-9-show", title: "Cones, cylinders, and spheres: show what you know",
     skillId: S_ccssMath8GC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-g-c-9","rubric-cards","help-cards"],
@@ -2618,10 +2221,8 @@ const activities: Activity[] = [
   }, [
     "A cylindrical rain barrel holds an exact volume of 180π cubic feet and has a circular base radius of 6 feet. What is the height of the rain barrel? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cylindrical rain barrel holds an exact volume of 180π cubic feet and has a circular base radius of 6 feet. What is the height of the rain barrel? Answer with a single key word, number, tap, or card choice.",
-    "A cylindrical rain barrel holds an exact volume of 180π cubic feet and has a circular base radius of 6 feet. What is the height of the rain barrel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent geometric solids (cone, cylinder, sphere), radius-versus-diameter cards, volume formula mat, and dry-erase boards on the desk, a cylindrical rain barrel holds an exact volume of 180π cubic feet and has a circular base radius of 6 feet. What is the height of the rain barrel? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-instruction", title: "Rational or irrational: worked example",
     skillId: S_ccssMath8NsA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-1","steps"],
@@ -2629,10 +2230,8 @@ const activities: Activity[] = [
   }, [
     "Every real number is either rational or irrational. A rational number can be written as a ratio of integers a/b (b ≠ 0), and its decimal expansion either terminates (ends in repeating 0s, such as 3/8 = 0.375) or settles into a repeating cycle (such as 5/11 = 0.4545 repeating). An irrational number—including π and square roots of non-perfect squares like √2 or √15—has a decimal expansion that continues forever with no repeating block. To turn a repeating decimal like x = 0.4̅ into a fraction, multiply by 10 so the repeating tail cancels: 10x - x = 4, giving 9x = 4 and x = 4/9. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every real number is either rational or irrational. A rational number can be written as a ratio of integers a/b (b ≠ 0), and its decimal expansion either terminates (ends in repeating 0s, such as 3/8 = 0.375) or settles into a repeating cycle (such as 5/11 = 0.4545 repeating). An irrational number—including π and square roots of non-perfect squares like √2 or √15—has a decimal expansion that continues forever with no repeating block. To turn a repeating decimal like x = 0.4̅ into a fraction, multiply by 10 so the repeating tail cancels: 10x - x = 4, giving 9x = 4 and x = 4/9. Listen or read along; use a key word, tap, or card when ready.",
-    "Every real number is either rational or irrational. A rational number can be written as a ratio of integers a/b (b ≠ 0), and its decimal expansion either terminates (ends in repeating 0s, such as 3/8 = 0.375) or settles into a repeating cycle (such as 5/11 = 0.4545 repeating). An irrational number—including π and square roots of non-perfect squares like √2 or √15—has a decimal expansion that continues forever with no repeating block. To turn a repeating decimal like x = 0.4̅ into a fraction, multiply by 10 so the repeating tail cancels: 10x - x = 4, giving 9x = 4 and x = 4/9. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Every real number is either rational or irrational. A rational number can be written as a ratio of integers a/b (b ≠ 0), and its decimal expansion either terminates (ends in repeating 0s, such as 3/8 = 0.375) or settles into a repeating cycle (such as 5/11 = 0.4545 repeating). An irrational number—including π and square roots of non-perfect squares like √2 or √15—has a decimal expansion that continues forever with no repeating block. To turn a repeating decimal like x = 0.4̅ into a fraction, multiply by 10 so the repeating tail cancels: 10x - x = 4, giving 9x = 4 and x = 4/9.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-guided", title: "Rational or irrational: guided practice",
     skillId: S_ccssMath8NsA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-1","steps"],
@@ -2641,10 +2240,8 @@ const activities: Activity[] = [
   }, [
     "Use algebraic subtraction to convert the repeating decimal 0.7̅ (the digit 7 repeating infinitely) into a fraction in lowest terms. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use algebraic subtraction to convert the repeating decimal 0.7̅ (the digit 7 repeating infinitely) into a fraction in lowest terms. Answer with a single key word, number, tap, or card choice.",
-    "Use algebraic subtraction to convert the repeating decimal 0.7̅ (the digit 7 repeating infinitely) into a fraction in lowest terms. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, use algebraic subtraction to convert the repeating decimal 0.7̅ (the digit 7 repeating infinitely) into a fraction in lowest terms. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-independent", title: "Rational or irrational: independent check",
     skillId: S_ccssMath8NsA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-1"],
@@ -2653,10 +2250,8 @@ const activities: Activity[] = [
   }, [
     "Convert the repeating decimal 0.2̅7̅ (where the two-digit block 27 repeats infinitely) into a simplified fraction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert the repeating decimal 0.2̅7̅ (where the two-digit block 27 repeats infinitely) into a simplified fraction. Answer with a single key word, number, tap, or card choice.",
-    "Convert the repeating decimal 0.2̅7̅ (where the two-digit block 27 repeats infinitely) into a simplified fraction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, convert the repeating decimal 0.2̅7̅ (where the two-digit block 27 repeats infinitely) into a simplified fraction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-match", title: "Rational or irrational: sort and match",
     skillId: S_ccssMath8NsA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-1"],
@@ -2670,10 +2265,8 @@ const activities: Activity[] = [
   }, [
     "Classify each real number on the left as Rational or Irrational on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each real number on the left as Rational or Irrational on the right. Tap, slide, or name each matching pair.",
-    "Classify each real number on the left as Rational or Irrational on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, classify each real number on the left as Rational or Irrational on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-check", title: "Rational or irrational: formative check",
     skillId: S_ccssMath8NsA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-1","rubric-cards"],
@@ -2682,10 +2275,8 @@ const activities: Activity[] = [
   }, [
     "Which simplified fraction is exactly equal to the repeating decimal 1.6̅ (1 followed by repeating 6s)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which simplified fraction is exactly equal to the repeating decimal 1.6̅ (1 followed by repeating 6s)? Answer with a single key word, number, tap, or card choice.",
-    "Which simplified fraction is exactly equal to the repeating decimal 1.6̅ (1 followed by repeating 6s)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, which simplified fraction is exactly equal to the repeating decimal 1.6̅ (1 followed by repeating 6s)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-reteach", title: "Rational or irrational: another way in",
     skillId: S_ccssMath8NsA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-1","steps"],
@@ -2693,10 +2284,8 @@ const activities: Activity[] = [
   }, [
     "Long division proves why every fraction a/b eventually repeats: when dividing by b, only b possible remainders exist (0 through b - 1), so either a remainder reaches 0 (terminating) or an earlier remainder comes back and locks the digits into a cycle. When converting back to a fraction, shift the decimal by powers of 10 until two equations share the EXACT same infinite repeating tail—even when a non-repeating digit sits in front, such as comparing 100x and 10x for 0.45̅. Follow the worked example step by step; replay or pause any part before continuing.",
     "Long division proves why every fraction a/b eventually repeats: when dividing by b, only b possible remainders exist (0 through b - 1), so either a remainder reaches 0 (terminating) or an earlier remainder comes back and locks the digits into a cycle. When converting back to a fraction, shift the decimal by powers of 10 until two equations share the EXACT same infinite repeating tail—even when a non-repeating digit sits in front, such as comparing 100x and 10x for 0.45̅. Listen or read along; use a key word, tap, or card when ready.",
-    "Long division proves why every fraction a/b eventually repeats: when dividing by b, only b possible remainders exist (0 through b - 1), so either a remainder reaches 0 (terminating) or an earlier remainder comes back and locks the digits into a cycle. When converting back to a fraction, shift the decimal by powers of 10 until two equations share the EXACT same infinite repeating tail—even when a non-repeating digit sits in front, such as comparing 100x and 10x for 0.45̅. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Long division proves why every fraction a/b eventually repeats: when dividing by b, only b possible remainders exist (0 through b - 1), so either a remainder reaches 0 (terminating) or an earlier remainder comes back and locks the digits into a cycle. When converting back to a fraction, shift the decimal by powers of 10 until two equations share the EXACT same infinite repeating tail—even when a non-repeating digit sits in front, such as comparing 100x and 10x for 0.45̅.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-transfer", title: "Rational or irrational: in a precision machine shop",
     skillId: S_ccssMath8NsA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2706,10 +2295,8 @@ const activities: Activity[] = [
   }, [
     "A CAD readout lists a pin diameter as 0.45̅ inches (4 in the tenths place, followed by repeating 5s). What exact simplified fraction equals 0.45̅? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A CAD readout lists a pin diameter as 0.45̅ inches (4 in the tenths place, followed by repeating 5s). What exact simplified fraction equals 0.45̅? Answer with a single key word, number, tap, or card choice.",
-    "A CAD readout lists a pin diameter as 0.45̅ inches (4 in the tenths place, followed by repeating 5s). What exact simplified fraction equals 0.45̅? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, a CAD readout lists a pin diameter as 0.45̅ inches (4 in the tenths place, followed by repeating 5s). What exact simplified fraction equals 0.45̅? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-1-show", title: "Rational or irrational: show what you know",
     skillId: S_ccssMath8NsA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-1","rubric-cards","help-cards"],
@@ -2719,10 +2306,8 @@ const activities: Activity[] = [
   }, [
     "Examine the three number lists below and identify the list that contains ONLY irrational numbers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the three number lists below and identify the list that contains ONLY irrational numbers. Answer with a single key word, number, tap, or card choice.",
-    "Examine the three number lists below and identify the list that contains ONLY irrational numbers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-versus-irrational sorting mats, long-division remainder strips, repeating-decimal algebra cards, and dry-erase boards on the desk, examine the three number lists below and identify the list that contains ONLY irrational numbers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-instruction", title: "Pin down irrational numbers: worked example",
     skillId: S_ccssMath8NsA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-2","steps"],
@@ -2730,10 +2315,8 @@ const activities: Activity[] = [
   }, [
     "Although irrational numbers have infinite non-repeating decimals, rational approximations pin them down to any accuracy we need for comparing, plotting, and estimating expressions. First sandwich a square root between consecutive perfect squares: since 25 < 30 < 36, we know 5 < √30 < 6. Next refine to tenths by squaring test decimals: 5.4² = 29.16 and 5.5² = 30.25, placing √30 between 5.4 and 5.5 (much closer to 5.5). Similarly, bracketing 3.14 < π < 3.15 and squaring gives 9.8596 < π² < 9.9225, placing π² just under 10. Follow the worked example step by step; replay or pause any part before continuing.",
     "Although irrational numbers have infinite non-repeating decimals, rational approximations pin them down to any accuracy we need for comparing, plotting, and estimating expressions. First sandwich a square root between consecutive perfect squares: since 25 < 30 < 36, we know 5 < √30 < 6. Next refine to tenths by squaring test decimals: 5.4² = 29.16 and 5.5² = 30.25, placing √30 between 5.4 and 5.5 (much closer to 5.5). Similarly, bracketing 3.14 < π < 3.15 and squaring gives 9.8596 < π² < 9.9225, placing π² just under 10. Listen or read along; use a key word, tap, or card when ready.",
-    "Although irrational numbers have infinite non-repeating decimals, rational approximations pin them down to any accuracy we need for comparing, plotting, and estimating expressions. First sandwich a square root between consecutive perfect squares: since 25 < 30 < 36, we know 5 < √30 < 6. Next refine to tenths by squaring test decimals: 5.4² = 29.16 and 5.5² = 30.25, placing √30 between 5.4 and 5.5 (much closer to 5.5). Similarly, bracketing 3.14 < π < 3.15 and squaring gives 9.8596 < π² < 9.9225, placing π² just under 10. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Although irrational numbers have infinite non-repeating decimals, rational approximations pin them down to any accuracy we need for comparing, plotting, and estimating expressions. First sandwich a square root between consecutive perfect squares: since 25 < 30 < 36, we know 5 < √30 < 6. Next refine to tenths by squaring test decimals: 5.4² = 29.16 and 5.5² = 30.25, placing √30 between 5.4 and 5.5 (much closer to 5.5). Similarly, bracketing 3.14 < π < 3.15 and squaring gives 9.8596 < π² < 9.9225, placing π² just under 10.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-guided", title: "Pin down irrational numbers: guided practice",
     skillId: S_ccssMath8NsA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-2","steps"],
@@ -2742,10 +2325,8 @@ const activities: Activity[] = [
   }, [
     "Use decimal squaring to determine which two consecutive tenths tightly bracket √19 on the number line. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use decimal squaring to determine which two consecutive tenths tightly bracket √19 on the number line. Answer with a single key word, number, tap, or card choice.",
-    "Use decimal squaring to determine which two consecutive tenths tightly bracket √19 on the number line. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, use decimal squaring to determine which two consecutive tenths tightly bracket √19 on the number line. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-independent", title: "Pin down irrational numbers: independent check",
     skillId: S_ccssMath8NsA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-2"],
@@ -2754,10 +2335,8 @@ const activities: Activity[] = [
   }, [
     "Arrange the three real numbers √45, 2π, and 6.8 in order from least to greatest. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Arrange the three real numbers √45, 2π, and 6.8 in order from least to greatest. Answer with a single key word, number, tap, or card choice.",
-    "Arrange the three real numbers √45, 2π, and 6.8 in order from least to greatest. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, arrange the three real numbers √45, 2π, and 6.8 in order from least to greatest. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-match", title: "Pin down irrational numbers: sort and match",
     skillId: S_ccssMath8NsA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-2"],
@@ -2771,10 +2350,8 @@ const activities: Activity[] = [
   }, [
     "Match each irrational expression on the left to the consecutive whole numbers that bracket it on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each irrational expression on the left to the consecutive whole numbers that bracket it on the right. Tap, slide, or name each matching pair.",
-    "Match each irrational expression on the left to the consecutive whole numbers that bracket it on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, match each irrational expression on the left to the consecutive whole numbers that bracket it on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-check", title: "Pin down irrational numbers: formative check",
     skillId: S_ccssMath8NsA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-2","rubric-cards"],
@@ -2783,10 +2360,8 @@ const activities: Activity[] = [
   }, [
     "Which decimal rounded to the nearest tenth is the closest rational approximation of √74? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which decimal rounded to the nearest tenth is the closest rational approximation of √74? Answer with a single key word, number, tap, or card choice.",
-    "Which decimal rounded to the nearest tenth is the closest rational approximation of √74? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, which decimal rounded to the nearest tenth is the closest rational approximation of √74? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-reteach", title: "Pin down irrational numbers: another way in",
     skillId: S_ccssMath8NsA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-ns-a-2","steps"],
@@ -2794,10 +2369,8 @@ const activities: Activity[] = [
   }, [
     "Treat irrational estimation like a two-stage zoom lens. Stage 1 traps √n between two whole numbers using nearby perfect squares (for √74, 8² = 64 and 9² = 81). Stage 2 checks the midpoint 8.5² = 72.25; since 74 is slightly above 72.25, test 8.6² = 73.96—just 0.04 away! When comparing an expression like 2√10 against 6.5, squaring both positive values (40 versus 42.25) gives an instant, error-free comparison. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat irrational estimation like a two-stage zoom lens. Stage 1 traps √n between two whole numbers using nearby perfect squares (for √74, 8² = 64 and 9² = 81). Stage 2 checks the midpoint 8.5² = 72.25; since 74 is slightly above 72.25, test 8.6² = 73.96—just 0.04 away! When comparing an expression like 2√10 against 6.5, squaring both positive values (40 versus 42.25) gives an instant, error-free comparison. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat irrational estimation like a two-stage zoom lens. Stage 1 traps √n between two whole numbers using nearby perfect squares (for √74, 8² = 64 and 9² = 81). Stage 2 checks the midpoint 8.5² = 72.25; since 74 is slightly above 72.25, test 8.6² = 73.96—just 0.04 away! When comparing an expression like 2√10 against 6.5, squaring both positive values (40 versus 42.25) gives an instant, error-free comparison. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Treat irrational estimation like a two-stage zoom lens. Stage 1 traps √n between two whole numbers using nearby perfect squares (for √74, 8² = 64 and 9² = 81). Stage 2 checks the midpoint 8.5² = 72.25; since 74 is slightly above 72.25, test 8.6² = 73.96—just 0.04 away! When comparing an expression like 2√10 against 6.5, squaring both positive values (40 versus 42.25) gives an instant, error-free comparison.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-transfer", title: "Pin down irrational numbers: in a backyard landscaping project",
     skillId: S_ccssMath8NsA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2807,10 +2380,8 @@ const activities: Activity[] = [
   }, [
     "A square stone patio has an area of 55 square meters, making each edge √55 meters long. Which pair of consecutive tenths traps the exact edge length? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square stone patio has an area of 55 square meters, making each edge √55 meters long. Which pair of consecutive tenths traps the exact edge length? Answer with a single key word, number, tap, or card choice.",
-    "A square stone patio has an area of 55 square meters, making each edge √55 meters long. Which pair of consecutive tenths traps the exact edge length? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, a square stone patio has an area of 55 square meters, making each edge √55 meters long. Which pair of consecutive tenths traps the exact edge length? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-ns-a-2-show", title: "Pin down irrational numbers: show what you know",
     skillId: S_ccssMath8NsA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-ns-a-2","rubric-cards","help-cards"],
@@ -2820,10 +2391,8 @@ const activities: Activity[] = [
   }, [
     "Approximate the value of π² + √2 to the nearest tenth using rational benchmarks (π ≈ 3.14 and √2 ≈ 1.41). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Approximate the value of π² + √2 to the nearest tenth using rational benchmarks (π ≈ 3.14 and √2 ≈ 1.41). Answer with a single key word, number, tap, or card choice.",
-    "Approximate the value of π² + √2 to the nearest tenth using rational benchmarks (π ≈ 3.14 and √2 ≈ 1.41). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful zoomable number-line strips, perfect-square benchmark charts, decimal-squaring workmats, and dry-erase boards on the desk, approximate the value of π² + √2 to the nearest tenth using rational benchmarks (π ≈ 3.14 and √2 ≈ 1.41). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-instruction", title: "Scatter plots and association: worked example",
     skillId: S_ccssMath8SpA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-1","steps"],
@@ -2831,10 +2400,8 @@ const activities: Activity[] = [
   }, [
     "A scatter plot graphs paired numerical measurements (x, y) to uncover relationships across a dataset. Mathematicians describe every scatter plot using four core features: direction (positive association rises from left to right, negative association falls from left to right, and no association shows a scattered directionless cloud), form (linear follows a straight band while nonlinear curves or arches), clusters (tight separated groupings of points), and outliers (isolated strays lying far away from the main pattern). Follow the worked example step by step; replay or pause any part before continuing.",
     "A scatter plot graphs paired numerical measurements (x, y) to uncover relationships across a dataset. Mathematicians describe every scatter plot using four core features: direction (positive association rises from left to right, negative association falls from left to right, and no association shows a scattered directionless cloud), form (linear follows a straight band while nonlinear curves or arches), clusters (tight separated groupings of points), and outliers (isolated strays lying far away from the main pattern). Listen or read along; use a key word, tap, or card when ready.",
-    "A scatter plot graphs paired numerical measurements (x, y) to uncover relationships across a dataset. Mathematicians describe every scatter plot using four core features: direction (positive association rises from left to right, negative association falls from left to right, and no association shows a scattered directionless cloud), form (linear follows a straight band while nonlinear curves or arches), clusters (tight separated groupings of points), and outliers (isolated strays lying far away from the main pattern). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: A scatter plot graphs paired numerical measurements (x, y) to uncover relationships across a dataset. Mathematicians describe every scatter plot using four core features: direction (positive association rises from left to right, negative association falls from left to right, and no association shows a scattered directionless cloud), form (linear follows a straight band while nonlinear curves or arches), clusters (tight separated groupings of points), and outliers (isolated strays lying far away from the main pattern).",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-guided", title: "Scatter plots and association: guided practice",
     skillId: S_ccssMath8SpA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-1","steps"],
@@ -2843,10 +2410,8 @@ const activities: Activity[] = [
   }, [
     "A scatter plot of daily outdoor temperature (x) versus home heating gas used (y) slopes steadily downward in a narrow straight band, with one isolated point showing unusually high gas use on a warm day. How should this plot be described? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A scatter plot of daily outdoor temperature (x) versus home heating gas used (y) slopes steadily downward in a narrow straight band, with one isolated point showing unusually high gas use on a warm day. How should this plot be described? Answer with a single key word, number, tap, or card choice.",
-    "A scatter plot of daily outdoor temperature (x) versus home heating gas used (y) slopes steadily downward in a narrow straight band, with one isolated point showing unusually high gas use on a warm day. How should this plot be described? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, a scatter plot of daily outdoor temperature (x) versus home heating gas used (y) slopes steadily downward in a narrow straight band, with one isolated point showing unusually high gas use on a warm day. How should this plot be described? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-independent", title: "Scatter plots and association: independent check",
     skillId: S_ccssMath8SpA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-1"],
@@ -2855,10 +2420,8 @@ const activities: Activity[] = [
   }, [
     "A scatter plot tracks a tossed basketball's height over time: points climb upward from 0 to 1.2 seconds, reach a peak, and curve symmetrically downward to 2.4 seconds. What type of association appears? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A scatter plot tracks a tossed basketball's height over time: points climb upward from 0 to 1.2 seconds, reach a peak, and curve symmetrically downward to 2.4 seconds. What type of association appears? Answer with a single key word, number, tap, or card choice.",
-    "A scatter plot tracks a tossed basketball's height over time: points climb upward from 0 to 1.2 seconds, reach a peak, and curve symmetrically downward to 2.4 seconds. What type of association appears? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, a scatter plot tracks a tossed basketball's height over time: points climb upward from 0 to 1.2 seconds, reach a peak, and curve symmetrically downward to 2.4 seconds. What type of association appears? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-match", title: "Scatter plots and association: sort and match",
     skillId: S_ccssMath8SpA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-1"],
@@ -2872,10 +2435,8 @@ const activities: Activity[] = [
   }, [
     "Match each paired-measurement dataset on the left to the scatter-plot pattern it produces on the right. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each paired-measurement dataset on the left to the scatter-plot pattern it produces on the right. Tap, slide, or name each matching pair.",
-    "Match each paired-measurement dataset on the left to the scatter-plot pattern it produces on the right. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, match each paired-measurement dataset on the left to the scatter-plot pattern it produces on the right. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-check", title: "Scatter plots and association: formative check",
     skillId: S_ccssMath8SpA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-1","rubric-cards"],
@@ -2884,10 +2445,8 @@ const activities: Activity[] = [
   }, [
     "In a scatter plot of weekly practice hours (x) versus free-throw percent (y), nearly all points hug a straight upward band from (1, 45) to (8, 88), while one point sits alone at (7, 22). What does (7, 22) represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a scatter plot of weekly practice hours (x) versus free-throw percent (y), nearly all points hug a straight upward band from (1, 45) to (8, 88), while one point sits alone at (7, 22). What does (7, 22) represent? Answer with a single key word, number, tap, or card choice.",
-    "In a scatter plot of weekly practice hours (x) versus free-throw percent (y), nearly all points hug a straight upward band from (1, 45) to (8, 88), while one point sits alone at (7, 22). What does (7, 22) represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, in a scatter plot of weekly practice hours (x) versus free-throw percent (y), nearly all points hug a straight upward band from (1, 45) to (8, 88), while one point sits alone at (7, 22). What does (7, 22) represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-reteach", title: "Scatter plots and association: another way in",
     skillId: S_ccssMath8SpA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-1","steps"],
@@ -2895,10 +2454,8 @@ const activities: Activity[] = [
   }, [
     "Run the four-part scan—Direction, Form, Clusters, Outliers—on every scatter plot before naming it. Hold a clear straightedge over the cloud: if the points bend away into an arch or U-shape, the association is nonlinear rather than 'no association' (no association means zero predictable pattern at all). And remember that a single stray outlier never erases a strong trend formed by the rest of the points. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the four-part scan—Direction, Form, Clusters, Outliers—on every scatter plot before naming it. Hold a clear straightedge over the cloud: if the points bend away into an arch or U-shape, the association is nonlinear rather than 'no association' (no association means zero predictable pattern at all). And remember that a single stray outlier never erases a strong trend formed by the rest of the points. Listen or read along; use a key word, tap, or card when ready.",
-    "Run the four-part scan—Direction, Form, Clusters, Outliers—on every scatter plot before naming it. Hold a clear straightedge over the cloud: if the points bend away into an arch or U-shape, the association is nonlinear rather than 'no association' (no association means zero predictable pattern at all). And remember that a single stray outlier never erases a strong trend formed by the rest of the points. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Run the four-part scan—Direction, Form, Clusters, Outliers—on every scatter plot before naming it. Hold a clear straightedge over the cloud: if the points bend away into an arch or U-shape, the association is nonlinear rather than 'no association' (no association means zero predictable pattern at all). And remember that a single stray outlier never erases a strong trend formed by the rest of the points.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-transfer", title: "Scatter plots and association: in a lake ecology survey",
     skillId: S_ccssMath8SpA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -2908,10 +2465,8 @@ const activities: Activity[] = [
   }, [
     "Scientists plot lake depth in meters (x) against water temperature in °C (y). Readings drop steadily from 24°C near the surface to 8°C at 20 meters along a tight straight band with no stray points. Which description fits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scientists plot lake depth in meters (x) against water temperature in °C (y). Readings drop steadily from 24°C near the surface to 8°C at 20 meters along a tight straight band with no stray points. Which description fits? Answer with a single key word, number, tap, or card choice.",
-    "Scientists plot lake depth in meters (x) against water temperature in °C (y). Readings drop steadily from 24°C near the surface to 8°C at 20 meters along a tight straight band with no stray points. Which description fits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, scientists plot lake depth in meters (x) against water temperature in °C (y). Readings drop steadily from 24°C near the surface to 8°C at 20 meters along a tight straight band with no stray points. Which description fits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-1-show", title: "Scatter plots and association: show what you know",
     skillId: S_ccssMath8SpA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-1","rubric-cards","help-cards"],
@@ -2921,10 +2476,8 @@ const activities: Activity[] = [
   }, [
     "A sneaker study plots shoe length (x) against weight (y), showing one dense oval around (19 cm, 340 g) for elementary shoes and a second dense oval around (26 cm, 560 g) for middle-school shoes, with almost no points between them. Which scatter-plot description is most accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sneaker study plots shoe length (x) against weight (y), showing one dense oval around (19 cm, 340 g) for elementary shoes and a second dense oval around (26 cm, 560 g) for middle-school shoes, with almost no points between them. Which scatter-plot description is most accurate? Answer with a single key word, number, tap, or card choice.",
-    "A sneaker study plots shoe length (x) against weight (y), showing one dense oval around (19 cm, 340 g) for elementary shoes and a second dense oval around (26 cm, 560 g) for middle-school shoes, with almost no points between them. Which scatter-plot description is most accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bivariate scatter-plot cards, four-feature analysis checklists (direction, form, clusters, outliers), coordinate grids, and dry-erase boards on the desk, a sneaker study plots shoe length (x) against weight (y), showing one dense oval around (19 cm, 340 g) for elementary shoes and a second dense oval around (26 cm, 560 g) for middle-school shoes, with almost no points between them. Which scatter-plot description is most accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-instruction", title: "Eyeball a line of best fit: worked example",
     skillId: S_ccssMath8SpA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-2","steps"],
@@ -2932,10 +2485,8 @@ const activities: Activity[] = [
   }, [
     "When a scatter plot displays a linear association, an informal line of best fit summarizes the trend with one straight line. A good fitted line passes directly down the center of the data cloud—following the cloud's angle while balancing roughly equal numbers of points close above and close below across the entire horizontal span—so vertical distances (residuals) from data points to the line stay small. A line of best fit does NOT need to pass through (0, 0) or connect the leftmost and rightmost points if either endpoint sits off center. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a scatter plot displays a linear association, an informal line of best fit summarizes the trend with one straight line. A good fitted line passes directly down the center of the data cloud—following the cloud's angle while balancing roughly equal numbers of points close above and close below across the entire horizontal span—so vertical distances (residuals) from data points to the line stay small. A line of best fit does NOT need to pass through (0, 0) or connect the leftmost and rightmost points if either endpoint sits off center. Listen or read along; use a key word, tap, or card when ready.",
-    "When a scatter plot displays a linear association, an informal line of best fit summarizes the trend with one straight line. A good fitted line passes directly down the center of the data cloud—following the cloud's angle while balancing roughly equal numbers of points close above and close below across the entire horizontal span—so vertical distances (residuals) from data points to the line stay small. A line of best fit does NOT need to pass through (0, 0) or connect the leftmost and rightmost points if either endpoint sits off center. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When a scatter plot displays a linear association, an informal line of best fit summarizes the trend with one straight line. A good fitted line passes directly down the center of the data cloud—following the cloud's angle while balancing roughly equal numbers of points close above and close below across the entire horizontal span—so vertical distances (residuals) from data points to the line stay small. A line of best fit does NOT need to pass through (0, 0) or connect the leftmost and rightmost points if either endpoint sits off center.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-guided", title: "Eyeball a line of best fit: guided practice",
     skillId: S_ccssMath8SpA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-2","steps"],
@@ -2944,10 +2495,8 @@ const activities: Activity[] = [
   }, [
     "Twelve plotted points follow a tight upward band. Line A lies above 11 of the 12 points; Line B passes through (0, 0) below 10 points; Line C runs down the center with 6 points slightly above and 6 slightly below across the full range. Which line is the strongest informal fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Twelve plotted points follow a tight upward band. Line A lies above 11 of the 12 points; Line B passes through (0, 0) below 10 points; Line C runs down the center with 6 points slightly above and 6 slightly below across the full range. Which line is the strongest informal fit? Answer with a single key word, number, tap, or card choice.",
-    "Twelve plotted points follow a tight upward band. Line A lies above 11 of the 12 points; Line B passes through (0, 0) below 10 points; Line C runs down the center with 6 points slightly above and 6 slightly below across the full range. Which line is the strongest informal fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, twelve plotted points follow a tight upward band. Line A lies above 11 of the 12 points; Line B passes through (0, 0) below 10 points; Line C runs down the center with 6 points slightly above and 6 slightly below across the full range. Which line is the strongest informal fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-independent", title: "Eyeball a line of best fit: independent check",
     skillId: S_ccssMath8SpA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-2"],
@@ -2956,10 +2505,8 @@ const activities: Activity[] = [
   }, [
     "Why does connecting only the leftmost point and rightmost point of a scatter plot frequently produce a poor line of best fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does connecting only the leftmost point and rightmost point of a scatter plot frequently produce a poor line of best fit? Answer with a single key word, number, tap, or card choice.",
-    "Why does connecting only the leftmost point and rightmost point of a scatter plot frequently produce a poor line of best fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, why does connecting only the leftmost point and rightmost point of a scatter plot frequently produce a poor line of best fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-match", title: "Eyeball a line of best fit: sort and match",
     skillId: S_ccssMath8SpA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-2"],
@@ -2973,10 +2520,8 @@ const activities: Activity[] = [
   }, [
     "Match each candidate trend line drawn on a scatter plot to the accurate evaluation of its fit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each candidate trend line drawn on a scatter plot to the accurate evaluation of its fit. Tap, slide, or name each matching pair.",
-    "Match each candidate trend line drawn on a scatter plot to the accurate evaluation of its fit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, match each candidate trend line drawn on a scatter plot to the accurate evaluation of its fit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-check", title: "Eyeball a line of best fit: formative check",
     skillId: S_ccssMath8SpA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-2","rubric-cards"],
@@ -2985,10 +2530,8 @@ const activities: Activity[] = [
   }, [
     "Six paired observations lie at (1, 5), (2, 7), (3, 8), (4, 11), (5, 13), and (6, 15). Which linear equation gives the closest line of best fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Six paired observations lie at (1, 5), (2, 7), (3, 8), (4, 11), (5, 13), and (6, 15). Which linear equation gives the closest line of best fit? Answer with a single key word, number, tap, or card choice.",
-    "Six paired observations lie at (1, 5), (2, 7), (3, 8), (4, 11), (5, 13), and (6, 15). Which linear equation gives the closest line of best fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, six paired observations lie at (1, 5), (2, 7), (3, 8), (4, 11), (5, 13), and (6, 15). Which linear equation gives the closest line of best fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-reteach", title: "Eyeball a line of best fit: another way in",
     skillId: S_ccssMath8SpA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-2","steps"],
@@ -2996,10 +2539,8 @@ const activities: Activity[] = [
   }, [
     "Lay a thin transparent ruler over the scatter plot and adjust two controls independently: tilt (slope) and vertical shift (intercept). Watch for the classic balance trap—having 5 points above on the left and 5 below on the right gives equal counts, yet the line is tilted at the wrong slope! Test candidate equations by plugging in a few x-values from the dataset and comparing the predicted y-values to the actual y-values. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay a thin transparent ruler over the scatter plot and adjust two controls independently: tilt (slope) and vertical shift (intercept). Watch for the classic balance trap—having 5 points above on the left and 5 below on the right gives equal counts, yet the line is tilted at the wrong slope! Test candidate equations by plugging in a few x-values from the dataset and comparing the predicted y-values to the actual y-values. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay a thin transparent ruler over the scatter plot and adjust two controls independently: tilt (slope) and vertical shift (intercept). Watch for the classic balance trap—having 5 points above on the left and 5 below on the right gives equal counts, yet the line is tilted at the wrong slope! Test candidate equations by plugging in a few x-values from the dataset and comparing the predicted y-values to the actual y-values. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay a thin transparent ruler over the scatter plot and adjust two controls independently: tilt (slope) and vertical shift (intercept). Watch for the classic balance trap—having 5 points above on the left and 5 below on the right gives equal counts, yet the line is tilted at the wrong slope! Test candidate equations by plugging in a few x-values from the dataset and comparing the predicted y-values to the actual y-values.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-transfer", title: "Eyeball a line of best fit: reviewing track training logs",
     skillId: S_ccssMath8SpA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -3009,10 +2550,8 @@ const activities: Activity[] = [
   }, [
     "Eight data points pairing training weeks (x) with 400-meter finish time in seconds (y) are (1, 78), (2, 75), (3, 74), (4, 72), (5, 69), (6, 68), (7, 65), and (8, 64). Which equation best fits this downward linear trend? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eight data points pairing training weeks (x) with 400-meter finish time in seconds (y) are (1, 78), (2, 75), (3, 74), (4, 72), (5, 69), (6, 68), (7, 65), and (8, 64). Which equation best fits this downward linear trend? Answer with a single key word, number, tap, or card choice.",
-    "Eight data points pairing training weeks (x) with 400-meter finish time in seconds (y) are (1, 78), (2, 75), (3, 74), (4, 72), (5, 69), (6, 68), (7, 65), and (8, 64). Which equation best fits this downward linear trend? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, eight data points pairing training weeks (x) with 400-meter finish time in seconds (y) are (1, 78), (2, 75), (3, 74), (4, 72), (5, 69), (6, 68), (7, 65), and (8, 64). Which equation best fits this downward linear trend? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-2-show", title: "Eyeball a line of best fit: show what you know",
     skillId: S_ccssMath8SpA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-2","rubric-cards","help-cards"],
@@ -3022,10 +2561,8 @@ const activities: Activity[] = [
   }, [
     "Two students fit lines to the scatter plot (2, 10), (4, 15), (6, 18), (8, 22), and (10, 26): Student 1 chooses y = 2x + 6, and Student 2 chooses y = 2x + 2. Which line is the better fit, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students fit lines to the scatter plot (2, 10), (4, 15), (6, 18), (8, 22), and (10, 26): Student 1 chooses y = 2x + 6, and Student 2 chooses y = 2x + 2. Which line is the better fit, and why? Answer with a single key word, number, tap, or card choice.",
-    "Two students fit lines to the scatter plot (2, 10), (4, 15), (6, 18), (8, 22), and (10, 26): Student 1 chooses y = 2x + 6, and Student 2 chooses y = 2x + 2. Which line is the better fit, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scatter-plot transparencies, clear straightedges or uncooked spaghetti strands, residual measuring strips, and dry-erase boards on the desk, two students fit lines to the scatter plot (2, 10), (4, 15), (6, 18), (8, 22), and (10, 26): Student 1 chooses y = 2x + 6, and Student 2 chooses y = 2x + 2. Which line is the better fit, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-instruction", title: "Put the fitted line to work: worked example",
     skillId: S_ccssMath8SpA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-3","steps"],
@@ -3033,10 +2570,8 @@ const activities: Activity[] = [
   }, [
     "Once a linear model y = mx + b is fitted to bivariate measurement data, its slope m tells the predicted average change in y for each 1-unit increase in x, and its y-intercept b gives the predicted value of y when x = 0 (provided x = 0 makes sense in context). We put the fitted equation to work in two ways: substituting a known x to predict y, or solving backward for x to hit a target value of y. For example, in a biology study where seedling height h (mm) after w weeks is h = 11.5w + 14, the slope predicts 11.5 mm of growth per week, the intercept predicts a 14 mm starting height, and week 6 predicts h = 11.5(6) + 14 = 83 mm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Once a linear model y = mx + b is fitted to bivariate measurement data, its slope m tells the predicted average change in y for each 1-unit increase in x, and its y-intercept b gives the predicted value of y when x = 0 (provided x = 0 makes sense in context). We put the fitted equation to work in two ways: substituting a known x to predict y, or solving backward for x to hit a target value of y. For example, in a biology study where seedling height h (mm) after w weeks is h = 11.5w + 14, the slope predicts 11.5 mm of growth per week, the intercept predicts a 14 mm starting height, and week 6 predicts h = 11.5(6) + 14 = 83 mm. Listen or read along; use a key word, tap, or card when ready.",
-    "Once a linear model y = mx + b is fitted to bivariate measurement data, its slope m tells the predicted average change in y for each 1-unit increase in x, and its y-intercept b gives the predicted value of y when x = 0 (provided x = 0 makes sense in context). We put the fitted equation to work in two ways: substituting a known x to predict y, or solving backward for x to hit a target value of y. For example, in a biology study where seedling height h (mm) after w weeks is h = 11.5w + 14, the slope predicts 11.5 mm of growth per week, the intercept predicts a 14 mm starting height, and week 6 predicts h = 11.5(6) + 14 = 83 mm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Once a linear model y = mx + b is fitted to bivariate measurement data, its slope m tells the predicted average change in y for each 1-unit increase in x, and its y-intercept b gives the predicted value of y when x = 0 (provided x = 0 makes sense in context). We put the fitted equation to work in two ways: substituting a known x to predict y, or solving backward for x to hit a target value of y. For example, in a biology study where seedling height h (mm) after w weeks is h = 11.5w + 14, the slope predicts 11.5 mm of growth per week, the intercept predicts a 14 mm starting height, and week 6 predicts h = 11.5(6) + 14 = 83 mm.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-guided", title: "Put the fitted line to work: guided practice",
     skillId: S_ccssMath8SpA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-3","steps"],
@@ -3045,10 +2580,8 @@ const activities: Activity[] = [
   }, [
     "A linear model fitted to class data is s = 4.5h + 58, where h is weekly study hours and s is predicted exam score. What does the slope 4.5 represent in this context? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A linear model fitted to class data is s = 4.5h + 58, where h is weekly study hours and s is predicted exam score. What does the slope 4.5 represent in this context? Answer with a single key word, number, tap, or card choice.",
-    "A linear model fitted to class data is s = 4.5h + 58, where h is weekly study hours and s is predicted exam score. What does the slope 4.5 represent in this context? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, a linear model fitted to class data is s = 4.5h + 58, where h is weekly study hours and s is predicted exam score. What does the slope 4.5 represent in this context? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-independent", title: "Put the fitted line to work: independent check",
     skillId: S_ccssMath8SpA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-3"],
@@ -3057,10 +2590,8 @@ const activities: Activity[] = [
   }, [
     "A bakery's fitted model for daily hot-cocoa cups sold (c) based on outdoor temperature in °F (t) is c = -3.2t + 260. How many cups are predicted to sell on a 50°F day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bakery's fitted model for daily hot-cocoa cups sold (c) based on outdoor temperature in °F (t) is c = -3.2t + 260. How many cups are predicted to sell on a 50°F day? Answer with a single key word, number, tap, or card choice.",
-    "A bakery's fitted model for daily hot-cocoa cups sold (c) based on outdoor temperature in °F (t) is c = -3.2t + 260. How many cups are predicted to sell on a 50°F day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, a bakery's fitted model for daily hot-cocoa cups sold (c) based on outdoor temperature in °F (t) is c = -3.2t + 260. How many cups are predicted to sell on a 50°F day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-match", title: "Put the fitted line to work: sort and match",
     skillId: S_ccssMath8SpA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-3"],
@@ -3074,10 +2605,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature or calculation for the fitted model y = 1.8x + 24 (plant mass y in grams after x days) to its interpretation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature or calculation for the fitted model y = 1.8x + 24 (plant mass y in grams after x days) to its interpretation. Tap, slide, or name each matching pair.",
-    "Match each feature or calculation for the fitted model y = 1.8x + 24 (plant mass y in grams after x days) to its interpretation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, match each feature or calculation for the fitted model y = 1.8x + 24 (plant mass y in grams after x days) to its interpretation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-check", title: "Put the fitted line to work: formative check",
     skillId: S_ccssMath8SpA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-3","rubric-cards"],
@@ -3086,10 +2615,8 @@ const activities: Activity[] = [
   }, [
     "A fitted pricing model for used sedans is P = -1,800a + 24,500, where a is age in years and P is predicted price in dollars. What do the y-intercept and slope tell us? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fitted pricing model for used sedans is P = -1,800a + 24,500, where a is age in years and P is predicted price in dollars. What do the y-intercept and slope tell us? Answer with a single key word, number, tap, or card choice.",
-    "A fitted pricing model for used sedans is P = -1,800a + 24,500, where a is age in years and P is predicted price in dollars. What do the y-intercept and slope tell us? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, a fitted pricing model for used sedans is P = -1,800a + 24,500, where a is age in years and P is predicted price in dollars. What do the y-intercept and slope tell us? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-reteach", title: "Put the fitted line to work: another way in",
     skillId: S_ccssMath8SpA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-3","steps"],
@@ -3097,10 +2624,8 @@ const activities: Activity[] = [
   }, [
     "Write the slope as a labeled fraction—(change in y-units) / (1 x-unit)—so the real-world sentence writes itself, including the word 'predicted' or 'on average' since real scatter-plot points vary slightly around the line. Before computing a prediction, check which variable you were given: substitute directly if given x, or set up a two-step linear equation if given y and asked to find x. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write the slope as a labeled fraction—(change in y-units) / (1 x-unit)—so the real-world sentence writes itself, including the word 'predicted' or 'on average' since real scatter-plot points vary slightly around the line. Before computing a prediction, check which variable you were given: substitute directly if given x, or set up a two-step linear equation if given y and asked to find x. Listen or read along; use a key word, tap, or card when ready.",
-    "Write the slope as a labeled fraction—(change in y-units) / (1 x-unit)—so the real-world sentence writes itself, including the word 'predicted' or 'on average' since real scatter-plot points vary slightly around the line. Before computing a prediction, check which variable you were given: substitute directly if given x, or set up a two-step linear equation if given y and asked to find x. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Write the slope as a labeled fraction—(change in y-units) / (1 x-unit)—so the real-world sentence writes itself, including the word 'predicted' or 'on average' since real scatter-plot points vary slightly around the line. Before computing a prediction, check which variable you were given: substitute directly if given x, or set up a two-step linear equation if given y and asked to find x.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-transfer", title: "Put the fitted line to work: at a school science fair",
     skillId: S_ccssMath8SpA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -3110,10 +2635,8 @@ const activities: Activity[] = [
   }, [
     "Students fit the linear model d = 2.4m + 18 to spring-stretch data, where m is hanging mass in grams and d is total spring length in centimeters. What hanging mass m predicts a total length of 42 cm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students fit the linear model d = 2.4m + 18 to spring-stretch data, where m is hanging mass in grams and d is total spring length in centimeters. What hanging mass m predicts a total length of 42 cm? Answer with a single key word, number, tap, or card choice.",
-    "Students fit the linear model d = 2.4m + 18 to spring-stretch data, where m is hanging mass in grams and d is total spring length in centimeters. What hanging mass m predicts a total length of 42 cm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, students fit the linear model d = 2.4m + 18 to spring-stretch data, where m is hanging mass in grams and d is total spring length in centimeters. What hanging mass m predicts a total length of 42 cm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-3-show", title: "Put the fitted line to work: show what you know",
     skillId: S_ccssMath8SpA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-3","rubric-cards","help-cards"],
@@ -3123,10 +2646,8 @@ const activities: Activity[] = [
   }, [
     "An energy audit models monthly room heating cost k (dollars) from square feet of added insulation w as k = -0.6w + 48. Interpret the slope -0.6 and find the predicted monthly cost when w = 35 sq ft. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An energy audit models monthly room heating cost k (dollars) from square feet of added insulation w as k = -0.6w + 48. Interpret the slope -0.6 and find the predicted monthly cost when w = 35 sq ft. Answer with a single key word, number, tap, or card choice.",
-    "An energy audit models monthly room heating cost k (dollars) from square feet of added insulation w as k = -0.6w + 48. Interpret the slope -0.6 and find the predicted monthly cost when w = 35 sq ft. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fitted-line equation cards, slope-and-intercept unit-translation strips, scientific calculators, and dry-erase boards on the desk, an energy audit models monthly room heating cost k (dollars) from square feet of added insulation w as k = -0.6w + 48. Interpret the slope -0.6 and find the predicted monthly cost when w = 35 sq ft. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-instruction", title: "Two-way tables for two categories: worked example",
     skillId: S_ccssMath8SpA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-4","steps"],
@@ -3134,10 +2655,8 @@ const activities: Activity[] = [
   }, [
     "A two-way table cross-tabulates counts for two categorical variables across rows and columns, with marginal totals summing each row and column. Because two groups rarely contain the exact same number of people, raw cell counts can mislead when checking for an association. Instead, compute conditional relative frequencies by dividing each cell by its row total (or column total) and comparing percents across categories. For instance, if 36 of 60 band members (60%) join robotics while only 12 of 40 non-band members (30%) join robotics, the 60%-versus-30% gap provides clear evidence of an association. Follow the worked example step by step; replay or pause any part before continuing.",
     "A two-way table cross-tabulates counts for two categorical variables across rows and columns, with marginal totals summing each row and column. Because two groups rarely contain the exact same number of people, raw cell counts can mislead when checking for an association. Instead, compute conditional relative frequencies by dividing each cell by its row total (or column total) and comparing percents across categories. For instance, if 36 of 60 band members (60%) join robotics while only 12 of 40 non-band members (30%) join robotics, the 60%-versus-30% gap provides clear evidence of an association. Listen or read along; use a key word, tap, or card when ready.",
-    "A two-way table cross-tabulates counts for two categorical variables across rows and columns, with marginal totals summing each row and column. Because two groups rarely contain the exact same number of people, raw cell counts can mislead when checking for an association. Instead, compute conditional relative frequencies by dividing each cell by its row total (or column total) and comparing percents across categories. For instance, if 36 of 60 band members (60%) join robotics while only 12 of 40 non-band members (30%) join robotics, the 60%-versus-30% gap provides clear evidence of an association. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: A two-way table cross-tabulates counts for two categorical variables across rows and columns, with marginal totals summing each row and column. Because two groups rarely contain the exact same number of people, raw cell counts can mislead when checking for an association. Instead, compute conditional relative frequencies by dividing each cell by its row total (or column total) and comparing percents across categories. For instance, if 36 of 60 band members (60%) join robotics while only 12 of 40 non-band members (30%) join robotics, the 60%-versus-30% gap provides clear evidence of an association.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-guided", title: "Two-way tables for two categories: guided practice",
     skillId: S_ccssMath8SpA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-4","steps"],
@@ -3146,10 +2665,8 @@ const activities: Activity[] = [
   }, [
     "In a survey of 100 eighth graders, 40 have a weeknight curfew (30 sleep at least 8 hours) and 60 do not (24 sleep at least 8 hours). What are the row relative frequencies for sleeping at least 8 hours? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a survey of 100 eighth graders, 40 have a weeknight curfew (30 sleep at least 8 hours) and 60 do not (24 sleep at least 8 hours). What are the row relative frequencies for sleeping at least 8 hours? Answer with a single key word, number, tap, or card choice.",
-    "In a survey of 100 eighth graders, 40 have a weeknight curfew (30 sleep at least 8 hours) and 60 do not (24 sleep at least 8 hours). What are the row relative frequencies for sleeping at least 8 hours? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, in a survey of 100 eighth graders, 40 have a weeknight curfew (30 sleep at least 8 hours) and 60 do not (24 sleep at least 8 hours). What are the row relative frequencies for sleeping at least 8 hours? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-independent", title: "Two-way tables for two categories: independent check",
     skillId: S_ccssMath8SpA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-4"],
@@ -3158,10 +2675,8 @@ const activities: Activity[] = [
   }, [
     "A two-way table surveys 80 middle-schoolers about bike ownership and club membership: 35 of 50 bike owners belong to a club, and 21 of 30 non-owners belong to a club. Do the data suggest an association between owning a bike and joining a club? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A two-way table surveys 80 middle-schoolers about bike ownership and club membership: 35 of 50 bike owners belong to a club, and 21 of 30 non-owners belong to a club. Do the data suggest an association between owning a bike and joining a club? Answer with a single key word, number, tap, or card choice.",
-    "A two-way table surveys 80 middle-schoolers about bike ownership and club membership: 35 of 50 bike owners belong to a club, and 21 of 30 non-owners belong to a club. Do the data suggest an association between owning a bike and joining a club? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, a two-way table surveys 80 middle-schoolers about bike ownership and club membership: 35 of 50 bike owners belong to a club, and 21 of 30 non-owners belong to a club. Do the data suggest an association between owning a bike and joining a club? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-match", title: "Two-way tables for two categories: sort and match",
     skillId: S_ccssMath8SpA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-4"],
@@ -3175,10 +2690,8 @@ const activities: Activity[] = [
   }, [
     "Match each question about a 120-student survey (Row 1: 48 gamers, 36 buy snacks; Row 2: 72 non-gamers, 18 buy snacks) to its exact value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each question about a 120-student survey (Row 1: 48 gamers, 36 buy snacks; Row 2: 72 non-gamers, 18 buy snacks) to its exact value. Tap, slide, or name each matching pair.",
-    "Match each question about a 120-student survey (Row 1: 48 gamers, 36 buy snacks; Row 2: 72 non-gamers, 18 buy snacks) to its exact value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, match each question about a 120-student survey (Row 1: 48 gamers, 36 buy snacks; Row 2: 72 non-gamers, 18 buy snacks) to its exact value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-check", title: "Two-way tables for two categories: formative check",
     skillId: S_ccssMath8SpA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-4","rubric-cards"],
@@ -3187,10 +2700,8 @@ const activities: Activity[] = [
   }, [
     "A two-way table of 150 students records 90 athletes (54 honor roll, 36 not honor roll) and 60 non-athletes (unknown honor roll, 24 not honor roll). How many non-athletes are on the honor roll, and what percent of non-athletes is that? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A two-way table of 150 students records 90 athletes (54 honor roll, 36 not honor roll) and 60 non-athletes (unknown honor roll, 24 not honor roll). How many non-athletes are on the honor roll, and what percent of non-athletes is that? Answer with a single key word, number, tap, or card choice.",
-    "A two-way table of 150 students records 90 athletes (54 honor roll, 36 not honor roll) and 60 non-athletes (unknown honor roll, 24 not honor roll). How many non-athletes are on the honor roll, and what percent of non-athletes is that? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, a two-way table of 150 students records 90 athletes (54 honor roll, 36 not honor roll) and 60 non-athletes (unknown honor roll, 24 not honor roll). How many non-athletes are on the honor roll, and what percent of non-athletes is that? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-reteach", title: "Two-way tables for two categories: another way in",
     skillId: S_ccssMath8SpA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-8-sp-a-4","steps"],
@@ -3198,10 +2709,8 @@ const activities: Activity[] = [
   }, [
     "Raw counts hide unequal group sizes—35 out of 50 (70%) and 21 out of 30 (70%) look different as raw numbers yet represent the exact same share! Always ask 'percent of WHOM?' to pick the right denominator: divide by the row total for row relative frequencies, by the column total for column relative frequencies, and by the grand total only for an overall share of the entire sample. Similar percents across rows mean no association; wide percent gaps indicate an association. Follow the worked example step by step; replay or pause any part before continuing.",
     "Raw counts hide unequal group sizes—35 out of 50 (70%) and 21 out of 30 (70%) look different as raw numbers yet represent the exact same share! Always ask 'percent of WHOM?' to pick the right denominator: divide by the row total for row relative frequencies, by the column total for column relative frequencies, and by the grand total only for an overall share of the entire sample. Similar percents across rows mean no association; wide percent gaps indicate an association. Listen or read along; use a key word, tap, or card when ready.",
-    "Raw counts hide unequal group sizes—35 out of 50 (70%) and 21 out of 30 (70%) look different as raw numbers yet represent the exact same share! Always ask 'percent of WHOM?' to pick the right denominator: divide by the row total for row relative frequencies, by the column total for column relative frequencies, and by the grand total only for an overall share of the entire sample. Similar percents across rows mean no association; wide percent gaps indicate an association. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Raw counts hide unequal group sizes—35 out of 50 (70%) and 21 out of 30 (70%) look different as raw numbers yet represent the exact same share! Always ask 'percent of WHOM?' to pick the right denominator: divide by the row total for row relative frequencies, by the column total for column relative frequencies, and by the grand total only for an overall share of the entire sample. Similar percents across rows mean no association; wide percent gaps indicate an association.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-transfer", title: "Two-way tables for two categories: in a school library study",
     skillId: S_ccssMath8SpA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g8-transfer","band:6-8"],
@@ -3211,10 +2720,8 @@ const activities: Activity[] = [
   }, [
     "Among 80 students who read e-books, 20 prefer mystery novels; among 120 students who read print books, 60 prefer mystery novels. What do conditional relative frequencies reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Among 80 students who read e-books, 20 prefer mystery novels; among 120 students who read print books, 60 prefer mystery novels. What do conditional relative frequencies reveal? Answer with a single key word, number, tap, or card choice.",
-    "Among 80 students who read e-books, 20 prefer mystery novels; among 120 students who read print books, 60 prefer mystery novels. What do conditional relative frequencies reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, among 80 students who read e-books, 20 prefer mystery novels; among 120 students who read print books, 60 prefer mystery novels. What do conditional relative frequencies reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
-  remActivity({
+  ], "6-8", "math-g8", unclaimedLevels),
+  remWaveActivity({
     id: "math-g8-ccss-math-8-sp-a-4-show", title: "Two-way tables for two categories: show what you know",
     skillId: S_ccssMath8SpA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-8-sp-a-4","rubric-cards","help-cards"],
@@ -3224,9 +2731,7 @@ const activities: Activity[] = [
   }, [
     "A cafeteria survey of 200 students shows 110 pack lunch (88 bring a reusable bottle, 22 do not) and 90 buy lunch (36 bring a reusable bottle, 54 do not). Compute the row relative frequencies for bringing a reusable bottle and decide whether an association exists. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cafeteria survey of 200 students shows 110 pack lunch (88 bring a reusable bottle, 22 do not) and 90 buy lunch (36 bring a reusable bottle, 54 do not). Compute the row relative frequencies for bringing a reusable bottle and decide whether an association exists. Answer with a single key word, number, tap, or card choice.",
-    "A cafeteria survey of 200 students shows 110 pack lunch (88 bring a reusable bottle, 22 do not) and 90 buy lunch (36 bring a reusable bottle, 54 do not). Compute the row relative frequencies for bringing a reusable bottle and decide whether an association exists. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way frequency table mats, row-percent calculation templates, categorical survey cards, and dry-erase boards on the desk, a cafeteria survey of 200 students shows 110 pack lunch (88 bring a reusable bottle, 22 do not) and 90 buy lunch (36 bring a reusable bottle, 54 do not). Compute the row relative frequencies for bringing a reusable bottle and decide whether an association exists. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "math-g8"),
+  ], "6-8", "math-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3246,7 +2751,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 8 · Skill Lessons · Fall 2026", "6-8", "integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards; perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards; powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 8 · Skill Lessons · Fall 2026", "6-8", "integer-exponent rule cards, base-power expansion strips, reciprocal fraction tiles, and dry-erase boards; perfect-square and perfect-cube reference grids, unit-square area tiles, cube models, and root-symbol cards; powers-of-ten place-value charts, cosmic-to-microscopic scale cards, decimal-shift sliders, and dry-erase boards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

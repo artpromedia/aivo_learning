@@ -55,7 +55,7 @@ export const lessons = {
       prompt:
         "Classify each conflict-replay entry as an external signal noticed, an overlooked personal contribution, or an unproven mind-reading assumption.",
       pairs: [
-        ["Partner stopped making eye contact and gave one-word replies", "External signal noticed"],
+        ["Partner stopped talking and closed their laptop", "External signal noticed"],
         ["Talking over a teammate's pause while they typed on an AAC tablet", "Overlooked personal contribution"],
         ["Assuming a classmate delayed replying on purpose to make you look bad", "Unproven assumption"],
         ["Raising your voice and shifting the shared poster out of a partner's reach", "Overlooked personal contribution"],

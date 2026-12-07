@@ -1,5 +1,6 @@
 export * from "./types.js";
 export * from "./schema.js";
+export * from "./descriptor-schema.js";
 export * from "./profile.js";
 export * from "./compose.js";
 export * from "./captions.js";

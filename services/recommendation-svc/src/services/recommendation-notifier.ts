@@ -14,9 +14,10 @@
  * (notification-retry.ts) but NEVER erases it. Nothing here is
  * fire-and-forget without a durable record.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   caseloadAssignments,
+  learnerAccessGrants,
   learnerCaregivers,
   learnerParents,
   learnerTeachers,
@@ -26,7 +27,13 @@ import {
   users,
 } from "@aivo/db";
 import type { ProfileRecommendation } from "./types.js";
-import { deliverParentRecommendationNotice, deliveryAttemptPatch } from "./notification-retry.js";
+import { canonicalSubjectKey, normalizeGradeBand } from "@aivo/scoring";
+import {
+  deliverParentRecommendationNotice,
+  deliverRecommendationNotice,
+  deliveryAttemptPatch,
+  type RecommendationNoticeKind,
+} from "./notification-retry.js";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -53,7 +60,7 @@ export async function resolveCareTeamRecipients(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const [learner] = await db
-    .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
+    .select({ id: learners.id, name: learners.name, parentId: learners.parentId, tenantId: learners.tenantId })
     .from(learners)
     .where(eq(learners.id, learnerId));
   if (!learner) return { learnerName: null, recipients: [] };
@@ -108,6 +115,27 @@ export async function resolveCareTeamRecipients(
       ),
     );
   for (const c of caseloads) add(c.userId, "therapist");
+
+  const grants = await db.select({
+    userId: learnerAccessGrants.userId,
+    relationship: learnerAccessGrants.relationship,
+  }).from(learnerAccessGrants).where(and(
+    eq(learnerAccessGrants.learnerId, learnerId),
+    eq(learnerAccessGrants.tenantId, learner.tenantId),
+    eq(learnerAccessGrants.status, "ACCEPTED"),
+    lte(learnerAccessGrants.effectiveAt, sql`now()`),
+    or(isNull(learnerAccessGrants.expiresAt), gt(learnerAccessGrants.expiresAt, sql`now()`)),
+  ));
+  for (const grant of grants) {
+    switch (grant.relationship) {
+      case "guardian": add(grant.userId, "parent"); break;
+      case "caregiver": add(grant.userId, "caregiver"); break;
+      case "district_teacher":
+      case "parent_invited_teacher": add(grant.userId, "teacher"); break;
+      case "district_therapist":
+      case "parent_invited_therapist": add(grant.userId, "therapist"); break;
+    }
+  }
 
   const recipients = [...byUser.values()];
   // Emails for channel delivery (parents only get email today).
@@ -181,7 +209,9 @@ async function createTasksAndDeliver(
   /** Per-recipient kind/deep-link override (e.g. the parent's applied-change
    *  task becomes `profile_change` → the brain-profile change summary). */
   overrideFor?: (recipient: CareTeamRecipient) => { kind?: string; path?: string } | undefined,
-): Promise<void> {
+  notice?: RecommendationNoticeKind,
+  options: { dedupeStage?: number; include?: (recipient: CareTeamRecipient) => boolean; queueOnly?: boolean } = {},
+): Promise<number> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const { learnerName, recipients } = await resolveCareTeamRecipients(dbLike, rec.learnerId);
@@ -190,16 +220,26 @@ async function createTasksAndDeliver(
       { event: "recommendation.notify_no_recipients", learnerId: rec.learnerId, kind },
       "[recommendation-notifier] no active care-team recipients resolved",
     );
-    return;
+    return 0;
   }
   const roles = audienceRoles(rec);
-  const audience = recipients.filter((r) => roles.has(r.role));
+  const audience = recipients.filter((r) => roles.has(r.role) && (options.include?.(r) ?? true));
 
+  let created = 0;
   for (const recipient of audience) {
     const override = overrideFor?.(recipient);
     const recipientKind = override?.kind ?? kind;
     const recipientPath =
       override?.path ?? recommendationDeepLinkPath(recipient.role, rec.learnerId, rec.id);
+    const message = body(recipient);
+    const idempotencyKey = [recipientKind, rec.id, recipient.userId, options.dedupeStage]
+      .filter((part) => part !== undefined).join(":");
+    if (options.dedupeStage) {
+      const [existing] = await db.select({ id: notificationTasks.id }).from(notificationTasks)
+        .where(eq(notificationTasks.dedupeKey, idempotencyKey)).limit(1);
+      if (existing) continue;
+    }
+    const isLevelChange = rec.type === "delivery_level_change";
     // 1. Durable task of record (deduped per recipient × recommendation × kind).
     const [task] = await db
       .insert(notificationTasks)
@@ -211,7 +251,7 @@ async function createTasksAndDeliver(
         audienceRole: recipient.role,
         kind: recipientKind,
         title,
-        body: body(recipient),
+        body: message,
         deepLink: {
           learnerId: rec.learnerId,
           recommendationId: rec.id,
@@ -220,20 +260,30 @@ async function createTasksAndDeliver(
         recommendationId: rec.id,
         findingId: rec.findingId ?? null,
         priority: rec.severity === "critical" ? "high" : "normal",
-        dedupeKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
+        dedupeKey: idempotencyKey,
+        ...(options.queueOnly ? { deliverAfter: new Date() } : {}),
       })
       .onConflictDoNothing()
       .returning({ id: notificationTasks.id });
     if (!task) continue; // deduped — already recorded
+    created++;
+    if (options.queueOnly) continue;
 
-    // 2. Channel delivery for parents via comms-svc (email + in-app with
-    //    its own 24h digest suppression). Failure marks the task failed with
-    //    a backoff — the durable row stays for the bounded retry sweep
-    //    (notification-retry.ts).
-    if (recipient.role === "parent") {
-      const result = await deliverParentRecommendationNotice({
+    const isParent = recipient.role === "parent";
+    if (isParent || (isLevelChange && notice && (recipient.role === "teacher" || recipient.role === "caregiver"))) {
+      const result = notice ? await deliverRecommendationNotice({
         tenantId: rec.tenantId,
-        idempotencyKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
+        idempotencyKey,
+        userId: recipient.userId,
+        email: isParent ? recipient.email ?? null : null,
+        learnerId: rec.learnerId,
+        template: notice,
+        body: message,
+        link: recipientPath,
+        push: isLevelChange && isParent,
+      }) : await deliverParentRecommendationNotice({
+        tenantId: rec.tenantId,
+        idempotencyKey,
         parentId: recipient.userId,
         parentEmail: recipient.email ?? null,
         learnerId: rec.learnerId,
@@ -268,6 +318,7 @@ async function createTasksAndDeliver(
     },
     "[recommendation-notifier] care-team tasks recorded",
   );
+  return created;
 }
 
 /** New PENDING recommendations → care-team review tasks. */
@@ -278,18 +329,23 @@ export async function notifyCareTeamOfPending(
 ): Promise<void> {
   for (const rec of input.recommendations) {
     try {
+      const isLevelChange = rec.type === "delivery_level_change";
       await createTasksAndDeliver(
         dbLike,
         log,
         rec,
         "recommendation_ready_for_review",
-        rec.title,
+        isLevelChange ? "Review a learning change" : rec.title,
         (recipient) =>
-          recipient.role === "teacher"
+          isLevelChange
+            ? `Please review ${describeLevelChange(rec)}.`
+            : recipient.role === "teacher"
             ? (rec.teacherSummary ?? rec.parentSummary)
             : recipient.role === "therapist"
               ? (rec.therapistSummary ?? rec.parentSummary)
               : rec.parentSummary,
+        undefined,
+        isLevelChange ? "recommendation_pending" : undefined,
       );
     } catch (err) {
       log.warn(
@@ -305,7 +361,21 @@ export async function notifyCareTeamOfPending(
   }
 }
 
-/** Decision outcomes → applied/failed/declined tasks for the care team. */
+function describeLevelChange(rec: ProfileRecommendation): string {
+  const proposal = rec.proposedValue as { subjectKey?: unknown; subjectId?: unknown; to?: unknown; level?: unknown } | null;
+  const rawSubject = proposal?.subjectKey ?? proposal?.subjectId;
+  const subject = typeof rawSubject === "string" ? canonicalSubjectKey(rawSubject) : null;
+  const subjectLabel = subject && /^[a-z][a-z-]{0,50}$/.test(subject)
+    ? subject.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator ? " " : ""}${letter.toUpperCase()}`)
+    : null;
+  const target = rec.appliedReceipt?.details?.immediateDeliveryLevel ?? proposal?.to ?? proposal?.level ?? rec.proposedValue;
+  const band = normalizeGradeBand(typeof target === "string" ? target : null);
+  const level = band === "K" ? "kindergarten work" : band ? `grade ${band} work` : null;
+  const lessons = subjectLabel ? `lessons in ${subjectLabel}` : "lesson difficulty";
+  return level ? `the change to ${level} for ${lessons}` : `the change to ${lessons}`;
+}
+
+/** Decision outcomes → applied/failed/declined/expired tasks for the care team. */
 export async function notifyDecisionOutcome(
   dbLike: DbLike,
   log: LogLike,
@@ -313,20 +383,22 @@ export async function notifyDecisionOutcome(
   action: "approved" | "amended" | "declined",
 ): Promise<void> {
   try {
-    const kind =
+    const kind: RecommendationNoticeKind | null =
       rec.status === "APPLIED"
         ? "recommendation_applied"
         : rec.status === "FAILED"
           ? "recommendation_failed"
           : action === "declined"
             ? "recommendation_declined"
-            : "recommendation_decided";
-    const title =
-      rec.status === "APPLIED"
-        ? `Change applied: ${rec.title}`
-        : rec.status === "FAILED"
-          ? `Change could not be applied: ${rec.title}`
-          : `Decision recorded: ${rec.title}`;
+            : null;
+    if (!kind) return;
+    const change = rec.type === "delivery_level_change" ? describeLevelChange(rec) : "the learning plan change";
+    const copy = {
+      recommendation_applied: ["Learning change applied", `We applied ${change}.`],
+      recommendation_failed: ["Learning change could not be applied", `We could not apply ${change}.`],
+      recommendation_declined: ["Learning change declined", `You or another approver declined ${change}.`],
+    };
+    const [title, message] = copy[kind];
     // Doc-04 rung 3: an APPLIED governed-profile change the PARENT did not
     // decide is a "profile change awaiting acknowledgment" — the parent's
     // task carries the `profile_change` kind and deep-links to the
@@ -348,10 +420,7 @@ export async function notifyDecisionOutcome(
       rec,
       kind,
       title,
-      () =>
-        rec.status === "FAILED"
-          ? `The approved change could not be applied (${rec.declineReason ?? "unknown reason"}). The team has been notified and no partial change was made.`
-          : rec.parentSummary,
+      () => message,
       (recipient) =>
         parentProfileChange && recipient.role === "parent"
           ? {
@@ -359,6 +428,7 @@ export async function notifyDecisionOutcome(
               path: `/parent/learners/${rec.learnerId}/brain-profile`,
             }
           : undefined,
+      kind,
     );
   } catch (err) {
     log.warn(
@@ -370,6 +440,41 @@ export async function notifyDecisionOutcome(
       "[recommendation-notifier] decision notification failed",
     );
   }
+}
+
+export async function notifyProgressionReminder(
+  db: DbLike,
+  log: LogLike,
+  rec: ProfileRecommendation,
+  day: 3 | 7,
+): Promise<number> {
+  return createTasksAndDeliver(
+    db, log, rec,
+    "recommendation_reminder",
+    "Reminder: review a learning change",
+    () => `Please review ${describeLevelChange(rec)} before the suggestion expires.`,
+    undefined,
+    "recommendation_reminder",
+    { dedupeStage: day, include: (recipient) => recipient.role !== "teacher" || Boolean(rec.schoolId) },
+  );
+}
+
+export async function queueExpiredRecommendationNotice(db: DbLike, log: LogLike, rec: ProfileRecommendation) {
+  return createTasksAndDeliver(
+    db, log, rec, "recommendation_expired", "Learning suggestion expired",
+    () => `The suggestion for ${describeLevelChange(rec)} expired without a decision.`,
+    undefined, "recommendation_expired",
+    { queueOnly: true, include: (recipient) => recipient.role === "parent" },
+  );
+}
+
+export async function queueFailedRecommendationNotice(db: DbLike, log: LogLike, rec: ProfileRecommendation) {
+  const change = rec.type === "delivery_level_change" ? describeLevelChange(rec) : "the learning plan change";
+  return createTasksAndDeliver(
+    db, log, rec, "recommendation_failed", "Learning change could not be applied",
+    () => `We could not apply ${change}.`, undefined, "recommendation_failed",
+    { queueOnly: true },
+  );
 }
 
 /** @deprecated superseded by notifyCareTeamOfPending (kept for callers not yet migrated). */

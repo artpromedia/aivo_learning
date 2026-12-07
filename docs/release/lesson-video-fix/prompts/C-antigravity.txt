@@ -1,0 +1,39 @@
+You are a teammate on a three-agent team in the aivo_learning monorepo. Codex is the lead and integrator (having taken over all former Claude Code lead/integrator work as well as the model-acquisition code, ai-svc, gateway, video worker runtime and evaluation work; task IDs CC0-CC17 and CX1-CX12 are both owned by Codex). The goal: every lesson gets a 3 to 5 minute overview video at the learner's level that the learner can watch on web and on the mobile app, and parents get level-change suggestions they can understand and act on. The video must play in production on both. You own the web app (including its BFF), the mobile app and their message files. The user relays messages; the shared channel is docs/release/lesson-video-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin claude/aivo-video-generation-model-frznbd
+  git worktree add ../aivo-ag -b fix/lesson-video-ag origin/claude/aivo-video-generation-model-frznbd
+Work in ../aivo-ag. Read docs/release/2026-12-05-lesson-video-journey-audit.md (sections 4 and 7 closely), the owner decisions, task map and acceptance personas in docs/release/2026-12-05-lesson-video-fix-agent-prompts.md, docs/personalized-lesson-explainer.md (accessibility and fallback sections), and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+FILE OWNERSHIP
+You may edit: apps/web/** (including apps/web/src/app/api/** and apps/web/src/server/**), apps/mobile/**, apps/web/messages/*.json and mobile message files, and your own rows plus the handoff log in COORDINATION.md. Backend fields, events and anything else: request them from Codex (the lead) or Devin in the handoff log.
+
+YOUR TASKS (one commit per task ID; update the board as you go)
+Wave 1
+- AG1 (EX7): the BFF at apps/web/src/app/api/bff/[svc]/[...path]/route.ts relays content-range, accept-ranges and content-length on every response, and for the explainer media route streams the upstream body instead of buffering it with arrayBuffer(). Keep the header allowlist approach and the rate-limit relay. Add a Playwright test that loads a three-minute fixture MP4 through the BFF, seeks to 2:30 and plays.
+- AG2 (EX6): a native video player on mobile for ready renditions (add expo-video at the version that matches Expo SDK 54), with the rendition's WebVTT captions on by default, the existing controls (48 dp, ScanTarget, switch access, ±5 s seek), no autoplay audio, and the storyboard as the fallback whenever the rendition is absent, fails or the device is offline. The mobile expanded overview plays video when it is ready instead of sections only. Keep the storyboard and transcript paths exactly as they are.
+Wave 2
+- AG3 (EX1, EX9, EX10, after Codex's CC6): web and mobile render the descriptor's two offers. The firstOffer is the primary action ("Watch the overview, about N minutes", N computed from the descriptor's duration), with a "Short version" choice and "Start the lesson" always available. The overview shows its sections as chapters. Every player, quick or overview, video or storyboard, sends progress and completion events with real positions (fix the skip-at-0 in ExplainerCard.tsx), and the web expanded player sends events. When a rendition has containsGeneratedClips true, web and mobile show an "Includes AI-generated video" label beside the player, in every locale file the repo checks; never infer it on the client. Replace "about 1½ minutes" in every locale file the repo checks.
+- AG4 (EX5, after CC9): the Learning Studio screens on web and mobile mount the same explainer slot before the first Studio step.
+- AG5 (PD6, after DV1 and DV4): parent level-change screens on web and mobile: the card names the subject and says in words what changes ("Lessons in Math will move up to grade 4 work"); band numbers never appear alone; remove the duplicate variation options (slowerPacing and slower_pace, extraExamples and extra_scaffolding) in favour of the server's canonical values; the web card supports the follow-up decline mobile already has; mobile shows approved and expired states; expired suggestions say so. Coordinate with DV2's wording.
+- AG6 (LL4, after CC11): when the server's firstOffer is "preview" because of the learner's own choices, the welcome step still offers the full overview one tap away; parents see the preference in the learner's settings as a presentation setting, never as a score.
+
+TESTS AND VERIFICATION (report pass counts)
+  pnpm --filter @aivo/web exec vitest run <touched and new tests>
+  NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit
+  node apps/web/scripts/extract-bff-calls.mjs --check
+  pnpm run check:mobile-web-parity
+  pnpm run check:no-coming-soon
+  pnpm --filter aivo-mobile run typecheck && pnpm --filter aivo-mobile test
+  the i18n checks in the root package.json that cover the message files you changed
+Add Playwright coverage for AG1 and AG3 and a Maestro flow for AG2 in the existing styles.
+
+HANDOFF
+Push fix/lesson-video-ag at the end of each wave. Append a handoff entry: commits, commands with pass counts, backend fields you depend on, and open questions. Mark your board rows done with the commit SHA.
+
+GUARDRAILS
+- Render server-provided descriptors verbatim; never infer a level, a cause or a recommendation on the client, and never mutate the descriptor.
+- No autoplay audio anywhere; captions on by default; skip always available; the lesson always startable. No flashing, no parallax.
+- No grade band or diagnostic label reaches a learner screen. No other child's data on any parent screen.
+- No "coming soon" placeholders and no claim that videos or lessons are reviewed by educators.
+- Do not edit files outside your ownership. No secrets.

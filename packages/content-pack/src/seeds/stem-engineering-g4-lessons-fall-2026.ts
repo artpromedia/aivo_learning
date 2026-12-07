@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 9 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -51,8 +50,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-4-wrap-ramp-screw", "Trace the slope in a screw", "STEM and Engineering · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Trace the slope in a screw: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-instruction", title: "Put a different part in the middle: worked example",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes","steps"],
@@ -60,10 +61,8 @@ const activities: Activity[] = [
   }, [
     "Every lever has the exact same three ingredients—the pivot (fulcrum), the load, and the effort—yet rearranging which one sits in the middle builds three completely different lever classes. In a Class 1 lever, the pivot sits in the middle, just like a seesaw or a carpenter's pry bar. In a Class 2 lever, the load sits in the middle between the pivot and your lifting hand, like a garden wheelbarrow or nutcracker. In a Class 3 lever, your effort push or squeeze sits in the middle between the pivot and the load, like tweezers or kitchen tongs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every lever has the exact same three ingredients—the pivot (fulcrum), the load, and the effort—yet rearranging which one sits in the middle builds three completely different lever classes. In a Class 1 lever, the pivot sits in the middle, just like a seesaw or a carpenter's pry bar. In a Class 2 lever, the load sits in the middle between the pivot and your lifting hand, like a garden wheelbarrow or nutcracker. In a Class 3 lever, your effort push or squeeze sits in the middle between the pivot and the load, like tweezers or kitchen tongs. Listen or read along; use a key word, tap, or card when ready.",
-    "Every lever has the exact same three ingredients—the pivot (fulcrum), the load, and the effort—yet rearranging which one sits in the middle builds three completely different lever classes. In a Class 1 lever, the pivot sits in the middle, just like a seesaw or a carpenter's pry bar. In a Class 2 lever, the load sits in the middle between the pivot and your lifting hand, like a garden wheelbarrow or nutcracker. In a Class 3 lever, your effort push or squeeze sits in the middle between the pivot and the load, like tweezers or kitchen tongs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) mirroring the lesson board while reading aloud; no response is required yet. Say: Every lever has the exact same three ingredients—the pivot (fulcrum), the load, and the effort—yet rearranging which one sits in the middle builds three completely different lever classes. In a Class 1 lever, the pivot sits in the middle, just like a seesaw or a carpenter's pry bar. In a Class 2 lever, the load sits in the middle between the pivot and your lifting hand, like a garden wheelbarrow or nutcracker. In a Class 3 lever, your effort push or squeeze sits in the middle between the pivot and the load, like tweezers or kitchen tongs.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-guided", title: "Put a different part in the middle: guided practice",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes","steps"],
@@ -72,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "You set a ruler bar on your desk with the triangular pivot at the left end, a 200-gram weight sitting in the center, and your spring scale lifting upward at the right tip. Which lever class did you just build? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You set a ruler bar on your desk with the triangular pivot at the left end, a 200-gram weight sitting in the center, and your spring scale lifting upward at the right tip. Which lever class did you just build? Answer with a single key word, number, tap, or card choice.",
-    "You set a ruler bar on your desk with the triangular pivot at the left end, a 200-gram weight sitting in the center, and your spring scale lifting upward at the right tip. Which lever class did you just build? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, you set a ruler bar on your desk with the triangular pivot at the left end, a 200-gram weight sitting in the center, and your spring scale lifting upward at the right tip. Which lever class did you just build? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-independent", title: "Put a different part in the middle: independent check",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes"],
@@ -84,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Examine a diagram of a garden wheelbarrow: the front wheel axle acts as the pivot, the heavy mulch load fills the middle tray, and the gardener lifts upward on the back handles. Which tabletop layout matches the wheelbarrow's lever class? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a diagram of a garden wheelbarrow: the front wheel axle acts as the pivot, the heavy mulch load fills the middle tray, and the gardener lifts upward on the back handles. Which tabletop layout matches the wheelbarrow's lever class? Answer with a single key word, number, tap, or card choice.",
-    "Examine a diagram of a garden wheelbarrow: the front wheel axle acts as the pivot, the heavy mulch load fills the middle tray, and the gardener lifts upward on the back handles. Which tabletop layout matches the wheelbarrow's lever class? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, examine a diagram of a garden wheelbarrow: the front wheel axle acts as the pivot, the heavy mulch load fills the middle tray, and the gardener lifts upward on the back handles. Which tabletop layout matches the wheelbarrow's lever class? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-match", title: "Put a different part in the middle: sort and match",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes"],
@@ -101,10 +96,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-world tool diagram to the lever class identified by its middle part. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-world tool diagram to the lever class identified by its middle part. Tap, slide, or name each matching pair.",
-    "Match each real-world tool diagram to the lever class identified by its middle part. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, match each real-world tool diagram to the lever class identified by its middle part. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-check", title: "Put a different part in the middle: formative check",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes","rubric-cards"],
@@ -113,10 +106,8 @@ const activities: Activity[] = [
   }, [
     "When you pinch a small bead with steel tweezers, the back joined tip acts as the pivot, your fingers squeeze near the middle, and the bead sits at the open front tips. Why are tweezers classified as a Class 3 lever? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When you pinch a small bead with steel tweezers, the back joined tip acts as the pivot, your fingers squeeze near the middle, and the bead sits at the open front tips. Why are tweezers classified as a Class 3 lever? Answer with a single key word, number, tap, or card choice.",
-    "When you pinch a small bead with steel tweezers, the back joined tip acts as the pivot, your fingers squeeze near the middle, and the bead sits at the open front tips. Why are tweezers classified as a Class 3 lever? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, when you pinch a small bead with steel tweezers, the back joined tip acts as the pivot, your fingers squeeze near the middle, and the bead sits at the open front tips. Why are tweezers classified as a Class 3 lever? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-reteach", title: "Put a different part in the middle: another way in",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes","steps"],
@@ -124,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three lever classes with one quick code: P-L-E for 1-2-3! Class 1 puts the Pivot in the middle (like scissors or a pry bar); Class 2 puts the Load in the middle (like a wheelbarrow or bottle opener); Class 3 puts the Effort in the middle (like tongs, a broom, or tweezers). Whenever you inspect an unfamiliar tool, find where it hinges (pivot), where your hand acts (effort), and where the object resists (load)—then simply name whichever part stands between the other two. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three lever classes with one quick code: P-L-E for 1-2-3! Class 1 puts the Pivot in the middle (like scissors or a pry bar); Class 2 puts the Load in the middle (like a wheelbarrow or bottle opener); Class 3 puts the Effort in the middle (like tongs, a broom, or tweezers). Whenever you inspect an unfamiliar tool, find where it hinges (pivot), where your hand acts (effort), and where the object resists (load)—then simply name whichever part stands between the other two. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three lever classes with one quick code: P-L-E for 1-2-3! Class 1 puts the Pivot in the middle (like scissors or a pry bar); Class 2 puts the Load in the middle (like a wheelbarrow or bottle opener); Class 3 puts the Effort in the middle (like tongs, a broom, or tweezers). Whenever you inspect an unfamiliar tool, find where it hinges (pivot), where your hand acts (effort), and where the object resists (load)—then simply name whichever part stands between the other two. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three lever classes with one quick code: P-L-E for 1-2-3! Class 1 puts the Pivot in the middle (like scissors or a pry bar); Class 2 puts the Load in the middle (like a wheelbarrow or bottle opener); Class 3 puts the Effort in the middle (like tongs, a broom, or tweezers). Whenever you inspect an unfamiliar tool, find where it hinges (pivot), where your hand acts (effort), and where the object resists (load)—then simply name whichever part stands between the other two.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-transfer", title: "Put a different part in the middle: serving salad with hinged tongs",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -137,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "At the lunch table, you pick up a dinner roll using hinged salad tongs: the metal hinge is at the back, your hand squeezes halfway down the arms, and the roll is gripped at the front tips. Which lever class are you using? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the lunch table, you pick up a dinner roll using hinged salad tongs: the metal hinge is at the back, your hand squeezes halfway down the arms, and the roll is gripped at the front tips. Which lever class are you using? Answer with a single key word, number, tap, or card choice.",
-    "At the lunch table, you pick up a dinner roll using hinged salad tongs: the metal hinge is at the back, your hand squeezes halfway down the arms, and the roll is gripped at the front tips. Which lever class are you using? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, at the lunch table, you pick up a dinner roll using hinged salad tongs: the metal hinge is at the back, your hand squeezes halfway down the arms, and the roll is gripped at the front tips. Which lever class are you using? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-build-lever-classes-show", title: "Put a different part in the middle: show what you know",
     skillId: S_aivoEngineering4BuildLeverClasses, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-build-lever-classes","rubric-cards","help-cards"],
@@ -150,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "A student builds three desk levers: Layout A has the pivot in the middle; Layout B has the load in the middle; Layout C has the effort in the middle. Which row matches Layouts A, B, and C to three real tools in that exact order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds three desk levers: Layout A has the pivot in the middle; Layout B has the load in the middle; Layout C has the effort in the middle. Which row matches Layouts A, B, and C to three real tools in that exact order? Answer with a single key word, number, tap, or card choice.",
-    "A student builds three desk levers: Layout A has the pivot in the middle; Layout B has the load in the middle; Layout C has the effort in the middle. Which row matches Layouts A, B, and C to three real tools in that exact order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers) on the desk, a student builds three desk levers: Layout A has the pivot in the middle; Layout B has the load in the middle; Layout C has the effort in the middle. Which row matches Layouts A, B, and C to three real tools in that exact order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-instruction", title: "Map where a deck bends most: worked example",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions","steps"],
@@ -161,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "A bridge deck does not bend equally no matter where a truck drives across it—load position controls how much the span sags. Set a symmetric 40-centimeter wooden strip across two end supports, clamp a vertical millimeter ruler upright beside the deck, and record the unloaded beam height first. Move the exact same 500-gram weight to three marked stations: 8 cm from the left support, the 20 cm midpoint, and 8 cm from the right support. Comparing the vertical sag at all three spots reveals that symmetric beams bend the most right at the center midpoint, farthest from both supports. Follow the worked example step by step; replay or pause any part before continuing.",
     "A bridge deck does not bend equally no matter where a truck drives across it—load position controls how much the span sags. Set a symmetric 40-centimeter wooden strip across two end supports, clamp a vertical millimeter ruler upright beside the deck, and record the unloaded beam height first. Move the exact same 500-gram weight to three marked stations: 8 cm from the left support, the 20 cm midpoint, and 8 cm from the right support. Comparing the vertical sag at all three spots reveals that symmetric beams bend the most right at the center midpoint, farthest from both supports. Listen or read along; use a key word, tap, or card when ready.",
-    "A bridge deck does not bend equally no matter where a truck drives across it—load position controls how much the span sags. Set a symmetric 40-centimeter wooden strip across two end supports, clamp a vertical millimeter ruler upright beside the deck, and record the unloaded beam height first. Move the exact same 500-gram weight to three marked stations: 8 cm from the left support, the 20 cm midpoint, and 8 cm from the right support. Comparing the vertical sag at all three spots reveals that symmetric beams bend the most right at the center midpoint, farthest from both supports. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight mirroring the lesson board while reading aloud; no response is required yet. Say: A bridge deck does not bend equally no matter where a truck drives across it—load position controls how much the span sags. Set a symmetric 40-centimeter wooden strip across two end supports, clamp a vertical millimeter ruler upright beside the deck, and record the unloaded beam height first. Move the exact same 500-gram weight to three marked stations: 8 cm from the left support, the 20 cm midpoint, and 8 cm from the right support. Comparing the vertical sag at all three spots reveals that symmetric beams bend the most right at the center midpoint, farthest from both supports.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-guided", title: "Map where a deck bends most: guided practice",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions","steps"],
@@ -173,10 +156,8 @@ const activities: Activity[] = [
   }, [
     "On a symmetric 40-centimeter beam resting on supports at 0 cm and 40 cm, you set a 500-gram mass at three test spots: 8 cm (near left support), 20 cm (midpoint), and 32 cm (near right support). Which spot produces the largest vertical sag? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a symmetric 40-centimeter beam resting on supports at 0 cm and 40 cm, you set a 500-gram mass at three test spots: 8 cm (near left support), 20 cm (midpoint), and 32 cm (near right support). Which spot produces the largest vertical sag? Answer with a single key word, number, tap, or card choice.",
-    "On a symmetric 40-centimeter beam resting on supports at 0 cm and 40 cm, you set a 500-gram mass at three test spots: 8 cm (near left support), 20 cm (midpoint), and 32 cm (near right support). Which spot produces the largest vertical sag? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, on a symmetric 40-centimeter beam resting on supports at 0 cm and 40 cm, you set a 500-gram mass at three test spots: 8 cm (near left support), 20 cm (midpoint), and 32 cm (near right support). Which spot produces the largest vertical sag? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-independent", title: "Map where a deck bends most: independent check",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions"],
@@ -185,10 +166,8 @@ const activities: Activity[] = [
   }, [
     "A team records vertical deflection on a symmetric 30-centimeter wooden bridge under one 400-gram weight: at 5 cm from the left support, sag = 2 mm; at 15 cm midpoint, sag = 9 mm; at 5 cm from the right support, sag = 2 mm. Why are the two near-support readings equal and much smaller than the center reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team records vertical deflection on a symmetric 30-centimeter wooden bridge under one 400-gram weight: at 5 cm from the left support, sag = 2 mm; at 15 cm midpoint, sag = 9 mm; at 5 cm from the right support, sag = 2 mm. Why are the two near-support readings equal and much smaller than the center reading? Answer with a single key word, number, tap, or card choice.",
-    "A team records vertical deflection on a symmetric 30-centimeter wooden bridge under one 400-gram weight: at 5 cm from the left support, sag = 2 mm; at 15 cm midpoint, sag = 9 mm; at 5 cm from the right support, sag = 2 mm. Why are the two near-support readings equal and much smaller than the center reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, a team records vertical deflection on a symmetric 30-centimeter wooden bridge under one 400-gram weight: at 5 cm from the left support, sag = 2 mm; at 15 cm midpoint, sag = 9 mm; at 5 cm from the right support, sag = 2 mm. Why are the two near-support readings equal and much smaller than the center reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-match", title: "Map where a deck bends most: sort and match",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions"],
@@ -202,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "Match each symmetric bridge test position (on a 40 cm span) to the deflection result observed under the same test mass. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each symmetric bridge test position (on a 40 cm span) to the deflection result observed under the same test mass. Tap, slide, or name each matching pair.",
-    "Match each symmetric bridge test position (on a 40 cm span) to the deflection result observed under the same test mass. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, match each symmetric bridge test position (on a 40 cm span) to the deflection result observed under the same test mass. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-check", title: "Map where a deck bends most: formative check",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions","rubric-cards"],
@@ -214,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "Why must the vertical measuring ruler stay clamped in a fixed stand while you measure beam sag at each load position? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must the vertical measuring ruler stay clamped in a fixed stand while you measure beam sag at each load position? Answer with a single key word, number, tap, or card choice.",
-    "Why must the vertical measuring ruler stay clamped in a fixed stand while you measure beam sag at each load position? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, why must the vertical measuring ruler stay clamped in a fixed stand while you measure beam sag at each load position? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-reteach", title: "Map where a deck bends most: another way in",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions","steps"],
@@ -225,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Try pressing gently down on a plastic ruler bridged between two thick textbooks. Press right beside the left book—the ruler barely dips because the sturdy book underneath carries almost the entire push right away. Now press right beside the right book—again, barely a dip. Slide your finger straight to the exact center halfway between the books and press with the same gentle force—the whole strip curves noticeably downward! That center midpoint is always the spot of greatest deflection on a symmetric beam. Follow the worked example step by step; replay or pause any part before continuing.",
     "Try pressing gently down on a plastic ruler bridged between two thick textbooks. Press right beside the left book—the ruler barely dips because the sturdy book underneath carries almost the entire push right away. Now press right beside the right book—again, barely a dip. Slide your finger straight to the exact center halfway between the books and press with the same gentle force—the whole strip curves noticeably downward! That center midpoint is always the spot of greatest deflection on a symmetric beam. Listen or read along; use a key word, tap, or card when ready.",
-    "Try pressing gently down on a plastic ruler bridged between two thick textbooks. Press right beside the left book—the ruler barely dips because the sturdy book underneath carries almost the entire push right away. Now press right beside the right book—again, barely a dip. Slide your finger straight to the exact center halfway between the books and press with the same gentle force—the whole strip curves noticeably downward! That center midpoint is always the spot of greatest deflection on a symmetric beam. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight mirroring the lesson board while reading aloud; no response is required yet. Say: Try pressing gently down on a plastic ruler bridged between two thick textbooks. Press right beside the left book—the ruler barely dips because the sturdy book underneath carries almost the entire push right away. Now press right beside the right book—again, barely a dip. Slide your finger straight to the exact center halfway between the books and press with the same gentle force—the whole strip curves noticeably downward! That center midpoint is always the spot of greatest deflection on a symmetric beam.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-transfer", title: "Map where a deck bends most: placing a heavy aquarium on a bench",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -238,10 +211,8 @@ const activities: Activity[] = [
   }, [
     "A wooden science bench is supported only by legs at its far left and far right ends. To cause the least downward sagging in the wooden top, where should the teacher place a heavy rock-collection crate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wooden science bench is supported only by legs at its far left and far right ends. To cause the least downward sagging in the wooden top, where should the teacher place a heavy rock-collection crate? Answer with a single key word, number, tap, or card choice.",
-    "A wooden science bench is supported only by legs at its far left and far right ends. To cause the least downward sagging in the wooden top, where should the teacher place a heavy rock-collection crate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, a wooden science bench is supported only by legs at its far left and far right ends. To cause the least downward sagging in the wooden top, where should the teacher place a heavy rock-collection crate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-load-positions-show", title: "Map where a deck bends most: show what you know",
     skillId: S_aivoEngineering4CompareLoadPositions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-load-positions","rubric-cards","help-cards"],
@@ -251,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Look at three matched trials using a 500 g mass on a symmetric 36 cm beam (unloaded height = 100 mm): Position L (6 cm from left end) = 98 mm height; Position M (18 cm midpoint) = 91 mm height; Position R (6 cm from right end) = 98 mm height. Which position caused the largest sag and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at three matched trials using a 500 g mass on a symmetric 36 cm beam (unloaded height = 100 mm): Position L (6 cm from left end) = 98 mm height; Position M (18 cm midpoint) = 91 mm height; Position R (6 cm from right end) = 98 mm height. Which position caused the largest sag and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Look at three matched trials using a 500 g mass on a symmetric 36 cm beam (unloaded height = 100 mm): Position L (6 cm from left end) = 98 mm height; Position M (18 cm midpoint) = 91 mm height; Position R (6 cm from right end) = 98 mm height. Which position caused the largest sag and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight on the desk, look at three matched trials using a 500 g mass on a symmetric 36 cm beam (unloaded height = 100 mm): Position L (6 cm from left end) = 98 mm height; Position M (18 cm midpoint) = 91 mm height; Position R (6 cm from right end) = 98 mm height. Which position caused the largest sag and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-instruction", title: "Follow two kinds of lamp paths: worked example",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel","steps"],
@@ -262,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "Two bulbs can be wired to one battery in two very different architectures: series or parallel. In a series circuit, all parts sit in one single continuous loop, so the exact same electric current passes through Bulb 1 and then Bulb 2. In a parallel circuit, each bulb sits on its own separate branch connected across the battery terminals. Always disconnect power before unscrewing a bulb; when you remove one bulb and reconnect power, the single-loop series circuit goes completely dark, whereas the remaining branch in the parallel circuit stays lit! Follow the worked example step by step; replay or pause any part before continuing.",
     "Two bulbs can be wired to one battery in two very different architectures: series or parallel. In a series circuit, all parts sit in one single continuous loop, so the exact same electric current passes through Bulb 1 and then Bulb 2. In a parallel circuit, each bulb sits on its own separate branch connected across the battery terminals. Always disconnect power before unscrewing a bulb; when you remove one bulb and reconnect power, the single-loop series circuit goes completely dark, whereas the remaining branch in the parallel circuit stays lit! Listen or read along; use a key word, tap, or card when ready.",
-    "Two bulbs can be wired to one battery in two very different architectures: series or parallel. In a series circuit, all parts sit in one single continuous loop, so the exact same electric current passes through Bulb 1 and then Bulb 2. In a parallel circuit, each bulb sits on its own separate branch connected across the battery terminals. Always disconnect power before unscrewing a bulb; when you remove one bulb and reconnect power, the single-loop series circuit goes completely dark, whereas the remaining branch in the parallel circuit stays lit! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch mirroring the lesson board while reading aloud; no response is required yet. Say: Two bulbs can be wired to one battery in two very different architectures: series or parallel. In a series circuit, all parts sit in one single continuous loop, so the exact same electric current passes through Bulb 1 and then Bulb 2. In a parallel circuit, each bulb sits on its own separate branch connected across the battery terminals. Always disconnect power before unscrewing a bulb; when you remove one bulb and reconnect power, the single-loop series circuit goes completely dark, whereas the remaining branch in the parallel circuit stays lit!",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-guided", title: "Follow two kinds of lamp paths: guided practice",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel","steps"],
@@ -274,10 +241,8 @@ const activities: Activity[] = [
   }, [
     "You wired Bulb 1 and Bulb 2 in a single continuous series loop with one battery, and both glow dimly. After disconnecting the battery, you unscrew Bulb 1 and then reconnect the battery. What happens to Bulb 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You wired Bulb 1 and Bulb 2 in a single continuous series loop with one battery, and both glow dimly. After disconnecting the battery, you unscrew Bulb 1 and then reconnect the battery. What happens to Bulb 2? Answer with a single key word, number, tap, or card choice.",
-    "You wired Bulb 1 and Bulb 2 in a single continuous series loop with one battery, and both glow dimly. After disconnecting the battery, you unscrew Bulb 1 and then reconnect the battery. What happens to Bulb 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, you wired Bulb 1 and Bulb 2 in a single continuous series loop with one battery, and both glow dimly. After disconnecting the battery, you unscrew Bulb 1 and then reconnect the battery. What happens to Bulb 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-independent", title: "Follow two kinds of lamp paths: independent check",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel"],
@@ -286,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "A partner builds a parallel circuit with two matched bulbs on separate branches wired across a 1.5-volt cell. With power disconnected, they remove Bulb 1 from Branch 1 and reconnect the cell. What happens to Bulb 2 on Branch 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner builds a parallel circuit with two matched bulbs on separate branches wired across a 1.5-volt cell. With power disconnected, they remove Bulb 1 from Branch 1 and reconnect the cell. What happens to Bulb 2 on Branch 2? Answer with a single key word, number, tap, or card choice.",
-    "A partner builds a parallel circuit with two matched bulbs on separate branches wired across a 1.5-volt cell. With power disconnected, they remove Bulb 1 from Branch 1 and reconnect the cell. What happens to Bulb 2 on Branch 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, a partner builds a parallel circuit with two matched bulbs on separate branches wired across a 1.5-volt cell. With power disconnected, they remove Bulb 1 from Branch 1 and reconnect the cell. What happens to Bulb 2 on Branch 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-match", title: "Follow two kinds of lamp paths: sort and match",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel"],
@@ -303,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Sort each circuit feature or test observation by whether it describes a series circuit or a parallel circuit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each circuit feature or test observation by whether it describes a series circuit or a parallel circuit. Tap, slide, or name each matching pair.",
-    "Sort each circuit feature or test observation by whether it describes a series circuit or a parallel circuit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, sort each circuit feature or test observation by whether it describes a series circuit or a parallel circuit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-check", title: "Follow two kinds of lamp paths: formative check",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel","rubric-cards"],
@@ -315,10 +276,8 @@ const activities: Activity[] = [
   }, [
     "Before unscrewing a miniature bulb to test how a series or parallel layout responds, what safety habit should every student follow first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before unscrewing a miniature bulb to test how a series or parallel layout responds, what safety habit should every student follow first? Answer with a single key word, number, tap, or card choice.",
-    "Before unscrewing a miniature bulb to test how a series or parallel layout responds, what safety habit should every student follow first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, before unscrewing a miniature bulb to test how a series or parallel layout responds, what safety habit should every student follow first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-reteach", title: "Follow two kinds of lamp paths: another way in",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel","steps"],
@@ -326,10 +285,8 @@ const activities: Activity[] = [
   }, [
     "Picture two ways roads can link a town to two parks. A series circuit is one single-lane highway running past Park A and then Park B—if a bridge washes out at Park A, traffic stops everywhere and nobody reaches Park B either. A parallel circuit gives Park A its own lane and Park B its own separate lane from town—closing Park A's lane leaves Park B's road wide open! That is why home lights are wired in parallel: one burned-out kitchen bulb never shuts off your bedroom lamp. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture two ways roads can link a town to two parks. A series circuit is one single-lane highway running past Park A and then Park B—if a bridge washes out at Park A, traffic stops everywhere and nobody reaches Park B either. A parallel circuit gives Park A its own lane and Park B its own separate lane from town—closing Park A's lane leaves Park B's road wide open! That is why home lights are wired in parallel: one burned-out kitchen bulb never shuts off your bedroom lamp. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture two ways roads can link a town to two parks. A series circuit is one single-lane highway running past Park A and then Park B—if a bridge washes out at Park A, traffic stops everywhere and nobody reaches Park B either. A parallel circuit gives Park A its own lane and Park B its own separate lane from town—closing Park A's lane leaves Park B's road wide open! That is why home lights are wired in parallel: one burned-out kitchen bulb never shuts off your bedroom lamp. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch mirroring the lesson board while reading aloud; no response is required yet. Say: Picture two ways roads can link a town to two parks. A series circuit is one single-lane highway running past Park A and then Park B—if a bridge washes out at Park A, traffic stops everywhere and nobody reaches Park B either. A parallel circuit gives Park A its own lane and Park B its own separate lane from town—closing Park A's lane leaves Park B's road wide open! That is why home lights are wired in parallel: one burned-out kitchen bulb never shuts off your bedroom lamp.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-transfer", title: "Follow two kinds of lamp paths: wiring classroom overhead lamps",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -339,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "When one ceiling bulb burns out in the school library, all eleven other ceiling lights stay bright so students can keep reading. How are those library ceiling lights wired? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When one ceiling bulb burns out in the school library, all eleven other ceiling lights stay bright so students can keep reading. How are those library ceiling lights wired? Answer with a single key word, number, tap, or card choice.",
-    "When one ceiling bulb burns out in the school library, all eleven other ceiling lights stay bright so students can keep reading. How are those library ceiling lights wired? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, when one ceiling bulb burns out in the school library, all eleven other ceiling lights stay bright so students can keep reading. How are those library ceiling lights wired? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-compare-series-parallel-show", title: "Follow two kinds of lamp paths: show what you know",
     skillId: S_aivoEngineering4CompareSeriesParallel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-compare-series-parallel","rubric-cards","help-cards"],
@@ -352,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "An engineer tests two unlabeled low-voltage boards, each holding two matched lamps. With power off, she removes Lamp A on both boards, then reconnects power: on Board 1, Lamp B stays dark; on Board 2, Lamp B glows brightly. Which identification matches her test evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer tests two unlabeled low-voltage boards, each holding two matched lamps. With power off, she removes Lamp A on both boards, then reconnects power: on Board 1, Lamp B stays dark; on Board 2, Lamp B glows brightly. Which identification matches her test evidence? Answer with a single key word, number, tap, or card choice.",
-    "An engineer tests two unlabeled low-voltage boards, each holding two matched lamps. With power off, she removes Lamp A on both boards, then reconnects power: on Board 1, Lamp B stays dark; on Board 2, Lamp B glows brightly. Which identification matches her test evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch on the desk, an engineer tests two unlabeled low-voltage boards, each holding two matched lamps. With power off, she removes Lamp A on both boards, then reconnects power: on Board 1, Lamp B stays dark; on Board 2, Lamp B glows brightly. Which identification matches her test evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-instruction", title: "Wire from a symbol drawing: worked example",
     skillId: S_aivoEngineering4DrawThenBuild, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-draw-then-build","steps"],
@@ -363,10 +316,8 @@ const activities: Activity[] = [
   }, [
     "Engineers around the world share circuit designs without confusion by drawing schematics made of standard symbols instead of messy picture sketches. A straight line stands for a conducting wire; a long thin line beside a short thick line shows a battery cell's positive and negative terminals; a circle with an X inside marks a lamp; and a hinged bar between two dots represents a switch. Drawing one closed schematic loop first, wiring every physical lead to match each drawn connection, and testing both open and closed switch states proves your real build obeys the blueprint. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers around the world share circuit designs without confusion by drawing schematics made of standard symbols instead of messy picture sketches. A straight line stands for a conducting wire; a long thin line beside a short thick line shows a battery cell's positive and negative terminals; a circle with an X inside marks a lamp; and a hinged bar between two dots represents a switch. Drawing one closed schematic loop first, wiring every physical lead to match each drawn connection, and testing both open and closed switch states proves your real build obeys the blueprint. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers around the world share circuit designs without confusion by drawing schematics made of standard symbols instead of messy picture sketches. A straight line stands for a conducting wire; a long thin line beside a short thick line shows a battery cell's positive and negative terminals; a circle with an X inside marks a lamp; and a hinged bar between two dots represents a switch. Drawing one closed schematic loop first, wiring every physical lead to match each drawn connection, and testing both open and closed switch states proves your real build obeys the blueprint. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers around the world share circuit designs without confusion by drawing schematics made of standard symbols instead of messy picture sketches. A straight line stands for a conducting wire; a long thin line beside a short thick line shows a battery cell's positive and negative terminals; a circle with an X inside marks a lamp; and a hinged bar between two dots represents a switch. Drawing one closed schematic loop first, wiring every physical lead to match each drawn connection, and testing both open and closed switch states proves your real build obeys the blueprint.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-guided", title: "Wire from a symbol drawing: guided practice",
     skillId: S_aivoEngineering4DrawThenBuild, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-draw-then-build","steps"],
@@ -375,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "You inspect a teammate's schematic diagram for a desk lamp circuit. It shows a long thin line next to a short thick line, connected by straight lines to a circle containing an X, and a hinged line lifting away from one of two dots. What do those three symbols represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You inspect a teammate's schematic diagram for a desk lamp circuit. It shows a long thin line next to a short thick line, connected by straight lines to a circle containing an X, and a hinged line lifting away from one of two dots. What do those three symbols represent? Answer with a single key word, number, tap, or card choice.",
-    "You inspect a teammate's schematic diagram for a desk lamp circuit. It shows a long thin line next to a short thick line, connected by straight lines to a circle containing an X, and a hinged line lifting away from one of two dots. What do those three symbols represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, you inspect a teammate's schematic diagram for a desk lamp circuit. It shows a long thin line next to a short thick line, connected by straight lines to a circle containing an X, and a hinged line lifting away from one of two dots. What do those three symbols represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-independent", title: "Wire from a symbol drawing: independent check",
     skillId: S_aivoEngineering4DrawThenBuild, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-draw-then-build"],
@@ -387,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "Your schematic shows one loop connecting Cell (+) → Switch → Lamp → Cell (−). While inspecting a partner's physical wiring, you notice they clipped both lamp terminals directly to the cell and left the switch disconnected off to the side. What happens when they flip the switch open? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your schematic shows one loop connecting Cell (+) → Switch → Lamp → Cell (−). While inspecting a partner's physical wiring, you notice they clipped both lamp terminals directly to the cell and left the switch disconnected off to the side. What happens when they flip the switch open? Answer with a single key word, number, tap, or card choice.",
-    "Your schematic shows one loop connecting Cell (+) → Switch → Lamp → Cell (−). While inspecting a partner's physical wiring, you notice they clipped both lamp terminals directly to the cell and left the switch disconnected off to the side. What happens when they flip the switch open? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, your schematic shows one loop connecting Cell (+) → Switch → Lamp → Cell (−). While inspecting a partner's physical wiring, you notice they clipped both lamp terminals directly to the cell and left the switch disconnected off to the side. What happens when they flip the switch open? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-match", title: "Wire from a symbol drawing: sort and match",
     skillId: S_aivoEngineering4DrawThenBuild, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-draw-then-build"],
@@ -404,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Match each standard circuit schematic symbol to the physical component it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each standard circuit schematic symbol to the physical component it represents. Tap, slide, or name each matching pair.",
-    "Match each standard circuit schematic symbol to the physical component it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, match each standard circuit schematic symbol to the physical component it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-check", title: "Wire from a symbol drawing: formative check",
     skillId: S_aivoEngineering4DrawThenBuild, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-draw-then-build","rubric-cards"],
@@ -416,10 +361,8 @@ const activities: Activity[] = [
   }, [
     "After wiring a low-voltage circuit from your schematic of a cell, lamp, and switch, how do you verify that your physical build matches the drawing completely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After wiring a low-voltage circuit from your schematic of a cell, lamp, and switch, how do you verify that your physical build matches the drawing completely? Answer with a single key word, number, tap, or card choice.",
-    "After wiring a low-voltage circuit from your schematic of a cell, lamp, and switch, how do you verify that your physical build matches the drawing completely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, after wiring a low-voltage circuit from your schematic of a cell, lamp, and switch, how do you verify that your physical build matches the drawing completely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-reteach", title: "Wire from a symbol drawing: another way in",
     skillId: S_aivoEngineering4DrawThenBuild, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-draw-then-build","steps"],
@@ -427,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "Think of a circuit schematic like a clean subway map: it does not worry about whether a wire curls across your desk—it shows the exact order of stations connected around the loop! Before grabbing alligator clips, trace your finger around the symbols: leave the long positive cell line, walk along the wire line into the switch, step out of the switch into the lamp circle, and ride the return line home to the short negative cell line. Build each wire in that exact order, then test open (off) and closed (on) to confirm the match. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a circuit schematic like a clean subway map: it does not worry about whether a wire curls across your desk—it shows the exact order of stations connected around the loop! Before grabbing alligator clips, trace your finger around the symbols: leave the long positive cell line, walk along the wire line into the switch, step out of the switch into the lamp circle, and ride the return line home to the short negative cell line. Build each wire in that exact order, then test open (off) and closed (on) to confirm the match. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a circuit schematic like a clean subway map: it does not worry about whether a wire curls across your desk—it shows the exact order of stations connected around the loop! Before grabbing alligator clips, trace your finger around the symbols: leave the long positive cell line, walk along the wire line into the switch, step out of the switch into the lamp circle, and ride the return line home to the short negative cell line. Build each wire in that exact order, then test open (off) and closed (on) to confirm the match. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a circuit schematic like a clean subway map: it does not worry about whether a wire curls across your desk—it shows the exact order of stations connected around the loop! Before grabbing alligator clips, trace your finger around the symbols: leave the long positive cell line, walk along the wire line into the switch, step out of the switch into the lamp circle, and ride the return line home to the short negative cell line. Build each wire in that exact order, then test open (off) and closed (on) to confirm the match.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-transfer", title: "Wire from a symbol drawing: assembling a model lighthouse beacon",
     skillId: S_aivoEngineering4DrawThenBuild, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -440,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "A museum kit includes a schematic showing a battery symbol linked in one loop to a switch symbol and a lamp symbol inside a cardboard lighthouse. Why did the kit designer include a symbol schematic instead of a blurry photo of tangled wires? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum kit includes a schematic showing a battery symbol linked in one loop to a switch symbol and a lamp symbol inside a cardboard lighthouse. Why did the kit designer include a symbol schematic instead of a blurry photo of tangled wires? Answer with a single key word, number, tap, or card choice.",
-    "A museum kit includes a schematic showing a battery symbol linked in one loop to a switch symbol and a lamp symbol inside a cardboard lighthouse. Why did the kit designer include a symbol schematic instead of a blurry photo of tangled wires? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, a museum kit includes a schematic showing a battery symbol linked in one loop to a switch symbol and a lamp symbol inside a cardboard lighthouse. Why did the kit designer include a symbol schematic instead of a blurry photo of tangled wires? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-draw-then-build-show", title: "Wire from a symbol drawing: show what you know",
     skillId: S_aivoEngineering4DrawThenBuild, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-draw-then-build","rubric-cards","help-cards"],
@@ -453,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "A schematic loop reads in order: Cell (+) → Switch (closed) → Lamp → Cell (−). Which wiring check confirms that a built low-voltage circuit faithfully matches this schematic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A schematic loop reads in order: Cell (+) → Switch (closed) → Lamp → Cell (−). Which wiring check confirms that a built low-voltage circuit faithfully matches this schematic? Answer with a single key word, number, tap, or card choice.",
-    "A schematic loop reads in order: Cell (+) → Switch (closed) → Lamp → Cell (−). Which wiring check confirms that a built low-voltage circuit faithfully matches this schematic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standard circuit symbol reference cards (cell, wire, lamp, open/closed switch), schematic graph paper, a 1.5-volt cell holder, mini-bulb, knife switch, and insulated leads on the desk, a schematic loop reads in order: Cell (+) → Switch (closed) → Lamp → Cell (−). Which wiring check confirms that a built low-voltage circuit faithfully matches this schematic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-instruction", title: "Isolate a bad part: worked example",
     skillId: S_aivoEngineering4FindCircuitFault, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault","steps"],
@@ -464,10 +401,8 @@ const activities: Activity[] = [
   }, [
     "When a real circuit refuses to light, skilled engineers never yank out every piece at once—they isolate the single faulty part systematically. Start with a set of verified known-good spares: one working cell, one working bulb, one working switch, and one working wire. Swap ONLY ONE suspected part in the broken circuit at a time, test the lamp, record the outcome in your troubleshooting log, and restore the original part if nothing changed. The exact single swap that turns the lamp back on proves which component held the break. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a real circuit refuses to light, skilled engineers never yank out every piece at once—they isolate the single faulty part systematically. Start with a set of verified known-good spares: one working cell, one working bulb, one working switch, and one working wire. Swap ONLY ONE suspected part in the broken circuit at a time, test the lamp, record the outcome in your troubleshooting log, and restore the original part if nothing changed. The exact single swap that turns the lamp back on proves which component held the break. Listen or read along; use a key word, tap, or card when ready.",
-    "When a real circuit refuses to light, skilled engineers never yank out every piece at once—they isolate the single faulty part systematically. Start with a set of verified known-good spares: one working cell, one working bulb, one working switch, and one working wire. Swap ONLY ONE suspected part in the broken circuit at a time, test the lamp, record the outcome in your troubleshooting log, and restore the original part if nothing changed. The exact single swap that turns the lamp back on proves which component held the break. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log mirroring the lesson board while reading aloud; no response is required yet. Say: When a real circuit refuses to light, skilled engineers never yank out every piece at once—they isolate the single faulty part systematically. Start with a set of verified known-good spares: one working cell, one working bulb, one working switch, and one working wire. Swap ONLY ONE suspected part in the broken circuit at a time, test the lamp, record the outcome in your troubleshooting log, and restore the original part if nothing changed. The exact single swap that turns the lamp back on proves which component held the break.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-guided", title: "Isolate a bad part: guided practice",
     skillId: S_aivoEngineering4FindCircuitFault, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault","steps"],
@@ -476,10 +411,8 @@ const activities: Activity[] = [
   }, [
     "Your simple battery-switch-bulb loop will not light even with the switch closed. You have a tray of known-good spare parts. What should you swap first to begin isolating the fault? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your simple battery-switch-bulb loop will not light even with the switch closed. You have a tray of known-good spare parts. What should you swap first to begin isolating the fault? Answer with a single key word, number, tap, or card choice.",
-    "Your simple battery-switch-bulb loop will not light even with the switch closed. You have a tray of known-good spare parts. What should you swap first to begin isolating the fault? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, your simple battery-switch-bulb loop will not light even with the switch closed. You have a tray of known-good spare parts. What should you swap first to begin isolating the fault? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-independent", title: "Isolate a bad part: independent check",
     skillId: S_aivoEngineering4FindCircuitFault, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault"],
@@ -488,10 +421,8 @@ const activities: Activity[] = [
   }, [
     "Read Eli's single-swap troubleshooting log for a dark lamp circuit: Trial 1 — swapped battery with known-good battery (lamp stayed OFF, put original battery back); Trial 2 — swapped bulb with known-good bulb (lamp stayed OFF, put original bulb back); Trial 3 — swapped Wire B with known-good wire (lamp turned ON!). Which part had the hidden break? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read Eli's single-swap troubleshooting log for a dark lamp circuit: Trial 1 — swapped battery with known-good battery (lamp stayed OFF, put original battery back); Trial 2 — swapped bulb with known-good bulb (lamp stayed OFF, put original bulb back); Trial 3 — swapped Wire B with known-good wire (lamp turned ON!). Which part had the hidden break? Answer with a single key word, number, tap, or card choice.",
-    "Read Eli's single-swap troubleshooting log for a dark lamp circuit: Trial 1 — swapped battery with known-good battery (lamp stayed OFF, put original battery back); Trial 2 — swapped bulb with known-good bulb (lamp stayed OFF, put original bulb back); Trial 3 — swapped Wire B with known-good wire (lamp turned ON!). Which part had the hidden break? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, read Eli's single-swap troubleshooting log for a dark lamp circuit: Trial 1 — swapped battery with known-good battery (lamp stayed OFF, put original battery back); Trial 2 — swapped bulb with known-good bulb (lamp stayed OFF, put original bulb back); Trial 3 — swapped Wire B with known-good wire (lamp turned ON!). Which part had the hidden break? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-match", title: "Isolate a bad part: sort and match",
     skillId: S_aivoEngineering4FindCircuitFault, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault"],
@@ -505,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "Sort each troubleshooting move by whether it follows single-variable fault isolation or hides the true fault. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each troubleshooting move by whether it follows single-variable fault isolation or hides the true fault. Tap, slide, or name each matching pair.",
-    "Sort each troubleshooting move by whether it follows single-variable fault isolation or hides the true fault. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, sort each troubleshooting move by whether it follows single-variable fault isolation or hides the true fault. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-check", title: "Isolate a bad part: formative check",
     skillId: S_aivoEngineering4FindCircuitFault, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault","rubric-cards"],
@@ -517,10 +446,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student grabs an untested spare bulb from a random drawer, swaps it into a broken circuit, and the lamp stays dark. Why could the original bulb still be the broken part? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student grabs an untested spare bulb from a random drawer, swaps it into a broken circuit, and the lamp stays dark. Why could the original bulb still be the broken part? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student grabs an untested spare bulb from a random drawer, swaps it into a broken circuit, and the lamp stays dark. Why could the original bulb still be the broken part? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, suppose a student grabs an untested spare bulb from a random drawer, swaps it into a broken circuit, and the lamp stays dark. Why could the original bulb still be the broken part? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-reteach", title: "Isolate a bad part: another way in",
     skillId: S_aivoEngineering4FindCircuitFault, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault","steps"],
@@ -528,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Troubleshooting a dark circuit works just like checking why a garden hose stopped spraying. You test one suspect at a time: first check the faucet (battery), next check the nozzle (bulb), then check the hose sections (wires) and shutoff valve (switch). Keep a tiny three-column notebook—Part Swapped, Result (ON/OFF), Conclusion—and replace ONLY ONE suspect per row with a spare you already know works. The row where the lamp suddenly glows catches the hidden fault red-handed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Troubleshooting a dark circuit works just like checking why a garden hose stopped spraying. You test one suspect at a time: first check the faucet (battery), next check the nozzle (bulb), then check the hose sections (wires) and shutoff valve (switch). Keep a tiny three-column notebook—Part Swapped, Result (ON/OFF), Conclusion—and replace ONLY ONE suspect per row with a spare you already know works. The row where the lamp suddenly glows catches the hidden fault red-handed. Listen or read along; use a key word, tap, or card when ready.",
-    "Troubleshooting a dark circuit works just like checking why a garden hose stopped spraying. You test one suspect at a time: first check the faucet (battery), next check the nozzle (bulb), then check the hose sections (wires) and shutoff valve (switch). Keep a tiny three-column notebook—Part Swapped, Result (ON/OFF), Conclusion—and replace ONLY ONE suspect per row with a spare you already know works. The row where the lamp suddenly glows catches the hidden fault red-handed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log mirroring the lesson board while reading aloud; no response is required yet. Say: Troubleshooting a dark circuit works just like checking why a garden hose stopped spraying. You test one suspect at a time: first check the faucet (battery), next check the nozzle (bulb), then check the hose sections (wires) and shutoff valve (switch). Keep a tiny three-column notebook—Part Swapped, Result (ON/OFF), Conclusion—and replace ONLY ONE suspect per row with a spare you already know works. The row where the lamp suddenly glows catches the hidden fault red-handed.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-transfer", title: "Isolate a bad part: diagnosing a silent tabletop doorbell",
     skillId: S_aivoEngineering4FindCircuitFault, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -541,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "A classroom model doorbell (battery, push button, buzzer, two leads) stops buzzing. You swap in a verified battery (still silent), return the original battery, swap in a verified push button (buzzer rings clearly!). Which component needs replacement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom model doorbell (battery, push button, buzzer, two leads) stops buzzing. You swap in a verified battery (still silent), return the original battery, swap in a verified push button (buzzer rings clearly!). Which component needs replacement? Answer with a single key word, number, tap, or card choice.",
-    "A classroom model doorbell (battery, push button, buzzer, two leads) stops buzzing. You swap in a verified battery (still silent), return the original battery, swap in a verified push button (buzzer rings clearly!). Which component needs replacement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, a classroom model doorbell (battery, push button, buzzer, two leads) stops buzzing. You swap in a verified battery (still silent), return the original battery, swap in a verified push button (buzzer rings clearly!). Which component needs replacement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-find-circuit-fault-show", title: "Isolate a bad part: show what you know",
     skillId: S_aivoEngineering4FindCircuitFault, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-find-circuit-fault","rubric-cards","help-cards"],
@@ -554,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Inspect this troubleshooting table for a four-part lamp circuit (one planted fault): Step 1, swap Cell → OFF; Step 2, swap Switch → OFF; Step 3, swap Lamp → ON; Step 4, not needed. Which statement summarizes the fault diagnosis accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect this troubleshooting table for a four-part lamp circuit (one planted fault): Step 1, swap Cell → OFF; Step 2, swap Switch → OFF; Step 3, swap Lamp → ON; Step 4, not needed. Which statement summarizes the fault diagnosis accurately? Answer with a single key word, number, tap, or card choice.",
-    "Inspect this troubleshooting table for a four-part lamp circuit (one planted fault): Step 1, swap Cell → OFF; Step 2, swap Switch → OFF; Step 3, swap Lamp → ON; Step 4, not needed. Which statement summarizes the fault diagnosis accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a non-working low-voltage lamp loop with one planted fault, verified known-good spare parts (cell, bulb, switch, two wires), and a single-swap troubleshooting log on the desk, inspect this troubleshooting table for a four-part lamp circuit (one planted fault): Step 1, swap Cell → OFF; Step 2, swap Switch → OFF; Step 3, swap Lamp → ON; Step 4, not needed. Which statement summarizes the fault diagnosis accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-instruction", title: "Share a load across two rope sections: worked example",
     skillId: S_aivoEngineering4HalvePullPulley, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley","steps"],
@@ -565,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "A single fixed pulley only changes the direction you pull, so lifting an 8-newton basket still takes about 8 newtons of force. Rigging a single movable pulley changes the game: tie one end of the rope to a fixed overhead anchor, loop the rope underneath a movable pulley clipped directly to the basket, and pull upward on the free end with a spring scale. Because TWO vertical rope sections now hold up the basket together, each section shares half the weight—cutting the ideal lifting pull to one-half (4.0 N), while real readings sit slightly higher (like 4.3 N) due to pulley weight and axle friction. Follow the worked example step by step; replay or pause any part before continuing.",
     "A single fixed pulley only changes the direction you pull, so lifting an 8-newton basket still takes about 8 newtons of force. Rigging a single movable pulley changes the game: tie one end of the rope to a fixed overhead anchor, loop the rope underneath a movable pulley clipped directly to the basket, and pull upward on the free end with a spring scale. Because TWO vertical rope sections now hold up the basket together, each section shares half the weight—cutting the ideal lifting pull to one-half (4.0 N), while real readings sit slightly higher (like 4.3 N) due to pulley weight and axle friction. Listen or read along; use a key word, tap, or card when ready.",
-    "A single fixed pulley only changes the direction you pull, so lifting an 8-newton basket still takes about 8 newtons of force. Rigging a single movable pulley changes the game: tie one end of the rope to a fixed overhead anchor, loop the rope underneath a movable pulley clipped directly to the basket, and pull upward on the free end with a spring scale. Because TWO vertical rope sections now hold up the basket together, each section shares half the weight—cutting the ideal lifting pull to one-half (4.0 N), while real readings sit slightly higher (like 4.3 N) due to pulley weight and axle friction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale mirroring the lesson board while reading aloud; no response is required yet. Say: A single fixed pulley only changes the direction you pull, so lifting an 8-newton basket still takes about 8 newtons of force. Rigging a single movable pulley changes the game: tie one end of the rope to a fixed overhead anchor, loop the rope underneath a movable pulley clipped directly to the basket, and pull upward on the free end with a spring scale. Because TWO vertical rope sections now hold up the basket together, each section shares half the weight—cutting the ideal lifting pull to one-half (4.0 N), while real readings sit slightly higher (like 4.3 N) due to pulley weight and axle friction.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-guided", title: "Share a load across two rope sections: guided practice",
     skillId: S_aivoEngineering4HalvePullPulley, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley","steps"],
@@ -577,10 +496,8 @@ const activities: Activity[] = [
   }, [
     "A weighted basket reads 8.0 N when lifted straight upward on a spring scale. You rig it on a single movable pulley supported by two vertical rope sections—one tied to the fixed overhead hook and one held by your spring scale. What is the ideal pulling force on the spring scale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A weighted basket reads 8.0 N when lifted straight upward on a spring scale. You rig it on a single movable pulley supported by two vertical rope sections—one tied to the fixed overhead hook and one held by your spring scale. What is the ideal pulling force on the spring scale? Answer with a single key word, number, tap, or card choice.",
-    "A weighted basket reads 8.0 N when lifted straight upward on a spring scale. You rig it on a single movable pulley supported by two vertical rope sections—one tied to the fixed overhead hook and one held by your spring scale. What is the ideal pulling force on the spring scale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, a weighted basket reads 8.0 N when lifted straight upward on a spring scale. You rig it on a single movable pulley supported by two vertical rope sections—one tied to the fixed overhead hook and one held by your spring scale. What is the ideal pulling force on the spring scale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-independent", title: "Share a load across two rope sections: independent check",
     skillId: S_aivoEngineering4HalvePullPulley, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley"],
@@ -589,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Your lab team lifts a 6.0 N basket directly (reading 6.0 N) and then with a single movable pulley supported by two rope sections (reading 3.2 N). Why is the measured reading 3.2 N slightly higher than the ideal half of 3.0 N? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your lab team lifts a 6.0 N basket directly (reading 6.0 N) and then with a single movable pulley supported by two rope sections (reading 3.2 N). Why is the measured reading 3.2 N slightly higher than the ideal half of 3.0 N? Answer with a single key word, number, tap, or card choice.",
-    "Your lab team lifts a 6.0 N basket directly (reading 6.0 N) and then with a single movable pulley supported by two rope sections (reading 3.2 N). Why is the measured reading 3.2 N slightly higher than the ideal half of 3.0 N? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, your lab team lifts a 6.0 N basket directly (reading 6.0 N) and then with a single movable pulley supported by two rope sections (reading 3.2 N). Why is the measured reading 3.2 N slightly higher than the ideal half of 3.0 N? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-match", title: "Share a load across two rope sections: sort and match",
     skillId: S_aivoEngineering4HalvePullPulley, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley"],
@@ -606,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Match each pulley rigging detail to its mechanical effect on lifting a 10 N load. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pulley rigging detail to its mechanical effect on lifting a 10 N load. Tap, slide, or name each matching pair.",
-    "Match each pulley rigging detail to its mechanical effect on lifting a 10 N load. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, match each pulley rigging detail to its mechanical effect on lifting a 10 N load. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-check", title: "Share a load across two rope sections: formative check",
     skillId: S_aivoEngineering4HalvePullPulley, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley","rubric-cards"],
@@ -618,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "A student ties the movable pulley rope to a fixed hook, passes it under the pulley carrying a 12 N crate, and measures a steady upward pull of 6.4 N. How does the observed ratio compare with the ideal one-half (0.50)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student ties the movable pulley rope to a fixed hook, passes it under the pulley carrying a 12 N crate, and measures a steady upward pull of 6.4 N. How does the observed ratio compare with the ideal one-half (0.50)? Answer with a single key word, number, tap, or card choice.",
-    "A student ties the movable pulley rope to a fixed hook, passes it under the pulley carrying a 12 N crate, and measures a steady upward pull of 6.4 N. How does the observed ratio compare with the ideal one-half (0.50)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, a student ties the movable pulley rope to a fixed hook, passes it under the pulley carrying a 12 N crate, and measures a steady upward pull of 6.4 N. How does the observed ratio compare with the ideal one-half (0.50)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-reteach", title: "Share a load across two rope sections: another way in",
     skillId: S_aivoEngineering4HalvePullPulley, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley","steps"],
@@ -629,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "Imagine carrying a heavy picnic cooler with a partner: if you lift the cooler alone, your arm holds all 10 newtons. When you and a friend each grab one handle, you only hold 5 newtons and your friend holds the other 5 newtons! A single movable pulley works the exact same way—the fixed overhead hook acts like your strong friend holding up half the basket on the left rope section, leaving your spring scale to pull only the other half on the right rope section. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine carrying a heavy picnic cooler with a partner: if you lift the cooler alone, your arm holds all 10 newtons. When you and a friend each grab one handle, you only hold 5 newtons and your friend holds the other 5 newtons! A single movable pulley works the exact same way—the fixed overhead hook acts like your strong friend holding up half the basket on the left rope section, leaving your spring scale to pull only the other half on the right rope section. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine carrying a heavy picnic cooler with a partner: if you lift the cooler alone, your arm holds all 10 newtons. When you and a friend each grab one handle, you only hold 5 newtons and your friend holds the other 5 newtons! A single movable pulley works the exact same way—the fixed overhead hook acts like your strong friend holding up half the basket on the left rope section, leaving your spring scale to pull only the other half on the right rope section. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine carrying a heavy picnic cooler with a partner: if you lift the cooler alone, your arm holds all 10 newtons. When you and a friend each grab one handle, you only hold 5 newtons and your friend holds the other 5 newtons! A single movable pulley works the exact same way—the fixed overhead hook acts like your strong friend holding up half the basket on the left rope section, leaving your spring scale to pull only the other half on the right rope section.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-transfer", title: "Share a load across two rope sections: hoisting a theater backdrop sandbag",
     skillId: S_aivoEngineering4HalvePullPulley, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -642,10 +551,8 @@ const activities: Activity[] = [
   }, [
     "Stagehands need to raise a 20 N counterweight bag gently up to a storage hook using a single movable pulley anchored at one end to a sturdy beam. Roughly how much steady upward force will the stagehand pull on the free rope end? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stagehands need to raise a 20 N counterweight bag gently up to a storage hook using a single movable pulley anchored at one end to a sturdy beam. Roughly how much steady upward force will the stagehand pull on the free rope end? Answer with a single key word, number, tap, or card choice.",
-    "Stagehands need to raise a 20 N counterweight bag gently up to a storage hook using a single movable pulley anchored at one end to a sturdy beam. Roughly how much steady upward force will the stagehand pull on the free rope end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, stagehands need to raise a 20 N counterweight bag gently up to a storage hook using a single movable pulley anchored at one end to a sturdy beam. Roughly how much steady upward force will the stagehand pull on the free rope end? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-halve-pull-pulley-show", title: "Share a load across two rope sections: show what you know",
     skillId: S_aivoEngineering4HalvePullPulley, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-halve-pull-pulley","rubric-cards","help-cards"],
@@ -655,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "Compare two fair trials for the same mass: Direct vertical lift = 10.0 N; Single movable pulley with two supporting rope sections = 5.2 N. Which engineering conclusion accurately interprets this ratio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two fair trials for the same mass: Direct vertical lift = 10.0 N; Single movable pulley with two supporting rope sections = 5.2 N. Which engineering conclusion accurately interprets this ratio? Answer with a single key word, number, tap, or card choice.",
-    "Compare two fair trials for the same mass: Direct vertical lift = 10.0 N; Single movable pulley with two supporting rope sections = 5.2 N. Which engineering conclusion accurately interprets this ratio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sturdy overhead support bar with fixed anchor hook, one single movable pulley wheel, smooth braided cord, an 8 N hooked basket load, and a calibrated spring scale on the desk, compare two fair trials for the same mass: Direct vertical lift = 10.0 N; Single movable pulley with two supporting rope sections = 5.2 N. Which engineering conclusion accurately interprets this ratio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-instruction", title: "Measure what a diagonal brace adds: worked example",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain","steps"],
@@ -666,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "A four-sided square frame with pinned corners can rack sideways into a flat diamond under a surprisingly tiny push because its four corner angles can change without changing any stick length. Adding a single diagonal brace locks the square into two rigid triangles—and a triangle's shape cannot change unless a stick actually stretches or buckles! To measure that bracing gain fairly, clamp the bottom bar of two otherwise identical frames to the desk, pull sideways on the top corner with a spring scale, and compare how many newtons it takes to bend each frame to the exact same 2-centimeter sideways deflection. Follow the worked example step by step; replay or pause any part before continuing.",
     "A four-sided square frame with pinned corners can rack sideways into a flat diamond under a surprisingly tiny push because its four corner angles can change without changing any stick length. Adding a single diagonal brace locks the square into two rigid triangles—and a triangle's shape cannot change unless a stick actually stretches or buckles! To measure that bracing gain fairly, clamp the bottom bar of two otherwise identical frames to the desk, pull sideways on the top corner with a spring scale, and compare how many newtons it takes to bend each frame to the exact same 2-centimeter sideways deflection. Listen or read along; use a key word, tap, or card when ready.",
-    "A four-sided square frame with pinned corners can rack sideways into a flat diamond under a surprisingly tiny push because its four corner angles can change without changing any stick length. Adding a single diagonal brace locks the square into two rigid triangles—and a triangle's shape cannot change unless a stick actually stretches or buckles! To measure that bracing gain fairly, clamp the bottom bar of two otherwise identical frames to the desk, pull sideways on the top corner with a spring scale, and compare how many newtons it takes to bend each frame to the exact same 2-centimeter sideways deflection. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler mirroring the lesson board while reading aloud; no response is required yet. Say: A four-sided square frame with pinned corners can rack sideways into a flat diamond under a surprisingly tiny push because its four corner angles can change without changing any stick length. Adding a single diagonal brace locks the square into two rigid triangles—and a triangle's shape cannot change unless a stick actually stretches or buckles! To measure that bracing gain fairly, clamp the bottom bar of two otherwise identical frames to the desk, pull sideways on the top corner with a spring scale, and compare how many newtons it takes to bend each frame to the exact same 2-centimeter sideways deflection.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-guided", title: "Measure what a diagonal brace adds: guided practice",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain","steps"],
@@ -678,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "You anchor two matched square frames along their bottom edges—Frame A open and Frame B split into two triangles by one diagonal craft stick—and pull sideways at the top corner until each shifts 2 cm horizontally. Which frame requires the greater horizontal force? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You anchor two matched square frames along their bottom edges—Frame A open and Frame B split into two triangles by one diagonal craft stick—and pull sideways at the top corner until each shifts 2 cm horizontally. Which frame requires the greater horizontal force? Answer with a single key word, number, tap, or card choice.",
-    "You anchor two matched square frames along their bottom edges—Frame A open and Frame B split into two triangles by one diagonal craft stick—and pull sideways at the top corner until each shifts 2 cm horizontally. Which frame requires the greater horizontal force? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, you anchor two matched square frames along their bottom edges—Frame A open and Frame B split into two triangles by one diagonal craft stick—and pull sideways at the top corner until each shifts 2 cm horizontally. Which frame requires the greater horizontal force? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-independent", title: "Measure what a diagonal brace adds: independent check",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain"],
@@ -690,10 +591,8 @@ const activities: Activity[] = [
   }, [
     "In a matched sideways deflection test, an unbraced square frame shifts 2 cm sideways under a 2.5 N pull, while an identical square frame with one diagonal brace takes 11.5 N to reach that exact same 2 cm deflection. How much extra horizontal load did the diagonal brace add? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a matched sideways deflection test, an unbraced square frame shifts 2 cm sideways under a 2.5 N pull, while an identical square frame with one diagonal brace takes 11.5 N to reach that exact same 2 cm deflection. How much extra horizontal load did the diagonal brace add? Answer with a single key word, number, tap, or card choice.",
-    "In a matched sideways deflection test, an unbraced square frame shifts 2 cm sideways under a 2.5 N pull, while an identical square frame with one diagonal brace takes 11.5 N to reach that exact same 2 cm deflection. How much extra horizontal load did the diagonal brace add? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, in a matched sideways deflection test, an unbraced square frame shifts 2 cm sideways under a 2.5 N pull, while an identical square frame with one diagonal brace takes 11.5 N to reach that exact same 2 cm deflection. How much extra horizontal load did the diagonal brace add? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-match", title: "Measure what a diagonal brace adds: sort and match",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain"],
@@ -707,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural frame test detail to whether it belongs to the controlled fair-test setup or the measured bracing outcome. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural frame test detail to whether it belongs to the controlled fair-test setup or the measured bracing outcome. Tap, slide, or name each matching pair.",
-    "Match each structural frame test detail to whether it belongs to the controlled fair-test setup or the measured bracing outcome. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, match each structural frame test detail to whether it belongs to the controlled fair-test setup or the measured bracing outcome. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-check", title: "Measure what a diagonal brace adds: formative check",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain","rubric-cards"],
@@ -719,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Why does dividing a pinned square frame with a single diagonal strut stop it from leaning sideways easily? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does dividing a pinned square frame with a single diagonal strut stop it from leaning sideways easily? Answer with a single key word, number, tap, or card choice.",
-    "Why does dividing a pinned square frame with a single diagonal strut stop it from leaning sideways easily? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, why does dividing a pinned square frame with a single diagonal strut stop it from leaning sideways easily? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-reteach", title: "Measure what a diagonal brace adds: another way in",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain","steps"],
@@ -730,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Hold four straws linked with loose pins in a square and nudge the top corner gently—it folds right down into a flat pancake because nothing stops opposite corners from moving closer together or farther apart. Now pin just one fifth straw diagonally from the bottom-left corner to the top-right corner. That single diagonal straw turns your wobbly square into two locked triangles: to lean right, that diagonal would have to stretch longer; to lean left, it would have to crush shorter! That geometric lock is why bridges, tall radio towers, and wooden fence gates all use diagonal braces. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hold four straws linked with loose pins in a square and nudge the top corner gently—it folds right down into a flat pancake because nothing stops opposite corners from moving closer together or farther apart. Now pin just one fifth straw diagonally from the bottom-left corner to the top-right corner. That single diagonal straw turns your wobbly square into two locked triangles: to lean right, that diagonal would have to stretch longer; to lean left, it would have to crush shorter! That geometric lock is why bridges, tall radio towers, and wooden fence gates all use diagonal braces. Listen or read along; use a key word, tap, or card when ready.",
-    "Hold four straws linked with loose pins in a square and nudge the top corner gently—it folds right down into a flat pancake because nothing stops opposite corners from moving closer together or farther apart. Now pin just one fifth straw diagonally from the bottom-left corner to the top-right corner. That single diagonal straw turns your wobbly square into two locked triangles: to lean right, that diagonal would have to stretch longer; to lean left, it would have to crush shorter! That geometric lock is why bridges, tall radio towers, and wooden fence gates all use diagonal braces. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler mirroring the lesson board while reading aloud; no response is required yet. Say: Hold four straws linked with loose pins in a square and nudge the top corner gently—it folds right down into a flat pancake because nothing stops opposite corners from moving closer together or farther apart. Now pin just one fifth straw diagonally from the bottom-left corner to the top-right corner. That single diagonal straw turns your wobbly square into two locked triangles: to lean right, that diagonal would have to stretch longer; to lean left, it would have to crush shorter! That geometric lock is why bridges, tall radio towers, and wooden fence gates all use diagonal braces.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-transfer", title: "Measure what a diagonal brace adds: stabilizing a sagging wooden backyard gate",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -743,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular wooden garden gate keeps drooping down at its outer latch corner until it scrapes the gravel path. What single wooden board should the homeowner screw across the back of the rectangular frame to stop the sag? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular wooden garden gate keeps drooping down at its outer latch corner until it scrapes the gravel path. What single wooden board should the homeowner screw across the back of the rectangular frame to stop the sag? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular wooden garden gate keeps drooping down at its outer latch corner until it scrapes the gravel path. What single wooden board should the homeowner screw across the back of the rectangular frame to stop the sag? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, a rectangular wooden garden gate keeps drooping down at its outer latch corner until it scrapes the gravel path. What single wooden board should the homeowner screw across the back of the rectangular frame to stop the sag? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-measure-bracing-gain-show", title: "Measure what a diagonal brace adds: show what you know",
     skillId: S_aivoEngineering4MeasureBracingGain, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-measure-bracing-gain","rubric-cards","help-cards"],
@@ -756,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Review this matched horizontal load log (target sideways deflection = 1.5 cm for both identical 20 cm frames): Unbraced Square = 3 N; Diagonal-Braced Square = 12 N. Which engineering report states the bracing gain accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review this matched horizontal load log (target sideways deflection = 1.5 cm for both identical 20 cm frames): Unbraced Square = 3 N; Diagonal-Braced Square = 12 N. Which engineering report states the bracing gain accurately? Answer with a single key word, number, tap, or card choice.",
-    "Review this matched horizontal load log (target sideways deflection = 1.5 cm for both identical 20 cm frames): Unbraced Square = 3 N; Diagonal-Braced Square = 12 N. Which engineering report states the bracing gain accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two matched square craft-stick frames (one unbraced, one with a diagonal strut), corner brass fasteners, a desktop anchor clamp, a horizontal spring scale, and a deflection ruler on the desk, review this matched horizontal load log (target sideways deflection = 1.5 cm for both identical 20 cm frames): Unbraced Square = 3 N; Diagonal-Braced Square = 12 N. Which engineering report states the bracing gain accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-instruction", title: "Trade straw length for standing height: worked example",
     skillId: S_aivoEngineering4TallestStrawTower, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower","steps"],
@@ -767,10 +656,8 @@ const activities: Activity[] = [
   }, [
     "Engineering optimization means getting the highest performance while obeying strict material limits. In the freestanding straw-tower challenge, your design must stand on its own on the desk without touching any walls, using NO MORE than 20 straws and 100 centimeters of tape. Every straw is a trade-off: pouring 15 straws into a giant flat base leaves almost nothing to climb upward, while putting all 20 straws end to end creates a skinny pole that topples immediately. Checking both material limits first and then measuring upright height under the same desk setup identifies the true winning layout. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineering optimization means getting the highest performance while obeying strict material limits. In the freestanding straw-tower challenge, your design must stand on its own on the desk without touching any walls, using NO MORE than 20 straws and 100 centimeters of tape. Every straw is a trade-off: pouring 15 straws into a giant flat base leaves almost nothing to climb upward, while putting all 20 straws end to end creates a skinny pole that topples immediately. Checking both material limits first and then measuring upright height under the same desk setup identifies the true winning layout. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineering optimization means getting the highest performance while obeying strict material limits. In the freestanding straw-tower challenge, your design must stand on its own on the desk without touching any walls, using NO MORE than 20 straws and 100 centimeters of tape. Every straw is a trade-off: pouring 15 straws into a giant flat base leaves almost nothing to climb upward, while putting all 20 straws end to end creates a skinny pole that topples immediately. Checking both material limits first and then measuring upright height under the same desk setup identifies the true winning layout. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk mirroring the lesson board while reading aloud; no response is required yet. Say: Engineering optimization means getting the highest performance while obeying strict material limits. In the freestanding straw-tower challenge, your design must stand on its own on the desk without touching any walls, using NO MORE than 20 straws and 100 centimeters of tape. Every straw is a trade-off: pouring 15 straws into a giant flat base leaves almost nothing to climb upward, while putting all 20 straws end to end creates a skinny pole that topples immediately. Checking both material limits first and then measuring upright height under the same desk setup identifies the true winning layout.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-guided", title: "Trade straw length for standing height: guided practice",
     skillId: S_aivoEngineering4TallestStrawTower, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower","steps"],
@@ -779,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Your team compares two freestanding tower layouts built under the strict 20-straw and 100-centimeter tape limit. Layout A stands 78 cm tall using 19 straws and 95 cm of tape. Layout B stands 92 cm tall using 22 straws and 98 cm of tape. Which layout wins the engineering challenge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your team compares two freestanding tower layouts built under the strict 20-straw and 100-centimeter tape limit. Layout A stands 78 cm tall using 19 straws and 95 cm of tape. Layout B stands 92 cm tall using 22 straws and 98 cm of tape. Which layout wins the engineering challenge? Answer with a single key word, number, tap, or card choice.",
-    "Your team compares two freestanding tower layouts built under the strict 20-straw and 100-centimeter tape limit. Layout A stands 78 cm tall using 19 straws and 95 cm of tape. Layout B stands 92 cm tall using 22 straws and 98 cm of tape. Which layout wins the engineering challenge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, your team compares two freestanding tower layouts built under the strict 20-straw and 100-centimeter tape limit. Layout A stands 78 cm tall using 19 straws and 95 cm of tape. Layout B stands 92 cm tall using 22 straws and 98 cm of tape. Which layout wins the engineering challenge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-independent", title: "Trade straw length for standing height: independent check",
     skillId: S_aivoEngineering4TallestStrawTower, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower"],
@@ -791,10 +676,8 @@ const activities: Activity[] = [
   }, [
     "During Prototype 1, a team uses 14 of their 20 straws in a heavy bottom box and reaches only 45 cm tall. For Prototype 2, how can they trade straws between the base and upper levels to gain standing height without tipping over? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Prototype 1, a team uses 14 of their 20 straws in a heavy bottom box and reaches only 45 cm tall. For Prototype 2, how can they trade straws between the base and upper levels to gain standing height without tipping over? Answer with a single key word, number, tap, or card choice.",
-    "During Prototype 1, a team uses 14 of their 20 straws in a heavy bottom box and reaches only 45 cm tall. For Prototype 2, how can they trade straws between the base and upper levels to gain standing height without tipping over? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, during Prototype 1, a team uses 14 of their 20 straws in a heavy bottom box and reaches only 45 cm tall. For Prototype 2, how can they trade straws between the base and upper levels to gain standing height without tipping over? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-match", title: "Trade straw length for standing height: sort and match",
     skillId: S_aivoEngineering4TallestStrawTower, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower"],
@@ -808,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "Sort each straw-tower entry by whether it passes all challenge constraints or violates a constraint. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each straw-tower entry by whether it passes all challenge constraints or violates a constraint. Tap, slide, or name each matching pair.",
-    "Sort each straw-tower entry by whether it passes all challenge constraints or violates a constraint. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, sort each straw-tower entry by whether it passes all challenge constraints or violates a constraint. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-check", title: "Trade straw length for standing height: formative check",
     skillId: S_aivoEngineering4TallestStrawTower, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower","rubric-cards"],
@@ -820,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "When comparing the standing height of Layout 1 and Layout 2 fairly, why must you measure both towers vertically from the flat desk to the highest unsupported point after stepping hands back? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When comparing the standing height of Layout 1 and Layout 2 fairly, why must you measure both towers vertically from the flat desk to the highest unsupported point after stepping hands back? Answer with a single key word, number, tap, or card choice.",
-    "When comparing the standing height of Layout 1 and Layout 2 fairly, why must you measure both towers vertically from the flat desk to the highest unsupported point after stepping hands back? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, when comparing the standing height of Layout 1 and Layout 2 fairly, why must you measure both towers vertically from the flat desk to the highest unsupported point after stepping hands back? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-reteach", title: "Trade straw length for standing height: another way in",
     skillId: S_aivoEngineering4TallestStrawTower, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower","steps"],
@@ -831,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Think of your 20 straws and 100 cm of tape like a strict building budget. Step 1 is always a quick audit: count every straw (<= 20), check total tape used (<= 100 cm), and confirm the tower stands freely with hands off. Step 2 is balancing the height-versus-stability trade-off: a compact triangular tripod base uses fewer straws than a chunky square base, freeing extra straws to taper upward cleanly like the Eiffel Tower. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your 20 straws and 100 cm of tape like a strict building budget. Step 1 is always a quick audit: count every straw (<= 20), check total tape used (<= 100 cm), and confirm the tower stands freely with hands off. Step 2 is balancing the height-versus-stability trade-off: a compact triangular tripod base uses fewer straws than a chunky square base, freeing extra straws to taper upward cleanly like the Eiffel Tower. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your 20 straws and 100 cm of tape like a strict building budget. Step 1 is always a quick audit: count every straw (<= 20), check total tape used (<= 100 cm), and confirm the tower stands freely with hands off. Step 2 is balancing the height-versus-stability trade-off: a compact triangular tripod base uses fewer straws than a chunky square base, freeing extra straws to taper upward cleanly like the Eiffel Tower. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your 20 straws and 100 cm of tape like a strict building budget. Step 1 is always a quick audit: count every straw (<= 20), check total tape used (<= 100 cm), and confirm the tower stands freely with hands off. Step 2 is balancing the height-versus-stability trade-off: a compact triangular tripod base uses fewer straws than a chunky square base, freeing extra straws to taper upward cleanly like the Eiffel Tower.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-transfer", title: "Trade straw length for standing height: evaluating radio-mast tower models",
     skillId: S_aivoEngineering4TallestStrawTower, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -844,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "A design contest requires freestanding cardboard antenna masts built from at most 12 strips and 60 cm of glue tape. Model X is 68 cm tall (12 strips, 55 cm tape, stands steadily); Model Y is 75 cm tall (12 strips, 58 cm tape, leans over unless propped by a ruler); Model Z is 64 cm tall (11 strips, 50 cm tape, stands steadily). Which model wins? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A design contest requires freestanding cardboard antenna masts built from at most 12 strips and 60 cm of glue tape. Model X is 68 cm tall (12 strips, 55 cm tape, stands steadily); Model Y is 75 cm tall (12 strips, 58 cm tape, leans over unless propped by a ruler); Model Z is 64 cm tall (11 strips, 50 cm tape, stands steadily). Which model wins? Answer with a single key word, number, tap, or card choice.",
-    "A design contest requires freestanding cardboard antenna masts built from at most 12 strips and 60 cm of glue tape. Model X is 68 cm tall (12 strips, 55 cm tape, stands steadily); Model Y is 75 cm tall (12 strips, 58 cm tape, leans over unless propped by a ruler); Model Z is 64 cm tall (11 strips, 50 cm tape, stands steadily). Which model wins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, a design contest requires freestanding cardboard antenna masts built from at most 12 strips and 60 cm of glue tape. Model X is 68 cm tall (12 strips, 55 cm tape, stands steadily); Model Y is 75 cm tall (12 strips, 58 cm tape, leans over unless propped by a ruler); Model Z is 64 cm tall (11 strips, 50 cm tape, stands steadily). Which model wins? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-tallest-straw-tower-show", title: "Trade straw length for standing height: show what you know",
     skillId: S_aivoEngineering4TallestStrawTower, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-tallest-straw-tower","rubric-cards","help-cards"],
@@ -857,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Inspect three tower audits (limits: <= 20 straws, <= 100 cm tape, freestanding on desk): Tower 1 = 20 straws, 96 cm tape, 84 cm upright and steady; Tower 2 = 20 straws, 108 cm tape, 91 cm upright and steady; Tower 3 = 17 straws, 85 cm tape, 71 cm upright and steady. Which tower should the team select as the best compliant layout? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect three tower audits (limits: <= 20 straws, <= 100 cm tape, freestanding on desk): Tower 1 = 20 straws, 96 cm tape, 84 cm upright and steady; Tower 2 = 20 straws, 108 cm tape, 91 cm upright and steady; Tower 3 = 17 straws, 85 cm tape, 71 cm upright and steady. Which tower should the team select as the best compliant layout? Answer with a single key word, number, tap, or card choice.",
-    "Inspect three tower audits (limits: <= 20 straws, <= 100 cm tape, freestanding on desk): Tower 1 = 20 straws, 96 cm tape, 84 cm upright and steady; Tower 2 = 20 straws, 108 cm tape, 91 cm upright and steady; Tower 3 = 17 straws, 85 cm tape, 71 cm upright and steady. Which tower should the team select as the best compliant layout? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20 drinking straws, 100 centimeters of measured masking tape, scissors, and a vertical meter stick on a flat desk on the desk, inspect three tower audits (limits: <= 20 straws, <= 100 cm tape, freestanding on desk): Tower 1 = 20 straws, 96 cm tape, 84 cm upright and steady; Tower 2 = 20 straws, 108 cm tape, 91 cm upright and steady; Tower 3 = 17 straws, 85 cm tape, 71 cm upright and steady. Which tower should the team select as the best compliant layout? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-instruction", title: "Trace the slope in a screw: worked example",
     skillId: S_aivoEngineering4WrapRampScrew, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw","steps"],
@@ -868,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "At first glance, a twisting metal screw looks nothing like a straight wooden ramp—yet a simple paper model proves they are the exact same geometry! Cut a paper right triangle, trace its long slanted edge (the ramp slope) with a bold colored marker, tape the triangle's vertical edge tightly along a wooden dowel, and wind the paper smoothly around the dowel. That straight colored ramp edge winds upward into a continuous spiral helix that matches the raised ridges—called threads—wrapped around every bolt, wood screw, and jar lid. Follow the worked example step by step; replay or pause any part before continuing.",
     "At first glance, a twisting metal screw looks nothing like a straight wooden ramp—yet a simple paper model proves they are the exact same geometry! Cut a paper right triangle, trace its long slanted edge (the ramp slope) with a bold colored marker, tape the triangle's vertical edge tightly along a wooden dowel, and wind the paper smoothly around the dowel. That straight colored ramp edge winds upward into a continuous spiral helix that matches the raised ridges—called threads—wrapped around every bolt, wood screw, and jar lid. Listen or read along; use a key word, tap, or card when ready.",
-    "At first glance, a twisting metal screw looks nothing like a straight wooden ramp—yet a simple paper model proves they are the exact same geometry! Cut a paper right triangle, trace its long slanted edge (the ramp slope) with a bold colored marker, tape the triangle's vertical edge tightly along a wooden dowel, and wind the paper smoothly around the dowel. That straight colored ramp edge winds upward into a continuous spiral helix that matches the raised ridges—called threads—wrapped around every bolt, wood screw, and jar lid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: At first glance, a twisting metal screw looks nothing like a straight wooden ramp—yet a simple paper model proves they are the exact same geometry! Cut a paper right triangle, trace its long slanted edge (the ramp slope) with a bold colored marker, tape the triangle's vertical edge tightly along a wooden dowel, and wind the paper smoothly around the dowel. That straight colored ramp edge winds upward into a continuous spiral helix that matches the raised ridges—called threads—wrapped around every bolt, wood screw, and jar lid.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-guided", title: "Trace the slope in a screw: guided practice",
     skillId: S_aivoEngineering4WrapRampScrew, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw","steps"],
@@ -880,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "You color the slanted hypotenuse edge of a paper right triangle bright red, tape its vertical side along a round pencil, and roll the paper snugly around the pencil. What shape does the red sloped line form on the outside of the pencil? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You color the slanted hypotenuse edge of a paper right triangle bright red, tape its vertical side along a round pencil, and roll the paper snugly around the pencil. What shape does the red sloped line form on the outside of the pencil? Answer with a single key word, number, tap, or card choice.",
-    "You color the slanted hypotenuse edge of a paper right triangle bright red, tape its vertical side along a round pencil, and roll the paper snugly around the pencil. What shape does the red sloped line form on the outside of the pencil? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, you color the slanted hypotenuse edge of a paper right triangle bright red, tape its vertical side along a round pencil, and roll the paper snugly around the pencil. What shape does the red sloped line form on the outside of the pencil? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-independent", title: "Trace the slope in a screw: independent check",
     skillId: S_aivoEngineering4WrapRampScrew, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw"],
@@ -892,10 +761,8 @@ const activities: Activity[] = [
   }, [
     "A student builds two paper-wrapped dowel models reaching the exact same vertical height (6 cm): Triangle A has a short, steep ramp (10 cm base), while Triangle B has a long, gentle ramp (20 cm base). When wrapped around matching dowels, how do Triangle B's spiral threads compare to Triangle A's? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds two paper-wrapped dowel models reaching the exact same vertical height (6 cm): Triangle A has a short, steep ramp (10 cm base), while Triangle B has a long, gentle ramp (20 cm base). When wrapped around matching dowels, how do Triangle B's spiral threads compare to Triangle A's? Answer with a single key word, number, tap, or card choice.",
-    "A student builds two paper-wrapped dowel models reaching the exact same vertical height (6 cm): Triangle A has a short, steep ramp (10 cm base), while Triangle B has a long, gentle ramp (20 cm base). When wrapped around matching dowels, how do Triangle B's spiral threads compare to Triangle A's? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, a student builds two paper-wrapped dowel models reaching the exact same vertical height (6 cm): Triangle A has a short, steep ramp (10 cm base), while Triangle B has a long, gentle ramp (20 cm base). When wrapped around matching dowels, how do Triangle B's spiral threads compare to Triangle A's? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-match", title: "Trace the slope in a screw: sort and match",
     skillId: S_aivoEngineering4WrapRampScrew, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw"],
@@ -909,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature of the wrapped paper-triangle model to the corresponding part on a real metal screw. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature of the wrapped paper-triangle model to the corresponding part on a real metal screw. Tap, slide, or name each matching pair.",
-    "Match each feature of the wrapped paper-triangle model to the corresponding part on a real metal screw. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, match each feature of the wrapped paper-triangle model to the corresponding part on a real metal screw. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-check", title: "Trace the slope in a screw: formative check",
     skillId: S_aivoEngineering4WrapRampScrew, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw","rubric-cards"],
@@ -921,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Why does turning a fine-threaded wood screw (wrapped from a longer, gentler ramp) take less twisting effort per turn than turning a steep, coarse-threaded screw? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does turning a fine-threaded wood screw (wrapped from a longer, gentler ramp) take less twisting effort per turn than turning a steep, coarse-threaded screw? Answer with a single key word, number, tap, or card choice.",
-    "Why does turning a fine-threaded wood screw (wrapped from a longer, gentler ramp) take less twisting effort per turn than turning a steep, coarse-threaded screw? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, why does turning a fine-threaded wood screw (wrapped from a longer, gentler ramp) take less twisting effort per turn than turning a steep, coarse-threaded screw? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-reteach", title: "Trace the slope in a screw: another way in",
     skillId: S_aivoEngineering4WrapRampScrew, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw","steps"],
@@ -932,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "Picture a winding mountain road spiraling smoothly around a tall cone-shaped hill so cars do not have to climb straight up a cliff. If you could unpeel that spiral road off the mountain and lay it flat on a table, it would simply be a long, straight inclined plane! Winding your marked paper right triangle around a pencil runs that movie in reverse: you start with a flat inclined plane and curl its colored slope into the continuous rising helix of a screw. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a winding mountain road spiraling smoothly around a tall cone-shaped hill so cars do not have to climb straight up a cliff. If you could unpeel that spiral road off the mountain and lay it flat on a table, it would simply be a long, straight inclined plane! Winding your marked paper right triangle around a pencil runs that movie in reverse: you start with a flat inclined plane and curl its colored slope into the continuous rising helix of a screw. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a winding mountain road spiraling smoothly around a tall cone-shaped hill so cars do not have to climb straight up a cliff. If you could unpeel that spiral road off the mountain and lay it flat on a table, it would simply be a long, straight inclined plane! Winding your marked paper right triangle around a pencil runs that movie in reverse: you start with a flat inclined plane and curl its colored slope into the continuous rising helix of a screw. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a winding mountain road spiraling smoothly around a tall cone-shaped hill so cars do not have to climb straight up a cliff. If you could unpeel that spiral road off the mountain and lay it flat on a table, it would simply be a long, straight inclined plane! Winding your marked paper right triangle around a pencil runs that movie in reverse: you start with a flat inclined plane and curl its colored slope into the continuous rising helix of a screw.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-transfer", title: "Trace the slope in a screw: tightening a woodworking C-clamp",
     skillId: S_aivoEngineering4WrapRampScrew, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g4-transfer","band:3-5"],
@@ -945,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "A carpenter twists the handle of a metal C-clamp to press two glued oak boards tightly together, watching the threaded shaft advance slowly with every full turn. How does the screw thread multiply the carpenter's grip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A carpenter twists the handle of a metal C-clamp to press two glued oak boards tightly together, watching the threaded shaft advance slowly with every full turn. How does the screw thread multiply the carpenter's grip? Answer with a single key word, number, tap, or card choice.",
-    "A carpenter twists the handle of a metal C-clamp to press two glued oak boards tightly together, watching the threaded shaft advance slowly with every full turn. How does the screw thread multiply the carpenter's grip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, a carpenter twists the handle of a metal C-clamp to press two glued oak boards tightly together, watching the threaded shaft advance slowly with every full turn. How does the screw thread multiply the carpenter's grip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
-  remActivity({
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g4-aivo-engineering-4-wrap-ramp-screw-show", title: "Trace the slope in a screw: show what you know",
     skillId: S_aivoEngineering4WrapRampScrew, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-4-wrap-ramp-screw","rubric-cards","help-cards"],
@@ -958,9 +817,7 @@ const activities: Activity[] = [
   }, [
     "Two paper triangles have the exact same 5 cm vertical height, and their sloped edges are highlighted in blue before wrapping around matching pencils: Model 1 wraps 3 full turns up the 5 cm height; Model 2 wraps 6 full turns up the 5 cm height. Which conclusion links the paper model to real screw geometry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two paper triangles have the exact same 5 cm vertical height, and their sloped edges are highlighted in blue before wrapping around matching pencils: Model 1 wraps 3 full turns up the 5 cm height; Model 2 wraps 6 full turns up the 5 cm height. Which conclusion links the paper model to real screw geometry? Answer with a single key word, number, tap, or card choice.",
-    "Two paper triangles have the exact same 5 cm vertical height, and their sloped edges are highlighted in blue before wrapping around matching pencils: Model 1 wraps 3 full turns up the 5 cm height; Model 2 wraps 6 full turns up the 5 cm height. Which conclusion links the paper model to real screw geometry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper right-triangle cutouts (steep and gentle slopes), bold felt markers, wooden pencils or dowels, masking tape, and metal screw-thread diagrams on the desk, two paper triangles have the exact same 5 cm vertical height, and their sloped edges are highlighted in blue before wrapping around matching pencils: Model 1 wraps 3 full turns up the 5 cm height; Model 2 wraps 6 full turns up the 5 cm height. Which conclusion links the paper model to real screw geometry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g4"),
+  ], "3-5", "stem-engineering-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -980,7 +837,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 4 · Skill Lessons · Fall 2026", "3-5", "a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers); a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight; one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 4 · Skill Lessons · Fall 2026", "3-5", "a 30-centimeter wooden ruler bar, a triangular fulcrum prism, a 200-gram hooked mass, a spring scale, and real-tool diagram cards (pry bar, wheelbarrow, tweezers); a symmetric 40-centimeter wooden strip bridge, two equal end support blocks, a fixed vertical millimeter ruler stand, and one 500-gram test weight; one 1.5-volt battery holder, two matched low-voltage mini-bulbs in sockets, insulated alligator leads, and a power disconnect switch", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

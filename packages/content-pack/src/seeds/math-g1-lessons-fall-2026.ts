@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 18 skill(s) in `k12w1-math-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -69,8 +68,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-1-oa-d-8", "Find the missing number in an equation", "Math · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Find the missing number in an equation: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-instruction", title: "Sort shapes by what really defines them: watch and learn",
     skillId: S_ccssMath1GA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-1","steps"],
@@ -78,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "Every flat shape has defining attributes that truly make it that shape, like being completely closed and having a set number of straight sides or square corners. Other features, like color, size, or which way a card is turned, are non-defining because they can change without changing the shape itself. Build a closed shape with three craft sticks and turn it sideways — it is still a triangle! One step at a time: we look at one example first, then review the key idea together.",
     "Every flat shape has defining attributes that truly make it that shape, like being completely closed and having a set number of straight sides or square corners. Other features, like color, size, or which way a card is turned, are non-defining because they can change without changing the shape itself. Build a closed shape with three craft sticks and turn it sideways — it is still a triangle! Watch and listen; tap, point, or say one word when ready.",
-    "Every flat shape has defining attributes that truly make it that shape, like being completely closed and having a set number of straight sides or square corners. Other features, like color, size, or which way a card is turned, are non-defining because they can change without changing the shape itself. Build a closed shape with three craft sticks and turn it sideways — it is still a triangle! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real cardboard shape cards, craft sticks, and a sorting mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Every flat shape has defining attributes that truly make it that shape, like being completely closed and having a set number of straight sides or square corners. Other features, like color, size, or which way a card is turned, are non-defining because they can change without changing the shape itself. Build a closed shape with three craft sticks and turn it sideways — it is still a triangle!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-guided", title: "Sort shapes by what really defines them: try it together",
     skillId: S_ccssMath1GA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-1","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Look at a tall yellow triangle turned sideways and a tiny blue triangle sitting flat. Which feature really makes both of them triangles? Take your time; one step at a time with read-aloud available.",
     "Look at a tall yellow triangle turned sideways and a tiny blue triangle sitting flat. Which feature really makes both of them triangles? Point, tap, or say one word to answer.",
-    "Look at a tall yellow triangle turned sideways and a tiny blue triangle sitting flat. Which feature really makes both of them triangles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, look at a tall yellow triangle turned sideways and a tiny blue triangle sitting flat. Which feature really makes both of them triangles? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-independent", title: "Sort shapes by what really defines them: your turn",
     skillId: S_ccssMath1GA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-1"],
@@ -102,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "Sam uses four craft sticks to build a rectangle, yet he leaves a wide opening between two stick ends. What must Sam fix so his build is a true four-sided shape? Take your time; one step at a time with read-aloud available.",
     "Sam uses four craft sticks to build a rectangle, yet he leaves a wide opening between two stick ends. What must Sam fix so his build is a true four-sided shape? Point, tap, or say one word to answer.",
-    "Sam uses four craft sticks to build a rectangle, yet he leaves a wide opening between two stick ends. What must Sam fix so his build is a true four-sided shape? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, sam uses four craft sticks to build a rectangle, yet he leaves a wide opening between two stick ends. What must Sam fix so his build is a true four-sided shape? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-match", title: "Sort shapes by what really defines them: sort and match",
     skillId: S_ccssMath1GA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-1"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature of a shape card to whether it defines the shape or does not define it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each feature of a shape card to whether it defines the shape or does not define it. Point, tap, or slide each card to its partner.",
-    "Match each feature of a shape card to whether it defines the shape or does not define it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, match each feature of a shape card to whether it defines the shape or does not define it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-check", title: "Sort shapes by what really defines them: quick check",
     skillId: S_ccssMath1GA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-1","rubric-cards"],
@@ -131,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "Three cards lie on the table: a tiny purple rectangle, a giant green rectangle turned tall, and an open four-stick gate. Which cards belong in the rectangle basket? Take your time; one step at a time with read-aloud available.",
     "Three cards lie on the table: a tiny purple rectangle, a giant green rectangle turned tall, and an open four-stick gate. Which cards belong in the rectangle basket? Point, tap, or say one word to answer.",
-    "Three cards lie on the table: a tiny purple rectangle, a giant green rectangle turned tall, and an open four-stick gate. Which cards belong in the rectangle basket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, three cards lie on the table: a tiny purple rectangle, a giant green rectangle turned tall, and an open four-stick gate. Which cards belong in the rectangle basket? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-reteach", title: "Sort shapes by what really defines them: another way in",
     skillId: S_ccssMath1GA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-1","steps"],
@@ -142,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Trace your finger all the way around a wooden triangle block from start to finish without lifting it — there are no open doors! Count its three straight sides out loud: one, two, three. Now spin the block upside down and set a larger triangle next to it. Color, size, and direction can all shift, while being closed with three straight sides always stays the same. One step at a time: we look at one example first, then review the key idea together.",
     "Trace your finger all the way around a wooden triangle block from start to finish without lifting it — there are no open doors! Count its three straight sides out loud: one, two, three. Now spin the block upside down and set a larger triangle next to it. Color, size, and direction can all shift, while being closed with three straight sides always stays the same. Watch and listen; tap, point, or say one word when ready.",
-    "Trace your finger all the way around a wooden triangle block from start to finish without lifting it — there are no open doors! Count its three straight sides out loud: one, two, three. Now spin the block upside down and set a larger triangle next to it. Color, size, and direction can all shift, while being closed with three straight sides always stays the same. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real cardboard shape cards, craft sticks, and a sorting mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Trace your finger all the way around a wooden triangle block from start to finish without lifting it — there are no open doors! Count its three straight sides out loud: one, two, three. Now spin the block upside down and set a larger triangle next to it. Color, size, and direction can all shift, while being closed with three straight sides always stays the same.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-transfer", title: "Sort shapes by what really defines them: in the art corner",
     skillId: S_ccssMath1GA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -155,10 +144,8 @@ const activities: Activity[] = [
   }, [
     "Mia cuts paper pennants for a classroom banner. Each pennant must be closed with exactly four straight sides and four square corners. Which paper piece fits her rule? Take your time; one step at a time with read-aloud available.",
     "Mia cuts paper pennants for a classroom banner. Each pennant must be closed with exactly four straight sides and four square corners. Which paper piece fits her rule? Point, tap, or say one word to answer.",
-    "Mia cuts paper pennants for a classroom banner. Each pennant must be closed with exactly four straight sides and four square corners. Which paper piece fits her rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, mia cuts paper pennants for a classroom banner. Each pennant must be closed with exactly four straight sides and four square corners. Which paper piece fits her rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-1-show", title: "Sort shapes by what really defines them: show what you know",
     skillId: S_ccssMath1GA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-1","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "Which description names ONLY defining attributes of a square? Take your time; one step at a time with read-aloud available.",
     "Which description names ONLY defining attributes of a square? Point, tap, or say one word to answer.",
-    "Which description names ONLY defining attributes of a square? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real cardboard shape cards, craft sticks, and a sorting mat on the table, which description names ONLY defining attributes of a square? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-instruction", title: "Make halves and fourths of shapes: watch and learn",
     skillId: S_ccssMath1GA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-3","steps"],
@@ -179,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "When you fold a paper circle or rectangle right down the middle so both parts match evenly, you create two equal shares called halves. Fold it cleanly one more time and you create four equal shares called fourths, or quarters. Put one half beside one fourth of an identical paper circle and look closely: cutting the same whole into more equal shares always makes each single share smaller! One step at a time: we look at one example first, then review the key idea together.",
     "When you fold a paper circle or rectangle right down the middle so both parts match evenly, you create two equal shares called halves. Fold it cleanly one more time and you create four equal shares called fourths, or quarters. Put one half beside one fourth of an identical paper circle and look closely: cutting the same whole into more equal shares always makes each single share smaller! Watch and listen; tap, point, or say one word when ready.",
-    "When you fold a paper circle or rectangle right down the middle so both parts match evenly, you create two equal shares called halves. Fold it cleanly one more time and you create four equal shares called fourths, or quarters. Put one half beside one fourth of an identical paper circle and look closely: cutting the same whole into more equal shares always makes each single share smaller! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real paper circles, paper rectangles, and colored fraction tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: When you fold a paper circle or rectangle right down the middle so both parts match evenly, you create two equal shares called halves. Fold it cleanly one more time and you create four equal shares called fourths, or quarters. Put one half beside one fourth of an identical paper circle and look closely: cutting the same whole into more equal shares always makes each single share smaller!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-guided", title: "Make halves and fourths of shapes: try it together",
     skillId: S_ccssMath1GA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-3","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "You fold a paper square down the middle so both parts line up edge to edge. What are these two equal shares called? Take your time; one step at a time with read-aloud available.",
     "You fold a paper square down the middle so both parts line up edge to edge. What are these two equal shares called? Point, tap, or say one word to answer.",
-    "You fold a paper square down the middle so both parts line up edge to edge. What are these two equal shares called? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, you fold a paper square down the middle so both parts line up edge to edge. What are these two equal shares called? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-independent", title: "Make halves and fourths of shapes: your turn",
     skillId: S_ccssMath1GA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-3"],
@@ -203,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "Leo cuts a round paper waffle straight across and then straight up and down so all four pieces match in size. What is the name for one of those pieces? Take your time; one step at a time with read-aloud available.",
     "Leo cuts a round paper waffle straight across and then straight up and down so all four pieces match in size. What is the name for one of those pieces? Point, tap, or say one word to answer.",
-    "Leo cuts a round paper waffle straight across and then straight up and down so all four pieces match in size. What is the name for one of those pieces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, leo cuts a round paper waffle straight across and then straight up and down so all four pieces match in size. What is the name for one of those pieces? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-match", title: "Make halves and fourths of shapes: sort and match",
     skillId: S_ccssMath1GA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-3"],
@@ -220,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Match each shape-cutting description to the equal-share name that fits it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each shape-cutting description to the equal-share name that fits it. Point, tap, or slide each card to its partner.",
-    "Match each shape-cutting description to the equal-share name that fits it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, match each shape-cutting description to the equal-share name that fits it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-check", title: "Make halves and fourths of shapes: quick check",
     skillId: S_ccssMath1GA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-3","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Two paper granola bars are the exact same size. Bar A is cut into two equal halves, and Bar B is cut into four equal fourths. Which bar has smaller pieces? Take your time; one step at a time with read-aloud available.",
     "Two paper granola bars are the exact same size. Bar A is cut into two equal halves, and Bar B is cut into four equal fourths. Which bar has smaller pieces? Point, tap, or say one word to answer.",
-    "Two paper granola bars are the exact same size. Bar A is cut into two equal halves, and Bar B is cut into four equal fourths. Which bar has smaller pieces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, two paper granola bars are the exact same size. Bar A is cut into two equal halves, and Bar B is cut into four equal fourths. Which bar has smaller pieces? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-reteach", title: "Make halves and fourths of shapes: another way in",
     skillId: S_ccssMath1GA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-g-a-3","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Place two matching paper circles side by side on your mat. Fold the first circle once to show two large halves. Fold the second circle twice to show four fourths. Lay one fourth directly on top of one half — you can see room for a second fourth right beside it! Cutting one whole into more equal shares always makes each individual piece smaller. One step at a time: we look at one example first, then review the key idea together.",
     "Place two matching paper circles side by side on your mat. Fold the first circle once to show two large halves. Fold the second circle twice to show four fourths. Lay one fourth directly on top of one half — you can see room for a second fourth right beside it! Cutting one whole into more equal shares always makes each individual piece smaller. Watch and listen; tap, point, or say one word when ready.",
-    "Place two matching paper circles side by side on your mat. Fold the first circle once to show two large halves. Fold the second circle twice to show four fourths. Lay one fourth directly on top of one half — you can see room for a second fourth right beside it! Cutting one whole into more equal shares always makes each individual piece smaller. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real paper circles, paper rectangles, and colored fraction tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Place two matching paper circles side by side on your mat. Fold the first circle once to show two large halves. Fold the second circle twice to show four fourths. Lay one fourth directly on top of one half — you can see room for a second fourth right beside it! Cutting one whole into more equal shares always makes each individual piece smaller.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-transfer", title: "Make halves and fourths of shapes: at the snack table",
     skillId: S_ccssMath1GA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -256,10 +229,8 @@ const activities: Activity[] = [
   }, [
     "Four friends want to share one rectangular cheese sandwich fairly so every person gets an equal piece. How should they slice the sandwich? Take your time; one step at a time with read-aloud available.",
     "Four friends want to share one rectangular cheese sandwich fairly so every person gets an equal piece. How should they slice the sandwich? Point, tap, or say one word to answer.",
-    "Four friends want to share one rectangular cheese sandwich fairly so every person gets an equal piece. How should they slice the sandwich? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, four friends want to share one rectangular cheese sandwich fairly so every person gets an equal piece. How should they slice the sandwich? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-g-a-3-show", title: "Make halves and fourths of shapes: show what you know",
     skillId: S_ccssMath1GA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-g-a-3","rubric-cards","help-cards"],
@@ -269,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "Ava cuts a round pizza into two equal shares for two people, while Ben cuts an identical round pizza into four equal shares for four people. Who gets a bigger single slice? Take your time; one step at a time with read-aloud available.",
     "Ava cuts a round pizza into two equal shares for two people, while Ben cuts an identical round pizza into four equal shares for four people. Who gets a bigger single slice? Point, tap, or say one word to answer.",
-    "Ava cuts a round pizza into two equal shares for two people, while Ben cuts an identical round pizza into four equal shares for four people. Who gets a bigger single slice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real paper circles, paper rectangles, and colored fraction tiles on the table, ava cuts a round pizza into two equal shares for two people, while Ben cuts an identical round pizza into four equal shares for four people. Who gets a bigger single slice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-instruction", title: "Order lengths and compare through a third object: watch and learn",
     skillId: S_ccssMath1MdA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-1","steps"],
@@ -280,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "To order three objects by length, line up one end of all three items right along the same starting edge so the comparison is fair. Sometimes two items cannot be placed side by side, like a tall shelf and a hallway mat. Then use a third helper object, such as a strip of yarn: if the shelf is longer than the yarn, and the yarn is longer than the mat, then the shelf is longer than the mat! One step at a time: we look at one example first, then review the key idea together.",
     "To order three objects by length, line up one end of all three items right along the same starting edge so the comparison is fair. Sometimes two items cannot be placed side by side, like a tall shelf and a hallway mat. Then use a third helper object, such as a strip of yarn: if the shelf is longer than the yarn, and the yarn is longer than the mat, then the shelf is longer than the mat! Watch and listen; tap, point, or say one word when ready.",
-    "To order three objects by length, line up one end of all three items right along the same starting edge so the comparison is fair. Sometimes two items cannot be placed side by side, like a tall shelf and a hallway mat. Then use a third helper object, such as a strip of yarn: if the shelf is longer than the yarn, and the yarn is longer than the mat, then the shelf is longer than the mat! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn mirroring the board while reading aloud one step at a time; no response required yet. Say: To order three objects by length, line up one end of all three items right along the same starting edge so the comparison is fair. Sometimes two items cannot be placed side by side, like a tall shelf and a hallway mat. Then use a third helper object, such as a strip of yarn: if the shelf is longer than the yarn, and the yarn is longer than the mat, then the shelf is longer than the mat!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-guided", title: "Order lengths and compare through a third object: try it together",
     skillId: S_ccssMath1MdA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-1","steps"],
@@ -292,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "A paper clip, a crayon, and a paintbrush are lined up at the left edge of a mat. The paper clip stops earliest and the paintbrush reaches farthest. Which list orders them from shortest to longest? Take your time; one step at a time with read-aloud available.",
     "A paper clip, a crayon, and a paintbrush are lined up at the left edge of a mat. The paper clip stops earliest and the paintbrush reaches farthest. Which list orders them from shortest to longest? Point, tap, or say one word to answer.",
-    "A paper clip, a crayon, and a paintbrush are lined up at the left edge of a mat. The paper clip stops earliest and the paintbrush reaches farthest. Which list orders them from shortest to longest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, a paper clip, a crayon, and a paintbrush are lined up at the left edge of a mat. The paper clip stops earliest and the paintbrush reaches farthest. Which list orders them from shortest to longest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-independent", title: "Order lengths and compare through a third object: your turn",
     skillId: S_ccssMath1MdA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-1"],
@@ -304,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Three ribbons line up evenly on the desk. The blue ribbon reaches farthest, the yellow ribbon stops soonest, and the red ribbon falls between them. Which list runs from longest to shortest? Take your time; one step at a time with read-aloud available.",
     "Three ribbons line up evenly on the desk. The blue ribbon reaches farthest, the yellow ribbon stops soonest, and the red ribbon falls between them. Which list runs from longest to shortest? Point, tap, or say one word to answer.",
-    "Three ribbons line up evenly on the desk. The blue ribbon reaches farthest, the yellow ribbon stops soonest, and the red ribbon falls between them. Which list runs from longest to shortest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, three ribbons line up evenly on the desk. The blue ribbon reaches farthest, the yellow ribbon stops soonest, and the red ribbon falls between them. Which list runs from longest to shortest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-match", title: "Order lengths and compare through a third object: sort and match",
     skillId: S_ccssMath1MdA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-1"],
@@ -321,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Use the helper object in each clue to match the clue with the true length conclusion. Match one pair at a time; I can read each card aloud as often as you need.",
     "Use the helper object in each clue to match the clue with the true length conclusion. Point, tap, or slide each card to its partner.",
-    "Use the helper object in each clue to match the clue with the true length conclusion. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, use the helper object in each clue to match the clue with the true length conclusion. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-check", title: "Order lengths and compare through a third object: quick check",
     skillId: S_ccssMath1MdA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-1","rubric-cards"],
@@ -333,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "A classroom cubby cannot be carried next to a reading bench. Kai cuts a string to compare them. The cubby is longer than the string, and the reading bench is shorter than the string. Which one is longer? Take your time; one step at a time with read-aloud available.",
     "A classroom cubby cannot be carried next to a reading bench. Kai cuts a string to compare them. The cubby is longer than the string, and the reading bench is shorter than the string. Which one is longer? Point, tap, or say one word to answer.",
-    "A classroom cubby cannot be carried next to a reading bench. Kai cuts a string to compare them. The cubby is longer than the string, and the reading bench is shorter than the string. Which one is longer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, a classroom cubby cannot be carried next to a reading bench. Kai cuts a string to compare them. The cubby is longer than the string, and the reading bench is shorter than the string. Which one is longer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-reteach", title: "Order lengths and compare through a third object: another way in",
     skillId: S_ccssMath1MdA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-1","steps"],
@@ -344,10 +303,8 @@ const activities: Activity[] = [
   }, [
     "Draw a bold vertical starting line on a sheet of paper and touch the left ends of a spoon, a straw, and a pencil right onto that line so you can compare them cleanly. When two objects stay in different parts of the room, carry one piece of yarn between them. Mark whether each item is longer or shorter than the yarn, then place the yarn right in the middle of your mental lineup. One step at a time: we look at one example first, then review the key idea together.",
     "Draw a bold vertical starting line on a sheet of paper and touch the left ends of a spoon, a straw, and a pencil right onto that line so you can compare them cleanly. When two objects stay in different parts of the room, carry one piece of yarn between them. Mark whether each item is longer or shorter than the yarn, then place the yarn right in the middle of your mental lineup. Watch and listen; tap, point, or say one word when ready.",
-    "Draw a bold vertical starting line on a sheet of paper and touch the left ends of a spoon, a straw, and a pencil right onto that line so you can compare them cleanly. When two objects stay in different parts of the room, carry one piece of yarn between them. Mark whether each item is longer or shorter than the yarn, then place the yarn right in the middle of your mental lineup. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn mirroring the board while reading aloud one step at a time; no response required yet. Say: Draw a bold vertical starting line on a sheet of paper and touch the left ends of a spoon, a straw, and a pencil right onto that line so you can compare them cleanly. When two objects stay in different parts of the room, carry one piece of yarn between them. Mark whether each item is longer or shorter than the yarn, then place the yarn right in the middle of your mental lineup.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-transfer", title: "Order lengths and compare through a third object: in the block center",
     skillId: S_ccssMath1MdA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -357,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Maya checks whether a wooden bridge will fit inside a storage bin across the room by holding a craft stick next to each. The bin is longer than the stick, and the bridge is shorter than the stick. What does Maya discover? Take your time; one step at a time with read-aloud available.",
     "Maya checks whether a wooden bridge will fit inside a storage bin across the room by holding a craft stick next to each. The bin is longer than the stick, and the bridge is shorter than the stick. What does Maya discover? Point, tap, or say one word to answer.",
-    "Maya checks whether a wooden bridge will fit inside a storage bin across the room by holding a craft stick next to each. The bin is longer than the stick, and the bridge is shorter than the stick. What does Maya discover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, maya checks whether a wooden bridge will fit inside a storage bin across the room by holding a craft stick next to each. The bin is longer than the stick, and the bridge is shorter than the stick. What does Maya discover? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-1-show", title: "Order lengths and compare through a third object: show what you know",
     skillId: S_ccssMath1MdA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-1","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "Eli compares a fern leaf and a pinecone with a purple straw. The fern leaf is longer than the purple straw, and the pinecone is shorter than the purple straw. Which order runs from shortest to longest? Take your time; one step at a time with read-aloud available.",
     "Eli compares a fern leaf and a pinecone with a purple straw. The fern leaf is longer than the purple straw, and the pinecone is shorter than the purple straw. Which order runs from shortest to longest? Point, tap, or say one word to answer.",
-    "Eli compares a fern leaf and a pinecone with a purple straw. The fern leaf is longer than the purple straw, and the pinecone is shorter than the purple straw. Which order runs from shortest to longest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn on the table, eli compares a fern leaf and a pinecone with a purple straw. The fern leaf is longer than the purple straw, and the pinecone is shorter than the purple straw. Which order runs from shortest to longest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-instruction", title: "Measure length with repeated units: watch and learn",
     skillId: S_ccssMath1MdA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-2","steps"],
@@ -381,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "To measure length accurately with repeated units like cubes or paper clips, follow three clear habits. First, choose units that are all the exact same size. Second, start flush with one edge of the object and finish flush with the far edge. Third, set the units in a straight row touching end to end with zero gaps and zero overlaps, then count how many whole units fit. One step at a time: we look at one example first, then review the key idea together.",
     "To measure length accurately with repeated units like cubes or paper clips, follow three clear habits. First, choose units that are all the exact same size. Second, start flush with one edge of the object and finish flush with the far edge. Third, set the units in a straight row touching end to end with zero gaps and zero overlaps, then count how many whole units fit. Watch and listen; tap, point, or say one word when ready.",
-    "To measure length accurately with repeated units like cubes or paper clips, follow three clear habits. First, choose units that are all the exact same size. Second, start flush with one edge of the object and finish flush with the far edge. Third, set the units in a straight row touching end to end with zero gaps and zero overlaps, then count how many whole units fit. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real linking cubes, identical paper clips, and a basket of classroom tools mirroring the board while reading aloud one step at a time; no response required yet. Say: To measure length accurately with repeated units like cubes or paper clips, follow three clear habits. First, choose units that are all the exact same size. Second, start flush with one edge of the object and finish flush with the far edge. Third, set the units in a straight row touching end to end with zero gaps and zero overlaps, then count how many whole units fit.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-guided", title: "Measure length with repeated units: try it together",
     skillId: S_ccssMath1MdA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-2","steps"],
@@ -393,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Noah lays 6 identical linking cubes along a glue stick from bottom edge to top cap with no gaps and no overlaps. How long is the glue stick? Take your time; one step at a time with read-aloud available.",
     "Noah lays 6 identical linking cubes along a glue stick from bottom edge to top cap with no gaps and no overlaps. How long is the glue stick? Point, tap, or say one word to answer.",
-    "Noah lays 6 identical linking cubes along a glue stick from bottom edge to top cap with no gaps and no overlaps. How long is the glue stick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, noah lays 6 identical linking cubes along a glue stick from bottom edge to top cap with no gaps and no overlaps. How long is the glue stick? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-independent", title: "Measure length with repeated units: your turn",
     skillId: S_ccssMath1MdA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-2"],
@@ -405,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Zoe measures her pencil with paper clips, yet leaves wide open spaces between clips so only 4 clips fit. Why does 4 clips not tell the pencil's true length? Take your time; one step at a time with read-aloud available.",
     "Zoe measures her pencil with paper clips, yet leaves wide open spaces between clips so only 4 clips fit. Why does 4 clips not tell the pencil's true length? Point, tap, or say one word to answer.",
-    "Zoe measures her pencil with paper clips, yet leaves wide open spaces between clips so only 4 clips fit. Why does 4 clips not tell the pencil's true length? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, zoe measures her pencil with paper clips, yet leaves wide open spaces between clips so only 4 clips fit. Why does 4 clips not tell the pencil's true length? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-match", title: "Measure length with repeated units: sort and match",
     skillId: S_ccssMath1MdA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-2"],
@@ -422,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "Match each student's measuring setup to the measuring feedback that helps most. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each student's measuring setup to the measuring feedback that helps most. Point, tap, or slide each card to its partner.",
-    "Match each student's measuring setup to the measuring feedback that helps most. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, match each student's measuring setup to the measuring feedback that helps most. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-check", title: "Measure length with repeated units: quick check",
     skillId: S_ccssMath1MdA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-2","rubric-cards"],
@@ -434,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Dev measures a bookmark with square tiles, yet he starts one tile inside the left edge and overlaps two tiles near the middle. How should Dev fix his measurement? Take your time; one step at a time with read-aloud available.",
     "Dev measures a bookmark with square tiles, yet he starts one tile inside the left edge and overlaps two tiles near the middle. How should Dev fix his measurement? Point, tap, or say one word to answer.",
-    "Dev measures a bookmark with square tiles, yet he starts one tile inside the left edge and overlaps two tiles near the middle. How should Dev fix his measurement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, dev measures a bookmark with square tiles, yet he starts one tile inside the left edge and overlaps two tiles near the middle. How should Dev fix his measurement? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-reteach", title: "Measure length with repeated units: another way in",
     skillId: S_ccssMath1MdA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-a-2","steps"],
@@ -445,10 +388,8 @@ const activities: Activity[] = [
   }, [
     "Imagine your linking cubes are train cars linked tightly along a straight track. If two cars drift apart, a gap breaks the track. If one car climbs on top of another, an overlap squishes the track. Hook same-size cube cars neatly from the very start of your notebook edge to the very end, and tap each car once as you count. One step at a time: we look at one example first, then review the key idea together.",
     "Imagine your linking cubes are train cars linked tightly along a straight track. If two cars drift apart, a gap breaks the track. If one car climbs on top of another, an overlap squishes the track. Hook same-size cube cars neatly from the very start of your notebook edge to the very end, and tap each car once as you count. Watch and listen; tap, point, or say one word when ready.",
-    "Imagine your linking cubes are train cars linked tightly along a straight track. If two cars drift apart, a gap breaks the track. If one car climbs on top of another, an overlap squishes the track. Hook same-size cube cars neatly from the very start of your notebook edge to the very end, and tap each car once as you count. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real linking cubes, identical paper clips, and a basket of classroom tools mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine your linking cubes are train cars linked tightly along a straight track. If two cars drift apart, a gap breaks the track. If one car climbs on top of another, an overlap squishes the track. Hook same-size cube cars neatly from the very start of your notebook edge to the very end, and tap each car once as you count.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-transfer", title: "Measure length with repeated units: at the science table",
     skillId: S_ccssMath1MdA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -458,10 +399,8 @@ const activities: Activity[] = [
   }, [
     "Priya measures a bean sprout using identical wooden beads laid end to end from soil to leaf tip with zero gaps. She lays 5 beads and adds 3 more beads to reach the tip. How long is the sprout? Take your time; one step at a time with read-aloud available.",
     "Priya measures a bean sprout using identical wooden beads laid end to end from soil to leaf tip with zero gaps. She lays 5 beads and adds 3 more beads to reach the tip. How long is the sprout? Point, tap, or say one word to answer.",
-    "Priya measures a bean sprout using identical wooden beads laid end to end from soil to leaf tip with zero gaps. She lays 5 beads and adds 3 more beads to reach the tip. How long is the sprout? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, priya measures a bean sprout using identical wooden beads laid end to end from soil to leaf tip with zero gaps. She lays 5 beads and adds 3 more beads to reach the tip. How long is the sprout? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-a-2-show", title: "Measure length with repeated units: show what you know",
     skillId: S_ccssMath1MdA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-a-2","rubric-cards","help-cards"],
@@ -471,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Three friends measure the same crayon with identical centimeter cubes. Amir places 9 cubes end to end cleanly. Bea leaves spaces and counts 7 cubes. Carl overlaps cubes and counts 11 cubes. Whose count is accurate? Take your time; one step at a time with read-aloud available.",
     "Three friends measure the same crayon with identical centimeter cubes. Amir places 9 cubes end to end cleanly. Bea leaves spaces and counts 7 cubes. Carl overlaps cubes and counts 11 cubes. Whose count is accurate? Point, tap, or say one word to answer.",
-    "Three friends measure the same crayon with identical centimeter cubes. Amir places 9 cubes end to end cleanly. Bea leaves spaces and counts 7 cubes. Carl overlaps cubes and counts 11 cubes. Whose count is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real linking cubes, identical paper clips, and a basket of classroom tools on the table, three friends measure the same crayon with identical centimeter cubes. Amir places 9 cubes end to end cleanly. Bea leaves spaces and counts 7 cubes. Carl overlaps cubes and counts 11 cubes. Whose count is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-instruction", title: "Ask and answer questions about sorted data: watch and learn",
     skillId: S_ccssMath1MdC4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-c-4","steps"],
@@ -482,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Sorting objects or votes into up to three categories on a chart lets us see counts clearly right away. After tallying each group, we can answer three helpful questions: how many belong in a single group, how many belong in all groups together, and how many more or fewer one group holds than another by comparing their counts side by side. One step at a time: we look at one example first, then review the key idea together.",
     "Sorting objects or votes into up to three categories on a chart lets us see counts clearly right away. After tallying each group, we can answer three helpful questions: how many belong in a single group, how many belong in all groups together, and how many more or fewer one group holds than another by comparing their counts side by side. Watch and listen; tap, point, or say one word when ready.",
-    "Sorting objects or votes into up to three categories on a chart lets us see counts clearly right away. After tallying each group, we can answer three helpful questions: how many belong in a single group, how many belong in all groups together, and how many more or fewer one group holds than another by comparing their counts side by side. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tally cards, connecting cubes, and a three-category data mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Sorting objects or votes into up to three categories on a chart lets us see counts clearly right away. After tallying each group, we can answer three helpful questions: how many belong in a single group, how many belong in all groups together, and how many more or fewer one group holds than another by comparing their counts side by side.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-guided", title: "Ask and answer questions about sorted data: try it together",
     skillId: S_ccssMath1MdC4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-c-4","steps"],
@@ -494,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "A class fruit-snack chart shows 6 votes for apples, 4 votes for bananas, and 3 votes for pears. How many children voted in all? Take your time; one step at a time with read-aloud available.",
     "A class fruit-snack chart shows 6 votes for apples, 4 votes for bananas, and 3 votes for pears. How many children voted in all? Point, tap, or say one word to answer.",
-    "A class fruit-snack chart shows 6 votes for apples, 4 votes for bananas, and 3 votes for pears. How many children voted in all? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, a class fruit-snack chart shows 6 votes for apples, 4 votes for bananas, and 3 votes for pears. How many children voted in all? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-independent", title: "Ask and answer questions about sorted data: your turn",
     skillId: S_ccssMath1MdC4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-c-4"],
@@ -506,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "A tally chart of pets at home shows 8 dogs, 5 cats, and 2 fish. How many more dogs than cats appear on the chart? Take your time; one step at a time with read-aloud available.",
     "A tally chart of pets at home shows 8 dogs, 5 cats, and 2 fish. How many more dogs than cats appear on the chart? Point, tap, or say one word to answer.",
-    "A tally chart of pets at home shows 8 dogs, 5 cats, and 2 fish. How many more dogs than cats appear on the chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, a tally chart of pets at home shows 8 dogs, 5 cats, and 2 fish. How many more dogs than cats appear on the chart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-match", title: "Ask and answer questions about sorted data: sort and match",
     skillId: S_ccssMath1MdC4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-c-4"],
@@ -523,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "Use this garden bug tally (7 ladybugs, 4 ants, 6 bees) to match each data question with its answer. Match one pair at a time; I can read each card aloud as often as you need.",
     "Use this garden bug tally (7 ladybugs, 4 ants, 6 bees) to match each data question with its answer. Point, tap, or slide each card to its partner.",
-    "Use this garden bug tally (7 ladybugs, 4 ants, 6 bees) to match each data question with its answer. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, use this garden bug tally (7 ladybugs, 4 ants, 6 bees) to match each data question with its answer. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-check", title: "Ask and answer questions about sorted data: quick check",
     skillId: S_ccssMath1MdC4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-c-4","rubric-cards"],
@@ -535,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "On a rainy-day choice chart, 9 children picked blocks, 5 picked puzzles, and 4 picked painting. How many fewer children picked painting than blocks? Take your time; one step at a time with read-aloud available.",
     "On a rainy-day choice chart, 9 children picked blocks, 5 picked puzzles, and 4 picked painting. How many fewer children picked painting than blocks? Point, tap, or say one word to answer.",
-    "On a rainy-day choice chart, 9 children picked blocks, 5 picked puzzles, and 4 picked painting. How many fewer children picked painting than blocks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, on a rainy-day choice chart, 9 children picked blocks, 5 picked puzzles, and 4 picked painting. How many fewer children picked painting than blocks? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-reteach", title: "Ask and answer questions about sorted data: another way in",
     skillId: S_ccssMath1MdC4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-md-c-4","steps"],
@@ -546,10 +473,8 @@ const activities: Activity[] = [
   }, [
     "Snap one connecting-cube tower for each of the three groups on the chart so you can see and touch every count. To find the grand total, count all three towers together. To find how many more or fewer, stand two towers side by side on the desk and count only the extra cubes sticking up above the shorter tower. One step at a time: we look at one example first, then review the key idea together.",
     "Snap one connecting-cube tower for each of the three groups on the chart so you can see and touch every count. To find the grand total, count all three towers together. To find how many more or fewer, stand two towers side by side on the desk and count only the extra cubes sticking up above the shorter tower. Watch and listen; tap, point, or say one word when ready.",
-    "Snap one connecting-cube tower for each of the three groups on the chart so you can see and touch every count. To find the grand total, count all three towers together. To find how many more or fewer, stand two towers side by side on the desk and count only the extra cubes sticking up above the shorter tower. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tally cards, connecting cubes, and a three-category data mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Snap one connecting-cube tower for each of the three groups on the chart so you can see and touch every count. To find the grand total, count all three towers together. To find how many more or fewer, stand two towers side by side on the desk and count only the extra cubes sticking up above the shorter tower.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-transfer", title: "Ask and answer questions about sorted data: in the reading nook",
     skillId: S_ccssMath1MdC4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -559,10 +484,8 @@ const activities: Activity[] = [
   }, [
     "A classroom reading chart lists 5 animal books, 7 space books, and 3 train books read this week. How many more space books than train books did the class read? Take your time; one step at a time with read-aloud available.",
     "A classroom reading chart lists 5 animal books, 7 space books, and 3 train books read this week. How many more space books than train books did the class read? Point, tap, or say one word to answer.",
-    "A classroom reading chart lists 5 animal books, 7 space books, and 3 train books read this week. How many more space books than train books did the class read? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, a classroom reading chart lists 5 animal books, 7 space books, and 3 train books read this week. How many more space books than train books did the class read? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-md-c-4-show", title: "Ask and answer questions about sorted data: show what you know",
     skillId: S_ccssMath1MdC4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-md-c-4","rubric-cards","help-cards"],
@@ -572,10 +495,8 @@ const activities: Activity[] = [
   }, [
     "Students sort craft buttons into three jars: 8 star buttons, 6 round buttons, and 5 heart buttons. Which statement accurately describes the button data? Take your time; one step at a time with read-aloud available.",
     "Students sort craft buttons into three jars: 8 star buttons, 6 round buttons, and 5 heart buttons. Which statement accurately describes the button data? Point, tap, or say one word to answer.",
-    "Students sort craft buttons into three jars: 8 star buttons, 6 round buttons, and 5 heart buttons. Which statement accurately describes the button data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tally cards, connecting cubes, and a three-category data mat on the table, students sort craft buttons into three jars: 8 star buttons, 6 round buttons, and 5 heart buttons. Which statement accurately describes the button data? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-instruction", title: "Count, read, and write numbers to 120: watch and learn",
     skillId: S_ccssMath1NbtA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-a-1","steps"],
@@ -583,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "You can begin counting forward from any number below 120 without going all the way back to 1! Start at 78 and keep moving: 79, 80, 81. Pay special attention when you cross 99 into the hundreds: right after 99 comes 100, then 101, 102, continuing steadily up to 120. Every numeral you read or write stands for an exact count of objects. One step at a time: we look at one example first, then review the key idea together.",
     "You can begin counting forward from any number below 120 without going all the way back to 1! Start at 78 and keep moving: 79, 80, 81. Pay special attention when you cross 99 into the hundreds: right after 99 comes 100, then 101, 102, continuing steadily up to 120. Every numeral you read or write stands for an exact count of objects. Watch and listen; tap, point, or say one word when ready.",
-    "You can begin counting forward from any number below 120 without going all the way back to 1! Start at 78 and keep moving: 79, 80, 81. Pay special attention when you cross 99 into the hundreds: right after 99 comes 100, then 101, 102, continuing steadily up to 120. Every numeral you read or write stands for an exact count of objects. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 mirroring the board while reading aloud one step at a time; no response required yet. Say: You can begin counting forward from any number below 120 without going all the way back to 1! Start at 78 and keep moving: 79, 80, 81. Pay special attention when you cross 99 into the hundreds: right after 99 comes 100, then 101, 102, continuing steadily up to 120. Every numeral you read or write stands for an exact count of objects.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-guided", title: "Count, read, and write numbers to 120: try it together",
     skillId: S_ccssMath1NbtA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-a-1","steps"],
@@ -595,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "Count forward by ones starting at 97 on the 120 chart: 97, 98, 99, ___, 101, 102. Which numeral fills the blank? Take your time; one step at a time with read-aloud available.",
     "Count forward by ones starting at 97 on the 120 chart: 97, 98, 99, ___, 101, 102. Which numeral fills the blank? Point, tap, or say one word to answer.",
-    "Count forward by ones starting at 97 on the 120 chart: 97, 98, 99, ___, 101, 102. Which numeral fills the blank? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, count forward by ones starting at 97 on the 120 chart: 97, 98, 99, ___, 101, 102. Which numeral fills the blank? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-independent", title: "Count, read, and write numbers to 120: your turn",
     skillId: S_ccssMath1NbtA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-a-1"],
@@ -607,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Keep counting forward four steps starting right after 108: 109, 110, 111, ___. Which numeral comes next? Take your time; one step at a time with read-aloud available.",
     "Keep counting forward four steps starting right after 108: 109, 110, 111, ___. Which numeral comes next? Point, tap, or say one word to answer.",
-    "Keep counting forward four steps starting right after 108: 109, 110, 111, ___. Which numeral comes next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, keep counting forward four steps starting right after 108: 109, 110, 111, ___. Which numeral comes next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-match", title: "Count, read, and write numbers to 120: sort and match",
     skillId: S_ccssMath1NbtA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-a-1"],
@@ -624,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Match each forward-counting clue to its exact numeral on the 120 chart. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each forward-counting clue to its exact numeral on the 120 chart. Point, tap, or slide each card to its partner.",
-    "Match each forward-counting clue to its exact numeral on the 120 chart. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, match each forward-counting clue to its exact numeral on the 120 chart. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-check", title: "Count, read, and write numbers to 120: quick check",
     skillId: S_ccssMath1NbtA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-a-1","rubric-cards"],
@@ -636,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "Tessa puts 10 ten-bundles together to make 100 straws, then lays 1 more ten-bundle and 4 loose straws beside them. Which numeral matches her whole set of straws? Take your time; one step at a time with read-aloud available.",
     "Tessa puts 10 ten-bundles together to make 100 straws, then lays 1 more ten-bundle and 4 loose straws beside them. Which numeral matches her whole set of straws? Point, tap, or say one word to answer.",
-    "Tessa puts 10 ten-bundles together to make 100 straws, then lays 1 more ten-bundle and 4 loose straws beside them. Which numeral matches her whole set of straws? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, tessa puts 10 ten-bundles together to make 100 straws, then lays 1 more ten-bundle and 4 loose straws beside them. Which numeral matches her whole set of straws? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-reteach", title: "Count, read, and write numbers to 120: another way in",
     skillId: S_ccssMath1NbtA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-a-1","steps"],
@@ -647,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Set a small counter right on your starting square on the 120 chart and glide it one box right with every number you say or sign. At the end of a decade row like 100 or 110, drop cleanly to the first box on the next line. Look closely at 101 through 109: the middle zero holds the empty tens spot so 104 stays distinct from 14 or 140. One step at a time: we look at one example first, then review the key idea together.",
     "Set a small counter right on your starting square on the 120 chart and glide it one box right with every number you say or sign. At the end of a decade row like 100 or 110, drop cleanly to the first box on the next line. Look closely at 101 through 109: the middle zero holds the empty tens spot so 104 stays distinct from 14 or 140. Watch and listen; tap, point, or say one word when ready.",
-    "Set a small counter right on your starting square on the 120 chart and glide it one box right with every number you say or sign. At the end of a decade row like 100 or 110, drop cleanly to the first box on the next line. Look closely at 101 through 109: the middle zero holds the empty tens spot so 104 stays distinct from 14 or 140. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 mirroring the board while reading aloud one step at a time; no response required yet. Say: Set a small counter right on your starting square on the 120 chart and glide it one box right with every number you say or sign. At the end of a decade row like 100 or 110, drop cleanly to the first box on the next line. Look closely at 101 through 109: the middle zero holds the empty tens spot so 104 stays distinct from 14 or 140.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-transfer", title: "Count, read, and write numbers to 120: at the sticker station",
     skillId: S_ccssMath1NbtA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -660,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "A class reward chart already holds 106 gold stars. Omar adds 5 more stars, counting forward one by one from 106. How many stars are on the chart now? Take your time; one step at a time with read-aloud available.",
     "A class reward chart already holds 106 gold stars. Omar adds 5 more stars, counting forward one by one from 106. How many stars are on the chart now? Point, tap, or say one word to answer.",
-    "A class reward chart already holds 106 gold stars. Omar adds 5 more stars, counting forward one by one from 106. How many stars are on the chart now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, a class reward chart already holds 106 gold stars. Omar adds 5 more stars, counting forward one by one from 106. How many stars are on the chart now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-a-1-show", title: "Count, read, and write numbers to 120: show what you know",
     skillId: S_ccssMath1NbtA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-a-1","rubric-cards","help-cards"],
@@ -673,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Which list counts forward accurately by ones from 115 to 120? Take your time; one step at a time with read-aloud available.",
     "Which list counts forward accurately by ones from 115 to 120? Point, tap, or say one word to answer.",
-    "Which list counts forward accurately by ones from 115 to 120? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 120 chart, linking-cube ten-sticks, and numeral cards through 120 on the table, which list counts forward accurately by ones from 115 to 120? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-instruction", title: "Read teen numerals as one ten and extra ones: watch and learn",
     skillId: S_ccssMath1NbtB2b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2b","steps"],
@@ -684,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "Every teen number from 11 to 19 is composed of one full bundled ten plus one to nine extra loose ones! Look closely at the numeral 16. The digit 1 on the left does not represent a single loose cube — it stands for 1 full ten-rod holding ten cubes. The digit 6 on the right stands for 6 leftover ones. One ten and six extra ones make 16! One step at a time: we look at one example first, then review the key idea together.",
     "Every teen number from 11 to 19 is composed of one full bundled ten plus one to nine extra loose ones! Look closely at the numeral 16. The digit 1 on the left does not represent a single loose cube — it stands for 1 full ten-rod holding ten cubes. The digit 6 on the right stands for 6 leftover ones. One ten and six extra ones make 16! Watch and listen; tap, point, or say one word when ready.",
-    "Every teen number from 11 to 19 is composed of one full bundled ten plus one to nine extra loose ones! Look closely at the numeral 16. The digit 1 on the left does not represent a single loose cube — it stands for 1 full ten-rod holding ten cubes. The digit 6 on the right stands for 6 leftover ones. One ten and six extra ones make 16! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten rods and unit cubes, double ten frames, and teen numeral cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Every teen number from 11 to 19 is composed of one full bundled ten plus one to nine extra loose ones! Look closely at the numeral 16. The digit 1 on the left does not represent a single loose cube — it stands for 1 full ten-rod holding ten cubes. The digit 6 on the right stands for 6 leftover ones. One ten and six extra ones make 16!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-guided", title: "Read teen numerals as one ten and extra ones: try it together",
     skillId: S_ccssMath1NbtB2b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2b","steps"],
@@ -696,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "Look at the numeral 14 sitting on a place-value mat. What does the digit 1 on the left represent? Take your time; one step at a time with read-aloud available.",
     "Look at the numeral 14 sitting on a place-value mat. What does the digit 1 on the left represent? Point, tap, or say one word to answer.",
-    "Look at the numeral 14 sitting on a place-value mat. What does the digit 1 on the left represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, look at the numeral 14 sitting on a place-value mat. What does the digit 1 on the left represent? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-independent", title: "Read teen numerals as one ten and extra ones: your turn",
     skillId: S_ccssMath1NbtB2b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2b"],
@@ -708,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "Jada places 1 ten-rod and 7 loose unit cubes on her mat without counting the ten-rod by ones. Which teen numeral did she build? Take your time; one step at a time with read-aloud available.",
     "Jada places 1 ten-rod and 7 loose unit cubes on her mat without counting the ten-rod by ones. Which teen numeral did she build? Point, tap, or say one word to answer.",
-    "Jada places 1 ten-rod and 7 loose unit cubes on her mat without counting the ten-rod by ones. Which teen numeral did she build? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, jada places 1 ten-rod and 7 loose unit cubes on her mat without counting the ten-rod by ones. Which teen numeral did she build? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-match", title: "Read teen numerals as one ten and extra ones: sort and match",
     skillId: S_ccssMath1NbtB2b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2b"],
@@ -725,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Match each teen numeral to the base-ten description of one ten and leftover ones. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each teen numeral to the base-ten description of one ten and leftover ones. Point, tap, or slide each card to its partner.",
-    "Match each teen numeral to the base-ten description of one ten and leftover ones. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, match each teen numeral to the base-ten description of one ten and leftover ones. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-check", title: "Read teen numerals as one ten and extra ones: quick check",
     skillId: S_ccssMath1NbtB2b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2b","rubric-cards"],
@@ -737,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "Fill the top ten frame completely with 10 red counters, then lay 9 yellow counters on the bottom ten frame. Which numeral matches your counters? Take your time; one step at a time with read-aloud available.",
     "Fill the top ten frame completely with 10 red counters, then lay 9 yellow counters on the bottom ten frame. Which numeral matches your counters? Point, tap, or say one word to answer.",
-    "Fill the top ten frame completely with 10 red counters, then lay 9 yellow counters on the bottom ten frame. Which numeral matches your counters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, fill the top ten frame completely with 10 red counters, then lay 9 yellow counters on the bottom ten frame. Which numeral matches your counters? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-reteach", title: "Read teen numerals as one ten and extra ones: another way in",
     skillId: S_ccssMath1NbtB2b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2b","steps"],
@@ -748,10 +643,8 @@ const activities: Activity[] = [
   }, [
     "Snap 10 linking cubes into one sturdy ten-tower and place it on the left side of your mat. Tap that whole tower once and say 'ten' instead of recounting each cube. Now set 3 loose cubes on the right side and count on: 'eleven, twelve, thirteen.' One ten-tower plus 3 loose cubes writes the teen numeral 13. One step at a time: we look at one example first, then review the key idea together.",
     "Snap 10 linking cubes into one sturdy ten-tower and place it on the left side of your mat. Tap that whole tower once and say 'ten' instead of recounting each cube. Now set 3 loose cubes on the right side and count on: 'eleven, twelve, thirteen.' One ten-tower plus 3 loose cubes writes the teen numeral 13. Watch and listen; tap, point, or say one word when ready.",
-    "Snap 10 linking cubes into one sturdy ten-tower and place it on the left side of your mat. Tap that whole tower once and say 'ten' instead of recounting each cube. Now set 3 loose cubes on the right side and count on: 'eleven, twelve, thirteen.' One ten-tower plus 3 loose cubes writes the teen numeral 13. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten rods and unit cubes, double ten frames, and teen numeral cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Snap 10 linking cubes into one sturdy ten-tower and place it on the left side of your mat. Tap that whole tower once and say 'ten' instead of recounting each cube. Now set 3 loose cubes on the right side and count on: 'eleven, twelve, thirteen.' One ten-tower plus 3 loose cubes writes the teen numeral 13.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-transfer", title: "Read teen numerals as one ten and extra ones: in the school garden",
     skillId: S_ccssMath1NbtB2b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -761,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "A planting tray holds 1 full row of 10 sunflower seeds plus 6 extra seeds in the second row. How many sunflower seeds are in the tray? Take your time; one step at a time with read-aloud available.",
     "A planting tray holds 1 full row of 10 sunflower seeds plus 6 extra seeds in the second row. How many sunflower seeds are in the tray? Point, tap, or say one word to answer.",
-    "A planting tray holds 1 full row of 10 sunflower seeds plus 6 extra seeds in the second row. How many sunflower seeds are in the tray? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, a planting tray holds 1 full row of 10 sunflower seeds plus 6 extra seeds in the second row. How many sunflower seeds are in the tray? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2b-show", title: "Read teen numerals as one ten and extra ones: show what you know",
     skillId: S_ccssMath1NbtB2b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2b","rubric-cards","help-cards"],
@@ -774,10 +665,8 @@ const activities: Activity[] = [
   }, [
     "How does the teen numeral 13 break apart into tens and ones? Take your time; one step at a time with read-aloud available.",
     "How does the teen numeral 13 break apart into tens and ones? Point, tap, or say one word to answer.",
-    "How does the teen numeral 13 break apart into tens and ones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, double ten frames, and teen numeral cards on the table, how does the teen numeral 13 break apart into tens and ones? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-instruction", title: "See decade numbers as whole tens: watch and learn",
     skillId: S_ccssMath1NbtB2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2c","steps"],
@@ -785,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Decade numbers — 10, 20, 30, 40, 50, 60, 70, 80, and 90 — are built solely from whole tens with zero leftover ones! Lay 4 ten-rods on your desk and count by tens: 10, 20, 30, 40. In the numeral 40, the digit 4 tells you there are 4 whole tens, and the digit 0 tells you there are zero loose ones sitting beside them. One step at a time: we look at one example first, then review the key idea together.",
     "Decade numbers — 10, 20, 30, 40, 50, 60, 70, 80, and 90 — are built solely from whole tens with zero leftover ones! Lay 4 ten-rods on your desk and count by tens: 10, 20, 30, 40. In the numeral 40, the digit 4 tells you there are 4 whole tens, and the digit 0 tells you there are zero loose ones sitting beside them. Watch and listen; tap, point, or say one word when ready.",
-    "Decade numbers — 10, 20, 30, 40, 50, 60, 70, 80, and 90 — are built solely from whole tens with zero leftover ones! Lay 4 ten-rods on your desk and count by tens: 10, 20, 30, 40. In the numeral 40, the digit 4 tells you there are 4 whole tens, and the digit 0 tells you there are zero loose ones sitting beside them. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 mirroring the board while reading aloud one step at a time; no response required yet. Say: Decade numbers — 10, 20, 30, 40, 50, 60, 70, 80, and 90 — are built solely from whole tens with zero leftover ones! Lay 4 ten-rods on your desk and count by tens: 10, 20, 30, 40. In the numeral 40, the digit 4 tells you there are 4 whole tens, and the digit 0 tells you there are zero loose ones sitting beside them.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-guided", title: "See decade numbers as whole tens: try it together",
     skillId: S_ccssMath1NbtB2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2c","steps"],
@@ -797,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "You lay 6 ten-rods on your place-value mat and zero unit cubes. Skip-count by tens to find which numeral matches 6 tens and 0 ones. Take your time; one step at a time with read-aloud available.",
     "You lay 6 ten-rods on your place-value mat and zero unit cubes. Skip-count by tens to find which numeral matches 6 tens and 0 ones. Point, tap, or say one word to answer.",
-    "You lay 6 ten-rods on your place-value mat and zero unit cubes. Skip-count by tens to find which numeral matches 6 tens and 0 ones. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, you lay 6 ten-rods on your place-value mat and zero unit cubes. Skip-count by tens to find which numeral matches 6 tens and 0 ones. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-independent", title: "See decade numbers as whole tens: your turn",
     skillId: S_ccssMath1NbtB2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2c"],
@@ -809,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at the decade numeral 80. What does the 0 digit on the right tell you about a base-ten model of 80? Take your time; one step at a time with read-aloud available.",
     "Look closely at the decade numeral 80. What does the 0 digit on the right tell you about a base-ten model of 80? Point, tap, or say one word to answer.",
-    "Look closely at the decade numeral 80. What does the 0 digit on the right tell you about a base-ten model of 80? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, look closely at the decade numeral 80. What does the 0 digit on the right tell you about a base-ten model of 80? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-match", title: "See decade numbers as whole tens: sort and match",
     skillId: S_ccssMath1NbtB2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2c"],
@@ -826,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Match each whole-tens model to its matching decade numeral. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each whole-tens model to its matching decade numeral. Point, tap, or slide each card to its partner.",
-    "Match each whole-tens model to its matching decade numeral. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, match each whole-tens model to its matching decade numeral. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-check", title: "See decade numbers as whole tens: quick check",
     skillId: S_ccssMath1NbtB2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2c","rubric-cards"],
@@ -838,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Mateo builds the number 40 using only rubber-banded bundles of 10 craft sticks. How many bundles of 10 sticks belong on his desk? Take your time; one step at a time with read-aloud available.",
     "Mateo builds the number 40 using only rubber-banded bundles of 10 craft sticks. How many bundles of 10 sticks belong on his desk? Point, tap, or say one word to answer.",
-    "Mateo builds the number 40 using only rubber-banded bundles of 10 craft sticks. How many bundles of 10 sticks belong on his desk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, mateo builds the number 40 using only rubber-banded bundles of 10 craft sticks. How many bundles of 10 sticks belong on his desk? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-reteach", title: "See decade numbers as whole tens: another way in",
     skillId: S_ccssMath1NbtB2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-2c","steps"],
@@ -849,10 +728,8 @@ const activities: Activity[] = [
   }, [
     "Wrap rubber bands around neat groups of 10 craft sticks so every bundle equals one whole ten. Hold up one bundle for 10, two bundles for 20, three bundles for 30, all the way up to nine bundles for 90. Because zero loose sticks sit outside the bands, the ones place stays empty and displays a 0. One step at a time: we look at one example first, then review the key idea together.",
     "Wrap rubber bands around neat groups of 10 craft sticks so every bundle equals one whole ten. Hold up one bundle for 10, two bundles for 20, three bundles for 30, all the way up to nine bundles for 90. Because zero loose sticks sit outside the bands, the ones place stays empty and displays a 0. Watch and listen; tap, point, or say one word when ready.",
-    "Wrap rubber bands around neat groups of 10 craft sticks so every bundle equals one whole ten. Hold up one bundle for 10, two bundles for 20, three bundles for 30, all the way up to nine bundles for 90. Because zero loose sticks sit outside the bands, the ones place stays empty and displays a 0. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 mirroring the board while reading aloud one step at a time; no response required yet. Say: Wrap rubber bands around neat groups of 10 craft sticks so every bundle equals one whole ten. Hold up one bundle for 10, two bundles for 20, three bundles for 30, all the way up to nine bundles for 90. Because zero loose sticks sit outside the bands, the ones place stays empty and displays a 0.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-transfer", title: "See decade numbers as whole tens: at the supply shelf",
     skillId: S_ccssMath1NbtB2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -862,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "Colored markers come in sealed boxes of 10 with no loose markers left over. Ms. Lin places 7 full boxes on the art shelf. How many markers are on the shelf? Take your time; one step at a time with read-aloud available.",
     "Colored markers come in sealed boxes of 10 with no loose markers left over. Ms. Lin places 7 full boxes on the art shelf. How many markers are on the shelf? Point, tap, or say one word to answer.",
-    "Colored markers come in sealed boxes of 10 with no loose markers left over. Ms. Lin places 7 full boxes on the art shelf. How many markers are on the shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, colored markers come in sealed boxes of 10 with no loose markers left over. Ms. Lin places 7 full boxes on the art shelf. How many markers are on the shelf? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-2c-show", title: "See decade numbers as whole tens: show what you know",
     skillId: S_ccssMath1NbtB2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-2c","rubric-cards","help-cards"],
@@ -875,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately describes the decade numeral 50? Take your time; one step at a time with read-aloud available.",
     "Which statement accurately describes the decade numeral 50? Point, tap, or say one word to answer.",
-    "Which statement accurately describes the decade numeral 50? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, bundles of ten craft sticks, and decade numeral cards 10 to 90 on the table, which statement accurately describes the decade numeral 50? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-instruction", title: "Compare two-digit numbers: watch and learn",
     skillId: S_ccssMath1NbtB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-3","steps"],
@@ -886,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "When comparing two two-digit numbers, check the TENS digit first because one ten-rod is always worth more than nine loose ones! Look at 42 and 39: 42 holds 4 tens while 39 holds only 3 tens, so 42 > 39. When both numbers share the exact same number of tens, like 54 and 58, compare the ONES next: 4 ones is less than 8 ones, so 54 < 58. When both places match, use =. One step at a time: we look at one example first, then review the key idea together.",
     "When comparing two two-digit numbers, check the TENS digit first because one ten-rod is always worth more than nine loose ones! Look at 42 and 39: 42 holds 4 tens while 39 holds only 3 tens, so 42 > 39. When both numbers share the exact same number of tens, like 54 and 58, compare the ONES next: 4 ones is less than 8 ones, so 54 < 58. When both places match, use =. Watch and listen; tap, point, or say one word when ready.",
-    "When comparing two two-digit numbers, check the TENS digit first because one ten-rod is always worth more than nine loose ones! Look at 42 and 39: 42 holds 4 tens while 39 holds only 3 tens, so 42 > 39. When both numbers share the exact same number of tens, like 54 and 58, compare the ONES next: 4 ones is less than 8 ones, so 54 < 58. When both places match, use =. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < mirroring the board while reading aloud one step at a time; no response required yet. Say: When comparing two two-digit numbers, check the TENS digit first because one ten-rod is always worth more than nine loose ones! Look at 42 and 39: 42 holds 4 tens while 39 holds only 3 tens, so 42 > 39. When both numbers share the exact same number of tens, like 54 and 58, compare the ONES next: 4 ones is less than 8 ones, so 54 < 58. When both places match, use =.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-guided", title: "Compare two-digit numbers: try it together",
     skillId: S_ccssMath1NbtB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-3","steps"],
@@ -898,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "Compare 52 and 49 using base-ten models. Notice 52 has 5 tens while 49 has 4 tens. Which comparison statement is true? Take your time; one step at a time with read-aloud available.",
     "Compare 52 and 49 using base-ten models. Notice 52 has 5 tens while 49 has 4 tens. Which comparison statement is true? Point, tap, or say one word to answer.",
-    "Compare 52 and 49 using base-ten models. Notice 52 has 5 tens while 49 has 4 tens. Which comparison statement is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, compare 52 and 49 using base-ten models. Notice 52 has 5 tens while 49 has 4 tens. Which comparison statement is true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-independent", title: "Compare two-digit numbers: your turn",
     skillId: S_ccssMath1NbtB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-3"],
@@ -910,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "Both 63 and 68 have 6 tens on the place-value mat. Compare their ones digits to pick the true statement. Take your time; one step at a time with read-aloud available.",
     "Both 63 and 68 have 6 tens on the place-value mat. Compare their ones digits to pick the true statement. Point, tap, or say one word to answer.",
-    "Both 63 and 68 have 6 tens on the place-value mat. Compare their ones digits to pick the true statement. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, both 63 and 68 have 6 tens on the place-value mat. Compare their ones digits to pick the true statement. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-match", title: "Compare two-digit numbers: sort and match",
     skillId: S_ccssMath1NbtB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-3"],
@@ -927,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of two-digit numbers to the symbol that makes the comparison true. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pair of two-digit numbers to the symbol that makes the comparison true. Point, tap, or slide each card to its partner.",
-    "Match each pair of two-digit numbers to the symbol that makes the comparison true. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, match each pair of two-digit numbers to the symbol that makes the comparison true. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-check", title: "Compare two-digit numbers: quick check",
     skillId: S_ccssMath1NbtB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-3","rubric-cards"],
@@ -939,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Compare the two numbers 37 and 73. Why is 73 greater than 37? Take your time; one step at a time with read-aloud available.",
     "Compare the two numbers 37 and 73. Why is 73 greater than 37? Point, tap, or say one word to answer.",
-    "Compare the two numbers 37 and 73. Why is 73 greater than 37? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, compare the two numbers 37 and 73. Why is 73 greater than 37? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-reteach", title: "Compare two-digit numbers: another way in",
     skillId: S_ccssMath1NbtB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-b-3","steps"],
@@ -950,10 +813,8 @@ const activities: Activity[] = [
   }, [
     "Build both two-digit numbers side by side on a place-value mat using ten-rods and unit cubes. Look at the piles of ten-rods first — whichever side holds more ten-rods is greater immediately! Only if both sides have an equal tie in ten-rods do you move over and compare the loose unit cubes. One step at a time: we look at one example first, then review the key idea together.",
     "Build both two-digit numbers side by side on a place-value mat using ten-rods and unit cubes. Look at the piles of ten-rods first — whichever side holds more ten-rods is greater immediately! Only if both sides have an equal tie in ten-rods do you move over and compare the loose unit cubes. Watch and listen; tap, point, or say one word when ready.",
-    "Build both two-digit numbers side by side on a place-value mat using ten-rods and unit cubes. Look at the piles of ten-rods first — whichever side holds more ten-rods is greater immediately! Only if both sides have an equal tie in ten-rods do you move over and compare the loose unit cubes. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < mirroring the board while reading aloud one step at a time; no response required yet. Say: Build both two-digit numbers side by side on a place-value mat using ten-rods and unit cubes. Look at the piles of ten-rods first — whichever side holds more ten-rods is greater immediately! Only if both sides have an equal tie in ten-rods do you move over and compare the loose unit cubes.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-transfer", title: "Compare two-digit numbers: at the sticker swap",
     skillId: S_ccssMath1NbtB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -963,10 +824,8 @@ const activities: Activity[] = [
   }, [
     "Cora collected 84 animal stickers and Luis collected 89 animal stickers. Which number sentence accurately compares their sticker totals? Take your time; one step at a time with read-aloud available.",
     "Cora collected 84 animal stickers and Luis collected 89 animal stickers. Which number sentence accurately compares their sticker totals? Point, tap, or say one word to answer.",
-    "Cora collected 84 animal stickers and Luis collected 89 animal stickers. Which number sentence accurately compares their sticker totals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, cora collected 84 animal stickers and Luis collected 89 animal stickers. Which number sentence accurately compares their sticker totals? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-b-3-show", title: "Compare two-digit numbers: show what you know",
     skillId: S_ccssMath1NbtB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-b-3","rubric-cards","help-cards"],
@@ -976,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "Which symbol makes 91 ___ 89 true, and what place-value reason supports it? Take your time; one step at a time with read-aloud available.",
     "Which symbol makes 91 ___ 89 true, and what place-value reason supports it? Point, tap, or say one word to answer.",
-    "Which symbol makes 91 ___ 89 true, and what place-value reason supports it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten rods and unit cubes, place-value mats, and symbol cards for >, =, and < on the table, which symbol makes 91 ___ 89 true, and what place-value reason supports it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-instruction", title: "Find 10 more and 10 less in your head: watch and learn",
     skillId: S_ccssMath1NbtC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-5","steps"],
@@ -987,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "You can find 10 more or 10 less than any two-digit number right in your head without counting by ones! Picture 46 as 4 ten-rods and 6 loose cubes. Lay down 1 more ten-rod: now you have 5 tens and the same 6 ones, making 56! Take away 1 ten-rod from 46: now you have 3 tens and the same 6 ones, making 36! Only the tens digit changes by one while the ones digit stays steady. One step at a time: we look at one example first, then review the key idea together.",
     "You can find 10 more or 10 less than any two-digit number right in your head without counting by ones! Picture 46 as 4 ten-rods and 6 loose cubes. Lay down 1 more ten-rod: now you have 5 tens and the same 6 ones, making 56! Take away 1 ten-rod from 46: now you have 3 tens and the same 6 ones, making 36! Only the tens digit changes by one while the ones digit stays steady. Watch and listen; tap, point, or say one word when ready.",
-    "You can find 10 more or 10 less than any two-digit number right in your head without counting by ones! Picture 46 as 4 ten-rods and 6 loose cubes. Lay down 1 more ten-rod: now you have 5 tens and the same 6 ones, making 56! Take away 1 ten-rod from 46: now you have 3 tens and the same 6 ones, making 36! Only the tens digit changes by one while the ones digit stays steady. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a hundred chart, base-ten ten-rods, and unit cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: You can find 10 more or 10 less than any two-digit number right in your head without counting by ones! Picture 46 as 4 ten-rods and 6 loose cubes. Lay down 1 more ten-rod: now you have 5 tens and the same 6 ones, making 56! Take away 1 ten-rod from 46: now you have 3 tens and the same 6 ones, making 36! Only the tens digit changes by one while the ones digit stays steady.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-guided", title: "Find 10 more and 10 less in your head: try it together",
     skillId: S_ccssMath1NbtC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-5","steps"],
@@ -999,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Start at 53 and picture placing one extra ten-rod while leaving the 3 loose ones untouched. What number is 10 more than 53? Take your time; one step at a time with read-aloud available.",
     "Start at 53 and picture placing one extra ten-rod while leaving the 3 loose ones untouched. What number is 10 more than 53? Point, tap, or say one word to answer.",
-    "Start at 53 and picture placing one extra ten-rod while leaving the 3 loose ones untouched. What number is 10 more than 53? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, start at 53 and picture placing one extra ten-rod while leaving the 3 loose ones untouched. What number is 10 more than 53? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-independent", title: "Find 10 more and 10 less in your head: your turn",
     skillId: S_ccssMath1NbtC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-5"],
@@ -1011,10 +864,8 @@ const activities: Activity[] = [
   }, [
     "Without counting by ones, what number is 10 less than 87? Take your time; one step at a time with read-aloud available.",
     "Without counting by ones, what number is 10 less than 87? Point, tap, or say one word to answer.",
-    "Without counting by ones, what number is 10 less than 87? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, without counting by ones, what number is 10 less than 87? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-match", title: "Find 10 more and 10 less in your head: sort and match",
     skillId: S_ccssMath1NbtC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-5"],
@@ -1028,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "Match each mental 10-more or 10-less prompt to its exact number. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each mental 10-more or 10-less prompt to its exact number. Point, tap, or slide each card to its partner.",
-    "Match each mental 10-more or 10-less prompt to its exact number. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, match each mental 10-more or 10-less prompt to its exact number. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-check", title: "Find 10 more and 10 less in your head: quick check",
     skillId: S_ccssMath1NbtC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-5","rubric-cards"],
@@ -1040,10 +889,8 @@ const activities: Activity[] = [
   }, [
     "When you jump from 68 to 10 more to land on 78, what changed in the digits? Take your time; one step at a time with read-aloud available.",
     "When you jump from 68 to 10 more to land on 78, what changed in the digits? Point, tap, or say one word to answer.",
-    "When you jump from 68 to 10 more to land on 78, what changed in the digits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, when you jump from 68 to 10 more to land on 78, what changed in the digits? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-reteach", title: "Find 10 more and 10 less in your head: another way in",
     skillId: S_ccssMath1NbtC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-5","steps"],
@@ -1051,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Rest one finger on 45 on a hundred chart. Instead of hopping ten tiny squares across, drop straight down one box to 55 for 10 more, or slide straight up one box to 35 for 10 less! Notice every single numeral in that column ends in 5 ones — only the tens digit steps up or down by 1. One step at a time: we look at one example first, then review the key idea together.",
     "Rest one finger on 45 on a hundred chart. Instead of hopping ten tiny squares across, drop straight down one box to 55 for 10 more, or slide straight up one box to 35 for 10 less! Notice every single numeral in that column ends in 5 ones — only the tens digit steps up or down by 1. Watch and listen; tap, point, or say one word when ready.",
-    "Rest one finger on 45 on a hundred chart. Instead of hopping ten tiny squares across, drop straight down one box to 55 for 10 more, or slide straight up one box to 35 for 10 less! Notice every single numeral in that column ends in 5 ones — only the tens digit steps up or down by 1. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a hundred chart, base-ten ten-rods, and unit cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: Rest one finger on 45 on a hundred chart. Instead of hopping ten tiny squares across, drop straight down one box to 55 for 10 more, or slide straight up one box to 35 for 10 less! Notice every single numeral in that column ends in 5 ones — only the tens digit steps up or down by 1.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-transfer", title: "Find 10 more and 10 less in your head: in the school library",
     skillId: S_ccssMath1NbtC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1064,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "A rolling book cart holds 42 picture books. The librarian sets one fresh stack of 10 more picture books on the cart. How many picture books are on the cart now? Take your time; one step at a time with read-aloud available.",
     "A rolling book cart holds 42 picture books. The librarian sets one fresh stack of 10 more picture books on the cart. How many picture books are on the cart now? Point, tap, or say one word to answer.",
-    "A rolling book cart holds 42 picture books. The librarian sets one fresh stack of 10 more picture books on the cart. How many picture books are on the cart now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, a rolling book cart holds 42 picture books. The librarian sets one fresh stack of 10 more picture books on the cart. How many picture books are on the cart now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-5-show", title: "Find 10 more and 10 less in your head: show what you know",
     skillId: S_ccssMath1NbtC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-5","rubric-cards","help-cards"],
@@ -1077,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Start with the number 74. Which pair accurately lists 10 less than 74 and 10 more than 74? Take your time; one step at a time with read-aloud available.",
     "Start with the number 74. Which pair accurately lists 10 less than 74 and 10 more than 74? Point, tap, or say one word to answer.",
-    "Start with the number 74. Which pair accurately lists 10 less than 74 and 10 more than 74? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a hundred chart, base-ten ten-rods, and unit cubes on the table, start with the number 74. Which pair accurately lists 10 less than 74 and 10 more than 74? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-instruction", title: "Subtract tens from tens: watch and learn",
     skillId: S_ccssMath1NbtC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-6","steps"],
@@ -1088,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Subtracting one decade number from another works just like taking away whole bundles of ten! Look at 70 - 30. See 70 as 7 ten-rods and 30 as 3 ten-rods. Slide 3 ten-rods away from the 7 ten-rods, and 4 ten-rods remain — that is 40! Since 7 minus 3 equals 4, 7 tens minus 3 tens equals 4 tens, or 40. One step at a time: we look at one example first, then review the key idea together.",
     "Subtracting one decade number from another works just like taking away whole bundles of ten! Look at 70 - 30. See 70 as 7 ten-rods and 30 as 3 ten-rods. Slide 3 ten-rods away from the 7 ten-rods, and 4 ten-rods remain — that is 40! Since 7 minus 3 equals 4, 7 tens minus 3 tens equals 4 tens, or 40. Watch and listen; tap, point, or say one word when ready.",
-    "Subtracting one decade number from another works just like taking away whole bundles of ten! Look at 70 - 30. See 70 as 7 ten-rods and 30 as 3 ten-rods. Slide 3 ten-rods away from the 7 ten-rods, and 4 ten-rods remain — that is 40! Since 7 minus 3 equals 4, 7 tens minus 3 tens equals 4 tens, or 40. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Subtracting one decade number from another works just like taking away whole bundles of ten! Look at 70 - 30. See 70 as 7 ten-rods and 30 as 3 ten-rods. Slide 3 ten-rods away from the 7 ten-rods, and 4 ten-rods remain — that is 40! Since 7 minus 3 equals 4, 7 tens minus 3 tens equals 4 tens, or 40.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-guided", title: "Subtract tens from tens: try it together",
     skillId: S_ccssMath1NbtC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-6","steps"],
@@ -1100,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Place 6 ten-rods on your mat to show 60, then slide away 2 ten-rods to subtract 20. What is 60 - 20? Take your time; one step at a time with read-aloud available.",
     "Place 6 ten-rods on your mat to show 60, then slide away 2 ten-rods to subtract 20. What is 60 - 20? Point, tap, or say one word to answer.",
-    "Place 6 ten-rods on your mat to show 60, then slide away 2 ten-rods to subtract 20. What is 60 - 20? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, place 6 ten-rods on your mat to show 60, then slide away 2 ten-rods to subtract 20. What is 60 - 20? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-independent", title: "Subtract tens from tens: your turn",
     skillId: S_ccssMath1NbtC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-6"],
@@ -1112,10 +949,8 @@ const activities: Activity[] = [
   }, [
     "Use ten-rods or a hundred chart to find the difference for 90 - 40. Take your time; one step at a time with read-aloud available.",
     "Use ten-rods or a hundred chart to find the difference for 90 - 40. Point, tap, or say one word to answer.",
-    "Use ten-rods or a hundred chart to find the difference for 90 - 40. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, use ten-rods or a hundred chart to find the difference for 90 - 40. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-match", title: "Subtract tens from tens: sort and match",
     skillId: S_ccssMath1NbtC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-6"],
@@ -1129,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Match each decade subtraction equation to its difference in whole tens. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each decade subtraction equation to its difference in whole tens. Point, tap, or slide each card to its partner.",
-    "Match each decade subtraction equation to its difference in whole tens. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, match each decade subtraction equation to its difference in whole tens. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-check", title: "Subtract tens from tens: quick check",
     skillId: S_ccssMath1NbtC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-6","rubric-cards"],
@@ -1141,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "How can you explain 80 - 60 using place value and whole tens? Take your time; one step at a time with read-aloud available.",
     "How can you explain 80 - 60 using place value and whole tens? Point, tap, or say one word to answer.",
-    "How can you explain 80 - 60 using place value and whole tens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, how can you explain 80 - 60 using place value and whole tens? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-reteach", title: "Subtract tens from tens: another way in",
     skillId: S_ccssMath1NbtC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-nbt-c-6","steps"],
@@ -1152,10 +983,8 @@ const activities: Activity[] = [
   }, [
     "Sketch tall straight lines on a dry-erase board to stand for ten-rods: draw 7 tall lines for 70. Cross out 4 lines to show taking away 40. Count the untouched lines by tens: 10, 20, 30! Removing whole tens lets you solve decade subtractions cleanly without counting forty individual ones. One step at a time: we look at one example first, then review the key idea together.",
     "Sketch tall straight lines on a dry-erase board to stand for ten-rods: draw 7 tall lines for 70. Cross out 4 lines to show taking away 40. Count the untouched lines by tens: 10, 20, 30! Removing whole tens lets you solve decade subtractions cleanly without counting forty individual ones. Watch and listen; tap, point, or say one word when ready.",
-    "Sketch tall straight lines on a dry-erase board to stand for ten-rods: draw 7 tall lines for 70. Cross out 4 lines to show taking away 40. Count the untouched lines by tens: 10, 20, 30! Removing whole tens lets you solve decade subtractions cleanly without counting forty individual ones. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Sketch tall straight lines on a dry-erase board to stand for ten-rods: draw 7 tall lines for 70. Cross out 4 lines to show taking away 40. Count the untouched lines by tens: 10, 20, 30! Removing whole tens lets you solve decade subtractions cleanly without counting forty individual ones.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-transfer", title: "Subtract tens from tens: at the craft counter",
     skillId: S_ccssMath1NbtC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1165,10 +994,8 @@ const activities: Activity[] = [
   }, [
     "A supply bin holds 80 craft sticks wrapped in bundles of ten. Mr. Shaw hands out 30 sticks to a table group. How many craft sticks remain in the bin? Take your time; one step at a time with read-aloud available.",
     "A supply bin holds 80 craft sticks wrapped in bundles of ten. Mr. Shaw hands out 30 sticks to a table group. How many craft sticks remain in the bin? Point, tap, or say one word to answer.",
-    "A supply bin holds 80 craft sticks wrapped in bundles of ten. Mr. Shaw hands out 30 sticks to a table group. How many craft sticks remain in the bin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, a supply bin holds 80 craft sticks wrapped in bundles of ten. Mr. Shaw hands out 30 sticks to a table group. How many craft sticks remain in the bin? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-nbt-c-6-show", title: "Subtract tens from tens: show what you know",
     skillId: S_ccssMath1NbtC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-nbt-c-6","rubric-cards","help-cards"],
@@ -1178,10 +1005,8 @@ const activities: Activity[] = [
   }, [
     "Solve 70 - 50 and choose the place-value explanation that matches. Take your time; one step at a time with read-aloud available.",
     "Solve 70 - 50 and choose the place-value explanation that matches. Point, tap, or say one word to answer.",
-    "Solve 70 - 50 and choose the place-value explanation that matches. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real base-ten ten-rods, a hundred chart, and dry-erase ten-stick mats on the table, solve 70 - 50 and choose the place-value explanation that matches. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-instruction", title: "Solve stories with three addends: watch and learn",
     skillId: S_ccssMath1OaA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-a-2","steps"],
@@ -1189,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Some addition stories join THREE groups together, with totals up to 20! Listen carefully to spot all three addends, like 4 red apples, 6 green apples, and 3 yellow apples. Write an equation with a symbol for the unknown total: 4 + 6 + 3 = ?. Then pick two friendly numbers to join first — 4 + 6 fills a ten, and 10 + 3 equals 13 apples! One step at a time: we look at one example first, then review the key idea together.",
     "Some addition stories join THREE groups together, with totals up to 20! Listen carefully to spot all three addends, like 4 red apples, 6 green apples, and 3 yellow apples. Write an equation with a symbol for the unknown total: 4 + 6 + 3 = ?. Then pick two friendly numbers to join first — 4 + 6 fills a ten, and 10 + 3 equals 13 apples! Watch and listen; tap, point, or say one word when ready.",
-    "Some addition stories join THREE groups together, with totals up to 20! Listen carefully to spot all three addends, like 4 red apples, 6 green apples, and 3 yellow apples. Write an equation with a symbol for the unknown total: 4 + 6 + 3 = ?. Then pick two friendly numbers to join first — 4 + 6 fills a ten, and 10 + 3 equals 13 apples! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three colors of counters, a double ten frame, and equation strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Some addition stories join THREE groups together, with totals up to 20! Listen carefully to spot all three addends, like 4 red apples, 6 green apples, and 3 yellow apples. Write an equation with a symbol for the unknown total: 4 + 6 + 3 = ?. Then pick two friendly numbers to join first — 4 + 6 fills a ten, and 10 + 3 equals 13 apples!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-guided", title: "Solve stories with three addends: try it together",
     skillId: S_ccssMath1OaA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-a-2","steps"],
@@ -1201,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "On a park pond, there are 7 white ducks, 3 brown ducks, and 5 baby ducklings. Which equation and total match the story? Take your time; one step at a time with read-aloud available.",
     "On a park pond, there are 7 white ducks, 3 brown ducks, and 5 baby ducklings. Which equation and total match the story? Point, tap, or say one word to answer.",
-    "On a park pond, there are 7 white ducks, 3 brown ducks, and 5 baby ducklings. Which equation and total match the story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, on a park pond, there are 7 white ducks, 3 brown ducks, and 5 baby ducklings. Which equation and total match the story? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-independent", title: "Solve stories with three addends: your turn",
     skillId: S_ccssMath1OaA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-a-2"],
@@ -1213,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "In the art caddy, Rosa counts 6 blue crayons, 4 green crayons, and 8 orange crayons. How many crayons are in the caddy altogether? Take your time; one step at a time with read-aloud available.",
     "In the art caddy, Rosa counts 6 blue crayons, 4 green crayons, and 8 orange crayons. How many crayons are in the caddy altogether? Point, tap, or say one word to answer.",
-    "In the art caddy, Rosa counts 6 blue crayons, 4 green crayons, and 8 orange crayons. How many crayons are in the caddy altogether? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, in the art caddy, Rosa counts 6 blue crayons, 4 green crayons, and 8 orange crayons. How many crayons are in the caddy altogether? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-match", title: "Solve stories with three addends: sort and match",
     skillId: S_ccssMath1OaA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-a-2"],
@@ -1230,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Match each three-group story problem to the equation that solves it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each three-group story problem to the equation that solves it. Point, tap, or slide each card to its partner.",
-    "Match each three-group story problem to the equation that solves it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, match each three-group story problem to the equation that solves it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-check", title: "Solve stories with three addends: quick check",
     skillId: S_ccssMath1OaA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-a-2","rubric-cards"],
@@ -1242,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "Eli puts 5 strawberries, 7 blueberries, and 5 raspberries into a snack cup. Which first pairing and final total are accurate? Take your time; one step at a time with read-aloud available.",
     "Eli puts 5 strawberries, 7 blueberries, and 5 raspberries into a snack cup. Which first pairing and final total are accurate? Point, tap, or say one word to answer.",
-    "Eli puts 5 strawberries, 7 blueberries, and 5 raspberries into a snack cup. Which first pairing and final total are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, eli puts 5 strawberries, 7 blueberries, and 5 raspberries into a snack cup. Which first pairing and final total are accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-reteach", title: "Solve stories with three addends: another way in",
     skillId: S_ccssMath1OaA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-a-2","steps"],
@@ -1253,10 +1068,8 @@ const activities: Activity[] = [
   }, [
     "Lay out three separate counter piles, choosing a different color for each group in the story. Slide the two piles that make 10 (or an easy double) onto the top ten frame first. Place the third pile onto the bottom ten frame. Right away you see one full ten plus the extra ones! One step at a time: we look at one example first, then review the key idea together.",
     "Lay out three separate counter piles, choosing a different color for each group in the story. Slide the two piles that make 10 (or an easy double) onto the top ten frame first. Place the third pile onto the bottom ten frame. Right away you see one full ten plus the extra ones! Watch and listen; tap, point, or say one word when ready.",
-    "Lay out three separate counter piles, choosing a different color for each group in the story. Slide the two piles that make 10 (or an easy double) onto the top ten frame first. Place the third pile onto the bottom ten frame. Right away you see one full ten plus the extra ones! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three colors of counters, a double ten frame, and equation strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay out three separate counter piles, choosing a different color for each group in the story. Slide the two piles that make 10 (or an easy double) onto the top ten frame first. Place the third pile onto the bottom ten frame. Right away you see one full ten plus the extra ones!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-transfer", title: "Solve stories with three addends: at the school picnic",
     skillId: S_ccssMath1OaA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1266,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "Three plates hold corn muffins on the picnic table: 8 muffins on the first plate, 2 muffins on the second plate, and 9 muffins on the third plate. How many muffins are on the table in all? Take your time; one step at a time with read-aloud available.",
     "Three plates hold corn muffins on the picnic table: 8 muffins on the first plate, 2 muffins on the second plate, and 9 muffins on the third plate. How many muffins are on the table in all? Point, tap, or say one word to answer.",
-    "Three plates hold corn muffins on the picnic table: 8 muffins on the first plate, 2 muffins on the second plate, and 9 muffins on the third plate. How many muffins are on the table in all? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, three plates hold corn muffins on the picnic table: 8 muffins on the first plate, 2 muffins on the second plate, and 9 muffins on the third plate. How many muffins are on the table in all? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-a-2-show", title: "Solve stories with three addends: show what you know",
     skillId: S_ccssMath1OaA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-a-2","rubric-cards","help-cards"],
@@ -1279,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "A classroom aquarium holds 4 goldfish, 6 guppies, and 6 tetras. What is the total number of fish swimming in the aquarium? Take your time; one step at a time with read-aloud available.",
     "A classroom aquarium holds 4 goldfish, 6 guppies, and 6 tetras. What is the total number of fish swimming in the aquarium? Point, tap, or say one word to answer.",
-    "A classroom aquarium holds 4 goldfish, 6 guppies, and 6 tetras. What is the total number of fish swimming in the aquarium? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colors of counters, a double ten frame, and equation strips on the table, a classroom aquarium holds 4 goldfish, 6 guppies, and 6 tetras. What is the total number of fish swimming in the aquarium? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-instruction", title: "Swap and group addends to add: watch and learn",
     skillId: S_ccssMath1OaB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-3","steps"],
@@ -1290,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "Two friendly addition properties make math smoother! First, you can SWAP the order of two addends and keep the exact same total: 2 + 9 gives the same sum as 9 + 2, and starting from 9 saves steps! Second, when adding three numbers like 3 + 8 + 2, you can GROUP the two numbers that make 10 first: 8 + 2 = 10, then 10 + 3 = 13! One step at a time: we look at one example first, then review the key idea together.",
     "Two friendly addition properties make math smoother! First, you can SWAP the order of two addends and keep the exact same total: 2 + 9 gives the same sum as 9 + 2, and starting from 9 saves steps! Second, when adding three numbers like 3 + 8 + 2, you can GROUP the two numbers that make 10 first: 8 + 2 = 10, then 10 + 3 = 13! Watch and listen; tap, point, or say one word when ready.",
-    "Two friendly addition properties make math smoother! First, you can SWAP the order of two addends and keep the exact same total: 2 + 9 gives the same sum as 9 + 2, and starting from 9 saves steps! Second, when adding three numbers like 3 + 8 + 2, you can GROUP the two numbers that make 10 first: 8 + 2 = 10, then 10 + 3 = 13! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-color counters, domino cards, and a double ten frame mirroring the board while reading aloud one step at a time; no response required yet. Say: Two friendly addition properties make math smoother! First, you can SWAP the order of two addends and keep the exact same total: 2 + 9 gives the same sum as 9 + 2, and starting from 9 saves steps! Second, when adding three numbers like 3 + 8 + 2, you can GROUP the two numbers that make 10 first: 8 + 2 = 10, then 10 + 3 = 13!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-guided", title: "Swap and group addends to add: try it together",
     skillId: S_ccssMath1OaB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-3","steps"],
@@ -1302,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "A domino shows 3 dots on the left and 8 dots on the right. You spin the domino so 8 is on the left and 3 is on the right. Which statement is true? Take your time; one step at a time with read-aloud available.",
     "A domino shows 3 dots on the left and 8 dots on the right. You spin the domino so 8 is on the left and 3 is on the right. Which statement is true? Point, tap, or say one word to answer.",
-    "A domino shows 3 dots on the left and 8 dots on the right. You spin the domino so 8 is on the left and 3 is on the right. Which statement is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, a domino shows 3 dots on the left and 8 dots on the right. You spin the domino so 8 is on the left and 3 is on the right. Which statement is true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-independent", title: "Swap and group addends to add: your turn",
     skillId: S_ccssMath1OaB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-3"],
@@ -1314,10 +1119,8 @@ const activities: Activity[] = [
   }, [
     "To solve 4 + 9 + 1 easily, which grouping makes a friendly ten first? Take your time; one step at a time with read-aloud available.",
     "To solve 4 + 9 + 1 easily, which grouping makes a friendly ten first? Point, tap, or say one word to answer.",
-    "To solve 4 + 9 + 1 easily, which grouping makes a friendly ten first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, to solve 4 + 9 + 1 easily, which grouping makes a friendly ten first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-match", title: "Swap and group addends to add: sort and match",
     skillId: S_ccssMath1OaB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-3"],
@@ -1331,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "Match each addition expression to a helpful swapped or grouped way to find the same sum. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each addition expression to a helpful swapped or grouped way to find the same sum. Point, tap, or slide each card to its partner.",
-    "Match each addition expression to a helpful swapped or grouped way to find the same sum. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, match each addition expression to a helpful swapped or grouped way to find the same sum. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-check", title: "Swap and group addends to add: quick check",
     skillId: S_ccssMath1OaB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-3","rubric-cards"],
@@ -1343,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Knowing that 8 + 5 = 13 immediately tells you the sum of 5 + 8 without recounting. Why does that work? Take your time; one step at a time with read-aloud available.",
     "Knowing that 8 + 5 = 13 immediately tells you the sum of 5 + 8 without recounting. Why does that work? Point, tap, or say one word to answer.",
-    "Knowing that 8 + 5 = 13 immediately tells you the sum of 5 + 8 without recounting. Why does that work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, knowing that 8 + 5 = 13 immediately tells you the sum of 5 + 8 without recounting. Why does that work? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-reteach", title: "Swap and group addends to add: another way in",
     skillId: S_ccssMath1OaB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-3","steps"],
@@ -1354,10 +1153,8 @@ const activities: Activity[] = [
   }, [
     "Lay 2 red cubes and 7 blue cubes on a tray and count 9 cubes altogether. Rotate the tray halfway around so the 7 blue cubes sit on the left and the 2 red cubes sit on the right. Did any cube disappear or hop onto the tray? No! The tray still holds 9 cubes, proving 2 + 7 = 7 + 2. One step at a time: we look at one example first, then review the key idea together.",
     "Lay 2 red cubes and 7 blue cubes on a tray and count 9 cubes altogether. Rotate the tray halfway around so the 7 blue cubes sit on the left and the 2 red cubes sit on the right. Did any cube disappear or hop onto the tray? No! The tray still holds 9 cubes, proving 2 + 7 = 7 + 2. Watch and listen; tap, point, or say one word when ready.",
-    "Lay 2 red cubes and 7 blue cubes on a tray and count 9 cubes altogether. Rotate the tray halfway around so the 7 blue cubes sit on the left and the 2 red cubes sit on the right. Did any cube disappear or hop onto the tray? No! The tray still holds 9 cubes, proving 2 + 7 = 7 + 2. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-color counters, domino cards, and a double ten frame mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay 2 red cubes and 7 blue cubes on a tray and count 9 cubes altogether. Rotate the tray halfway around so the 7 blue cubes sit on the left and the 2 red cubes sit on the right. Did any cube disappear or hop onto the tray? No! The tray still holds 9 cubes, proving 2 + 7 = 7 + 2.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-transfer", title: "Swap and group addends to add: in the game closet",
     skillId: S_ccssMath1OaB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1367,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "Mia rolls three number cubes and gets 6, 7, and 4. How can she group two numbers to make 10 first and find her total score? Take your time; one step at a time with read-aloud available.",
     "Mia rolls three number cubes and gets 6, 7, and 4. How can she group two numbers to make 10 first and find her total score? Point, tap, or say one word to answer.",
-    "Mia rolls three number cubes and gets 6, 7, and 4. How can she group two numbers to make 10 first and find her total score? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, mia rolls three number cubes and gets 6, 7, and 4. How can she group two numbers to make 10 first and find her total score? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-3-show", title: "Swap and group addends to add: show what you know",
     skillId: S_ccssMath1OaB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-3","rubric-cards","help-cards"],
@@ -1380,10 +1175,8 @@ const activities: Activity[] = [
   }, [
     "Look at 3 + 6 + 7. Which choice groups two addends accurately to find the sum? Take your time; one step at a time with read-aloud available.",
     "Look at 3 + 6 + 7. Which choice groups two addends accurately to find the sum? Point, tap, or say one word to answer.",
-    "Look at 3 + 6 + 7. Which choice groups two addends accurately to find the sum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, domino cards, and a double ten frame on the table, look at 3 + 6 + 7. Which choice groups two addends accurately to find the sum? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-instruction", title: "Subtract by finding the missing addend: watch and learn",
     skillId: S_ccssMath1OaB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-4","steps"],
@@ -1391,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Every subtraction problem can be flipped into a missing-addend addition question! When you see 10 - 8, ask yourself, '8 plus what number makes 10?' Lay 8 counters on a ten frame and look at the 2 empty boxes: 8 + 2 = 10, which proves 10 - 8 = 2! Turning subtraction into think-addition helps you use facts you already know. One step at a time: we look at one example first, then review the key idea together.",
     "Every subtraction problem can be flipped into a missing-addend addition question! When you see 10 - 8, ask yourself, '8 plus what number makes 10?' Lay 8 counters on a ten frame and look at the 2 empty boxes: 8 + 2 = 10, which proves 10 - 8 = 2! Turning subtraction into think-addition helps you use facts you already know. Watch and listen; tap, point, or say one word when ready.",
-    "Every subtraction problem can be flipped into a missing-addend addition question! When you see 10 - 8, ask yourself, '8 plus what number makes 10?' Lay 8 counters on a ten frame and look at the 2 empty boxes: 8 + 2 = 10, which proves 10 - 8 = 2! Turning subtraction into think-addition helps you use facts you already know. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-color counters, a hiding cup, and part-part-whole mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Every subtraction problem can be flipped into a missing-addend addition question! When you see 10 - 8, ask yourself, '8 plus what number makes 10?' Lay 8 counters on a ten frame and look at the 2 empty boxes: 8 + 2 = 10, which proves 10 - 8 = 2! Turning subtraction into think-addition helps you use facts you already know.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-guided", title: "Subtract by finding the missing addend: try it together",
     skillId: S_ccssMath1OaB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-4","steps"],
@@ -1403,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "To solve 12 - 9, rewrite it as a missing-addend equation: 9 + ___ = 12. Which choice solves both equations? Take your time; one step at a time with read-aloud available.",
     "To solve 12 - 9, rewrite it as a missing-addend equation: 9 + ___ = 12. Which choice solves both equations? Point, tap, or say one word to answer.",
-    "To solve 12 - 9, rewrite it as a missing-addend equation: 9 + ___ = 12. Which choice solves both equations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, to solve 12 - 9, rewrite it as a missing-addend equation: 9 + ___ = 12. Which choice solves both equations? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-independent", title: "Subtract by finding the missing addend: your turn",
     skillId: S_ccssMath1OaB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-4"],
@@ -1415,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "Which missing-addend question helps you solve 14 - 8? Take your time; one step at a time with read-aloud available.",
     "Which missing-addend question helps you solve 14 - 8? Point, tap, or say one word to answer.",
-    "Which missing-addend question helps you solve 14 - 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, which missing-addend question helps you solve 14 - 8? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-match", title: "Subtract by finding the missing addend: sort and match",
     skillId: S_ccssMath1OaB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-4"],
@@ -1432,10 +1219,8 @@ const activities: Activity[] = [
   }, [
     "Match each subtraction problem to the missing-addend addition fact that solves it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each subtraction problem to the missing-addend addition fact that solves it. Point, tap, or slide each card to its partner.",
-    "Match each subtraction problem to the missing-addend addition fact that solves it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, match each subtraction problem to the missing-addend addition fact that solves it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-check", title: "Subtract by finding the missing addend: quick check",
     skillId: S_ccssMath1OaB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-4","rubric-cards"],
@@ -1444,10 +1229,8 @@ const activities: Activity[] = [
   }, [
     "You have 13 cubes in all, with 6 cubes visible outside a cup and the rest hidden under the cup. Use 6 + ? = 13 to find 13 - 6. Take your time; one step at a time with read-aloud available.",
     "You have 13 cubes in all, with 6 cubes visible outside a cup and the rest hidden under the cup. Use 6 + ? = 13 to find 13 - 6. Point, tap, or say one word to answer.",
-    "You have 13 cubes in all, with 6 cubes visible outside a cup and the rest hidden under the cup. Use 6 + ? = 13 to find 13 - 6. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, you have 13 cubes in all, with 6 cubes visible outside a cup and the rest hidden under the cup. Use 6 + ? = 13 to find 13 - 6. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-reteach", title: "Subtract by finding the missing addend: another way in",
     skillId: S_ccssMath1OaB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-b-4","steps"],
@@ -1455,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Draw a part-part-whole box with the total 11 across the top and the known part 8 in the bottom-left box. Ask: 'How many more counters fill the bottom-right box to reach 11?' Drop counters in as you count up from 8: 9, 10, 11 — three counters! That shows 8 + 3 = 11 and 11 - 8 = 3. One step at a time: we look at one example first, then review the key idea together.",
     "Draw a part-part-whole box with the total 11 across the top and the known part 8 in the bottom-left box. Ask: 'How many more counters fill the bottom-right box to reach 11?' Drop counters in as you count up from 8: 9, 10, 11 — three counters! That shows 8 + 3 = 11 and 11 - 8 = 3. Watch and listen; tap, point, or say one word when ready.",
-    "Draw a part-part-whole box with the total 11 across the top and the known part 8 in the bottom-left box. Ask: 'How many more counters fill the bottom-right box to reach 11?' Drop counters in as you count up from 8: 9, 10, 11 — three counters! That shows 8 + 3 = 11 and 11 - 8 = 3. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-color counters, a hiding cup, and part-part-whole mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Draw a part-part-whole box with the total 11 across the top and the known part 8 in the bottom-left box. Ask: 'How many more counters fill the bottom-right box to reach 11?' Drop counters in as you count up from 8: 9, 10, 11 — three counters! That shows 8 + 3 = 11 and 11 - 8 = 3.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-transfer", title: "Subtract by finding the missing addend: at the bead tray",
     skillId: S_ccssMath1OaB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1468,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "A bracelet needs 15 beads altogether, and Hana has already threaded 9 beads. She thinks, '9 plus how many more beads makes 15?' How many more beads does Hana need? Take your time; one step at a time with read-aloud available.",
     "A bracelet needs 15 beads altogether, and Hana has already threaded 9 beads. She thinks, '9 plus how many more beads makes 15?' How many more beads does Hana need? Point, tap, or say one word to answer.",
-    "A bracelet needs 15 beads altogether, and Hana has already threaded 9 beads. She thinks, '9 plus how many more beads makes 15?' How many more beads does Hana need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, a bracelet needs 15 beads altogether, and Hana has already threaded 9 beads. She thinks, '9 plus how many more beads makes 15?' How many more beads does Hana need? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-b-4-show", title: "Subtract by finding the missing addend: show what you know",
     skillId: S_ccssMath1OaB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-b-4","rubric-cards","help-cards"],
@@ -1481,10 +1260,8 @@ const activities: Activity[] = [
   }, [
     "Which addition fact solves 17 - 9, and what is the difference? Take your time; one step at a time with read-aloud available.",
     "Which addition fact solves 17 - 9, and what is the difference? Point, tap, or say one word to answer.",
-    "Which addition fact solves 17 - 9, and what is the difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-color counters, a hiding cup, and part-part-whole mats on the table, which addition fact solves 17 - 9, and what is the difference? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-instruction", title: "Count on and count back to solve: watch and learn",
     skillId: S_ccssMath1OaC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-5","steps"],
@@ -1492,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "Counting connects directly to adding and subtracting small numbers! To add 1, 2, or 3, start at the larger addend and COUNT ON — never restart at 1! For 9 + 3, park your frog on 9 and take 3 hops forward: 10, 11, 12. To subtract 1, 2, or 3, like 14 - 2, park your frog on 14 and COUNT BACK 2 hops: 13, 12! One step at a time: we look at one example first, then review the key idea together.",
     "Counting connects directly to adding and subtracting small numbers! To add 1, 2, or 3, start at the larger addend and COUNT ON — never restart at 1! For 9 + 3, park your frog on 9 and take 3 hops forward: 10, 11, 12. To subtract 1, 2, or 3, like 14 - 2, park your frog on 14 and COUNT BACK 2 hops: 13, 12! Watch and listen; tap, point, or say one word when ready.",
-    "Counting connects directly to adding and subtracting small numbers! To add 1, 2, or 3, start at the larger addend and COUNT ON — never restart at 1! For 9 + 3, park your frog on 9 and take 3 hops forward: 10, 11, 12. To subtract 1, 2, or 3, like 14 - 2, park your frog on 14 and COUNT BACK 2 hops: 13, 12! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 0-to-20 number path, small frog counters, and linking cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: Counting connects directly to adding and subtracting small numbers! To add 1, 2, or 3, start at the larger addend and COUNT ON — never restart at 1! For 9 + 3, park your frog on 9 and take 3 hops forward: 10, 11, 12. To subtract 1, 2, or 3, like 14 - 2, park your frog on 14 and COUNT BACK 2 hops: 13, 12!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-guided", title: "Count on and count back to solve: try it together",
     skillId: S_ccssMath1OaC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-5","steps"],
@@ -1504,10 +1279,8 @@ const activities: Activity[] = [
   }, [
     "Set your frog counter on 11 to solve 11 + 3. Hop forward three spaces on the number path: 12, 13, 14. Where does your frog land? Take your time; one step at a time with read-aloud available.",
     "Set your frog counter on 11 to solve 11 + 3. Hop forward three spaces on the number path: 12, 13, 14. Where does your frog land? Point, tap, or say one word to answer.",
-    "Set your frog counter on 11 to solve 11 + 3. Hop forward three spaces on the number path: 12, 13, 14. Where does your frog land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, set your frog counter on 11 to solve 11 + 3. Hop forward three spaces on the number path: 12, 13, 14. Where does your frog land? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-independent", title: "Count on and count back to solve: your turn",
     skillId: S_ccssMath1OaC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-5"],
@@ -1516,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "Park your frog on 16 and count back 3 hops to solve 16 - 3. Where do you land? Take your time; one step at a time with read-aloud available.",
     "Park your frog on 16 and count back 3 hops to solve 16 - 3. Where do you land? Point, tap, or say one word to answer.",
-    "Park your frog on 16 and count back 3 hops to solve 16 - 3. Where do you land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, park your frog on 16 and count back 3 hops to solve 16 - 3. Where do you land? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-match", title: "Count on and count back to solve: sort and match",
     skillId: S_ccssMath1OaC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-5"],
@@ -1533,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Match each addition or subtraction problem to its exact counting-on or counting-back steps. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each addition or subtraction problem to its exact counting-on or counting-back steps. Point, tap, or slide each card to its partner.",
-    "Match each addition or subtraction problem to its exact counting-on or counting-back steps. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, match each addition or subtraction problem to its exact counting-on or counting-back steps. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-check", title: "Count on and count back to solve: quick check",
     skillId: S_ccssMath1OaC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-5","rubric-cards"],
@@ -1545,10 +1314,8 @@ const activities: Activity[] = [
   }, [
     "To solve 2 + 13 by counting on, which starting strategy takes the fewest steps? Take your time; one step at a time with read-aloud available.",
     "To solve 2 + 13 by counting on, which starting strategy takes the fewest steps? Point, tap, or say one word to answer.",
-    "To solve 2 + 13 by counting on, which starting strategy takes the fewest steps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, to solve 2 + 13 by counting on, which starting strategy takes the fewest steps? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-reteach", title: "Count on and count back to solve: another way in",
     skillId: S_ccssMath1OaC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-5","steps"],
@@ -1556,10 +1323,8 @@ const activities: Activity[] = [
   }, [
     "Watch out for the sneaky starting-square slip: when your frog sits on 8 to add 2, do NOT count '8' as hop number one! Tap 8 softly to begin, then make hop one onto '9' and hop two onto '10.' Use the exact same habit counting back: sit on 12, then hop back to '11' and '10' for 12 - 2 = 10. One step at a time: we look at one example first, then review the key idea together.",
     "Watch out for the sneaky starting-square slip: when your frog sits on 8 to add 2, do NOT count '8' as hop number one! Tap 8 softly to begin, then make hop one onto '9' and hop two onto '10.' Use the exact same habit counting back: sit on 12, then hop back to '11' and '10' for 12 - 2 = 10. Watch and listen; tap, point, or say one word when ready.",
-    "Watch out for the sneaky starting-square slip: when your frog sits on 8 to add 2, do NOT count '8' as hop number one! Tap 8 softly to begin, then make hop one onto '9' and hop two onto '10.' Use the exact same habit counting back: sit on 12, then hop back to '11' and '10' for 12 - 2 = 10. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 0-to-20 number path, small frog counters, and linking cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: Watch out for the sneaky starting-square slip: when your frog sits on 8 to add 2, do NOT count '8' as hop number one! Tap 8 softly to begin, then make hop one onto '9' and hop two onto '10.' Use the exact same habit counting back: sit on 12, then hop back to '11' and '10' for 12 - 2 = 10.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-transfer", title: "Count on and count back to solve: on the hopscotch court",
     skillId: S_ccssMath1OaC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1569,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "Diego stands on chalk square 17 and takes 2 hops backward along the numbered path. Which square is Diego standing on now? Take your time; one step at a time with read-aloud available.",
     "Diego stands on chalk square 17 and takes 2 hops backward along the numbered path. Which square is Diego standing on now? Point, tap, or say one word to answer.",
-    "Diego stands on chalk square 17 and takes 2 hops backward along the numbered path. Which square is Diego standing on now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, diego stands on chalk square 17 and takes 2 hops backward along the numbered path. Which square is Diego standing on now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-5-show", title: "Count on and count back to solve: show what you know",
     skillId: S_ccssMath1OaC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-5","rubric-cards","help-cards"],
@@ -1582,10 +1345,8 @@ const activities: Activity[] = [
   }, [
     "Mila solves 14 + 2 by counting on from 14, and then solves 18 - 3 by counting back from 18. Which pair shows both of her accurate answers? Take your time; one step at a time with read-aloud available.",
     "Mila solves 14 + 2 by counting on from 14, and then solves 18 - 3 by counting back from 18. Which pair shows both of her accurate answers? Point, tap, or say one word to answer.",
-    "Mila solves 14 + 2 by counting on from 14, and then solves 18 - 3 by counting back from 18. Which pair shows both of her accurate answers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 0-to-20 number path, small frog counters, and linking cubes on the table, mila solves 14 + 2 by counting on from 14, and then solves 18 - 3 by counting back from 18. Which pair shows both of her accurate answers? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-instruction", title: "Add and subtract within 20 with strategies: watch and learn",
     skillId: S_ccssMath1OaC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-6","steps"],
@@ -1593,10 +1354,8 @@ const activities: Activity[] = [
   }, [
     "Smart strategies let you add and subtract smoothly within 20 at your own comfortable pace! Try MAKING TEN: for 8 + 6, break 6 into 2 and 4 so 8 + 2 fills one full ten frame, and 10 + 4 = 14! Try NEAR DOUBLES: since 6 + 6 = 12, 6 + 7 is just one more, making 13! And use related facts you know within 10 to solve subtraction down through ten. One step at a time: we look at one example first, then review the key idea together.",
     "Smart strategies let you add and subtract smoothly within 20 at your own comfortable pace! Try MAKING TEN: for 8 + 6, break 6 into 2 and 4 so 8 + 2 fills one full ten frame, and 10 + 4 = 14! Try NEAR DOUBLES: since 6 + 6 = 12, 6 + 7 is just one more, making 13! And use related facts you know within 10 to solve subtraction down through ten. Watch and listen; tap, point, or say one word when ready.",
-    "Smart strategies let you add and subtract smoothly within 20 at your own comfortable pace! Try MAKING TEN: for 8 + 6, break 6 into 2 and 4 so 8 + 2 fills one full ten frame, and 10 + 4 = 14! Try NEAR DOUBLES: since 6 + 6 = 12, 6 + 7 is just one more, making 13! And use related facts you know within 10 to solve subtraction down through ten. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real double ten frames, two-color counters, and fact-family triangle cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Smart strategies let you add and subtract smoothly within 20 at your own comfortable pace! Try MAKING TEN: for 8 + 6, break 6 into 2 and 4 so 8 + 2 fills one full ten frame, and 10 + 4 = 14! Try NEAR DOUBLES: since 6 + 6 = 12, 6 + 7 is just one more, making 13! And use related facts you know within 10 to solve subtraction down through ten.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-guided", title: "Add and subtract within 20 with strategies: try it together",
     skillId: S_ccssMath1OaC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-6","steps"],
@@ -1605,10 +1364,8 @@ const activities: Activity[] = [
   }, [
     "Use a make-a-ten strategy on a double ten frame to solve 9 + 5. Move 1 counter from the 5 up to fill the 9 to 10. What sum do you see? Take your time; one step at a time with read-aloud available.",
     "Use a make-a-ten strategy on a double ten frame to solve 9 + 5. Move 1 counter from the 5 up to fill the 9 to 10. What sum do you see? Point, tap, or say one word to answer.",
-    "Use a make-a-ten strategy on a double ten frame to solve 9 + 5. Move 1 counter from the 5 up to fill the 9 to 10. What sum do you see? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, use a make-a-ten strategy on a double ten frame to solve 9 + 5. Move 1 counter from the 5 up to fill the 9 to 10. What sum do you see? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-independent", title: "Add and subtract within 20 with strategies: your turn",
     skillId: S_ccssMath1OaC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-6"],
@@ -1617,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "You already know the double fact 7 + 7 = 14. How does that known fact help you find 7 + 8? Take your time; one step at a time with read-aloud available.",
     "You already know the double fact 7 + 7 = 14. How does that known fact help you find 7 + 8? Point, tap, or say one word to answer.",
-    "You already know the double fact 7 + 7 = 14. How does that known fact help you find 7 + 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, you already know the double fact 7 + 7 = 14. How does that known fact help you find 7 + 8? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-match", title: "Add and subtract within 20 with strategies: sort and match",
     skillId: S_ccssMath1OaC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-6"],
@@ -1634,10 +1389,8 @@ const activities: Activity[] = [
   }, [
     "Match each addition or subtraction problem within 20 to a strategy that solves it cleanly. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each addition or subtraction problem within 20 to a strategy that solves it cleanly. Point, tap, or slide each card to its partner.",
-    "Match each addition or subtraction problem within 20 to a strategy that solves it cleanly. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, match each addition or subtraction problem within 20 to a strategy that solves it cleanly. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-check", title: "Add and subtract within 20 with strategies: quick check",
     skillId: S_ccssMath1OaC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-6","rubric-cards"],
@@ -1646,10 +1399,8 @@ const activities: Activity[] = [
   }, [
     "To solve 15 - 7, first take away 5 to land cleanly on 10, and then take away 2 more. What is 15 - 7? Take your time; one step at a time with read-aloud available.",
     "To solve 15 - 7, first take away 5 to land cleanly on 10, and then take away 2 more. What is 15 - 7? Point, tap, or say one word to answer.",
-    "To solve 15 - 7, first take away 5 to land cleanly on 10, and then take away 2 more. What is 15 - 7? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, to solve 15 - 7, first take away 5 to land cleanly on 10, and then take away 2 more. What is 15 - 7? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-reteach", title: "Add and subtract within 20 with strategies: another way in",
     skillId: S_ccssMath1OaC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-c-6","steps"],
@@ -1657,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "Put 8 red counters on the top ten frame and 7 yellow counters on the bottom ten frame. Spot the 2 open spaces on the top frame and slide 2 yellow counters up to snap the ten frame completely full! Now you see 10 on top and 5 on the bottom — 10 + 5 = 15. Making a ten turns tricky sums into effortless ten-plus facts. One step at a time: we look at one example first, then review the key idea together.",
     "Put 8 red counters on the top ten frame and 7 yellow counters on the bottom ten frame. Spot the 2 open spaces on the top frame and slide 2 yellow counters up to snap the ten frame completely full! Now you see 10 on top and 5 on the bottom — 10 + 5 = 15. Making a ten turns tricky sums into effortless ten-plus facts. Watch and listen; tap, point, or say one word when ready.",
-    "Put 8 red counters on the top ten frame and 7 yellow counters on the bottom ten frame. Spot the 2 open spaces on the top frame and slide 2 yellow counters up to snap the ten frame completely full! Now you see 10 on top and 5 on the bottom — 10 + 5 = 15. Making a ten turns tricky sums into effortless ten-plus facts. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real double ten frames, two-color counters, and fact-family triangle cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Put 8 red counters on the top ten frame and 7 yellow counters on the bottom ten frame. Spot the 2 open spaces on the top frame and slide 2 yellow counters up to snap the ten frame completely full! Now you see 10 on top and 5 on the bottom — 10 + 5 = 15. Making a ten turns tricky sums into effortless ten-plus facts.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-transfer", title: "Add and subtract within 20 with strategies: at the classroom farm stand",
     skillId: S_ccssMath1OaC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1670,10 +1419,8 @@ const activities: Activity[] = [
   }, [
     "A play market basket holds 8 red peppers and 4 green peppers. Use a make-a-ten strategy to find the total number of peppers. Take your time; one step at a time with read-aloud available.",
     "A play market basket holds 8 red peppers and 4 green peppers. Use a make-a-ten strategy to find the total number of peppers. Point, tap, or say one word to answer.",
-    "A play market basket holds 8 red peppers and 4 green peppers. Use a make-a-ten strategy to find the total number of peppers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, a play market basket holds 8 red peppers and 4 green peppers. Use a make-a-ten strategy to find the total number of peppers. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-c-6-show", title: "Add and subtract within 20 with strategies: show what you know",
     skillId: S_ccssMath1OaC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-c-6","rubric-cards","help-cards"],
@@ -1683,10 +1430,8 @@ const activities: Activity[] = [
   }, [
     "Which choice shows accurate make-ten and drop-to-ten strategy steps for 8 + 6 and 13 - 5? Take your time; one step at a time with read-aloud available.",
     "Which choice shows accurate make-ten and drop-to-ten strategy steps for 8 + 6 and 13 - 5? Point, tap, or say one word to answer.",
-    "Which choice shows accurate make-ten and drop-to-ten strategy steps for 8 + 6 and 13 - 5? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real double ten frames, two-color counters, and fact-family triangle cards on the table, which choice shows accurate make-ten and drop-to-ten strategy steps for 8 + 6 and 13 - 5? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-instruction", title: "Know what the equal sign means: watch and learn",
     skillId: S_ccssMath1OaD7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-7","steps"],
@@ -1694,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "The equal sign (=) works just like a balance scale — it means 'is the exact same amount as,' NOT simply 'here comes the answer.' Test 5 + 2 = 3 + 4: the left side holds 7 cubes and the right side also holds 7 cubes, so the scale balances and the equation is TRUE! Equations like 6 = 6 and 7 = 9 - 2 are true as well whenever both sides equal the same amount. One step at a time: we look at one example first, then review the key idea together.",
     "The equal sign (=) works just like a balance scale — it means 'is the exact same amount as,' NOT simply 'here comes the answer.' Test 5 + 2 = 3 + 4: the left side holds 7 cubes and the right side also holds 7 cubes, so the scale balances and the equation is TRUE! Equations like 6 = 6 and 7 = 9 - 2 are true as well whenever both sides equal the same amount. Watch and listen; tap, point, or say one word when ready.",
-    "The equal sign (=) works just like a balance scale — it means 'is the exact same amount as,' NOT simply 'here comes the answer.' Test 5 + 2 = 3 + 4: the left side holds 7 cubes and the right side also holds 7 cubes, so the scale balances and the equation is TRUE! Equations like 6 = 6 and 7 = 9 - 2 are true as well whenever both sides equal the same amount. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a pan balance scale, connecting cubes, and true/false equation cards mirroring the board while reading aloud one step at a time; no response required yet. Say: The equal sign (=) works just like a balance scale — it means 'is the exact same amount as,' NOT simply 'here comes the answer.' Test 5 + 2 = 3 + 4: the left side holds 7 cubes and the right side also holds 7 cubes, so the scale balances and the equation is TRUE! Equations like 6 = 6 and 7 = 9 - 2 are true as well whenever both sides equal the same amount.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-guided", title: "Know what the equal sign means: try it together",
     skillId: S_ccssMath1OaD7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-7","steps"],
@@ -1706,10 +1449,8 @@ const activities: Activity[] = [
   }, [
     "Test the equation 7 = 9 - 2 on a balance scale with cubes. Put 7 cubes on the left and build 9 - 2 on the right. Is this equation true or false? Take your time; one step at a time with read-aloud available.",
     "Test the equation 7 = 9 - 2 on a balance scale with cubes. Put 7 cubes on the left and build 9 - 2 on the right. Is this equation true or false? Point, tap, or say one word to answer.",
-    "Test the equation 7 = 9 - 2 on a balance scale with cubes. Put 7 cubes on the left and build 9 - 2 on the right. Is this equation true or false? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, test the equation 7 = 9 - 2 on a balance scale with cubes. Put 7 cubes on the left and build 9 - 2 on the right. Is this equation true or false? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-independent", title: "Know what the equal sign means: your turn",
     skillId: S_ccssMath1OaD7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-7"],
@@ -1718,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "Which of these addition equations is TRUE because both sides share the exact same value? Take your time; one step at a time with read-aloud available.",
     "Which of these addition equations is TRUE because both sides share the exact same value? Point, tap, or say one word to answer.",
-    "Which of these addition equations is TRUE because both sides share the exact same value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, which of these addition equations is TRUE because both sides share the exact same value? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-match", title: "Know what the equal sign means: sort and match",
     skillId: S_ccssMath1OaD7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-7"],
@@ -1735,10 +1474,8 @@ const activities: Activity[] = [
   }, [
     "Sort each equation card into True (both sides balance) or False (the sides do not balance). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each equation card into True (both sides balance) or False (the sides do not balance). Point, tap, or slide each card to its partner.",
-    "Sort each equation card into True (both sides balance) or False (the sides do not balance). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, sort each equation card into True (both sides balance) or False (the sides do not balance). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-check", title: "Know what the equal sign means: quick check",
     skillId: S_ccssMath1OaD7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-7","rubric-cards"],
@@ -1747,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "Why is the equation 6 + 3 = 8 + 2 FALSE? Take your time; one step at a time with read-aloud available.",
     "Why is the equation 6 + 3 = 8 + 2 FALSE? Point, tap, or say one word to answer.",
-    "Why is the equation 6 + 3 = 8 + 2 FALSE? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, why is the equation 6 + 3 = 8 + 2 FALSE? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-reteach", title: "Know what the equal sign means: another way in",
     skillId: S_ccssMath1OaD7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-7","steps"],
@@ -1758,10 +1493,8 @@ const activities: Activity[] = [
   }, [
     "Lay a pencil straight across the equal sign to divide an equation into a Left Side and a Right Side. Build the Left Side in red cubes and count the height. Build the Right Side in blue cubes and count the height. Whenever both cube towers match in height, the equation is true — no matter where the plus or minus sign appears! One step at a time: we look at one example first, then review the key idea together.",
     "Lay a pencil straight across the equal sign to divide an equation into a Left Side and a Right Side. Build the Left Side in red cubes and count the height. Build the Right Side in blue cubes and count the height. Whenever both cube towers match in height, the equation is true — no matter where the plus or minus sign appears! Watch and listen; tap, point, or say one word when ready.",
-    "Lay a pencil straight across the equal sign to divide an equation into a Left Side and a Right Side. Build the Left Side in red cubes and count the height. Build the Right Side in blue cubes and count the height. Whenever both cube towers match in height, the equation is true — no matter where the plus or minus sign appears! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a pan balance scale, connecting cubes, and true/false equation cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay a pencil straight across the equal sign to divide an equation into a Left Side and a Right Side. Build the Left Side in red cubes and count the height. Build the Right Side in blue cubes and count the height. Whenever both cube towers match in height, the equation is true — no matter where the plus or minus sign appears!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-transfer", title: "Know what the equal sign means: at the sticker balance game",
     skillId: S_ccssMath1OaD7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1771,10 +1504,8 @@ const activities: Activity[] = [
   }, [
     "Leo has 3 silver stars and 5 gold stars. Nora starts with 10 stars and gives 2 away. Which true equation shows that Leo and Nora have the exact same number of stars? Take your time; one step at a time with read-aloud available.",
     "Leo has 3 silver stars and 5 gold stars. Nora starts with 10 stars and gives 2 away. Which true equation shows that Leo and Nora have the exact same number of stars? Point, tap, or say one word to answer.",
-    "Leo has 3 silver stars and 5 gold stars. Nora starts with 10 stars and gives 2 away. Which true equation shows that Leo and Nora have the exact same number of stars? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, leo has 3 silver stars and 5 gold stars. Nora starts with 10 stars and gives 2 away. Which true equation shows that Leo and Nora have the exact same number of stars? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-7-show", title: "Know what the equal sign means: show what you know",
     skillId: S_ccssMath1OaD7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-7","rubric-cards","help-cards"],
@@ -1784,10 +1515,8 @@ const activities: Activity[] = [
   }, [
     "Check both sides of each card carefully. Which equation is FALSE? Take your time; one step at a time with read-aloud available.",
     "Check both sides of each card carefully. Which equation is FALSE? Point, tap, or say one word to answer.",
-    "Check both sides of each card carefully. Which equation is FALSE? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a pan balance scale, connecting cubes, and true/false equation cards on the table, check both sides of each card carefully. Which equation is FALSE? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-instruction", title: "Find the missing number in an equation: watch and learn",
     skillId: S_ccssMath1OaD8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-8","steps"],
@@ -1795,10 +1524,8 @@ const activities: Activity[] = [
   }, [
     "A mystery number can hide in ANY spot of an addition or subtraction equation — at the beginning, in the middle, or at the end! For 8 + ? = 13, ask '8 plus what makes 13?' and find 5. For ? - 4 = 6, notice the big starting whole is missing: join the two parts 4 and 6 back together to find 10, then test 10 - 4 = 6 to confirm! One step at a time: we look at one example first, then review the key idea together.",
     "A mystery number can hide in ANY spot of an addition or subtraction equation — at the beginning, in the middle, or at the end! For 8 + ? = 13, ask '8 plus what makes 13?' and find 5. For ? - 4 = 6, notice the big starting whole is missing: join the two parts 4 and 6 back together to find 10, then test 10 - 4 = 6 to confirm! Watch and listen; tap, point, or say one word when ready.",
-    "A mystery number can hide in ANY spot of an addition or subtraction equation — at the beginning, in the middle, or at the end! For 8 + ? = 13, ask '8 plus what makes 13?' and find 5. For ? - 4 = 6, notice the big starting whole is missing: join the two parts 4 and 6 back together to find 10, then test 10 - 4 = 6 to confirm! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real part-part-whole mats, linking cubes, and mystery-box equation cards mirroring the board while reading aloud one step at a time; no response required yet. Say: A mystery number can hide in ANY spot of an addition or subtraction equation — at the beginning, in the middle, or at the end! For 8 + ? = 13, ask '8 plus what makes 13?' and find 5. For ? - 4 = 6, notice the big starting whole is missing: join the two parts 4 and 6 back together to find 10, then test 10 - 4 = 6 to confirm!",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-guided", title: "Find the missing number in an equation: try it together",
     skillId: S_ccssMath1OaD8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-8","steps"],
@@ -1807,10 +1534,8 @@ const activities: Activity[] = [
   }, [
     "Find the mystery whole number that makes the equation 7 + ? = 15 true. Take your time; one step at a time with read-aloud available.",
     "Find the mystery whole number that makes the equation 7 + ? = 15 true. Point, tap, or say one word to answer.",
-    "Find the mystery whole number that makes the equation 7 + ? = 15 true. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, find the mystery whole number that makes the equation 7 + ? = 15 true. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-independent", title: "Find the missing number in an equation: your turn",
     skillId: S_ccssMath1OaD8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-8"],
@@ -1819,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Find the starting whole number that makes ? - 4 = 9 true. Remember that after taking 4 away, 9 still remain! Take your time; one step at a time with read-aloud available.",
     "Find the starting whole number that makes ? - 4 = 9 true. Remember that after taking 4 away, 9 still remain! Point, tap, or say one word to answer.",
-    "Find the starting whole number that makes ? - 4 = 9 true. Remember that after taking 4 away, 9 still remain! Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, find the starting whole number that makes ? - 4 = 9 true. Remember that after taking 4 away, 9 still remain! Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-match", title: "Find the missing number in an equation: sort and match",
     skillId: S_ccssMath1OaD8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-8"],
@@ -1836,10 +1559,8 @@ const activities: Activity[] = [
   }, [
     "Match each mystery-box equation to the missing whole number that makes it true. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each mystery-box equation to the missing whole number that makes it true. Point, tap, or slide each card to its partner.",
-    "Match each mystery-box equation to the missing whole number that makes it true. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, match each mystery-box equation to the missing whole number that makes it true. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-check", title: "Find the missing number in an equation: quick check",
     skillId: S_ccssMath1OaD8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-8","rubric-cards"],
@@ -1848,10 +1569,8 @@ const activities: Activity[] = [
   }, [
     "Which missing number makes the equation 12 = ? + 5 true? Take your time; one step at a time with read-aloud available.",
     "Which missing number makes the equation 12 = ? + 5 true? Point, tap, or say one word to answer.",
-    "Which missing number makes the equation 12 = ? + 5 true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, which missing number makes the equation 12 = ? + 5 true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-reteach", title: "Find the missing number in an equation: another way in",
     skillId: S_ccssMath1OaD8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-1-oa-d-8","steps"],
@@ -1859,10 +1578,8 @@ const activities: Activity[] = [
   }, [
     "Sketch a three-circle number bond showing one big Whole circle connected to two smaller Part circles. In addition, the two Parts join to make the Whole. In subtraction, the VERY FIRST number before the minus sign is always the big Whole! Check whether you are solving for a missing Part or the missing Whole, then plug your number back into the equation to test it. One step at a time: we look at one example first, then review the key idea together.",
     "Sketch a three-circle number bond showing one big Whole circle connected to two smaller Part circles. In addition, the two Parts join to make the Whole. In subtraction, the VERY FIRST number before the minus sign is always the big Whole! Check whether you are solving for a missing Part or the missing Whole, then plug your number back into the equation to test it. Watch and listen; tap, point, or say one word when ready.",
-    "Sketch a three-circle number bond showing one big Whole circle connected to two smaller Part circles. In addition, the two Parts join to make the Whole. In subtraction, the VERY FIRST number before the minus sign is always the big Whole! Check whether you are solving for a missing Part or the missing Whole, then plug your number back into the equation to test it. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real part-part-whole mats, linking cubes, and mystery-box equation cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Sketch a three-circle number bond showing one big Whole circle connected to two smaller Part circles. In addition, the two Parts join to make the Whole. In subtraction, the VERY FIRST number before the minus sign is always the big Whole! Check whether you are solving for a missing Part or the missing Whole, then plug your number back into the equation to test it.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-transfer", title: "Find the missing number in an equation: at the pencil box",
     skillId: S_ccssMath1OaD8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g1-transfer","band:1-2"],
@@ -1872,10 +1589,8 @@ const activities: Activity[] = [
   }, [
     "Owen had some sharpened pencils in his case. After lending 3 pencils to classmates, 8 pencils remained (? - 3 = 8). How many pencils were in the case before he lent any? Take your time; one step at a time with read-aloud available.",
     "Owen had some sharpened pencils in his case. After lending 3 pencils to classmates, 8 pencils remained (? - 3 = 8). How many pencils were in the case before he lent any? Point, tap, or say one word to answer.",
-    "Owen had some sharpened pencils in his case. After lending 3 pencils to classmates, 8 pencils remained (? - 3 = 8). How many pencils were in the case before he lent any? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, owen had some sharpened pencils in his case. After lending 3 pencils to classmates, 8 pencils remained (? - 3 = 8). How many pencils were in the case before he lent any? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
-  remActivity({
+  ], "1-2", "math-g1", unclaimedLevels),
+  remWaveActivity({
     id: "math-g1-ccss-math-1-oa-d-8-show", title: "Find the missing number in an equation: show what you know",
     skillId: S_ccssMath1OaD8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-1-oa-d-8","rubric-cards","help-cards"],
@@ -1885,9 +1600,7 @@ const activities: Activity[] = [
   }, [
     "Which mystery number makes the subtraction equation 16 - ? = 9 true? Take your time; one step at a time with read-aloud available.",
     "Which mystery number makes the subtraction equation 16 - ? = 9 true? Point, tap, or say one word to answer.",
-    "Which mystery number makes the subtraction equation 16 - ? = 9 true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real part-part-whole mats, linking cubes, and mystery-box equation cards on the table, which mystery number makes the subtraction equation 16 - ? = 9 true? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "math-g1"),
+  ], "1-2", "math-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1907,7 +1620,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 1 · Skill Lessons · Fall 2026", "1-2", "cardboard shape cards, craft sticks, and a sorting mat; paper circles, paper rectangles, and colored fraction tiles; three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 1 · Skill Lessons · Fall 2026", "1-2", "cardboard shape cards, craft sticks, and a sorting mat; paper circles, paper rectangles, and colored fraction tiles; three ribbons of different lengths, a crayon, a glue stick, and a piece of yarn", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

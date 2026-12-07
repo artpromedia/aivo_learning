@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 1 skill(s) in `casel-sel-k2`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -35,8 +34,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-casel-k2-self-awareness-feelings", "Name feelings in myself", "Social-Emotional Learning · Kindergarten · Gap Closure Lessons · Fall 2026 · Kindergarten", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Name feelings in myself: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess recognition of feelings or strategies in scenarios. They have no separately authored concrete activity that observes participation without scoring a learner’s feelings."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-instruction", title: "Name feelings in myself (Meet All Five Check-In Symbols): watch and learn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -44,10 +45,8 @@ const activities: Activity[] = [
   }, [
     "Every morning our bodies carry a feeling inside, and every single feeling is welcome and okay to have. Today our check-in chart shows five feeling symbols: happy, sad, mad, and two new symbols — scared and excited! Look closely at both new cards. The scared card shows wide round eyes, eyebrows lifted high, and hands near the mouth, like when a sudden loud clap startles Bunny. The excited card shows sparkling eyes, a big open grin, and arms raised high, like when Bunny hears it is bubble-blowing day. You can say, sign, point, or tap an AAC button for any of the five symbols — or choose pass whenever you want privacy. One step at a time: we look at one example first, then review the key idea together.",
     "Every morning our bodies carry a feeling inside, and every single feeling is welcome and okay to have. Today our check-in chart shows five feeling symbols: happy, sad, mad, and two new symbols — scared and excited! Look closely at both new cards. The scared card shows wide round eyes, eyebrows lifted high, and hands near the mouth, like when a sudden loud clap startles Bunny. The excited card shows sparkling eyes, a big open grin, and arms raised high, like when Bunny hears it is bubble-blowing day. You can say, sign, point, or tap an AAC button for any of the five symbols — or choose pass whenever you want privacy. Watch and listen; tap, point, or say one word when ready.",
-    "Every morning our bodies carry a feeling inside, and every single feeling is welcome and okay to have. Today our check-in chart shows five feeling symbols: happy, sad, mad, and two new symbols — scared and excited! Look closely at both new cards. The scared card shows wide round eyes, eyebrows lifted high, and hands near the mouth, like when a sudden loud clap startles Bunny. The excited card shows sparkling eyes, a big open grin, and arms raised high, like when Bunny hears it is bubble-blowing day. You can say, sign, point, or tap an AAC button for any of the five symbols — or choose pass whenever you want privacy. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Every morning our bodies carry a feeling inside, and every single feeling is welcome and okay to have. Today our check-in chart shows five feeling symbols: happy, sad, mad, and two new symbols — scared and excited! Look closely at both new cards. The scared card shows wide round eyes, eyebrows lifted high, and hands near the mouth, like when a sudden loud clap startles Bunny. The excited card shows sparkling eyes, a big open grin, and arms raised high, like when Bunny hears it is bubble-blowing day. You can say, sign, point, or tap an AAC button for any of the five symbols — or choose pass whenever you want privacy.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-guided", title: "Name feelings in myself (Meet All Five Check-In Symbols): try it together",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -56,10 +55,8 @@ const activities: Activity[] = [
   }, [
     "Bunny puppet hears a sudden loud boom of thunder outside the classroom window. Bunny's eyes open wide and Bunny's paws lift near Bunny's chin. Which new check-in symbol matches Bunny's face? One step at a time with one modeled example first.",
     "Bunny puppet hears a sudden loud boom of thunder outside the classroom window. Bunny's eyes open wide and Bunny's paws lift near Bunny's chin. Which new check-in symbol matches Bunny's face? Point, tap, or say one word to answer.",
-    "Bunny puppet hears a sudden loud boom of thunder outside the classroom window. Bunny's eyes open wide and Bunny's paws lift near Bunny's chin. Which new check-in symbol matches Bunny's face? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, bunny puppet hears a sudden loud boom of thunder outside the classroom window. Bunny's eyes open wide and Bunny's paws lift near Bunny's chin. Which new check-in symbol matches Bunny's face? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-independent", title: "Name feelings in myself (Meet All Five Check-In Symbols): your turn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -69,10 +66,8 @@ const activities: Activity[] = [
   }, [
     "On the pocket check-in chart, one new picture shows a huge open grin, twinkling eyes, and both arms lifted high in the air. Which symbol card shows that bright, bubbly look? One step at a time with one modeled example first.",
     "On the pocket check-in chart, one new picture shows a huge open grin, twinkling eyes, and both arms lifted high in the air. Which symbol card shows that bright, bubbly look? Point, tap, or say one word to answer.",
-    "On the pocket check-in chart, one new picture shows a huge open grin, twinkling eyes, and both arms lifted high in the air. Which symbol card shows that bright, bubbly look? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, on the pocket check-in chart, one new picture shows a huge open grin, twinkling eyes, and both arms lifted high in the air. Which symbol card shows that bright, bubbly look? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-match", title: "Name feelings in myself (Meet All Five Check-In Symbols): sort and match",
     skillId: S_caselK2SelfAwarenessFeelings, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -87,10 +82,8 @@ const activities: Activity[] = [
   }, [
     "Match each face clue from the check-in cards to the feeling symbol it represents. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each face clue from the check-in cards to the feeling symbol it represents. Point, tap, or slide each card to its partner.",
-    "Match each face clue from the check-in cards to the feeling symbol it represents. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, match each face clue from the check-in cards to the feeling symbol it represents. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-check", title: "Name feelings in myself (Meet All Five Check-In Symbols): quick check",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards"],
@@ -100,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "At morning check-in, Devon feels down because his favorite blue cup cracked at breakfast, and he wonders if he is allowed to place his clip on the sad card. What is true about our five-feeling board? One step at a time with one modeled example first.",
     "At morning check-in, Devon feels down because his favorite blue cup cracked at breakfast, and he wonders if he is allowed to place his clip on the sad card. What is true about our five-feeling board? Point, tap, or say one word to answer.",
-    "At morning check-in, Devon feels down because his favorite blue cup cracked at breakfast, and he wonders if he is allowed to place his clip on the sad card. What is true about our five-feeling board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, at morning check-in, Devon feels down because his favorite blue cup cracked at breakfast, and he wonders if he is allowed to place his clip on the sad card. What is true about our five-feeling board? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-reteach", title: "Name feelings in myself (Meet All Five Check-In Symbols): another way in",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -111,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Let's look at our two new feeling symbols side by side so we can tell them apart calmly. Touch the scared card: the eyes open wide, the eyebrows lift up, and the body tucks back a little as if saying, I feel unsure or startled. Now touch the excited card: the eyes look bright too, yet the mouth opens in a big cheerful grin and the arms stretch up tall as if saying, I cannot wait! Looking at both the mouth and the hands helps you spot each symbol clearly. One step at a time: we look at one example first, then review the key idea together.",
     "Let's look at our two new feeling symbols side by side so we can tell them apart calmly. Touch the scared card: the eyes open wide, the eyebrows lift up, and the body tucks back a little as if saying, I feel unsure or startled. Now touch the excited card: the eyes look bright too, yet the mouth opens in a big cheerful grin and the arms stretch up tall as if saying, I cannot wait! Looking at both the mouth and the hands helps you spot each symbol clearly. Watch and listen; tap, point, or say one word when ready.",
-    "Let's look at our two new feeling symbols side by side so we can tell them apart calmly. Touch the scared card: the eyes open wide, the eyebrows lift up, and the body tucks back a little as if saying, I feel unsure or startled. Now touch the excited card: the eyes look bright too, yet the mouth opens in a big cheerful grin and the arms stretch up tall as if saying, I cannot wait! Looking at both the mouth and the hands helps you spot each symbol clearly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's look at our two new feeling symbols side by side so we can tell them apart calmly. Touch the scared card: the eyes open wide, the eyebrows lift up, and the body tucks back a little as if saying, I feel unsure or startled. Now touch the excited card: the eyes look bright too, yet the mouth opens in a big cheerful grin and the arms stretch up tall as if saying, I cannot wait! Looking at both the mouth and the hands helps you spot each symbol clearly.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-transfer", title: "Name feelings in myself (Meet All Five Check-In Symbols): at morning circle",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-k-gap-transfer","band:K"],
@@ -125,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Right before a surprise puppet show begins at morning circle, Jada bounces on her cushion with a huge open grin and wiggly hands and wants to show her feeling on the five-face welcome board. Which symbol matches Jada's bouncy grin? One step at a time with one modeled example first.",
     "Right before a surprise puppet show begins at morning circle, Jada bounces on her cushion with a huge open grin and wiggly hands and wants to show her feeling on the five-face welcome board. Which symbol matches Jada's bouncy grin? Point, tap, or say one word to answer.",
-    "Right before a surprise puppet show begins at morning circle, Jada bounces on her cushion with a huge open grin and wiggly hands and wants to show her feeling on the five-face welcome board. Which symbol matches Jada's bouncy grin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, right before a surprise puppet show begins at morning circle, Jada bounces on her cushion with a huge open grin and wiggly hands and wants to show her feeling on the five-face welcome board. Which symbol matches Jada's bouncy grin? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p1-show", title: "Name feelings in myself (Meet All Five Check-In Symbols): show what you know",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards","help-cards"],
@@ -139,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "Look across the five check-in symbols resting in a row on the table. One picture shows eyebrows pulled down low, a tight straight mouth, and squeezed hands. Which card shows that face? One step at a time with one modeled example first.",
     "Look across the five check-in symbols resting in a row on the table. One picture shows eyebrows pulled down low, a tight straight mouth, and squeezed hands. Which card shows that face? Point, tap, or say one word to answer.",
-    "Look across the five check-in symbols resting in a row on the table. One picture shows eyebrows pulled down low, a tight straight mouth, and squeezed hands. Which card shows that face? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart on the table, look across the five check-in symbols resting in a row on the table. One picture shows eyebrows pulled down low, a tight straight mouth, and squeezed hands. Which card shows that face? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-instruction", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): watch and learn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -150,10 +135,8 @@ const activities: Activity[] = [
   }, [
     "Our faces carry helpful clues about feelings, and a little hand mirror lets us play a gentle feelings game! During the mirror game, you may pick any pretend feeling face to practice — happy, sad, mad, scared, or excited. Watch as I look into my mirror: I curve the corners of my mouth downward, let my shoulders droop softly, and look down toward my lap. Then I look at my five word cards and tap the matching word, sad. Next we look at a game photo, notice the eyes and mouth, and name, sign, or press the matching feeling word on our AAC board. One step at a time: we look at one example first, then review the key idea together.",
     "Our faces carry helpful clues about feelings, and a little hand mirror lets us play a gentle feelings game! During the mirror game, you may pick any pretend feeling face to practice — happy, sad, mad, scared, or excited. Watch as I look into my mirror: I curve the corners of my mouth downward, let my shoulders droop softly, and look down toward my lap. Then I look at my five word cards and tap the matching word, sad. Next we look at a game photo, notice the eyes and mouth, and name, sign, or press the matching feeling word on our AAC board. Watch and listen; tap, point, or say one word when ready.",
-    "Our faces carry helpful clues about feelings, and a little hand mirror lets us play a gentle feelings game! During the mirror game, you may pick any pretend feeling face to practice — happy, sad, mad, scared, or excited. Watch as I look into my mirror: I curve the corners of my mouth downward, let my shoulders droop softly, and look down toward my lap. Then I look at my five word cards and tap the matching word, sad. Next we look at a game photo, notice the eyes and mouth, and name, sign, or press the matching feeling word on our AAC board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards mirroring the board while reading aloud one step at a time; no response required yet. Say: Our faces carry helpful clues about feelings, and a little hand mirror lets us play a gentle feelings game! During the mirror game, you may pick any pretend feeling face to practice — happy, sad, mad, scared, or excited. Watch as I look into my mirror: I curve the corners of my mouth downward, let my shoulders droop softly, and look down toward my lap. Then I look at my five word cards and tap the matching word, sad. Next we look at a game photo, notice the eyes and mouth, and name, sign, or press the matching feeling word on our AAC board.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-guided", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): try it together",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -162,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "In the mirror game, Amir practices a strong frown: his eyebrows pull down low toward his nose and his lips press into a tight flat line. Which feeling word matches Amir's mirror face? One step at a time with one modeled example first.",
     "In the mirror game, Amir practices a strong frown: his eyebrows pull down low toward his nose and his lips press into a tight flat line. Which feeling word matches Amir's mirror face? Point, tap, or say one word to answer.",
-    "In the mirror game, Amir practices a strong frown: his eyebrows pull down low toward his nose and his lips press into a tight flat line. Which feeling word matches Amir's mirror face? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, in the mirror game, Amir practices a strong frown: his eyebrows pull down low toward his nose and his lips press into a tight flat line. Which feeling word matches Amir's mirror face? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-independent", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): your turn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -175,10 +156,8 @@ const activities: Activity[] = [
   }, [
     "During the photo game, Chloe holds up a snapshot of her face showing a soft gentle smile, relaxed cheeks, and calm bright eyes. Which word on her AAC board matches the face in that snapshot? One step at a time with one modeled example first.",
     "During the photo game, Chloe holds up a snapshot of her face showing a soft gentle smile, relaxed cheeks, and calm bright eyes. Which word on her AAC board matches the face in that snapshot? Point, tap, or say one word to answer.",
-    "During the photo game, Chloe holds up a snapshot of her face showing a soft gentle smile, relaxed cheeks, and calm bright eyes. Which word on her AAC board matches the face in that snapshot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, during the photo game, Chloe holds up a snapshot of her face showing a soft gentle smile, relaxed cheeks, and calm bright eyes. Which word on her AAC board matches the face in that snapshot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-match", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): sort and match",
     skillId: S_caselK2SelfAwarenessFeelings, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -193,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Match each pretend mirror-game face pose to the feeling word card that describes it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pretend mirror-game face pose to the feeling word card that describes it. Point, tap, or slide each card to its partner.",
-    "Match each pretend mirror-game face pose to the feeling word card that describes it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, match each pretend mirror-game face pose to the feeling word card that describes it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-check", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): quick check",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards"],
@@ -206,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "You look at a mirror-game photo and see wide-open eyes, so you pause to decide whether the photo shows scared or excited. Which other clue on the face helps you tell those two feelings apart? One step at a time with one modeled example first.",
     "You look at a mirror-game photo and see wide-open eyes, so you pause to decide whether the photo shows scared or excited. Which other clue on the face helps you tell those two feelings apart? Point, tap, or say one word to answer.",
-    "You look at a mirror-game photo and see wide-open eyes, so you pause to decide whether the photo shows scared or excited. Which other clue on the face helps you tell those two feelings apart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, you look at a mirror-game photo and see wide-open eyes, so you pause to decide whether the photo shows scared or excited. Which other clue on the face helps you tell those two feelings apart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-reteach", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): another way in",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -217,10 +192,8 @@ const activities: Activity[] = [
   }, [
     "Whenever a mirror face or game photo feels tricky to name, check two spots in calm order: eyes first, then mouth. Look at the eyes in the mirror or photo — are the brows relaxed, drooping, pulled down low, or lifted wide? Next look at the mouth — is it curving softly up, turning down, pressed tight, or open wide in a cheer or gasp? Putting those two clues together helps you sign, say, or tap the matching feeling word with confidence. One step at a time: we look at one example first, then review the key idea together.",
     "Whenever a mirror face or game photo feels tricky to name, check two spots in calm order: eyes first, then mouth. Look at the eyes in the mirror or photo — are the brows relaxed, drooping, pulled down low, or lifted wide? Next look at the mouth — is it curving softly up, turning down, pressed tight, or open wide in a cheer or gasp? Putting those two clues together helps you sign, say, or tap the matching feeling word with confidence. Watch and listen; tap, point, or say one word when ready.",
-    "Whenever a mirror face or game photo feels tricky to name, check two spots in calm order: eyes first, then mouth. Look at the eyes in the mirror or photo — are the brows relaxed, drooping, pulled down low, or lifted wide? Next look at the mouth — is it curving softly up, turning down, pressed tight, or open wide in a cheer or gasp? Putting those two clues together helps you sign, say, or tap the matching feeling word with confidence. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards mirroring the board while reading aloud one step at a time; no response required yet. Say: Whenever a mirror face or game photo feels tricky to name, check two spots in calm order: eyes first, then mouth. Look at the eyes in the mirror or photo — are the brows relaxed, drooping, pulled down low, or lifted wide? Next look at the mouth — is it curving softly up, turning down, pressed tight, or open wide in a cheer or gasp? Putting those two clues together helps you sign, say, or tap the matching feeling word with confidence.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-transfer", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): in the reading nook",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-k-gap-transfer","band:K"],
@@ -231,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "In the cozy reading nook, you and a partner open a picture book to a page showing a bear cub whose shoulders slump, lower lip trembles, and tear rolls down one cheek. Which feeling label matches the bear cub's face? One step at a time with one modeled example first.",
     "In the cozy reading nook, you and a partner open a picture book to a page showing a bear cub whose shoulders slump, lower lip trembles, and tear rolls down one cheek. Which feeling label matches the bear cub's face? Point, tap, or say one word to answer.",
-    "In the cozy reading nook, you and a partner open a picture book to a page showing a bear cub whose shoulders slump, lower lip trembles, and tear rolls down one cheek. Which feeling label matches the bear cub's face? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, in the cozy reading nook, you and a partner open a picture book to a page showing a bear cub whose shoulders slump, lower lip trembles, and tear rolls down one cheek. Which feeling label matches the bear cub's face? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p2-show", title: "Name feelings in myself (Play the Mirror and Photo Feelings Game): show what you know",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards","help-cards"],
@@ -245,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "In the photo feelings game, a snapshot shows a child with wide eyes, eyebrows pulled high, and both hands tucked near their chest after seeing a giant spider puppet. Which feeling label matches that photo? One step at a time with one modeled example first.",
     "In the photo feelings game, a snapshot shows a child with wide eyes, eyebrows pulled high, and both hands tucked near their chest after seeing a giant spider puppet. Which feeling label matches that photo? Point, tap, or say one word to answer.",
-    "In the photo feelings game, a snapshot shows a child with wide eyes, eyebrows pulled high, and both hands tucked near their chest after seeing a giant spider puppet. Which feeling label matches that photo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards on the table, in the photo feelings game, a snapshot shows a child with wide eyes, eyebrows pulled high, and both hands tucked near their chest after seeing a giant spider puppet. Which feeling label matches that photo? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-instruction", title: "Name feelings in myself (Share My Feeling at Daily Check-In): watch and learn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -256,10 +225,8 @@ const activities: Activity[] = [
   }, [
     "Before picking a symbol at daily check-in, we can take one slow breath and notice how our own body feels inside. A cozy warm belly and easy smile might tell us happy. Heavy droopy eyes and wanting a quiet hug might tell us sad. Hot cheeks and tightly squeezed fists might tell us mad. A fast thumping heartbeat and wanting to stay close to a grown-up might tell us scared. Bouncy feet and bubbly tummy butterflies might tell us excited! At daily check-in, you choose whichever of the five symbols fits YOU — or choose pass — because every feeling is safe and never graded. One step at a time: we look at one example first, then review the key idea together.",
     "Before picking a symbol at daily check-in, we can take one slow breath and notice how our own body feels inside. A cozy warm belly and easy smile might tell us happy. Heavy droopy eyes and wanting a quiet hug might tell us sad. Hot cheeks and tightly squeezed fists might tell us mad. A fast thumping heartbeat and wanting to stay close to a grown-up might tell us scared. Bouncy feet and bubbly tummy butterflies might tell us excited! At daily check-in, you choose whichever of the five symbols fits YOU — or choose pass — because every feeling is safe and never graded. Watch and listen; tap, point, or say one word when ready.",
-    "Before picking a symbol at daily check-in, we can take one slow breath and notice how our own body feels inside. A cozy warm belly and easy smile might tell us happy. Heavy droopy eyes and wanting a quiet hug might tell us sad. Hot cheeks and tightly squeezed fists might tell us mad. A fast thumping heartbeat and wanting to stay close to a grown-up might tell us scared. Bouncy feet and bubbly tummy butterflies might tell us excited! At daily check-in, you choose whichever of the five symbols fits YOU — or choose pass — because every feeling is safe and never graded. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real daily check-in boards with five feeling pockets, name clips, and body-clue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Before picking a symbol at daily check-in, we can take one slow breath and notice how our own body feels inside. A cozy warm belly and easy smile might tell us happy. Heavy droopy eyes and wanting a quiet hug might tell us sad. Hot cheeks and tightly squeezed fists might tell us mad. A fast thumping heartbeat and wanting to stay close to a grown-up might tell us scared. Bouncy feet and bubbly tummy butterflies might tell us excited! At daily check-in, you choose whichever of the five symbols fits YOU — or choose pass — because every feeling is safe and never graded.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-guided", title: "Name feelings in myself (Share My Feeling at Daily Check-In): try it together",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -268,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "At morning check-in, Nora notices her feet feel bouncy and her tummy feels bubbly because her grandma is picking her up after school. She wants to share her feeling quietly on the pocket chart. Which action shows Nora's feeling? One step at a time with one modeled example first.",
     "At morning check-in, Nora notices her feet feel bouncy and her tummy feels bubbly because her grandma is picking her up after school. She wants to share her feeling quietly on the pocket chart. Which action shows Nora's feeling? Point, tap, or say one word to answer.",
-    "At morning check-in, Nora notices her feet feel bouncy and her tummy feels bubbly because her grandma is picking her up after school. She wants to share her feeling quietly on the pocket chart. Which action shows Nora's feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, at morning check-in, Nora notices her feet feel bouncy and her tummy feels bubbly because her grandma is picking her up after school. She wants to share her feeling quietly on the pocket chart. Which action shows Nora's feeling? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-independent", title: "Name feelings in myself (Share My Feeling at Daily Check-In): your turn",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -281,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "Eli arrives after a loud windy storm, notices his heart thumping fast and his shoulders hunched up close to his ears, and wants to check in using his communication tablet. Which button helps Eli share that feeling? One step at a time with one modeled example first.",
     "Eli arrives after a loud windy storm, notices his heart thumping fast and his shoulders hunched up close to his ears, and wants to check in using his communication tablet. Which button helps Eli share that feeling? Point, tap, or say one word to answer.",
-    "Eli arrives after a loud windy storm, notices his heart thumping fast and his shoulders hunched up close to his ears, and wants to check in using his communication tablet. Which button helps Eli share that feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, eli arrives after a loud windy storm, notices his heart thumping fast and his shoulders hunched up close to his ears, and wants to check in using his communication tablet. Which button helps Eli share that feeling? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-match", title: "Name feelings in myself (Share My Feeling at Daily Check-In): sort and match",
     skillId: S_caselK2SelfAwarenessFeelings, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings"],
@@ -299,10 +262,8 @@ const activities: Activity[] = [
   }, [
     "Match each inside body clue to the daily check-in card a child might choose. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each inside body clue to the daily check-in card a child might choose. Point, tap, or slide each card to its partner.",
-    "Match each inside body clue to the daily check-in card a child might choose. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, match each inside body clue to the daily check-in card a child might choose. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-check", title: "Name feelings in myself (Share My Feeling at Daily Check-In): quick check",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards"],
@@ -312,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "During morning check-in, Sam feels sad because his dog is at the vet, and Sam is not ready to talk out loud about it yet. Which respectful choice still lets Sam use daily check-in comfortably? One step at a time with one modeled example first.",
     "During morning check-in, Sam feels sad because his dog is at the vet, and Sam is not ready to talk out loud about it yet. Which respectful choice still lets Sam use daily check-in comfortably? Point, tap, or say one word to answer.",
-    "During morning check-in, Sam feels sad because his dog is at the vet, and Sam is not ready to talk out loud about it yet. Which respectful choice still lets Sam use daily check-in comfortably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, during morning check-in, Sam feels sad because his dog is at the vet, and Sam is not ready to talk out loud about it yet. Which respectful choice still lets Sam use daily check-in comfortably? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-reteach", title: "Name feelings in myself (Share My Feeling at Daily Check-In): another way in",
     skillId: S_caselK2SelfAwarenessFeelings, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-casel-k2-self-awareness-feelings","steps"],
@@ -323,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Daily check-in is a calm two-step routine you can always do at your own pace. Step one: take one gentle breath and check one clue inside your face or body — relaxed, heavy, hot and tight, jumpy, or bouncy. Step two: point to, sign, say, tap on AAC, or clip your name beside one of the five feeling symbols — happy, sad, mad, scared, or excited — or choose the pass card or check in for a plush buddy whenever you want privacy. Every single feeling belongs on our board. One step at a time: we look at one example first, then review the key idea together.",
     "Daily check-in is a calm two-step routine you can always do at your own pace. Step one: take one gentle breath and check one clue inside your face or body — relaxed, heavy, hot and tight, jumpy, or bouncy. Step two: point to, sign, say, tap on AAC, or clip your name beside one of the five feeling symbols — happy, sad, mad, scared, or excited — or choose the pass card or check in for a plush buddy whenever you want privacy. Every single feeling belongs on our board. Watch and listen; tap, point, or say one word when ready.",
-    "Daily check-in is a calm two-step routine you can always do at your own pace. Step one: take one gentle breath and check one clue inside your face or body — relaxed, heavy, hot and tight, jumpy, or bouncy. Step two: point to, sign, say, tap on AAC, or clip your name beside one of the five feeling symbols — happy, sad, mad, scared, or excited — or choose the pass card or check in for a plush buddy whenever you want privacy. Every single feeling belongs on our board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real daily check-in boards with five feeling pockets, name clips, and body-clue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Daily check-in is a calm two-step routine you can always do at your own pace. Step one: take one gentle breath and check one clue inside your face or body — relaxed, heavy, hot and tight, jumpy, or bouncy. Step two: point to, sign, say, tap on AAC, or clip your name beside one of the five feeling symbols — happy, sad, mad, scared, or excited — or choose the pass card or check in for a plush buddy whenever you want privacy. Every single feeling belongs on our board.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-transfer", title: "Name feelings in myself (Share My Feeling at Daily Check-In): after recess",
     skillId: S_caselK2SelfAwarenessFeelings, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-k-gap-transfer","band:K"],
@@ -337,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Omar walks inside from recess with tightly clenched fists and warm red cheeks because his turn on the swing ended before he felt ready. He wants to use the hallway check-in board to let a teacher know how his body feels. Which choice matches Omar's clues? One step at a time with one modeled example first.",
     "Omar walks inside from recess with tightly clenched fists and warm red cheeks because his turn on the swing ended before he felt ready. He wants to use the hallway check-in board to let a teacher know how his body feels. Which choice matches Omar's clues? Point, tap, or say one word to answer.",
-    "Omar walks inside from recess with tightly clenched fists and warm red cheeks because his turn on the swing ended before he felt ready. He wants to use the hallway check-in board to let a teacher know how his body feels. Which choice matches Omar's clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, omar walks inside from recess with tightly clenched fists and warm red cheeks because his turn on the swing ended before he felt ready. He wants to use the hallway check-in board to let a teacher know how his body feels. Which choice matches Omar's clues? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
-  remActivity({
+  ], "K", "sel-k-gap", unclaimedLevels),
+  remWaveActivity({
     id: "sel-k-casel-k2-self-awareness-feelings-p3-show", title: "Name feelings in myself (Share My Feeling at Daily Check-In): show what you know",
     skillId: S_caselK2SelfAwarenessFeelings, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-casel-k2-self-awareness-feelings","rubric-cards","help-cards"],
@@ -351,9 +306,7 @@ const activities: Activity[] = [
   }, [
     "After taking a quiet breath at morning check-in, Lily notices her body feels steady, cozy, and smiling gently inside and wants to choose one of the five symbols on the chart. Which choice matches Lily's calm cozy clues? One step at a time with one modeled example first.",
     "After taking a quiet breath at morning check-in, Lily notices her body feels steady, cozy, and smiling gently inside and wants to choose one of the five symbols on the chart. Which choice matches Lily's calm cozy clues? Point, tap, or say one word to answer.",
-    "After taking a quiet breath at morning check-in, Lily notices her body feels steady, cozy, and smiling gently inside and wants to choose one of the five symbols on the chart. Which choice matches Lily's calm cozy clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real daily check-in boards with five feeling pockets, name clips, and body-clue cards on the table, after taking a quiet breath at morning check-in, Lily notices her body feels steady, cozy, and smiling gently inside and wants to choose one of the five symbols on the chart. Which choice matches Lily's calm cozy clues? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "K", "sel-k-gap"),
+  ], "K", "sel-k-gap", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -373,7 +326,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social-Emotional Learning · Kindergarten · Gap Closure Lessons · Fall 2026", "K", "five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart; unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards; daily check-in boards with five feeling pockets, name clips, and body-clue cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social-Emotional Learning · Kindergarten · Gap Closure Lessons · Fall 2026", "K", "five laminated feeling symbol cards, a soft bunny puppet, and a pocket check-in chart; unbreakable hand mirrors, feeling-game photo cards, and AAC feeling boards; daily check-in boards with five feeling pockets, name clips, and body-clue cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

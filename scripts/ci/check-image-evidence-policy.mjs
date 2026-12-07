@@ -109,6 +109,7 @@ export const RECORD_IMAGES = Object.freeze({
   trainingImage: "training",
   runtimeProxyImage: "runtime-proxy",
   runtimeBalancerImage: "runtime-balancer",
+  videoImage: "video",
 });
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const SHA1_RE = /^[0-9a-f]{40}$/;

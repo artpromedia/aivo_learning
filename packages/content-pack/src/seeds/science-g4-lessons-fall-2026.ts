@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w1-science-k-8`, `ngss-science-3-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-4-ps4-3", "Send a message in code", "Science · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Send a message in code: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-instruction", title: "Pick the right tool and unit: worked example",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "A bare number like '24' means nothing in a lab notebook unless you pair it with the right unit and measure it with the right tool. Scientists match the property being measured to its instrument and metric unit: use a balance for mass in grams (g) or kilograms (kg), a graduated cylinder for liquid volume in milliliters (mL), a metric ruler or meter stick for length in centimeters (cm) or meters (m), and a thermometer for temperature in degrees Celsius (°C). Choosing the proper tool and recording the unit every time keeps lab records clear and repeatable. Follow the worked example step by step; replay or pause any part before continuing.",
     "A bare number like '24' means nothing in a lab notebook unless you pair it with the right unit and measure it with the right tool. Scientists match the property being measured to its instrument and metric unit: use a balance for mass in grams (g) or kilograms (kg), a graduated cylinder for liquid volume in milliliters (mL), a metric ruler or meter stick for length in centimeters (cm) or meters (m), and a thermometer for temperature in degrees Celsius (°C). Choosing the proper tool and recording the unit every time keeps lab records clear and repeatable. Listen or read along; use a key word, tap, or card when ready.",
-    "A bare number like '24' means nothing in a lab notebook unless you pair it with the right unit and measure it with the right tool. Scientists match the property being measured to its instrument and metric unit: use a balance for mass in grams (g) or kilograms (kg), a graduated cylinder for liquid volume in milliliters (mL), a metric ruler or meter stick for length in centimeters (cm) or meters (m), and a thermometer for temperature in degrees Celsius (°C). Choosing the proper tool and recording the unit every time keeps lab records clear and repeatable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers mirroring the lesson board while reading aloud; no response is required yet. Say: A bare number like '24' means nothing in a lab notebook unless you pair it with the right unit and measure it with the right tool. Scientists match the property being measured to its instrument and metric unit: use a balance for mass in grams (g) or kilograms (kg), a graduated cylinder for liquid volume in milliliters (mL), a metric ruler or meter stick for length in centimeters (cm) or meters (m), and a thermometer for temperature in degrees Celsius (°C). Choosing the proper tool and recording the unit every time keeps lab records clear and repeatable.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-guided", title: "Pick the right tool and unit: guided practice",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "Elena needs to find out exactly how much liquid vinegar a small bottle holds before mixing it with baking soda. Which tool and recorded measurement fit this task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena needs to find out exactly how much liquid vinegar a small bottle holds before mixing it with baking soda. Which tool and recorded measurement fit this task? Answer with a single key word, number, tap, or card choice.",
-    "Elena needs to find out exactly how much liquid vinegar a small bottle holds before mixing it with baking soda. Which tool and recorded measurement fit this task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, elena needs to find out exactly how much liquid vinegar a small bottle holds before mixing it with baking soda. Which tool and recorded measurement fit this task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-independent", title: "Pick the right tool and unit: independent check",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A lab group wants to compare the mass of a dry sponge and a wet sponge. Which tool and unit pair should they choose and record in their table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab group wants to compare the mass of a dry sponge and a wet sponge. Which tool and unit pair should they choose and record in their table? Answer with a single key word, number, tap, or card choice.",
-    "A lab group wants to compare the mass of a dry sponge and a wet sponge. Which tool and unit pair should they choose and record in their table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, a lab group wants to compare the mass of a dry sponge and a wet sponge. Which tool and unit pair should they choose and record in their table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-match", title: "Pick the right tool and unit: sort and match",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units"],
@@ -117,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Match each science investigation task to the measuring tool and metric unit that fit the job. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each science investigation task to the measuring tool and metric unit that fit the job. Tap, slide, or name each matching pair.",
-    "Match each science investigation task to the measuring tool and metric unit that fit the job. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, match each science investigation task to the measuring tool and metric unit that fit the job. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-check", title: "Pick the right tool and unit: formative check",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "Marcus measured the temperature of a beaker of ice water and wrote '4' in his notebook with no unit. Why must he add '°C' beside the number, and what tool gave that reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus measured the temperature of a beaker of ice water and wrote '4' in his notebook with no unit. Why must he add '°C' beside the number, and what tool gave that reading? Answer with a single key word, number, tap, or card choice.",
-    "Marcus measured the temperature of a beaker of ice water and wrote '4' in his notebook with no unit. Why must he add '°C' beside the number, and what tool gave that reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, marcus measured the temperature of a beaker of ice water and wrote '4' in his notebook with no unit. Why must he add '°C' beside the number, and what tool gave that reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-reteach", title: "Pick the right tool and unit: another way in",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "Use a four-line tool check before you start any measurement. Mass (how much matter) -> Balance -> grams (g). Liquid Volume (how much space liquid fills) -> Graduated Cylinder -> milliliters (mL). Length or Distance -> Metric Ruler or Meter Stick -> millimeters, centimeters, or meters (mm, cm, m). Temperature (how hot or cold) -> Thermometer -> degrees Celsius (°C). Always write the number AND the unit symbol together right when you read the scale. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a four-line tool check before you start any measurement. Mass (how much matter) -> Balance -> grams (g). Liquid Volume (how much space liquid fills) -> Graduated Cylinder -> milliliters (mL). Length or Distance -> Metric Ruler or Meter Stick -> millimeters, centimeters, or meters (mm, cm, m). Temperature (how hot or cold) -> Thermometer -> degrees Celsius (°C). Always write the number AND the unit symbol together right when you read the scale. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a four-line tool check before you start any measurement. Mass (how much matter) -> Balance -> grams (g). Liquid Volume (how much space liquid fills) -> Graduated Cylinder -> milliliters (mL). Length or Distance -> Metric Ruler or Meter Stick -> millimeters, centimeters, or meters (mm, cm, m). Temperature (how hot or cold) -> Thermometer -> degrees Celsius (°C). Always write the number AND the unit symbol together right when you read the scale. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers mirroring the lesson board while reading aloud; no response is required yet. Say: Use a four-line tool check before you start any measurement. Mass (how much matter) -> Balance -> grams (g). Liquid Volume (how much space liquid fills) -> Graduated Cylinder -> milliliters (mL). Length or Distance -> Metric Ruler or Meter Stick -> millimeters, centimeters, or meters (mm, cm, m). Temperature (how hot or cold) -> Thermometer -> degrees Celsius (°C). Always write the number AND the unit symbol together right when you read the scale.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-transfer", title: "Pick the right tool and unit: home aquarium water care",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Before adding tropical fish to a home tank, Tariq must verify that the tank heater keeps the water at 25 degrees Celsius and measure 10 milliliters of water conditioner. Which two tools does he need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before adding tropical fish to a home tank, Tariq must verify that the tank heater keeps the water at 25 degrees Celsius and measure 10 milliliters of water conditioner. Which two tools does he need? Answer with a single key word, number, tap, or card choice.",
-    "Before adding tropical fish to a home tank, Tariq must verify that the tank heater keeps the water at 25 degrees Celsius and measure 10 milliliters of water conditioner. Which two tools does he need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, before adding tropical fish to a home tank, Tariq must verify that the tank heater keeps the water at 25 degrees Celsius and measure 10 milliliters of water conditioner. Which two tools does he need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-choose-tools-and-units-show", title: "Pick the right tool and unit: show what you know",
     skillId: S_aivoScience4ChooseToolsAndUnits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-4-choose-tools-and-units","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "You are checking whether a smooth pebble sinks deeper and weighs more than a piece of pumice of similar size. You need to record each rock's length, mass, and the volume of water it displaces. Which entry uses appropriate tools and metric units throughout? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are checking whether a smooth pebble sinks deeper and weighs more than a piece of pumice of similar size. You need to record each rock's length, mass, and the volume of water it displaces. Which entry uses appropriate tools and metric units throughout? Answer with a single key word, number, tap, or card choice.",
-    "You are checking whether a smooth pebble sinks deeper and weighs more than a piece of pumice of similar size. You need to record each rock's length, mass, and the volume of water it displaces. Which entry uses appropriate tools and metric units throughout? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers on the desk, you are checking whether a smooth pebble sinks deeper and weighs more than a piece of pumice of similar size. You need to record each rock's length, mass, and the volume of water it displaces. Which entry uses appropriate tools and metric units throughout? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-instruction", title: "Keep it fair: one change at a time: worked example",
     skillId: S_aivoScience4PlanAFairTest, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test","steps"],
@@ -177,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A fair test lets you be sure which cause produced your observed effect. To design one, choose exactly ONE variable to change on purpose across your test setups, decide what outcome you will measure, and hold every other condition strictly the same. If two conditions change at once—for example, testing both a new fertilizer AND extra sunlight on Plant A—you can no longer tell which change made Plant A grow taller. Spotting hidden extra changes turns a messy test into reliable science. Follow the worked example step by step; replay or pause any part before continuing.",
     "A fair test lets you be sure which cause produced your observed effect. To design one, choose exactly ONE variable to change on purpose across your test setups, decide what outcome you will measure, and hold every other condition strictly the same. If two conditions change at once—for example, testing both a new fertilizer AND extra sunlight on Plant A—you can no longer tell which change made Plant A grow taller. Spotting hidden extra changes turns a messy test into reliable science. Listen or read along; use a key word, tap, or card when ready.",
-    "A fair test lets you be sure which cause produced your observed effect. To design one, choose exactly ONE variable to change on purpose across your test setups, decide what outcome you will measure, and hold every other condition strictly the same. If two conditions change at once—for example, testing both a new fertilizer AND extra sunlight on Plant A—you can no longer tell which change made Plant A grow taller. Spotting hidden extra changes turns a messy test into reliable science. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips mirroring the lesson board while reading aloud; no response is required yet. Say: A fair test lets you be sure which cause produced your observed effect. To design one, choose exactly ONE variable to change on purpose across your test setups, decide what outcome you will measure, and hold every other condition strictly the same. If two conditions change at once—for example, testing both a new fertilizer AND extra sunlight on Plant A—you can no longer tell which change made Plant A grow taller. Spotting hidden extra changes turns a messy test into reliable science.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-guided", title: "Keep it fair: one change at a time: guided practice",
     skillId: S_aivoScience4PlanAFairTest, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test","steps"],
@@ -189,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "A group wants to test whether salty water freezes at a lower temperature than plain water. They put 100 mL of salty water in a thin metal cup in Freezer A and 250 mL of plain water in a thick foam cup in Freezer B. What makes this test unfair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A group wants to test whether salty water freezes at a lower temperature than plain water. They put 100 mL of salty water in a thin metal cup in Freezer A and 250 mL of plain water in a thick foam cup in Freezer B. What makes this test unfair? Answer with a single key word, number, tap, or card choice.",
-    "A group wants to test whether salty water freezes at a lower temperature than plain water. They put 100 mL of salty water in a thin metal cup in Freezer A and 250 mL of plain water in a thick foam cup in Freezer B. What makes this test unfair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, a group wants to test whether salty water freezes at a lower temperature than plain water. They put 100 mL of salty water in a thin metal cup in Freezer A and 250 mL of plain water in a thick foam cup in Freezer B. What makes this test unfair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-independent", title: "Keep it fair: one change at a time: independent check",
     skillId: S_aivoScience4PlanAFairTest, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Sofia wants to test whether wing width affects how far a paper airplane flies. She builds three planes with narrow, medium, and wide wings. Which set of conditions must she hold the same so her test is fair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia wants to test whether wing width affects how far a paper airplane flies. She builds three planes with narrow, medium, and wide wings. Which set of conditions must she hold the same so her test is fair? Answer with a single key word, number, tap, or card choice.",
-    "Sofia wants to test whether wing width affects how far a paper airplane flies. She builds three planes with narrow, medium, and wide wings. Which set of conditions must she hold the same so her test is fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, sofia wants to test whether wing width affects how far a paper airplane flies. She builds three planes with narrow, medium, and wide wings. Which set of conditions must she hold the same so her test is fair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-match", title: "Keep it fair: one change at a time: sort and match",
     skillId: S_aivoScience4PlanAFairTest, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test"],
@@ -218,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "A class planned an investigation: 'Does darker paper warm up more in sunlight than white paper?' Sort each setup detail into One variable changed on purpose or Condition kept the same. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A class planned an investigation: 'Does darker paper warm up more in sunlight than white paper?' Sort each setup detail into One variable changed on purpose or Condition kept the same. Tap, slide, or name each matching pair.",
-    "A class planned an investigation: 'Does darker paper warm up more in sunlight than white paper?' Sort each setup detail into One variable changed on purpose or Condition kept the same. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, a class planned an investigation: 'Does darker paper warm up more in sunlight than white paper?' Sort each setup detail into One variable changed on purpose or Condition kept the same. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-check", title: "Keep it fair: one change at a time: formative check",
     skillId: S_aivoScience4PlanAFairTest, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test","rubric-cards"],
@@ -230,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "Owen tests whether warm water dissolves sugar faster than cold water by stirring 10 g of fine powdered sugar in 100 mL of warm water and letting a 10 g solid sugar cube sit unstirred in 100 mL of cold water. Which single pair of fixes makes his test fair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Owen tests whether warm water dissolves sugar faster than cold water by stirring 10 g of fine powdered sugar in 100 mL of warm water and letting a 10 g solid sugar cube sit unstirred in 100 mL of cold water. Which single pair of fixes makes his test fair? Answer with a single key word, number, tap, or card choice.",
-    "Owen tests whether warm water dissolves sugar faster than cold water by stirring 10 g of fine powdered sugar in 100 mL of warm water and letting a 10 g solid sugar cube sit unstirred in 100 mL of cold water. Which single pair of fixes makes his test fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, owen tests whether warm water dissolves sugar faster than cold water by stirring 10 g of fine powdered sugar in 100 mL of warm water and letting a 10 g solid sugar cube sit unstirred in 100 mL of cold water. Which single pair of fixes makes his test fair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-reteach", title: "Keep it fair: one change at a time: another way in",
     skillId: S_aivoScience4PlanAFairTest, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test","steps"],
@@ -241,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Check any lab plan with the 'One-Change Rule.' Put your finger on the question you are testing: that names the ONLY thing allowed to differ between Setup A and Setup B. Now scan every other detail—container size, amount of water, starting temperature, surface, drop height, and timing. Every single one of those must match across both setups. Whenever you spot a second difference, adjust the plan so both setups match before collecting data. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check any lab plan with the 'One-Change Rule.' Put your finger on the question you are testing: that names the ONLY thing allowed to differ between Setup A and Setup B. Now scan every other detail—container size, amount of water, starting temperature, surface, drop height, and timing. Every single one of those must match across both setups. Whenever you spot a second difference, adjust the plan so both setups match before collecting data. Listen or read along; use a key word, tap, or card when ready.",
-    "Check any lab plan with the 'One-Change Rule.' Put your finger on the question you are testing: that names the ONLY thing allowed to differ between Setup A and Setup B. Now scan every other detail—container size, amount of water, starting temperature, surface, drop height, and timing. Every single one of those must match across both setups. Whenever you spot a second difference, adjust the plan so both setups match before collecting data. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips mirroring the lesson board while reading aloud; no response is required yet. Say: Check any lab plan with the 'One-Change Rule.' Put your finger on the question you are testing: that names the ONLY thing allowed to differ between Setup A and Setup B. Now scan every other detail—container size, amount of water, starting temperature, surface, drop height, and timing. Every single one of those must match across both setups. Whenever you spot a second difference, adjust the plan so both setups match before collecting data.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-transfer", title: "Keep it fair: one change at a time: home sourdough starter shelf test",
     skillId: S_aivoScience4PlanAFairTest, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -254,10 +227,8 @@ const activities: Activity[] = [
   }, [
     "At home, Priya tests whether bread dough rises taller near a warm stove than on a cool counter. She puts one ball of dough in a glass bowl near the stove for 60 minutes and another ball from the same batch in an identical glass bowl on the cool counter for 60 minutes. Why is this a fair test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Priya tests whether bread dough rises taller near a warm stove than on a cool counter. She puts one ball of dough in a glass bowl near the stove for 60 minutes and another ball from the same batch in an identical glass bowl on the cool counter for 60 minutes. Why is this a fair test? Answer with a single key word, number, tap, or card choice.",
-    "At home, Priya tests whether bread dough rises taller near a warm stove than on a cool counter. She puts one ball of dough in a glass bowl near the stove for 60 minutes and another ball from the same batch in an identical glass bowl on the cool counter for 60 minutes. Why is this a fair test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, at home, Priya tests whether bread dough rises taller near a warm stove than on a cool counter. She puts one ball of dough in a glass bowl near the stove for 60 minutes and another ball from the same batch in an identical glass bowl on the cool counter for 60 minutes. Why is this a fair test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-plan-a-fair-test-show", title: "Keep it fair: one change at a time: show what you know",
     skillId: S_aivoScience4PlanAFairTest, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-4-plan-a-fair-test","rubric-cards","help-cards"],
@@ -267,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "A flawed test checks whether rubber-soled shoes grip a ramp better than smooth plastic shoes by placing a heavy 400 g rubber shoe on sandpaper and a light 150 g plastic shoe on slick wood. Which revision fixes the unfairness completely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A flawed test checks whether rubber-soled shoes grip a ramp better than smooth plastic shoes by placing a heavy 400 g rubber shoe on sandpaper and a light 150 g plastic shoe on slick wood. Which revision fixes the unfairness completely? Answer with a single key word, number, tap, or card choice.",
-    "A flawed test checks whether rubber-soled shoes grip a ramp better than smooth plastic shoes by placing a heavy 400 g rubber shoe on sandpaper and a light 150 g plastic shoe on slick wood. Which revision fixes the unfairness completely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fair-test planning mats, variable highlight cards, and flawed-experiment case strips on the desk, a flawed test checks whether rubber-soled shoes grip a ramp better than smooth plastic shoes by placing a heavy 400 g rubber shoe on sandpaper and a light 150 g plastic shoe on slick wood. Which revision fixes the unfairness completely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-instruction", title: "Make the model better: worked example",
     skillId: S_aivoScience4ReviseAModel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-revise-a-model","steps"],
@@ -278,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A scientific model is never 'finished' after the first sketch; models grow stronger when new observations challenge what we drew. Suppose your first drawing shows water disappearing into nothing when a dish dries in sunlight. After covering a second sunny dish with clear plastic wrap and observing tiny water droplets forming on the underside, you revise your model to add upward vapor arrows and condensed droplets—and you label exactly what changed and which new observation demanded the update. Follow the worked example step by step; replay or pause any part before continuing.",
     "A scientific model is never 'finished' after the first sketch; models grow stronger when new observations challenge what we drew. Suppose your first drawing shows water disappearing into nothing when a dish dries in sunlight. After covering a second sunny dish with clear plastic wrap and observing tiny water droplets forming on the underside, you revise your model to add upward vapor arrows and condensed droplets—and you label exactly what changed and which new observation demanded the update. Listen or read along; use a key word, tap, or card when ready.",
-    "A scientific model is never 'finished' after the first sketch; models grow stronger when new observations challenge what we drew. Suppose your first drawing shows water disappearing into nothing when a dish dries in sunlight. After covering a second sunny dish with clear plastic wrap and observing tiny water droplets forming on the underside, you revise your model to add upward vapor arrows and condensed droplets—and you label exactly what changed and which new observation demanded the update. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays mirroring the lesson board while reading aloud; no response is required yet. Say: A scientific model is never 'finished' after the first sketch; models grow stronger when new observations challenge what we drew. Suppose your first drawing shows water disappearing into nothing when a dish dries in sunlight. After covering a second sunny dish with clear plastic wrap and observing tiny water droplets forming on the underside, you revise your model to add upward vapor arrows and condensed droplets—and you label exactly what changed and which new observation demanded the update.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-guided", title: "Make the model better: guided practice",
     skillId: S_aivoScience4ReviseAModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-revise-a-model","steps"],
@@ -290,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "A student's first model of sound shows air blowing in a steady wind from a ringing bell all the way into a listener's ear. In a new lab, the student holds a light tissue strip between the bell and ear and sees the tissue stays still even though the bell sounds loud. How should the student revise the model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student's first model of sound shows air blowing in a steady wind from a ringing bell all the way into a listener's ear. In a new lab, the student holds a light tissue strip between the bell and ear and sees the tissue stays still even though the bell sounds loud. How should the student revise the model? Answer with a single key word, number, tap, or card choice.",
-    "A student's first model of sound shows air blowing in a steady wind from a ringing bell all the way into a listener's ear. In a new lab, the student holds a light tissue strip between the bell and ear and sees the tissue stays still even though the bell sounds loud. How should the student revise the model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, a student's first model of sound shows air blowing in a steady wind from a ringing bell all the way into a listener's ear. In a new lab, the student holds a light tissue strip between the bell and ear and sees the tissue stays still even though the bell sounds loud. How should the student revise the model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-independent", title: "Make the model better: independent check",
     skillId: S_aivoScience4ReviseAModel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-revise-a-model"],
@@ -302,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Liam drew an initial model of a simple flashlight showing only ONE wire running from the battery's plus end to the bulb. When he builds it, the bulb stays dark until he adds a second wire returning from the bulb's side to the battery's minus end. What revision and label belong on Version 2 of his model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam drew an initial model of a simple flashlight showing only ONE wire running from the battery's plus end to the bulb. When he builds it, the bulb stays dark until he adds a second wire returning from the bulb's side to the battery's minus end. What revision and label belong on Version 2 of his model? Answer with a single key word, number, tap, or card choice.",
-    "Liam drew an initial model of a simple flashlight showing only ONE wire running from the battery's plus end to the bulb. When he builds it, the bulb stays dark until he adds a second wire returning from the bulb's side to the battery's minus end. What revision and label belong on Version 2 of his model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, liam drew an initial model of a simple flashlight showing only ONE wire running from the battery's plus end to the bulb. When he builds it, the bulb stays dark until he adds a second wire returning from the bulb's side to the battery's minus end. What revision and label belong on Version 2 of his model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-match", title: "Make the model better: sort and match",
     skillId: S_aivoScience4ReviseAModel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-revise-a-model"],
@@ -319,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Four students updated their science diagrams after observing lab tests. Sort each update into Evidence-based model revision or Cosmetic edit without scientific change. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Four students updated their science diagrams after observing lab tests. Sort each update into Evidence-based model revision or Cosmetic edit without scientific change. Tap, slide, or name each matching pair.",
-    "Four students updated their science diagrams after observing lab tests. Sort each update into Evidence-based model revision or Cosmetic edit without scientific change. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, four students updated their science diagrams after observing lab tests. Sort each update into Evidence-based model revision or Cosmetic edit without scientific change. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-check", title: "Make the model better: formative check",
     skillId: S_aivoScience4ReviseAModel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-4-revise-a-model","rubric-cards"],
@@ -331,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "A class initially modeled melting ice as 'coldness leaking out of the cube into the room.' After wrapping one cup of ice in a warm wool mitten and seeing it melted SLOWER than an unwrapped cup, how should they revise their model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class initially modeled melting ice as 'coldness leaking out of the cube into the room.' After wrapping one cup of ice in a warm wool mitten and seeing it melted SLOWER than an unwrapped cup, how should they revise their model? Answer with a single key word, number, tap, or card choice.",
-    "A class initially modeled melting ice as 'coldness leaking out of the cube into the room.' After wrapping one cup of ice in a warm wool mitten and seeing it melted SLOWER than an unwrapped cup, how should they revise their model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, a class initially modeled melting ice as 'coldness leaking out of the cube into the room.' After wrapping one cup of ice in a warm wool mitten and seeing it melted SLOWER than an unwrapped cup, how should they revise their model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-reteach", title: "Make the model better: another way in",
     skillId: S_aivoScience4ReviseAModel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-revise-a-model","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "When revising a drawn model, use a two-step 'Change + Why' sticky note right on your diagram. First, look at the new observation that surprised your first draft. Second, edit the arrows, labels, or hidden parts in a fresh color so the updated model actually explains what you saw. Finally, write a short tag beside your edit: 'Changed ___ because we observed ___.' That tag shows real scientific thinking. Follow the worked example step by step; replay or pause any part before continuing.",
     "When revising a drawn model, use a two-step 'Change + Why' sticky note right on your diagram. First, look at the new observation that surprised your first draft. Second, edit the arrows, labels, or hidden parts in a fresh color so the updated model actually explains what you saw. Finally, write a short tag beside your edit: 'Changed ___ because we observed ___.' That tag shows real scientific thinking. Listen or read along; use a key word, tap, or card when ready.",
-    "When revising a drawn model, use a two-step 'Change + Why' sticky note right on your diagram. First, look at the new observation that surprised your first draft. Second, edit the arrows, labels, or hidden parts in a fresh color so the updated model actually explains what you saw. Finally, write a short tag beside your edit: 'Changed ___ because we observed ___.' That tag shows real scientific thinking. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays mirroring the lesson board while reading aloud; no response is required yet. Say: When revising a drawn model, use a two-step 'Change + Why' sticky note right on your diagram. First, look at the new observation that surprised your first draft. Second, edit the arrows, labels, or hidden parts in a fresh color so the updated model actually explains what you saw. Finally, write a short tag beside your edit: 'Changed ___ because we observed ___.' That tag shows real scientific thinking.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-transfer", title: "Make the model better: home bicycle-tire pump check",
     skillId: S_aivoScience4ReviseAModel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -355,10 +312,8 @@ const activities: Activity[] = [
   }, [
     "Maya initially drew air inside a flat bike tire as completely empty space. After pumping air in and feeling the tire turn firm and slightly warmer at the valve, what labeled update improves her model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya initially drew air inside a flat bike tire as completely empty space. After pumping air in and feeling the tire turn firm and slightly warmer at the valve, what labeled update improves her model? Answer with a single key word, number, tap, or card choice.",
-    "Maya initially drew air inside a flat bike tire as completely empty space. After pumping air in and feeling the tire turn firm and slightly warmer at the valve, what labeled update improves her model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, maya initially drew air inside a flat bike tire as completely empty space. After pumping air in and feeling the tire turn firm and slightly warmer at the valve, what labeled update improves her model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-revise-a-model-show", title: "Make the model better: show what you know",
     skillId: S_aivoScience4ReviseAModel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-4-revise-a-model","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Your Version 1 model of a shadow puppet shows light curving around a cardboard cutout to hit the center of the screen. After shining a narrow flashlight beam in a dark room and seeing a crisp dark shadow with straight sharp edges, which Version 2 revision is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your Version 1 model of a shadow puppet shows light curving around a cardboard cutout to hit the center of the screen. After shining a narrow flashlight beam in a dark room and seeing a crisp dark shadow with straight sharp edges, which Version 2 revision is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Your Version 1 model of a shadow puppet shows light curving around a cardboard cutout to hit the center of the screen. After shining a narrow flashlight beam in a dark room and seeing a crisp dark shadow with straight sharp edges, which Version 2 revision is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays on the desk, your Version 1 model of a shadow puppet shows light curving around a cardboard cutout to hit the center of the screen. After shining a narrow flashlight beam in a dark room and seeing a crisp dark shadow with straight sharp edges, which Version 2 revision is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-instruction", title: "Does the data back that claim?: worked example",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim","steps"],
@@ -379,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Scientists do not just make their own claims—they review one another's claims against real data tables. When a classmate states a conclusion, inspect every row of their table carefully. Ask two questions: First, do the recorded numbers genuinely back their claim, or do they contradict it? Second, is any key data missing—such as a second material, repeated trials, or a control setup—that you would need to collect before anyone can settle the claim? Follow the worked example step by step; replay or pause any part before continuing.",
     "Scientists do not just make their own claims—they review one another's claims against real data tables. When a classmate states a conclusion, inspect every row of their table carefully. Ask two questions: First, do the recorded numbers genuinely back their claim, or do they contradict it? Second, is any key data missing—such as a second material, repeated trials, or a control setup—that you would need to collect before anyone can settle the claim? Listen or read along; use a key word, tap, or card when ready.",
-    "Scientists do not just make their own claims—they review one another's claims against real data tables. When a classmate states a conclusion, inspect every row of their table carefully. Ask two questions: First, do the recorded numbers genuinely back their claim, or do they contradict it? Second, is any key data missing—such as a second material, repeated trials, or a control setup—that you would need to collect before anyone can settle the claim? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips mirroring the lesson board while reading aloud; no response is required yet. Say: Scientists do not just make their own claims—they review one another's claims against real data tables. When a classmate states a conclusion, inspect every row of their table carefully. Ask two questions: First, do the recorded numbers genuinely back their claim, or do they contradict it? Second, is any key data missing—such as a second material, repeated trials, or a control setup—that you would need to collect before anyone can settle the claim?",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-guided", title: "Does the data back that claim?: guided practice",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim","steps"],
@@ -391,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "A classmate's table records how long three battery brands ran a mini fan: Brand X = 42 min, Brand Y = 58 min, Brand Z = 41 min. The classmate claims: 'Brand X lasts much longer than Brand Z.' How do the table values weigh against this claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate's table records how long three battery brands ran a mini fan: Brand X = 42 min, Brand Y = 58 min, Brand Z = 41 min. The classmate claims: 'Brand X lasts much longer than Brand Z.' How do the table values weigh against this claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate's table records how long three battery brands ran a mini fan: Brand X = 42 min, Brand Y = 58 min, Brand Z = 41 min. The classmate claims: 'Brand X lasts much longer than Brand Z.' How do the table values weigh against this claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, a classmate's table records how long three battery brands ran a mini fan: Brand X = 42 min, Brand Y = 58 min, Brand Z = 41 min. The classmate claims: 'Brand X lasts much longer than Brand Z.' How do the table values weigh against this claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-independent", title: "Does the data back that claim?: independent check",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim"],
@@ -403,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "Noah tests one soil type (sandy loam) in full sun and records 12 cm of bean growth in two weeks. He claims: 'Sandy loam grows taller beans than clay soil.' Why is his table NOT enough to settle his claim, and what extra data is needed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah tests one soil type (sandy loam) in full sun and records 12 cm of bean growth in two weeks. He claims: 'Sandy loam grows taller beans than clay soil.' Why is his table NOT enough to settle his claim, and what extra data is needed? Answer with a single key word, number, tap, or card choice.",
-    "Noah tests one soil type (sandy loam) in full sun and records 12 cm of bean growth in two weeks. He claims: 'Sandy loam grows taller beans than clay soil.' Why is his table NOT enough to settle his claim, and what extra data is needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, noah tests one soil type (sandy loam) in full sun and records 12 cm of bean growth in two weeks. He claims: 'Sandy loam grows taller beans than clay soil.' Why is his table NOT enough to settle his claim, and what extra data is needed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-match", title: "Does the data back that claim?: sort and match",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim"],
@@ -420,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "A table lists magnet lifts: Small Neodymium = 26 clips, Large Ceramic = 14 clips, Medium Bar = 11 clips. Sort each classmate claim into Supported by table, Contradicted by table, or Needs extra data. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A table lists magnet lifts: Small Neodymium = 26 clips, Large Ceramic = 14 clips, Medium Bar = 11 clips. Sort each classmate claim into Supported by table, Contradicted by table, or Needs extra data. Tap, slide, or name each matching pair.",
-    "A table lists magnet lifts: Small Neodymium = 26 clips, Large Ceramic = 14 clips, Medium Bar = 11 clips. Sort each classmate claim into Supported by table, Contradicted by table, or Needs extra data. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, a table lists magnet lifts: Small Neodymium = 26 clips, Large Ceramic = 14 clips, Medium Bar = 11 clips. Sort each classmate claim into Supported by table, Contradicted by table, or Needs extra data. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-check", title: "Does the data back that claim?: formative check",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim","rubric-cards"],
@@ -432,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "A peer records cup temperatures after 15 minutes of hot water cooling: Ceramic Mug = 54 °C, Steel Tumbler = 67 °C, Paper Cup = 46 °C. Claim: 'The paper cup kept water warmest.' Which peer review response cites exact table numbers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A peer records cup temperatures after 15 minutes of hot water cooling: Ceramic Mug = 54 °C, Steel Tumbler = 67 °C, Paper Cup = 46 °C. Claim: 'The paper cup kept water warmest.' Which peer review response cites exact table numbers? Answer with a single key word, number, tap, or card choice.",
-    "A peer records cup temperatures after 15 minutes of hot water cooling: Ceramic Mug = 54 °C, Steel Tumbler = 67 °C, Paper Cup = 46 °C. Claim: 'The paper cup kept water warmest.' Which peer review response cites exact table numbers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, a peer records cup temperatures after 15 minutes of hot water cooling: Ceramic Mug = 54 °C, Steel Tumbler = 67 °C, Paper Cup = 46 °C. Claim: 'The paper cup kept water warmest.' Which peer review response cites exact table numbers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-reteach", title: "Does the data back that claim?: another way in",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim","steps"],
@@ -443,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Weighing a classmate's claim is polite, careful detective work. Put the claim right beside the table and check three boxes: (1) Do the exact numbers agree with the direction of the claim? (2) Did the classmate ignore a higher, lower, or nearly tied row? (3) Does the claim mention something never tested in the table—like a second day, another material, or a missing control? Naming both the numbers and any missing test helps the whole team sharpen its science. Follow the worked example step by step; replay or pause any part before continuing.",
     "Weighing a classmate's claim is polite, careful detective work. Put the claim right beside the table and check three boxes: (1) Do the exact numbers agree with the direction of the claim? (2) Did the classmate ignore a higher, lower, or nearly tied row? (3) Does the claim mention something never tested in the table—like a second day, another material, or a missing control? Naming both the numbers and any missing test helps the whole team sharpen its science. Listen or read along; use a key word, tap, or card when ready.",
-    "Weighing a classmate's claim is polite, careful detective work. Put the claim right beside the table and check three boxes: (1) Do the exact numbers agree with the direction of the claim? (2) Did the classmate ignore a higher, lower, or nearly tied row? (3) Does the claim mention something never tested in the table—like a second day, another material, or a missing control? Naming both the numbers and any missing test helps the whole team sharpen its science. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips mirroring the lesson board while reading aloud; no response is required yet. Say: Weighing a classmate's claim is polite, careful detective work. Put the claim right beside the table and check three boxes: (1) Do the exact numbers agree with the direction of the claim? (2) Did the classmate ignore a higher, lower, or nearly tied row? (3) Does the claim mention something never tested in the table—like a second day, another material, or a missing control? Naming both the numbers and any missing test helps the whole team sharpen its science.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-transfer", title: "Does the data back that claim?: school science-fair poster review",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -456,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "At a science fair, a poster table shows Trial 1 of Paper Brand A held 15 marbles before tearing and Trial 1 of Brand B held 16 marbles. The poster claims: 'Brand B is definitely twice as strong as Brand A.' What critique uses the data constructively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a science fair, a poster table shows Trial 1 of Paper Brand A held 15 marbles before tearing and Trial 1 of Brand B held 16 marbles. The poster claims: 'Brand B is definitely twice as strong as Brand A.' What critique uses the data constructively? Answer with a single key word, number, tap, or card choice.",
-    "At a science fair, a poster table shows Trial 1 of Paper Brand A held 15 marbles before tearing and Trial 1 of Brand B held 16 marbles. The poster claims: 'Brand B is definitely twice as strong as Brand A.' What critique uses the data constructively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, at a science fair, a poster table shows Trial 1 of Paper Brand A held 15 marbles before tearing and Trial 1 of Brand B held 16 marbles. The poster claims: 'Brand B is definitely twice as strong as Brand A.' What critique uses the data constructively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-aivo-science-4-weigh-a-classmates-claim-show", title: "Does the data back that claim?: show what you know",
     skillId: S_aivoScience4WeighAClassmatesClaim, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-4-weigh-a-classmates-claim","rubric-cards","help-cards"],
@@ -469,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "A classmate's table shows rolling distances on a 10-degree ramp: Smooth Wood = 88 cm, Felt Cloth = 34 cm. She claims: 'Smooth wood produces less friction than felt cloth, and metal will roll farther than wood.' Which evaluation is complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate's table shows rolling distances on a 10-degree ramp: Smooth Wood = 88 cm, Felt Cloth = 34 cm. She claims: 'Smooth wood produces less friction than felt cloth, and metal will roll farther than wood.' Which evaluation is complete? Answer with a single key word, number, tap, or card choice.",
-    "A classmate's table shows rolling distances on a 10-degree ramp: Smooth Wood = 88 cm, Felt Cloth = 34 cm. She claims: 'Smooth wood produces less friction than felt cloth, and metal will roll farther than wood.' Which evaluation is complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful peer lab-report data tables, claim-evidence evaluation cards, and green/amber check strips on the desk, a classmate's table shows rolling distances on a 10-degree ramp: Smooth Wood = 88 cm, Felt Cloth = 34 cm. She claims: 'Smooth wood produces less friction than felt cloth, and metal will roll farther than wood.' Which evaluation is complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-instruction", title: "Read the rock layers: worked example",
     skillId: S_ngss4Ess11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess1-1","steps"],
@@ -480,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Sedimentary rock builds up layer by layer over millions of years as sand, mud, and shells settle and harden into stone. In undisturbed rock layers, the oldest layer lies at the bottom and each layer stacked above it is progressively younger—a pattern geologists call superposition. When fossils appear inside different layers, they tell a timeline story of how a landscape transformed: a bottom layer full of sea shells topped by a middle layer of swamp ferns and an upper layer of dinosaur tracks proves an ancient sea gave way to wetlands and then dry land. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sedimentary rock builds up layer by layer over millions of years as sand, mud, and shells settle and harden into stone. In undisturbed rock layers, the oldest layer lies at the bottom and each layer stacked above it is progressively younger—a pattern geologists call superposition. When fossils appear inside different layers, they tell a timeline story of how a landscape transformed: a bottom layer full of sea shells topped by a middle layer of swamp ferns and an upper layer of dinosaur tracks proves an ancient sea gave way to wetlands and then dry land. Listen or read along; use a key word, tap, or card when ready.",
-    "Sedimentary rock builds up layer by layer over millions of years as sand, mud, and shells settle and harden into stone. In undisturbed rock layers, the oldest layer lies at the bottom and each layer stacked above it is progressively younger—a pattern geologists call superposition. When fossils appear inside different layers, they tell a timeline story of how a landscape transformed: a bottom layer full of sea shells topped by a middle layer of swamp ferns and an upper layer of dinosaur tracks proves an ancient sea gave way to wetlands and then dry land. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Sedimentary rock builds up layer by layer over millions of years as sand, mud, and shells settle and harden into stone. In undisturbed rock layers, the oldest layer lies at the bottom and each layer stacked above it is progressively younger—a pattern geologists call superposition. When fossils appear inside different layers, they tell a timeline story of how a landscape transformed: a bottom layer full of sea shells topped by a middle layer of swamp ferns and an upper layer of dinosaur tracks proves an ancient sea gave way to wetlands and then dry land.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-guided", title: "Read the rock layers: guided practice",
     skillId: S_ngss4Ess11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess1-1","steps"],
@@ -492,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "An undisturbed cliff wall shows four horizontal sedimentary rock layers from bottom to top: Layer A (bottom) holds trilobite sea fossils, Layer B holds coral reefs, Layer C holds forest fern leaves, and Layer D (top) holds mammal bones. Which layer is OLDEST, and how did the landscape change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An undisturbed cliff wall shows four horizontal sedimentary rock layers from bottom to top: Layer A (bottom) holds trilobite sea fossils, Layer B holds coral reefs, Layer C holds forest fern leaves, and Layer D (top) holds mammal bones. Which layer is OLDEST, and how did the landscape change? Answer with a single key word, number, tap, or card choice.",
-    "An undisturbed cliff wall shows four horizontal sedimentary rock layers from bottom to top: Layer A (bottom) holds trilobite sea fossils, Layer B holds coral reefs, Layer C holds forest fern leaves, and Layer D (top) holds mammal bones. Which layer is OLDEST, and how did the landscape change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, an undisturbed cliff wall shows four horizontal sedimentary rock layers from bottom to top: Layer A (bottom) holds trilobite sea fossils, Layer B holds coral reefs, Layer C holds forest fern leaves, and Layer D (top) holds mammal bones. Which layer is OLDEST, and how did the landscape change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-independent", title: "Read the rock layers: independent check",
     skillId: S_ngss4Ess11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess1-1"],
@@ -504,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Geologists examine an undisturbed canyon wall where Layer 1 (lowest) contains fish skeletons, Layer 2 (middle) contains mud cracks and fern impressions, and Layer 3 (highest) contains fossilized camel bones. Which ordering lists the ancient environments from oldest to youngest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Geologists examine an undisturbed canyon wall where Layer 1 (lowest) contains fish skeletons, Layer 2 (middle) contains mud cracks and fern impressions, and Layer 3 (highest) contains fossilized camel bones. Which ordering lists the ancient environments from oldest to youngest? Answer with a single key word, number, tap, or card choice.",
-    "Geologists examine an undisturbed canyon wall where Layer 1 (lowest) contains fish skeletons, Layer 2 (middle) contains mud cracks and fern impressions, and Layer 3 (highest) contains fossilized camel bones. Which ordering lists the ancient environments from oldest to youngest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, geologists examine an undisturbed canyon wall where Layer 1 (lowest) contains fish skeletons, Layer 2 (middle) contains mud cracks and fern impressions, and Layer 3 (highest) contains fossilized camel bones. Which ordering lists the ancient environments from oldest to youngest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-match", title: "Read the rock layers: sort and match",
     skillId: S_ngss4Ess11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess1-1"],
@@ -521,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "A four-layer undisturbed cliff cross-section reads from bottom to top: Bottom = limestone with marine clams; Lower-Middle = shale with brackish reeds; Upper-Middle = coal seam with swamp tree trunks; Top = red sandstone with land reptile footprints. Match each rock layer to its relative age. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A four-layer undisturbed cliff cross-section reads from bottom to top: Bottom = limestone with marine clams; Lower-Middle = shale with brackish reeds; Upper-Middle = coal seam with swamp tree trunks; Top = red sandstone with land reptile footprints. Match each rock layer to its relative age. Tap, slide, or name each matching pair.",
-    "A four-layer undisturbed cliff cross-section reads from bottom to top: Bottom = limestone with marine clams; Lower-Middle = shale with brackish reeds; Upper-Middle = coal seam with swamp tree trunks; Top = red sandstone with land reptile footprints. Match each rock layer to its relative age. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, a four-layer undisturbed cliff cross-section reads from bottom to top: Bottom = limestone with marine clams; Lower-Middle = shale with brackish reeds; Upper-Middle = coal seam with swamp tree trunks; Top = red sandstone with land reptile footprints. Match each rock layer to its relative age. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-check", title: "Read the rock layers: formative check",
     skillId: S_ngss4Ess11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ess1-1","rubric-cards"],
@@ -533,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Hikers find fossilized sea-urchin shells embedded in limestone 2,000 meters high up a dry canyon rim. What does this rock-layer evidence support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hikers find fossilized sea-urchin shells embedded in limestone 2,000 meters high up a dry canyon rim. What does this rock-layer evidence support? Answer with a single key word, number, tap, or card choice.",
-    "Hikers find fossilized sea-urchin shells embedded in limestone 2,000 meters high up a dry canyon rim. What does this rock-layer evidence support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, hikers find fossilized sea-urchin shells embedded in limestone 2,000 meters high up a dry canyon rim. What does this rock-layer evidence support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-reteach", title: "Read the rock layers: another way in",
     skillId: S_ngss4Ess11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess1-1","steps"],
@@ -544,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "Picture a stack of daily newspapers piled on a desk all week: Monday's paper sits on the very bottom and Friday's sits on top. Undisturbed sedimentary rock layers stack the exact same way—oldest on bottom, youngest on top. To read a landscape's history, start at the bottom layer, check what kind of fossils sit in it (sea creatures, swamp plants, or land animals), and walk your eyes upward to watch the environment transform step by step. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a stack of daily newspapers piled on a desk all week: Monday's paper sits on the very bottom and Friday's sits on top. Undisturbed sedimentary rock layers stack the exact same way—oldest on bottom, youngest on top. To read a landscape's history, start at the bottom layer, check what kind of fossils sit in it (sea creatures, swamp plants, or land animals), and walk your eyes upward to watch the environment transform step by step. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a stack of daily newspapers piled on a desk all week: Monday's paper sits on the very bottom and Friday's sits on top. Undisturbed sedimentary rock layers stack the exact same way—oldest on bottom, youngest on top. To read a landscape's history, start at the bottom layer, check what kind of fossils sit in it (sea creatures, swamp plants, or land animals), and walk your eyes upward to watch the environment transform step by step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a stack of daily newspapers piled on a desk all week: Monday's paper sits on the very bottom and Friday's sits on top. Undisturbed sedimentary rock layers stack the exact same way—oldest on bottom, youngest on top. To read a landscape's history, start at the bottom layer, check what kind of fossils sit in it (sea creatures, swamp plants, or land animals), and walk your eyes upward to watch the environment transform step by step.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-transfer", title: "Read the rock layers: highway roadcut geology stop",
     skillId: S_ngss4Ess11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -557,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "Where workers sliced through a hillside for a highway, you see three flat undisturbed rock bands: bottom dark shale with coiled ocean ammonites, middle tan sandstone with shorebird tracks, and top gray volcanic ash. Which sequence happened first to last? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Where workers sliced through a hillside for a highway, you see three flat undisturbed rock bands: bottom dark shale with coiled ocean ammonites, middle tan sandstone with shorebird tracks, and top gray volcanic ash. Which sequence happened first to last? Answer with a single key word, number, tap, or card choice.",
-    "Where workers sliced through a hillside for a highway, you see three flat undisturbed rock bands: bottom dark shale with coiled ocean ammonites, middle tan sandstone with shorebird tracks, and top gray volcanic ash. Which sequence happened first to last? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, where workers sliced through a hillside for a highway, you see three flat undisturbed rock bands: bottom dark shale with coiled ocean ammonites, middle tan sandstone with shorebird tracks, and top gray volcanic ash. Which sequence happened first to last? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess1-1-show", title: "Read the rock layers: show what you know",
     skillId: S_ngss4Ess11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ess1-1","rubric-cards","help-cards"],
@@ -570,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "An undisturbed rock-column diagram displays Layer W (top) with horse teeth, Layer X (upper middle) with palm fronds, Layer Y (lower middle) with freshwater snails, and Layer Z (bottom) with marine shark teeth. Which explanation accurately interprets this column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An undisturbed rock-column diagram displays Layer W (top) with horse teeth, Layer X (upper middle) with palm fronds, Layer Y (lower middle) with freshwater snails, and Layer Z (bottom) with marine shark teeth. Which explanation accurately interprets this column? Answer with a single key word, number, tap, or card choice.",
-    "An undisturbed rock-column diagram displays Layer W (top) with horse teeth, Layer X (upper middle) with palm fronds, Layer Y (lower middle) with freshwater snails, and Layer Z (bottom) with marine shark teeth. Which explanation accurately interprets this column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful layered sedimentary-rock column cards, fossil-strata cutouts, and canyon cross-section diagrams on the desk, an undisturbed rock-column diagram displays Layer W (top) with horse teeth, Layer X (upper middle) with palm fronds, Layer Y (lower middle) with freshwater snails, and Layer Z (bottom) with marine shark teeth. Which explanation accurately interprets this column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-instruction", title: "Patterns on Earth maps: worked example",
     skillId: S_ngss4Ess22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess2-2","steps"],
@@ -581,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "When geologists plot mountain ranges, active volcanoes, earthquake epicenters, and deep ocean trenches on a world map, the features are not scattered randomly. Instead, they form striking linear chains and bands along the edges of continents and across the middle of ocean floors. A famous horseshoe belt—the Ring of Fire—clusters most of Earth's volcanoes and major earthquakes right around the edges of the Pacific Ocean, while long underwater mountain ridges run down the center of the Atlantic Ocean. Follow the worked example step by step; replay or pause any part before continuing.",
     "When geologists plot mountain ranges, active volcanoes, earthquake epicenters, and deep ocean trenches on a world map, the features are not scattered randomly. Instead, they form striking linear chains and bands along the edges of continents and across the middle of ocean floors. A famous horseshoe belt—the Ring of Fire—clusters most of Earth's volcanoes and major earthquakes right around the edges of the Pacific Ocean, while long underwater mountain ridges run down the center of the Atlantic Ocean. Listen or read along; use a key word, tap, or card when ready.",
-    "When geologists plot mountain ranges, active volcanoes, earthquake epicenters, and deep ocean trenches on a world map, the features are not scattered randomly. Instead, they form striking linear chains and bands along the edges of continents and across the middle of ocean floors. A famous horseshoe belt—the Ring of Fire—clusters most of Earth's volcanoes and major earthquakes right around the edges of the Pacific Ocean, while long underwater mountain ridges run down the center of the Atlantic Ocean. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips mirroring the lesson board while reading aloud; no response is required yet. Say: When geologists plot mountain ranges, active volcanoes, earthquake epicenters, and deep ocean trenches on a world map, the features are not scattered randomly. Instead, they form striking linear chains and bands along the edges of continents and across the middle of ocean floors. A famous horseshoe belt—the Ring of Fire—clusters most of Earth's volcanoes and major earthquakes right around the edges of the Pacific Ocean, while long underwater mountain ridges run down the center of the Atlantic Ocean.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-guided", title: "Patterns on Earth maps: guided practice",
     skillId: S_ngss4Ess22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess2-2","steps"],
@@ -593,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "A class lays a clear sheet of earthquake dots on top of a map of world volcanoes and deep ocean trenches. Nearly every red volcano triangle sits right along the same curved belts as the black earthquake dots around the Pacific rim. What pattern does this map evidence reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class lays a clear sheet of earthquake dots on top of a map of world volcanoes and deep ocean trenches. Nearly every red volcano triangle sits right along the same curved belts as the black earthquake dots around the Pacific rim. What pattern does this map evidence reveal? Answer with a single key word, number, tap, or card choice.",
-    "A class lays a clear sheet of earthquake dots on top of a map of world volcanoes and deep ocean trenches. Nearly every red volcano triangle sits right along the same curved belts as the black earthquake dots around the Pacific rim. What pattern does this map evidence reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, a class lays a clear sheet of earthquake dots on top of a map of world volcanoes and deep ocean trenches. Nearly every red volcano triangle sits right along the same curved belts as the black earthquake dots around the Pacific rim. What pattern does this map evidence reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-independent", title: "Patterns on Earth maps: independent check",
     skillId: S_ngss4Ess22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess2-2"],
@@ -605,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting a topographic map of South America, you trace a continuous 7,000-kilometer chain of jagged peaks (the Andes Mountains) running tightly along the western Pacific coast, with deep ocean trenches right offshore and flat lowlands spreading east. Which statement describes this map pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting a topographic map of South America, you trace a continuous 7,000-kilometer chain of jagged peaks (the Andes Mountains) running tightly along the western Pacific coast, with deep ocean trenches right offshore and flat lowlands spreading east. Which statement describes this map pattern? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting a topographic map of South America, you trace a continuous 7,000-kilometer chain of jagged peaks (the Andes Mountains) running tightly along the western Pacific coast, with deep ocean trenches right offshore and flat lowlands spreading east. Which statement describes this map pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, inspecting a topographic map of South America, you trace a continuous 7,000-kilometer chain of jagged peaks (the Andes Mountains) running tightly along the western Pacific coast, with deep ocean trenches right offshore and flat lowlands spreading east. Which statement describes this map pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-match", title: "Patterns on Earth maps: sort and match",
     skillId: S_ngss4Ess22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess2-2"],
@@ -622,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Using global Earth-feature maps, match each Earth feature to where map data shows it most commonly clusters. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using global Earth-feature maps, match each Earth feature to where map data shows it most commonly clusters. Tap, slide, or name each matching pair.",
-    "Using global Earth-feature maps, match each Earth feature to where map data shows it most commonly clusters. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, using global Earth-feature maps, match each Earth feature to where map data shows it most commonly clusters. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-check", title: "Patterns on Earth maps: formative check",
     skillId: S_ngss4Ess22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ess2-2","rubric-cards"],
@@ -634,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a world earthquake-density map, Japan, Chile, and Alaska are heavily covered with tremor dots, whereas central Canada and northern Brazil show very few. What map pattern explains this difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at a world earthquake-density map, Japan, Chile, and Alaska are heavily covered with tremor dots, whereas central Canada and northern Brazil show very few. What map pattern explains this difference? Answer with a single key word, number, tap, or card choice.",
-    "Looking at a world earthquake-density map, Japan, Chile, and Alaska are heavily covered with tremor dots, whereas central Canada and northern Brazil show very few. What map pattern explains this difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, looking at a world earthquake-density map, Japan, Chile, and Alaska are heavily covered with tremor dots, whereas central Canada and northern Brazil show very few. What map pattern explains this difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-reteach", title: "Patterns on Earth maps: another way in",
     skillId: S_ngss4Ess22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess2-2","steps"],
@@ -645,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "Think of Earth's surface features like seams stitched around a soccer ball. When you trace volcanoes, earthquake zones, coastal mountain chains, and deep ocean trenches on a world map, you end up drawing connected lines and rings rather than random polka dots. Always name BOTH the feature and WHERE it clusters—such as 'volcanoes ringing the Pacific Ocean edge' or 'an underwater ridge running down the middle of the Atlantic.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of Earth's surface features like seams stitched around a soccer ball. When you trace volcanoes, earthquake zones, coastal mountain chains, and deep ocean trenches on a world map, you end up drawing connected lines and rings rather than random polka dots. Always name BOTH the feature and WHERE it clusters—such as 'volcanoes ringing the Pacific Ocean edge' or 'an underwater ridge running down the middle of the Atlantic.' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of Earth's surface features like seams stitched around a soccer ball. When you trace volcanoes, earthquake zones, coastal mountain chains, and deep ocean trenches on a world map, you end up drawing connected lines and rings rather than random polka dots. Always name BOTH the feature and WHERE it clusters—such as 'volcanoes ringing the Pacific Ocean edge' or 'an underwater ridge running down the middle of the Atlantic.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of Earth's surface features like seams stitched around a soccer ball. When you trace volcanoes, earthquake zones, coastal mountain chains, and deep ocean trenches on a world map, you end up drawing connected lines and rings rather than random polka dots. Always name BOTH the feature and WHERE it clusters—such as 'volcanoes ringing the Pacific Ocean edge' or 'an underwater ridge running down the middle of the Atlantic.'",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-transfer", title: "Patterns on Earth maps: museum globe interactive exhibit",
     skillId: S_ngss4Ess22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -658,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "At a science museum, you toggle on 'Underwater Relief' on a glowing globe and spot a towering zigzag chain of volcanic peaks snaking continuously beneath the sea between Africa and South America. What Earth-feature pattern are you observing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a science museum, you toggle on 'Underwater Relief' on a glowing globe and spot a towering zigzag chain of volcanic peaks snaking continuously beneath the sea between Africa and South America. What Earth-feature pattern are you observing? Answer with a single key word, number, tap, or card choice.",
-    "At a science museum, you toggle on 'Underwater Relief' on a glowing globe and spot a towering zigzag chain of volcanic peaks snaking continuously beneath the sea between Africa and South America. What Earth-feature pattern are you observing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, at a science museum, you toggle on 'Underwater Relief' on a glowing globe and spot a towering zigzag chain of volcanic peaks snaking continuously beneath the sea between Africa and South America. What Earth-feature pattern are you observing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess2-2-show", title: "Patterns on Earth maps: show what you know",
     skillId: S_ngss4Ess22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ess2-2","rubric-cards","help-cards"],
@@ -671,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "A regional map displays dense clusters of volcano icons and earthquake symbols running down California, Mexico, Central America, and Peru along the Pacific margin, while the eastern interior shows almost none. Which map-based conclusion is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional map displays dense clusters of volcano icons and earthquake symbols running down California, Mexico, Central America, and Peru along the Pacific margin, while the eastern interior shows almost none. Which map-based conclusion is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A regional map displays dense clusters of volcano icons and earthquake symbols running down California, Mexico, Central America, and Peru along the Pacific margin, while the eastern interior shows almost none. Which map-based conclusion is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world relief and bathymetry maps, volcano-and-earthquake dot overlays, and colored tracing strips on the desk, a regional map displays dense clusters of volcano icons and earthquake symbols running down California, Mexico, Central America, and Peru along the Pacific margin, while the eastern interior shows almost none. Which map-based conclusion is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-instruction", title: "Where our energy comes from: worked example",
     skillId: S_ngss4Ess31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-1","steps"],
@@ -682,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Every watt of electricity and liter of fuel people use comes from natural resources on Earth. Some energy sources are renewable—such as sunlight, wind, and flowing river water—meaning nature replenishes them continuously. Others are nonrenewable fossil fuels—coal, petroleum oil, and natural gas—formed over millions of years from ancient organisms so they cannot be replaced on human timescales. Researching reliable energy guides also shows that EVERY source affects the environment in specific ways: burning coal releases air pollution and greenhouse gases, while damming a river floods valleys and alters fish migration. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every watt of electricity and liter of fuel people use comes from natural resources on Earth. Some energy sources are renewable—such as sunlight, wind, and flowing river water—meaning nature replenishes them continuously. Others are nonrenewable fossil fuels—coal, petroleum oil, and natural gas—formed over millions of years from ancient organisms so they cannot be replaced on human timescales. Researching reliable energy guides also shows that EVERY source affects the environment in specific ways: burning coal releases air pollution and greenhouse gases, while damming a river floods valleys and alters fish migration. Listen or read along; use a key word, tap, or card when ready.",
-    "Every watt of electricity and liter of fuel people use comes from natural resources on Earth. Some energy sources are renewable—such as sunlight, wind, and flowing river water—meaning nature replenishes them continuously. Others are nonrenewable fossil fuels—coal, petroleum oil, and natural gas—formed over millions of years from ancient organisms so they cannot be replaced on human timescales. Researching reliable energy guides also shows that EVERY source affects the environment in specific ways: burning coal releases air pollution and greenhouse gases, while damming a river floods valleys and alters fish migration. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables mirroring the lesson board while reading aloud; no response is required yet. Say: Every watt of electricity and liter of fuel people use comes from natural resources on Earth. Some energy sources are renewable—such as sunlight, wind, and flowing river water—meaning nature replenishes them continuously. Others are nonrenewable fossil fuels—coal, petroleum oil, and natural gas—formed over millions of years from ancient organisms so they cannot be replaced on human timescales. Researching reliable energy guides also shows that EVERY source affects the environment in specific ways: burning coal releases air pollution and greenhouse gases, while damming a river floods valleys and alters fish migration.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-guided", title: "Where our energy comes from: guided practice",
     skillId: S_ngss4Ess31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-1","steps"],
@@ -694,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "From two science fact sheets, a student builds a comparison row: Coal (nonrenewable; mined from rock layers; burning emits smoke and greenhouse gases) versus Wind (renewable; replenished by uneven solar heating of air; requires wide open land and spinning blades that can affect flying birds). Which summary uses both facts accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "From two science fact sheets, a student builds a comparison row: Coal (nonrenewable; mined from rock layers; burning emits smoke and greenhouse gases) versus Wind (renewable; replenished by uneven solar heating of air; requires wide open land and spinning blades that can affect flying birds). Which summary uses both facts accurately? Answer with a single key word, number, tap, or card choice.",
-    "From two science fact sheets, a student builds a comparison row: Coal (nonrenewable; mined from rock layers; burning emits smoke and greenhouse gases) versus Wind (renewable; replenished by uneven solar heating of air; requires wide open land and spinning blades that can affect flying birds). Which summary uses both facts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, from two science fact sheets, a student builds a comparison row: Coal (nonrenewable; mined from rock layers; burning emits smoke and greenhouse gases) versus Wind (renewable; replenished by uneven solar heating of air; requires wide open land and spinning blades that can affect flying birds). Which summary uses both facts accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-independent", title: "Where our energy comes from: independent check",
     skillId: S_ngss4Ess31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-1"],
@@ -706,10 +607,8 @@ const activities: Activity[] = [
   }, [
     "A student researches hydroelectric dams and solar rooftop panels from a state energy atlas. Which comparison of their environmental effects is supported by science? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student researches hydroelectric dams and solar rooftop panels from a state energy atlas. Which comparison of their environmental effects is supported by science? Answer with a single key word, number, tap, or card choice.",
-    "A student researches hydroelectric dams and solar rooftop panels from a state energy atlas. Which comparison of their environmental effects is supported by science? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, a student researches hydroelectric dams and solar rooftop panels from a state energy atlas. Which comparison of their environmental effects is supported by science? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-match", title: "Where our energy comes from: sort and match",
     skillId: S_ngss4Ess31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-1"],
@@ -723,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Sort each natural energy resource into Renewable energy source or Nonrenewable energy source. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each natural energy resource into Renewable energy source or Nonrenewable energy source. Tap, slide, or name each matching pair.",
-    "Sort each natural energy resource into Renewable energy source or Nonrenewable energy source. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, sort each natural energy resource into Renewable energy source or Nonrenewable energy source. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-check", title: "Where our energy comes from: formative check",
     skillId: S_ngss4Ess31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-1","rubric-cards"],
@@ -735,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "Why do energy researchers classify coal, crude oil, and natural gas as nonrenewable even though they came from living plants and tiny sea organisms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do energy researchers classify coal, crude oil, and natural gas as nonrenewable even though they came from living plants and tiny sea organisms? Answer with a single key word, number, tap, or card choice.",
-    "Why do energy researchers classify coal, crude oil, and natural gas as nonrenewable even though they came from living plants and tiny sea organisms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, why do energy researchers classify coal, crude oil, and natural gas as nonrenewable even though they came from living plants and tiny sea organisms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-reteach", title: "Where our energy comes from: another way in",
     skillId: S_ngss4Ess31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-1","steps"],
@@ -746,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "When gathering information about an energy source, fill in a three-column research card: Column 1 = Natural Resource & Source Citation; Column 2 = Renewable (naturally refilled quickly, like wind/sun/moving water) or Nonrenewable (limited supply taking millions of years, like coal/oil/natural gas); Column 3 = Environmental Effect (air emissions, land disturbance, mining, or habitat changes). Remembering that every energy choice has real trade-offs makes your comparisons honest and scientific. Follow the worked example step by step; replay or pause any part before continuing.",
     "When gathering information about an energy source, fill in a three-column research card: Column 1 = Natural Resource & Source Citation; Column 2 = Renewable (naturally refilled quickly, like wind/sun/moving water) or Nonrenewable (limited supply taking millions of years, like coal/oil/natural gas); Column 3 = Environmental Effect (air emissions, land disturbance, mining, or habitat changes). Remembering that every energy choice has real trade-offs makes your comparisons honest and scientific. Listen or read along; use a key word, tap, or card when ready.",
-    "When gathering information about an energy source, fill in a three-column research card: Column 1 = Natural Resource & Source Citation; Column 2 = Renewable (naturally refilled quickly, like wind/sun/moving water) or Nonrenewable (limited supply taking millions of years, like coal/oil/natural gas); Column 3 = Environmental Effect (air emissions, land disturbance, mining, or habitat changes). Remembering that every energy choice has real trade-offs makes your comparisons honest and scientific. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables mirroring the lesson board while reading aloud; no response is required yet. Say: When gathering information about an energy source, fill in a three-column research card: Column 1 = Natural Resource & Source Citation; Column 2 = Renewable (naturally refilled quickly, like wind/sun/moving water) or Nonrenewable (limited supply taking millions of years, like coal/oil/natural gas); Column 3 = Environmental Effect (air emissions, land disturbance, mining, or habitat changes). Remembering that every energy choice has real trade-offs makes your comparisons honest and scientific.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-transfer", title: "Where our energy comes from: town library energy brochure",
     skillId: S_ngss4Ess31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -759,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A town newsletter compares replacing a diesel school bus fleet (nonrenewable petroleum fuel emitting exhaust particulates) with electric buses charged by a local wind farm (renewable wind, zero tailpipe exhaust, land needed for turbines). Which fact-based comparison fits the brochure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town newsletter compares replacing a diesel school bus fleet (nonrenewable petroleum fuel emitting exhaust particulates) with electric buses charged by a local wind farm (renewable wind, zero tailpipe exhaust, land needed for turbines). Which fact-based comparison fits the brochure? Answer with a single key word, number, tap, or card choice.",
-    "A town newsletter compares replacing a diesel school bus fleet (nonrenewable petroleum fuel emitting exhaust particulates) with electric buses charged by a local wind farm (renewable wind, zero tailpipe exhaust, land needed for turbines). Which fact-based comparison fits the brochure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, a town newsletter compares replacing a diesel school bus fleet (nonrenewable petroleum fuel emitting exhaust particulates) with electric buses charged by a local wind farm (renewable wind, zero tailpipe exhaust, land needed for turbines). Which fact-based comparison fits the brochure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-1-show", title: "Where our energy comes from: show what you know",
     skillId: S_ngss4Ess31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-1","rubric-cards","help-cards"],
@@ -772,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Using an energy-facts reference table: Natural Gas = nonrenewable, releases greenhouse gases when burned and requires drilling wells; Solar Farm = renewable, produces no operational air emissions but takes open land area and mined minerals to build panels. Which report statement accurately cites and compares the two? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using an energy-facts reference table: Natural Gas = nonrenewable, releases greenhouse gases when burned and requires drilling wells; Solar Farm = renewable, produces no operational air emissions but takes open land area and mined minerals to build panels. Which report statement accurately cites and compares the two? Answer with a single key word, number, tap, or card choice.",
-    "Using an energy-facts reference table: Natural Gas = nonrenewable, releases greenhouse gases when burned and requires drilling wells; Solar Farm = renewable, produces no operational air emissions but takes open land area and mined minerals to build panels. Which report statement accurately cites and compares the two? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful energy-source research dossiers, renewable/nonrenewable sorting charts, and environmental-impact tables on the desk, using an energy-facts reference table: Natural Gas = nonrenewable, releases greenhouse gases when burned and requires drilling wells; Solar Farm = renewable, produces no operational air emissions but takes open land area and mined minerals to build panels. Which report statement accurately cites and compares the two? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-instruction", title: "Plan for Earth's hazards: worked example",
     skillId: S_ngss4Ess32, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-2","steps"],
@@ -783,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "Natural Earth processes—earthquakes, volcanic eruptions, tsunamis, landslides, and river floods—cannot be prevented by human beings, but thoughtful engineering drastically reduces harm to people and buildings. Engineers generate multiple possible solutions to a hazard and compare them on shared criteria like protection strength, cost, and readiness. In an earthquake zone, comparing cross-braced steel frames against base-isolation rubber pads lets city planners weigh budget against how safely a school rides out shaking. Follow the worked example step by step; replay or pause any part before continuing.",
     "Natural Earth processes—earthquakes, volcanic eruptions, tsunamis, landslides, and river floods—cannot be prevented by human beings, but thoughtful engineering drastically reduces harm to people and buildings. Engineers generate multiple possible solutions to a hazard and compare them on shared criteria like protection strength, cost, and readiness. In an earthquake zone, comparing cross-braced steel frames against base-isolation rubber pads lets city planners weigh budget against how safely a school rides out shaking. Listen or read along; use a key word, tap, or card when ready.",
-    "Natural Earth processes—earthquakes, volcanic eruptions, tsunamis, landslides, and river floods—cannot be prevented by human beings, but thoughtful engineering drastically reduces harm to people and buildings. Engineers generate multiple possible solutions to a hazard and compare them on shared criteria like protection strength, cost, and readiness. In an earthquake zone, comparing cross-braced steel frames against base-isolation rubber pads lets city planners weigh budget against how safely a school rides out shaking. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Natural Earth processes—earthquakes, volcanic eruptions, tsunamis, landslides, and river floods—cannot be prevented by human beings, but thoughtful engineering drastically reduces harm to people and buildings. Engineers generate multiple possible solutions to a hazard and compare them on shared criteria like protection strength, cost, and readiness. In an earthquake zone, comparing cross-braced steel frames against base-isolation rubber pads lets city planners weigh budget against how safely a school rides out shaking.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-guided", title: "Plan for Earth's hazards: guided practice",
     skillId: S_ngss4Ess32, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-2","steps"],
@@ -795,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "A hillside town faces rainy-season mudslides. Engineers brainstorm two plans: Plan A plants deep-rooted native shrubs and installs drainage pipes ($120,000; stabilizes soil and slows runoff well); Plan B builds a reinforced concrete retaining wall with weep-hole drains ($450,000; holds back very heavy saturated slopes). Which statement compares these two solutions against shared criteria accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hillside town faces rainy-season mudslides. Engineers brainstorm two plans: Plan A plants deep-rooted native shrubs and installs drainage pipes ($120,000; stabilizes soil and slows runoff well); Plan B builds a reinforced concrete retaining wall with weep-hole drains ($450,000; holds back very heavy saturated slopes). Which statement compares these two solutions against shared criteria accurately? Answer with a single key word, number, tap, or card choice.",
-    "A hillside town faces rainy-season mudslides. Engineers brainstorm two plans: Plan A plants deep-rooted native shrubs and installs drainage pipes ($120,000; stabilizes soil and slows runoff well); Plan B builds a reinforced concrete retaining wall with weep-hole drains ($450,000; holds back very heavy saturated slopes). Which statement compares these two solutions against shared criteria accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, a hillside town faces rainy-season mudslides. Engineers brainstorm two plans: Plan A plants deep-rooted native shrubs and installs drainage pipes ($120,000; stabilizes soil and slows runoff well); Plan B builds a reinforced concrete retaining wall with weep-hole drains ($450,000; holds back very heavy saturated slopes). Which statement compares these two solutions against shared criteria accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-independent", title: "Plan for Earth's hazards: independent check",
     skillId: S_ngss4Ess32, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-2"],
@@ -807,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "A coastal community sits near an underwater earthquake zone that can trigger tsunamis. Planners compare three hazard-reduction solutions: (1) offshore detection buoys plus loud coastal sirens and marked high-ground evacuation routes; (2) painting beach benches bright orange; (3) elevating emergency shelters on steel columns inland. Which two solutions genuinely lessen human harm and are worth comparing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coastal community sits near an underwater earthquake zone that can trigger tsunamis. Planners compare three hazard-reduction solutions: (1) offshore detection buoys plus loud coastal sirens and marked high-ground evacuation routes; (2) painting beach benches bright orange; (3) elevating emergency shelters on steel columns inland. Which two solutions genuinely lessen human harm and are worth comparing? Answer with a single key word, number, tap, or card choice.",
-    "A coastal community sits near an underwater earthquake zone that can trigger tsunamis. Planners compare three hazard-reduction solutions: (1) offshore detection buoys plus loud coastal sirens and marked high-ground evacuation routes; (2) painting beach benches bright orange; (3) elevating emergency shelters on steel columns inland. Which two solutions genuinely lessen human harm and are worth comparing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, a coastal community sits near an underwater earthquake zone that can trigger tsunamis. Planners compare three hazard-reduction solutions: (1) offshore detection buoys plus loud coastal sirens and marked high-ground evacuation routes; (2) painting beach benches bright orange; (3) elevating emergency shelters on steel columns inland. Which two solutions genuinely lessen human harm and are worth comparing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-match", title: "Plan for Earth's hazards: sort and match",
     skillId: S_ngss4Ess32, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-2"],
@@ -824,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Match each natural Earth hazard to an engineering design solution that reduces its impact on people. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each natural Earth hazard to an engineering design solution that reduces its impact on people. Tap, slide, or name each matching pair.",
-    "Match each natural Earth hazard to an engineering design solution that reduces its impact on people. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, match each natural Earth hazard to an engineering design solution that reduces its impact on people. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-check", title: "Plan for Earth's hazards: formative check",
     skillId: S_ngss4Ess32, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-2","rubric-cards"],
@@ -836,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "A shake-table test compares two low-cost classroom schoolhouse models during 15 seconds of simulated earthquake shaking. Model 1 (unbraced straw walls, $2 supplies) collapsed at 4 seconds. Model 2 (cardboard triangle gussets at corners, $3 supplies) stayed standing all 15 seconds with minor tilt. Model 3 (foam base springs plus triangle gussets, $6 supplies) stayed upright with almost no sway. If the district requires staying standing for 15 seconds under a $4 per-unit budget, which model wins? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A shake-table test compares two low-cost classroom schoolhouse models during 15 seconds of simulated earthquake shaking. Model 1 (unbraced straw walls, $2 supplies) collapsed at 4 seconds. Model 2 (cardboard triangle gussets at corners, $3 supplies) stayed standing all 15 seconds with minor tilt. Model 3 (foam base springs plus triangle gussets, $6 supplies) stayed upright with almost no sway. If the district requires staying standing for 15 seconds under a $4 per-unit budget, which model wins? Answer with a single key word, number, tap, or card choice.",
-    "A shake-table test compares two low-cost classroom schoolhouse models during 15 seconds of simulated earthquake shaking. Model 1 (unbraced straw walls, $2 supplies) collapsed at 4 seconds. Model 2 (cardboard triangle gussets at corners, $3 supplies) stayed standing all 15 seconds with minor tilt. Model 3 (foam base springs plus triangle gussets, $6 supplies) stayed upright with almost no sway. If the district requires staying standing for 15 seconds under a $4 per-unit budget, which model wins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, a shake-table test compares two low-cost classroom schoolhouse models during 15 seconds of simulated earthquake shaking. Model 1 (unbraced straw walls, $2 supplies) collapsed at 4 seconds. Model 2 (cardboard triangle gussets at corners, $3 supplies) stayed standing all 15 seconds with minor tilt. Model 3 (foam base springs plus triangle gussets, $6 supplies) stayed upright with almost no sway. If the district requires staying standing for 15 seconds under a $4 per-unit budget, which model wins? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-reteach", title: "Plan for Earth's hazards: another way in",
     skillId: S_ngss4Ess32, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ess3-2","steps"],
@@ -847,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Earth-hazard solutions takes three clear steps. First, remember we are reducing IMPACT on people, not stopping plate tectonics or volcanoes. Second, brainstorm at least two workable designs—for example, early warning alerts versus reinforced building walls. Third, compare them using the exact same criteria, such as lives protected, damage prevented, and cost, so leaders can choose the best match for their community's risks and budget. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing Earth-hazard solutions takes three clear steps. First, remember we are reducing IMPACT on people, not stopping plate tectonics or volcanoes. Second, brainstorm at least two workable designs—for example, early warning alerts versus reinforced building walls. Third, compare them using the exact same criteria, such as lives protected, damage prevented, and cost, so leaders can choose the best match for their community's risks and budget. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing Earth-hazard solutions takes three clear steps. First, remember we are reducing IMPACT on people, not stopping plate tectonics or volcanoes. Second, brainstorm at least two workable designs—for example, early warning alerts versus reinforced building walls. Third, compare them using the exact same criteria, such as lives protected, damage prevented, and cost, so leaders can choose the best match for their community's risks and budget. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing Earth-hazard solutions takes three clear steps. First, remember we are reducing IMPACT on people, not stopping plate tectonics or volcanoes. Second, brainstorm at least two workable designs—for example, early warning alerts versus reinforced building walls. Third, compare them using the exact same criteria, such as lives protected, damage prevented, and cost, so leaders can choose the best match for their community's risks and budget.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-transfer", title: "Plan for Earth's hazards: city emergency-planning meeting",
     skillId: S_ngss4Ess32, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -860,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "A volcano-valley town compares two hazard-reduction upgrades under a $200,000 grant: Option X installs valley mudflow sensors and solar sirens ($140,000; gives 20 minutes of evacuation warning); Option Y builds a massive concrete dam across the valley ($2,500,000; blocks medium flows). Comparing protection and budget, which recommendation fits the grant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A volcano-valley town compares two hazard-reduction upgrades under a $200,000 grant: Option X installs valley mudflow sensors and solar sirens ($140,000; gives 20 minutes of evacuation warning); Option Y builds a massive concrete dam across the valley ($2,500,000; blocks medium flows). Comparing protection and budget, which recommendation fits the grant? Answer with a single key word, number, tap, or card choice.",
-    "A volcano-valley town compares two hazard-reduction upgrades under a $200,000 grant: Option X installs valley mudflow sensors and solar sirens ($140,000; gives 20 minutes of evacuation warning); Option Y builds a massive concrete dam across the valley ($2,500,000; blocks medium flows). Comparing protection and budget, which recommendation fits the grant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, a volcano-valley town compares two hazard-reduction upgrades under a $200,000 grant: Option X installs valley mudflow sensors and solar sirens ($140,000; gives 20 minutes of evacuation warning); Option Y builds a massive concrete dam across the valley ($2,500,000; blocks medium flows). Comparing protection and budget, which recommendation fits the grant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ess3-2-show", title: "Plan for Earth's hazards: show what you know",
     skillId: S_ngss4Ess32, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ess3-2","rubric-cards","help-cards"],
@@ -873,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "An earthquake-prone school compares two classroom bookshelf safety fixes for 30 rooms (budget cap: $600 total): Fix 1 bolts steel L-brackets anchoring every shelf to wall studs ($450 total; holds shelves firmly during strong shaking); Fix 2 puts rubber nonslip mats under the shelves without wall anchors ($180 total; shelves still tip over in strong shaking). Which comparison conclusion is sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An earthquake-prone school compares two classroom bookshelf safety fixes for 30 rooms (budget cap: $600 total): Fix 1 bolts steel L-brackets anchoring every shelf to wall studs ($450 total; holds shelves firmly during strong shaking); Fix 2 puts rubber nonslip mats under the shelves without wall anchors ($180 total; shelves still tip over in strong shaking). Which comparison conclusion is sound? Answer with a single key word, number, tap, or card choice.",
-    "An earthquake-prone school compares two classroom bookshelf safety fixes for 30 rooms (budget cap: $600 total): Fix 1 bolts steel L-brackets anchoring every shelf to wall studs ($450 total; holds shelves firmly during strong shaking); Fix 2 puts rubber nonslip mats under the shelves without wall anchors ($180 total; shelves still tip over in strong shaking). Which comparison conclusion is sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful natural-hazard engineering portfolios, shake-table model frames, and cost-versus-protection rubrics on the desk, an earthquake-prone school compares two classroom bookshelf safety fixes for 30 rooms (budget cap: $600 total): Fix 1 bolts steel L-brackets anchoring every shelf to wall studs ($450 total; holds shelves firmly during strong shaking); Fix 2 puts rubber nonslip mats under the shelves without wall anchors ($180 total; shelves still tip over in strong shaking). Which comparison conclusion is sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-instruction", title: "Body parts with jobs: worked example",
     skillId: S_ngss4Ls11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-1","steps"],
@@ -884,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Every plant and animal is built from both external (outside) structures—such as thorns, feathers, roots, petals, and webbed feet—and internal (inside) structures—such as hearts, lungs, stomachs, bones, and plant water tubes (xylem). None of these parts exist by accident: each structure has a specific job that supports survival, growth, behavior, or reproduction. Building a strong argument means naming the structure, classifying it as inside or outside, and giving clear evidence of how its shape or action performs its job. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every plant and animal is built from both external (outside) structures—such as thorns, feathers, roots, petals, and webbed feet—and internal (inside) structures—such as hearts, lungs, stomachs, bones, and plant water tubes (xylem). None of these parts exist by accident: each structure has a specific job that supports survival, growth, behavior, or reproduction. Building a strong argument means naming the structure, classifying it as inside or outside, and giving clear evidence of how its shape or action performs its job. Listen or read along; use a key word, tap, or card when ready.",
-    "Every plant and animal is built from both external (outside) structures—such as thorns, feathers, roots, petals, and webbed feet—and internal (inside) structures—such as hearts, lungs, stomachs, bones, and plant water tubes (xylem). None of these parts exist by accident: each structure has a specific job that supports survival, growth, behavior, or reproduction. Building a strong argument means naming the structure, classifying it as inside or outside, and giving clear evidence of how its shape or action performs its job. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts mirroring the lesson board while reading aloud; no response is required yet. Say: Every plant and animal is built from both external (outside) structures—such as thorns, feathers, roots, petals, and webbed feet—and internal (inside) structures—such as hearts, lungs, stomachs, bones, and plant water tubes (xylem). None of these parts exist by accident: each structure has a specific job that supports survival, growth, behavior, or reproduction. Building a strong argument means naming the structure, classifying it as inside or outside, and giving clear evidence of how its shape or action performs its job.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-guided", title: "Body parts with jobs: guided practice",
     skillId: S_ngss4Ls11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-1","steps"],
@@ -896,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Rose bushes have sharp exterior thorns along their woody stems and tiny internal xylem tubes running from roots up to leaves. Which statement accurately matches both structures to their jobs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rose bushes have sharp exterior thorns along their woody stems and tiny internal xylem tubes running from roots up to leaves. Which statement accurately matches both structures to their jobs? Answer with a single key word, number, tap, or card choice.",
-    "Rose bushes have sharp exterior thorns along their woody stems and tiny internal xylem tubes running from roots up to leaves. Which statement accurately matches both structures to their jobs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, rose bushes have sharp exterior thorns along their woody stems and tiny internal xylem tubes running from roots up to leaves. Which statement accurately matches both structures to their jobs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-independent", title: "Body parts with jobs: independent check",
     skillId: S_ngss4Ls11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-1"],
@@ -908,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "A student inspects a mallard duck's webbed feet (external) and hollow, lightweight wing bones plus strong chest muscles (internal). Which argument links these structures to their biological roles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student inspects a mallard duck's webbed feet (external) and hollow, lightweight wing bones plus strong chest muscles (internal). Which argument links these structures to their biological roles? Answer with a single key word, number, tap, or card choice.",
-    "A student inspects a mallard duck's webbed feet (external) and hollow, lightweight wing bones plus strong chest muscles (internal). Which argument links these structures to their biological roles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, a student inspects a mallard duck's webbed feet (external) and hollow, lightweight wing bones plus strong chest muscles (internal). Which argument links these structures to their biological roles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-match", title: "Body parts with jobs: sort and match",
     skillId: S_ngss4Ls11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-1"],
@@ -925,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Match each internal or external plant or animal structure to the main life job it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each internal or external plant or animal structure to the main life job it supports. Tap, slide, or name each matching pair.",
-    "Match each internal or external plant or animal structure to the main life job it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, match each internal or external plant or animal structure to the main life job it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-check", title: "Body parts with jobs: formative check",
     skillId: S_ngss4Ls11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-1","rubric-cards"],
@@ -937,10 +802,8 @@ const activities: Activity[] = [
   }, [
     "In a celery lab, stalks placed in blue-dyed water develop bright blue dots inside the stem cross-section and blue veins across the leaves within two hours. What argument does this observation support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a celery lab, stalks placed in blue-dyed water develop bright blue dots inside the stem cross-section and blue veins across the leaves within two hours. What argument does this observation support? Answer with a single key word, number, tap, or card choice.",
-    "In a celery lab, stalks placed in blue-dyed water develop bright blue dots inside the stem cross-section and blue veins across the leaves within two hours. What argument does this observation support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, in a celery lab, stalks placed in blue-dyed water develop bright blue dots inside the stem cross-section and blue veins across the leaves within two hours. What argument does this observation support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-reteach", title: "Body parts with jobs: another way in",
     skillId: S_ngss4Ls11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-1","steps"],
@@ -948,10 +811,8 @@ const activities: Activity[] = [
   }, [
     "Connect every body part using the formula: 'Structure (Inside or Outside) -> Special Feature -> Life Job (Survival, Growth, Behavior, or Reproduction).' For example, fish gills (internal/covered) have thin blood-rich filaments -> they pull dissolved oxygen out of water -> survival. Cactus waxy skin (external) seals in moisture -> prevents drying out in desert heat -> survival. Always check both inside and outside parts when explaining how an organism stays alive. Follow the worked example step by step; replay or pause any part before continuing.",
     "Connect every body part using the formula: 'Structure (Inside or Outside) -> Special Feature -> Life Job (Survival, Growth, Behavior, or Reproduction).' For example, fish gills (internal/covered) have thin blood-rich filaments -> they pull dissolved oxygen out of water -> survival. Cactus waxy skin (external) seals in moisture -> prevents drying out in desert heat -> survival. Always check both inside and outside parts when explaining how an organism stays alive. Listen or read along; use a key word, tap, or card when ready.",
-    "Connect every body part using the formula: 'Structure (Inside or Outside) -> Special Feature -> Life Job (Survival, Growth, Behavior, or Reproduction).' For example, fish gills (internal/covered) have thin blood-rich filaments -> they pull dissolved oxygen out of water -> survival. Cactus waxy skin (external) seals in moisture -> prevents drying out in desert heat -> survival. Always check both inside and outside parts when explaining how an organism stays alive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts mirroring the lesson board while reading aloud; no response is required yet. Say: Connect every body part using the formula: 'Structure (Inside or Outside) -> Special Feature -> Life Job (Survival, Growth, Behavior, or Reproduction).' For example, fish gills (internal/covered) have thin blood-rich filaments -> they pull dissolved oxygen out of water -> survival. Cactus waxy skin (external) seals in moisture -> prevents drying out in desert heat -> survival. Always check both inside and outside parts when explaining how an organism stays alive.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-transfer", title: "Body parts with jobs: aquarium sea-otter exhibit",
     skillId: S_ngss4Ls11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -961,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "At an aquarium, you read that sea otters have the densest fur of any mammal (external) and a high-working digestive system that processes sea urchins and clams rapidly (internal). How do these two structures work together for survival in cold Pacific kelp forests? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an aquarium, you read that sea otters have the densest fur of any mammal (external) and a high-working digestive system that processes sea urchins and clams rapidly (internal). How do these two structures work together for survival in cold Pacific kelp forests? Answer with a single key word, number, tap, or card choice.",
-    "At an aquarium, you read that sea otters have the densest fur of any mammal (external) and a high-working digestive system that processes sea urchins and clams rapidly (internal). How do these two structures work together for survival in cold Pacific kelp forests? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, at an aquarium, you read that sea otters have the densest fur of any mammal (external) and a high-working digestive system that processes sea urchins and clams rapidly (internal). How do these two structures work together for survival in cold Pacific kelp forests? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-1-show", title: "Body parts with jobs: show what you know",
     skillId: S_ngss4Ls11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-1","rubric-cards","help-cards"],
@@ -974,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "A sunflower has broad green external leaves, tiny internal tubes inside its stem, and a central seed head of hundreds of tiny florets. Which evidence-backed claim explains how these parts work together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sunflower has broad green external leaves, tiny internal tubes inside its stem, and a central seed head of hundreds of tiny florets. Which evidence-backed claim explains how these parts work together? Answer with a single key word, number, tap, or card choice.",
-    "A sunflower has broad green external leaves, tiny internal tubes inside its stem, and a central seed head of hundreds of tiny florets. Which evidence-backed claim explains how these parts work together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal anatomy cards, magnified leaf-vein and bird-beak photos, and structure-function charts on the desk, a sunflower has broad green external leaves, tiny internal tubes inside its stem, and a central seed head of hundreds of tiny florets. Which evidence-backed claim explains how these parts work together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-instruction", title: "Sense, think, react: worked example",
     skillId: S_ngss4Ls12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-2","steps"],
@@ -985,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "Animals constantly gather clues from their surroundings through sense receptors—eyes for light, ears for sound vibrations, nose for chemical odors, tongue for taste, and skin for touch or heat. Signals travel along nerves from the sense organ to the brain, where the brain processes the information and often checks stored memories before sending movement instructions out to muscles. That sense -> brain -> response pathway explains both instant protective actions (pulling a hand from a hot pan) and learned choices (recognizing a predator's warning call and hiding). Follow the worked example step by step; replay or pause any part before continuing.",
     "Animals constantly gather clues from their surroundings through sense receptors—eyes for light, ears for sound vibrations, nose for chemical odors, tongue for taste, and skin for touch or heat. Signals travel along nerves from the sense organ to the brain, where the brain processes the information and often checks stored memories before sending movement instructions out to muscles. That sense -> brain -> response pathway explains both instant protective actions (pulling a hand from a hot pan) and learned choices (recognizing a predator's warning call and hiding). Listen or read along; use a key word, tap, or card when ready.",
-    "Animals constantly gather clues from their surroundings through sense receptors—eyes for light, ears for sound vibrations, nose for chemical odors, tongue for taste, and skin for touch or heat. Signals travel along nerves from the sense organ to the brain, where the brain processes the information and often checks stored memories before sending movement instructions out to muscles. That sense -> brain -> response pathway explains both instant protective actions (pulling a hand from a hot pan) and learned choices (recognizing a predator's warning call and hiding). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Animals constantly gather clues from their surroundings through sense receptors—eyes for light, ears for sound vibrations, nose for chemical odors, tongue for taste, and skin for touch or heat. Signals travel along nerves from the sense organ to the brain, where the brain processes the information and often checks stored memories before sending movement instructions out to muscles. That sense -> brain -> response pathway explains both instant protective actions (pulling a hand from a hot pan) and learned choices (recognizing a predator's warning call and hiding).",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-guided", title: "Sense, think, react: guided practice",
     skillId: S_ngss4Ls12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-2","steps"],
@@ -997,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "A squirrel hears the sharp screech of a red-tailed hawk overhead, recognizes the call as danger, and sprints straight up an oak trunk. Which pathway sequence accurately models this event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A squirrel hears the sharp screech of a red-tailed hawk overhead, recognizes the call as danger, and sprints straight up an oak trunk. Which pathway sequence accurately models this event? Answer with a single key word, number, tap, or card choice.",
-    "A squirrel hears the sharp screech of a red-tailed hawk overhead, recognizes the call as danger, and sprints straight up an oak trunk. Which pathway sequence accurately models this event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, a squirrel hears the sharp screech of a red-tailed hawk overhead, recognizes the call as danger, and sprints straight up an oak trunk. Which pathway sequence accurately models this event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-independent", title: "Sense, think, react: independent check",
     skillId: S_ngss4Ls12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-2"],
@@ -1009,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "A dog sniffs two bowls: Bowl A smells like plain kibble and Bowl B smells like medicine it tasted yesterday and disliked. The dog eats Bowl A and backs away from Bowl B. What role did the dog's brain play in this model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A dog sniffs two bowls: Bowl A smells like plain kibble and Bowl B smells like medicine it tasted yesterday and disliked. The dog eats Bowl A and backs away from Bowl B. What role did the dog's brain play in this model? Answer with a single key word, number, tap, or card choice.",
-    "A dog sniffs two bowls: Bowl A smells like plain kibble and Bowl B smells like medicine it tasted yesterday and disliked. The dog eats Bowl A and backs away from Bowl B. What role did the dog's brain play in this model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, a dog sniffs two bowls: Bowl A smells like plain kibble and Bowl B smells like medicine it tasted yesterday and disliked. The dog eats Bowl A and backs away from Bowl B. What role did the dog's brain play in this model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-match", title: "Sense, think, react: sort and match",
     skillId: S_ngss4Ls12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-2"],
@@ -1026,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Trace the scenario: 'A soccer goalie sees a ball curving toward the upper corner, judges its path, and dives to catch it.' Match each element to its step in the information-processing model. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Trace the scenario: 'A soccer goalie sees a ball curving toward the upper corner, judges its path, and dives to catch it.' Match each element to its step in the information-processing model. Tap, slide, or name each matching pair.",
-    "Trace the scenario: 'A soccer goalie sees a ball curving toward the upper corner, judges its path, and dives to catch it.' Match each element to its step in the information-processing model. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, trace the scenario: 'A soccer goalie sees a ball curving toward the upper corner, judges its path, and dives to catch it.' Match each element to its step in the information-processing model. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-check", title: "Sense, think, react: formative check",
     skillId: S_ngss4Ls12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-2","rubric-cards"],
@@ -1038,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "How does an instant protective response (blinking immediately when a puff of dust hits near the eye) compare to a remembered choice (stopping at a red crosswalk light)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does an instant protective response (blinking immediately when a puff of dust hits near the eye) compare to a remembered choice (stopping at a red crosswalk light)? Answer with a single key word, number, tap, or card choice.",
-    "How does an instant protective response (blinking immediately when a puff of dust hits near the eye) compare to a remembered choice (stopping at a red crosswalk light)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, how does an instant protective response (blinking immediately when a puff of dust hits near the eye) compare to a remembered choice (stopping at a red crosswalk light)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-reteach", title: "Sense, think, react: another way in",
     skillId: S_ngss4Ls12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ls1-2","steps"],
@@ -1049,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Draw three connected boxes for every animal reaction: [1. SENSE] -> [2. BRAIN] -> [3. REACT]. Inside Box 1, write the clue and the body organ that caught it (like skin feeling sharp heat or whiskers brushing a tight tunnel wall). Inside Box 2, write what the brain figures out—including whether it matches an old memory. Inside Box 3, write what the muscles do. No animal can react purposefully without information flowing across that chain. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw three connected boxes for every animal reaction: [1. SENSE] -> [2. BRAIN] -> [3. REACT]. Inside Box 1, write the clue and the body organ that caught it (like skin feeling sharp heat or whiskers brushing a tight tunnel wall). Inside Box 2, write what the brain figures out—including whether it matches an old memory. Inside Box 3, write what the muscles do. No animal can react purposefully without information flowing across that chain. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw three connected boxes for every animal reaction: [1. SENSE] -> [2. BRAIN] -> [3. REACT]. Inside Box 1, write the clue and the body organ that caught it (like skin feeling sharp heat or whiskers brushing a tight tunnel wall). Inside Box 2, write what the brain figures out—including whether it matches an old memory. Inside Box 3, write what the muscles do. No animal can react purposefully without information flowing across that chain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Draw three connected boxes for every animal reaction: [1. SENSE] -> [2. BRAIN] -> [3. REACT]. Inside Box 1, write the clue and the body organ that caught it (like skin feeling sharp heat or whiskers brushing a tight tunnel wall). Inside Box 2, write what the brain figures out—including whether it matches an old memory. Inside Box 3, write what the muscles do. No animal can react purposefully without information flowing across that chain.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-transfer", title: "Sense, think, react: kitchen cookie-sheet safety",
     skillId: S_ngss4Ls12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1062,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "You reach toward a baking tray, feel strong radiating heat on your fingertips before touching the metal, remember getting burned once before, and pause to grab oven mitts. Which description accurately traces this model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You reach toward a baking tray, feel strong radiating heat on your fingertips before touching the metal, remember getting burned once before, and pause to grab oven mitts. Which description accurately traces this model? Answer with a single key word, number, tap, or card choice.",
-    "You reach toward a baking tray, feel strong radiating heat on your fingertips before touching the metal, remember getting burned once before, and pause to grab oven mitts. Which description accurately traces this model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, you reach toward a baking tray, feel strong radiating heat on your fingertips before touching the metal, remember getting burned once before, and pause to grab oven mitts. Which description accurately traces this model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ls1-2-show", title: "Sense, think, react: show what you know",
     skillId: S_ngss4Ls12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ls1-2","rubric-cards","help-cards"],
@@ -1075,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "A young monarch butterfly tastes bitter milkweed nectar on a garden plant while a blue jay that once got sick from eating a bright orange monarch immediately flies past without attacking it. Using a sense-brain-response model, why did the blue jay fly past? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A young monarch butterfly tastes bitter milkweed nectar on a garden plant while a blue jay that once got sick from eating a bright orange monarch immediately flies past without attacking it. Using a sense-brain-response model, why did the blue jay fly past? Answer with a single key word, number, tap, or card choice.",
-    "A young monarch butterfly tastes bitter milkweed nectar on a garden plant while a blue jay that once got sick from eating a bright orange monarch immediately flies past without attacking it. Using a sense-brain-response model, why did the blue jay fly past? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sense-brain-response pathway boards, stimulus cards, and reaction-pathway arrow strips on the desk, a young monarch butterfly tastes bitter milkweed nectar on a garden plant while a blue jay that once got sick from eating a bright orange monarch immediately flies past without attacking it. Using a sense-brain-response model, why did the blue jay fly past? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-instruction", title: "Energy and motion: worked example",
     skillId: S_ngss4Ps31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-1","steps"],
@@ -1086,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Every moving object carries energy of motion, and that energy depends directly on its speed: when the same object moves at a higher speed, it carries MORE energy. You can observe this clearly in a ramp-and-cup investigation. Releasing the same marble from a higher starting point on a ramp gives it a higher speed at the bottom; when it strikes a resting paper cup, the higher-speed marble pushes the cup much farther across the table because it transferred more energy on impact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every moving object carries energy of motion, and that energy depends directly on its speed: when the same object moves at a higher speed, it carries MORE energy. You can observe this clearly in a ramp-and-cup investigation. Releasing the same marble from a higher starting point on a ramp gives it a higher speed at the bottom; when it strikes a resting paper cup, the higher-speed marble pushes the cup much farther across the table because it transferred more energy on impact. Listen or read along; use a key word, tap, or card when ready.",
-    "Every moving object carries energy of motion, and that energy depends directly on its speed: when the same object moves at a higher speed, it carries MORE energy. You can observe this clearly in a ramp-and-cup investigation. Releasing the same marble from a higher starting point on a ramp gives it a higher speed at the bottom; when it strikes a resting paper cup, the higher-speed marble pushes the cup much farther across the table because it transferred more energy on impact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks mirroring the lesson board while reading aloud; no response is required yet. Say: Every moving object carries energy of motion, and that energy depends directly on its speed: when the same object moves at a higher speed, it carries MORE energy. You can observe this clearly in a ramp-and-cup investigation. Releasing the same marble from a higher starting point on a ramp gives it a higher speed at the bottom; when it strikes a resting paper cup, the higher-speed marble pushes the cup much farther across the table because it transferred more energy on impact.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-guided", title: "Energy and motion: guided practice",
     skillId: S_ngss4Ps31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-1","steps"],
@@ -1098,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "A class rolls the exact same 30 g glass marble down a ramp into an empty paper cup from three release heights. Low release (slow speed): cup slid 7 cm. Medium release (moderate speed): cup slid 16 cm. High release (greatest speed): cup slid 31 cm. What conclusion does this evidence support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class rolls the exact same 30 g glass marble down a ramp into an empty paper cup from three release heights. Low release (slow speed): cup slid 7 cm. Medium release (moderate speed): cup slid 16 cm. High release (greatest speed): cup slid 31 cm. What conclusion does this evidence support? Answer with a single key word, number, tap, or card choice.",
-    "A class rolls the exact same 30 g glass marble down a ramp into an empty paper cup from three release heights. Low release (slow speed): cup slid 7 cm. Medium release (moderate speed): cup slid 16 cm. High release (greatest speed): cup slid 31 cm. What conclusion does this evidence support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, a class rolls the exact same 30 g glass marble down a ramp into an empty paper cup from three release heights. Low release (slow speed): cup slid 7 cm. Medium release (moderate speed): cup slid 16 cm. High release (greatest speed): cup slid 31 cm. What conclusion does this evidence support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-independent", title: "Energy and motion: independent check",
     skillId: S_ngss4Ps31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-1"],
@@ -1110,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Two identical wooden blocks rest at the bottom of matching lanes. Bowling Ball A rolls at 2 meters per second and knocks its block 18 cm; identical Bowling Ball B rolls at 5 meters per second and knocks its block 64 cm. Which ball carried more energy, and what is the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two identical wooden blocks rest at the bottom of matching lanes. Bowling Ball A rolls at 2 meters per second and knocks its block 18 cm; identical Bowling Ball B rolls at 5 meters per second and knocks its block 64 cm. Which ball carried more energy, and what is the evidence? Answer with a single key word, number, tap, or card choice.",
-    "Two identical wooden blocks rest at the bottom of matching lanes. Bowling Ball A rolls at 2 meters per second and knocks its block 18 cm; identical Bowling Ball B rolls at 5 meters per second and knocks its block 64 cm. Which ball carried more energy, and what is the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, two identical wooden blocks rest at the bottom of matching lanes. Bowling Ball A rolls at 2 meters per second and knocks its block 18 cm; identical Bowling Ball B rolls at 5 meters per second and knocks its block 64 cm. Which ball carried more energy, and what is the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-match", title: "Energy and motion: sort and match",
     skillId: S_ngss4Ps31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-1"],
@@ -1127,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Compare pairs of identical objects moving at different speeds. Sort each description into Carries more energy of motion or Carries less energy of motion. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Compare pairs of identical objects moving at different speeds. Sort each description into Carries more energy of motion or Carries less energy of motion. Tap, slide, or name each matching pair.",
-    "Compare pairs of identical objects moving at different speeds. Sort each description into Carries more energy of motion or Carries less energy of motion. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, compare pairs of identical objects moving at different speeds. Sort each description into Carries more energy of motion or Carries less energy of motion. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-check", title: "Energy and motion: formative check",
     skillId: S_ngss4Ps31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-1","rubric-cards"],
@@ -1139,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "In two collision trials using the same toy truck hitting a foam target wall, Collision 1 dented the foam 3 mm deep while Collision 2 dented the foam 14 mm deep. Based on this evidence, which truck was moving at a higher speed before impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In two collision trials using the same toy truck hitting a foam target wall, Collision 1 dented the foam 3 mm deep while Collision 2 dented the foam 14 mm deep. Based on this evidence, which truck was moving at a higher speed before impact? Answer with a single key word, number, tap, or card choice.",
-    "In two collision trials using the same toy truck hitting a foam target wall, Collision 1 dented the foam 3 mm deep while Collision 2 dented the foam 14 mm deep. Based on this evidence, which truck was moving at a higher speed before impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, in two collision trials using the same toy truck hitting a foam target wall, Collision 1 dented the foam 3 mm deep while Collision 2 dented the foam 14 mm deep. Based on this evidence, which truck was moving at a higher speed before impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-reteach", title: "Energy and motion: another way in",
     skillId: S_ngss4Ps31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-1","steps"],
@@ -1150,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "Remember the simple link between speed and energy: More Speed = More Energy of Motion (for the same object). Because you cannot see energy directly, watch what the moving object DOES when it hits something—how far it shoves a cup, how deeply it dents soft clay, or how loudly it clacks another marble. Greater visible change in the target is your concrete evidence that the swifter object carried more energy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the simple link between speed and energy: More Speed = More Energy of Motion (for the same object). Because you cannot see energy directly, watch what the moving object DOES when it hits something—how far it shoves a cup, how deeply it dents soft clay, or how loudly it clacks another marble. Greater visible change in the target is your concrete evidence that the swifter object carried more energy. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the simple link between speed and energy: More Speed = More Energy of Motion (for the same object). Because you cannot see energy directly, watch what the moving object DOES when it hits something—how far it shoves a cup, how deeply it dents soft clay, or how loudly it clacks another marble. Greater visible change in the target is your concrete evidence that the swifter object carried more energy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the simple link between speed and energy: More Speed = More Energy of Motion (for the same object). Because you cannot see energy directly, watch what the moving object DOES when it hits something—how far it shoves a cup, how deeply it dents soft clay, or how loudly it clacks another marble. Greater visible change in the target is your concrete evidence that the swifter object carried more energy.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-transfer", title: "Energy and motion: park bocce-ball lawn",
     skillId: S_ngss4Ps31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1163,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "During a lawn game, Nadia rolls a metal ball softly into a wooden target ball and nudges it 15 cm. On her next turn, she rolls an identical metal ball much harder at a higher speed and sends the target ball 95 cm across the grass. How does energy explain the difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a lawn game, Nadia rolls a metal ball softly into a wooden target ball and nudges it 15 cm. On her next turn, she rolls an identical metal ball much harder at a higher speed and sends the target ball 95 cm across the grass. How does energy explain the difference? Answer with a single key word, number, tap, or card choice.",
-    "During a lawn game, Nadia rolls a metal ball softly into a wooden target ball and nudges it 15 cm. On her next turn, she rolls an identical metal ball much harder at a higher speed and sends the target ball 95 cm across the grass. How does energy explain the difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, during a lawn game, Nadia rolls a metal ball softly into a wooden target ball and nudges it 15 cm. On her next turn, she rolls an identical metal ball much harder at a higher speed and sends the target ball 95 cm across the grass. How does energy explain the difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-1-show", title: "Energy and motion: show what you know",
     skillId: S_ngss4Ps31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-1","rubric-cards","help-cards"],
@@ -1176,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Lab table for an identical steel sphere rolling onto clay: Trial A (speed 1 m/s -> crater width 6 mm), Trial B (speed 3 m/s -> crater width 19 mm). Which explanation relates speed and energy using this evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lab table for an identical steel sphere rolling onto clay: Trial A (speed 1 m/s -> crater width 6 mm), Trial B (speed 3 m/s -> crater width 19 mm). Which explanation relates speed and energy using this evidence? Answer with a single key word, number, tap, or card choice.",
-    "Lab table for an identical steel sphere rolling onto clay: Trial A (speed 1 m/s -> crater width 6 mm), Trial B (speed 3 m/s -> crater width 19 mm). Which explanation relates speed and energy using this evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjustable wooden ramps, identical steel marbles, lightweight paper catch-cups, and meter sticks on the desk, lab table for an identical steel sphere rolling onto clay: Trial A (speed 1 m/s -> crater width 6 mm), Trial B (speed 3 m/s -> crater width 19 mm). Which explanation relates speed and energy using this evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-instruction", title: "Energy on the move: worked example",
     skillId: S_ngss4Ps32, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-2","steps"],
@@ -1187,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Energy does not stay locked in one spot—it travels from place to place through sound, light, heat, and electric currents. When you strike a tuning fork and hold it near a tight drumhead sprinkled with salt grains, the salt dances without the fork touching the drum because sound transferred energy across the air. Likewise, a bright lamp spins a solar rotor across a table, warm soup heats the handle of a metal spoon, and electric current travels along copper wires to light a distant bulb. Follow the worked example step by step; replay or pause any part before continuing.",
     "Energy does not stay locked in one spot—it travels from place to place through sound, light, heat, and electric currents. When you strike a tuning fork and hold it near a tight drumhead sprinkled with salt grains, the salt dances without the fork touching the drum because sound transferred energy across the air. Likewise, a bright lamp spins a solar rotor across a table, warm soup heats the handle of a metal spoon, and electric current travels along copper wires to light a distant bulb. Listen or read along; use a key word, tap, or card when ready.",
-    "Energy does not stay locked in one spot—it travels from place to place through sound, light, heat, and electric currents. When you strike a tuning fork and hold it near a tight drumhead sprinkled with salt grains, the salt dances without the fork touching the drum because sound transferred energy across the air. Likewise, a bright lamp spins a solar rotor across a table, warm soup heats the handle of a metal spoon, and electric current travels along copper wires to light a distant bulb. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board mirroring the lesson board while reading aloud; no response is required yet. Say: Energy does not stay locked in one spot—it travels from place to place through sound, light, heat, and electric currents. When you strike a tuning fork and hold it near a tight drumhead sprinkled with salt grains, the salt dances without the fork touching the drum because sound transferred energy across the air. Likewise, a bright lamp spins a solar rotor across a table, warm soup heats the handle of a metal spoon, and electric current travels along copper wires to light a distant bulb.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-guided", title: "Energy on the move: guided practice",
     skillId: S_ngss4Ps32, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-2","steps"],
@@ -1199,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "At Station 2, students shine a desk lamp across a 40 cm gap onto a small solar panel wired to a mini fan, and the fan blades begin spinning. When they slide black cardboard in front of the lamp, the blades stop. What does this station demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At Station 2, students shine a desk lamp across a 40 cm gap onto a small solar panel wired to a mini fan, and the fan blades begin spinning. When they slide black cardboard in front of the lamp, the blades stop. What does this station demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "At Station 2, students shine a desk lamp across a 40 cm gap onto a small solar panel wired to a mini fan, and the fan blades begin spinning. When they slide black cardboard in front of the lamp, the blades stop. What does this station demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, at Station 2, students shine a desk lamp across a 40 cm gap onto a small solar panel wired to a mini fan, and the fan blades begin spinning. When they slide black cardboard in front of the lamp, the blades stop. What does this station demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-independent", title: "Energy on the move: independent check",
     skillId: S_ngss4Ps32, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-2"],
@@ -1211,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Maya places a small dot of solid butter on the dry top tip of a metal spoon and stands the spoon's bowl in a mug of hot water. Four minutes later, the butter at the top tip softens and slides down. Which mechanism moved energy from the hot water to the butter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya places a small dot of solid butter on the dry top tip of a metal spoon and stands the spoon's bowl in a mug of hot water. Four minutes later, the butter at the top tip softens and slides down. Which mechanism moved energy from the hot water to the butter? Answer with a single key word, number, tap, or card choice.",
-    "Maya places a small dot of solid butter on the dry top tip of a metal spoon and stands the spoon's bowl in a mug of hot water. Four minutes later, the butter at the top tip softens and slides down. Which mechanism moved energy from the hot water to the butter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, maya places a small dot of solid butter on the dry top tip of a metal spoon and stands the spoon's bowl in a mug of hot water. Four minutes later, the butter at the top tip softens and slides down. Which mechanism moved energy from the hot water to the butter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-match", title: "Energy on the move: sort and match",
     skillId: S_ngss4Ps32, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-2"],
@@ -1228,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Students rotated through four lab stations where something happened at a distance from the source. Match each station observation to the form moving energy from place to place. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Students rotated through four lab stations where something happened at a distance from the source. Match each station observation to the form moving energy from place to place. Tap, slide, or name each matching pair.",
-    "Students rotated through four lab stations where something happened at a distance from the source. Match each station observation to the form moving energy from place to place. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, students rotated through four lab stations where something happened at a distance from the source. Match each station observation to the form moving energy from place to place. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-check", title: "Energy on the move: formative check",
     skillId: S_ngss4Ps32, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-2","rubric-cards"],
@@ -1240,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of observations gives evidence of TWO DIFFERENT ways energy moves from place to place? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of observations gives evidence of TWO DIFFERENT ways energy moves from place to place? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of observations gives evidence of TWO DIFFERENT ways energy moves from place to place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, which pair of observations gives evidence of TWO DIFFERENT ways energy moves from place to place? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-reteach", title: "Energy on the move: another way in",
     skillId: S_ngss4Ps32, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-2","steps"],
@@ -1251,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "Whenever something starts moving, warming up, glowing, or buzzing AWAY from the source, ask: 'What invisible bridge carried energy from Point A to Point B?' There are four main bridges in Grade 4 science: Sound waves (vibrations making nearby objects jiggle), Light beams (making solar cells spin or dark surfaces warm), Heat (traveling from warmer objects to cooler ones), and Electric currents (flowing through closed wire paths to power bulbs or buzzers). Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever something starts moving, warming up, glowing, or buzzing AWAY from the source, ask: 'What invisible bridge carried energy from Point A to Point B?' There are four main bridges in Grade 4 science: Sound waves (vibrations making nearby objects jiggle), Light beams (making solar cells spin or dark surfaces warm), Heat (traveling from warmer objects to cooler ones), and Electric currents (flowing through closed wire paths to power bulbs or buzzers). Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever something starts moving, warming up, glowing, or buzzing AWAY from the source, ask: 'What invisible bridge carried energy from Point A to Point B?' There are four main bridges in Grade 4 science: Sound waves (vibrations making nearby objects jiggle), Light beams (making solar cells spin or dark surfaces warm), Heat (traveling from warmer objects to cooler ones), and Electric currents (flowing through closed wire paths to power bulbs or buzzers). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever something starts moving, warming up, glowing, or buzzing AWAY from the source, ask: 'What invisible bridge carried energy from Point A to Point B?' There are four main bridges in Grade 4 science: Sound waves (vibrations making nearby objects jiggle), Light beams (making solar cells spin or dark surfaces warm), Heat (traveling from warmer objects to cooler ones), and Electric currents (flowing through closed wire paths to power bulbs or buzzers).",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-transfer", title: "Energy on the move: home outdoor solar garden lamp",
     skillId: S_ngss4Ps32, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1264,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "During the afternoon, sunlight shines on a backyard pathway lamp with no cords plugged into the house, charging its tiny battery so its LED glows all night. Which sequence shows energy moving from place to place? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the afternoon, sunlight shines on a backyard pathway lamp with no cords plugged into the house, charging its tiny battery so its LED glows all night. Which sequence shows energy moving from place to place? Answer with a single key word, number, tap, or card choice.",
-    "During the afternoon, sunlight shines on a backyard pathway lamp with no cords plugged into the house, charging its tiny battery so its LED glows all night. Which sequence shows energy moving from place to place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, during the afternoon, sunlight shines on a backyard pathway lamp with no cords plugged into the house, charging its tiny battery so its LED glows all night. Which sequence shows energy moving from place to place? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-2-show", title: "Energy on the move: show what you know",
     skillId: S_ngss4Ps32, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-2","rubric-cards","help-cards"],
@@ -1277,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "At two lab stations, you observe: (1) clapping loudly beside a hanging strip of tissue paper makes the paper flutter; (2) closing a knife switch connected by 60 cm wires to a battery lights a miniature bulb across the table. What overarching science principle do both observations support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At two lab stations, you observe: (1) clapping loudly beside a hanging strip of tissue paper makes the paper flutter; (2) closing a knife switch connected by 60 cm wires to a battery lights a miniature bulb across the table. What overarching science principle do both observations support? Answer with a single key word, number, tap, or card choice.",
-    "At two lab stations, you observe: (1) clapping loudly beside a hanging strip of tissue paper makes the paper flutter; (2) closing a knife switch connected by 60 cm wires to a battery lights a miniature bulb across the table. What overarching science principle do both observations support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuning fork and rice-grain drum, solar mini-spinner with lamp, metal conduction spoon in warm water, and battery-bulb circuit board on the desk, at two lab stations, you observe: (1) clapping loudly beside a hanging strip of tissue paper makes the paper flutter; (2) closing a knife switch connected by 60 cm wires to a battery lights a miniature bulb across the table. What overarching science principle do both observations support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-instruction", title: "What happens when things collide?: worked example",
     skillId: S_ngss4Ps33, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-3","steps"],
@@ -1288,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "Whenever two moving objects—or a moving object and a still one—collide, energy does not vanish; it transfers between the objects and changes into other forms. In a line of touching marbles, a rolling marble strikes the first marble, slows down or stops, and transfers motion energy so the end marble shoots forward, while a sharp 'clack' shows part of the energy became sound. In softer crashes, such as a cart hitting a clay bumper, motion energy changes into sound, tiny amounts of heat, and shape change in the dented clay. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever two moving objects—or a moving object and a still one—collide, energy does not vanish; it transfers between the objects and changes into other forms. In a line of touching marbles, a rolling marble strikes the first marble, slows down or stops, and transfers motion energy so the end marble shoots forward, while a sharp 'clack' shows part of the energy became sound. In softer crashes, such as a cart hitting a clay bumper, motion energy changes into sound, tiny amounts of heat, and shape change in the dented clay. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever two moving objects—or a moving object and a still one—collide, energy does not vanish; it transfers between the objects and changes into other forms. In a line of touching marbles, a rolling marble strikes the first marble, slows down or stops, and transfers motion energy so the end marble shoots forward, while a sharp 'clack' shows part of the energy became sound. In softer crashes, such as a cart hitting a clay bumper, motion energy changes into sound, tiny amounts of heat, and shape change in the dented clay. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever two moving objects—or a moving object and a still one—collide, energy does not vanish; it transfers between the objects and changes into other forms. In a line of touching marbles, a rolling marble strikes the first marble, slows down or stops, and transfers motion energy so the end marble shoots forward, while a sharp 'clack' shows part of the energy became sound. In softer crashes, such as a cart hitting a clay bumper, motion energy changes into sound, tiny amounts of heat, and shape change in the dented clay.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-guided", title: "What happens when things collide?: guided practice",
     skillId: S_ngss4Ps33, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-3","steps"],
@@ -1300,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "Before rolling Marble 1 along a groove straight into resting Marble 2 of identical mass, Priya asks: 'What will happen to Marble 1's energy at impact?' What is the best scientific prediction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before rolling Marble 1 along a groove straight into resting Marble 2 of identical mass, Priya asks: 'What will happen to Marble 1's energy at impact?' What is the best scientific prediction? Answer with a single key word, number, tap, or card choice.",
-    "Before rolling Marble 1 along a groove straight into resting Marble 2 of identical mass, Priya asks: 'What will happen to Marble 1's energy at impact?' What is the best scientific prediction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, before rolling Marble 1 along a groove straight into resting Marble 2 of identical mass, Priya asks: 'What will happen to Marble 1's energy at impact?' What is the best scientific prediction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-independent", title: "What happens when things collide?: independent check",
     skillId: S_ngss4Ps33, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-3"],
@@ -1312,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "A rolling toy cart hits a soft modeling-clay wall taped to a brick and comes to a dead stop, leaving a deep squashed dent and a dull thud. Where did the rolling cart's energy of motion go? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rolling toy cart hits a soft modeling-clay wall taped to a brick and comes to a dead stop, leaving a deep squashed dent and a dull thud. Where did the rolling cart's energy of motion go? Answer with a single key word, number, tap, or card choice.",
-    "A rolling toy cart hits a soft modeling-clay wall taped to a brick and comes to a dead stop, leaving a deep squashed dent and a dull thud. Where did the rolling cart's energy of motion go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, a rolling toy cart hits a soft modeling-clay wall taped to a brick and comes to a dead stop, leaving a deep squashed dent and a dull thud. Where did the rolling cart's energy of motion go? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-match", title: "What happens when things collide?: sort and match",
     skillId: S_ngss4Ps33, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-3"],
@@ -1329,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "During four classroom collisions, students observed different energy outcomes. Match each collision observation to the main form energy transformed or transferred into. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "During four classroom collisions, students observed different energy outcomes. Match each collision observation to the main form energy transformed or transferred into. Tap, slide, or name each matching pair.",
-    "During four classroom collisions, students observed different energy outcomes. Match each collision observation to the main form energy transformed or transferred into. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, during four classroom collisions, students observed different energy outcomes. Match each collision observation to the main form energy transformed or transferred into. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-check", title: "What happens when things collide?: formative check",
     skillId: S_ngss4Ps33, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-3","rubric-cards"],
@@ -1341,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Two identical skate carts roll toward each other at equal speeds and collide with Velcro bumpers so they stick together and stop dead. Which testable question focuses on tracking energy in this collision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two identical skate carts roll toward each other at equal speeds and collide with Velcro bumpers so they stick together and stop dead. Which testable question focuses on tracking energy in this collision? Answer with a single key word, number, tap, or card choice.",
-    "Two identical skate carts roll toward each other at equal speeds and collide with Velcro bumpers so they stick together and stop dead. Which testable question focuses on tracking energy in this collision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, two identical skate carts roll toward each other at equal speeds and collide with Velcro bumpers so they stick together and stop dead. Which testable question focuses on tracking energy in this collision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-reteach", title: "What happens when things collide?: another way in",
     skillId: S_ngss4Ps33, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-3","steps"],
@@ -1352,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Treat every collision like an energy detective checklist with four pockets: Motion, Sound, Heat, and Shape Change. Right before impact, the moving object holds energy of motion. Right after impact, check all four pockets: Did the second object start moving? Did you hear a bang or clack? Did the bumper squash or bend? Did the crash spot warm slightly? Naming which pockets received the energy explains every crash without ever losing energy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every collision like an energy detective checklist with four pockets: Motion, Sound, Heat, and Shape Change. Right before impact, the moving object holds energy of motion. Right after impact, check all four pockets: Did the second object start moving? Did you hear a bang or clack? Did the bumper squash or bend? Did the crash spot warm slightly? Naming which pockets received the energy explains every crash without ever losing energy. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every collision like an energy detective checklist with four pockets: Motion, Sound, Heat, and Shape Change. Right before impact, the moving object holds energy of motion. Right after impact, check all four pockets: Did the second object start moving? Did you hear a bang or clack? Did the bumper squash or bend? Did the crash spot warm slightly? Naming which pockets received the energy explains every crash without ever losing energy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every collision like an energy detective checklist with four pockets: Motion, Sound, Heat, and Shape Change. Right before impact, the moving object holds energy of motion. Right after impact, check all four pockets: Did the second object start moving? Did you hear a bang or clack? Did the bumper squash or bend? Did the crash spot warm slightly? Naming which pockets received the energy explains every crash without ever losing energy.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-transfer", title: "What happens when things collide?: home wooden-block tower",
     skillId: S_ngss4Ps33, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1365,10 +1162,8 @@ const activities: Activity[] = [
   }, [
     "A rolling soccer ball strikes a tall tower of wooden blocks indoors; the ball slows down dramatically while blocks clatter loudly and scatter across the rug. Which energy accounting matches what happened? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rolling soccer ball strikes a tall tower of wooden blocks indoors; the ball slows down dramatically while blocks clatter loudly and scatter across the rug. Which energy accounting matches what happened? Answer with a single key word, number, tap, or card choice.",
-    "A rolling soccer ball strikes a tall tower of wooden blocks indoors; the ball slows down dramatically while blocks clatter loudly and scatter across the rug. Which energy accounting matches what happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, a rolling soccer ball strikes a tall tower of wooden blocks indoors; the ball slows down dramatically while blocks clatter loudly and scatter across the rug. Which energy accounting matches what happened? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-3-show", title: "What happens when things collide?: show what you know",
     skillId: S_ngss4Ps33, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-3","rubric-cards","help-cards"],
@@ -1378,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "You line up three touching steel marbles in a track and predict what happens when a fourth marble rolls briskly into the left end. On impact, the rolling marble stops, you hear a crisp click, and the rightmost marble shoots out swiftly. Which explanation accounts for the energy accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You line up three touching steel marbles in a track and predict what happens when a fourth marble rolls briskly into the left end. On impact, the rolling marble stops, you hear a crisp click, and the rightmost marble shoots out swiftly. Which explanation accounts for the energy accurately? Answer with a single key word, number, tap, or card choice.",
-    "You line up three touching steel marbles in a track and predict what happens when a fourth marble rolls briskly into the left end. On impact, the rolling marble stops, you hear a crisp click, and the rightmost marble shoots out swiftly. Which explanation accounts for the energy accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble tracks, identical glass and steel marbles, collision carts, and clay bumpers on the desk, you line up three touching steel marbles in a track and predict what happens when a fourth marble rolls briskly into the left end. On impact, the rolling marble stops, you hear a crisp click, and the rightmost marble shoots out swiftly. Which explanation accounts for the energy accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-instruction", title: "Build an energy changer: worked example",
     skillId: S_ngss4Ps34, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-4","steps"],
@@ -1389,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Engineers apply energy science to build devices that convert energy from a convenient input form into a useful output form. A flashlight converts stored chemical energy in its battery into electrical energy and then light (and a little heat). A rubber-band car converts stored elastic energy in a twisted band into motion energy of spinning wheels. Testing your device, naming the exact energy-in and energy-out forms, and making one targeted improvement after a test turn a rough build into a dependable energy converter. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers apply energy science to build devices that convert energy from a convenient input form into a useful output form. A flashlight converts stored chemical energy in its battery into electrical energy and then light (and a little heat). A rubber-band car converts stored elastic energy in a twisted band into motion energy of spinning wheels. Testing your device, naming the exact energy-in and energy-out forms, and making one targeted improvement after a test turn a rough build into a dependable energy converter. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers apply energy science to build devices that convert energy from a convenient input form into a useful output form. A flashlight converts stored chemical energy in its battery into electrical energy and then light (and a little heat). A rubber-band car converts stored elastic energy in a twisted band into motion energy of spinning wheels. Testing your device, naming the exact energy-in and energy-out forms, and making one targeted improvement after a test turn a rough build into a dependable energy converter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers apply energy science to build devices that convert energy from a convenient input form into a useful output form. A flashlight converts stored chemical energy in its battery into electrical energy and then light (and a little heat). A rubber-band car converts stored elastic energy in a twisted band into motion energy of spinning wheels. Testing your device, naming the exact energy-in and energy-out forms, and making one targeted improvement after a test turn a rough build into a dependable energy converter.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-guided", title: "Build an energy changer: guided practice",
     skillId: S_ngss4Ps34, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-4","steps"],
@@ -1401,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "A team builds a simple doorbell device using a D-cell battery, copper wires, a push-button switch, and a piezo buzzer. When pressed, the buzzer rings faintly because one wire barely touches the battery terminal. Which statement identifies the energy conversion AND the best improvement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team builds a simple doorbell device using a D-cell battery, copper wires, a push-button switch, and a piezo buzzer. When pressed, the buzzer rings faintly because one wire barely touches the battery terminal. Which statement identifies the energy conversion AND the best improvement? Answer with a single key word, number, tap, or card choice.",
-    "A team builds a simple doorbell device using a D-cell battery, copper wires, a push-button switch, and a piezo buzzer. When pressed, the buzzer rings faintly because one wire barely touches the battery terminal. Which statement identifies the energy conversion AND the best improvement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, a team builds a simple doorbell device using a D-cell battery, copper wires, a push-button switch, and a piezo buzzer. When pressed, the buzzer rings faintly because one wire barely touches the battery terminal. Which statement identifies the energy conversion AND the best improvement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-independent", title: "Build an energy changer: independent check",
     skillId: S_ngss4Ps34, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-4"],
@@ -1413,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "Students build a foil-lined cardboard solar cooker to warm water in a black cup. On Trial 1, water temperature rises only 3 °C in 20 minutes because sunlight leaks out the open top and shadows fall across the cup. Which science-guided improvement will boost its light-to-heat conversion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students build a foil-lined cardboard solar cooker to warm water in a black cup. On Trial 1, water temperature rises only 3 °C in 20 minutes because sunlight leaks out the open top and shadows fall across the cup. Which science-guided improvement will boost its light-to-heat conversion? Answer with a single key word, number, tap, or card choice.",
-    "Students build a foil-lined cardboard solar cooker to warm water in a black cup. On Trial 1, water temperature rises only 3 °C in 20 minutes because sunlight leaks out the open top and shadows fall across the cup. Which science-guided improvement will boost its light-to-heat conversion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, students build a foil-lined cardboard solar cooker to warm water in a black cup. On Trial 1, water temperature rises only 3 °C in 20 minutes because sunlight leaks out the open top and shadows fall across the cup. Which science-guided improvement will boost its light-to-heat conversion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-match", title: "Build an energy changer: sort and match",
     skillId: S_ngss4Ps34, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-4"],
@@ -1430,10 +1217,8 @@ const activities: Activity[] = [
   }, [
     "Match each student-built energy-converting device to its primary energy-in -> energy-out transformation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each student-built energy-converting device to its primary energy-in -> energy-out transformation. Tap, slide, or name each matching pair.",
-    "Match each student-built energy-converting device to its primary energy-in -> energy-out transformation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, match each student-built energy-converting device to its primary energy-in -> energy-out transformation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-check", title: "Build an energy changer: formative check",
     skillId: S_ngss4Ps34, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-4","rubric-cards"],
@@ -1442,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "A team's rubber-band car spins its back cardboard wheels wildly in place on smooth tile without rolling forward. Which science-based redesign solves this conversion problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's rubber-band car spins its back cardboard wheels wildly in place on smooth tile without rolling forward. Which science-based redesign solves this conversion problem? Answer with a single key word, number, tap, or card choice.",
-    "A team's rubber-band car spins its back cardboard wheels wildly in place on smooth tile without rolling forward. Which science-based redesign solves this conversion problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, a team's rubber-band car spins its back cardboard wheels wildly in place on smooth tile without rolling forward. Which science-based redesign solves this conversion problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-reteach", title: "Build an energy changer: another way in",
     skillId: S_ngss4Ps34, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps3-4","steps"],
@@ -1453,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Every energy-changer design starts with an arrow: [ENERGY IN] ---> [DEVICE] ---> [ENERGY OUT]. Check your test results right at the arrow. If little useful output comes out—dim bulb, weak spin, small temperature rise—look for where energy is leaking away as wasted friction, loose wires, or escaping heat. Fix that single leak and run a fair retest to prove your redesign increased useful energy output. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every energy-changer design starts with an arrow: [ENERGY IN] ---> [DEVICE] ---> [ENERGY OUT]. Check your test results right at the arrow. If little useful output comes out—dim bulb, weak spin, small temperature rise—look for where energy is leaking away as wasted friction, loose wires, or escaping heat. Fix that single leak and run a fair retest to prove your redesign increased useful energy output. Listen or read along; use a key word, tap, or card when ready.",
-    "Every energy-changer design starts with an arrow: [ENERGY IN] ---> [DEVICE] ---> [ENERGY OUT]. Check your test results right at the arrow. If little useful output comes out—dim bulb, weak spin, small temperature rise—look for where energy is leaking away as wasted friction, loose wires, or escaping heat. Fix that single leak and run a fair retest to prove your redesign increased useful energy output. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes mirroring the lesson board while reading aloud; no response is required yet. Say: Every energy-changer design starts with an arrow: [ENERGY IN] ---> [DEVICE] ---> [ENERGY OUT]. Check your test results right at the arrow. If little useful output comes out—dim bulb, weak spin, small temperature rise—look for where energy is leaking away as wasted friction, loose wires, or escaping heat. Fix that single leak and run a fair retest to prove your redesign increased useful energy output.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-transfer", title: "Build an energy changer: camping hand-crank lantern",
     skillId: S_ngss4Ps34, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1466,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "During a family power outage, you turn the handle on a hand-crank flashlight and its LED shines brightly without any disposable batteries. What energy conversion chain makes this device work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a family power outage, you turn the handle on a hand-crank flashlight and its LED shines brightly without any disposable batteries. What energy conversion chain makes this device work? Answer with a single key word, number, tap, or card choice.",
-    "During a family power outage, you turn the handle on a hand-crank flashlight and its LED shines brightly without any disposable batteries. What energy conversion chain makes this device work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, during a family power outage, you turn the handle on a hand-crank flashlight and its LED shines brightly without any disposable batteries. What energy conversion chain makes this device work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps3-4-show", title: "Build an energy changer: show what you know",
     skillId: S_ngss4Ps34, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps3-4","rubric-cards","help-cards"],
@@ -1479,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "You design a wind-powered paper-cup turbine meant to lift a small paper clip on a string when placed in front of a desk fan. On Trial 1, the cups stall because flat paper blades twist sideways. After curving stiff card-stock blades at a steady angle, the turbine smoothly lifts 4 paper clips. Which summary documents your engineering work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You design a wind-powered paper-cup turbine meant to lift a small paper clip on a string when placed in front of a desk fan. On Trial 1, the cups stall because flat paper blades twist sideways. After curving stiff card-stock blades at a steady angle, the turbine smoothly lifts 4 paper clips. Which summary documents your engineering work? Answer with a single key word, number, tap, or card choice.",
-    "You design a wind-powered paper-cup turbine meant to lift a small paper clip on a string when placed in front of a desk fan. On Trial 1, the cups stall because flat paper blades twist sideways. After curving stiff card-stock blades at a steady angle, the turbine smoothly lifts 4 paper clips. Which summary documents your engineering work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful D-cell batteries, copper wires, mini bulbs, buzzers, rubber-band spools, solar cells, and aluminum-foil solar-oven boxes on the desk, you design a wind-powered paper-cup turbine meant to lift a small paper clip on a string when placed in front of a desk fan. On Trial 1, the cups stall because flat paper blades twist sideways. After curving stiff card-stock blades at a steady angle, the turbine smoothly lifts 4 paper clips. Which summary documents your engineering work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-instruction", title: "Model a wave: worked example",
     skillId: S_ngss4Ps41, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-1","steps"],
@@ -1490,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "Waves are regular repeating patterns of motion that transfer energy across a rope, spring, or water surface. Two key measurements describe every wave: amplitude is the height of a wave from the flat rest line to its peak (crest), and wavelength is the horizontal distance from one crest to the next crest. Larger amplitude means the wave carries more energy. Crucially, water waves carry energy forward while a floating object like a cork bobs mostly up and down in place instead of surfing all the way across the tray. Follow the worked example step by step; replay or pause any part before continuing.",
     "Waves are regular repeating patterns of motion that transfer energy across a rope, spring, or water surface. Two key measurements describe every wave: amplitude is the height of a wave from the flat rest line to its peak (crest), and wavelength is the horizontal distance from one crest to the next crest. Larger amplitude means the wave carries more energy. Crucially, water waves carry energy forward while a floating object like a cork bobs mostly up and down in place instead of surfing all the way across the tray. Listen or read along; use a key word, tap, or card when ready.",
-    "Waves are regular repeating patterns of motion that transfer energy across a rope, spring, or water surface. Two key measurements describe every wave: amplitude is the height of a wave from the flat rest line to its peak (crest), and wavelength is the horizontal distance from one crest to the next crest. Larger amplitude means the wave carries more energy. Crucially, water waves carry energy forward while a floating object like a cork bobs mostly up and down in place instead of surfing all the way across the tray. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops mirroring the lesson board while reading aloud; no response is required yet. Say: Waves are regular repeating patterns of motion that transfer energy across a rope, spring, or water surface. Two key measurements describe every wave: amplitude is the height of a wave from the flat rest line to its peak (crest), and wavelength is the horizontal distance from one crest to the next crest. Larger amplitude means the wave carries more energy. Crucially, water waves carry energy forward while a floating object like a cork bobs mostly up and down in place instead of surfing all the way across the tray.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-guided", title: "Model a wave: guided practice",
     skillId: S_ngss4Ps41, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-1","steps"],
@@ -1502,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Two students shake a coiled spring along a floor grid. In Wave A, crests rise 12 cm above the center line and sit 40 cm apart. In Wave B, crests rise 25 cm above the center line and sit 40 cm apart. How do Wave A and Wave B compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students shake a coiled spring along a floor grid. In Wave A, crests rise 12 cm above the center line and sit 40 cm apart. In Wave B, crests rise 25 cm above the center line and sit 40 cm apart. How do Wave A and Wave B compare? Answer with a single key word, number, tap, or card choice.",
-    "Two students shake a coiled spring along a floor grid. In Wave A, crests rise 12 cm above the center line and sit 40 cm apart. In Wave B, crests rise 25 cm above the center line and sit 40 cm apart. How do Wave A and Wave B compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, two students shake a coiled spring along a floor grid. In Wave A, crests rise 12 cm above the center line and sit 40 cm apart. In Wave B, crests rise 25 cm above the center line and sit 40 cm apart. How do Wave A and Wave B compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-independent", title: "Model a wave: independent check",
     skillId: S_ngss4Ps41, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-1"],
@@ -1514,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "A student floats a small cork in the middle of a clear water tray and gently taps a wooden bar up and down at the left end to send steady ripples to the right edge. What motion will the cork show as ripples pass beneath it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student floats a small cork in the middle of a clear water tray and gently taps a wooden bar up and down at the left end to send steady ripples to the right edge. What motion will the cork show as ripples pass beneath it? Answer with a single key word, number, tap, or card choice.",
-    "A student floats a small cork in the middle of a clear water tray and gently taps a wooden bar up and down at the left end to send steady ripples to the right edge. What motion will the cork show as ripples pass beneath it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, a student floats a small cork in the middle of a clear water tray and gently taps a wooden bar up and down at the left end to send steady ripples to the right edge. What motion will the cork show as ripples pass beneath it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-match", title: "Model a wave: sort and match",
     skillId: S_ngss4Ps41, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-1"],
@@ -1531,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "Using a rope-and-water wave model, match each wave feature or action to its accurate description. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using a rope-and-water wave model, match each wave feature or action to its accurate description. Tap, slide, or name each matching pair.",
-    "Using a rope-and-water wave model, match each wave feature or action to its accurate description. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, using a rope-and-water wave model, match each wave feature or action to its accurate description. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-check", title: "Model a wave: formative check",
     skillId: S_ngss4Ps41, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-1","rubric-cards"],
@@ -1543,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "On a grid diagram, Wave 1 shows 2 complete crests across a 100 cm rope (50 cm crest-to-crest), while Wave 2 shows 4 complete crests across the same 100 cm rope (25 cm crest-to-crest). Both rise 10 cm high. Which wave has the shorter wavelength? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a grid diagram, Wave 1 shows 2 complete crests across a 100 cm rope (50 cm crest-to-crest), while Wave 2 shows 4 complete crests across the same 100 cm rope (25 cm crest-to-crest). Both rise 10 cm high. Which wave has the shorter wavelength? Answer with a single key word, number, tap, or card choice.",
-    "On a grid diagram, Wave 1 shows 2 complete crests across a 100 cm rope (50 cm crest-to-crest), while Wave 2 shows 4 complete crests across the same 100 cm rope (25 cm crest-to-crest). Both rise 10 cm high. Which wave has the shorter wavelength? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, on a grid diagram, Wave 1 shows 2 complete crests across a 100 cm rope (50 cm crest-to-crest), while Wave 2 shows 4 complete crests across the same 100 cm rope (25 cm crest-to-crest). Both rise 10 cm high. Which wave has the shorter wavelength? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-reteach", title: "Model a wave: another way in",
     skillId: S_ngss4Ps41, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-1","steps"],
@@ -1554,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "Lock in the two wave words with hand motions. Hold your hand UP and DOWN from the desk line—that height is AMPLITUDE (bigger bounce = more energy). Stretch your two hands SIDE TO SIDE from one crest peak to the next peak—that spacing is WAVELENGTH. And remember the floating rubber duck on a pond: the ripple pattern marches across the water carrying energy, while the duck mainly bobs up and down right where it floats. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in the two wave words with hand motions. Hold your hand UP and DOWN from the desk line—that height is AMPLITUDE (bigger bounce = more energy). Stretch your two hands SIDE TO SIDE from one crest peak to the next peak—that spacing is WAVELENGTH. And remember the floating rubber duck on a pond: the ripple pattern marches across the water carrying energy, while the duck mainly bobs up and down right where it floats. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in the two wave words with hand motions. Hold your hand UP and DOWN from the desk line—that height is AMPLITUDE (bigger bounce = more energy). Stretch your two hands SIDE TO SIDE from one crest peak to the next peak—that spacing is WAVELENGTH. And remember the floating rubber duck on a pond: the ripple pattern marches across the water carrying energy, while the duck mainly bobs up and down right where it floats. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in the two wave words with hand motions. Hold your hand UP and DOWN from the desk line—that height is AMPLITUDE (bigger bounce = more energy). Stretch your two hands SIDE TO SIDE from one crest peak to the next peak—that spacing is WAVELENGTH. And remember the floating rubber duck on a pond: the ripple pattern marches across the water carrying energy, while the duck mainly bobs up and down right where it floats.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-transfer", title: "Model a wave: lake dock fishing bobber",
     skillId: S_ngss4Ps41, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1567,10 +1332,8 @@ const activities: Activity[] = [
   }, [
     "A fishing bobber floats quietly 5 meters from a dock. A passing motorboat sends tall rolling waves past the bobber toward the shore. What happens to the bobber as the high-amplitude wakes pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fishing bobber floats quietly 5 meters from a dock. A passing motorboat sends tall rolling waves past the bobber toward the shore. What happens to the bobber as the high-amplitude wakes pass? Answer with a single key word, number, tap, or card choice.",
-    "A fishing bobber floats quietly 5 meters from a dock. A passing motorboat sends tall rolling waves past the bobber toward the shore. What happens to the bobber as the high-amplitude wakes pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, a fishing bobber floats quietly 5 meters from a dock. A passing motorboat sends tall rolling waves past the bobber toward the shore. What happens to the bobber as the high-amplitude wakes pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-1-show", title: "Model a wave: show what you know",
     skillId: S_ngss4Ps41, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-1","rubric-cards","help-cards"],
@@ -1580,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "In a water-tray model, Trial 1 uses a small 1 cm plunger dip and makes ripples 0.5 cm tall spaced 8 cm apart; a floating bead bobs gently in place. Trial 2 uses a deep 4 cm plunger dip and makes waves 2 cm tall spaced 8 cm apart; the bead bobs much higher in place. Which analysis is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a water-tray model, Trial 1 uses a small 1 cm plunger dip and makes ripples 0.5 cm tall spaced 8 cm apart; a floating bead bobs gently in place. Trial 2 uses a deep 4 cm plunger dip and makes waves 2 cm tall spaced 8 cm apart; the bead bobs much higher in place. Which analysis is accurate? Answer with a single key word, number, tap, or card choice.",
-    "In a water-tray model, Trial 1 uses a small 1 cm plunger dip and makes ripples 0.5 cm tall spaced 8 cm apart; a floating bead bobs gently in place. Trial 2 uses a deep 4 cm plunger dip and makes waves 2 cm tall spaced 8 cm apart; the bead bobs much higher in place. Which analysis is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful long coiled springs, jump ropes, clear rectangular water trays, floating corks, and metric wave-grid backdrops on the desk, in a water-tray model, Trial 1 uses a small 1 cm plunger dip and makes ripples 0.5 cm tall spaced 8 cm apart; a floating bead bobs gently in place. Trial 2 uses a deep 4 cm plunger dip and makes waves 2 cm tall spaced 8 cm apart; the bead bobs much higher in place. Which analysis is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-instruction", title: "How light lets us see: worked example",
     skillId: S_ngss4Ps42, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-2","steps"],
@@ -1591,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "We see everyday objects—like a book, a tree, or a red apple—because light travels from a light source, reflects (bounces) off the surface of the object, and enters our eyes. Our eyes do not send beams outward to touch objects; they only detect light arriving inside them. That is why in a completely sealed, dark box with no light source—or when an opaque barrier blocks either the path from the lamp to the toy or from the toy to your eye—you cannot see the toy at all. Follow the worked example step by step; replay or pause any part before continuing.",
     "We see everyday objects—like a book, a tree, or a red apple—because light travels from a light source, reflects (bounces) off the surface of the object, and enters our eyes. Our eyes do not send beams outward to touch objects; they only detect light arriving inside them. That is why in a completely sealed, dark box with no light source—or when an opaque barrier blocks either the path from the lamp to the toy or from the toy to your eye—you cannot see the toy at all. Listen or read along; use a key word, tap, or card when ready.",
-    "We see everyday objects—like a book, a tree, or a red apple—because light travels from a light source, reflects (bounces) off the surface of the object, and enters our eyes. Our eyes do not send beams outward to touch objects; they only detect light arriving inside them. That is why in a completely sealed, dark box with no light source—or when an opaque barrier blocks either the path from the lamp to the toy or from the toy to your eye—you cannot see the toy at all. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: We see everyday objects—like a book, a tree, or a red apple—because light travels from a light source, reflects (bounces) off the surface of the object, and enters our eyes. Our eyes do not send beams outward to touch objects; they only detect light arriving inside them. That is why in a completely sealed, dark box with no light source—or when an opaque barrier blocks either the path from the lamp to the toy or from the toy to your eye—you cannot see the toy at all.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-guided", title: "How light lets us see: guided practice",
     skillId: S_ngss4Ps42, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-2","steps"],
@@ -1603,10 +1362,8 @@ const activities: Activity[] = [
   }, [
     "A student draws arrows to model how Maya sees a yellow banana sitting on a kitchen table under a ceiling lamp. Which arrow path is scientifically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws arrows to model how Maya sees a yellow banana sitting on a kitchen table under a ceiling lamp. Which arrow path is scientifically accurate? Answer with a single key word, number, tap, or card choice.",
-    "A student draws arrows to model how Maya sees a yellow banana sitting on a kitchen table under a ceiling lamp. Which arrow path is scientifically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, a student draws arrows to model how Maya sees a yellow banana sitting on a kitchen table under a ceiling lamp. Which arrow path is scientifically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-independent", title: "How light lets us see: independent check",
     skillId: S_ngss4Ps42, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-2"],
@@ -1615,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "Inside a darkened shoebox with a small peephole at one end and a plastic dinosaur at the far end, the lid is taped shut with zero openings for light. When Noah peeks through the hole, he sees only blackness. How does the light-reflection model explain this? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inside a darkened shoebox with a small peephole at one end and a plastic dinosaur at the far end, the lid is taped shut with zero openings for light. When Noah peeks through the hole, he sees only blackness. How does the light-reflection model explain this? Answer with a single key word, number, tap, or card choice.",
-    "Inside a darkened shoebox with a small peephole at one end and a plastic dinosaur at the far end, the lid is taped shut with zero openings for light. When Noah peeks through the hole, he sees only blackness. How does the light-reflection model explain this? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, inside a darkened shoebox with a small peephole at one end and a plastic dinosaur at the far end, the lid is taped shut with zero openings for light. When Noah peeks through the hole, he sees only blackness. How does the light-reflection model explain this? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-match", title: "How light lets us see: sort and match",
     skillId: S_ngss4Ps42, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-2"],
@@ -1632,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "In a tabletop viewing-box model containing a lamp, a wooden block, and a viewing eye, sort each change into Object is clearly visible or Object cannot be seen. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "In a tabletop viewing-box model containing a lamp, a wooden block, and a viewing eye, sort each change into Object is clearly visible or Object cannot be seen. Tap, slide, or name each matching pair.",
-    "In a tabletop viewing-box model containing a lamp, a wooden block, and a viewing eye, sort each change into Object is clearly visible or Object cannot be seen. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, in a tabletop viewing-box model containing a lamp, a wooden block, and a viewing eye, sort each change into Object is clearly visible or Object cannot be seen. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-check", title: "How light lets us see: formative check",
     skillId: S_ngss4Ps42, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-2","rubric-cards"],
@@ -1644,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "If an opaque cardboard divider sits between a flashlight and a white ball in a dark room—leaving a clear path from the ball to your eye—why can you still not see the ball? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If an opaque cardboard divider sits between a flashlight and a white ball in a dark room—leaving a clear path from the ball to your eye—why can you still not see the ball? Answer with a single key word, number, tap, or card choice.",
-    "If an opaque cardboard divider sits between a flashlight and a white ball in a dark room—leaving a clear path from the ball to your eye—why can you still not see the ball? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, if an opaque cardboard divider sits between a flashlight and a white ball in a dark room—leaving a clear path from the ball to your eye—why can you still not see the ball? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-reteach", title: "How light lets us see: another way in",
     skillId: S_ngss4Ps42, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-2","steps"],
@@ -1655,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Check every vision diagram for an unbroken three-stop trip: Stop 1 = Light Source (sun, lamp, candle) -> Stop 2 = Object (reflects light) -> Stop 3 = Eye (receives reflected light). Arrowheads ALWAYS point away from the light source and INTO the eye—never out of the eye. If any stop is missing or blocked by an opaque wall, the light trip breaks and you see darkness instead of the object. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check every vision diagram for an unbroken three-stop trip: Stop 1 = Light Source (sun, lamp, candle) -> Stop 2 = Object (reflects light) -> Stop 3 = Eye (receives reflected light). Arrowheads ALWAYS point away from the light source and INTO the eye—never out of the eye. If any stop is missing or blocked by an opaque wall, the light trip breaks and you see darkness instead of the object. Listen or read along; use a key word, tap, or card when ready.",
-    "Check every vision diagram for an unbroken three-stop trip: Stop 1 = Light Source (sun, lamp, candle) -> Stop 2 = Object (reflects light) -> Stop 3 = Eye (receives reflected light). Arrowheads ALWAYS point away from the light source and INTO the eye—never out of the eye. If any stop is missing or blocked by an opaque wall, the light trip breaks and you see darkness instead of the object. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Check every vision diagram for an unbroken three-stop trip: Stop 1 = Light Source (sun, lamp, candle) -> Stop 2 = Object (reflects light) -> Stop 3 = Eye (receives reflected light). Arrowheads ALWAYS point away from the light source and INTO the eye—never out of the eye. If any stop is missing or blocked by an opaque wall, the light trip breaks and you see darkness instead of the object.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-transfer", title: "How light lets us see: evening bicycle reflector safety",
     skillId: S_ngss4Ps42, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1668,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "At dusk, a bicycle's rear red reflector has no battery inside, yet it shines bright red to a driver behind it when the car's headlights turn on. Which light-path explanation fits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At dusk, a bicycle's rear red reflector has no battery inside, yet it shines bright red to a driver behind it when the car's headlights turn on. Which light-path explanation fits? Answer with a single key word, number, tap, or card choice.",
-    "At dusk, a bicycle's rear red reflector has no battery inside, yet it shines bright red to a driver behind it when the car's headlights turn on. Which light-path explanation fits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, at dusk, a bicycle's rear red reflector has no battery inside, yet it shines bright red to a driver behind it when the car's headlights turn on. Which light-path explanation fits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-2-show", title: "How light lets us see: show what you know",
     skillId: S_ngss4Ps42, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-2","rubric-cards","help-cards"],
@@ -1681,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "A student opens a small flap on the top of a dark viewing box so room light shines onto a green frog figurine inside, and immediately sees the frog through the side peephole. Which model statement explains why opening the flap worked? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student opens a small flap on the top of a dark viewing box so room light shines onto a green frog figurine inside, and immediately sees the frog through the side peephole. Which model statement explains why opening the flap worked? Answer with a single key word, number, tap, or card choice.",
-    "A student opens a small flap on the top of a dark viewing box so room light shines onto a green frog figurine inside, and immediately sees the frog through the side peephole. Which model statement explains why opening the flap worked? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful darkened shoebox viewing tunnels, small LED flashlights, mirrors, matte toys, and light-ray arrow strips on the desk, a student opens a small flap on the top of a dark viewing box so room light shines onto a green frog figurine inside, and immediately sees the frog through the side peephole. Which model statement explains why opening the flap worked? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-instruction", title: "Send a message in code: worked example",
     skillId: S_ngss4Ps43, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-3","steps"],
@@ -1692,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "People send information over distances every day by turning messages into repeatable patterns—such as short and long light flashes (Morse code), high and low drum beats, colored flag positions, or digital 0-and-1 grids used by computers and cell phones. Both sender and receiver must share the exact same codebook so the pattern decodes accurately. Engineers invent two or more pattern systems and compare them against shared criteria like message accuracy, clear range across noise or darkness, and ease of decoding. Follow the worked example step by step; replay or pause any part before continuing.",
     "People send information over distances every day by turning messages into repeatable patterns—such as short and long light flashes (Morse code), high and low drum beats, colored flag positions, or digital 0-and-1 grids used by computers and cell phones. Both sender and receiver must share the exact same codebook so the pattern decodes accurately. Engineers invent two or more pattern systems and compare them against shared criteria like message accuracy, clear range across noise or darkness, and ease of decoding. Listen or read along; use a key word, tap, or card when ready.",
-    "People send information over distances every day by turning messages into repeatable patterns—such as short and long light flashes (Morse code), high and low drum beats, colored flag positions, or digital 0-and-1 grids used by computers and cell phones. Both sender and receiver must share the exact same codebook so the pattern decodes accurately. Engineers invent two or more pattern systems and compare them against shared criteria like message accuracy, clear range across noise or darkness, and ease of decoding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards mirroring the lesson board while reading aloud; no response is required yet. Say: People send information over distances every day by turning messages into repeatable patterns—such as short and long light flashes (Morse code), high and low drum beats, colored flag positions, or digital 0-and-1 grids used by computers and cell phones. Both sender and receiver must share the exact same codebook so the pattern decodes accurately. Engineers invent two or more pattern systems and compare them against shared criteria like message accuracy, clear range across noise or darkness, and ease of decoding.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-guided", title: "Send a message in code: guided practice",
     skillId: S_ngss4Ps43, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-3","steps"],
@@ -1704,10 +1447,8 @@ const activities: Activity[] = [
   }, [
     "Two teams must send a 4-word weather alert across a noisy gymnasium using patterns. Team A uses soft wooden tapping rhythms (3 of 4 words misheard over gym noise). Team B uses bright flashlight short-and-long flash patterns matched to a printed code card (all 4 words decoded cleanly). Comparing both against accuracy in a noisy room, which solution performs better? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two teams must send a 4-word weather alert across a noisy gymnasium using patterns. Team A uses soft wooden tapping rhythms (3 of 4 words misheard over gym noise). Team B uses bright flashlight short-and-long flash patterns matched to a printed code card (all 4 words decoded cleanly). Comparing both against accuracy in a noisy room, which solution performs better? Answer with a single key word, number, tap, or card choice.",
-    "Two teams must send a 4-word weather alert across a noisy gymnasium using patterns. Team A uses soft wooden tapping rhythms (3 of 4 words misheard over gym noise). Team B uses bright flashlight short-and-long flash patterns matched to a printed code card (all 4 words decoded cleanly). Comparing both against accuracy in a noisy room, which solution performs better? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, two teams must send a 4-word weather alert across a noisy gymnasium using patterns. Team A uses soft wooden tapping rhythms (3 of 4 words misheard over gym noise). Team B uses bright flashlight short-and-long flash patterns matched to a printed code card (all 4 words decoded cleanly). Comparing both against accuracy in a noisy room, which solution performs better? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-independent", title: "Send a message in code: independent check",
     skillId: S_ngss4Ps43, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-3"],
@@ -1716,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "A class encodes black-and-white pixel icons onto a 4-by-4 grid using '1' for shaded squares and '0' for blank squares, then sends the row strings (like 0110, 1001, 1001, 0110) to a partner behind a screen. Why does this digital binary pattern transfer the image accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class encodes black-and-white pixel icons onto a 4-by-4 grid using '1' for shaded squares and '0' for blank squares, then sends the row strings (like 0110, 1001, 1001, 0110) to a partner behind a screen. Why does this digital binary pattern transfer the image accurately? Answer with a single key word, number, tap, or card choice.",
-    "A class encodes black-and-white pixel icons onto a 4-by-4 grid using '1' for shaded squares and '0' for blank squares, then sends the row strings (like 0110, 1001, 1001, 0110) to a partner behind a screen. Why does this digital binary pattern transfer the image accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, a class encodes black-and-white pixel icons onto a 4-by-4 grid using '1' for shaded squares and '0' for blank squares, then sends the row strings (like 0110, 1001, 1001, 0110) to a partner behind a screen. Why does this digital binary pattern transfer the image accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-match", title: "Send a message in code: sort and match",
     skillId: S_ngss4Ps43, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-3"],
@@ -1733,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Match each pattern-communication system to the environment where its design works most reliably. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pattern-communication system to the environment where its design works most reliably. Tap, slide, or name each matching pair.",
-    "Match each pattern-communication system to the environment where its design works most reliably. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, match each pattern-communication system to the environment where its design works most reliably. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-check", title: "Send a message in code: formative check",
     skillId: S_ngss4Ps43, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-3","rubric-cards"],
@@ -1745,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "A team designs a color-card code to send three snack orders across a dim theater: Dark Navy = Pretzels, Dark Purple = Apples, Black = Popcorn. Receivers mix up the cards on 5 out of 6 tries. What single change will most improve accuracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team designs a color-card code to send three snack orders across a dim theater: Dark Navy = Pretzels, Dark Purple = Apples, Black = Popcorn. Receivers mix up the cards on 5 out of 6 tries. What single change will most improve accuracy? Answer with a single key word, number, tap, or card choice.",
-    "A team designs a color-card code to send three snack orders across a dim theater: Dark Navy = Pretzels, Dark Purple = Apples, Black = Popcorn. Receivers mix up the cards on 5 out of 6 tries. What single change will most improve accuracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, a team designs a color-card code to send three snack orders across a dim theater: Dark Navy = Pretzels, Dark Purple = Apples, Black = Popcorn. Receivers mix up the cards on 5 out of 6 tries. What single change will most improve accuracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-reteach", title: "Send a message in code: another way in",
     skillId: S_ngss4Ps43, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-4-ps4-3","steps"],
@@ -1756,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Every code solution needs three parts: (1) a physical signal pattern (flashes, beats, flags, or 0/1 digits), (2) a shared key that maps each pattern to a meaning, and (3) a match to the real-world channel (noisy room, dark yard, blocked corner). When comparing two code systems, score both on the exact same test message for accuracy, distance, and effort so your choice rests on test data rather than opinion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every code solution needs three parts: (1) a physical signal pattern (flashes, beats, flags, or 0/1 digits), (2) a shared key that maps each pattern to a meaning, and (3) a match to the real-world channel (noisy room, dark yard, blocked corner). When comparing two code systems, score both on the exact same test message for accuracy, distance, and effort so your choice rests on test data rather than opinion. Listen or read along; use a key word, tap, or card when ready.",
-    "Every code solution needs three parts: (1) a physical signal pattern (flashes, beats, flags, or 0/1 digits), (2) a shared key that maps each pattern to a meaning, and (3) a match to the real-world channel (noisy room, dark yard, blocked corner). When comparing two code systems, score both on the exact same test message for accuracy, distance, and effort so your choice rests on test data rather than opinion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards mirroring the lesson board while reading aloud; no response is required yet. Say: Every code solution needs three parts: (1) a physical signal pattern (flashes, beats, flags, or 0/1 digits), (2) a shared key that maps each pattern to a meaning, and (3) a match to the real-world channel (noisy room, dark yard, blocked corner). When comparing two code systems, score both on the exact same test message for accuracy, distance, and effort so your choice rests on test data rather than opinion.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-transfer", title: "Send a message in code: campground evening trail check-in",
     skillId: S_ngss4Ps43, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g4-transfer","band:3-5"],
@@ -1769,10 +1502,8 @@ const activities: Activity[] = [
   }, [
     "Two cabin groups 60 meters apart across a dark lake want to confirm 'Ready' or 'Need Help' without yelling across the quiet camp. Group 1 proposes waving dark green pine branches; Group 2 proposes a lantern code (2 slow blinks = Ready, 5 rapid blinks = Need Help). Which comparison justifies the stronger system? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two cabin groups 60 meters apart across a dark lake want to confirm 'Ready' or 'Need Help' without yelling across the quiet camp. Group 1 proposes waving dark green pine branches; Group 2 proposes a lantern code (2 slow blinks = Ready, 5 rapid blinks = Need Help). Which comparison justifies the stronger system? Answer with a single key word, number, tap, or card choice.",
-    "Two cabin groups 60 meters apart across a dark lake want to confirm 'Ready' or 'Need Help' without yelling across the quiet camp. Group 1 proposes waving dark green pine branches; Group 2 proposes a lantern code (2 slow blinks = Ready, 5 rapid blinks = Need Help). Which comparison justifies the stronger system? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, two cabin groups 60 meters apart across a dark lake want to confirm 'Ready' or 'Need Help' without yelling across the quiet camp. Group 1 proposes waving dark green pine branches; Group 2 proposes a lantern code (2 slow blinks = Ready, 5 rapid blinks = Need Help). Which comparison justifies the stronger system? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
-  remActivity({
+  ], "3-5", "science-g4", unclaimedLevels),
+  remWaveActivity({
     id: "science-g4-ngss-4-ps4-3-show", title: "Send a message in code: show what you know",
     skillId: S_ngss4Ps43, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-4-ps4-3","rubric-cards","help-cards"],
@@ -1782,9 +1513,7 @@ const activities: Activity[] = [
   }, [
     "Your lab compares two ways to send a 5-letter secret code across a sunny, loud playground: System 1 (whistle blast count per letter: 2 errors in loud recess noise, took 55 seconds); System 2 (large high-contrast black-and-white symbol cards held up one by one: 0 errors in noise, took 30 seconds). Which choice applies the shared criteria accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your lab compares two ways to send a 5-letter secret code across a sunny, loud playground: System 1 (whistle blast count per letter: 2 errors in loud recess noise, took 55 seconds); System 2 (large high-contrast black-and-white symbol cards held up one by one: 0 errors in noise, took 30 seconds). Which choice applies the shared criteria accurately? Answer with a single key word, number, tap, or card choice.",
-    "Your lab compares two ways to send a 5-letter secret code across a sunny, loud playground: System 1 (whistle blast count per letter: 2 errors in loud recess noise, took 55 seconds); System 2 (large high-contrast black-and-white symbol cards held up one by one: 0 errors in noise, took 30 seconds). Which choice applies the shared criteria accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mini flashlights, rhythm drums, colored semaphore cards, binary 0/1 code grids, and message-comparison scorecards on the desk, your lab compares two ways to send a 5-letter secret code across a sunny, loud playground: System 1 (whistle blast count per letter: 2 errors in loud recess noise, took 55 seconds); System 2 (large high-contrast black-and-white symbol cards held up one by one: 0 errors in noise, took 30 seconds). Which choice applies the shared criteria accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g4"),
+  ], "3-5", "science-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1804,7 +1533,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 4 · Skill Lessons · Fall 2026", "3-5", "triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers; fair-test planning mats, variable highlight cards, and flawed-experiment case strips; layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 4 · Skill Lessons · Fall 2026", "3-5", "triple-beam or digital gram balances, 100 mL graduated cylinders, metric rulers, and Celsius thermometers; fair-test planning mats, variable highlight cards, and flawed-experiment case strips; layered tracing-paper overlays, two-color revision pencils, and evaporation/circuit demonstration trays", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

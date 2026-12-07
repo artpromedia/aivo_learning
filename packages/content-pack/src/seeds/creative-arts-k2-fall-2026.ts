@@ -18,7 +18,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const LINE_KINDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 150'><line x1='15' y1='25' x2='150' y2='25' stroke='#3a7a3a' stroke-width='5' stroke-linecap='round'/><text x='165' y='30' font-size='12' fill='#333'>straight</text><path d='M15 60 q17 -20 34 0 q17 20 34 0 q17 -20 34 0 q17 20 33 0' stroke='#2b6fd4' stroke-width='5' fill='none' stroke-linecap='round'/><text x='165' y='65' font-size='12' fill='#333'>wavy</text><polyline points='15,100 40,80 65,100 90,80 115,100 140,80' stroke='#d43' stroke-width='5' fill='none' stroke-linecap='round'/><text x='165' y='100' font-size='12' fill='#333'>zigzag</text><g fill='#b0326b'><circle cx='20' cy='130' r='4'/><circle cx='44' cy='130' r='4'/><circle cx='68' cy='130' r='4'/><circle cx='92' cy='130' r='4'/><circle cx='116' cy='130' r='4'/><circle cx='140' cy='130' r='4'/></g><text x='165' y='135' font-size='12' fill='#333'>dotted</text></svg>`;
 const SHAPE_TOWN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 140'><circle cx='180' cy='35' r='20' fill='#f4c430' stroke='#c9a227' stroke-width='2'/><rect x='40' y='60' width='70' height='60' fill='#e8c07a' stroke='#8a6220' stroke-width='2'/><polygon points='35,60 75,25 115,60' fill='#d46a3a' stroke='#8a3a17' stroke-width='2'/><rect x='52' y='75' width='18' height='18' fill='#cfe0f5' stroke='#3a62a8' stroke-width='2'/><rect x='82' y='90' width='16' height='30' fill='#6b4a2b'/><line x1='5' y1='120' x2='215' y2='120' stroke='#3a7a3a' stroke-width='4'/></svg>`;
@@ -908,7 +908,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const creativeArtsK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const creativeArtsK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

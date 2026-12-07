@@ -1,0 +1,318 @@
+{
+  "acquiredByOperator": "Ofem Ofem",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-12-06T17:12:37Z",
+      "fromState": "metadata_unverified",
+      "rationale": "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers @ 596658fd9ca6b7b71d5057529bbf319ecbc61d74). The snapshot holds 42 files (126.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked component configuration and safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+      "reviewKind": "security",
+      "reviewer": "Nnamdi Uzokwe",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e",
+        "signature": "a3597d5d14a67b2432bef8df1a875e68c5a2992161962d6fc10599f2a5cc90cb",
+        "signedAt": "2026-12-06T17:12:37Z",
+        "signer": "Nnamdi Uzokwe"
+      },
+      "snapshotId": "snap-183cf8c15f73c422",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+    },
+    {
+      "decidedAt": "2026-12-06T17:14:02Z",
+      "fromState": "security_reviewed",
+      "rationale": "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:0fd3e90d3dd0d6a8f2d5e19a87d9c8e12afeecb2120ef8b95828958c64fc15d8; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+      "reviewKind": "legal",
+      "reviewer": "Patrick Ukata",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:8d017f5d0859fbc53ca5d60760e9e93a0b44ab13f6a8cf38b61c439bcfea2b76",
+        "signature": "9406cf09d7c0ed7d18a8c31d8c275ddc7491c9764493f90a62d1fba56116b845",
+        "signedAt": "2026-12-06T17:14:02Z",
+        "signer": "Patrick Ukata"
+      },
+      "snapshotId": "snap-183cf8c15f73c422",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+    }
+  ],
+  "candidateId": "wan-video",
+  "capturedAt": "2026-12-06T14:59:25Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "60d21e5604e1793bdfc18392f35d7f0e5d5b7dba",
+  "configDigest": "sha256:baf4cb59b863c3ab8c70b9b55cffdae512fe78454aacdbcac3627550c3d0f3d4",
+  "containerDigest": "not-recorded:bare-host-run",
+  "fileManifest": [
+    {
+      "byteSize": 18554,
+      "path": "README.md",
+      "sha256": "73072ac9184b853fbc100a2caf1ff07a5c93baa46f06751e8d480eb8e0d874f4"
+    },
+    {
+      "byteSize": 600,
+      "path": "model_index.json",
+      "sha256": "50ba96f2b36888eab6b33afb4a74254652fb4f43be4767cea633f4bcda67f5d8"
+    },
+    {
+      "byteSize": 820,
+      "path": "scheduler/scheduler_config.json",
+      "sha256": "40624e058848feddf4bc2da5e8a232668b9a6f4a4939365810bebd9ce0166578"
+    },
+    {
+      "byteSize": 855,
+      "path": "text_encoder/config.json",
+      "sha256": "a2bcb24699f6c009a2427432bdd483ef8b2b42a712abc9503759cdc77d171f07"
+    },
+    {
+      "byteSize": 22476,
+      "path": "text_encoder/model.safetensors.index.json",
+      "sha256": "31c4c7bcce679eaa0dd4667462394ddb013dc2f748e0bffc893dc9146a320dab"
+    },
+    {
+      "byteSize": 7079,
+      "path": "tokenizer/special_tokens_map.json",
+      "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+    },
+    {
+      "byteSize": 4548313,
+      "lfsOid": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458",
+      "path": "tokenizer/spiece.model",
+      "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+    },
+    {
+      "byteSize": 16837459,
+      "lfsOid": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef",
+      "path": "tokenizer/tokenizer.json",
+      "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+    },
+    {
+      "byteSize": 61758,
+      "path": "tokenizer/tokenizer_config.json",
+      "sha256": "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd"
+    },
+    {
+      "byteSize": 495,
+      "path": "transformer/config.json",
+      "sha256": "6809423c4a92f886feded9f85f55c667d73a2332d5e011fab4172f3448dd5666"
+    },
+    {
+      "byteSize": 97307,
+      "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+      "sha256": "fb80e949700c1a9a1d761d7bf56e78e6c5592d819bb600d76092e65497b9dfa5"
+    },
+    {
+      "byteSize": 495,
+      "path": "transformer_2/config.json",
+      "sha256": "6809423c4a92f886feded9f85f55c667d73a2332d5e011fab4172f3448dd5666"
+    },
+    {
+      "byteSize": 97307,
+      "path": "transformer_2/diffusion_pytorch_model.safetensors.index.json",
+      "sha256": "fb80e949700c1a9a1d761d7bf56e78e6c5592d819bb600d76092e65497b9dfa5"
+    },
+    {
+      "byteSize": 724,
+      "path": "vae/config.json",
+      "sha256": "47e8bcf55e93e9c182e1962a8c7a0650faeb34ea0f66826d6f8aaa9f73e08ec9"
+    },
+    {
+      "byteSize": 4935812536,
+      "lfsOid": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58",
+      "path": "text_encoder/model-00001-of-00003.safetensors",
+      "sha256": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58"
+    },
+    {
+      "byteSize": 4983103192,
+      "lfsOid": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7",
+      "path": "text_encoder/model-00002-of-00003.safetensors",
+      "sha256": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7"
+    },
+    {
+      "byteSize": 1442935480,
+      "lfsOid": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f",
+      "path": "text_encoder/model-00003-of-00003.safetensors",
+      "sha256": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f"
+    },
+    {
+      "byteSize": 4864810208,
+      "lfsOid": "0400c403bd7cfe6c1c29b47ff9cb575495dc590c9be2511a3b44ae5795add106",
+      "path": "transformer/diffusion_pytorch_model-00001-of-00012.safetensors",
+      "sha256": "0400c403bd7cfe6c1c29b47ff9cb575495dc590c9be2511a3b44ae5795add106"
+    },
+    {
+      "byteSize": 4919594456,
+      "lfsOid": "0da8ce107f7ccbe323be7b35c5e81ce90504995b9cf0a0c06e4132f836474ba4",
+      "path": "transformer/diffusion_pytorch_model-00002-of-00012.safetensors",
+      "sha256": "0da8ce107f7ccbe323be7b35c5e81ce90504995b9cf0a0c06e4132f836474ba4"
+    },
+    {
+      "byteSize": 4919465128,
+      "lfsOid": "4bee4dbbb916f167ce96d3f795ae316cd221713302ee427b7df457ea4dafe034",
+      "path": "transformer/diffusion_pytorch_model-00003-of-00012.safetensors",
+      "sha256": "4bee4dbbb916f167ce96d3f795ae316cd221713302ee427b7df457ea4dafe034"
+    },
+    {
+      "byteSize": 4919594536,
+      "lfsOid": "e6fec68a39ce49cfde2e6464061df64b853f0354151ca17931f8dd028dd47ff6",
+      "path": "transformer/diffusion_pytorch_model-00004-of-00012.safetensors",
+      "sha256": "e6fec68a39ce49cfde2e6464061df64b853f0354151ca17931f8dd028dd47ff6"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "cf66f3fcf66788d2e939d0e60da015fa0953c48da92ae67f04ff085c4e826104",
+      "path": "transformer/diffusion_pytorch_model-00005-of-00012.safetensors",
+      "sha256": "cf66f3fcf66788d2e939d0e60da015fa0953c48da92ae67f04ff085c4e826104"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "cdc4bb9e21d17e8577c915215429827ad5d58bee2021ed0d63c6854596b06c90",
+      "path": "transformer/diffusion_pytorch_model-00006-of-00012.safetensors",
+      "sha256": "cdc4bb9e21d17e8577c915215429827ad5d58bee2021ed0d63c6854596b06c90"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "c9c48dfd22c8546e20a805a5e5d698f6fbebc7b1426db92d693b75ccd10e574c",
+      "path": "transformer/diffusion_pytorch_model-00007-of-00012.safetensors",
+      "sha256": "c9c48dfd22c8546e20a805a5e5d698f6fbebc7b1426db92d693b75ccd10e574c"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "1bed82c03707de72ef06f624f2bbc9d43370cc208d657989dd07b08b1ff998ab",
+      "path": "transformer/diffusion_pytorch_model-00008-of-00012.safetensors",
+      "sha256": "1bed82c03707de72ef06f624f2bbc9d43370cc208d657989dd07b08b1ff998ab"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "779d7d8901239b5deef86597f74a4eccaf91fee674f05854dfc3d808e556805b",
+      "path": "transformer/diffusion_pytorch_model-00009-of-00012.safetensors",
+      "sha256": "779d7d8901239b5deef86597f74a4eccaf91fee674f05854dfc3d808e556805b"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "ea1ebb7975f001bda912c56bf8095865605e6a019b0c180e1de74129cfbfef98",
+      "path": "transformer/diffusion_pytorch_model-00010-of-00012.safetensors",
+      "sha256": "ea1ebb7975f001bda912c56bf8095865605e6a019b0c180e1de74129cfbfef98"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "38d9349f1c29a99c1f78ef53d228c1f51dde301bd3e33296db1a7e7f8c25f6fe",
+      "path": "transformer/diffusion_pytorch_model-00011-of-00012.safetensors",
+      "sha256": "38d9349f1c29a99c1f78ef53d228c1f51dde301bd3e33296db1a7e7f8c25f6fe"
+    },
+    {
+      "byteSize": 3095607280,
+      "lfsOid": "978ff94fe927dab5dc2a60030297043abff35a7d93524ce286b07c49025edfe1",
+      "path": "transformer/diffusion_pytorch_model-00012-of-00012.safetensors",
+      "sha256": "978ff94fe927dab5dc2a60030297043abff35a7d93524ce286b07c49025edfe1"
+    },
+    {
+      "byteSize": 4864810208,
+      "lfsOid": "95256668a2f7f60fd80db7b0ef2edd0700d18bfd44365a546c4eb75150b43518",
+      "path": "transformer_2/diffusion_pytorch_model-00001-of-00012.safetensors",
+      "sha256": "95256668a2f7f60fd80db7b0ef2edd0700d18bfd44365a546c4eb75150b43518"
+    },
+    {
+      "byteSize": 4919594456,
+      "lfsOid": "3af2c8d8990a9a214fa13d2206dabc6ddd7148260ceffa570a93ff3a077d0ea0",
+      "path": "transformer_2/diffusion_pytorch_model-00002-of-00012.safetensors",
+      "sha256": "3af2c8d8990a9a214fa13d2206dabc6ddd7148260ceffa570a93ff3a077d0ea0"
+    },
+    {
+      "byteSize": 4919465128,
+      "lfsOid": "47895d51e50eb833cfb729a55c0a88d69801171c3da64b895b44a2128315894f",
+      "path": "transformer_2/diffusion_pytorch_model-00003-of-00012.safetensors",
+      "sha256": "47895d51e50eb833cfb729a55c0a88d69801171c3da64b895b44a2128315894f"
+    },
+    {
+      "byteSize": 4919594536,
+      "lfsOid": "c60f290bf6173bcd451ce4bb69054de077e6bc68609dc575033123996feebe70",
+      "path": "transformer_2/diffusion_pytorch_model-00004-of-00012.safetensors",
+      "sha256": "c60f290bf6173bcd451ce4bb69054de077e6bc68609dc575033123996feebe70"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "fa53bebbb015efcf3de972a3029a34d4a8535a8d098f8f6e6210ea92d392b8f3",
+      "path": "transformer_2/diffusion_pytorch_model-00005-of-00012.safetensors",
+      "sha256": "fa53bebbb015efcf3de972a3029a34d4a8535a8d098f8f6e6210ea92d392b8f3"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "11afdf78c0219e950484e72e046ee0aa2a583052d048f57c339ce4eee3737130",
+      "path": "transformer_2/diffusion_pytorch_model-00006-of-00012.safetensors",
+      "sha256": "11afdf78c0219e950484e72e046ee0aa2a583052d048f57c339ce4eee3737130"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "8dc3fc3f8398854f6e1a521ef79d7e2199da7d039caa38625929acf83ab0f41c",
+      "path": "transformer_2/diffusion_pytorch_model-00007-of-00012.safetensors",
+      "sha256": "8dc3fc3f8398854f6e1a521ef79d7e2199da7d039caa38625929acf83ab0f41c"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "fcf286f8a4745b6e7dd557d50f2e8126ac20037c1f4c3d75493b2a32861b29a4",
+      "path": "transformer_2/diffusion_pytorch_model-00008-of-00012.safetensors",
+      "sha256": "fcf286f8a4745b6e7dd557d50f2e8126ac20037c1f4c3d75493b2a32861b29a4"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "2571fe8aefce8557b97809e9879e7d2650b9033944cf28e77007977cb1b6d7b7",
+      "path": "transformer_2/diffusion_pytorch_model-00009-of-00012.safetensors",
+      "sha256": "2571fe8aefce8557b97809e9879e7d2650b9033944cf28e77007977cb1b6d7b7"
+    },
+    {
+      "byteSize": 4919594552,
+      "lfsOid": "8496ff20bb26d39484c940bc27047f0a7ca107f8ee23ef4ba7b2bd2f36c1dbfd",
+      "path": "transformer_2/diffusion_pytorch_model-00010-of-00012.safetensors",
+      "sha256": "8496ff20bb26d39484c940bc27047f0a7ca107f8ee23ef4ba7b2bd2f36c1dbfd"
+    },
+    {
+      "byteSize": 4919465224,
+      "lfsOid": "2bb74907c0cfffcdae0be5efe462a05179f199eee21be79b5ad20ea296a45869",
+      "path": "transformer_2/diffusion_pytorch_model-00011-of-00012.safetensors",
+      "sha256": "2bb74907c0cfffcdae0be5efe462a05179f199eee21be79b5ad20ea296a45869"
+    },
+    {
+      "byteSize": 3095607280,
+      "lfsOid": "2d3f1aca89bc664f029efd5a9cf848b47fa671d781681ce05dfeb4671a5bd77d",
+      "path": "transformer_2/diffusion_pytorch_model-00012-of-00012.safetensors",
+      "sha256": "2d3f1aca89bc664f029efd5a9cf848b47fa671d781681ce05dfeb4671a5bd77d"
+    },
+    {
+      "byteSize": 507591892,
+      "lfsOid": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "sha256": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793"
+    }
+  ],
+  "fileManifestDigest": "sha256:626b03340b6a40ce99d22e3c6df394ee925eddfb3ff6291adab72024c31d6e81",
+  "immutableRevision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+  "licenseDeclaration": {
+    "identifier": "apache-2.0",
+    "note": "No standalone LICENSE file ships in this repository. The declaration above is read from the FROZEN model card in this snapshot; legal review covers the canonical SPDX text of the declared license plus the frozen card.",
+    "source": "README.md:front-matter"
+  },
+  "licenseTextDigest": null,
+  "modelCardDigest": "sha256:0fd3e90d3dd0d6a8f2d5e19a87d9c8e12afeecb2120ef8b95828958c64fc15d8",
+  "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+  "noticeDigest": null,
+  "policyDigest": "sha256:1f4eed3175b95c99c60bacce979c1ec812e517aedf2f3783f80751d7c74830be",
+  "processorDigest": null,
+  "provider": "huggingface",
+  "sbomDigest": "sha256:b2e292ff3d3ee14ba6bf771868d4b38ba51ba660d77f14dfa62b399360bad1cd",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:fd5fb82ea7bb93ebd02a0a9e7885d5808c2e5a26b7a8b0ccd307487914489cf8",
+    "signature": "af8ccd1a09709dab4272e1b4b88ca7902ae1c62c92cc52256b0d064072ea1549",
+    "signedAt": "2026-12-06T15:02:37Z",
+    "signer": "ml/src/aivo_ml/acquisition/service.py"
+  },
+  "snapshotId": "snap-183cf8c15f73c422",
+  "tokenizerDigest": "sha256:1caadc68740a1cd7c95a69a22e8cbca5680d69595a5fcc75d4c9ec078e8e2608",
+  "upstreamCommit": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+  "videoArtifact": "wan-video",
+  "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+}

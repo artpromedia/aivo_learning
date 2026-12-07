@@ -5,9 +5,8 @@
  * records the curriculum objective it was made for, and the completion
  * reconciler back-fills a lost Studio effect.
  *
- * Required: a Studio success posts a mastery_signal batch that
- * recommendation-svc's upward delivery candidate builder accepts. The test
- * feeds the outbox payload, as stored, to the real builder.
+ * The stored recommendation batch carries confidence only from the
+ * independently scored evidence that produced each movement or snapshot.
  *
  * LABEL: ci-local-synthetic. Kit lessons, synthetic learners and work.
  */
@@ -15,12 +14,16 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { emptyStudioWork } from "@aivo/lesson-studio";
 import { sessionSummarySchema } from "@aivo/lesson-shell";
-import { buildUpwardDeliveryCandidates } from "../../recommendation-svc/src/services/progression-candidates.js";
+import {
+  buildUpwardDeliveryCandidates,
+  UPWARD_MIN_COMPLETED_SESSIONS,
+  type CompletedProgressionEvidence,
+} from "../../recommendation-svc/src/services/progression-candidates.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { reconcileCompletedSessionsOnce } from "../src/services/completion-reconciler.js";
 import { coverageCell, syllabusUnitObjectives, type CoverageSessionRow } from "../src/services/objective-coverage.js";
 import { studioObjectiveBinding } from "../src/services/lesson-studio-provenance.js";
-import { BASE, authorizeAndPrepare, bootLs3, call, growthAssignment, learner, rows, type Family, type Ls3Harness } from "./helpers/ls3-harness.js";
+import { BASE, aiAccepted, authorizeAndPrepare, bootLs3, call, growthAssignment, kitLesson, kitReplyFor, learner, rows, type Family, type Ls3Harness } from "./helpers/ls3-harness.js";
 
 const SKIP = dbSuiteSkip();
 let t: Ls3Harness;
@@ -111,19 +114,43 @@ function graphAssignment(fam: Family, over: { objectiveId?: string; graphSkillId
   };
 }
 
-async function seedPastSessions(fam: Family, tutorSku: string, scores: Record<string, number>) {
-  const { lessonSessions } = t.h.dbm;
+async function seedPastSessions(fam: Family, tutorSku: string, scores: Array<{
+  skillId: string;
+  score: number;
+  confidence?: number;
+  evidenceSubject?: string;
+}>) {
+  const { adaptiveMasteryEvidence, lessonSessions } = t.h.dbm;
   let minutesAgo = 300;
-  for (const [skillId, score] of Object.entries(scores)) {
-    await t.h.db.insert(lessonSessions).values({
+  for (const { skillId, score, confidence, evidenceSubject } of scores) {
+    const completedAt = new Date(Date.now() - minutesAgo * 60_000);
+    const [past] = await t.h.db.insert(lessonSessions).values({
       tenantId: fam.tenantId,
       learnerId: fam.learnerId,
       tutorSku,
       subject: "Math",
       status: "COMPLETED",
-      completedAt: new Date(Date.now() - minutesAgo * 60_000),
+      completedAt,
       masteryAfter: { [skillId]: score },
-    } as any);
+    } as any).returning({ id: lessonSessions.id });
+    if (confidence !== undefined) {
+      await t.h.db.insert(adaptiveMasteryEvidence).values({
+        tenantId: fam.tenantId,
+        learnerId: fam.learnerId,
+        lessonSessionId: past.id,
+        subjectKey: evidenceSubject ?? "math",
+        skillId,
+        targetGrade: "4",
+        supportLevel: 1,
+        attempted: 5,
+        correct: 4,
+        hintsUsed: 0,
+        outcome: "mastered_independent",
+        confidence,
+        sourceService: "learning-svc",
+        createdAt: completedAt,
+      });
+    }
     minutesAgo -= 30;
   }
 }
@@ -133,6 +160,23 @@ async function outboxRow(key: string): Promise<any | undefined> {
   return row;
 }
 
+/**
+ * The completed-session evidence recommendation-svc's candidates route loads
+ * before it calls the upward builder: independent, unhinted, correct attempts
+ * from this learner's completed sessions in the subject.
+ */
+async function completedProgressionEvidenceOf(fam: Family, subjectKey: string): Promise<CompletedProgressionEvidence[]> {
+  const completedSessionIds = new Set((await rows(t, "lesson_sessions", { learner_id: fam.learnerId }))
+    .filter((session) => session.tenant_id === fam.tenantId && session.status === "COMPLETED" && session.completed_at)
+    .map((session) => session.id));
+  return (await rows(t, "adaptive_mastery_evidence", { learner_id: fam.learnerId }))
+    .filter((evidence) => evidence.tenant_id === fam.tenantId && evidence.subject_key === subjectKey &&
+      completedSessionIds.has(evidence.lesson_session_id) && evidence.support_level <= 1 && evidence.hints_used === 0 &&
+      evidence.attempted > 0 && evidence.correct > 0 &&
+      ["mastered_independent", "emerging", "prerequisite_gap"].includes(evidence.outcome))
+    .map((evidence) => ({ subjectKey: evidence.subject_key, skillId: evidence.skill_id, sessionId: evidence.lesson_session_id }));
+}
+
 async function studioSessionOf(o: Opened): Promise<any> {
   const all = await rows(t, "lesson_sessions", { learner_id: o.fam.learnerId });
   const studio = all.find((r) => r.session_data?.studio);
@@ -140,14 +184,18 @@ async function studioSessionOf(o: Opened): Promise<any> {
   return studio;
 }
 
-test("CC4 required: a Studio success posts a mastery_signal batch the upward delivery candidate builder accepts", { skip: SKIP }, async () => {
+test("A Studio completion emits only the confidence attributable to its movement and exact snapshot sessions", { skip: SKIP }, async () => {
   // Enrolled grade 5, delivered at grade 4: an upward step is reachable.
   const fam = await learner(t.h, { grade: "5", deliveryLevel: "4" });
   const o = await open(fam, graphAssignment(fam, { tag: "upward" }));
   const studioRow = await studioSessionOf(o);
-  // Earlier completed lessons with the same tutor: the lesson's own skill at
-  // 80 and two peers of the subject at 80 (the current per-skill evidence).
-  await seedPastSessions(fam, studioRow.tutor_sku, { [SKILL]: 80, [PEER_A]: 80, [PEER_B]: 80 });
+  await seedPastSessions(fam, studioRow.tutor_sku, [
+    { skillId: SKILL, score: 80, confidence: 0.875 },
+    { skillId: PEER_A, score: 90, confidence: 0.875 },
+    { skillId: PEER_A, score: 80, confidence: 0.625 },
+    { skillId: PEER_B, score: 90, confidence: 0.875 },
+    { skillId: PEER_B, score: 80, confidence: 0.75, evidenceSubject: "reading" },
+  ]);
 
   const row = await completeJourney(o);
   const completion = row.session_data.studio.completion;
@@ -165,23 +213,82 @@ test("CC4 required: a Studio success posts a mastery_signal batch the upward del
   assert.equal(movement.value, 0.85);
   assert.equal(movement.metadata.skillGradeBand, "4");
   assert.equal(movement.metadata.levelAfter, "on_grade_level");
-  assert.deepEqual(
-    payload.signals.filter((s: any) => s.metadata?.kind === "snapshot").map((s: any) => s.metadata.skillId).sort(),
-    [PEER_A, PEER_B].sort(),
-  );
+  const [movementEvidence] = await rows(t, "adaptive_mastery_evidence", { lesson_session_id: row.id });
+  assert.equal(movementEvidence.skill_id, SKILL);
+  assert.equal(movementEvidence.confidence, 0.5, "the current scored session has one independent attempt");
+  assert.equal(movement.metadata.confidence, movementEvidence.confidence, "the movement uses its own completed session's evidence");
+  const peers = payload.signals.filter((s: any) => s.metadata?.kind === "snapshot");
+  assert.deepEqual(peers.map((s: any) => s.metadata.skillId).sort(), [PEER_A, PEER_B].sort());
+  const latestPeer = peers.find((s: any) => s.metadata.skillId === PEER_A);
+  assert.equal(latestPeer.value, 0.8);
+  assert.equal(latestPeer.metadata.confidence, 0.625, "confidence follows the latest score's session, even when the older score was stronger");
+  const unconfirmedPeer = peers.find((s: any) => s.metadata.skillId === PEER_B);
+  assert.equal(unconfirmedPeer.value, 0.8);
+  assert.equal(Object.hasOwn(unconfirmedPeer.metadata, "confidence"), false, "neither a different subject nor an older session can supply confidence");
   assert.equal(payload.currentProfile.gradeBand, "5");
   assert.equal(payload.currentProfile.deliveryLevel, "4");
 
-  // The payload, as stored, through recommendation-svc's real builder.
-  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...payload });
-  assert.equal(candidates.length, 1, JSON.stringify(payload).slice(0, 800));
+  // The real builder sees the one-attempt confidence instead of the
+  // default threshold that an omitted value formerly reached. It gets the
+  // completed-session evidence the candidates route loads, so the empty
+  // result comes from confidence and not from missing sessions.
+  const completedEvidence = await completedProgressionEvidenceOf(fam, "math");
+  assert.ok(new Set(completedEvidence.map((evidence) => evidence.sessionId)).size >= UPWARD_MIN_COMPLETED_SESSIONS);
+  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...payload }, completedEvidence);
+  assert.equal(candidates.length, 0);
+});
+
+test("CC4: two independent Studio checks and two independently scored peer records reach the upward delivery builder", { skip: SKIP }, async () => {
+  const fam = await learner(t.h, { grade: "5", deliveryLevel: "4" });
+  const assignment = graphAssignment(fam, { tag: "qualifying-upward" });
+  const lesson = kitLesson("growth-table");
+  const [growthStep] = lesson.steps;
+  const secondGrowthStep = {
+    ...growthStep,
+    title: "Compare the growth in reverse order",
+    prompt: "Use the revised table to set each counter to its plant's growth. Record your counts.",
+    options: [...growthStep.options].reverse(),
+    table: {
+      ...growthStep.table,
+      rows: [growthStep.table.rows[0], ...growthStep.table.rows.slice(1).reverse()],
+    },
+  };
+  t.setAi(() => aiAccepted({ ...lesson, steps: [growthStep, secondGrowthStep] }));
+  let o: Opened;
+  try {
+    o = await open(fam, { ...assignment, plan: { ...assignment.plan, allowedTools: ["model"] } });
+  } finally {
+    t.setAi(kitReplyFor);
+  }
+  const studioRow = await studioSessionOf(o);
+  await seedPastSessions(fam, studioRow.tutor_sku, [
+    { skillId: SKILL, score: 80, confidence: 0.75 },
+    { skillId: PEER_A, score: 80, confidence: 0.75 },
+    { skillId: PEER_B, score: 80, confidence: 0.75 },
+  ]);
+
+  const checks = [MINT_BASIL, { quantities: { p1: 3, p2: 4 }, recordedCounts: true }];
+  for (const [index, work] of checks.entries()) {
+    const receipt = await saveAndCheck(o, index, work, `cc4-qualifying-${index}`);
+    assert.equal(receipt.workReceipt.status, "independent");
+    assert.equal(receipt.workReceipt.countsTowardMastery, true);
+    await advance(o, index);
+  }
+  const row = await studioSessionOf(o);
+  assert.equal(row.status, "COMPLETED");
+  assert.equal(row.session_data.studio.completion.scored, 2);
+
+  const outbox = await outboxRow(`mastery-signals:${row.id}`);
+  const movement = outbox.payload.signals.find((s: any) => s.metadata?.skillId === SKILL);
+  assert.ok(movement.metadata.confidence >= 0.6);
+  const completedProgressionEvidence = await completedProgressionEvidenceOf(fam, "math");
+  assert.equal(new Set(completedProgressionEvidence.map((evidence) => evidence.sessionId)).size, 4);
+  assert.deepEqual([...new Set(completedProgressionEvidence.map((evidence) => evidence.skillId))].sort(), [SKILL, PEER_A, PEER_B].sort());
+  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...outbox.payload }, completedProgressionEvidence);
+  assert.equal(candidates.length, 1);
   assert.equal(candidates[0]!.type, "delivery_level_change");
-  assert.equal((candidates[0]!.proposedValue as any).from, "4");
-  assert.equal((candidates[0]!.proposedValue as any).to, "5");
-  assert.ok(
-    candidates[0]!.evidence.some((e: any) => e.metadata?.skillId === SKILL && e.metadata?.kind !== "snapshot"),
-    "the Studio movement itself is part of the evidence",
-  );
+  assert.deepEqual(candidates[0]!.proposedValue, { subjectId: "Math", subjectKey: "math", from: "4", to: "5" });
+  assert.deepEqual(candidates[0]!.evidence.map((e) => e.metadata?.skillId).sort(), [SKILL, PEER_A, PEER_B].sort());
 });
 
 test("CC4: a Studio completion writes the fold, observations, lesson-completed event, engagement milestone and a schema-valid adult summary, once", { skip: SKIP }, async () => {
@@ -257,7 +364,9 @@ test("CC4: a Studio lesson finished with help credits no mastery: score 0, suppo
     [[false, true]],
   );
   const signals = await outboxRow(`mastery-signals:${row.id}`);
-  assert.equal(signals.payload.signals.find((x: any) => x.metadata?.kind !== "snapshot").value, 0.375);
+  const supportedMovement = signals.payload.signals.find((x: any) => x.metadata?.kind !== "snapshot");
+  assert.equal(supportedMovement.value, 0.375);
+  assert.equal(Object.hasOwn(supportedMovement.metadata, "confidence"), false, "supported work cannot supply progression confidence");
   const completed = await outboxRow(`lesson-completed:${row.id}`);
   assert.equal(completed.payload.evidenceOutcome, "supported_practice");
   assert.equal(completed.payload.independentCorrect, 0);
@@ -349,6 +458,7 @@ test("CC4: the completion reconciler back-fills a lost Studio signal, observatio
   const observationKey = `mastery-observations:${row.id}:${fam.learnerId}`;
   const before = { signals: await outboxRow(signalKey), observations: await outboxRow(observationKey) };
   assert.ok(before.signals && before.observations);
+  const [evidence] = await rows(t, "adaptive_mastery_evidence", { lesson_session_id: row.id });
   const [summaryBefore] = await rows(t, "lesson_session_summaries", { lesson_session_id: row.id });
 
   // Lose them (the shape a swallowed failure or a flag change leaves behind).
@@ -363,6 +473,7 @@ test("CC4: the completion reconciler back-fills a lost Studio signal, observatio
   assert.ok(signals, "signals back-filled");
   assert.ok(observations, "observations back-filled");
   const movement = (p: any) => p.signals.find((s: any) => s.metadata?.kind !== "snapshot");
+  assert.equal(movement(signals.payload).metadata.confidence, evidence.confidence, "reconciliation uses the same persisted evidence");
   assert.deepEqual(movement(signals.payload), movement(before.signals.payload), "the same movement as the live completion");
   assert.deepEqual(observations.payload.observations, before.observations.payload.observations);
   const [summaryAfter] = await rows(t, "lesson_session_summaries", { lesson_session_id: row.id });

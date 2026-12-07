@@ -46,7 +46,7 @@
  * checksum-verified by the publish floor and read by the prompts that use it.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const ARTICLE_P1_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 230'><rect x='2' y='2' width='476' height='226' rx='6' fill='#fbfaf6' stroke='#556' stroke-width='2'/><g font-family='sans-serif'><text x='14' y='19' font-size='9' font-weight='bold' fill='#334'>Harbor View Herald · “Grow Something Better on Fenwick Street” · page 1</text><text x='14' y='31' font-size='9' fill='#667'>by Amara Osei, Grade 8</text><g font-size='9.5' fill='#222'><text x='14' y='52' font-weight='bold'>¶1</text><text x='34' y='52'>For six years, the lot at the corner of Fenwick Street and Ninth Avenue has</text><text x='34' y='65'>been an eyesore. Ever since the old auto-repair garage was torn down, the lot</text><text x='34' y='78'>has sat dormant. Weeds push through the cracked pavement. No one has built,</text><text x='34' y='91'>planted, or held an event there, and a chain-link fence keeps everyone out.</text><text x='34' y='104'>Next month the city council will vote on the lot’s future. The council should</text><text x='34' y='117'>turn it into a community garden run by students and neighbors.</text><text x='14' y='140' font-weight='bold'>¶2</text><text x='34' y='140' font-weight='bold'>S1</text><text x='54' y='140'>A garden would help feed our neighborhood.</text><text x='34' y='156' font-weight='bold'>S2</text><text x='54' y='156'>The nearest full grocery store is 1.8 miles away, and many families here</text><text x='54' y='169'>do not have a car.</text><text x='34' y='185' font-weight='bold'>S3</text><text x='54' y='185'>Last year, the student garden at Lincoln Park Middle School grew 900 pounds</text><text x='54' y='198'>of vegetables and donated most of them to a local food pantry.</text><text x='34' y='214' font-weight='bold'>S4</text><text x='54' y='214'>Lincoln Park’s garden club also won a ribbon at the regional science fair.</text></g></g></svg>`;
 
@@ -1401,7 +1401,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

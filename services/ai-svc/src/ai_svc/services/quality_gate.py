@@ -8,6 +8,8 @@ from pathlib import Path
 
 from ai_svc.contracts.teaching_contract import normalize_exact_grade
 
+from .generation_support import check_generation_support
+
 logger = logging.getLogger("ai-svc.quality_gate")
 
 UNSAFE_PATTERN_CATEGORIES: dict[str, list[str]] = {
@@ -167,6 +169,8 @@ def run_quality_gate(
     accommodations: list[str] | None = None,
     *,
     access_plan: dict | None = None,
+    support_context: object = None,
+    lesson_objective: str | None = None,
     tutor_sku: str | None = None,
     model_used: str | None = None,
     learner_id: str | None = None,
@@ -193,6 +197,9 @@ def run_quality_gate(
     )
     gates.append(compliance_result)
 
+    gates.extend(
+        check_generation_support(content, support_context, lesson_objective=lesson_objective)
+    )
     passed = all(g["passed"] for g in gates)
     score = sum(g["score"] for g in gates) / len(gates)
 

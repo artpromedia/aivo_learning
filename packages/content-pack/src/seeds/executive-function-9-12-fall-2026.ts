@@ -1,5 +1,5 @@
 /** Compass high-school executive-function candidate. Cases and records are fictional. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const SHARED = "aivo.executive-function.9.organize-shared-work";
@@ -501,7 +501,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const executiveFunction912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const executiveFunction912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

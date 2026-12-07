@@ -8,17 +8,25 @@ import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders, currentUnauthorizedHandler } from "./base";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./timeout";
 
-/** RT-27: one refresh + one retry on a 401 when an unauthorized handler is installed. */
+/**
+ * RT-27: one refresh + one retry on a 401 when an unauthorized handler is installed.
+ * The request object stays written out at each call site so the BFF allowlist
+ * extractor (apps/web/scripts/extract-bff-calls.mjs) can read its method; only
+ * the headers are rebuilt for the retry, because the refresh changed the token.
+ */
 async function fetchWithAuthRetry(
   url: string,
-  init: () => RequestInit,
+  init: RequestInit,
+  rebuildHeaders: () => HeadersInit,
   options: Parameters<typeof fetchWithDeadline>[2],
 ): ReturnType<typeof fetchWithDeadline> {
-  const outcome = await fetchWithDeadline(url, init(), options);
+  const outcome = await fetchWithDeadline(url, init, options);
   const handler = currentUnauthorizedHandler();
   if (!handler || outcome.kind !== "response" || outcome.res.status !== 401) return outcome;
   const refreshed = await handler().catch(() => false);
-  return refreshed ? fetchWithDeadline(url, init(), options) : outcome;
+  if (!refreshed) return outcome;
+  init.headers = rebuildHeaders();
+  return fetchWithDeadline(url, init, options);
 }
 
 export function fixtureFallbackEnabled(): boolean {
@@ -100,12 +108,14 @@ export async function viaService<W, T>(
   fallback: () => Promise<Result<T>>,
   options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal; supportReason?: string },
 ): Promise<Result<T>> {
+  const readHeaders = () => ({ accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() });
   const outcome = await fetchWithAuthRetry(
     apiUrl(`/api/bff/${svc}${path}`),
-    () => ({
-      headers: { accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() },
+    {
+      headers: readHeaders(),
       signal: options?.signal,
-    }),
+    },
+    readHeaders,
     { timeoutMs: options?.timeoutMs ?? READ_TIMEOUT_MS, retry: true },
   );
   if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
@@ -194,25 +204,27 @@ export async function viaServiceWrite<W, T>(
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
+  const writeHeaders = () => ({
+    ...init.headers,
+    ...supportReasonHeader(init.supportReason),
+    accept: "application/json",
+    ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
+    ...authHeaders(),
+  });
   const outcome = await fetchWithAuthRetry(
     apiUrl(`/api/bff/${svc}${path}`),
-    () => ({
+    {
       method: init.method,
       signal: init.signal,
-      headers: {
-        ...init.headers,
-        ...supportReasonHeader(init.supportReason),
-        accept: "application/json",
-        ...(init.body !== undefined ? { "content-type": init.contentType ?? "application/json" } : {}),
-        ...authHeaders(),
-      },
+      headers: writeHeaders(),
       body:
         init.body === undefined
           ? undefined
           : init.contentType
             ? (init.body as BodyInit)
             : JSON.stringify(init.body),
-    }),
+    },
+    writeHeaders,
     { timeoutMs: init.timeoutMs ?? WRITE_TIMEOUT_MS, retry: false },
   );
   if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);

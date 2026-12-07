@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w1-social-studies-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-1-spend-three-tokens", "Spend a small budget", "Social Studies · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Spend a small budget: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-instruction", title: "A real person's story in order: watch and learn",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip","steps"],
@@ -71,10 +72,8 @@ const activities: Activity[] = [
   }, [
     "A biography is a true story about a real person's life. Because a person's life happens across time, we can place the big moments on a three-picture story strip: First, Next, and Last. Look at Dr. Mae Jemison's story strip: first she studied science and became a doctor, next she trained with NASA astronauts, and last she flew into space aboard Endeavour. Putting true events in order helps us see how someone's early steps led to later achievements. One step at a time: we look at one example first, then review the key idea together.",
     "A biography is a true story about a real person's life. Because a person's life happens across time, we can place the big moments on a three-picture story strip: First, Next, and Last. Look at Dr. Mae Jemison's story strip: first she studied science and became a doctor, next she trained with NASA astronauts, and last she flew into space aboard Endeavour. Putting true events in order helps us see how someone's early steps led to later achievements. Watch and listen; tap, point, or say one word when ready.",
-    "A biography is a true story about a real person's life. Because a person's life happens across time, we can place the big moments on a three-picture story strip: First, Next, and Last. Look at Dr. Mae Jemison's story strip: first she studied science and became a doctor, next she trained with NASA astronauts, and last she flew into space aboard Endeavour. Putting true events in order helps us see how someone's early steps led to later achievements. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-box story strip boards and biography event picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: A biography is a true story about a real person's life. Because a person's life happens across time, we can place the big moments on a three-picture story strip: First, Next, and Last. Look at Dr. Mae Jemison's story strip: first she studied science and became a doctor, next she trained with NASA astronauts, and last she flew into space aboard Endeavour. Putting true events in order helps us see how someone's early steps led to later achievements.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-guided", title: "A real person's story in order: try it together",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Read the Story Strip Reference about Dr. Mae Jemison. Which event belongs in the First box on the left side of the strip? Take your time; one step at a time with read-aloud available.",
     "Read the Story Strip Reference about Dr. Mae Jemison. Which event belongs in the First box on the left side of the strip? Point, tap, or say one word to answer.",
-    "Read the Story Strip Reference about Dr. Mae Jemison. Which event belongs in the First box on the left side of the strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, read the Story Strip Reference about Dr. Mae Jemison. Which event belongs in the First box on the left side of the strip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-independent", title: "A real person's story in order: your turn",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "On Dr. Mae Jemison's biography story strip, what happened right after she became a doctor and right before her 1992 spaceflight? Take your time; one step at a time with read-aloud available.",
     "On Dr. Mae Jemison's biography story strip, what happened right after she became a doctor and right before her 1992 spaceflight? Point, tap, or say one word to answer.",
-    "On Dr. Mae Jemison's biography story strip, what happened right after she became a doctor and right before her 1992 spaceflight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, on Dr. Mae Jemison's biography story strip, what happened right after she became a doctor and right before her 1992 spaceflight? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-match", title: "A real person's story in order: sort and match",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip"],
@@ -114,10 +109,8 @@ const activities: Activity[] = [
   }, [
     "Put Dr. Mae Jemison's three true biography cards in order on the story strip from First to Last. Match one pair at a time; I can read each card aloud as often as you need.",
     "Put Dr. Mae Jemison's three true biography cards in order on the story strip from First to Last. Point, tap, or slide each card to its partner.",
-    "Put Dr. Mae Jemison's three true biography cards in order on the story strip from First to Last. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, put Dr. Mae Jemison's three true biography cards in order on the story strip from First to Last. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-check", title: "A real person's story in order: quick check",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip","rubric-cards"],
@@ -127,10 +120,8 @@ const activities: Activity[] = [
   }, [
     "Look back at the three-picture story strip for Dr. Mae Jemison. Which moment goes in the Last box? Take your time; one step at a time with read-aloud available.",
     "Look back at the three-picture story strip for Dr. Mae Jemison. Which moment goes in the Last box? Point, tap, or say one word to answer.",
-    "Look back at the three-picture story strip for Dr. Mae Jemison. Which moment goes in the Last box? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, look back at the three-picture story strip for Dr. Mae Jemison. Which moment goes in the Last box? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-reteach", title: "A real person's story in order: another way in",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip","steps"],
@@ -139,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Let us trace the story strip from left to right like reading a line of words. Box 1 (First) shows how the person started out or learned a skill. Box 2 (Next) shows the big middle step they practiced or worked on. Box 3 (Last) shows the big moment or accomplishment that came after all that preparation. Always ask: could the spaceflight happen before astronaut training? No—training had to come earlier! One step at a time: we look at one example first, then review the key idea together.",
     "Let us trace the story strip from left to right like reading a line of words. Box 1 (First) shows how the person started out or learned a skill. Box 2 (Next) shows the big middle step they practiced or worked on. Box 3 (Last) shows the big moment or accomplishment that came after all that preparation. Always ask: could the spaceflight happen before astronaut training? No—training had to come earlier! Watch and listen; tap, point, or say one word when ready.",
-    "Let us trace the story strip from left to right like reading a line of words. Box 1 (First) shows how the person started out or learned a skill. Box 2 (Next) shows the big middle step they practiced or worked on. Box 3 (Last) shows the big moment or accomplishment that came after all that preparation. Always ask: could the spaceflight happen before astronaut training? No—training had to come earlier! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-box story strip boards and biography event picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us trace the story strip from left to right like reading a line of words. Box 1 (First) shows how the person started out or learned a skill. Box 2 (Next) shows the big middle step they practiced or worked on. Box 3 (Last) shows the big moment or accomplishment that came after all that preparation. Always ask: could the spaceflight happen before astronaut training? No—training had to come earlier!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-transfer", title: "A real person's story in order: library read-aloud",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher reads a short biography of inventor Garrett Morgan: he first repaired sewing machines, next invented a three-signal traffic light, and last saw cities use his signal to keep streets safer. What happened first? Take your time; one step at a time with read-aloud available.",
     "Your teacher reads a short biography of inventor Garrett Morgan: he first repaired sewing machines, next invented a three-signal traffic light, and last saw cities use his signal to keep streets safer. What happened first? Point, tap, or say one word to answer.",
-    "Your teacher reads a short biography of inventor Garrett Morgan: he first repaired sewing machines, next invented a three-signal traffic light, and last saw cities use his signal to keep streets safer. What happened first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, your teacher reads a short biography of inventor Garrett Morgan: he first repaired sewing machines, next invented a three-signal traffic light, and last saw cities use his signal to keep streets safer. What happened first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-biography-story-strip-show", title: "A real person's story in order: show what you know",
     skillId: S_aivoSocialStudies1BiographyStoryStrip, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-biography-story-strip","rubric-cards","help-cards"],
@@ -167,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Listen to a three-part biography of mathematician Katherine Johnson: she loved counting everything as a child, later used math at NASA to map flight paths, and finally helped guide astronauts safely to the Moon and back. Which order is right for her story strip? Take your time; one step at a time with read-aloud available.",
     "Listen to a three-part biography of mathematician Katherine Johnson: she loved counting everything as a child, later used math at NASA to map flight paths, and finally helped guide astronauts safely to the Moon and back. Which order is right for her story strip? Point, tap, or say one word to answer.",
-    "Listen to a three-part biography of mathematician Katherine Johnson: she loved counting everything as a child, later used math at NASA to map flight paths, and finally helped guide astronauts safely to the Moon and back. Which order is right for her story strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-box story strip boards and biography event picture cards on the table, listen to a three-part biography of mathematician Katherine Johnson: she loved counting everything as a child, later used math at NASA to map flight paths, and finally helped guide astronauts safely to the Moon and back. Which order is right for her story strip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-instruction", title: "Goods and services: watch and learn",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "In our community, people trade two kinds of things: goods and services. A good is a real object you can touch, hold, carry home, or put in a bag, like an apple, a winter hat, or a storybook. A service is helpful work someone does for you with their hands or mind, like cutting hair, fixing a flat bike tire, or driving a school bus. You cannot put a haircut in your pocket, because it is work done for you rather than an object! One step at a time: we look at one example first, then review the key idea together.",
     "In our community, people trade two kinds of things: goods and services. A good is a real object you can touch, hold, carry home, or put in a bag, like an apple, a winter hat, or a storybook. A service is helpful work someone does for you with their hands or mind, like cutting hair, fixing a flat bike tire, or driving a school bus. You cannot put a haircut in your pocket, because it is work done for you rather than an object! Watch and listen; tap, point, or say one word when ready.",
-    "In our community, people trade two kinds of things: goods and services. A good is a real object you can touch, hold, carry home, or put in a bag, like an apple, a winter hat, or a storybook. A service is helpful work someone does for you with their hands or mind, like cutting hair, fixing a flat bike tire, or driving a school bus. You cannot put a haircut in your pocket, because it is work done for you rather than an object! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture cards of goods and services and a two-column sorting mat mirroring the board while reading aloud one step at a time; no response required yet. Say: In our community, people trade two kinds of things: goods and services. A good is a real object you can touch, hold, carry home, or put in a bag, like an apple, a winter hat, or a storybook. A service is helpful work someone does for you with their hands or mind, like cutting hair, fixing a flat bike tire, or driving a school bus. You cannot put a haircut in your pocket, because it is work done for you rather than an object!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-guided", title: "Goods and services: try it together",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort","steps"],
@@ -190,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "Look at a picture card showing a freshly baked loaf of bread on a counter. Is a loaf of bread a good or a service? Take your time; one step at a time with read-aloud available.",
     "Look at a picture card showing a freshly baked loaf of bread on a counter. Is a loaf of bread a good or a service? Point, tap, or say one word to answer.",
-    "Look at a picture card showing a freshly baked loaf of bread on a counter. Is a loaf of bread a good or a service? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, look at a picture card showing a freshly baked loaf of bread on a counter. Is a loaf of bread a good or a service? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-independent", title: "Goods and services: your turn",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort"],
@@ -202,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "A dentist cleans your teeth and checks them with a tiny mirror. Why does this picture card belong in the services column? Take your time; one step at a time with read-aloud available.",
     "A dentist cleans your teeth and checks them with a tiny mirror. Why does this picture card belong in the services column? Point, tap, or say one word to answer.",
-    "A dentist cleans your teeth and checks them with a tiny mirror. Why does this picture card belong in the services column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, a dentist cleans your teeth and checks them with a tiny mirror. Why does this picture card belong in the services column? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-match", title: "Goods and services: sort and match",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort"],
@@ -219,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Sort each picture card into the Goods column (things you can hold) or the Services column (work someone does for you). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each picture card into the Goods column (things you can hold) or the Services column (work someone does for you). Point, tap, or slide each card to its partner.",
-    "Sort each picture card into the Goods column (things you can hold) or the Services column (work someone does for you). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, sort each picture card into the Goods column (things you can hold) or the Services column (work someone does for you). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-check", title: "Goods and services: quick check",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort","rubric-cards"],
@@ -231,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Which picture card shows a good that a child could hold in two hands and carry out of a neighborhood store? Take your time; one step at a time with read-aloud available.",
     "Which picture card shows a good that a child could hold in two hands and carry out of a neighborhood store? Point, tap, or say one word to answer.",
-    "Which picture card shows a good that a child could hold in two hands and carry out of a neighborhood store? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, which picture card shows a good that a child could hold in two hands and carry out of a neighborhood store? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-reteach", title: "Goods and services: another way in",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort","steps"],
@@ -242,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "Try the backpack test whenever you sort goods and services. Pretend you have an empty backpack right in front of you. Can you drop a box of crayons, a ripe pear, or a rain jacket inside the backpack? Yes! Those tangible objects are goods. Now try dropping a bus ride, a haircut, or a swimming lesson inside the backpack. You cannot pack work in a bag—those helpful actions people do for you are services. One step at a time: we look at one example first, then review the key idea together.",
     "Try the backpack test whenever you sort goods and services. Pretend you have an empty backpack right in front of you. Can you drop a box of crayons, a ripe pear, or a rain jacket inside the backpack? Yes! Those tangible objects are goods. Now try dropping a bus ride, a haircut, or a swimming lesson inside the backpack. You cannot pack work in a bag—those helpful actions people do for you are services. Watch and listen; tap, point, or say one word when ready.",
-    "Try the backpack test whenever you sort goods and services. Pretend you have an empty backpack right in front of you. Can you drop a box of crayons, a ripe pear, or a rain jacket inside the backpack? Yes! Those tangible objects are goods. Now try dropping a bus ride, a haircut, or a swimming lesson inside the backpack. You cannot pack work in a bag—those helpful actions people do for you are services. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture cards of goods and services and a two-column sorting mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Try the backpack test whenever you sort goods and services. Pretend you have an empty backpack right in front of you. Can you drop a box of crayons, a ripe pear, or a rain jacket inside the backpack? Yes! Those tangible objects are goods. Now try dropping a bus ride, a haircut, or a swimming lesson inside the backpack. You cannot pack work in a bag—those helpful actions people do for you are services.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-transfer", title: "Goods and services: saturday town errands",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -255,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "On Saturday morning, your family visits a shoe shop where a worker stitches a loose strap back onto a sandal. What did the worker provide? Take your time; one step at a time with read-aloud available.",
     "On Saturday morning, your family visits a shoe shop where a worker stitches a loose strap back onto a sandal. What did the worker provide? Point, tap, or say one word to answer.",
-    "On Saturday morning, your family visits a shoe shop where a worker stitches a loose strap back onto a sandal. What did the worker provide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, on Saturday morning, your family visits a shoe shop where a worker stitches a loose strap back onto a sandal. What did the worker provide? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-goods-services-sort-show", title: "Goods and services: show what you know",
     skillId: S_aivoSocialStudies1GoodsServicesSort, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-goods-services-sort","rubric-cards","help-cards"],
@@ -268,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "A brand-new picture card shows a veterinarian listening to a puppy's heartbeat with a stethoscope. Which column does this card belong in, and why? Take your time; one step at a time with read-aloud available.",
     "A brand-new picture card shows a veterinarian listening to a puppy's heartbeat with a stethoscope. Which column does this card belong in, and why? Point, tap, or say one word to answer.",
-    "A brand-new picture card shows a veterinarian listening to a puppy's heartbeat with a stethoscope. Which column does this card belong in, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture cards of goods and services and a two-column sorting mat on the table, a brand-new picture card shows a veterinarian listening to a puppy's heartbeat with a stethoscope. Which column does this card belong in, and why? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-instruction", title: "Which helper fixes which problem: watch and learn",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems","steps"],
@@ -279,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Every neighborhood has community helpers who do special jobs to keep people safe, healthy, and learning. Firefighters put out fires and rescue people when there is smoke or danger. Mail carriers sort and bring letters and packages right to homes and schools. Librarians organize shelves and help families find books and true facts. When you see a problem in town, you can look for the helper whose tools and job fix that problem. One step at a time: we look at one example first, then review the key idea together.",
     "Every neighborhood has community helpers who do special jobs to keep people safe, healthy, and learning. Firefighters put out fires and rescue people when there is smoke or danger. Mail carriers sort and bring letters and packages right to homes and schools. Librarians organize shelves and help families find books and true facts. When you see a problem in town, you can look for the helper whose tools and job fix that problem. Watch and listen; tap, point, or say one word when ready.",
-    "Every neighborhood has community helpers who do special jobs to keep people safe, healthy, and learning. Firefighters put out fires and rescue people when there is smoke or danger. Mail carriers sort and bring letters and packages right to homes and schools. Librarians organize shelves and help families find books and true facts. When you see a problem in town, you can look for the helper whose tools and job fix that problem. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real community helper picture cards and neighborhood problem cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Every neighborhood has community helpers who do special jobs to keep people safe, healthy, and learning. Firefighters put out fires and rescue people when there is smoke or danger. Mail carriers sort and bring letters and packages right to homes and schools. Librarians organize shelves and help families find books and true facts. When you see a problem in town, you can look for the helper whose tools and job fix that problem.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-guided", title: "Which helper fixes which problem: try it together",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems","steps"],
@@ -291,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Look at a picture card showing thick smoke coming from a backyard grill. Which community helper has the hoses and training to fix this problem? Take your time; one step at a time with read-aloud available.",
     "Look at a picture card showing thick smoke coming from a backyard grill. Which community helper has the hoses and training to fix this problem? Point, tap, or say one word to answer.",
-    "Look at a picture card showing thick smoke coming from a backyard grill. Which community helper has the hoses and training to fix this problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, look at a picture card showing thick smoke coming from a backyard grill. Which community helper has the hoses and training to fix this problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-independent", title: "Which helper fixes which problem: your turn",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems"],
@@ -303,10 +268,8 @@ const activities: Activity[] = [
   }, [
     "Grandma mailed a birthday card to your cousin across town, and it needs to travel from the post office to the mailbox. Who does that job? Take your time; one step at a time with read-aloud available.",
     "Grandma mailed a birthday card to your cousin across town, and it needs to travel from the post office to the mailbox. Who does that job? Point, tap, or say one word to answer.",
-    "Grandma mailed a birthday card to your cousin across town, and it needs to travel from the post office to the mailbox. Who does that job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, grandma mailed a birthday card to your cousin across town, and it needs to travel from the post office to the mailbox. Who does that job? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-match", title: "Which helper fixes which problem: sort and match",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems"],
@@ -320,10 +283,8 @@ const activities: Activity[] = [
   }, [
     "Match each neighborhood problem card to the community helper who solves it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each neighborhood problem card to the community helper who solves it. Point, tap, or slide each card to its partner.",
-    "Match each neighborhood problem card to the community helper who solves it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, match each neighborhood problem card to the community helper who solves it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-check", title: "Which helper fixes which problem: quick check",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems","rubric-cards"],
@@ -332,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "A first-grade class wants to learn how honeybees make wax, but they cannot find any bee books on the shelf. Which helper should they ask? Take your time; one step at a time with read-aloud available.",
     "A first-grade class wants to learn how honeybees make wax, but they cannot find any bee books on the shelf. Which helper should they ask? Point, tap, or say one word to answer.",
-    "A first-grade class wants to learn how honeybees make wax, but they cannot find any bee books on the shelf. Which helper should they ask? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, a first-grade class wants to learn how honeybees make wax, but they cannot find any bee books on the shelf. Which helper should they ask? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-reteach", title: "Which helper fixes which problem: another way in",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems","steps"],
@@ -343,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Let us look closely at each helper's tools so the match is easy to spot. Picture a helmet and heavy hose: those tools belong to a firefighter who handles fires and rescues. Picture a canvas satchel full of stamped envelopes: that belongs to a mail carrier who delivers mail. Picture rows of labeled books and a scanner: those belong to a librarian who helps people find stories and answers. Match the tool to the problem, and the right helper pops out right away. One step at a time: we look at one example first, then review the key idea together.",
     "Let us look closely at each helper's tools so the match is easy to spot. Picture a helmet and heavy hose: those tools belong to a firefighter who handles fires and rescues. Picture a canvas satchel full of stamped envelopes: that belongs to a mail carrier who delivers mail. Picture rows of labeled books and a scanner: those belong to a librarian who helps people find stories and answers. Match the tool to the problem, and the right helper pops out right away. Watch and listen; tap, point, or say one word when ready.",
-    "Let us look closely at each helper's tools so the match is easy to spot. Picture a helmet and heavy hose: those tools belong to a firefighter who handles fires and rescues. Picture a canvas satchel full of stamped envelopes: that belongs to a mail carrier who delivers mail. Picture rows of labeled books and a scanner: those belong to a librarian who helps people find stories and answers. Match the tool to the problem, and the right helper pops out right away. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real community helper picture cards and neighborhood problem cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us look closely at each helper's tools so the match is easy to spot. Picture a helmet and heavy hose: those tools belong to a firefighter who handles fires and rescues. Picture a canvas satchel full of stamped envelopes: that belongs to a mail carrier who delivers mail. Picture rows of labeled books and a scanner: those belong to a librarian who helps people find stories and answers. Match the tool to the problem, and the right helper pops out right away.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-transfer", title: "Which helper fixes which problem: neighborhood walk",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -356,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "While walking past the school entrance, you notice a neighbor holding a heavy box with stamps on it who does not know how it will reach another city. Which helper handles stamped boxes? Take your time; one step at a time with read-aloud available.",
     "While walking past the school entrance, you notice a neighbor holding a heavy box with stamps on it who does not know how it will reach another city. Which helper handles stamped boxes? Point, tap, or say one word to answer.",
-    "While walking past the school entrance, you notice a neighbor holding a heavy box with stamps on it who does not know how it will reach another city. Which helper handles stamped boxes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, while walking past the school entrance, you notice a neighbor holding a heavy box with stamps on it who does not know how it will reach another city. Which helper handles stamped boxes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-helpers-solve-problems-show", title: "Which helper fixes which problem: show what you know",
     skillId: S_aivoSocialStudies1HelpersSolveProblems, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-helpers-solve-problems","rubric-cards","help-cards"],
@@ -369,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "A new picture card shows a child holding a torn library card who cannot remember where animal books live. Which helper solves this problem? Take your time; one step at a time with read-aloud available.",
     "A new picture card shows a child holding a torn library card who cannot remember where animal books live. Which helper solves this problem? Point, tap, or say one word to answer.",
-    "A new picture card shows a child holding a torn library card who cannot remember where animal books live. Which helper solves this problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community helper picture cards and neighborhood problem cards on the table, a new picture card shows a child holding a torn library card who cannot remember where animal books live. Which helper solves this problem? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-instruction", title: "Dressed for hot or cold places: watch and learn",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort","steps"],
@@ -380,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "People around the world dress and build homes to match the weather where they live. In hot, sunny places, people wear light cotton shirts, sun hats, and sandals, and homes often have shady porches, open windows, or thick mud-brick walls that keep heat outside. In cold, snowy places, people layer heavy parkas, wool mittens, and warm boots, and homes have steep roofs for snow and snug walls that hold heat inside. Looking at clothes and houses gives us big clues about a place's climate! One step at a time: we look at one example first, then review the key idea together.",
     "People around the world dress and build homes to match the weather where they live. In hot, sunny places, people wear light cotton shirts, sun hats, and sandals, and homes often have shady porches, open windows, or thick mud-brick walls that keep heat outside. In cold, snowy places, people layer heavy parkas, wool mittens, and warm boots, and homes have steep roofs for snow and snug walls that hold heat inside. Looking at clothes and houses gives us big clues about a place's climate! Watch and listen; tap, point, or say one word when ready.",
-    "People around the world dress and build homes to match the weather where they live. In hot, sunny places, people wear light cotton shirts, sun hats, and sandals, and homes often have shady porches, open windows, or thick mud-brick walls that keep heat outside. In cold, snowy places, people layer heavy parkas, wool mittens, and warm boots, and homes have steep roofs for snow and snug walls that hold heat inside. Looking at clothes and houses gives us big clues about a place's climate! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real clothing and house picture cards and hot-place and cold-place boards mirroring the board while reading aloud one step at a time; no response required yet. Say: People around the world dress and build homes to match the weather where they live. In hot, sunny places, people wear light cotton shirts, sun hats, and sandals, and homes often have shady porches, open windows, or thick mud-brick walls that keep heat outside. In cold, snowy places, people layer heavy parkas, wool mittens, and warm boots, and homes have steep roofs for snow and snug walls that hold heat inside. Looking at clothes and houses gives us big clues about a place's climate!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-guided", title: "Dressed for hot or cold places: try it together",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort","steps"],
@@ -392,10 +343,8 @@ const activities: Activity[] = [
   }, [
     "Look at a picture of a thick quilted coat, fleece mittens, and a cozy wool beanie. Which board does this outfit belong on? Take your time; one step at a time with read-aloud available.",
     "Look at a picture of a thick quilted coat, fleece mittens, and a cozy wool beanie. Which board does this outfit belong on? Point, tap, or say one word to answer.",
-    "Look at a picture of a thick quilted coat, fleece mittens, and a cozy wool beanie. Which board does this outfit belong on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, look at a picture of a thick quilted coat, fleece mittens, and a cozy wool beanie. Which board does this outfit belong on? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-independent", title: "Dressed for hot or cold places: your turn",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort"],
@@ -404,10 +353,8 @@ const activities: Activity[] = [
   }, [
     "A house in a hot, sunny desert has thick earthen walls and small shaded windows. Why is this house built that way? Take your time; one step at a time with read-aloud available.",
     "A house in a hot, sunny desert has thick earthen walls and small shaded windows. Why is this house built that way? Point, tap, or say one word to answer.",
-    "A house in a hot, sunny desert has thick earthen walls and small shaded windows. Why is this house built that way? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, a house in a hot, sunny desert has thick earthen walls and small shaded windows. Why is this house built that way? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-match", title: "Dressed for hot or cold places: sort and match",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort"],
@@ -421,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Sort each clothing or house card onto the Hot Place board or the Cold Place board. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each clothing or house card onto the Hot Place board or the Cold Place board. Point, tap, or slide each card to its partner.",
-    "Sort each clothing or house card onto the Hot Place board or the Cold Place board. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, sort each clothing or house card onto the Hot Place board or the Cold Place board. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-check", title: "Dressed for hot or cold places: quick check",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort","rubric-cards"],
@@ -433,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "You are packing a small suitcase for a pretend trip to a snowy mountain town where icicles hang from every roof. What should you pack first? Take your time; one step at a time with read-aloud available.",
     "You are packing a small suitcase for a pretend trip to a snowy mountain town where icicles hang from every roof. What should you pack first? Point, tap, or say one word to answer.",
-    "You are packing a small suitcase for a pretend trip to a snowy mountain town where icicles hang from every roof. What should you pack first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, you are packing a small suitcase for a pretend trip to a snowy mountain town where icicles hang from every roof. What should you pack first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-reteach", title: "Dressed for hot or cold places: another way in",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort","steps"],
@@ -444,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Imagine stepping outside your front door and feeling the air on your cheeks. If the air feels hot like a bright July afternoon, your body wants shade, breeze, and light clothes—so match airy clothes and shady houses to hot places. If the air feels frosty and you can see your breath, your body wants cozy layers that trap warmth—so match thick coats, mittens, and tightly sealed cabins to cold places. One step at a time: we look at one example first, then review the key idea together.",
     "Imagine stepping outside your front door and feeling the air on your cheeks. If the air feels hot like a bright July afternoon, your body wants shade, breeze, and light clothes—so match airy clothes and shady houses to hot places. If the air feels frosty and you can see your breath, your body wants cozy layers that trap warmth—so match thick coats, mittens, and tightly sealed cabins to cold places. Watch and listen; tap, point, or say one word when ready.",
-    "Imagine stepping outside your front door and feeling the air on your cheeks. If the air feels hot like a bright July afternoon, your body wants shade, breeze, and light clothes—so match airy clothes and shady houses to hot places. If the air feels frosty and you can see your breath, your body wants cozy layers that trap warmth—so match thick coats, mittens, and tightly sealed cabins to cold places. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real clothing and house picture cards and hot-place and cold-place boards mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine stepping outside your front door and feeling the air on your cheeks. If the air feels hot like a bright July afternoon, your body wants shade, breeze, and light clothes—so match airy clothes and shady houses to hot places. If the air feels frosty and you can see your breath, your body wants cozy layers that trap warmth—so match thick coats, mittens, and tightly sealed cabins to cold places.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-transfer", title: "Dressed for hot or cold places: pretend suitcase packing",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -457,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Your pen pal invites you to visit a warm, sunny island where palms sway and thermometers stay high all week. Which items fit your suitcase best? Take your time; one step at a time with read-aloud available.",
     "Your pen pal invites you to visit a warm, sunny island where palms sway and thermometers stay high all week. Which items fit your suitcase best? Point, tap, or say one word to answer.",
-    "Your pen pal invites you to visit a warm, sunny island where palms sway and thermometers stay high all week. Which items fit your suitcase best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, your pen pal invites you to visit a warm, sunny island where palms sway and thermometers stay high all week. Which items fit your suitcase best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-hot-cold-places-sort-show", title: "Dressed for hot or cold places: show what you know",
     skillId: S_aivoSocialStudies1HotColdPlacesSort, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-hot-cold-places-sort","rubric-cards","help-cards"],
@@ -470,10 +409,8 @@ const activities: Activity[] = [
   }, [
     "Look at two house cards: House A has a steep roof built to shed heavy snow and double-pane windows; House B has tall breezy shutters and an open shaded veranda. Which match is accurate? Take your time; one step at a time with read-aloud available.",
     "Look at two house cards: House A has a steep roof built to shed heavy snow and double-pane windows; House B has tall breezy shutters and an open shaded veranda. Which match is accurate? Point, tap, or say one word to answer.",
-    "Look at two house cards: House A has a steep roof built to shed heavy snow and double-pane windows; House B has tall breezy shutters and an open shaded veranda. Which match is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real clothing and house picture cards and hot-place and cold-place boards on the table, look at two house cards: House A has a steep roof built to shed heavy snow and double-pane windows; House B has tall breezy shutters and an open shaded veranda. Which match is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-instruction", title: "Read the map key: watch and learn",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols","steps"],
@@ -482,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "A map is a bird's-eye drawing of a real place, and it uses tiny pictures called symbols instead of giant photos. So everyone knows what each tiny symbol stands for, a map includes a special box called a map key (or legend). On our Neighborhood Map Key, an open book stands for the school, a green tree stands for the park, and a red cross stands for the hospital. Whenever you spot an unfamiliar symbol on a map, point right to the map key to decode it! One step at a time: we look at one example first, then review the key idea together.",
     "A map is a bird's-eye drawing of a real place, and it uses tiny pictures called symbols instead of giant photos. So everyone knows what each tiny symbol stands for, a map includes a special box called a map key (or legend). On our Neighborhood Map Key, an open book stands for the school, a green tree stands for the park, and a red cross stands for the hospital. Whenever you spot an unfamiliar symbol on a map, point right to the map key to decode it! Watch and listen; tap, point, or say one word when ready.",
-    "A map is a bird's-eye drawing of a real place, and it uses tiny pictures called symbols instead of giant photos. So everyone knows what each tiny symbol stands for, a map includes a special box called a map key (or legend). On our Neighborhood Map Key, an open book stands for the school, a green tree stands for the park, and a red cross stands for the hospital. Whenever you spot an unfamiliar symbol on a map, point right to the map key to decode it! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood map sheets, a simple map key card, and real-place photo cards mirroring the board while reading aloud one step at a time; no response required yet. Say: A map is a bird's-eye drawing of a real place, and it uses tiny pictures called symbols instead of giant photos. So everyone knows what each tiny symbol stands for, a map includes a special box called a map key (or legend). On our Neighborhood Map Key, an open book stands for the school, a green tree stands for the park, and a red cross stands for the hospital. Whenever you spot an unfamiliar symbol on a map, point right to the map key to decode it!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-guided", title: "Read the map key: try it together",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols","steps"],
@@ -495,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Neighborhood Map Key. You spot a green tree symbol next to Oak Street on the map. Which real place photo matches that symbol? Take your time; one step at a time with read-aloud available.",
     "Look at the Neighborhood Map Key. You spot a green tree symbol next to Oak Street on the map. Which real place photo matches that symbol? Point, tap, or say one word to answer.",
-    "Look at the Neighborhood Map Key. You spot a green tree symbol next to Oak Street on the map. Which real place photo matches that symbol? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, look at the Neighborhood Map Key. You spot a green tree symbol next to Oak Street on the map. Which real place photo matches that symbol? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-independent", title: "Read the map key: your turn",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols"],
@@ -508,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Your friend sees a tiny red cross symbol on the corner of Maple Avenue and asks what building is there. Using the map key, what real place does it show? Take your time; one step at a time with read-aloud available.",
     "Your friend sees a tiny red cross symbol on the corner of Maple Avenue and asks what building is there. Using the map key, what real place does it show? Point, tap, or say one word to answer.",
-    "Your friend sees a tiny red cross symbol on the corner of Maple Avenue and asks what building is there. Using the map key, what real place does it show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, your friend sees a tiny red cross symbol on the corner of Maple Avenue and asks what building is there. Using the map key, what real place does it show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-match", title: "Read the map key: sort and match",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols"],
@@ -526,10 +457,8 @@ const activities: Activity[] = [
   }, [
     "Use the Neighborhood Map Key to match each map symbol to the real place it represents. Match one pair at a time; I can read each card aloud as often as you need.",
     "Use the Neighborhood Map Key to match each map symbol to the real place it represents. Point, tap, or slide each card to its partner.",
-    "Use the Neighborhood Map Key to match each map symbol to the real place it represents. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, use the Neighborhood Map Key to match each map symbol to the real place it represents. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-check", title: "Read the map key: quick check",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols","rubric-cards"],
@@ -539,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "You open a brand-new zoo map and see a small paw-print symbol you have never seen before. Where on the map should you look to find out what it means? Take your time; one step at a time with read-aloud available.",
     "You open a brand-new zoo map and see a small paw-print symbol you have never seen before. Where on the map should you look to find out what it means? Point, tap, or say one word to answer.",
-    "You open a brand-new zoo map and see a small paw-print symbol you have never seen before. Where on the map should you look to find out what it means? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, you open a brand-new zoo map and see a small paw-print symbol you have never seen before. Where on the map should you look to find out what it means? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-reteach", title: "Read the map key: another way in",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols","steps"],
@@ -551,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "Think of a map key just like the secret decoder box on a treasure map. First, put your finger on the symbol sitting on the map road. Next, slide your eyes straight into the Map Key box until you spot that exact same tiny picture. Read or listen to the word right next to it—that word unlocks the real place hiding behind the symbol! One step at a time: we look at one example first, then review the key idea together.",
     "Think of a map key just like the secret decoder box on a treasure map. First, put your finger on the symbol sitting on the map road. Next, slide your eyes straight into the Map Key box until you spot that exact same tiny picture. Read or listen to the word right next to it—that word unlocks the real place hiding behind the symbol! Watch and listen; tap, point, or say one word when ready.",
-    "Think of a map key just like the secret decoder box on a treasure map. First, put your finger on the symbol sitting on the map road. Next, slide your eyes straight into the Map Key box until you spot that exact same tiny picture. Read or listen to the word right next to it—that word unlocks the real place hiding behind the symbol! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood map sheets, a simple map key card, and real-place photo cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a map key just like the secret decoder box on a treasure map. First, put your finger on the symbol sitting on the map road. Next, slide your eyes straight into the Map Key box until you spot that exact same tiny picture. Read or listen to the word right next to it—that word unlocks the real place hiding behind the symbol!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-transfer", title: "Read the map key: state park trail map",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -565,10 +490,8 @@ const activities: Activity[] = [
   }, [
     "At a nature center, a trail map shows a tiny picnic-table picture beside the lake. How can your family check for sure whether a lunch area is there? Take your time; one step at a time with read-aloud available.",
     "At a nature center, a trail map shows a tiny picnic-table picture beside the lake. How can your family check for sure whether a lunch area is there? Point, tap, or say one word to answer.",
-    "At a nature center, a trail map shows a tiny picnic-table picture beside the lake. How can your family check for sure whether a lunch area is there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, at a nature center, a trail map shows a tiny picnic-table picture beside the lake. How can your family check for sure whether a lunch area is there? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-map-key-symbols-show", title: "Read the map key: show what you know",
     skillId: S_aivoSocialStudies1MapKeySymbols, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-map-key-symbols","rubric-cards","help-cards"],
@@ -579,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Using the Neighborhood Map Key, you find an open book symbol across from a blue envelope symbol. Which two real places sit across the street from each other? Take your time; one step at a time with read-aloud available.",
     "Using the Neighborhood Map Key, you find an open book symbol across from a blue envelope symbol. Which two real places sit across the street from each other? Point, tap, or say one word to answer.",
-    "Using the Neighborhood Map Key, you find an open book symbol across from a blue envelope symbol. Which two real places sit across the street from each other? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood map sheets, a simple map key card, and real-place photo cards on the table, using the Neighborhood Map Key, you find an open book symbol across from a blue envelope symbol. Which two real places sit across the street from each other? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-instruction", title: "Safe rules and fair rules: watch and learn",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons","steps"],
@@ -590,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "Rules are not made just to boss people around; every good rule has a helpful reason behind it. Many rules keep our bodies safe from getting hurt, like buckling a seatbelt or walking near a wet floor. Other rules keep things fair so everyone gets a turn and has a chance to join in, like lining up without cutting or sharing blocks. When you hear a rule, ask yourself: does this protect our bodies, or does it make sure everyone is treated evenly? One step at a time: we look at one example first, then review the key idea together.",
     "Rules are not made just to boss people around; every good rule has a helpful reason behind it. Many rules keep our bodies safe from getting hurt, like buckling a seatbelt or walking near a wet floor. Other rules keep things fair so everyone gets a turn and has a chance to join in, like lining up without cutting or sharing blocks. When you hear a rule, ask yourself: does this protect our bodies, or does it make sure everyone is treated evenly? Watch and listen; tap, point, or say one word when ready.",
-    "Rules are not made just to boss people around; every good rule has a helpful reason behind it. Many rules keep our bodies safe from getting hurt, like buckling a seatbelt or walking near a wet floor. Other rules keep things fair so everyone gets a turn and has a chance to join in, like lining up without cutting or sharing blocks. When you hear a rule, ask yourself: does this protect our bodies, or does it make sure everyone is treated evenly? Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Rules are not made just to boss people around; every good rule has a helpful reason behind it. Many rules keep our bodies safe from getting hurt, like buckling a seatbelt or walking near a wet floor. Other rules keep things fair so everyone gets a turn and has a chance to join in, like lining up without cutting or sharing blocks. When you hear a rule, ask yourself: does this protect our bodies, or does it make sure everyone is treated evenly?",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-guided", title: "Safe rules and fair rules: try it together",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons","steps"],
@@ -602,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Listen to this rule: wear a snug helmet every time you ride a bike or scooter. Which reason explains why this rule exists? Take your time; one step at a time with read-aloud available.",
     "Listen to this rule: wear a snug helmet every time you ride a bike or scooter. Which reason explains why this rule exists? Point, tap, or say one word to answer.",
-    "Listen to this rule: wear a snug helmet every time you ride a bike or scooter. Which reason explains why this rule exists? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, listen to this rule: wear a snug helmet every time you ride a bike or scooter. Which reason explains why this rule exists? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-independent", title: "Safe rules and fair rules: your turn",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons"],
@@ -614,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "At the art table, the class rule says every student gets one turn with the gold glitter glue before anyone takes a second turn. Why do we have this rule? Take your time; one step at a time with read-aloud available.",
     "At the art table, the class rule says every student gets one turn with the gold glitter glue before anyone takes a second turn. Why do we have this rule? Point, tap, or say one word to answer.",
-    "At the art table, the class rule says every student gets one turn with the gold glitter glue before anyone takes a second turn. Why do we have this rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, at the art table, the class rule says every student gets one turn with the gold glitter glue before anyone takes a second turn. Why do we have this rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-match", title: "Safe rules and fair rules: sort and match",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons"],
@@ -631,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Sort each familiar rule card by whether its main job is keeping people safe or keeping things fair. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each familiar rule card by whether its main job is keeping people safe or keeping things fair. Point, tap, or slide each card to its partner.",
-    "Sort each familiar rule card by whether its main job is keeping people safe or keeping things fair. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, sort each familiar rule card by whether its main job is keeping people safe or keeping things fair. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-check", title: "Safe rules and fair rules: quick check",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons","rubric-cards"],
@@ -643,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "A swimming pool posts a bright blue sign that reads: Walk slowly on the wet tile deck. What is the main reason for that sign? Take your time; one step at a time with read-aloud available.",
     "A swimming pool posts a bright blue sign that reads: Walk slowly on the wet tile deck. What is the main reason for that sign? Point, tap, or say one word to answer.",
-    "A swimming pool posts a bright blue sign that reads: Walk slowly on the wet tile deck. What is the main reason for that sign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, a swimming pool posts a bright blue sign that reads: Walk slowly on the wet tile deck. What is the main reason for that sign? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-reteach", title: "Safe rules and fair rules: another way in",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons","steps"],
@@ -654,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Let us sort rule reasons using two simple hand clues. Tap your shoulder gently for safe rules: those rules stop bumps, scrapes, falls, or burns. Hold both palms out level like a balance scale for fair rules: those rules make sure everyone gets a turn, a voice, or a share. Try testing any new rule with those two questions: does it stop an injury, or does it balance turns for the group? One step at a time: we look at one example first, then review the key idea together.",
     "Let us sort rule reasons using two simple hand clues. Tap your shoulder gently for safe rules: those rules stop bumps, scrapes, falls, or burns. Hold both palms out level like a balance scale for fair rules: those rules make sure everyone gets a turn, a voice, or a share. Try testing any new rule with those two questions: does it stop an injury, or does it balance turns for the group? Watch and listen; tap, point, or say one word when ready.",
-    "Let us sort rule reasons using two simple hand clues. Tap your shoulder gently for safe rules: those rules stop bumps, scrapes, falls, or burns. Hold both palms out level like a balance scale for fair rules: those rules make sure everyone gets a turn, a voice, or a share. Try testing any new rule with those two questions: does it stop an injury, or does it balance turns for the group? Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us sort rule reasons using two simple hand clues. Tap your shoulder gently for safe rules: those rules stop bumps, scrapes, falls, or burns. Hold both palms out level like a balance scale for fair rules: those rules make sure everyone gets a turn, a voice, or a share. Try testing any new rule with those two questions: does it stop an injury, or does it balance turns for the group?",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-transfer", title: "Safe rules and fair rules: family board game",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -667,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Before starting a board game at home, your family agrees that the youngest player rolls first and then turns go around the circle. Which reason fits this house rule? Take your time; one step at a time with read-aloud available.",
     "Before starting a board game at home, your family agrees that the youngest player rolls first and then turns go around the circle. Which reason fits this house rule? Point, tap, or say one word to answer.",
-    "Before starting a board game at home, your family agrees that the youngest player rolls first and then turns go around the circle. Which reason fits this house rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, before starting a board game at home, your family agrees that the youngest player rolls first and then turns go around the circle. Which reason fits this house rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-match-rule-reasons-show", title: "Safe rules and fair rules: show what you know",
     skillId: S_aivoSocialStudies1MatchRuleReasons, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-match-rule-reasons","rubric-cards","help-cards"],
@@ -680,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher shares a new hallway rule: keep both feet on the floor while climbing down the bus steps. Why did the school make this rule? Take your time; one step at a time with read-aloud available.",
     "Your teacher shares a new hallway rule: keep both feet on the floor while climbing down the bus steps. Why did the school make this rule? Point, tap, or say one word to answer.",
-    "Your teacher shares a new hallway rule: keep both feet on the floor while climbing down the bus steps. Why did the school make this rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom rule cards and keeps-us-safe or keeps-things-fair sorting mats on the table, your teacher shares a new hallway rule: keep both feet on the floor while climbing down the bus steps. Why did the school make this rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-instruction", title: "My places on a map: watch and learn",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-my-places-map","steps"],
@@ -691,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "You can build your own neighborhood map to show the important places in your daily life! First, put a home symbol where you live and a school symbol where you learn. Next, add one more familiar spot you know well, like the corner grocery store, a cousin's apartment, or the neighborhood library. Once all three markers are on the map, you can compare the spaces between them to see which two places sit closest together and which sit farthest apart. One step at a time: we look at one example first, then review the key idea together.",
     "You can build your own neighborhood map to show the important places in your daily life! First, put a home symbol where you live and a school symbol where you learn. Next, add one more familiar spot you know well, like the corner grocery store, a cousin's apartment, or the neighborhood library. Once all three markers are on the map, you can compare the spaces between them to see which two places sit closest together and which sit farthest apart. Watch and listen; tap, point, or say one word when ready.",
-    "You can build your own neighborhood map to show the important places in your daily life! First, put a home symbol where you live and a school symbol where you learn. Next, add one more familiar spot you know well, like the corner grocery store, a cousin's apartment, or the neighborhood library. Once all three markers are on the map, you can compare the spaces between them to see which two places sit closest together and which sit farthest apart. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real blank neighborhood map mats and home, school, and favorite-place sticker markers mirroring the board while reading aloud one step at a time; no response required yet. Say: You can build your own neighborhood map to show the important places in your daily life! First, put a home symbol where you live and a school symbol where you learn. Next, add one more familiar spot you know well, like the corner grocery store, a cousin's apartment, or the neighborhood library. Once all three markers are on the map, you can compare the spaces between them to see which two places sit closest together and which sit farthest apart.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-guided", title: "My places on a map: try it together",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-my-places-map","steps"],
@@ -703,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "On Maya's neighborhood map, Home is on the top block, the Library is one tiny block next to Home, and School is four blocks away at the bottom. Which two marked places are closest together? Take your time; one step at a time with read-aloud available.",
     "On Maya's neighborhood map, Home is on the top block, the Library is one tiny block next to Home, and School is four blocks away at the bottom. Which two marked places are closest together? Point, tap, or say one word to answer.",
-    "On Maya's neighborhood map, Home is on the top block, the Library is one tiny block next to Home, and School is four blocks away at the bottom. Which two marked places are closest together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, on Maya's neighborhood map, Home is on the top block, the Library is one tiny block next to Home, and School is four blocks away at the bottom. Which two marked places are closest together? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-independent", title: "My places on a map: your turn",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-my-places-map"],
@@ -715,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Devon wants to finish marking his three important places on his neighborhood map. He already placed his home and his school. Which marker completes his map? Take your time; one step at a time with read-aloud available.",
     "Devon wants to finish marking his three important places on his neighborhood map. He already placed his home and his school. Which marker completes his map? Point, tap, or say one word to answer.",
-    "Devon wants to finish marking his three important places on his neighborhood map. He already placed his home and his school. Which marker completes his map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, devon wants to finish marking his three important places on his neighborhood map. He already placed his home and his school. Which marker completes his map? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-match", title: "My places on a map: sort and match",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-my-places-map"],
@@ -732,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Match each neighborhood marker you place on your personal map to what it shows. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each neighborhood marker you place on your personal map to what it shows. Point, tap, or slide each card to its partner.",
-    "Match each neighborhood marker you place on your personal map to what it shows. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, match each neighborhood marker you place on your personal map to what it shows. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-check", title: "My places on a map: quick check",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-my-places-map","rubric-cards"],
@@ -744,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Look at Leo's finished neighborhood map: School is right across the street from the Bakery, while Home is three blocks up the hill. Which two places are closest to each other? Take your time; one step at a time with read-aloud available.",
     "Look at Leo's finished neighborhood map: School is right across the street from the Bakery, while Home is three blocks up the hill. Which two places are closest to each other? Point, tap, or say one word to answer.",
-    "Look at Leo's finished neighborhood map: School is right across the street from the Bakery, while Home is three blocks up the hill. Which two places are closest to each other? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, look at Leo's finished neighborhood map: School is right across the street from the Bakery, while Home is three blocks up the hill. Which two places are closest to each other? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-reteach", title: "My places on a map: another way in",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-my-places-map","steps"],
@@ -755,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Let us use your thumb or a yarn piece to measure closeness on your neighborhood map. Place one sticker for Home, one for School, and one for a familiar neighborhood spot like the park or store. Stretch a short string from Home to School, then from School to the park. Whichever string piece is shorter shows the two places that sit closest together in your neighborhood! One step at a time: we look at one example first, then review the key idea together.",
     "Let us use your thumb or a yarn piece to measure closeness on your neighborhood map. Place one sticker for Home, one for School, and one for a familiar neighborhood spot like the park or store. Stretch a short string from Home to School, then from School to the park. Whichever string piece is shorter shows the two places that sit closest together in your neighborhood! Watch and listen; tap, point, or say one word when ready.",
-    "Let us use your thumb or a yarn piece to measure closeness on your neighborhood map. Place one sticker for Home, one for School, and one for a familiar neighborhood spot like the park or store. Stretch a short string from Home to School, then from School to the park. Whichever string piece is shorter shows the two places that sit closest together in your neighborhood! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real blank neighborhood map mats and home, school, and favorite-place sticker markers mirroring the board while reading aloud one step at a time; no response required yet. Say: Let us use your thumb or a yarn piece to measure closeness on your neighborhood map. Place one sticker for Home, one for School, and one for a familiar neighborhood spot like the park or store. Stretch a short string from Home to School, then from School to the park. Whichever string piece is shorter shows the two places that sit closest together in your neighborhood!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-transfer", title: "My places on a map: after-school walk",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -768,10 +661,8 @@ const activities: Activity[] = [
   }, [
     "On a neighborhood map taped to the fridge, your Home marker sits right beside the Bus Stop, and the Soccer Field sits five blocks east. Which walk takes fewer steps? Take your time; one step at a time with read-aloud available.",
     "On a neighborhood map taped to the fridge, your Home marker sits right beside the Bus Stop, and the Soccer Field sits five blocks east. Which walk takes fewer steps? Point, tap, or say one word to answer.",
-    "On a neighborhood map taped to the fridge, your Home marker sits right beside the Bus Stop, and the Soccer Field sits five blocks east. Which walk takes fewer steps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, on a neighborhood map taped to the fridge, your Home marker sits right beside the Bus Stop, and the Soccer Field sits five blocks east. Which walk takes fewer steps? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-my-places-map-show", title: "My places on a map: show what you know",
     skillId: S_aivoSocialStudies1MyPlacesMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-my-places-map","rubric-cards","help-cards"],
@@ -781,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "A student marks Home at the corner of Elm Street, the Grocery Store one block west of Home, and School five blocks east of Home. Which statement matches the student's map? Take your time; one step at a time with read-aloud available.",
     "A student marks Home at the corner of Elm Street, the Grocery Store one block west of Home, and School five blocks east of Home. Which statement matches the student's map? Point, tap, or say one word to answer.",
-    "A student marks Home at the corner of Elm Street, the Grocery Store one block west of Home, and School five blocks east of Home. Which statement matches the student's map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real blank neighborhood map mats and home, school, and favorite-place sticker markers on the table, a student marks Home at the corner of Elm Street, the Grocery Store one block west of Home, and School five blocks east of Home. Which statement matches the student's map? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-instruction", title: "Needs before wants: watch and learn",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping","steps"],
@@ -792,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "When families shop with a budget, smart planners buy needs before wants. A need is something our bodies must have to stay healthy and safe, like nutritious food, clean water, warm clothes, and shelter. A want is something fun or nice to have that we can live without for now, like stickers, toy robots, or candy. With a 5-token budget, put every need into your basket first—if your tokens run out, the want stays on the shelf! One step at a time: we look at one example first, then review the key idea together.",
     "When families shop with a budget, smart planners buy needs before wants. A need is something our bodies must have to stay healthy and safe, like nutritious food, clean water, warm clothes, and shelter. A want is something fun or nice to have that we can live without for now, like stickers, toy robots, or candy. With a 5-token budget, put every need into your basket first—if your tokens run out, the want stays on the shelf! Watch and listen; tap, point, or say one word when ready.",
-    "When families shop with a budget, smart planners buy needs before wants. A need is something our bodies must have to stay healthy and safe, like nutritious food, clean water, warm clothes, and shelter. A want is something fun or nice to have that we can live without for now, like stickers, toy robots, or candy. With a 5-token budget, put every need into your basket first—if your tokens run out, the want stays on the shelf! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five play tokens, a shopping list board, and priced need and want picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When families shop with a budget, smart planners buy needs before wants. A need is something our bodies must have to stay healthy and safe, like nutritious food, clean water, warm clothes, and shelter. A want is something fun or nice to have that we can live without for now, like stickers, toy robots, or candy. With a 5-token budget, put every need into your basket first—if your tokens run out, the want stays on the shelf!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-guided", title: "Needs before wants: try it together",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping","steps"],
@@ -804,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "You have 5 tokens. Your picture list shows Warm Socks (need, 2 tokens), Apples (need, 2 tokens), and a Toy Robot (want, 3 tokens). Which items must go into your basket first? Take your time; one step at a time with read-aloud available.",
     "You have 5 tokens. Your picture list shows Warm Socks (need, 2 tokens), Apples (need, 2 tokens), and a Toy Robot (want, 3 tokens). Which items must go into your basket first? Point, tap, or say one word to answer.",
-    "You have 5 tokens. Your picture list shows Warm Socks (need, 2 tokens), Apples (need, 2 tokens), and a Toy Robot (want, 3 tokens). Which items must go into your basket first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, you have 5 tokens. Your picture list shows Warm Socks (need, 2 tokens), Apples (need, 2 tokens), and a Toy Robot (want, 3 tokens). Which items must go into your basket first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-independent", title: "Needs before wants: your turn",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping"],
@@ -816,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "You hold 5 tokens to shop from this list: Winter Coat (need, 3 tokens), Bread Loaf (need, 2 tokens), and Party Balloon (want, 1 token). After buying every need first, which item is left behind? Take your time; one step at a time with read-aloud available.",
     "You hold 5 tokens to shop from this list: Winter Coat (need, 3 tokens), Bread Loaf (need, 2 tokens), and Party Balloon (want, 1 token). After buying every need first, which item is left behind? Point, tap, or say one word to answer.",
-    "You hold 5 tokens to shop from this list: Winter Coat (need, 3 tokens), Bread Loaf (need, 2 tokens), and Party Balloon (want, 1 token). After buying every need first, which item is left behind? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, you hold 5 tokens to shop from this list: Winter Coat (need, 3 tokens), Bread Loaf (need, 2 tokens), and Party Balloon (want, 1 token). After buying every need first, which item is left behind? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-match", title: "Needs before wants: sort and match",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping"],
@@ -833,10 +716,8 @@ const activities: Activity[] = [
   }, [
     "Sort each picture shopping card into Needs (buy first) or Wants (buy only if extra tokens remain). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each picture shopping card into Needs (buy first) or Wants (buy only if extra tokens remain). Point, tap, or slide each card to its partner.",
-    "Sort each picture shopping card into Needs (buy first) or Wants (buy only if extra tokens remain). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, sort each picture shopping card into Needs (buy first) or Wants (buy only if extra tokens remain). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-check", title: "Needs before wants: quick check",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping","rubric-cards"],
@@ -845,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "With 5 tokens, Maya sees Water Bottle (need, 2 tokens), Sturdy Shoes (need, 3 tokens), and Glitter Slime (want, 2 tokens). Which shopping plan follows needs-before-wants inside 5 tokens? Take your time; one step at a time with read-aloud available.",
     "With 5 tokens, Maya sees Water Bottle (need, 2 tokens), Sturdy Shoes (need, 3 tokens), and Glitter Slime (want, 2 tokens). Which shopping plan follows needs-before-wants inside 5 tokens? Point, tap, or say one word to answer.",
-    "With 5 tokens, Maya sees Water Bottle (need, 2 tokens), Sturdy Shoes (need, 3 tokens), and Glitter Slime (want, 2 tokens). Which shopping plan follows needs-before-wants inside 5 tokens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, with 5 tokens, Maya sees Water Bottle (need, 2 tokens), Sturdy Shoes (need, 3 tokens), and Glitter Slime (want, 2 tokens). Which shopping plan follows needs-before-wants inside 5 tokens? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-reteach", title: "Needs before wants: another way in",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping","steps"],
@@ -856,10 +735,8 @@ const activities: Activity[] = [
   }, [
     "Use a simple two-tray trick with your 5 tokens. Put a green heart mat on the left for Needs and a yellow star mat on the right for Wants. Slide all the need cards onto the green mat first and count tokens onto each need until every need is paid for. Only if tokens are still left in your hand can you look at the yellow star mat—if your hand is empty, point to the want waiting on the star mat. One step at a time: we look at one example first, then review the key idea together.",
     "Use a simple two-tray trick with your 5 tokens. Put a green heart mat on the left for Needs and a yellow star mat on the right for Wants. Slide all the need cards onto the green mat first and count tokens onto each need until every need is paid for. Only if tokens are still left in your hand can you look at the yellow star mat—if your hand is empty, point to the want waiting on the star mat. Watch and listen; tap, point, or say one word when ready.",
-    "Use a simple two-tray trick with your 5 tokens. Put a green heart mat on the left for Needs and a yellow star mat on the right for Wants. Slide all the need cards onto the green mat first and count tokens onto each need until every need is paid for. Only if tokens are still left in your hand can you look at the yellow star mat—if your hand is empty, point to the want waiting on the star mat. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five play tokens, a shopping list board, and priced need and want picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Use a simple two-tray trick with your 5 tokens. Put a green heart mat on the left for Needs and a yellow star mat on the right for Wants. Slide all the need cards onto the green mat first and count tokens onto each need until every need is paid for. Only if tokens are still left in your hand can you look at the yellow star mat—if your hand is empty, point to the want waiting on the star mat.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-transfer", title: "Needs before wants: neighborhood grocery aisle",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -869,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "At the corner store with 5 tokens, your list has Milk (need, 2), Soup Can (need, 2), Soap Bar (need, 1), and Gummy Bears (want, 1). Which item stays on the shelf when your tokens run out? Take your time; one step at a time with read-aloud available.",
     "At the corner store with 5 tokens, your list has Milk (need, 2), Soup Can (need, 2), Soap Bar (need, 1), and Gummy Bears (want, 1). Which item stays on the shelf when your tokens run out? Point, tap, or say one word to answer.",
-    "At the corner store with 5 tokens, your list has Milk (need, 2), Soup Can (need, 2), Soap Bar (need, 1), and Gummy Bears (want, 1). Which item stays on the shelf when your tokens run out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, at the corner store with 5 tokens, your list has Milk (need, 2), Soup Can (need, 2), Soap Bar (need, 1), and Gummy Bears (want, 1). Which item stays on the shelf when your tokens run out? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-needs-first-shopping-show", title: "Needs before wants: show what you know",
     skillId: S_aivoSocialStudies1NeedsFirstShopping, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-needs-first-shopping","rubric-cards","help-cards"],
@@ -882,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "You have 5 tokens for these four cards: Rain Boots (need, 2), Rice Bag (need, 2), Bandages (need, 1), and Toy Drum (want, 2). Which basket buys all needs within 5 tokens and points to the want left behind? Take your time; one step at a time with read-aloud available.",
     "You have 5 tokens for these four cards: Rain Boots (need, 2), Rice Bag (need, 2), Bandages (need, 1), and Toy Drum (want, 2). Which basket buys all needs within 5 tokens and points to the want left behind? Point, tap, or say one word to answer.",
-    "You have 5 tokens for these four cards: Rain Boots (need, 2), Rice Bag (need, 2), Bandages (need, 1), and Toy Drum (want, 2). Which basket buys all needs within 5 tokens and points to the want left behind? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five play tokens, a shopping list board, and priced need and want picture cards on the table, you have 5 tokens for these four cards: Rain Boots (need, 2), Rice Bag (need, 2), Bandages (need, 1), and Toy Drum (want, 2). Which basket buys all needs within 5 tokens and points to the want left behind? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-instruction", title: "My own timeline: watch and learn",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three","steps"],
@@ -893,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "A timeline is a straight line that shows events in the exact order they happened, from earliest on the left to latest on the right. You can build a personal timeline of your own life using three dated photos or drawings—for example, being born in 2019, learning to ride a tricycle in 2022, and starting first grade in 2025. The smallest year or youngest age always goes first on the left, and the newest date goes last on the right! One step at a time: we look at one example first, then review the key idea together.",
     "A timeline is a straight line that shows events in the exact order they happened, from earliest on the left to latest on the right. You can build a personal timeline of your own life using three dated photos or drawings—for example, being born in 2019, learning to ride a tricycle in 2022, and starting first grade in 2025. The smallest year or youngest age always goes first on the left, and the newest date goes last on the right! Watch and listen; tap, point, or say one word when ready.",
-    "A timeline is a straight line that shows events in the exact order they happened, from earliest on the left to latest on the right. You can build a personal timeline of your own life using three dated photos or drawings—for example, being born in 2019, learning to ride a tricycle in 2022, and starting first grade in 2025. The smallest year or youngest age always goes first on the left, and the newest date goes last on the right! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-slot timeline strips, dated photo or drawing cards, and date labels mirroring the board while reading aloud one step at a time; no response required yet. Say: A timeline is a straight line that shows events in the exact order they happened, from earliest on the left to latest on the right. You can build a personal timeline of your own life using three dated photos or drawings—for example, being born in 2019, learning to ride a tricycle in 2022, and starting first grade in 2025. The smallest year or youngest age always goes first on the left, and the newest date goes last on the right!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-guided", title: "My own timeline: try it together",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three","steps"],
@@ -905,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Noah has three dated drawing cards for his personal timeline: 2020 (first baby step), 2023 (started preschool), and 2026 (joined first grade). Which card goes in the middle spot? Take your time; one step at a time with read-aloud available.",
     "Noah has three dated drawing cards for his personal timeline: 2020 (first baby step), 2023 (started preschool), and 2026 (joined first grade). Which card goes in the middle spot? Point, tap, or say one word to answer.",
-    "Noah has three dated drawing cards for his personal timeline: 2020 (first baby step), 2023 (started preschool), and 2026 (joined first grade). Which card goes in the middle spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, noah has three dated drawing cards for his personal timeline: 2020 (first baby step), 2023 (started preschool), and 2026 (joined first grade). Which card goes in the middle spot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-independent", title: "My own timeline: your turn",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three"],
@@ -917,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Sofia builds a timeline with three dated photos: Age 1 (2021, blew out one candle), Age 4 (2024, lost a first mitten at the zoo), and Age 6 (2026, learned to tie shoes). Which event is the earliest? Take your time; one step at a time with read-aloud available.",
     "Sofia builds a timeline with three dated photos: Age 1 (2021, blew out one candle), Age 4 (2024, lost a first mitten at the zoo), and Age 6 (2026, learned to tie shoes). Which event is the earliest? Point, tap, or say one word to answer.",
-    "Sofia builds a timeline with three dated photos: Age 1 (2021, blew out one candle), Age 4 (2024, lost a first mitten at the zoo), and Age 6 (2026, learned to tie shoes). Which event is the earliest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, sofia builds a timeline with three dated photos: Age 1 (2021, blew out one candle), Age 4 (2024, lost a first mitten at the zoo), and Age 6 (2026, learned to tie shoes). Which event is the earliest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-match", title: "My own timeline: sort and match",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three"],
@@ -933,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Place each dated event from Omar's personal timeline into its matching spot from earliest to latest. Match one pair at a time; I can read each card aloud as often as you need.",
     "Place each dated event from Omar's personal timeline into its matching spot from earliest to latest. Point, tap, or slide each card to its partner.",
-    "Place each dated event from Omar's personal timeline into its matching spot from earliest to latest. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, place each dated event from Omar's personal timeline into its matching spot from earliest to latest. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-check", title: "My own timeline: quick check",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three","rubric-cards"],
@@ -945,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "On a finished personal timeline running left to right, the dates read 2020, 2023, and 2026. Which date shows the latest event? Take your time; one step at a time with read-aloud available.",
     "On a finished personal timeline running left to right, the dates read 2020, 2023, and 2026. Which date shows the latest event? Point, tap, or say one word to answer.",
-    "On a finished personal timeline running left to right, the dates read 2020, 2023, and 2026. Which date shows the latest event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, on a finished personal timeline running left to right, the dates read 2020, 2023, and 2026. Which date shows the latest event? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-reteach", title: "My own timeline: another way in",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three","steps"],
@@ -956,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "Think of a personal timeline like growing taller one birthday at a time. When you were a baby, the year number was smaller and you were younger, so that card goes on the left start of the line. As birthdays add up, the year numbers climb higher and move across the line to the right. Check the numbers on the cards: lowest year first, middle year second, highest year last! One step at a time: we look at one example first, then review the key idea together.",
     "Think of a personal timeline like growing taller one birthday at a time. When you were a baby, the year number was smaller and you were younger, so that card goes on the left start of the line. As birthdays add up, the year numbers climb higher and move across the line to the right. Check the numbers on the cards: lowest year first, middle year second, highest year last! Watch and listen; tap, point, or say one word when ready.",
-    "Think of a personal timeline like growing taller one birthday at a time. When you were a baby, the year number was smaller and you were younger, so that card goes on the left start of the line. As birthdays add up, the year numbers climb higher and move across the line to the right. Check the numbers on the cards: lowest year first, middle year second, highest year last! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-slot timeline strips, dated photo or drawing cards, and date labels mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of a personal timeline like growing taller one birthday at a time. When you were a baby, the year number was smaller and you were younger, so that card goes on the left start of the line. As birthdays add up, the year numbers climb higher and move across the line to the right. Check the numbers on the cards: lowest year first, middle year second, highest year last!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-transfer", title: "My own timeline: family photo album",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -969,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "At home, your family pulls out three dated snapshots of your puppy: March 2024 (puppy brought home), September 2024 (puppy learned to sit), and March 2025 (puppy's first birthday cake). Which snapshot goes on the far left? Take your time; one step at a time with read-aloud available.",
     "At home, your family pulls out three dated snapshots of your puppy: March 2024 (puppy brought home), September 2024 (puppy learned to sit), and March 2025 (puppy's first birthday cake). Which snapshot goes on the far left? Point, tap, or say one word to answer.",
-    "At home, your family pulls out three dated snapshots of your puppy: March 2024 (puppy brought home), September 2024 (puppy learned to sit), and March 2025 (puppy's first birthday cake). Which snapshot goes on the far left? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, at home, your family pulls out three dated snapshots of your puppy: March 2024 (puppy brought home), September 2024 (puppy learned to sit), and March 2025 (puppy's first birthday cake). Which snapshot goes on the far left? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-personal-timeline-three-show", title: "My own timeline: show what you know",
     skillId: S_aivoSocialStudies1PersonalTimelineThree, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-personal-timeline-three","rubric-cards","help-cards"],
@@ -982,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "Elena draws three cards for her life timeline: 2025 (learned to swim), 2020 (born in spring), and 2023 (got a library card). Which timeline order goes from earliest to latest? Take your time; one step at a time with read-aloud available.",
     "Elena draws three cards for her life timeline: 2025 (learned to swim), 2020 (born in spring), and 2023 (got a library card). Which timeline order goes from earliest to latest? Point, tap, or say one word to answer.",
-    "Elena draws three cards for her life timeline: 2025 (learned to swim), 2020 (born in spring), and 2023 (got a library card). Which timeline order goes from earliest to latest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-slot timeline strips, dated photo or drawing cards, and date labels on the table, elena draws three cards for her life timeline: 2025 (learned to swim), 2020 (born in spring), and 2023 (got a library card). Which timeline order goes from earliest to latest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-instruction", title: "Makers and users: watch and learn",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag","steps"],
@@ -993,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "Every time something is made and used in a community, two roles are at work: producers and consumers. A producer is a person who grows, builds, cooks, or creates a good or provides a service—like a farmer growing strawberries or a baker frosting a cake. A consumer is a person who buys, eats, wears, or uses that good or service—like a child eating a strawberry muffin or riding the city bus. The same person can be a producer at work and a consumer at dinner! One step at a time: we look at one example first, then review the key idea together.",
     "Every time something is made and used in a community, two roles are at work: producers and consumers. A producer is a person who grows, builds, cooks, or creates a good or provides a service—like a farmer growing strawberries or a baker frosting a cake. A consumer is a person who buys, eats, wears, or uses that good or service—like a child eating a strawberry muffin or riding the city bus. The same person can be a producer at work and a consumer at dinner! Watch and listen; tap, point, or say one word when ready.",
-    "Every time something is made and used in a community, two roles are at work: producers and consumers. A producer is a person who grows, builds, cooks, or creates a good or provides a service—like a farmer growing strawberries or a baker frosting a cake. A consumer is a person who buys, eats, wears, or uses that good or service—like a child eating a strawberry muffin or riding the city bus. The same person can be a producer at work and a consumer at dinner! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real community scene picture cards and producer and consumer label tags mirroring the board while reading aloud one step at a time; no response required yet. Say: Every time something is made and used in a community, two roles are at work: producers and consumers. A producer is a person who grows, builds, cooks, or creates a good or provides a service—like a farmer growing strawberries or a baker frosting a cake. A consumer is a person who buys, eats, wears, or uses that good or service—like a child eating a strawberry muffin or riding the city bus. The same person can be a producer at work and a consumer at dinner!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-guided", title: "Makers and users: try it together",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag","steps"],
@@ -1005,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Look at a bakery scene where a baker pulls warm bagels out of an oven while a neighbor buys two bagels in a paper bag. Who is the producer in this picture? Take your time; one step at a time with read-aloud available.",
     "Look at a bakery scene where a baker pulls warm bagels out of an oven while a neighbor buys two bagels in a paper bag. Who is the producer in this picture? Point, tap, or say one word to answer.",
-    "Look at a bakery scene where a baker pulls warm bagels out of an oven while a neighbor buys two bagels in a paper bag. Who is the producer in this picture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, look at a bakery scene where a baker pulls warm bagels out of an oven while a neighbor buys two bagels in a paper bag. Who is the producer in this picture? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-independent", title: "Makers and users: your turn",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag"],
@@ -1017,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "In a park scene, a child sits on a bench eating a cold mango popsicle purchased from a pushcart. Which label fits the child, and what does the child use? Take your time; one step at a time with read-aloud available.",
     "In a park scene, a child sits on a bench eating a cold mango popsicle purchased from a pushcart. Which label fits the child, and what does the child use? Point, tap, or say one word to answer.",
-    "In a park scene, a child sits on a bench eating a cold mango popsicle purchased from a pushcart. Which label fits the child, and what does the child use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, in a park scene, a child sits on a bench eating a cold mango popsicle purchased from a pushcart. Which label fits the child, and what does the child use? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-match", title: "Makers and users: sort and match",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag"],
@@ -1034,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "Tag each person in the picture scenes as a Producer (making or growing) or a Consumer (buying or using). Match one pair at a time; I can read each card aloud as often as you need.",
     "Tag each person in the picture scenes as a Producer (making or growing) or a Consumer (buying or using). Point, tap, or slide each card to its partner.",
-    "Tag each person in the picture scenes as a Producer (making or growing) or a Consumer (buying or using). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, tag each person in the picture scenes as a Producer (making or growing) or a Consumer (buying or using). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-check", title: "Makers and users: quick check",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag","rubric-cards"],
@@ -1046,10 +895,8 @@ const activities: Activity[] = [
   }, [
     "Look at a picture of a carpenter hammering wooden legs onto a small stool for a school classroom. What makes this carpenter a producer? Take your time; one step at a time with read-aloud available.",
     "Look at a picture of a carpenter hammering wooden legs onto a small stool for a school classroom. What makes this carpenter a producer? Point, tap, or say one word to answer.",
-    "Look at a picture of a carpenter hammering wooden legs onto a small stool for a school classroom. What makes this carpenter a producer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, look at a picture of a carpenter hammering wooden legs onto a small stool for a school classroom. What makes this carpenter a producer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-reteach", title: "Makers and users: another way in",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag","steps"],
@@ -1057,10 +904,8 @@ const activities: Activity[] = [
   }, [
     "Here is a quick two-word trick to remember producer and consumer: makers and users. A producer is a maker—look for hands mixing dough, planting seeds, painting signs, or sewing coats. A consumer is a user—look for someone eating lunch, putting on shoes, playing with a ball, or riding a train. Point to the person in the picture and ask: are they making it, or are they using it? One step at a time: we look at one example first, then review the key idea together.",
     "Here is a quick two-word trick to remember producer and consumer: makers and users. A producer is a maker—look for hands mixing dough, planting seeds, painting signs, or sewing coats. A consumer is a user—look for someone eating lunch, putting on shoes, playing with a ball, or riding a train. Point to the person in the picture and ask: are they making it, or are they using it? Watch and listen; tap, point, or say one word when ready.",
-    "Here is a quick two-word trick to remember producer and consumer: makers and users. A producer is a maker—look for hands mixing dough, planting seeds, painting signs, or sewing coats. A consumer is a user—look for someone eating lunch, putting on shoes, playing with a ball, or riding a train. Point to the person in the picture and ask: are they making it, or are they using it? Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real community scene picture cards and producer and consumer label tags mirroring the board while reading aloud one step at a time; no response required yet. Say: Here is a quick two-word trick to remember producer and consumer: makers and users. A producer is a maker—look for hands mixing dough, planting seeds, painting signs, or sewing coats. A consumer is a user—look for someone eating lunch, putting on shoes, playing with a ball, or riding a train. Point to the person in the picture and ask: are they making it, or are they using it?",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-transfer", title: "Makers and users: farmers market stand",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -1070,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "At a weekend market, an orchard worker fills jars with sweet cider, and your aunt pays for a jar to share at breakfast. Who is the consumer in this scene? Take your time; one step at a time with read-aloud available.",
     "At a weekend market, an orchard worker fills jars with sweet cider, and your aunt pays for a jar to share at breakfast. Who is the consumer in this scene? Point, tap, or say one word to answer.",
-    "At a weekend market, an orchard worker fills jars with sweet cider, and your aunt pays for a jar to share at breakfast. Who is the consumer in this scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, at a weekend market, an orchard worker fills jars with sweet cider, and your aunt pays for a jar to share at breakfast. Who is the consumer in this scene? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-producer-consumer-tag-show", title: "Makers and users: show what you know",
     skillId: S_aivoSocialStudies1ProducerConsumerTag, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-producer-consumer-tag","rubric-cards","help-cards"],
@@ -1083,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Look at a scene of a tailor sewing a button onto a coat while a shopper tries on a knit scarf. Which statement tags one person and their item accurately? Take your time; one step at a time with read-aloud available.",
     "Look at a scene of a tailor sewing a button onto a coat while a shopper tries on a knit scarf. Which statement tags one person and their item accurately? Point, tap, or say one word to answer.",
-    "Look at a scene of a tailor sewing a button onto a coat while a shopper tries on a knit scarf. Which statement tags one person and their item accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real community scene picture cards and producer and consumer label tags on the table, look at a scene of a tailor sewing a button onto a coat while a shopper tries on a knit scarf. Which statement tags one person and their item accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-instruction", title: "Save up for a goal: watch and learn",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal","steps"],
@@ -1094,10 +935,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes a special item costs more tokens than you have today, and that is when saving helps! First, pick your goal item and read its posted token price—say, 6 tokens for a wooden puzzle. Each time you earn a token, place it in your jar and color one box on your savings chart instead of spending it right away. At any check-in, count the blank boxes left before your goal number to see exactly how many more tokens you still need. One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes a special item costs more tokens than you have today, and that is when saving helps! First, pick your goal item and read its posted token price—say, 6 tokens for a wooden puzzle. Each time you earn a token, place it in your jar and color one box on your savings chart instead of spending it right away. At any check-in, count the blank boxes left before your goal number to see exactly how many more tokens you still need. Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes a special item costs more tokens than you have today, and that is when saving helps! First, pick your goal item and read its posted token price—say, 6 tokens for a wooden puzzle. Each time you earn a token, place it in your jar and color one box on your savings chart instead of spending it right away. At any check-in, count the blank boxes left before your goal number to see exactly how many more tokens you still need. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real goal item price cards, play tokens, and a ten-box savings chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes a special item costs more tokens than you have today, and that is when saving helps! First, pick your goal item and read its posted token price—say, 6 tokens for a wooden puzzle. Each time you earn a token, place it in your jar and color one box on your savings chart instead of spending it right away. At any check-in, count the blank boxes left before your goal number to see exactly how many more tokens you still need.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-guided", title: "Save up for a goal: try it together",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal","steps"],
@@ -1106,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "Your goal is a wooden animal puzzle that costs 6 tokens. You have already colored 4 boxes on your savings chart. How many more tokens do you still need to reach your goal? Take your time; one step at a time with read-aloud available.",
     "Your goal is a wooden animal puzzle that costs 6 tokens. You have already colored 4 boxes on your savings chart. How many more tokens do you still need to reach your goal? Point, tap, or say one word to answer.",
-    "Your goal is a wooden animal puzzle that costs 6 tokens. You have already colored 4 boxes on your savings chart. How many more tokens do you still need to reach your goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, your goal is a wooden animal puzzle that costs 6 tokens. You have already colored 4 boxes on your savings chart. How many more tokens do you still need to reach your goal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-independent", title: "Save up for a goal: your turn",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal"],
@@ -1118,10 +955,8 @@ const activities: Activity[] = [
   }, [
     "Kira picks a watercolor paint set posted at 8 tokens. She has saved 5 tokens on her chart so far. How many more tokens must Kira save before she can buy the paint set? Take your time; one step at a time with read-aloud available.",
     "Kira picks a watercolor paint set posted at 8 tokens. She has saved 5 tokens on her chart so far. How many more tokens must Kira save before she can buy the paint set? Point, tap, or say one word to answer.",
-    "Kira picks a watercolor paint set posted at 8 tokens. She has saved 5 tokens on her chart so far. How many more tokens must Kira save before she can buy the paint set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, kira picks a watercolor paint set posted at 8 tokens. She has saved 5 tokens on her chart so far. How many more tokens must Kira save before she can buy the paint set? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-match", title: "Save up for a goal: sort and match",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal"],
@@ -1135,10 +970,8 @@ const activities: Activity[] = [
   }, [
     "Match each savings chart check-in to how many more tokens are still needed to reach the goal. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each savings chart check-in to how many more tokens are still needed to reach the goal. Point, tap, or slide each card to its partner.",
-    "Match each savings chart check-in to how many more tokens are still needed to reach the goal. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, match each savings chart check-in to how many more tokens are still needed to reach the goal. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-check", title: "Save up for a goal: quick check",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal","rubric-cards"],
@@ -1147,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "Ben wants a 5-token magnifying glass. He saved 2 tokens on Monday and 2 more tokens on Tuesday. What does his savings chart show now? Take your time; one step at a time with read-aloud available.",
     "Ben wants a 5-token magnifying glass. He saved 2 tokens on Monday and 2 more tokens on Tuesday. What does his savings chart show now? Point, tap, or say one word to answer.",
-    "Ben wants a 5-token magnifying glass. He saved 2 tokens on Monday and 2 more tokens on Tuesday. What does his savings chart show now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, ben wants a 5-token magnifying glass. He saved 2 tokens on Monday and 2 more tokens on Tuesday. What does his savings chart show now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-reteach", title: "Save up for a goal: another way in",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal","steps"],
@@ -1158,10 +989,8 @@ const activities: Activity[] = [
   }, [
     "Draw a bright red finish line right after your goal number on the chart! If your goal costs 7 tokens, put the finish line after box 7. Lay one real token on each box you have saved so far. Now tap every empty box sitting between your last token and the red finish line—counting those empty boxes tells you how many more tokens will carry you to your goal. One step at a time: we look at one example first, then review the key idea together.",
     "Draw a bright red finish line right after your goal number on the chart! If your goal costs 7 tokens, put the finish line after box 7. Lay one real token on each box you have saved so far. Now tap every empty box sitting between your last token and the red finish line—counting those empty boxes tells you how many more tokens will carry you to your goal. Watch and listen; tap, point, or say one word when ready.",
-    "Draw a bright red finish line right after your goal number on the chart! If your goal costs 7 tokens, put the finish line after box 7. Lay one real token on each box you have saved so far. Now tap every empty box sitting between your last token and the red finish line—counting those empty boxes tells you how many more tokens will carry you to your goal. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real goal item price cards, play tokens, and a ten-box savings chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Draw a bright red finish line right after your goal number on the chart! If your goal costs 7 tokens, put the finish line after box 7. Lay one real token on each box you have saved so far. Now tap every empty box sitting between your last token and the red finish line—counting those empty boxes tells you how many more tokens will carry you to your goal.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-transfer", title: "Save up for a goal: home savings jar",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -1171,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "At home, you are saving for a 10-token soccer ball and your kitchen chart shows 7 stickers filled in. How many more tokens will fill the chart to 10? Take your time; one step at a time with read-aloud available.",
     "At home, you are saving for a 10-token soccer ball and your kitchen chart shows 7 stickers filled in. How many more tokens will fill the chart to 10? Point, tap, or say one word to answer.",
-    "At home, you are saving for a 10-token soccer ball and your kitchen chart shows 7 stickers filled in. How many more tokens will fill the chart to 10? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, at home, you are saving for a 10-token soccer ball and your kitchen chart shows 7 stickers filled in. How many more tokens will fill the chart to 10? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-save-toward-goal-show", title: "Save up for a goal: show what you know",
     skillId: S_aivoSocialStudies1SaveTowardGoal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-save-toward-goal","rubric-cards","help-cards"],
@@ -1184,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "A storybook on the class shelf has a posted price of 7 tokens. Maya puts 3 saved tokens onto her savings chart today. How many more tokens does she still need to reach her goal? Take your time; one step at a time with read-aloud available.",
     "A storybook on the class shelf has a posted price of 7 tokens. Maya puts 3 saved tokens onto her savings chart today. How many more tokens does she still need to reach her goal? Point, tap, or say one word to answer.",
-    "A storybook on the class shelf has a posted price of 7 tokens. Maya puts 3 saved tokens onto her savings chart today. How many more tokens does she still need to reach her goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real goal item price cards, play tokens, and a ten-box savings chart on the table, a storybook on the class shelf has a posted price of 7 tokens. Maya puts 3 saved tokens onto her savings chart today. How many more tokens does she still need to reach her goal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-instruction", title: "School long ago and now: watch and learn",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-school-then-now","steps"],
@@ -1196,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Schools long ago and schools today share the same big goal—helping children learn—yet many classroom tools have changed over time! Over a hundred years ago, students often sat on long wooden benches in one room, wrote with chalk on small stone slates, and heard a teacher ring a brass handbell to start the day. Today, students might write on paper or digital tablets, sit at desks made for their grade, and hear announcements over a classroom speaker. Comparing old and new photos helps us spot how daily school life has changed. One step at a time: we look at one example first, then review the key idea together.",
     "Schools long ago and schools today share the same big goal—helping children learn—yet many classroom tools have changed over time! Over a hundred years ago, students often sat on long wooden benches in one room, wrote with chalk on small stone slates, and heard a teacher ring a brass handbell to start the day. Today, students might write on paper or digital tablets, sit at desks made for their grade, and hear announcements over a classroom speaker. Comparing old and new photos helps us spot how daily school life has changed. Watch and listen; tap, point, or say one word when ready.",
-    "Schools long ago and schools today share the same big goal—helping children learn—yet many classroom tools have changed over time! Over a hundred years ago, students often sat on long wooden benches in one room, wrote with chalk on small stone slates, and heard a teacher ring a brass handbell to start the day. Today, students might write on paper or digital tablets, sit at desks made for their grade, and hear announcements over a classroom speaker. Comparing old and new photos helps us spot how daily school life has changed. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real historical and modern school photo cards and long-ago and today sorting boards mirroring the board while reading aloud one step at a time; no response required yet. Say: Schools long ago and schools today share the same big goal—helping children learn—yet many classroom tools have changed over time! Over a hundred years ago, students often sat on long wooden benches in one room, wrote with chalk on small stone slates, and heard a teacher ring a brass handbell to start the day. Today, students might write on paper or digital tablets, sit at desks made for their grade, and hear announcements over a classroom speaker. Comparing old and new photos helps us spot how daily school life has changed.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-guided", title: "School long ago and now: try it together",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-school-then-now","steps"],
@@ -1209,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Primary-Source School Photo Notes. A photo card shows a small stone chalk slate that a student wipes clean with a rag. Which board does this picture belong on? Take your time; one step at a time with read-aloud available.",
     "Look at the Primary-Source School Photo Notes. A photo card shows a small stone chalk slate that a student wipes clean with a rag. Which board does this picture belong on? Point, tap, or say one word to answer.",
-    "Look at the Primary-Source School Photo Notes. A photo card shows a small stone chalk slate that a student wipes clean with a rag. Which board does this picture belong on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, look at the Primary-Source School Photo Notes. A photo card shows a small stone chalk slate that a student wipes clean with a rag. Which board does this picture belong on? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-independent", title: "School long ago and now: your turn",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-school-then-now"],
@@ -1222,10 +1043,8 @@ const activities: Activity[] = [
   }, [
     "Long ago, a teacher stepped onto the porch and shook a heavy brass handbell to call children inside. What tool in many schools today does that same job? Take your time; one step at a time with read-aloud available.",
     "Long ago, a teacher stepped onto the porch and shook a heavy brass handbell to call children inside. What tool in many schools today does that same job? Point, tap, or say one word to answer.",
-    "Long ago, a teacher stepped onto the porch and shook a heavy brass handbell to call children inside. What tool in many schools today does that same job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, long ago, a teacher stepped onto the porch and shook a heavy brass handbell to call children inside. What tool in many schools today does that same job? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-match", title: "School long ago and now: sort and match",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-school-then-now"],
@@ -1240,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "Sort each school picture card into Long Ago or Today. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each school picture card into Long Ago or Today. Point, tap, or slide each card to its partner.",
-    "Sort each school picture card into Long Ago or Today. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, sort each school picture card into Long Ago or Today. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-check", title: "School long ago and now: quick check",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-school-then-now","rubric-cards"],
@@ -1253,10 +1070,8 @@ const activities: Activity[] = [
   }, [
     "Which statement names one real difference between an 1895 school day and a school day today? Take your time; one step at a time with read-aloud available.",
     "Which statement names one real difference between an 1895 school day and a school day today? Point, tap, or say one word to answer.",
-    "Which statement names one real difference between an 1895 school day and a school day today? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, which statement names one real difference between an 1895 school day and a school day today? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-reteach", title: "School long ago and now: another way in",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-school-then-now","steps"],
@@ -1265,10 +1080,8 @@ const activities: Activity[] = [
   }, [
     "Put one old school photo side by side with one new school photo and play spot-the-swap! Ask: what does this tool do? Both the chalk slate and the tablet are for writing letters and numbers, so they make a then-and-now pair. Both the brass handbell and the wall speaker call students to start class, so they make another pair. One uses muscle and metal from long ago; the other uses electricity today. One step at a time: we look at one example first, then review the key idea together.",
     "Put one old school photo side by side with one new school photo and play spot-the-swap! Ask: what does this tool do? Both the chalk slate and the tablet are for writing letters and numbers, so they make a then-and-now pair. Both the brass handbell and the wall speaker call students to start class, so they make another pair. One uses muscle and metal from long ago; the other uses electricity today. Watch and listen; tap, point, or say one word when ready.",
-    "Put one old school photo side by side with one new school photo and play spot-the-swap! Ask: what does this tool do? Both the chalk slate and the tablet are for writing letters and numbers, so they make a then-and-now pair. Both the brass handbell and the wall speaker call students to start class, so they make another pair. One uses muscle and metal from long ago; the other uses electricity today. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real historical and modern school photo cards and long-ago and today sorting boards mirroring the board while reading aloud one step at a time; no response required yet. Say: Put one old school photo side by side with one new school photo and play spot-the-swap! Ask: what does this tool do? Both the chalk slate and the tablet are for writing letters and numbers, so they make a then-and-now pair. Both the brass handbell and the wall speaker call students to start class, so they make another pair. One uses muscle and metal from long ago; the other uses electricity today.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-transfer", title: "School long ago and now: history museum room",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -1279,10 +1092,8 @@ const activities: Activity[] = [
   }, [
     "At a local history museum, you see a wooden bench bolted to the floor beside an old wood-burning stove in a recreated classroom. What clue tells you this room shows school long ago? Take your time; one step at a time with read-aloud available.",
     "At a local history museum, you see a wooden bench bolted to the floor beside an old wood-burning stove in a recreated classroom. What clue tells you this room shows school long ago? Point, tap, or say one word to answer.",
-    "At a local history museum, you see a wooden bench bolted to the floor beside an old wood-burning stove in a recreated classroom. What clue tells you this room shows school long ago? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, at a local history museum, you see a wooden bench bolted to the floor beside an old wood-burning stove in a recreated classroom. What clue tells you this room shows school long ago? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-school-then-now-show", title: "School long ago and now: show what you know",
     skillId: S_aivoSocialStudies1SchoolThenNow, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-school-then-now","rubric-cards","help-cards"],
@@ -1293,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "After looking at photos from 1895 and today, a visitor asks how classroom writing tools changed over time. Which answer gives an accurate then-and-now difference? Take your time; one step at a time with read-aloud available.",
     "After looking at photos from 1895 and today, a visitor asks how classroom writing tools changed over time. Which answer gives an accurate then-and-now difference? Point, tap, or say one word to answer.",
-    "After looking at photos from 1895 and today, a visitor asks how classroom writing tools changed over time. Which answer gives an accurate then-and-now difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real historical and modern school photo cards and long-ago and today sorting boards on the table, after looking at photos from 1895 and today, a visitor asks how classroom writing tools changed over time. Which answer gives an accurate then-and-now difference? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-instruction", title: "Different places, different rules: watch and learn",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules","steps"],
@@ -1304,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "Different places have different rules because people do different activities in each spot. At home, a rule might be to put pajamas in the hamper or brush teeth before bed. Inside school, rules help everyone hear and learn, like raising a quiet hand and using an inside voice. Outside on the playground, you can run and use a louder outdoor voice, while following slide and swing rules. Notice where you are so you know which rules fit that place. One step at a time: we look at one example first, then review the key idea together.",
     "Different places have different rules because people do different activities in each spot. At home, a rule might be to put pajamas in the hamper or brush teeth before bed. Inside school, rules help everyone hear and learn, like raising a quiet hand and using an inside voice. Outside on the playground, you can run and use a louder outdoor voice, while following slide and swing rules. Notice where you are so you know which rules fit that place. Watch and listen; tap, point, or say one word when ready.",
-    "Different places have different rules because people do different activities in each spot. At home, a rule might be to put pajamas in the hamper or brush teeth before bed. Inside school, rules help everyone hear and learn, like raising a quiet hand and using an inside voice. Outside on the playground, you can run and use a louder outdoor voice, while following slide and swing rules. Notice where you are so you know which rules fit that place. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rule picture cards and three place boards labeled home, school, and playground mirroring the board while reading aloud one step at a time; no response required yet. Say: Different places have different rules because people do different activities in each spot. At home, a rule might be to put pajamas in the hamper or brush teeth before bed. Inside school, rules help everyone hear and learn, like raising a quiet hand and using an inside voice. Outside on the playground, you can run and use a louder outdoor voice, while following slide and swing rules. Notice where you are so you know which rules fit that place.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-guided", title: "Different places, different rules: try it together",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules","steps"],
@@ -1316,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Look at a rule card that says: Use a calm indoor voice so neighbors at the next desk can hear the story. Which place board does this rule fit best? Take your time; one step at a time with read-aloud available.",
     "Look at a rule card that says: Use a calm indoor voice so neighbors at the next desk can hear the story. Which place board does this rule fit best? Point, tap, or say one word to answer.",
-    "Look at a rule card that says: Use a calm indoor voice so neighbors at the next desk can hear the story. Which place board does this rule fit best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, look at a rule card that says: Use a calm indoor voice so neighbors at the next desk can hear the story. Which place board does this rule fit best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-independent", title: "Different places, different rules: your turn",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules"],
@@ -1328,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Which rule belongs on the playground board because it helps kids enjoy outdoor equipment safely? Take your time; one step at a time with read-aloud available.",
     "Which rule belongs on the playground board because it helps kids enjoy outdoor equipment safely? Point, tap, or say one word to answer.",
-    "Which rule belongs on the playground board because it helps kids enjoy outdoor equipment safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, which rule belongs on the playground board because it helps kids enjoy outdoor equipment safely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-match", title: "Different places, different rules: sort and match",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules"],
@@ -1345,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Sort each rule card onto the home, school, or playground board where it fits best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each rule card onto the home, school, or playground board where it fits best. Point, tap, or slide each card to its partner.",
-    "Sort each rule card onto the home, school, or playground board where it fits best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, sort each rule card onto the home, school, or playground board where it fits best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-check", title: "Different places, different rules: quick check",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules","rubric-cards"],
@@ -1357,10 +1158,8 @@ const activities: Activity[] = [
   }, [
     "How does the voice rule usually change when your class walks from the school library out to the blacktop playground? Take your time; one step at a time with read-aloud available.",
     "How does the voice rule usually change when your class walks from the school library out to the blacktop playground? Point, tap, or say one word to answer.",
-    "How does the voice rule usually change when your class walks from the school library out to the blacktop playground? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, how does the voice rule usually change when your class walks from the school library out to the blacktop playground? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-reteach", title: "Different places, different rules: another way in",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules","steps"],
@@ -1368,10 +1167,8 @@ const activities: Activity[] = [
   }, [
     "Think about what your body is doing in each of the three places. Home is where families cook, rest, and put away personal clothes, so home rules talk about beds, kitchens, and family chores. School is where a whole class learns together in one room, so school rules talk about desks, hallways, and raising hands. The playground is an open outdoor space for big movement, so playground rules talk about swings, slides, and running room. One step at a time: we look at one example first, then review the key idea together.",
     "Think about what your body is doing in each of the three places. Home is where families cook, rest, and put away personal clothes, so home rules talk about beds, kitchens, and family chores. School is where a whole class learns together in one room, so school rules talk about desks, hallways, and raising hands. The playground is an open outdoor space for big movement, so playground rules talk about swings, slides, and running room. Watch and listen; tap, point, or say one word when ready.",
-    "Think about what your body is doing in each of the three places. Home is where families cook, rest, and put away personal clothes, so home rules talk about beds, kitchens, and family chores. School is where a whole class learns together in one room, so school rules talk about desks, hallways, and raising hands. The playground is an open outdoor space for big movement, so playground rules talk about swings, slides, and running room. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rule picture cards and three place boards labeled home, school, and playground mirroring the board while reading aloud one step at a time; no response required yet. Say: Think about what your body is doing in each of the three places. Home is where families cook, rest, and put away personal clothes, so home rules talk about beds, kitchens, and family chores. School is where a whole class learns together in one room, so school rules talk about desks, hallways, and raising hands. The playground is an open outdoor space for big movement, so playground rules talk about swings, slides, and running room.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-transfer", title: "Different places, different rules: weekend park visit",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -1381,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "On Saturday morning, you leave your living room and walk to the neighborhood park. Which action is okay at the park even though it is not allowed in the living room? Take your time; one step at a time with read-aloud available.",
     "On Saturday morning, you leave your living room and walk to the neighborhood park. Which action is okay at the park even though it is not allowed in the living room? Point, tap, or say one word to answer.",
-    "On Saturday morning, you leave your living room and walk to the neighborhood park. Which action is okay at the park even though it is not allowed in the living room? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, on Saturday morning, you leave your living room and walk to the neighborhood park. Which action is okay at the park even though it is not allowed in the living room? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-sort-setting-rules-show", title: "Different places, different rules: show what you know",
     skillId: S_aivoSocialStudies1SortSettingRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-sort-setting-rules","rubric-cards","help-cards"],
@@ -1394,10 +1189,8 @@ const activities: Activity[] = [
   }, [
     "A new rule card says: Wait at the bottom of the ladder until the climber ahead reaches the platform. Which place board should hold this card, and why? Take your time; one step at a time with read-aloud available.",
     "A new rule card says: Wait at the bottom of the ladder until the climber ahead reaches the platform. Which place board should hold this card, and why? Point, tap, or say one word to answer.",
-    "A new rule card says: Wait at the bottom of the ladder until the climber ahead reaches the platform. Which place board should hold this card, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rule picture cards and three place boards labeled home, school, and playground on the table, a new rule card says: Wait at the bottom of the ladder until the climber ahead reaches the platform. Which place board should hold this card, and why? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-instruction", title: "Spend a small budget: watch and learn",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens","steps"],
@@ -1405,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "When you only have a few tokens, you cannot buy everything on the shelf, so you have to make a careful choice. Suppose you hold 3 tokens and five priced items sit on the table. You add the prices as you pick so your total stays at 3 tokens or less. Whatever items you do not buy are the choices you gave up—in economics, giving something up to get something else is part of every budget! One step at a time: we look at one example first, then review the key idea together.",
     "When you only have a few tokens, you cannot buy everything on the shelf, so you have to make a careful choice. Suppose you hold 3 tokens and five priced items sit on the table. You add the prices as you pick so your total stays at 3 tokens or less. Whatever items you do not buy are the choices you gave up—in economics, giving something up to get something else is part of every budget! Watch and listen; tap, point, or say one word when ready.",
-    "When you only have a few tokens, you cannot buy everything on the shelf, so you have to make a careful choice. Suppose you hold 3 tokens and five priced items sit on the table. You add the prices as you pick so your total stays at 3 tokens or less. Whatever items you do not buy are the choices you gave up—in economics, giving something up to get something else is part of every budget! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three play tokens and five priced classroom store cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When you only have a few tokens, you cannot buy everything on the shelf, so you have to make a careful choice. Suppose you hold 3 tokens and five priced items sit on the table. You add the prices as you pick so your total stays at 3 tokens or less. Whatever items you do not buy are the choices you gave up—in economics, giving something up to get something else is part of every budget!",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-guided", title: "Spend a small budget: try it together",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens","steps"],
@@ -1417,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "You have 3 tokens. On the table are a Pencil (2 tokens), an Apple (1 token), a Toy Car (2 tokens), a Sticker (1 token), and a Storybook (3 tokens). If you buy the Pencil and the Apple, how many tokens did you spend? Take your time; one step at a time with read-aloud available.",
     "You have 3 tokens. On the table are a Pencil (2 tokens), an Apple (1 token), a Toy Car (2 tokens), a Sticker (1 token), and a Storybook (3 tokens). If you buy the Pencil and the Apple, how many tokens did you spend? Point, tap, or say one word to answer.",
-    "You have 3 tokens. On the table are a Pencil (2 tokens), an Apple (1 token), a Toy Car (2 tokens), a Sticker (1 token), and a Storybook (3 tokens). If you buy the Pencil and the Apple, how many tokens did you spend? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, you have 3 tokens. On the table are a Pencil (2 tokens), an Apple (1 token), a Toy Car (2 tokens), a Sticker (1 token), and a Storybook (3 tokens). If you buy the Pencil and the Apple, how many tokens did you spend? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-independent", title: "Spend a small budget: your turn",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens"],
@@ -1429,10 +1218,8 @@ const activities: Activity[] = [
   }, [
     "You hold 3 tokens at a pretend booth with five items: Banana (1), Eraser (1), Jump Rope (2), Crayon Box (2), and Soccer Ball (3). Which pair can you buy without going over 3 tokens? Take your time; one step at a time with read-aloud available.",
     "You hold 3 tokens at a pretend booth with five items: Banana (1), Eraser (1), Jump Rope (2), Crayon Box (2), and Soccer Ball (3). Which pair can you buy without going over 3 tokens? Point, tap, or say one word to answer.",
-    "You hold 3 tokens at a pretend booth with five items: Banana (1), Eraser (1), Jump Rope (2), Crayon Box (2), and Soccer Ball (3). Which pair can you buy without going over 3 tokens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, you hold 3 tokens at a pretend booth with five items: Banana (1), Eraser (1), Jump Rope (2), Crayon Box (2), and Soccer Ball (3). Which pair can you buy without going over 3 tokens? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-match", title: "Spend a small budget: sort and match",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens"],
@@ -1446,10 +1233,8 @@ const activities: Activity[] = [
   }, [
     "Match each shopping choice with a 3-token budget to whether it fits the budget or costs too many tokens. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each shopping choice with a 3-token budget to whether it fits the budget or costs too many tokens. Point, tap, or slide each card to its partner.",
-    "Match each shopping choice with a 3-token budget to whether it fits the budget or costs too many tokens. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, match each shopping choice with a 3-token budget to whether it fits the budget or costs too many tokens. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-check", title: "Spend a small budget: quick check",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens","rubric-cards"],
@@ -1458,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "A table holds a Muffin (2 tokens), Milk (1 token), and a Pinwheel (2 tokens). You spend all 3 tokens on the Muffin and the Milk. Which item did you give up? Take your time; one step at a time with read-aloud available.",
     "A table holds a Muffin (2 tokens), Milk (1 token), and a Pinwheel (2 tokens). You spend all 3 tokens on the Muffin and the Milk. Which item did you give up? Point, tap, or say one word to answer.",
-    "A table holds a Muffin (2 tokens), Milk (1 token), and a Pinwheel (2 tokens). You spend all 3 tokens on the Muffin and the Milk. Which item did you give up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, a table holds a Muffin (2 tokens), Milk (1 token), and a Pinwheel (2 tokens). You spend all 3 tokens on the Muffin and the Milk. Which item did you give up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-reteach", title: "Spend a small budget: another way in",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens","steps"],
@@ -1469,10 +1252,8 @@ const activities: Activity[] = [
   }, [
     "Put 3 real counters in a row on your desk to make spending easy to see. Every time you pick a card, slide that many counters onto the card. If a card costs 2 tokens, slide 2 counters over; now only 1 counter is left for a 1-token card. Once all 3 counters are sitting on cards, stop and point to the cards with zero counters on them—those are the items you gave up. One step at a time: we look at one example first, then review the key idea together.",
     "Put 3 real counters in a row on your desk to make spending easy to see. Every time you pick a card, slide that many counters onto the card. If a card costs 2 tokens, slide 2 counters over; now only 1 counter is left for a 1-token card. Once all 3 counters are sitting on cards, stop and point to the cards with zero counters on them—those are the items you gave up. Watch and listen; tap, point, or say one word when ready.",
-    "Put 3 real counters in a row on your desk to make spending easy to see. Every time you pick a card, slide that many counters onto the card. If a card costs 2 tokens, slide 2 counters over; now only 1 counter is left for a 1-token card. Once all 3 counters are sitting on cards, stop and point to the cards with zero counters on them—those are the items you gave up. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three play tokens and five priced classroom store cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Put 3 real counters in a row on your desk to make spending easy to see. Every time you pick a card, slide that many counters onto the card. If a card costs 2 tokens, slide 2 counters over; now only 1 counter is left for a 1-token card. Once all 3 counters are sitting on cards, stop and point to the cards with zero counters on them—those are the items you gave up.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-transfer", title: "Spend a small budget: class prize cart",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g1-transfer","band:1-2"],
@@ -1482,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "At the Friday prize cart, you have 3 tokens. Choices are a Folder (2), Bookmark (1), Magnet (1), Whistle (2), and Sketchbook (3). You choose the Sketchbook for all 3 tokens. What happened to the other four items? Take your time; one step at a time with read-aloud available.",
     "At the Friday prize cart, you have 3 tokens. Choices are a Folder (2), Bookmark (1), Magnet (1), Whistle (2), and Sketchbook (3). You choose the Sketchbook for all 3 tokens. What happened to the other four items? Point, tap, or say one word to answer.",
-    "At the Friday prize cart, you have 3 tokens. Choices are a Folder (2), Bookmark (1), Magnet (1), Whistle (2), and Sketchbook (3). You choose the Sketchbook for all 3 tokens. What happened to the other four items? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, at the Friday prize cart, you have 3 tokens. Choices are a Folder (2), Bookmark (1), Magnet (1), Whistle (2), and Sketchbook (3). You choose the Sketchbook for all 3 tokens. What happened to the other four items? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
-  remActivity({
+  ], "1-2", "social-studies-g1", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g1-aivo-social-studies-1-spend-three-tokens-show", title: "Spend a small budget: show what you know",
     skillId: S_aivoSocialStudies1SpendThreeTokens, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-1-spend-three-tokens","rubric-cards","help-cards"],
@@ -1495,9 +1274,7 @@ const activities: Activity[] = [
   }, [
     "You have 3 tokens to spend among Juice (1), Sun Hat (2), Clay Tub (1), Yo-yo (2), and Kite (3). Which plan stays within 3 tokens and correctly names one item given up? Take your time; one step at a time with read-aloud available.",
     "You have 3 tokens to spend among Juice (1), Sun Hat (2), Clay Tub (1), Yo-yo (2), and Kite (3). Which plan stays within 3 tokens and correctly names one item given up? Point, tap, or say one word to answer.",
-    "You have 3 tokens to spend among Juice (1), Sun Hat (2), Clay Tub (1), Yo-yo (2), and Kite (3). Which plan stays within 3 tokens and correctly names one item given up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three play tokens and five priced classroom store cards on the table, you have 3 tokens to spend among Juice (1), Sun Hat (2), Clay Tub (1), Yo-yo (2), and Kite (3). Which plan stays within 3 tokens and correctly names one item given up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "social-studies-g1"),
+  ], "1-2", "social-studies-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1517,7 +1294,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 1 · Skill Lessons · Fall 2026", "1-2", "three-box story strip boards and biography event picture cards; picture cards of goods and services and a two-column sorting mat; community helper picture cards and neighborhood problem cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 1 · Skill Lessons · Fall 2026", "1-2", "three-box story strip boards and biography event picture cards; picture cards of goods and services and a two-column sorting mat; community helper picture cards and neighborhood problem cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

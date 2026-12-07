@@ -363,8 +363,9 @@ def test_invoke_without_runtime_is_honestly_unavailable(client, monkeypatch):
     assert envelope["fallback"] == "none"
 
 
-def test_invoke_without_any_deployment_is_honestly_unavailable(client):
-    res = client.post("/api/model-serving/v1/aivo-vision/invoke", json={}, headers=TOKEN)
+@pytest.mark.parametrize("model_id", ("aivo-vision", "aivo-image", "aivo-video"))
+def test_invoke_without_any_deployment_is_honestly_unavailable(client, model_id):
+    res = client.post(f"/api/model-serving/v1/{model_id}/invoke", json={}, headers=TOKEN)
     assert res.status_code == 503
     codes = res.json()["unavailable"]["reasonCodes"]
     assert any(code.startswith("no-active-traffic-deployment") for code in codes)

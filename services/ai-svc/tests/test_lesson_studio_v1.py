@@ -1521,6 +1521,29 @@ def test_text_above_the_reading_level_is_a_quality_mismatch_with_no_hidden_retry
     assert "botanical" not in res.text
 
 
+def test_studio_refuses_a_generated_topic_the_support_context_excludes(monkeypatch):
+    def change(lesson):
+        lesson["steps"][0]["prompt"] = "The table shows three lunch options."
+
+    client, captured = _client(monkeypatch, reply=_changed("growth-table", change))
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(support_context={"content_exclusions": ["food_and_eating"]}),
+    )
+    assert response.status_code == 502, response.text
+    error = _studio_error(response)
+    assert error["code"] == "lesson_studio_quality_mismatch"
+    assert {"path": "$", "rule": "content_exclusions"} in error["studio"]["violations"]
+    gate = next(
+        rule for rule in error["studio"]["quality_gate"]["gates"]
+        if rule["gate"] == "content_exclusions"
+    )
+    assert gate["details"] == {"reason_codes": ["food_and_eating"]}
+    assert "lunch options" not in response.text
+    assert captured["system"] == REFERENCE["system"]
+    assert captured["calls"] == 1 and captured["audits"] == []
+
+
 def test_the_reading_level_is_the_more_protective_of_the_two_inputs():
     grade_4 = studio.resolve_reading_level(
         "Grade 4", reading_demand="6", reading_demand_source="reading_demand"
@@ -1966,11 +1989,13 @@ def test_the_routed_pool_receives_the_canonical_prompt_and_its_own_token_budget(
     assert len(calls) == 1
     model, payload = calls[0]
     assert model in (flags.default_model_id(), flags.advanced_model_id())
-    # Separate roles, the contents intact, and no family contract block.
-    assert payload["messages"] == [
-        {"role": "system", "content": REFERENCE["system"]},
-        {"role": "user", "content": REFERENCE["user"]["growth-table"]},
-    ]
+    # The kit's canonical contract and user envelope stay intact alongside
+    # server-rendered curriculum grounding in the system message.
+    system, user = payload["messages"]
+    assert system["role"] == "system"
+    assert system["content"].startswith(REFERENCE["system"])
+    assert "## Curriculum Grounding" in system["content"]
+    assert user == {"role": "user", "content": REFERENCE["user"]["growth-table"]}
     assert payload["responseSchema"] == {"type": "object"}
     assert payload["maxNewTokens"] == TOKEN_BUDGET["lesson_delivery"], "the pool's budget"
     body = res.json()
@@ -1978,6 +2003,33 @@ def test_the_routed_pool_receives_the_canonical_prompt_and_its_own_token_budget(
     block = body["serving"]["studio"]
     assert block["outcome"] == "accepted" and block["model_calls"] == 1
     assert block["model_version"] == "7.2.0"
+
+
+def test_studio_applies_bounded_history_and_published_curriculum_in_the_owned_prompt(
+    routed, monkeypatch
+):
+    calls = _plane(monkeypatch, lambda model, payload: _reply("growth-table"))
+    context = {
+        **CURRICULUM,
+        "learner_history": {
+            "mastery_band": "low",
+            "mastery_trend": "declining",
+            "recent_misconceptions": ["added_denominators", "unknown_private_value"],
+        },
+    }
+    reply = routed.post("/api/ai/generate", json=_gateway_body(curriculum_context=context))
+    assert reply.status_code == 200, reply.text
+    [(_model, payload)] = calls
+    system, user = payload["messages"]
+    assert "## Teaching guidance" in system["content"]
+    assert "Consolidate first" in system["content"]
+    assert "common denominator" in system["content"]
+    assert "unknown_private_value" not in system["content"]
+    assert "## Curriculum Grounding" in system["content"]
+    assert user["content"] == REFERENCE["user"]["growth-table"]
+    assert reply.json()["serving"]["studio"]["prompt"]["system_sha256"] == protocol.sha256_hex(
+        system["content"]
+    )
 
 
 def test_a_rejected_output_ends_the_routed_turn_with_no_retry_escalation_or_ladder(

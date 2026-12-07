@@ -1,0 +1,18 @@
+{
+  "decidedAt": "2026-12-06T17:14:07Z",
+  "fromState": "security_reviewed",
+  "rationale": "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+  "reviewKind": "legal",
+  "reviewer": "Patrick Ukata",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:df13c5de9a4bc7315c3332e7d54dba8799aee6f648e7bef198cff210aa89804a",
+    "signature": "45443cd414720ff489621460c1d7727823bdb5643689a35accb63715dde4491b",
+    "signedAt": "2026-12-06T17:14:07Z",
+    "signer": "Patrick Ukata"
+  },
+  "snapshotId": "snap-24dd46f266eadb23",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
+}

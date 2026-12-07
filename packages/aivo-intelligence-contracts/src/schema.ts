@@ -18,6 +18,9 @@ import {
   supportContextWireSchema,
   trialRecordSchema,
 } from "./learner-support-schema.js";
+import { LESSON_VIDEO_CONTRACT_SCHEMAS } from "./lesson-video-schema.js";
+
+export * from "./lesson-video-schema.js";
 
 import {
   EVIDENCE_CHANNELS,
@@ -3606,6 +3609,7 @@ export const CONTRACT_SCHEMAS = {
   SupportContext: supportContextWireSchema,
   TrialRecord: trialRecordSchema,
   AdultAlert: adultAlertSchema,
+  ...LESSON_VIDEO_CONTRACT_SCHEMAS,
 } as const;
 
 export {

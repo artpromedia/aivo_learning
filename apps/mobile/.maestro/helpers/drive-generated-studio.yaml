@@ -1,0 +1,171 @@
+# Answer a generated Studio step the way a learner does, by contract id.
+#
+# A generated lesson step can carry a Studio task (studioTask) in place of the
+# shell's own answer controls: the step shows generated-studio-workspace-native
+# with the task's options and a Send, and no lesson-choice-N. A walk that only
+# knows the shell's controls taps nothing. Mobile E2E run 47560151551
+# (android shard 1, both lesson flows): a generated "mark" step held the walk
+# for all 40 iterations.
+#
+# One call makes at most one answer:
+#   order        add every tile (studio-tile-N) in the order served
+#   mark, first  pick studio-option-0
+#   mark, again  only after the server said "not yet" (studio-revise is up)
+#                and Send is armed again: move the pick one option down,
+#                selecting the next option before clearing the old one. The
+#                blocks run from the highest index down, so one call moves
+#                the pick once.
+#   send         studio-send, only while it is enabled
+#
+# Options are positional and no key is on the wire: the walk never reads an
+# option's text or names a right answer. After a right answer Send stays
+# disabled (the step waits on lesson-next), so every block stands down and
+# the caller's loop taps Next. Scope: single-pick mark tasks and order tasks
+# right in the served order; compose, sketch, board and observe tasks carry
+# no positional ids yet and are not driven here.
+#
+# Send can end the lesson column: it is revealed first (Android drops
+# off-screen nodes from the tree) and settled clear of the docked Support
+# bar (iOS phones report a clipped control as visible).
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: "generated-studio-workspace-native"
+    commands:
+      # ── order: every tile, in the order served ───────────────────────────
+      - repeat:
+          while:
+            visible:
+              id: "studio-tile-.*"
+          times: 8
+          commands:
+            - tapOn:
+                id: "studio-tile-.*"
+                retryTapIfNoChange: false
+      # ── mark, first try ──────────────────────────────────────────────────
+      # Centre the first option before reading the selection: the options are
+      # a short run, so with the first centred a pick anywhere in it is in
+      # the tree and `notVisible` cannot mistake an off-screen pick for none.
+      - scrollUntilVisible:
+          element:
+            id: "studio-option-0"
+          direction: UP
+          timeout: 6000
+          centerElement: true
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "studio-option-0"
+            notVisible:
+              id: "studio-option-.*"
+              selected: true
+          commands:
+            - tapOn:
+                id: "studio-option-0"
+                retryTapIfNoChange: false
+      # ── mark, after "not yet": move the pick one option down ─────────────
+      # "Change my answer" (studio-revise) and Send sit at the workspace's
+      # end, below the options.
+      - scrollUntilVisible:
+          element:
+            id: "studio-send"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "studio-revise"
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-send"
+                    enabled: true
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "studio-option-.*"
+                        selected: true
+                      direction: UP
+                      timeout: 6000
+                      centerElement: true
+                      optional: true
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "studio-option-3"
+                          selected: true
+                      commands:
+                        - tapOn:
+                            id: "studio-option-4"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "studio-option-3"
+                            selected: true
+                            retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "studio-option-2"
+                          selected: true
+                      commands:
+                        - tapOn:
+                            id: "studio-option-3"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "studio-option-2"
+                            selected: true
+                            retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "studio-option-1"
+                          selected: true
+                      commands:
+                        - tapOn:
+                            id: "studio-option-2"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "studio-option-1"
+                            selected: true
+                            retryTapIfNoChange: false
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "studio-option-0"
+                          selected: true
+                      commands:
+                        - tapOn:
+                            id: "studio-option-1"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "studio-option-0"
+                            selected: true
+                            retryTapIfNoChange: false
+      # ── send ─────────────────────────────────────────────────────────────
+      - scrollUntilVisible:
+          element:
+            id: "studio-send"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "studio-send"
+              enabled: true
+          commands:
+            - runFlow:
+                file: settle-docked-lesson-control.yaml
+            - tapOn:
+                id: "studio-send"
+                enabled: true
+                retryTapIfNoChange: false

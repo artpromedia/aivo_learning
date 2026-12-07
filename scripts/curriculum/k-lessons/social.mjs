@@ -58,7 +58,7 @@ export const lessons = {
   "aivo.sel.k.ask-to-join-play": {
     materials: "Ruby Rabbit puppet, a toy teacup, a toy car, the asking-words card and three game picture cards",
     teach:
-      "When friends are already playing, there is a way to join in. Ruby Rabbit sees two friends having a tea party on the rug. Ruby wants to play. First Ruby picks an asking move. She could say the words 'Can I play too?', she could show her asking card, or she could hold out a teacup, because a teacup fits a tea party. Ruby picks up a cup, holds it out, and looks at her friends. Then she waits. She does not sit down yet. She waits for the friends to answer. They nod and pat the rug, so Ruby sits down and pours her tea.",
+      "When friends are already playing, there is a way to join in. Ruby Rabbit sees two friends having a tea party on the rug. Ruby wants to play. First Ruby picks an asking move. She could say the words 'Can I play too?', she could show her asking card, or she could hold out a teacup, because a teacup fits a tea party. Ruby picks up a cup and holds it out toward her friends. Then she waits. She does not sit down yet. She waits for the friends to answer. They nod and pat the rug, so Ruby sits down and pours her tea.",
     guided: {
       prompt: "Ruby wants to join two friends who are building a block road for cars. Which thing can Ruby hold out to show she wants to play?",
       choices: ["A paintbrush", "A toy car", "A teacup"],
@@ -85,7 +85,7 @@ export const lessons = {
       correct: 1,
     },
     reteach:
-      "Let's be Ruby together, one step at a time. Step one, look: what are the friends playing? I see cups, so it is a tea party. Step two, pick: words, card, or a cup? You hold a cup. Step three, show: hold the cup out toward the friends and look at their faces. Step four, wait: freeze like a statue until they answer. I will be the friends. A nod means yes. Now you try: hold out the cup and wait for my nod.",
+      "Let's be Ruby together, one step at a time. Step one, look: what are the friends playing? I see cups, so it is a tea party. Step two, pick: words, card, or a cup? You hold a cup. Step three, show: hold the cup out toward the friends. Step four, wait: stay near the friends until they answer. I will be the friends. A nod or a 'yes' means yes. Now you try: hold out the cup and wait for my answer.",
     transfer: {
       setting: "at the park sandbox",
       prompt: "At the park, children you do not know are digging a big hole in the sandbox. You have a small shovel in your bag. Which asking move fits this game best?",
@@ -94,7 +94,7 @@ export const lessons = {
     },
     show: {
       prompt: "Here are three friends playing pretend kitchen. Show me how you ask to join. Which picture shows asking and then waiting?",
-      choices: ["A child holding out a toy spoon, looking at the friends and standing still", "A child sitting down in the kitchen and stirring a pot", "A child watching from across the room"],
+      choices: ["A child next to the friends, holding out a toy spoon and not sitting down yet", "A child sitting down in the kitchen and stirring a pot", "A child watching from across the room"],
       correct: 0,
       rubric: {
         what: "asks to join a group using words, sign, a symbol card, or an offered prop that fits the game, then waits for the group's answer",
@@ -428,7 +428,7 @@ export const lessons = {
       correct: 2,
     },
     reteach:
-      "Let's practice with our bodies before any real toys. I will ring the chime. When you hear it, freeze like a statue and put your hands on your head. Ring. Freeze! Good, that is stop. Now I give you one block to hold. Ring. Freeze, then walk the block to the basket and drop it in. That is put away. Now ring, freeze, block in the basket, walk to the carpet square and sit. That is go to the next place. Three moves: stop, put away, go. Now you listen for the chime and show me stop.",
+      "Let's practice with one block before the real play-dough. Play with the block your way: tap it, slide it, or turn it over. I will ring the chime. When you hear it, stop playing. Ring. Stop! Good, that is stop. Play again. Ring. Stop, then bring the block to the basket and drop it in. That is put away. Now ring, stop, block in the basket, go to the carpet square and sit. That is go to the next place. Three moves: stop, put away, go. Now you listen for the chime and show me stop.",
     transfer: {
       setting: "in the music room",
       prompt: "In the music room the signal is different: the teacher claps three times and the lights flick off and on. You are shaking a tambourine. The claps come and the lights flick. What do you do?",
