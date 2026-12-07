@@ -56,7 +56,7 @@ We verify that the request comes from the account holder (or a verified parent, 
 <a id="12"></a>
 ## 4. Retention period
 
-We begin processing a verified deletion request promptly and complete the erasure of personal data within **30 days**, except for the limited categories listed in Section 3 that we are required to retain (including family safety records, which are destroyed within **7 years** of the account or the child's profile being deleted). Backups are purged on our rolling backup cycle, so residual copies in encrypted backups are removed within **90 days**. After these periods, the retained categories in Section 3 are deleted or de‑identified on their own legally defined schedules.
+We begin processing a verified deletion request promptly and complete the erasure of personal data within **30 days**, except for the limited categories listed in Section 3 (including family safety records, which we keep to protect the child's safety and destroy within **7 years** of the account or the child's profile being deleted). Backups are purged on our rolling backup cycle, so residual copies in encrypted backups are removed within **90 days**. After these periods, the retained categories in Section 3 are deleted or de‑identified on their own schedules: billing and tax records as the law requires, and family safety records as stated above.
 
 Cancelling a plan ends paid access according to its billing terms. To stop an Apple or Google subscription from renewing, open the store that bills you. The family privacy screen links to both stores. Deletion is permanent once completed. If you want a copy of your data, export it first from **Settings → Privacy → Export** before you delete.
 

@@ -3602,3 +3602,12 @@ The owner answered Codex's two questions with "claude fix these". I took both.
 - State rules wait for the owner to name the launch states.
 
 Next: CC7 (`support_context` from learning-svc), then CC14.
+
+### Antigravity, 2026-12-07 02:15 UTC, Delete Your Account §4 wording fix (`30e8cfff`)
+
+- Merged `origin/ccr-ecadec0d-o88v9d` (`0faec225` → `d56f1efa`) cleanly with `--no-ff`.
+- Updated `apps/web/src/content/legal/delete-account.md` Section 4 using Claude Code's suggested wording, dropping "that we are required to retain" and "on their own legally defined schedules" for family safety records:
+  - `"...except for the limited categories listed in Section 3 (including family safety records, which we keep to protect the child's safety and destroy within **7 years** of the account or the child's profile being deleted)"`
+  - `"After these periods, the retained categories in Section 3 are deleted or de‑identified on their own schedules: billing and tax records as the law requires, and family safety records as stated above."`
+- Updated `delete-account` `contentSha256` (`49105a2b…`) in `apps/web/src/content/legal/publication.ts`.
+- **Ran**: `legal-publication-metadata.test.ts` (20/20), `legal-publication-guard.test.ts` (35/35), `ag19-safety-retention.test.tsx` (8/8) — 63/63 passed; `node scripts/check-public-claims.mjs` PASS (0 findings); `check:no-coming-soon` PASS (0); `learner:safety` PASS (0).
