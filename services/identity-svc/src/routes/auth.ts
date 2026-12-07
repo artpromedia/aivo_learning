@@ -24,8 +24,7 @@ import {
   tenantMemberships,
   districtSettings,
   emailOutbox,
-  consumedStepUpJtis,
-} from "@aivo/db";
+  consumedStepUpJtis, withTenantContext } from "@aivo/db";
 import {
   evaluatePassword,
   minLengthFor,
@@ -337,6 +336,23 @@ async function safetyRecordDeletionResponse(db: any, learnerIds: string[]) {
   const blocks = await safetyRecordDeletionBlocks(db, learnerIds);
   if (blocks.length === 0) return null;
   return blocks.every((row) => row.family_only) ? DELETION_REQUEST_REQUIRED : SAFETY_RECORD_RETAINED;
+}
+
+class DirectDeleteBlocked extends Error {
+  constructor(readonly body: unknown) {
+    super("direct_delete_blocked");
+  }
+}
+
+/** Run under the caller's tenant so forced-RLS safety rows are visible to the preflight. */
+function inDeletionTenant<T>(db: any, tenantId: unknown, fn: (tx: any) => Promise<T>): Promise<T> {
+  return typeof tenantId === "string" && /^[0-9a-f-]{36}$/i.test(tenantId)
+    ? withTenantContext(db, tenantId, fn)
+    : db.transaction(fn);
+}
+
+function isSafetyRetainedRefusal(err: any): boolean {
+  return /safety_record_retained/.test(`${err?.message ?? ""} ${err?.cause?.message ?? ""}`);
 }
 
 export async function deleteLearnerCascade(db: any, learnerId: string) {
@@ -4439,25 +4455,35 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const { password } = req.body as any;
 
-      const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
+      const [user] = await inDeletionTenant<any[]>(db, payload.tenantId, (tx) =>
+        tx.select().from(users).where(eq(users.id, payload.sub)).limit(1));
       if (!user || !user.passwordHash) return reply.status(404).send({ error: "User not found" });
 
       const valid = await verifyPassword(user.passwordHash, password);
       if (!valid) return reply.status(400).send({ error: "Incorrect password" });
 
-      const userLearners = await db
-        .select()
-        .from(learners)
-        .where(eq(learners.parentId, payload.sub));
-      const block = await safetyRecordDeletionResponse(db, userLearners.map((l: any) => l.id));
-      if (block) return reply.status(409).send(block);
-      for (const l of userLearners) {
-        await deleteLearnerCascade(db, l.id);
-        if (l.userId) {
-          await deleteUserCascade(db, l.userId);
-        }
+      // Preflight and cascade share one tenant-bound transaction: a safety-record
+      // refusal, from the preflight or the database, leaves the whole profile intact.
+      let userLearners: any[];
+      try {
+        userLearners = await inDeletionTenant(db, user.tenantId ?? payload.tenantId, async (tx) => {
+          const owned = await tx.select().from(learners).where(eq(learners.parentId, payload.sub));
+          const block = await safetyRecordDeletionResponse(tx, owned.map((l: any) => l.id));
+          if (block) throw new DirectDeleteBlocked(block);
+          for (const l of owned) {
+            await deleteLearnerCascade(tx, l.id);
+            if (l.userId) {
+              await deleteUserCascade(tx, l.userId);
+            }
+          }
+          await deleteUserCascade(tx, payload.sub);
+          return owned;
+        });
+      } catch (err: any) {
+        if (err instanceof DirectDeleteBlocked) return reply.status(409).send(err.body);
+        if (isSafetyRetainedRefusal(err)) return reply.status(409).send(SAFETY_RECORD_RETAINED);
+        throw err;
       }
-      await deleteUserCascade(db, payload.sub);
 
       reply.clearCookie("refreshToken", { path: "/" });
       clearSurfaceCookie(reply);
@@ -4498,19 +4524,25 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const { learnerId } = req.params as any;
 
-      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (learner.parentId !== payload.sub)
-        return reply.status(403).send({ error: "You can only delete your own learners" });
-
-      const block = await safetyRecordDeletionResponse(db, [learnerId]);
-      if (block) return reply.status(409).send(block);
+      let learner: any;
       try {
-        await deleteLearnerCascade(db, learnerId);
-        if (learner.userId) {
-          await deleteUserCascade(db, learner.userId);
-        }
+        learner = await inDeletionTenant(db, payload.tenantId, async (tx) => {
+          const [found] = await tx.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+          if (!found || found.parentId !== payload.sub) return found ?? null;
+          const block = await safetyRecordDeletionResponse(tx, [learnerId]);
+          if (block) throw new DirectDeleteBlocked(block);
+          await deleteLearnerCascade(tx, learnerId);
+          if (found.userId) {
+            await deleteUserCascade(tx, found.userId);
+          }
+          return found;
+        });
+        if (!learner) return reply.status(404).send({ error: "Learner not found" });
+        if (learner.parentId !== payload.sub)
+          return reply.status(403).send({ error: "You can only delete your own learners" });
       } catch (err: any) {
+        if (err instanceof DirectDeleteBlocked) return reply.status(409).send(err.body);
+        if (isSafetyRetainedRefusal(err)) return reply.status(409).send(SAFETY_RECORD_RETAINED);
         identityRouteLog.logger.error({ err: err.message, learnerId }, "Failed to delete learner");
         return reply.status(500).send({ error: "Failed to delete learner", detail: err.message });
       }
