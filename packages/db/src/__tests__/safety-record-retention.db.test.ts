@@ -31,6 +31,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { lockSafetyTablesForRoundTrip } from "./safety-round-trip-lock.js";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { learnerAdultAlerts, safetyRecordDestructions } from "../schema/index.js";
 
@@ -88,6 +89,9 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
   }
   let a: District;
   let b: District;
+  // A PLATFORM_ADMIN with an open 0509 grant: since 0511 the database takes a
+  // family record's destruction only from a granted moderator.
+  let moderatorId: string;
 
   async function user(tenantId: string, role: string) {
     const [row] = await sql<{ id: string }[]>`
@@ -218,6 +222,10 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
     }
     a = await district("a");
     b = await district("b");
+    const granterId = await user(a.tenantId, "PLATFORM_ADMIN");
+    moderatorId = await user(a.tenantId, "PLATFORM_ADMIN");
+    await sql`INSERT INTO platform_safety_moderator_grants (user_id, granted_by, reason)
+              VALUES (${moderatorId}, ${granterId}, 'Synthetic moderator rota')`;
   });
 
   afterAll(async () => {
@@ -377,7 +385,7 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
     await asOwner(async (tx) => {
       await tx`SELECT set_config('app.tenant_id', ${a.tenantId}, true)`;
       const id = await alert(tx, a, { context: "family", jurisdiction: "US" });
-      const destructionId = await destroy(tx, id, "custodian_instruction", randomUUID(), "safety_moderator");
+      const destructionId = await destroy(tx, id, "custodian_instruction", moderatorId, "safety_moderator");
       expect(
         (await refused(tx, (sp) => sp`UPDATE safety_record_destructions SET basis = 'retention_rule' WHERE id = ${destructionId}`))
           .message,
@@ -420,7 +428,8 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
       expect(
         (await refused(tx, (sp) => destroy(sp, family, "custodian_instruction", a.officerId, "records_officer"))).message,
       ).toContain("safety_destruction_not_custodian");
-      const moderatorId = randomUUID();
+      const ungranted = await refused(tx, (sp) => destroy(sp, family, "custodian_instruction", randomUUID(), "safety_moderator"));
+      expect([ungranted.code, (ungranted.message ?? "").split(":")[0]]).toEqual(["42501", "safety_destruction_not_moderator"]);
       const destructionId = await destroy(tx, family, "custodian_instruction", moderatorId, "safety_moderator");
       const [row] = await tx`SELECT service_context, instruction_role, instructed_by FROM safety_record_destructions WHERE id = ${destructionId}`;
       expect(row).toEqual({ service_context: "family", instruction_role: "safety_moderator", instructed_by: moderatorId });
@@ -509,21 +518,22 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
   it("the down file refuses while a destruction row or a records officer exists", async () => {
     await asOwner(async (tx) => {
       await name(tx, a, a.officerId, "records_officer");
-      expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/0 destruction records and 1 named records officers exist/);
+      // Other suites name officers of their own, so the count is at least this one.
+      expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/0 destruction records and [1-9]\d* named records officers exist/);
     });
     await asOwner(async (tx) => {
       await tx`SELECT set_config('app.tenant_id', ${a.tenantId}, true)`;
       const id = await alert(tx, a, { context: "family", jurisdiction: "US" });
-      await destroy(tx, id, "custodian_instruction", randomUUID(), "safety_moderator");
+      await destroy(tx, id, "custodian_instruction", moderatorId, "safety_moderator");
       expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toContain("destruction records");
     });
   });
 
   it("the down file reverses the migration, and the up file applies again", async () => {
     await asOwner(async (tx) => {
-      // The down file alters learner_adult_alerts; take the locks other suites
-      // take first, so a parallel suite waits instead of deadlocking.
-      await tx`LOCK TABLE tenants, users, learners, learner_adult_alerts IN SHARE ROW EXCLUSIVE MODE`;
+      // The down file alters learner_adult_alerts; hold the safety tables
+      // first, so a parallel suite waits instead of deadlocking.
+      await lockSafetyTablesForRoundTrip(tx);
       const columns = async () =>
         (
           await tx<{ column_name: string }[]>`

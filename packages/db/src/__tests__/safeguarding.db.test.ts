@@ -71,6 +71,10 @@ describe.runIf(!!url)("safeguarding contacts and disclosure excerpts (DB-08, liv
   }
   let a: District;
   let b: District;
+  // A PLATFORM_ADMIN with an open 0509 grant reads as the safety moderator
+  // (0511); another without one is refused.
+  let moderatorId: string;
+  let ungrantedModeratorId: string;
 
   async function user(tenantId: string, role: string) {
     const [row] = await sql<{ id: string }[]>`
@@ -160,6 +164,11 @@ describe.runIf(!!url)("safeguarding contacts and disclosure excerpts (DB-08, liv
     }
     a = await district("a");
     b = await district("b");
+    const granterId = await user(a.tenantId, "PLATFORM_ADMIN");
+    moderatorId = await user(a.tenantId, "PLATFORM_ADMIN");
+    ungrantedModeratorId = await user(a.tenantId, "PLATFORM_ADMIN");
+    await sql`INSERT INTO platform_safety_moderator_grants (user_id, granted_by, reason)
+              VALUES (${moderatorId}, ${granterId}, 'Synthetic moderator rota')`;
   });
 
   afterAll(async () => {
@@ -247,7 +256,10 @@ describe.runIf(!!url)("safeguarding contacts and disclosure excerpts (DB-08, liv
       const id = await excerpt(tx, a, alertId, "abuse_disclosure");
       expect(await read(tx, id, a.reporterId, "designated_reporter")).toBe(WORDS);
       expect(await read(tx, id, a.reporterId, "designated_reporter")).toBe(WORDS);
-      const moderatorId = randomUUID();
+      const ungranted = await pgError(() => tx.savepoint((sp) => read(sp, id, ungrantedModeratorId, "safety_moderator")));
+      expect([ungranted.code, (ungranted.message ?? "").split(":")[0]]).toEqual(["42501", "safety_disclosure_read_not_moderator"]);
+      const stranger = await pgError(() => tx.savepoint((sp) => read(sp, id, randomUUID(), "safety_moderator")));
+      expect(stranger.code).toBe("42501");
       expect(await read(tx, id, moderatorId, "safety_moderator")).toBe(WORDS);
       const log = await tx<{ reader_user_id: string; reader_role: string }[]>`
         SELECT reader_user_id, reader_role FROM safety_disclosure_excerpt_reads WHERE excerpt_id = ${id} ORDER BY read_at, reader_role`;

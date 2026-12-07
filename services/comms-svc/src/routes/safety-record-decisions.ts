@@ -194,6 +194,11 @@ export function registerSafetyRecordDecisionRoutes(app: FastifyInstance, db: any
       resourceType: "safety_record", resourceId: alertId, details: { decision: "destroy", basis: "decision_date", ...details },
     });
     const attempt = await withTenantContext(db, scope.tenantId, async (tx: TenantTransaction) => {
+      // The moderator names the tenant; the record must be in it. The
+      // database function checks the same against app.tenant_id.
+      const [inTenant] = await tx.select({ id: learnerAdultAlerts.id }).from(learnerAdultAlerts)
+        .where(and(eq(learnerAdultAlerts.tenantId, scope.tenantId), eq(learnerAdultAlerts.id, alertId)));
+      if (!inTenant) return { notFound: true } as const;
       const [destroyed] = await tx.execute<{ id: string }>(sql`
         select public.aivo_destroy_abuse_disclosure_at_decision(${alertId}::uuid, ${scope.userId}::uuid) as id`);
       if (!(await audit(tx, { outcome: "destroyed", destructionId: destroyed!.id }))) throw new DecisionAuditUnavailable();
@@ -205,6 +210,7 @@ export function registerSafetyRecordDecisionRoutes(app: FastifyInstance, db: any
       return { refused } as const;
     });
     if ("auditUnavailable" in attempt) return reply.status(503).send({ error: "Safety audit unavailable" });
+    if ("notFound" in attempt) return reply.status(404).send({ error: "Not found" });
     if ("refused" in attempt) {
       const { refused } = attempt;
       const logged = await withTenantContext(db, scope.tenantId, (tx: TenantTransaction) => audit(tx, { outcome: "refused", refusal: refused.refusal }));

@@ -37,6 +37,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { lockSafetyTablesForRoundTrip } from "./safety-round-trip-lock.js";
 
 const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
 const strict = process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1";
@@ -391,8 +392,15 @@ describe.runIf(!!url)("migration 0510 safety-record decisions (live Postgres)", 
                 WHERE user_id = ${moderator} AND revoked_at IS NULL`;
       await runtime(tx, family.tenantId);
       expect((await refused(tx, (sp) => keep(sp, later, moderator, "safety_moderator"))).code).toBe("42501");
+      // Nor does the destruction function take the revoked moderator's
+      // instruction (0511).
+      const direct = await refused(tx, (sp) =>
+        sp`SELECT public.aivo_destroy_safety_alert(${later}, 'custodian_instruction', ${moderator}, 'safety_moderator')`);
+      expect([direct.code, (direct.message ?? "").split(":")[0]]).toEqual(["42501", "safety_destruction_not_moderator"]);
 
       // Destroying the record takes its keep decisions with it.
+      await owner(tx);
+      await grant(tx, moderator);
       await owner(tx, family.tenantId);
       await tx`SELECT public.aivo_destroy_safety_alert(${later}, 'custodian_instruction', ${moderator}, 'safety_moderator')`;
       expect(await tx`SELECT 1 FROM safety_record_keep_decisions WHERE alert_id = ${later}`).toHaveLength(0);
@@ -451,6 +459,7 @@ describe.runIf(!!url)("migration 0510 safety-record decisions (live Postgres)", 
       expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/^0510 down: 1 keep decisions exist/);
     });
     await asOwner(async (tx) => {
+      await lockSafetyTablesForRoundTrip(tx);
       await tx.unsafe(DOWN);
       const [gone] = await tx<{ targets: string | null; keeps: string | null; keep_fn: string | null }[]>`
         SELECT to_regclass('safety_record_decision_targets')::text AS targets,

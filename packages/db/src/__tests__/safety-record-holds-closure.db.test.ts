@@ -34,6 +34,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { lockSafetyTablesForRoundTrip } from "./safety-round-trip-lock.js";
 
 const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
 const strict = process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1";
@@ -46,6 +47,10 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0508_safety_record_holds_and_closure.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0508_safety_record_holds_and_closure.down.sql"), "utf8");
+// 0511 replaces the destruction function again (a granted moderator); the
+// round trip takes it off first and puts it back after.
+const GRANT_UP = readFileSync(path.join(DB_ROOT, "drizzle/0511_safety_moderator_grant_enforced.sql"), "utf8");
+const GRANT_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0511_safety_moderator_grant_enforced.down.sql"), "utf8");
 const ROLLBACK = new Error("rollback");
 const DISTRICT = "district-0508";
 
@@ -78,6 +83,9 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
     learnerId: string;
   }
   let f: Family;
+  // A PLATFORM_ADMIN with an open 0509 grant: since 0511 the database takes a
+  // family record's destruction only from a granted moderator.
+  let moderatorId: string;
   let otherTenantId: string;
 
   async function user(tenantId: string, role: string) {
@@ -171,7 +179,7 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
   }
 
   const moderatorDestroy = (sp: Tx, id: string) =>
-    sp`SELECT public.aivo_destroy_safety_alert(${id}, 'custodian_instruction', ${randomUUID()}, 'safety_moderator')`;
+    sp`SELECT public.aivo_destroy_safety_alert(${id}, 'custodian_instruction', ${moderatorId}, 'safety_moderator')`;
   const ruleDestroy = (sp: Tx, id: string) => sp`SELECT public.aivo_destroy_safety_alert(${id}, 'retention_rule', null, null)`;
 
   async function fence(tx: Tx) {
@@ -212,6 +220,10 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
       VALUES (${familyTenant}, ${childId}, ${parentId}, 'Synthetic Child', '2016-04-02', ${DISTRICT}) RETURNING id`;
     learnerIds.push(learner!.id);
     f = { tenantId: familyTenant, parentId, learnerId: learner!.id };
+    const granterId = await user(familyTenant, "PLATFORM_ADMIN");
+    moderatorId = await user(familyTenant, "PLATFORM_ADMIN");
+    await sql`INSERT INTO platform_safety_moderator_grants (user_id, granted_by, reason)
+              VALUES (${moderatorId}, ${granterId}, 'Synthetic moderator rota')`;
     otherTenantId = await tenant("B2C_FAMILY");
   });
 
@@ -376,7 +388,7 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
       expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/\d+ kept subjects record a district/);
     });
     await asOwner(async (tx) => {
-      await tx`LOCK TABLE tenants, users, learners, learner_adult_alerts, safety_record_subjects IN SHARE ROW EXCLUSIVE MODE`;
+      await lockSafetyTablesForRoundTrip(tx);
       const objects = async () => {
         const [row] = await tx<{ district: number; held: string | null; fenced: string | null; closed: string | null; destroy: string; trigger: string }[]>`
           SELECT (SELECT count(*)::int FROM information_schema.columns
@@ -392,6 +404,7 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
       expect(before).toMatchObject({ district: 1, closed: null });
       expect(before.destroy).toContain("safety_destruction_legal_hold");
       expect(before.trigger).toContain("family_deletion_subjects");
+      await tx.unsafe(GRANT_DOWN);
       await tx.unsafe(DOWN);
       const after = await objects();
       expect(after).toMatchObject({ district: 0, held: null, fenced: null });
@@ -402,6 +415,7 @@ describe.runIf(!!url)("migration 0508 safety-record holds and closure (live Post
         SELECT has_function_privilege('app_runtime', 'public.aivo_safety_record_account_closed(uuid)', 'EXECUTE') AS runtime_closes`;
       expect(grants).toEqual({ runtime_closes: true });
       await tx.unsafe(UP);
+      await tx.unsafe(GRANT_UP);
       expect(await objects()).toEqual(before);
     });
   });

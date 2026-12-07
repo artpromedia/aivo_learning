@@ -3571,6 +3571,13 @@
       "when": 1795564800100,
       "tag": "0510_safety_record_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 510,
+      "version": "7",
+      "when": 1795564800200,
+      "tag": "0511_safety_moderator_grant_enforced",
+      "breakpoints": true
     }
   ]
 }
