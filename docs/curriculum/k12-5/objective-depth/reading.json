@@ -7518,7 +7518,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -7686,7 +7687,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -10515,7 +10517,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -10631,7 +10634,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -11527,7 +11531,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -16142,7 +16147,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -16258,7 +16264,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",

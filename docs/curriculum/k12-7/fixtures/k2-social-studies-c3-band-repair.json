@@ -34,7 +34,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -188,7 +188,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -347,7 +347,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -499,45 +499,162 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches c3.depth.1.Eco.1 for chrono at 1/NON_VERBAL",
-      "skippedPacks": [
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "social-studies-1-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
+       "source": "default:social-studies-1-fall-2026",
+       "draftContent": false
+      },
+      "skippedPacks": [],
+      "objective": [
+       "c3.depth.1.Eco.1"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "c3.depth.1.Eco.1",
+       "activityRefs": [
+        "ss1-eco-check-01"
+       ]
+      },
+      "segments": [
        {
-        "packId": "social-studies-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-check-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-instruction-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-instruction-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-eco-independent-03",
+         "ss1-eco-independent-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-eco-summative-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-eco-transfer-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "chrono-history-k2-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "c3.depth.1.Eco.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-eco-summative-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      }
@@ -586,7 +703,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -739,7 +856,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -896,7 +1013,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1046,45 +1163,162 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches c3.depth.1.Geo.1 for chrono at 1/NON_VERBAL",
-      "skippedPacks": [
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "social-studies-1-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
+       "source": "default:social-studies-1-fall-2026",
+       "draftContent": false
+      },
+      "skippedPacks": [],
+      "objective": [
+       "c3.depth.1.Geo.1"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "c3.depth.1.Geo.1",
+       "activityRefs": [
+        "ss1-geo-check-01"
+       ]
+      },
+      "segments": [
        {
-        "packId": "social-studies-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-check-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-instruction-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-instruction-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-geo-independent-01",
+         "ss1-geo-independent-02"
+        ],
+        "responseMethodOptions": [
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-geo-summative-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-geo-transfer-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "chrono-history-k2-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "c3.depth.1.Geo.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-geo-summative-02"
+        ],
+        "responseMethodOptions": [
+         "pointing",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": true
        }
       ]
      }
@@ -1133,7 +1367,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -1287,7 +1521,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1447,7 +1681,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1600,45 +1834,162 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches c3.depth.1.His.1 for chrono at 1/NON_VERBAL",
-      "skippedPacks": [
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "social-studies-1-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
+       "source": "default:social-studies-1-fall-2026",
+       "draftContent": false
+      },
+      "skippedPacks": [],
+      "objective": [
+       "c3.depth.1.His.1"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "c3.depth.1.His.1",
+       "activityRefs": [
+        "ss1-his-check-01"
+       ]
+      },
+      "segments": [
        {
-        "packId": "social-studies-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-check-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-instruction-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-instruction-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-his-independent-03",
+         "ss1-his-independent-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-his-summative-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss1-his-transfer-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "chrono-history-k2-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss1-his-summative-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      }
@@ -1657,7 +2008,7 @@
          "id": "social-studies-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+         "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
          "source": "default:social-studies-2-fall-2026",
          "draftContent": false
         },
@@ -1849,7 +2200,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -2005,7 +2356,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2167,7 +2518,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2322,45 +2673,164 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches c3.depth.2.Civ.1 for chrono at 2/NON_VERBAL",
-      "skippedPacks": [
+      "outcome": "planned",
+      "enrolledBand": "2",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "social-studies-2-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "2",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
+       "source": "default:social-studies-2-fall-2026",
+       "draftContent": false
+      },
+      "skippedPacks": [],
+      "objective": [
+       "c3.depth.2.Civ.1"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "c3.depth.2.Civ.1",
+       "activityRefs": [
+        "ss2-civ-check-01",
+        "ss2-civ-check-02"
+       ]
+      },
+      "segments": [
        {
-        "packId": "social-studies-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-check-01",
+         "ss2-civ-check-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-instruction-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-instruction-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-civ-independent-01",
+         "ss2-civ-independent-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-civ-summative-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-civ-transfer-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "chrono-history-k2-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "c3.depth.2.Civ.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-civ-summative-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      }
@@ -2412,7 +2882,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -2568,7 +3038,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2728,7 +3198,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2881,45 +3351,164 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches c3.depth.2.His.2 for chrono at 2/NON_VERBAL",
-      "skippedPacks": [
+      "outcome": "planned",
+      "enrolledBand": "2",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "social-studies-2-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "2",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
+       "source": "default:social-studies-2-fall-2026",
+       "draftContent": false
+      },
+      "skippedPacks": [],
+      "objective": [
+       "c3.depth.2.His.2"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "c3.depth.1.His.1",
+       "activityRefs": [
+        "ss2-his1-probe-01",
+        "ss2-his1-probe-02"
+       ]
+      },
+      "segments": [
        {
-        "packId": "social-studies-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "c3.depth.1.His.1",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his1-probe-01",
+         "ss2-his1-probe-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his2-instruction-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his2-instruction-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his2-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his2-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-his2-independent-01",
+         "ss2-his2-independent-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "social-studies-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-his2-summative-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "social-studies-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ss2-his2-transfer-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "chrono-history-k2-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "c3.depth.2.His.2",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ss2-his2-summative-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      }
@@ -2935,7 +3524,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -3113,7 +3702,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },

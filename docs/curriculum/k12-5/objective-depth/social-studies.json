@@ -1778,7 +1778,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -1788,11 +1789,13 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "match",
@@ -3386,7 +3389,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -3396,12 +3400,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "drag_drop",
@@ -5106,7 +5112,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -5116,11 +5123,13 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "draw",
@@ -6726,7 +6735,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -6736,12 +6746,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "match",
@@ -6773,10 +6785,12 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "eye_gaze",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "multiple_choice"
@@ -7404,7 +7418,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -7414,11 +7429,13 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ],
       "activityTypes": [
        "drag_drop",

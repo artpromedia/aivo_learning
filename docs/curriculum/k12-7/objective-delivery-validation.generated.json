@@ -2,7 +2,7 @@
  "schema": "aivo.objective-delivery-validation/1",
  "note": "Static delivery validation with generation OFF. Witnessed counts only passed signed-in client receipts. model_required objectives have no lesson without a served model and are not counted as valid.",
  "inputs": {
-  "workOrderManifestSha256": "6de458415a96e6fb033a918c516c622f7bc05899198ccf1226dc1fd98ba5c31c",
+  "workOrderManifestSha256": "7907f35c366c1c45bca314873310ed2596aba635a25997340f6c59f0852ff8f9",
   "rendererSources": {
    "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "b671276ec5c7f58d84fec8826c8a582899fb9805bd77475273f32cae088ceb51",
    "apps/mobile/src/components/lessonShell.tsx": "54bc4c6ecba6f3796c13ec26fea34bd3e3d34ec729bfcc0d4c77006c3e8ebed6",

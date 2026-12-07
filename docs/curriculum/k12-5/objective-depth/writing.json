@@ -4410,7 +4410,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4420,11 +4421,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -4458,11 +4462,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -4810,7 +4817,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -4820,11 +4828,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -6518,7 +6529,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -6528,11 +6540,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -6568,11 +6583,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -6672,7 +6690,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "1",
@@ -6682,11 +6701,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -7757,12 +7779,15 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ],
@@ -9286,7 +9311,8 @@
       "plannerLoopLevels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ],
       "plannerStandard": "bound",
       "packGradeBand": "2",
@@ -9296,11 +9322,14 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ],

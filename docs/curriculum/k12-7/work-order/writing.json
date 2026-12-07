@@ -10891,14 +10891,15 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2a",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -10926,18 +10927,21 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
      "selection",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -10987,7 +10991,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+        "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -11010,11 +11014,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ]
@@ -11049,15 +11056,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -11107,14 +11113,15 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2b",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -11142,18 +11149,21 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
      "selection",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -11203,7 +11213,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+        "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -11226,11 +11236,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ]
@@ -11265,15 +11278,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -11957,14 +11969,15 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.1",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -11992,18 +12005,21 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
      "selection",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -12051,7 +12067,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+        "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -12074,11 +12090,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ]
@@ -12113,15 +12132,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -12602,14 +12620,15 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.5.topic-focus",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -12637,18 +12656,21 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
      "selection",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -12697,7 +12719,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+        "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -12720,11 +12742,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
+       "switch_scan",
        "text",
        "verbal"
       ]
@@ -12759,15 +12784,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -15793,14 +15817,15 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
+      "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.l.2a",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -15828,18 +15853,21 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "manipulation",
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -15889,7 +15917,7 @@
         "gradeLabel": "2",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
+        "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -15912,11 +15940,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ]
@@ -15951,15 +15982,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -17293,7 +17323,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
+      "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.w.1.reasons-closure",
@@ -17335,12 +17365,15 @@
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
+     "aac_symbol",
      "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "text",
      "verbal"
     ],
@@ -17389,7 +17422,7 @@
         "gradeLabel": "2",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
+        "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -17412,12 +17445,15 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
+       "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "text",
        "verbal"
       ]

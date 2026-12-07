@@ -54,8 +54,8 @@
    "missing_content": 0
   },
   "byAccess": {
-   "all_declared_levels_bound": 131,
-   "inaccessible_response_method": 4297,
+   "all_declared_levels_bound": 147,
+   "inaccessible_response_method": 4281,
    "not_applicable": 0
   },
   "byRoute": {
@@ -87,7 +87,7 @@
   "withPlannerAudit": 59,
   "withDelayedForm": 7,
   "workByType": {
-   "content": 4297,
+   "content": 4281,
    "review": 4222,
    "runtime": 0,
    "device": 4428
@@ -4914,7 +4914,7 @@
     "unscored_practice": 0,
     "missing_content": 0
    },
-   "accessGaps": 24,
+   "accessGaps": 18,
    "withDelayedForm": 0,
    "withLocalRouteReceipt": 0,
    "executedJourneys": 0,
@@ -4946,7 +4946,7 @@
     "unscored_practice": 0,
     "missing_content": 0
    },
-   "accessGaps": 28,
+   "accessGaps": 23,
    "withDelayedForm": 0,
    "withLocalRouteReceipt": 1,
    "executedJourneys": 0,
@@ -7610,7 +7610,7 @@
     "unscored_practice": 0,
     "missing_content": 0
    },
-   "accessGaps": 80,
+   "accessGaps": 75,
    "withDelayedForm": 0,
    "withLocalRouteReceipt": 5,
    "executedJourneys": 0,
@@ -44749,7 +44749,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 0,
-   "sha256": "645b3060eabe8a67e286337b9f2b9d7f8149aa8e1b7ffc22df2d56fbcc843cce"
+   "sha256": "641a590ae19dc45189ccc11dc4efabb54230faeae5faf48b8e7c4f55c47f0dba"
   },
   {
    "subject": "music",
@@ -44770,7 +44770,7 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 0,
-   "sha256": "29995d5181853d1b8b38f5b43c266b0c9329cc0b46748bc9addd90cbc2e36c86"
+   "sha256": "7272dd82b1d5aecb696c0f0006ca735a3b4bbbf60a03db32d163c55e079cd79a"
   },
   {
    "subject": "science",
@@ -44791,7 +44791,7 @@
    "file": "work-order/social-studies.json",
    "rows": 483,
    "remaining": 0,
-   "sha256": "8190a9fb5599ce89dd688733896828cbd036e350de8c6c9050334cc4696b4766"
+   "sha256": "a85df78a0b27d9e7593bb1035453665d019d3aeb17a2e23716c3eb03b6c15577"
   },
   {
    "subject": "speech",
@@ -44812,7 +44812,7 @@
    "file": "work-order/writing.json",
    "rows": 408,
    "remaining": 0,
-   "sha256": "4bf116e9f00b2f3fd476ee0a44f2888856df3ad29e23ff64148b6ec6ec880416"
+   "sha256": "c4e55c509572ad3bc34e62ee64934fece503ecedb2653e56f5fef7b2e4a8563a"
   }
  ]
 }

@@ -16,7 +16,7 @@
       "ios",
       "android"
     ],
-    "policyDigest": "e808fe98a2719a12",
+    "policyDigest": "66592c1d120780a3",
     "declaredRoutesCount": 4
   },
   "backlogReconciliation": {
@@ -140,7 +140,7 @@
       "subject": "social-studies",
       "file": "grade-learner-coverage-objectives/social-studies.json",
       "rows": 483,
-      "sha256": "a36f5098380e67ba461333e4675e96e5bb76610e5fbb19246cb47131fe314a20"
+      "sha256": "202c5e82c3f3d6c9092e10ca68470e51d6605c78ae83565eb1744b1795769cd2"
     },
     {
       "subject": "speech",
@@ -158,7 +158,7 @@
       "subject": "writing",
       "file": "grade-learner-coverage-objectives/writing.json",
       "rows": 408,
-      "sha256": "c91308963db8f881985792d942332091e7a85fd6dd8edfcef20811ecccdb1f1e"
+      "sha256": "dc675e4627f96e111aabfc537c7738469e035d970343d006f1e989e3d94ad223"
     }
   ],
   "platformRows": [

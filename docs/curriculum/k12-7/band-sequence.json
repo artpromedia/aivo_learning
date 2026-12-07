@@ -23942,7 +23942,8 @@
             "levels": [
               "STANDARD",
               "SUPPORTED",
-              "LOW_VERBAL"
+              "LOW_VERBAL",
+              "NON_VERBAL"
             ]
           }
         ],
@@ -24458,7 +24459,8 @@
             "levels": [
               "STANDARD",
               "SUPPORTED",
-              "LOW_VERBAL"
+              "LOW_VERBAL",
+              "NON_VERBAL"
             ]
           }
         ],
@@ -25017,7 +25019,8 @@
             "levels": [
               "STANDARD",
               "SUPPORTED",
-              "LOW_VERBAL"
+              "LOW_VERBAL",
+              "NON_VERBAL"
             ]
           }
         ],
@@ -25539,7 +25542,8 @@
             "levels": [
               "STANDARD",
               "SUPPORTED",
-              "LOW_VERBAL"
+              "LOW_VERBAL",
+              "NON_VERBAL"
             ]
           }
         ],
@@ -25797,7 +25801,8 @@
             "levels": [
               "STANDARD",
               "SUPPORTED",
-              "LOW_VERBAL"
+              "LOW_VERBAL",
+              "NON_VERBAL"
             ]
           }
         ],

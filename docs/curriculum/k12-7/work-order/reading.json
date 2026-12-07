@@ -17777,14 +17777,15 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.2b",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -17812,10 +17813,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -17869,7 +17870,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+        "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -17930,15 +17931,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -18833,14 +18833,15 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.3b",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -18868,10 +18869,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -18926,7 +18927,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+        "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -18987,15 +18988,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -19045,14 +19045,15 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.3c",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -19080,10 +19081,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -19138,7 +19139,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+        "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -19199,15 +19200,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -20130,14 +20130,15 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.4a",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      },
      {
@@ -20178,10 +20179,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -20249,7 +20250,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+        "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -20331,15 +20332,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -20390,14 +20390,15 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.4a",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -20425,10 +20426,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -20485,7 +20486,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+        "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -20546,15 +20547,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -27515,14 +27515,15 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+      "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.ela.2.rf.3a",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -27550,10 +27551,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -27609,7 +27610,7 @@
         "gradeLabel": "2",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+        "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -27670,15 +27671,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",
@@ -27728,14 +27728,15 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+      "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.ela.2.rf.3b",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -27763,10 +27764,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
+     "LOW_VERBAL",
+     "NON_VERBAL"
     ],
     "declaredLevelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [
@@ -27822,7 +27823,7 @@
         "gradeLabel": "2",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+        "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -27883,15 +27884,14 @@
    "access": {
     "status": "inaccessible_response_method",
     "levelsNotBound": [
-     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "note": "the tutor declares NON_VERBAL, PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "note": "the tutor declares PRE_SYMBOLIC but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
    },
    "work": [
     {
      "type": "content",
-     "reason": "author level variants for NON_VERBAL, PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
+     "reason": "author level variants for PRE_SYMBOLIC, or declare the level unclaimed with a construct reason"
     },
     {
      "type": "review",

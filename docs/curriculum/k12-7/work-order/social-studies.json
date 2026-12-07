@@ -8581,14 +8581,15 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "c3.depth.2.civ.1",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -8616,17 +8617,18 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
-    ],
-    "declaredLevelsNotBound": [
+     "LOW_VERBAL",
      "NON_VERBAL"
     ],
+    "declaredLevelsNotBound": [],
     "responseModes": [
+     "aac_symbol",
      "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "activityTypes": [
      "match",
@@ -8703,7 +8705,7 @@
         "gradeLabel": "2",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+        "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -8726,11 +8728,13 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ]
      }
     ],
@@ -8767,17 +8771,11 @@
    "status": "scored_teaching_unqualified",
    "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "inaccessible_response_method",
-    "levelsNotBound": [
-     "NON_VERBAL"
-    ],
-    "note": "the tutor declares NON_VERBAL but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "status": "all_declared_levels_bound",
+    "levelsNotBound": [],
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "author level variants for NON_VERBAL, or declare the level unclaimed with a construct reason"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
@@ -11682,14 +11680,15 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.eco.1",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -11717,18 +11716,19 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
-    ],
-    "declaredLevelsNotBound": [
+     "LOW_VERBAL",
      "NON_VERBAL"
     ],
+    "declaredLevelsNotBound": [],
     "responseModes": [
+     "aac_symbol",
      "drawing",
      "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "activityTypes": [
      "drag_drop",
@@ -11806,7 +11806,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+        "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -11829,12 +11829,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ]
      }
     ],
@@ -11871,17 +11873,11 @@
    "status": "scored_teaching_unqualified",
    "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "inaccessible_response_method",
-    "levelsNotBound": [
-     "NON_VERBAL"
-    ],
-    "note": "the tutor declares NON_VERBAL but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "status": "all_declared_levels_bound",
+    "levelsNotBound": [],
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "author level variants for NON_VERBAL, or declare the level unclaimed with a construct reason"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
@@ -15045,14 +15041,15 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.geo.1",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -15080,17 +15077,18 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
-    ],
-    "declaredLevelsNotBound": [
+     "LOW_VERBAL",
      "NON_VERBAL"
     ],
+    "declaredLevelsNotBound": [],
     "responseModes": [
+     "aac_symbol",
      "drawing",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "activityTypes": [
      "draw",
@@ -15167,7 +15165,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+        "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -15190,11 +15188,13 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ]
      }
     ],
@@ -15231,17 +15231,11 @@
    "status": "scored_teaching_unqualified",
    "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "inaccessible_response_method",
-    "levelsNotBound": [
-     "NON_VERBAL"
-    ],
-    "note": "the tutor declares NON_VERBAL but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "status": "all_declared_levels_bound",
+    "levelsNotBound": [],
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "author level variants for NON_VERBAL, or declare the level unclaimed with a construct reason"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
@@ -18159,14 +18153,15 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.his.1",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -18194,18 +18189,19 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
-    ],
-    "declaredLevelsNotBound": [
+     "LOW_VERBAL",
      "NON_VERBAL"
     ],
+    "declaredLevelsNotBound": [],
     "responseModes": [
+     "aac_symbol",
      "drawing",
      "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "activityTypes": [
      "match",
@@ -18282,7 +18278,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+        "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -18305,12 +18301,14 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "drawing",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ]
      }
     ],
@@ -18347,17 +18345,11 @@
    "status": "scored_teaching_unqualified",
    "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "inaccessible_response_method",
-    "levelsNotBound": [
-     "NON_VERBAL"
-    ],
-    "note": "the tutor declares NON_VERBAL but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "status": "all_declared_levels_bound",
+    "levelsNotBound": [],
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "author level variants for NON_VERBAL, or declare the level unclaimed with a construct reason"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
@@ -19739,14 +19731,15 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "c3.depth.2.his.2",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL"
+       "LOW_VERBAL",
+       "NON_VERBAL"
       ]
      }
     ],
@@ -19774,17 +19767,18 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL"
-    ],
-    "declaredLevelsNotBound": [
+     "LOW_VERBAL",
      "NON_VERBAL"
     ],
+    "declaredLevelsNotBound": [],
     "responseModes": [
+     "aac_symbol",
      "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "activityTypes": [
      "drag_drop",
@@ -19862,7 +19856,7 @@
         "gradeLabel": "2",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+        "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
         "reviewOfRecord": {
          "kind": "owner_attested",
          "date": "2026-11-16"
@@ -19885,11 +19879,13 @@
       "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": [
+       "aac_symbol",
        "eye_gaze",
        "gesture",
        "manipulation",
        "pointing",
-       "selection"
+       "selection",
+       "switch_scan"
       ]
      }
     ],
@@ -19926,17 +19922,11 @@
    "status": "scored_teaching_unqualified",
    "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "inaccessible_response_method",
-    "levelsNotBound": [
-     "NON_VERBAL"
-    ],
-    "note": "the tutor declares NON_VERBAL but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made"
+    "status": "all_declared_levels_bound",
+    "levelsNotBound": [],
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "author level variants for NON_VERBAL, or declare the level unclaimed with a construct reason"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"

@@ -2774,7 +2774,8 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL"
+        "LOW_VERBAL",
+        "NON_VERBAL"
        ]
       }
      ]
@@ -2782,11 +2783,14 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]
@@ -3002,7 +3006,8 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL"
+        "LOW_VERBAL",
+        "NON_VERBAL"
        ]
       }
      ]
@@ -3010,11 +3015,14 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]
@@ -4066,7 +4074,8 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL"
+        "LOW_VERBAL",
+        "NON_VERBAL"
        ]
       }
      ]
@@ -4074,11 +4083,14 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]
@@ -4141,7 +4153,8 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL"
+        "LOW_VERBAL",
+        "NON_VERBAL"
        ]
       }
      ]
@@ -4149,11 +4162,14 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]
@@ -4833,12 +4849,15 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
       "pack:single_word",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]
@@ -5813,7 +5832,8 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL"
+        "LOW_VERBAL",
+        "NON_VERBAL"
        ]
       }
      ]
@@ -5821,11 +5841,14 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:aac_symbol",
       "pack:drawing",
+      "pack:eye_gaze",
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
       "pack:single_word",
+      "pack:switch_scan",
       "pack:text",
       "pack:verbal"
      ]

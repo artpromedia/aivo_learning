@@ -4121,8 +4121,8 @@ an ordinary lesson-shell launch, and each row lists both routes separately.
 
 | Access status | Objectives |
 |---|---|
-| Every level the tutor declares is bound | 131 |
-| Inaccessible response method (a declared level has no bound loop) | 4297 |
+| Every level the tutor declares is bound | 147 |
+| Inaccessible response method (a declared level has no bound loop) | 4281 |
 | Not applicable (no loop is bound at any level) | 0 |
 
 ## The 224 grade and subject cells
@@ -4205,7 +4205,7 @@ Each row's `work` names what is owed for that exact objective. An objective can 
 
 | Kind | Objectives | What it is |
 |---|---|---|
-| Content | 4297 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
+| Content | 4281 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
 | Review | 4222 | A human decision: a content review, or the two reads each assessment item needs |
 | Runtime | 0 | Bind existing teaching at the grade, or change a policy that holds reviewed content |
 | Device | 4428 | An executed learner journey on a supported client |

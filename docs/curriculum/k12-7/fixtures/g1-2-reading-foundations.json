@@ -37,7 +37,7 @@
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "source": "default:ela-1-foundations-fall-2026",
       "draftContent": false
      },
@@ -198,7 +198,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -365,7 +365,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -525,85 +525,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.1.RF.2b for sage at 1/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-1-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
+       "source": "default:ela-1-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.1.RF.2b"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.2b",
+       "activityRefs": [
+        "e1f-rf2b-form-01",
+        "e1f-rf2b-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-form-01",
+         "e1f-rf2b-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf2b-ind-01",
+         "e1f-rf2b-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf2b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf2b-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -896,7 +980,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -1064,7 +1148,7 @@
          "id": "ela-1-foundations-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "1",
-         "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+         "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
          "source": "default:ela-1-foundations-fall-2026",
          "draftContent": false
         },
@@ -1259,7 +1343,7 @@
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "source": "default:ela-1-foundations-fall-2026",
       "draftContent": false
      },
@@ -1420,7 +1504,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -1586,7 +1670,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -1745,85 +1829,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.1.RF.3b for sage at 1/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-1-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
+       "source": "default:ela-1-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.1.RF.3b"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.2b",
+       "activityRefs": [
+        "e1f-rf2b-form-01",
+        "e1f-rf2b-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.2b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf2b-form-01",
+         "e1f-rf2b-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3b-ind-01",
+         "e1f-rf3b-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3b-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -2116,7 +2284,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -2284,7 +2452,7 @@
          "id": "ela-1-foundations-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "1",
-         "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+         "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
          "source": "default:ela-1-foundations-fall-2026",
          "draftContent": false
         },
@@ -2448,7 +2616,7 @@
          "id": "ela-1-foundations-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "1",
-         "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+         "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
          "source": "default:ela-1-foundations-fall-2026",
          "draftContent": false
         },
@@ -2642,7 +2810,7 @@
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "source": "default:ela-1-foundations-fall-2026",
       "draftContent": false
      },
@@ -2803,7 +2971,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -2969,7 +3137,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -3128,85 +3296,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.1.RF.3c for sage at 1/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-1-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
+       "source": "default:ela-1-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.1.RF.3c"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.3b",
+       "activityRefs": [
+        "e1f-rf3b-form-01",
+        "e1f-rf3b-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-form-01",
+         "e1f-rf3b-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3c-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3c-inst-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3c-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3c-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3c-ind-01",
+         "e1f-rf3c-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3c-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf3c-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3c-summ-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -3305,7 +3557,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -3465,7 +3717,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -3633,7 +3885,7 @@
          "id": "ela-2-foundations-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+         "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
          "source": "default:ela-2-foundations-fall-2026",
          "draftContent": false
         },
@@ -3797,7 +4049,7 @@
          "id": "ela-2-foundations-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+         "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
          "source": "default:ela-2-foundations-fall-2026",
          "draftContent": false
         },
@@ -3993,7 +4245,7 @@
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+      "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
       "source": "default:ela-1-foundations-fall-2026",
       "draftContent": false
      },
@@ -4154,7 +4406,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -4320,7 +4572,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -4480,85 +4732,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.1.RF.4a for sage at 1/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "1",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-1-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
+       "source": "default:ela-1-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.1.RF.4a"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.3b",
+       "activityRefs": [
+        "e1f-rf3b-form-01",
+        "e1f-rf3b-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf3b-form-01",
+         "e1f-rf3b-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf4a-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf4a-inst-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf4a-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf4a-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf4a-ind-01",
+         "e1f-rf4a-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf4a-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e1f-rf4a-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.4a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e1f-rf4a-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -4657,7 +4993,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -4817,7 +5153,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -5013,7 +5349,7 @@
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+      "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
       "source": "default:ela-2-foundations-fall-2026",
       "draftContent": false
      },
@@ -5174,7 +5510,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },
@@ -5340,7 +5676,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },
@@ -5499,85 +5835,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.2.RF.3a for sage at 2/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "2",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-2-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "2",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
+       "source": "default:ela-2-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.2.RF.3a"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.2a",
+       "activityRefs": [
+        "e2f-probe-rf2a-form-01",
+        "e2f-probe-rf2a-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-probe-rf2a-form-01",
+         "e2f-probe-rf2a-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3a-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3a-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3a-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3a-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3a-ind-01",
+         "e2f-rf3a-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3a-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3a-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-1-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3a-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -5882,7 +6302,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },
@@ -6077,7 +6497,7 @@
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+      "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
       "source": "default:ela-2-foundations-fall-2026",
       "draftContent": false
      },
@@ -6238,7 +6658,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },
@@ -6404,7 +6824,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },
@@ -6563,85 +6983,169 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.2.RF.3b for sage at 2/NON_VERBAL",
+      "outcome": "planned",
+      "enrolledBand": "2",
+      "functioningLevel": "NON_VERBAL",
+      "pack": {
+       "id": "ela-2-foundations-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "2",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
+       "source": "default:ela-2-foundations-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.2.RF.3b"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.3c",
+       "activityRefs": [
+        "e2f-probe-rf3c-form-01",
+        "e2f-probe-rf3c-form-02"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.3c",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-probe-rf3c-form-01",
+         "e2f-probe-rf3c-form-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-2-foundations-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3b-inst-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3b-inst-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-2-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3b-guided-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-g2-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3b-guided-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3b-ind-01",
+         "e2f-rf3b-ind-02"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "ela-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        },
        {
-        "packId": "writing-prek-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "e2f-rf3b-trans-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-prek-protocols-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-1-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-1-foundations-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "ela-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "writing-g1-lessons-fall-2026",
-        "reason": "no_usable_content"
-       },
-       {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.2.RF.3b",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "e2f-rf3b-summ-01"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "pointing"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -6740,7 +7244,7 @@
        "id": "ela-1-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+       "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
        "source": "default:ela-1-foundations-fall-2026",
        "draftContent": false
       },
@@ -6944,7 +7448,7 @@
        "id": "ela-2-foundations-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+       "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
        "source": "default:ela-2-foundations-fall-2026",
        "draftContent": false
       },

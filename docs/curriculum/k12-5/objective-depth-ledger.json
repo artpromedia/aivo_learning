@@ -15854,7 +15854,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
-   "contentDigest": "57946140d196e9f1bcdfbd5f75059a6eadf7277fad7ee132d2bbe39b32581613",
+   "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -15893,7 +15893,6 @@
      "single_word"
     ],
     "NON_VERBAL": [
-     "gesture",
      "manipulation",
      "pointing",
      "selection"
@@ -16002,7 +16001,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
-   "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+   "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -16042,7 +16041,6 @@
      "single_word"
     ],
     "NON_VERBAL": [
-     "drawing",
      "gesture",
      "manipulation",
      "pointing",
@@ -16921,7 +16919,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
+   "contentDigest": "36fca2f0ccdb1a6185de359f3961cc5accfb45f5f385e60297c481f4bb8aa6b7",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -17050,7 +17048,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
+   "contentDigest": "de186ff33533d15dbee7a588064036fbe79823de18bc0e73d718b18061134e22",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -17887,7 +17885,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
+   "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -17925,11 +17923,13 @@
      "selection"
     ],
     "NON_VERBAL": [
+     "aac_symbol",
      "drawing",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "gesture",
@@ -18005,7 +18005,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
+   "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -18039,10 +18039,11 @@
      "selection"
     ],
     "NON_VERBAL": [
+     "aac_symbol",
      "eye_gaze",
-     "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "gesture",
@@ -37588,7 +37589,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
+   "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -37629,10 +37630,14 @@
      "selection"
     ],
     "NON_VERBAL": [
+     "aac_symbol",
+     "drawing",
+     "eye_gaze",
      "gesture",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "gesture",
@@ -37723,7 +37728,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
+   "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -37765,9 +37770,13 @@
      "single_word"
     ],
     "NON_VERBAL": [
+     "aac_symbol",
+     "drawing",
+     "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "gesture",
@@ -112196,9 +112205,9 @@
    "packages/content-pack/src/seeds/early-learning-sequences.ts": "c9d8271785ee6189c36acc0708cda7ed6e9076b230fab0eff6dbb9d1799ac820",
    "packages/content-pack/src/seeds/early-learning.ts": "035ab0314d85e01c3536eb100ef2dc55b43d952e6221822c01d388f2db65b8a8",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "4deec1767828a952fd7f741cd4120a77b3336153df992de455a440a4290fa342",
-   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "f97b2a3714b641687e61cc905792018f261e619d3bb52075a3f4c4b912d043cf",
+   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "a8577b4d96910ea2f9aa5d2869ea22aacf811d2aaf8a39304ea636b7af1986ff",
    "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3f02c53c439603a34ff2f8987a0ee83c23423885f3d03ea8109a8e8ad0a20125",
-   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "a5597cc08c248d6f2a0197b8d314f7c599ab272314b010724239a98e454b21d8",
+   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "3a2046e0d7976fb5a63bff71f78c514bee1dbe7725acbdb66a7b0fb9c2da070a",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "c4bc180eabc393652931d427c68725a66be1580a9eaef4ba11f7158c9136af4f",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "27721c3adc5975c4333eedabecb4477d65974e95259ee7ed68dd8b1ecae592e6",
    "packages/content-pack/src/seeds/ela-6-8-loops-fall-2026.ts": "9dd4ae6bbc8d0025bf6bb4b3dcfb24d663ee455fd7a8aabdb3535dce7c7bbdb4",
@@ -112291,8 +112300,8 @@
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
    "packages/content-pack/src/seeds/life-skills-prek-fall-2026.ts": "e126a55ac10f9eea6f7520d2da5ab12db757dfa3dd3c9656b01304c3a3050fda",
    "packages/content-pack/src/seeds/life-skills-prek-protocols-fall-2026.ts": "b2cad0cea716e5bf3bb6c79c93b9b356ec5f2ea15534846156f03a5854d140fb",
-   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "0a9c080fb94f73bbfc2a289c3c5c2f392e8cd45f2ffdeb2a48ecb3b96baa132f",
-   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "eace619ddb6834ed43f7fa9fabb1db363f2d744735d40fec79ab61ca37089815",
+   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "fe197d1cae30cd72cb8382283063140052fbd47f85bf25fc009621e24fd83b1c",
+   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "6da9cef84a510cc78335f64a8cf93f00001d22055fd175544ea2f93d16530ed8",
    "packages/content-pack/src/seeds/math-3-fall-2026.ts": "50e2ebbf4ae1785c3e623825086a549d41e8f90efadf4cf7bb676f60aa289cf1",
    "packages/content-pack/src/seeds/math-4-fall-2026.ts": "055e9884fe1cea4495db9efee00d807896642d1921d0afefafa9cdef117e01ca",
    "packages/content-pack/src/seeds/math-5-fall-2026.ts": "941d15f6054971b34cb50effe47d279d3fd18821db0dd06d7ab8792ddec3b04d",
@@ -112405,8 +112414,8 @@
    "packages/content-pack/src/seeds/sel-k2-fall-2026.ts": "b5e450fce99fe718ef75c3ef6f1bdcdf7012090e845c5d17a32c17522aef4bf0",
    "packages/content-pack/src/seeds/sel-prek-fall-2026.ts": "1b9f33c86296e105c25f77a1e48d18784f7ab424f5bd4a5830710d950c58e037",
    "packages/content-pack/src/seeds/sel-prek-protocols-fall-2026.ts": "9a6f539874ed33130865a9c849db1c811f6f3d90679652f96bf946a5a5b9fef1",
-   "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "2dd9f0f686c2b5477975beb3fb802cb84f517715d72b9dbfc39595bb55754f64",
-   "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "879cb2b7d8e6e857e7d53c14635ebb698b87559403acb752691bcd763f0ff6f2",
+   "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "d219c44a5aac3dc878bb8c53e23c80e3fd183b60dec980ebf031e0ae2c1c257f",
+   "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "65f85c9fe8e8a0f024c94ba409e04ca5d89fa1001f9de07c2ccb0eb897f31732",
    "packages/content-pack/src/seeds/social-studies-6-8-fall-2026.ts": "75955938ac3e39335b71c007ecd696604f9f83b79337b966939cf57d16107293",
    "packages/content-pack/src/seeds/social-studies-6-8-loops-fall-2026.ts": "5b8347fb79f3d82e46029ab671658348fbc6fa0658c632278f92b0f0b1f97867",
    "packages/content-pack/src/seeds/social-studies-9-12-fall-2026.ts": "3d689a3c11a34415b265aa4deb61e14b3419e8f6d2a9017bee929a9664e43da3",
@@ -112494,8 +112503,8 @@
    "packages/content-pack/src/seeds/world-languages-novice-low-fall-2026.ts": "56185ff35d3ae4e2c7e816583c1321695271440ac4b4f59e5ae1b35ebe8da912",
    "packages/content-pack/src/seeds/world-languages-prek-fall-2026.ts": "4ff1ef81869e6eadc5b5f7ab2b40e75f51442d7ca03bf635481681fc999e3751",
    "packages/content-pack/src/seeds/world-languages-prek-protocols-fall-2026.ts": "6096a8b385f3935db2292d9a2e1e163f7d1320802733e8064daf319e0fff5493",
-   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "4b932aa944125e669d5e6688719bb9285ae261840ea7cb824158031e62f07250",
-   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "fadbb11228a3f8acf167f96e024910004409a00785e01fcb6852c1104e58f6c0",
+   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "87dfdb40270b0714063f0001f489b162f334f2bc650866df9db6c74589d7a17c",
+   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "7eca517c65070a6aabfbbca8062be6474daefe42338f059c79c9114e356565dc",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "c022d1bcef48ae8d52d567751624d33e5b60f5ae458ec9360e95edfdb1539a1d",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "f10e12b90bcd419408af986d644611a431cf0d271a225461d989c05e620dd929",
    "packages/content-pack/src/seeds/writing-6-8-loops-fall-2026.ts": "188f89e913cb251168512e90a22e43d36c64751bec0def7889e3cae07f537a73",
