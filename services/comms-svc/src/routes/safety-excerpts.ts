@@ -58,6 +58,17 @@ async function readerScope(db: any, req: any, reply: any, requestedTenant?: stri
       reply.status(400).send({ error: "tenantId is required", code: "tenant_required" });
       return null;
     }
+    // A platform admin reads as safety moderator only while an open, revocable
+    // grant names them (0509); checked per request, so a revocation takes
+    // effect on the same token.
+    const { platformSafetyModeratorGrants } = await import("@aivo/db");
+    const [open] = await db.select({ id: platformSafetyModeratorGrants.id }).from(platformSafetyModeratorGrants)
+      .where(and(eq(platformSafetyModeratorGrants.userId, user.sub), isNull(platformSafetyModeratorGrants.revokedAt)))
+      .limit(1);
+    if (!open) {
+      reply.status(403).send({ error: "Forbidden", code: "not_safety_moderator" });
+      return null;
+    }
     return { tenantId: requestedTenant, role: "safety_moderator" as const };
   }
   if (!user.tenantId || !UUID_RE.test(user.tenantId)) {
