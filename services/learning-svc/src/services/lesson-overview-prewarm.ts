@@ -28,6 +28,12 @@ const CONTENT_HASH = /^sha256:[a-f0-9]{64}$/;
 const ENGLISH = /^en(?:-|$)/i;
 const log = learningRouteLog.logger;
 export const OVERVIEW_PREWARM_SERVICE = "learning-svc-overview-prewarm";
+/**
+ * The daily catalog prewarm's safe-cron job name. It is fixed, not per build:
+ * packages/scheduling pins every started job against JOB_REGISTRY by name, and
+ * a per-revision name could be neither registered nor watched.
+ */
+export const LESSON_OVERVIEW_CATALOG_PREWARM_JOB = "lesson-overview-catalog-prewarm";
 
 export interface NeutralOverviewInput {
   tenantId: string;
@@ -79,12 +85,13 @@ export async function prewarmNeutralOverview(
     : null;
 }
 
-const pending = new Map<string, Promise<void>>();
+/** Keys whose prewarm is queued or running; the prepared asset itself is stored in the database. */
+const inflight = new Map<string, Promise<void>>();
 let tail = Promise.resolve();
 
 /** One best-effort background preparation at a time, independent of the reserve. */
 export function queueOverviewPrewarm(key: string, run: () => Promise<unknown>): boolean {
-  if (pending.has(key) || pending.size >= explainerRenderQueueLimit()) return false;
+  if (inflight.has(key) || inflight.size >= explainerRenderQueueLimit()) return false;
   const done = tail
     .then(run)
     .then(() => undefined)
@@ -94,9 +101,9 @@ export function queueOverviewPrewarm(key: string, run: () => Promise<unknown>): 
         errorType: error instanceof Error ? error.name : "unknown",
       }, "overview preparation failed");
     })
-    .finally(() => pending.delete(key));
+    .finally(() => inflight.delete(key));
   tail = done;
-  pending.set(key, tail);
+  inflight.set(key, tail);
   return true;
 }
 

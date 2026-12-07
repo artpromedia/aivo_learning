@@ -3,13 +3,6 @@ import json
 
 from .baseline_item_templates import render_template_examples
 from .baseline_schemas import render_schema_prompt_section
-from .scaffold_enforcer import (
-    BASELINE_DEFAULT_CHOICES,
-    BASELINE_STEM_LIMITS,
-    ChoiceLoad,
-    ReadingLoad,
-)
-from .teacher_material import bounded_teacher_material_text
 
 # Sprint 03 — baseline items now carry a LearnerSurfaceSpec describing
 # which interactive workspace the runtime should mount (multiple_choice,
@@ -20,6 +13,13 @@ from .teacher_material import bounded_teacher_material_text
 from .baseline_surface_contract import (
     render_prompt_section as render_surface_prompt_section,
 )
+from .scaffold_enforcer import (
+    BASELINE_DEFAULT_CHOICES,
+    BASELINE_STEM_LIMITS,
+    ChoiceLoad,
+    ReadingLoad,
+)
+from .teacher_material import bounded_teacher_material_text
 
 CURRICULUM_FRAMEWORK_GUIDANCE = {
     "CCSS": "Common Core State Standards (math: K-CC, OA, NBT, NF, MD, G; ELA: RL, RI, RF, W, SL, L)",

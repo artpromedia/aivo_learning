@@ -78,9 +78,9 @@ def support_contexts(learner_support_parity):
 
 
 def test_early_communication_stages_match_shared_fixture(learner_support_parity):
-    assert EARLY_COMMUNICATION_STAGES == set(
+    assert set(
         learner_support_parity["vocabularies"]["earlyCommunicationStages"]
-    )
+    ) == EARLY_COMMUNICATION_STAGES
 
 
 def test_content_exclusions_match_the_shared_topic_codes_and_fit_studio_support(learner_support_parity):

@@ -34,7 +34,7 @@
       "id": "math-prek-fall-2026",
       "version": "1.0.1",
       "gradeLabel": "PRE_K",
-      "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+      "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
       "source": "default:math-prek-fall-2026",
       "draftContent": false
      },
@@ -187,7 +187,7 @@
        "id": "math-prek-fall-2026",
        "version": "1.0.1",
        "gradeLabel": "PRE_K",
-       "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+       "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
        "source": "default:math-prek-fall-2026",
        "draftContent": false
       },
@@ -339,7 +339,7 @@
        "id": "math-prek-fall-2026",
        "version": "1.0.1",
        "gradeLabel": "PRE_K",
-       "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+       "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
        "source": "default:math-prek-fall-2026",
        "draftContent": false
       },
@@ -484,154 +484,49 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "PRE_K",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "math-prek-fall-2026",
-       "version": "1.0.1",
-       "gradeLabel": "PRE_K",
-       "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
-       "source": "default:math-prek-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "aivo.math.prek.subitize-to-three"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "aivo.math.prek.subitize-to-three",
-       "activityRefs": [
-        "math-prek-subitize-formative"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches aivo.math.prek.subitize-to-three for nova at PRE_K/NON_VERBAL",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-subitize-formative"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-prek-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-orient"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-prek-protocols-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-subitize-instruction"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-k-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-subitize-guided"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-k-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-subitize-guided"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-k-gap-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-prek-subitize-independent"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-1-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "application",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-prek-subitize-summative"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-prek-subitize-transfer"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-2-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "aivo.math.prek.subitize-to-three",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-prek-subitize-summative"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "nova-math-k-starter",
+        "reason": "no_usable_content"
        }
       ]
      }
@@ -680,7 +575,7 @@
       "id": "math-k-lessons-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "K",
-      "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+      "contentDigest": "0b35bdfdd55401a82564fbed3dd4cf209c483d428babf7d2746ff9aa37bbb572",
       "source": "default:math-k-lessons-fall-2026",
       "draftContent": false
      },
@@ -839,7 +734,7 @@
        "id": "math-k-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "K",
-       "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+       "contentDigest": "0b35bdfdd55401a82564fbed3dd4cf209c483d428babf7d2746ff9aa37bbb572",
        "source": "default:math-k-lessons-fall-2026",
        "draftContent": false
       },
@@ -996,7 +891,7 @@
        "id": "math-k-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "K",
-       "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+       "contentDigest": "0b35bdfdd55401a82564fbed3dd4cf209c483d428babf7d2746ff9aa37bbb572",
        "source": "default:math-k-lessons-fall-2026",
        "draftContent": false
       },
@@ -1146,159 +1041,49 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "K",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "math-k-lessons-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "K",
-       "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
-       "source": "default:math-k-lessons-fall-2026",
-       "draftContent": false
-      },
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ccss-math.K.CC.A.1 for nova at K/NON_VERBAL",
       "skippedPacks": [
        {
         "packId": "math-k-fall-2026",
         "reason": "no_usable_content"
-       }
-      ],
-      "objective": [
-       "ccss-math.K.CC.A.1"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "ccss-math.K.CC.A.1",
-       "activityRefs": [
-        "math-k-ccss-math-k-cc-a-1-check"
-       ]
-      },
-      "segments": [
-       {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-check"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-instruction"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-k-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-instruction"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-k-gap-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-guided"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-prek-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-guided"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-prek-protocols-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-independent"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-1-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-show"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-transfer"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-2-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ccss-math.K.CC.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-k-ccss-math-k-cc-a-1-show"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "nova-math-k-starter",
+        "reason": "no_usable_content"
        }
       ]
      }
@@ -1822,164 +1607,33 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "9",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "math-9-12-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "9",
-       "contentDigest": "ec5b032aebd5ff1712b80144aadd444c30aa39c62d0dbc9583cdaa85abf5134e",
-       "source": "default:math-9-12-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "ccss-math.HSF.LE.A.1"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "ccss-math.HSF.LE.A.1",
-       "activityRefs": [
-        "math-912-growth-check"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ccss-math.HSF.LE.A.1 for nova at 9/NON_VERBAL",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-check"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-9-12-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-model"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-g9-algebra-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-model"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-g9-functions-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-worked"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "math-g9-geometry-stats-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-guide"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "math-g11-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-912-growth-practice"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-912-growth-summative"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "math-912-growth-transfer"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ccss-math.HSF.LE.A.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "math-912-growth-summative"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "math-g12-lessons-fall-2026",
+        "reason": "no_usable_content"
        }
       ]
      }

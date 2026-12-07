@@ -960,6 +960,24 @@ jobs:
           echo "pnpm turbo build ${args[*]}"
           pnpm turbo build "${args[@]}"
 
+      # @aivo/lesson-media-render decodes real frames with FFmpeg: the CC12
+      # photosensitivity screen fails without it, and the CX10 and render
+      # cases would skip. Install it (with the renderer's font, as the
+      # learning db-certification leg does) on whichever shard tests that
+      # package, found the same way as the answer-withholding step below.
+      - name: Install FFmpeg for the shard that tests @aivo/lesson-media-render
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          args_text="$(node scripts/ci/workspace-shards.mjs test-args "${SHARD}")"
+          if ! grep -qx -- "--filter=@aivo/lesson-media-render" <<<"${args_text}"; then
+            echo "shard ${SHARD} does not test @aivo/lesson-media-render"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
       # No DATABASE_URL here, exactly as before the split: the DB-gated
       # suites skip, and their real-Postgres runs are the db-certification
       # legs. Every suite runs its own package.json `test` command; a split
@@ -3018,6 +3036,30 @@ jobs:
       # @aivo/db, @aivo/scoring and @aivo/curriculum-source-contract dists.
       - name: Build workspace packages the vitest suites resolve at runtime
         run: pnpm turbo run build --filter=@aivo/audit-svc --filter=@aivo/curriculum-sync
+
+      # comms-svc's safety-record suites and identity-svc's DV19 direct-delete
+      # suite run as the restricted app_runtime login, as production does
+      # (FORCE RLS on the safety tables). Provision a disposable login on this
+      # job's own Postgres with the db-certification helper: a random masked
+      # password, only a SCRAM verifier sent to the server, and a refusal for
+      # any target that is not this job's loopback service. Only the legs
+      # whose suites read AIVO_RLS_RUNTIME_DATABASE_URL get it.
+      - name: Provision a disposable app_runtime login (comms-svc, identity-svc legs)
+        if: matrix.leg == 'billing-comms-lti' || matrix.leg == 'identity-tenant-governance'
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { provisionRuntimeRole, psql } from "./scripts/ci/db-certification.mjs";
+            const svc = {
+              id: process.env.LEG,
+              databaseEnv: "DATABASE_URL",
+              runtimeRole: { env: "AIVO_RLS_RUNTIME_DATABASE_URL", role: "app_runtime", usedBySuites: true, probeTables: ["learners"] },
+            };
+            const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env: process.env, q: psql, validForMinutes: 90 });
+            fs.appendFileSync(process.env.GITHUB_ENV, envName + "=" + runtimeUrl + "\n");
+          '
+        env:
+          LEG: ${{ matrix.leg }}
 
       - name: Learning integration tests outside the certification manifest (DB-backed)
         if: matrix.leg == 'learning'

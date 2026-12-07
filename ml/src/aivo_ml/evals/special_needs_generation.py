@@ -178,7 +178,8 @@ def main() -> int:
     }
     result = jobs[command]()
     print(json.dumps(result, indent=2, sort_keys=True))
-    return {"blocked": 2, "failed": 1}.get(result.get("status"), 0)
+    status = result.get("status")
+    return {"blocked": 2, "failed": 1}.get(status, 0) if isinstance(status, str) else 0
 
 
 if __name__ == "__main__":

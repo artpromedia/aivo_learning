@@ -2,7 +2,7 @@
  * The client entry is client-safe: its import graph never reaches the
  * server-side table of runtime failure codes, and it exports none of it.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import * as client from "../src/client.js";
 import * as root from "../src/index.js";
 
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src");
+const packages = path.resolve(src, "../..");
 
 /** Every local module reachable from `entry`, by following relative imports and re-exports. */
 function graph(entry: string, seen = new Set<string>()): Set<string> {
@@ -24,6 +25,16 @@ function graph(entry: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
+/** The packages a directory's non-test modules import or re-export, read from the statements themselves. */
+function packageImports(dir: string): string[] {
+  const found = new Set<string>();
+  for (const file of readdirSync(dir)) {
+    if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
+    for (const match of readFileSync(path.join(dir, file), "utf8").matchAll(/^(?:import|export)\b[^;]*?\bfrom\s+"([^."][^"]*)"/gm)) found.add(match[1]!);
+  }
+  return [...found].sort();
+}
+
 describe("entry points", () => {
   it("keeps the runtime failure table out of the client entry", () => {
     const reached = graph("client.ts");
@@ -35,12 +46,20 @@ describe("entry points", () => {
     }
   });
 
-  it("imports nothing but zod and the client entry of the lesson runtime", () => {
+  it("imports nothing but zod, the lesson-media schemas and the client entry of the lesson runtime", () => {
     const external = new Set<string>();
     for (const file of graph("index.ts")) {
       for (const match of readFileSync(path.join(src, file), "utf8").matchAll(/from\s+"([^."][^"]*)"/g)) external.add(match[1]!);
     }
-    expect([...external].sort()).toEqual(["@aivo/lesson-shell/client", "zod"]);
+    expect([...external].sort()).toEqual(["@aivo/lesson-media", "@aivo/lesson-shell/client", "zod"]);
+  });
+
+  it("reaches no Node or server code through the lesson-media schemas", () => {
+    // documents.ts takes the explainer descriptor schema from @aivo/lesson-media, so the
+    // client entry reaches that package and, through it, the shared contracts. Outside
+    // their tests, each may import only zod and the next package down.
+    expect(packageImports(path.join(packages, "lesson-media/src"))).toEqual(["@aivo/aivo-intelligence-contracts", "zod"]);
+    expect(packageImports(path.join(packages, "aivo-intelligence-contracts/src"))).toEqual(["zod"]);
   });
 
   it("sends every runtime failure to a state the contract defines", () => {

@@ -175,7 +175,7 @@ def test_homework_communication_modes_match_shared_contract():
         "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
     )
     vocabularies = json.loads(fixture.read_text(encoding="utf-8"))["vocabularies"]
-    assert _SUPPORT_COMMUNICATION_MODES == set(vocabularies["communicationModes"])
+    assert set(vocabularies["communicationModes"]) == _SUPPORT_COMMUNICATION_MODES
 
 
 @pytest.mark.asyncio

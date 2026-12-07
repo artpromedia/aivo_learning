@@ -6,6 +6,7 @@ import logging
 import os
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 logger = logging.getLogger("aivo-video-startup")
 
@@ -40,7 +41,10 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         logger.error("video_mount_preflight_failed kind=%s", type(exc).__name__)
         return 1
-    from video_worker import main as run_worker
+    if TYPE_CHECKING:
+        from runtime.video_worker import main as run_worker
+    else:
+        from video_worker import main as run_worker
 
     return run_worker()
 
