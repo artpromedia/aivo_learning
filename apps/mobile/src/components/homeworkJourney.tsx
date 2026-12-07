@@ -605,6 +605,7 @@ export function HomeworkScratchpadSheet({
   contextText,
   acceptsStrokes = false,
   onTurnIn,
+  onActivity,
   onClose,
   hitTarget,
 }: {
@@ -615,6 +616,7 @@ export function HomeworkScratchpadSheet({
   contextText?: string | null;
   acceptsStrokes?: boolean;
   onTurnIn?: (payload: MobileScratchpadTurnInPayload) => void;
+  onActivity?: () => void;
   onClose: () => void;
   hitTarget: number;
 }) {
@@ -705,7 +707,13 @@ export function HomeworkScratchpadSheet({
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
       <ScanModalScope visible>
-      <View style={s.sheetScrim}>
+      <View
+        style={s.sheetScrim}
+        onStartShouldSetResponderCapture={() => {
+          onActivity?.();
+          return false;
+        }}
+      >
         <View style={s.scratchSheet} testID="homework-scratchpad" accessibilityValue={{ text: fileKey }}>
           <View style={s.scratchHead}>
             <View style={{ flex: 1, minWidth: 0 }}>

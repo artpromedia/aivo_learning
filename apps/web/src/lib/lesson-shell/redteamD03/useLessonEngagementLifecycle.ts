@@ -60,6 +60,8 @@ export interface UseLessonEngagementLifecycleOptions {
 export interface LessonEngagementLifecycle {
   snapshot: LifecycleStatusSnapshot;
   meaningfulInteraction: (interaction: "answer_submitted" | "support_used" | "stage_input" | "navigation") => void;
+  /** Resets the 90s idle timer on non-scoring learner activity (typing, drawing, touch, AAC). */
+  noteActivity: () => void;
   pause: (reason: EngagementReason) => void;
   resume: (reason: EngagementReason) => void;
   appState: (state: "active" | "background") => void;
@@ -280,14 +282,18 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       clearIdle();
       void flush();
     };
+    const hasWindowListeners =
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function" &&
+      typeof window.removeEventListener === "function";
     document.addEventListener("visibilitychange", onVisibility);
-    if (typeof window !== "undefined") {
+    if (hasWindowListeners) {
       window.addEventListener("pagehide", onPageHide);
       window.addEventListener("online", onPageHide);
     }
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
-      if (typeof window !== "undefined") {
+      if (hasWindowListeners) {
         window.removeEventListener("pagehide", onPageHide);
         window.removeEventListener("online", onPageHide);
       }
@@ -299,29 +305,38 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     void persist("response_opportunity_presented");
   }, [active, persist, scopeKey, stepId]);
 
+  const lastActivityResetRef = React.useRef(0);
+  const noteActivity = React.useCallback(() => {
+    if (!scope || !active || idlePaused.current || appBackgrounded.current || documentHidden.current) return;
+    const now = Date.now();
+    if (now - lastActivityResetRef.current < 1000) return;
+    lastActivityResetRef.current = now;
+    scheduleIdle();
+  }, [active, scheduleIdle, scope]);
+
   React.useEffect(() => {
-    if (!scope || !active || typeof window === "undefined") return;
-    let lastResetAt = 0;
-    const onActiveInteraction = () => {
-      if (idlePaused.current || appBackgrounded.current || documentHidden.current) return;
-      const now = Date.now();
-      if (now - lastResetAt < 1000) return;
-      lastResetAt = now;
-      scheduleIdle();
-    };
-    window.addEventListener("keydown", onActiveInteraction, { passive: true });
-    window.addEventListener("input", onActiveInteraction, { passive: true });
-    window.addEventListener("pointerdown", onActiveInteraction, { passive: true });
-    window.addEventListener("pointermove", onActiveInteraction, { passive: true });
-    window.addEventListener("touchstart", onActiveInteraction, { passive: true });
+    if (
+      !scope ||
+      !active ||
+      typeof window === "undefined" ||
+      typeof window.addEventListener !== "function" ||
+      typeof window.removeEventListener !== "function"
+    ) {
+      return;
+    }
+    window.addEventListener("keydown", noteActivity, { passive: true });
+    window.addEventListener("input", noteActivity, { passive: true });
+    window.addEventListener("pointerdown", noteActivity, { passive: true });
+    window.addEventListener("pointermove", noteActivity, { passive: true });
+    window.addEventListener("touchstart", noteActivity, { passive: true });
     return () => {
-      window.removeEventListener("keydown", onActiveInteraction);
-      window.removeEventListener("input", onActiveInteraction);
-      window.removeEventListener("pointerdown", onActiveInteraction);
-      window.removeEventListener("pointermove", onActiveInteraction);
-      window.removeEventListener("touchstart", onActiveInteraction);
+      window.removeEventListener("keydown", noteActivity);
+      window.removeEventListener("input", noteActivity);
+      window.removeEventListener("pointerdown", noteActivity);
+      window.removeEventListener("pointermove", noteActivity);
+      window.removeEventListener("touchstart", noteActivity);
     };
-  }, [active, scheduleIdle, scope, scopeKey]);
+  }, [active, noteActivity, scope, scopeKey]);
 
   React.useEffect(() => {
     if (active && scope && !appBackgrounded.current && !documentHidden.current) scheduleIdle();
@@ -329,5 +344,5 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     return clearIdle;
   }, [active, clearIdle, scheduleIdle, scopeKey]);
 
-  return { snapshot, meaningfulInteraction, pause, resume, appState, flush };
+  return { snapshot, meaningfulInteraction, noteActivity, pause, resume, appState, flush };
 }

@@ -1775,6 +1775,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           }
         }}
         onClose={() => setScratchOpen(false)}
+        onActivity={() => session.engagement?.noteActivity?.()}
         hitTarget={shellPresentation.vars.hitTarget}
       />
     ) : null;
@@ -1888,7 +1889,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       />
     </StudioAccess>
   );
-  return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+  const screen = stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (
       <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
         {activeTutor?.subject ?? tutorName}
@@ -1910,6 +1911,19 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     >
       {column}
     </PhoneLessonFrame>
+  );
+  // Capture non-scoring learner touches (typing, drawing, AAC board composition)
+  // without claiming the responder so the 90s idle check-in timer resets on mobile.
+  return (
+    <View
+      style={{ flex: 1 }}
+      onStartShouldSetResponderCapture={() => {
+        session.engagement?.noteActivity?.();
+        return false;
+      }}
+    >
+      {screen}
+    </View>
   );
 }
 
