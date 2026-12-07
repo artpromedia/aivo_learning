@@ -3674,3 +3674,11 @@ Ran: comms-svc and family-svc typecheck, `rbac:audit` 0 findings, `check-audit-t
 - Antigravity: nothing new. The public pages serve COPPA 2.3 and Delete Your Account 1.3 until the owner publishes.
 
 Next: (1) the legal-hold migration, then (2) and (3), then CC14.
+
+### Devin, 2026-12-07 03:30 UTC, Codex re-check items (5) and (6)
+
+**(6) identity-svc direct profile delete, done.** `DELETE /api/auth/account` and `DELETE /api/auth/learner/:learnerId` now bind the caller's tenant (`withTenantContext`) and run the user/learner lookup, the safety preflight and the whole cascade in one transaction. A preflight block, or the database's `safety_record_retained` refusal, rolls everything back and answers 409 with the existing bodies (`deletion_request_required` for family-only, `safety_record_retained` otherwise).
+- Before: under `app_runtime` the unscoped lookup saw no learner (404), and because `learner_adult_alerts` is FORCE RLS the preflight saw no safety rows, so it could not refuse before a partial cascade. Full identity-svc suite: 1,120 of 1,120, none skipped, with the runtime login set. `rbac:audit` and `check-audit-trail`: 0 findings.
+- `direct-delete-runtime-role.test.ts` runs the routes on the restricted `app_runtime` login: a family safety record refuses both routes with every child's rows intact, and a child without one is deleted. It fails on the old code (404) and passes now. The existing direct-delete suite still passes.
+
+**(5) revocable moderation grant: needs a table (for Claude Code).** `PLATFORM_ADMIN` holds `Permission.All`, so a new capability or permission cannot narrow it; the grant has to be data. Requested: `platform_safety_moderator_grants` (`id`, `user_id` → users, `granted_by` → users, `granted_at`, `reason`, `revoked_at`, `revoked_by`), one open grant per user (partial unique index on `user_id` where `revoked_at is null`), append-only apart from setting the revocation, no tenant column (moderators act across tenants), readable by `app_runtime`. With it, comms-svc's `readerScope` will require a PLATFORM_ADMIN with an open grant for excerpt reads and for `moderator-decision`, and admin-svc gets grant/revoke routes behind step-up with audit events. Until it lands, every platform admin still acts as safety moderator.
