@@ -28,6 +28,12 @@ const CONTENT_HASH = /^sha256:[a-f0-9]{64}$/;
 const ENGLISH = /^en(?:-|$)/i;
 const log = learningRouteLog.logger;
 export const OVERVIEW_PREWARM_SERVICE = "learning-svc-overview-prewarm";
+/**
+ * The daily catalog prewarm's safe-cron job name. It is fixed, not per build:
+ * packages/scheduling pins every started job against JOB_REGISTRY by name, and
+ * a per-revision name could be neither registered nor watched.
+ */
+export const LESSON_OVERVIEW_CATALOG_PREWARM_JOB = "lesson-overview-catalog-prewarm";
 
 export interface NeutralOverviewInput {
   tenantId: string;

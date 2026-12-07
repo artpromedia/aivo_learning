@@ -766,6 +766,13 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     staleAfterMs: 90 * 60_000,
   },
   {
+    jobName: "recommendation-progression-lifecycle",
+    service: "recommendation-svc",
+    description: "Remind parents of an unanswered delivery-level suggestion on days 3 and 7, and expire it on day 14 (VD9).",
+    periodMs: 30 * 60_000,
+    staleAfterMs: 90 * 60_000,
+  },
+  {
     jobName: "main-brain-monitor-sweep",
     service: "recommendation-svc",
     description: "Hourly main-brain monitor reconciliation sweep.",
