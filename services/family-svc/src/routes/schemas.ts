@@ -3917,3 +3917,42 @@ export const getLearnersByLearnerIdIepReportsByBundleIdExportSchema = {
   params: parentIepBundleParams,
   response: { 200: { type: "string" }, 403: errorResponse, 404: errorResponse },
 } as const;
+
+
+const learnerSupportErrors = {
+  400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse,
+} as const;
+
+function learnerSupportRouteSchema(operationId: string, summary: string, params: readonly string[]) {
+  return {
+    tags: ["Learner support"],
+    operationId,
+    summary,
+    ...(params.length > 0 ? {
+      params: {
+        type: "object",
+        required: [...params],
+        additionalProperties: true,
+        properties: Object.fromEntries(params.map((name) => [name, { type: "string" }])),
+      },
+    } : {}),
+    response: { 200: passthroughObject, 201: passthroughObject, ...learnerSupportErrors },
+  } as const;
+}
+
+export const listLearnerContentExclusionsSchema = learnerSupportRouteSchema(
+  "listLearnerContentExclusions", "GET /api/family/learners/:learnerId/content-exclusions", ["learnerId"]);
+export const setLearnerContentExclusionSchema = learnerSupportRouteSchema(
+  "setLearnerContentExclusion", "PUT /api/family/learners/:learnerId/content-exclusions/:topic", ["learnerId", "topic"]);
+export const clearLearnerContentExclusionSchema = learnerSupportRouteSchema(
+  "clearLearnerContentExclusion", "DELETE /api/family/learners/:learnerId/content-exclusions/:topic", ["learnerId", "topic"]);
+export const putLearnerDailySheetSchema = learnerSupportRouteSchema(
+  "putLearnerDailySheet", "PUT /api/family/learners/:learnerId/daily-sheets/:sheetDate", ["learnerId", "sheetDate"]);
+export const listLearnerDailySheetsSchema = learnerSupportRouteSchema(
+  "listLearnerDailySheets", "GET /api/family/learners/:learnerId/daily-sheets", ["learnerId"]);
+export const confirmTherapistDisciplineSchema = learnerSupportRouteSchema(
+  "confirmTherapistDiscipline", "PUT /api/family/learners/:learnerId/therapists/:assignmentId/discipline", ["learnerId", "assignmentId"]);
+export const getDisciplineTemplateSchema = learnerSupportRouteSchema(
+  "getDisciplineTemplate", "GET /api/family/discipline-templates/:discipline", ["discipline"]);
+export const getOwnTransitionPlanSchema = learnerSupportRouteSchema(
+  "getOwnTransitionPlan", "GET /api/family/learner/me/transition-plan", []);
