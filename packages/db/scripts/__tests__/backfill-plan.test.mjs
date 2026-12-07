@@ -194,6 +194,36 @@ test("a displaced entry none of whose objects exist never ran; a partly present 
   assert.deepEqual(displacedFindings(record(columns, []), []), { neverRan: [], partial: [] });
 });
 
+test("dynamic index names do not become false IF probes, while static indexes remain checked", async () => {
+  const statements = [
+    `DO $$
+    BEGIN
+      EXECUTE format('CREATE UNIQUE INDEX IF NOT EXISTS %I ON %I (id)', t || '_scope_uidx', t);
+      EXECUTE format('CREATE UNIQUE INDEX IF NOT EXISTS %I ON %I (corrects_id)', t || '_corrects_uidx', t);
+    END $$`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "real_index" ON public.t (id)`,
+    `CREATE INDEX "IF" ON public.t (id)`,
+  ];
+  const entries = statements.map((sql, pos) => ({
+    pos,
+    tag: `index-probe-${pos}`,
+    when: HEAD + pos,
+    sql,
+    units: [sql],
+  }));
+  const absent = async (_parts, requested) =>
+    JSON.parse(requested).map((probe) => ({ id: probe.id, ok: false }));
+  const { classified } = await classifyEntries(absent, entries, HEAD + entries.length);
+
+  assert.deepEqual(classified[0].missing, []);
+  assert.deepEqual(classified[1].missing, ["index real_index"]);
+  assert.deepEqual(classified[2].missing, ["index IF"]);
+  assert.deepEqual(tags(planEntries(classified, { maxDb: HEAD + entries.length }).healSet), [
+    "index-probe-1",
+    "index-probe-2",
+  ]);
+});
+
 const cycleUrl = process.env.CYCLE_DB_URL;
 
 test("catalog probes distinguish enabled and forced RLS and batch duplicate checks", { skip: !cycleUrl }, async () => {
