@@ -17,11 +17,12 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { remainingSeconds, wrapCaption } from "@aivo/lesson-media";
 import { authHeaders } from "@/lib/api/wire/base";
-import { C, EXPLAINER, FONT, RADIUS } from "@mobile/theme";
+import { C, EXPLAINER, FONT } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { parseWebVtt, vttCueAt, type WebVttCue } from "@mobile/lib/webvtt";
 import { Text } from "./ApprovedType";
+import { DirArrow } from "./DirArrow";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
@@ -384,7 +385,9 @@ export function ExplainerVideoPlayerNative({
                 testID="explainer-skip-persistent"
                 style={s.skipPersistent}
               >
-                <Text style={[s.skipPersistentText, { color: accentColor }]}>{t("skipToLesson")} →</Text>
+                <Text style={[s.skipPersistentText, { color: accentColor }]}>
+                  {t("skipToLesson")} <DirArrow dir="forward" />
+                </Text>
               </Pressable>
             </ScanTarget>
           ) : null}
