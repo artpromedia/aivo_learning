@@ -25,6 +25,21 @@ after(async () => {
   }
 });
 
+/** A family deletion request being carried out for one learner: processing,
+ * with an identity-verified erasure DSAR in `fulfilling`. Only then does
+ * deleting the learner row date their family safety records (0508). */
+async function verifiedFamilyErasure(db: any, tenantId: string, parentId: string, learnerId: string) {
+  const { sql } = await import("drizzle-orm");
+  await db.execute(sql`with q as (
+      insert into account_deletion_requests (tenant_id,user_id,learner_id,scope,status)
+      values (${tenantId}::uuid,${parentId}::uuid,${learnerId}::uuid,'learner','processing') returning id),
+    d as (
+      insert into dsar_requests (tenant_id,type,subject_id,subject_type,requester_id,requester_role,on_behalf_of_minor,status,identity_verified)
+      values (${tenantId}::uuid,'erasure',${learnerId}::uuid,'learner',${parentId}::uuid,'parent',true,'fulfilling',true) returning id)
+    insert into family_deletion_subjects (request_id,subject_id,subject_type,dsar_id,disposition)
+    select q.id,${learnerId}::uuid,'learner',d.id,'erase' from q, d`);
+}
+
 async function seed(db: any) {
   const { tenants, users, learners, schools, classrooms, classroomEnrollments, schoolSafeguardingContacts } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
@@ -293,7 +308,7 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     const schoolRule = { ...rule, id: "fixture-idea.v1", jurisdiction: "US-IA", ideaOnly: true, custodianDecides: true,
       automaticDestruction: false, parentNoticeByCustodian: true, period: undefined };
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { ...options, rules: [rule, schoolRule] }), {
-      scanned: 3, unruled: 1, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, destroyed: 1,
+      scanned: 3, unruled: 1, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 1, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     });
     const rows = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.tenantId, s.tenant.id));
     assert.deepEqual(rows.map((r) => r.id).sort(), [abuse!.id, unknown!.id].sort());
@@ -354,23 +369,18 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     ] as const;
     assert.equal((await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: periodRules })).pendingTrigger, 2);
     await db.update(classroomEnrollments).set({ removedAt: new Date() }).where(eq(classroomEnrollments.learnerId, s.learner.id));
+    // Even a deletion request in processing does not close a district learner's
+    // account: only a verified family erasure that removes the profile does
+    // (0508), and that never happens in a district tenant.
     await db.execute(sql`insert into account_deletion_requests (tenant_id,user_id,scope,status)
       values (${s.tenant.id},${s.parent.id},'account','processing')`);
-    const { withTenantContext } = await import("@aivo/db");
-    await withTenantContext(runtime, s.tenant.id, (tx) => tx.execute(sql`
-      select public.aivo_safety_record_account_closed(${s.learner.id}::uuid)
-    `));
-    assert.equal((await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: periodRules })).pendingTrigger, 0);
+    assert.equal((await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: periodRules })).pendingTrigger, 1);
     const [ended] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, schoolAlert!.id));
-    const [closed] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, familyAlert!.id));
+    const [open] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, familyAlert!.id));
     assert.ok(ended?.servicesEndedAt);
     assert.equal(ended.keepUntil?.getTime(), ended.servicesEndedAt.getTime() + 3 * 86_400_000);
-    assert.ok(closed?.accountClosedAt);
-    // Seven calendar years: the anniversary, never a day later (CX13).
-    const anniversary = new Date(closed.accountClosedAt);
-    anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 7);
-    if (anniversary.getUTCDate() !== closed.accountClosedAt.getUTCDate()) anniversary.setUTCDate(0);
-    assert.equal(closed.deleteDueAt?.getTime(), anniversary.getTime());
+    assert.equal(open?.accountClosedAt, null);
+    assert.equal(open?.deleteDueAt, null);
   } finally {
     await app.close();
     await closeDb(runtime);
@@ -381,7 +391,7 @@ test("retention keeps unruled and abuse records and destroys only a due record u
 test("a closed family record keeps its age rule after the learner row is deleted", { skip: SKIP }, async () => {
   const runtimeUrl = process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
   assert.ok(runtimeUrl, "AIVO_RLS_RUNTIME_DATABASE_URL is required for the live retention test");
-  const { createDb, closeDb, tenants, users, learners, learnerAdultAlerts, safetyRecordSubjects, withTenantContext } = await import("@aivo/db");
+  const { createDb, closeDb, tenants, users, learners, learnerAdultAlerts, safetyRecordSubjects } = await import("@aivo/db");
   const { eq, sql } = await import("drizzle-orm");
   const { runSafetyRecordRetentionOnce } = await import("../src/lib/safety-record-retention.js");
   const db = createDb(process.env.DATABASE_URL!);
@@ -400,12 +410,31 @@ test("a closed family record keeps its age rule after the learner row is deleted
       context: "home", serviceContext: "family", safetyCategory: "distress", sourceService: "comms-svc", jurisdiction: "US",
       raisedAt: new Date("2020-01-01T00:00:00Z"),
     } as any).returning();
-    await db.execute(sql`insert into account_deletion_requests (tenant_id,user_id,scope,status)
-      values (${t!.id},${parent!.id},'account','processing')`);
-    await withTenantContext(runtime, t!.id, (tx) => tx.execute(sql`select public.aivo_safety_record_account_closed(${learner!.id}::uuid)`));
+    // A verified family erasure removes the profile, and that transaction
+    // dates the closure (0508).
+    await verifiedFamilyErasure(db, t!.id, parent!.id, learner!.id);
     await db.delete(learners).where(eq(learners.id, learner!.id));
     const [kept] = await db.select().from(safetyRecordSubjects).where(eq(safetyRecordSubjects.learnerId, learner!.id));
     assert.equal(kept?.dateOfBirth, "2015-03-04");
+    const [closed] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
+    assert.ok(closed?.accountClosedAt);
+
+    // Seven calendar years: the anniversary, never a day later (CX13).
+    const sevenYears = {
+      id: "fixture-family-7y.v1", jurisdiction: "US", serviceContext: "family", custodianDecides: false,
+      readers: ["safety_moderator"], automaticDestruction: true, parentNoticeByCustodian: false, publishAccessList: false,
+      period: { trigger: "account_closed", deleteWithinYears: 7 },
+      citations: [{ provision: "Test fixture", requires: "Test fixture", url: "https://example.test/rule", readOn: "2000-01-01" }],
+      check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
+    } as const;
+    assert.equal((await runSafetyRecordRetentionOnce(runtime, { tenantId: t!.id, rules: [sevenYears] })).pendingTrigger, 0);
+    const [dated] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
+    const anniversary = new Date(closed.accountClosedAt);
+    anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 7);
+    if (anniversary.getUTCDate() !== closed.accountClosedAt.getUTCDate()) anniversary.setUTCDate(0);
+    // Planned two days ahead, so a daily sweep that runs a day late still
+    // destroys it before the anniversary (CX13 re-check, finding 3).
+    assert.equal(dated?.deleteDueAt?.getTime(), anniversary.getTime() - 2 * 86_400_000);
 
     const underThirteen = {
       id: "fixture-family-under-13.v1", jurisdiction: "US", serviceContext: "family", underAge: 13, custodianDecides: false,
@@ -415,12 +444,12 @@ test("a closed family record keeps its age rule after the learner row is deleted
       check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
     } as const;
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: t!.id, rules: [underThirteen] }), {
-      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, destroyed: 0,
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 0, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     }, "the age comes from the kept date of birth, so the under-13 rule still applies");
     const [ruled] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
     assert.deepEqual(ruled?.retentionRuleIds, [underThirteen.id]);
     assert.ok(ruled?.accountClosedAt);
-    assert.equal(ruled.deleteDueAt?.getTime(), ruled.accountClosedAt.getTime() + 7 * 86_400_000);
+    assert.equal(ruled.deleteDueAt?.getTime(), ruled.accountClosedAt.getTime() + (7 - 2) * 86_400_000);
   } finally {
     await closeDb(runtime);
     await closeDb(db);
@@ -482,6 +511,27 @@ test("a destruction the database refuses answers 409 and still leaves an audit e
       actor: s.admin.id, resource: alert!.id,
       details: { action: "destroy", outcome: "refused", refusal: "subject_erasure_fenced", learnerId: null, callerRole: null },
     }]);
+
+    // The sweep cannot write a fenced record's decision, so it passes the
+    // decision to the fenced destruction function instead (0508). An active
+    // legal hold on the learner keeps the record; once released, it goes.
+    const { runSafetyRecordRetentionOnce } = await import("../src/lib/safety-record-retention.js");
+    const [hold] = await db.execute(sql`insert into legal_holds (tenant_id,scope_type,scope_id,reason,custodian)
+      values (${s.tenant.id}::uuid,'learner',${s.learner.id},'Synthetic matter','Synthetic counsel') returning id`);
+    assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: [rule] }), {
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 1, destroyed: 0, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
+    });
+    assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id))).length, 1);
+    await db.execute(sql`update legal_holds set released_at = now(), released_by = 'Synthetic counsel', release_reason = 'Matter closed'
+      where id = ${hold!.id}::uuid`);
+    assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: [rule] }), {
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 0, destroyed: 1, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
+    });
+    assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id))).length, 0);
+    const [byRule] = await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, alert!.id));
+    assert.equal(byRule?.basis, "retention_rule");
+    assert.deepEqual(byRule?.retentionRuleIds, [rule.id]);
+    assert.equal(byRule?.instructedBy, null);
   } finally {
     // Lift the fence, or the tenant cleanup's own writes for this learner are refused.
     if (fencedTenant) await db.execute(sql`delete from privacy_erasure_fences where tenant_id = ${fencedTenant}::uuid`);
@@ -489,6 +539,16 @@ test("a destruction the database refuses answers 409 and still leaves an audit e
     await closeDb(runtime);
     await closeDb(db);
   }
+});
+
+test("destruction is planned two days ahead of the rule's deadline, never before keep-until", async () => {
+  const { plannedDestruction, DESTRUCTION_LEAD_MS } = await import("../src/lib/safety-record-retention.js");
+  assert.equal(DESTRUCTION_LEAD_MS, 2 * 86_400_000);
+  const deadline = new Date("2033-03-04T10:00:00Z");
+  assert.equal(plannedDestruction(deadline, null).toISOString(), "2033-03-02T10:00:00.000Z");
+  assert.equal(plannedDestruction(deadline, new Date("2020-01-01T00:00:00Z")).toISOString(), "2033-03-02T10:00:00.000Z");
+  assert.equal(plannedDestruction(deadline, new Date("2033-03-03T00:00:00Z")).toISOString(), "2033-03-03T00:00:00.000Z",
+    "a keep-until inside the lead wins");
 });
 
 test("database refusals of a destruction map to the answers the custodian screen reads", async () => {
@@ -506,6 +566,10 @@ test("database refusals of a destruction map to the answers the custodian screen
   assert.deepEqual(
     safetyDestructionRefusal(failed("23514", "safety_destruction_context_unknown: record the alert's service context first")),
     { refusal: "safety_destruction_context_unknown", status: 409, body: { error: "refused", code: "safety_destruction_context_unknown" } },
+  );
+  assert.deepEqual(
+    safetyDestructionRefusal(failed("23514", "safety_destruction_legal_hold: an active legal hold covers this record's tenant, learner or district")),
+    { refusal: "safety_destruction_legal_hold", status: 409, body: { error: "legal_hold" } },
   );
   assert.equal(safetyDestructionRefusal(failed("40001", "could not serialize access")), null);
   assert.equal(safetyDestructionRefusal(new Error("connection reset")), null);

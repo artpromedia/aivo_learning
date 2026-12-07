@@ -16,6 +16,8 @@ export type CommsAuditEventType =
   | "SAFETY_EXCERPT_LIST_READ"
   | "SAFETY_RECORD_DESTRUCTION_REQUESTED"
   | "SAFETY_RECORD_MODERATOR_DECISION"
+  // 0510: a custodian kept an abuse disclosure past its decision date, with a review date.
+  | "SAFETY_RECORD_KEEP_DECISION"
   | "SAFETY_RECORD_REQUEST_SUBMITTED"
   | "NOTIFICATION_QUEUED"
   | "NOTIFICATION_SENT"

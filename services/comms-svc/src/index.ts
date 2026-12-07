@@ -24,6 +24,7 @@ import { registerCommsErasure } from "./routes/governance.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
 import { registerSafetyExcerptRoutes } from "./routes/safety-excerpts.js";
+import { registerSafetyRecordDecisionRoutes } from "./routes/safety-record-decisions.js";
 import {
   registerNotificationTaskRoutes,
   runTaskEscalationSweep,
@@ -145,6 +146,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerCommsErasure(app, db);
   registerNotificationRoutes(app, db);
   registerSafetyExcerptRoutes(app, db);
+  registerSafetyRecordDecisionRoutes(app, db);
   registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);
   registerBaselineReadinessNotificationRoutes(app, db);
@@ -296,7 +298,9 @@ async function start() {
       logger.info({ ...stats }, "Safety record retention sweep");
       return {
         ...queue,
-        status: stats.conflicts || stats.privacyFenced ? "partial" : queue.status,
+        // A conflict, a due record kept under a legal hold, or an abuse
+        // disclosure past its decision date needs a person.
+        status: stats.conflicts || stats.legalHold || stats.decisionsOverdue ? "partial" : queue.status,
         sent: (queue.sent ?? 0) + stats.destroyed,
       };
     },

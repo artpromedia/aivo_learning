@@ -19,8 +19,11 @@
  *     the retention job records its decision (0498); a recipient's status
  *     may move;
  *   - a `safety_concern` alert, and its recipients, are removed only through
- *     `aivo_destroy_safety_alert` (0498), which records the destruction in
- *     `safetyRecordDestructions`;
+ *     `aivo_destroy_safety_alert` (0498), or for a learner under the
+ *     privacy-erasure fence `aivo_destroy_fenced_safety_alert` (0508), which
+ *     record the destruction in `safetyRecordDestructions`. Both refuse while
+ *     an active legal hold covers the tenant, the learner or their district
+ *     (0508);
  *   - `learnerId` has no foreign key (0501): a trigger checks on insert that
  *     the learner exists in the tenant. Deleting a learner is refused while
  *     they have a safety record that is not a family record with
@@ -84,7 +87,10 @@ export const learnerAdultAlerts = pgTable(
     retentionResolvedAt: timestamp("retention_resolved_at", { withTimezone: true }),
     /** Not destroyed before this (the law's minimum). */
     keepUntil: timestamp("keep_until", { withTimezone: true }),
-    /** Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse disclosure. */
+    /**
+     * Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse
+     * disclosure: its custodian decides by the date in `safetyRecordDecisionTargets` (0510).
+     */
     deleteDueAt: timestamp("delete_due_at", { withTimezone: true }),
     // Custody and retention events (migration 0500).
     /**
@@ -96,7 +102,7 @@ export const learnerAdultAlerts = pgTable(
     schoolId: uuid("school_id"),
     /** When the learner stopped attending `schoolId`; set and cleared by the database only. */
     servicesEndedAt: timestamp("services_ended_at", { withTimezone: true }),
-    /** When a family deletion request covering the learner was carried out; set only by `aivo_safety_record_account_closed`. */
+    /** When the learner's profile was removed by a verified family erasure; set only by the learner delete trigger, in that transaction (0508). */
     accountClosedAt: timestamp("account_closed_at", { withTimezone: true }),
   },
   (t) => [

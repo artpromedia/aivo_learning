@@ -28,7 +28,7 @@
  * privacy-erasure fence; CHECK constraints and triggers are in the migration.
  */
 import { sql } from "drizzle-orm";
-import { date, foreignKey, index, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { date, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 import { schools } from "./schools.js";
@@ -119,7 +119,8 @@ export const safetyDisclosureExcerptReads = pgTable(
 
 /**
  * One row per destroyed safety record (CC17, migration 0498). Written only by
- * `aivo_destroy_safety_alert`; the runtime roles may read it. It holds no
+ * `aivo_destroy_safety_alert` and `aivo_destroy_fenced_safety_alert` (0508);
+ * the runtime roles may read it. It holds no
  * identifier of the child: no learner id, none of the child's words.
  */
 export const safetyRecordDestructions = pgTable(
@@ -153,7 +154,8 @@ export const safetyRecordDestructions = pgTable(
  * gone (CC17, migration 0501; D14 as amended 2026-12-06: the owner chose to
  * keep the child's name and date of birth). Written only by the trigger that
  * runs when a learner is deleted, and removed by `aivo_destroy_safety_alert`
- * with the learner's last safety record. The runtime roles may only read it;
+ * (or `aivo_destroy_fenced_safety_alert`) with the learner's last safety
+ * record. The runtime roles may only read it;
  * a row is never edited. FORCE ROW LEVEL SECURITY on `app.tenant_id`, and
  * the privacy-erasure fence (0502).
  */
@@ -167,11 +169,112 @@ export const safetyRecordSubjects = pgTable(
     learnerId: uuid("learner_id").notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     dateOfBirth: date("date_of_birth", { mode: "string" }),
+    /** The learner's district when the profile was removed (0508), so a district legal hold still covers the record. */
+    districtId: varchar("district_id", { length: 100 }),
     keptAt: timestamp("kept_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ name: "safety_record_subjects_pkey", columns: [t.tenantId, t.learnerId] })],
 );
 
+/**
+ * Who acts as AIVO's safety moderator (DV19, migration 0509). A platform
+ * admin holds every permission, so moderation is a revocable grant: reading a
+ * child's disclosure words and deciding a family safety record need a
+ * PLATFORM_ADMIN with an open grant here. The database keeps the rules: an
+ * active PLATFORM_ADMIN grants another one, never themselves, with a reason;
+ * one open grant per user; the grant and revocation times are the database's
+ * clock; a grant is revoked once and never otherwise edited or deleted (the
+ * grantee's own deletion removes it). No tenant column: a moderator acts
+ * across tenants. The runtime roles read, grant and revoke.
+ */
+export const platformSafetyModeratorGrants = pgTable(
+  "platform_safety_moderator_grants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null only once the granting user is deleted. */
+    grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+    reason: text("reason").notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: uuid("revoked_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("uniq_platform_safety_moderator_grants_open").on(t.userId).where(sql`revoked_at IS NULL`),
+    index("idx_platform_safety_moderator_grants_history").on(t.userId, t.grantedAt),
+  ],
+);
+
+/**
+ * The date by which an abuse disclosure's custodian decides to destroy or
+ * keep it (Codex's CX13 re-check, finding 4; migration 0510). An abuse
+ * disclosure is never destroyed on a timer (D14), so it carries no
+ * `deleteDueAt`; this row is its visible date instead. The retention sweep
+ * writes `ruleDueAt` and records escalations; the database sets
+ * `decisionDueAt` to the later of the rule's date and the latest keep
+ * decision's review date, and clears the escalation when the date moves.
+ * Keyed by the alert, not the learner, so it is written for a learner under
+ * the privacy-erasure fence too. FORCE ROW LEVEL SECURITY on `app.tenant_id`.
+ * The runtime roles read, insert, delete, and update every column except
+ * `decisionDueAt`.
+ */
+export const safetyRecordDecisionTargets = pgTable(
+  "safety_record_decision_targets",
+  {
+    alertId: uuid("alert_id")
+      .primaryKey()
+      .references(() => learnerAdultAlerts.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    /** school | family, as the alert records it. */
+    serviceContext: varchar("service_context", { length: 20 }).notNull(),
+    retentionRuleIds: jsonb("retention_rule_ids").$type<string[]>().notNull(),
+    ruleDueAt: timestamp("rule_due_at", { withTimezone: true }).notNull(),
+    /** Set by the database; a value written here is replaced. */
+    decisionDueAt: timestamp("decision_due_at", { withTimezone: true }).notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow().notNull(),
+    escalatedAt: timestamp("escalated_at", { withTimezone: true }),
+    escalationCount: integer("escalation_count").default(0).notNull(),
+  },
+  (t) => [index("idx_safety_record_decision_targets_due").on(t.tenantId, t.decisionDueAt)],
+);
+
+/**
+ * A custodian's decision to keep an abuse disclosure past its decision date
+ * (migration 0510): the school's records officer for a school record, a
+ * granted safety moderator for a family record, with a reason and a review
+ * date at most a year away. Written only by
+ * `aivo_keep_abuse_disclosure(alertId, decidedBy, role, reason, reviewAt)`;
+ * never edited. Destroying the record removes its decisions; deleting the
+ * deciding user clears `decidedBy`. FORCE ROW LEVEL SECURITY on
+ * `app.tenant_id`; the runtime roles may only read it.
+ */
+export const safetyRecordKeepDecisions = pgTable(
+  "safety_record_keep_decisions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    alertId: uuid("alert_id")
+      .notNull()
+      .references(() => learnerAdultAlerts.id, { onDelete: "cascade" }),
+    decidedBy: uuid("decided_by").references(() => users.id, { onDelete: "set null" }),
+    /** records_officer | safety_moderator */
+    deciderRole: varchar("decider_role", { length: 32 }).notNull(),
+    reason: text("reason").notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).defaultNow().notNull(),
+    reviewAt: timestamp("review_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("idx_safety_record_keep_decisions_alert").on(t.alertId, t.decidedAt)],
+);
+
+export type PlatformSafetyModeratorGrantRow = typeof platformSafetyModeratorGrants.$inferSelect;
+export type SafetyRecordDecisionTargetRow = typeof safetyRecordDecisionTargets.$inferSelect;
+export type SafetyRecordKeepDecisionRow = typeof safetyRecordKeepDecisions.$inferSelect;
 export type SchoolSafeguardingContactRow = typeof schoolSafeguardingContacts.$inferSelect;
 export type SafetyDisclosureExcerptRow = typeof safetyDisclosureExcerpts.$inferSelect;
 export type SafetyDisclosureExcerptReadRow = typeof safetyDisclosureExcerptReads.$inferSelect;
