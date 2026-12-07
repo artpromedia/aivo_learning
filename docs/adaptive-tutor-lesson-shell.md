@@ -109,7 +109,7 @@ cd services/brain-svc && pytest tests/test_adaptation_profile.py
 # 4. Black-box e2e (HTTP against apps/web, in-process topology — boots
 #    `next dev`, auto-migrates + seeds; exercises the /api/lesson-shell/*
 #    mirrors through the same engine):
-cd e2e && npm install && npx playwright test
+cd e2e && npm ci && npx playwright test
 ```
 
 Manual QA walkthrough mapped to the design handoff's acceptance criteria: [tutor-qa-checklist](./tutor-qa-checklist.md).

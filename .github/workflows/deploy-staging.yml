@@ -684,7 +684,7 @@ jobs:
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium
         working-directory: e2e

@@ -13,7 +13,7 @@
 #      gate staging certification uses).
 #   5. Tear the stack down and exit with the honest verdict.
 #
-# Requires: repo-root pnpm install, e2e/ npm install, Postgres reachable at
+# Requires: repo-root pnpm install, e2e/ npm ci, Postgres reachable at
 # CERT_PG_BASE (default postgresql://postgres:test@localhost:55432).
 set -euo pipefail
 

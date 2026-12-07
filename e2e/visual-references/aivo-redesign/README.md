@@ -23,7 +23,7 @@ production application.
 ## Running
 
 ```sh
-cd e2e   # npm install once
+cd e2e   # npm ci once
 E2E_CHROMIUM_PATH=/path/to/chromium \
   node visual-references/aivo-redesign/capture-references.mjs            # all lists
   node visual-references/aivo-redesign/capture-references.mjs shots.w1.json

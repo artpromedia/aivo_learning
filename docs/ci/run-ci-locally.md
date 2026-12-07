@@ -204,7 +204,7 @@ pytest where configured. model-program-integration adds `ml/requirements.txt`,
 ### Playwright (no database: the e2e lanes use PGlite)
 
 ```bash
-cd e2e && npm install && npx playwright install --with-deps chromium
+cd e2e && npm ci && npx playwright install --with-deps chromium
 ```
 
 ```bash

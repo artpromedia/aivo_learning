@@ -112,7 +112,7 @@ jobs:
 
       - name: Install e2e dependencies
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Typecheck and collect WS8 release gate spec
         working-directory: e2e
@@ -150,7 +150,7 @@ jobs:
 
       - name: Install e2e dependencies
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install staging Chromium
         working-directory: e2e
@@ -367,7 +367,7 @@ jobs:
       - name: Typecheck and collect the studio matrix
         working-directory: e2e
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --resolveJsonModule --strict --skipLibCheck --types node tests/learning-studio-matrix.spec.ts studio-matrix/matrix.test.ts
           node --experimental-strip-types --test studio-matrix/matrix.test.ts
           LS5_MODE=full npx playwright test --config=playwright.studio-matrix.config.ts --list
@@ -400,7 +400,7 @@ jobs:
           LS5_MODE: ${{ inputs.matrix_mode || 'sample' }}
           LS5_ROTATION: ${{ github.run_number }}
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
           npx playwright test --config=playwright.studio-matrix.config.ts
 

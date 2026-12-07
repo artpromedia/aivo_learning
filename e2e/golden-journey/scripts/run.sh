@@ -123,8 +123,8 @@ log "brain-svc venv ready"
 # ── 4. e2e deps + run ───────────────────────────────────────────────────────
 if [ ! -x "$E2E_DIR/node_modules/.bin/playwright" ]; then
   log "installing e2e npm deps..."
-  (cd "$E2E_DIR" && npm install --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \
-    || { tail -20 "$SCRATCH/npm.log"; bail "e2e npm install failed"; }
+  (cd "$E2E_DIR" && npm ci --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \
+    || { tail -20 "$SCRATCH/npm.log"; bail "e2e npm ci failed"; }
 fi
 
 # ── 4b. workspace dists the stack imports at runtime ────────────────────────
