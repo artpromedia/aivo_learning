@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import hashlib
 import ipaddress
 import json
@@ -32,7 +33,7 @@ from .score import (
     validator,
 )
 
-TOKEN_ENV = "AIVO_VIDEO_RUNTIME_TOKEN"
+TOKEN_ENV = "AIVO_VIDEO_RUNTIME_TOKEN"  # noqa: S105 (an env var NAME, never a value)
 OWNER_ENV = "AIVO_VIDEO_WORKLOAD"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_KEYFRAME_BYTES = 4 * 1024 * 1024
@@ -54,10 +55,8 @@ def _write_json(path: Path, value: Any) -> None:
             stream.write(encoded)
         os.replace(temporary, path)
     except BaseException:
-        try:
+        with contextlib.suppress(FileNotFoundError):
             os.unlink(temporary)
-        except FileNotFoundError:
-            pass
         raise
 
 
@@ -199,9 +198,10 @@ def _http_json(
         headers["content-type"] = "application/json"
         headers["x-aivo-deadline-ms"] = str(MAX_JOB_SECONDS * 1000)
         payload = json.dumps(body, separators=(",", ":"), allow_nan=False).encode()
-    request = urllib.request.Request(url, data=payload, headers=headers, method=method)
+    request = urllib.request.Request(url, data=payload, headers=headers, method=method)  # noqa: S310
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        # Every URL reaching urlopen is built on _worker_url(), which allows only http or https; hence the S310 markers.
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             raw = response.read(MAX_JOB_RESPONSE_BYTES + 1)
             if len(raw) > MAX_JOB_RESPONSE_BYTES:
                 raise ValueError("worker_response_oversized")
@@ -216,12 +216,12 @@ def _http_json(
 
 
 def _read_metrics(base_url: str, token: str) -> int:
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 (base_url comes from _worker_url, http or https only)
         f"{base_url}/metrics",
         headers={"x-aivo-runtime-token": token, "accept": "text/plain"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15) as response:  # noqa: S310
             body = response.read(1024 * 1024).decode("utf-8")
     except (urllib.error.HTTPError, urllib.error.URLError) as exc:
         raise RuntimeError(f"worker_metrics_unavailable:{type(exc).__name__}") from None
@@ -245,7 +245,7 @@ def _request_with_keyframe(case: dict[str, Any], keyframes: Path | None) -> dict
         raise ValueError("keyframe_reference_invalid")
     image_path = keyframes / f"{reference}.png"
     raw = image_path.read_bytes()
-    if not PNG_SIGNATURE == raw[: len(PNG_SIGNATURE)] or not 0 < len(raw) <= MAX_KEYFRAME_BYTES:
+    if not raw.startswith(PNG_SIGNATURE) or not 0 < len(raw) <= MAX_KEYFRAME_BYTES:
         raise ValueError(f"keyframe_png_invalid:{reference}")
     try:
         with Image.open(BytesIO(raw), formats=["PNG"]) as image:
@@ -305,10 +305,8 @@ def _save_artifact(directory: Path, case_id: str, status: dict[str, Any]) -> Non
             stream.write(raw)
         os.replace(temporary, clip_path)
     except BaseException:
-        try:
+        with contextlib.suppress(FileNotFoundError):
             os.unlink(temporary)
-        except FileNotFoundError:
-            pass
         raise
     artifact["uri"] = clip_path.relative_to(directory).as_posix()
 
