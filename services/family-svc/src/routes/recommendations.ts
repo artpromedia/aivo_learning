@@ -62,6 +62,32 @@ function legacyActionToV2Path(
   }
 }
 
+const LEGACY_SEED_RESTORATION_SOURCE = "legacy_seed_restoration_v1";
+
+/** PUT Brain's resolve route with the parent's own token: Brain requires a PARENT decision. */
+async function resolveRestorationThroughBrain(input: {
+  recId: string;
+  action: "APPROVED" | "DECLINED";
+  notes?: string;
+  authorization: string | undefined;
+}): Promise<{ ok: boolean; status: number; detail?: unknown }> {
+  if (!input.authorization) return { ok: false, status: 401 };
+  const base = (process.env.BRAIN_SVC_URL || "http://localhost:8010").replace(/\/$/, "");
+  try {
+    const res = await fetch(`${base}/api/brain/recommendations/${encodeURIComponent(input.recId)}/resolve`, {
+      method: "PUT",
+      headers: { authorization: input.authorization, "content-type": "application/json" },
+      body: JSON.stringify({ status: input.action, parent_notes: input.notes ?? null }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return { ok: true, status: res.status };
+    const detail = await res.json().then((b: any) => b?.detail ?? null, () => null);
+    return { ok: false, status: res.status, detail };
+  } catch {
+    return { ok: false, status: 503, detail: "brain_unavailable" };
+  }
+}
+
 /**
  * Sprint 5 — v2 is the system of record. When the recommendation id exists
  * in recommendation-svc, the decision is delegated THERE (its durable apply
@@ -245,6 +271,34 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
 
       if (rec.status !== "PENDING") {
         return reply.code(409).send({ error: `Recommendation already ${rec.status}` });
+      }
+
+      // CX1 / D12: a legacy-seed restoration is applied by Brain, which checks
+      // plan entitlements and writes the brain in one transaction. family-svc
+      // never applies it locally and only acknowledges once Brain accepts.
+      if ((rec.payload as { source?: unknown } | null)?.source === LEGACY_SEED_RESTORATION_SOURCE) {
+        if (body.action === "ADJUSTED") {
+          return reply.code(422).send({ error: "A restoration is approved or declined, not adjusted", code: "restoration_not_adjustable" });
+        }
+        const brain = await resolveRestorationThroughBrain({
+          recId, action: body.action as "APPROVED" | "DECLINED", notes: body.notes, authorization: request.headers.authorization,
+        });
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "RECOMMENDATION_DECIDED",
+          tenantId: claims.tenantId || null,
+          learnerId,
+          resourceId: recId,
+          details: { action: body.action, appliedVia: "brain", outcome: brain.ok ? "applied" : "refused", brainStatus: brain.status },
+        });
+        if (!brain.ok) {
+          const passThrough = [401, 403, 404, 409, 422, 503] as const;
+          const code = (passThrough as readonly number[]).includes(brain.status) ? (brain.status as (typeof passThrough)[number]) : 502;
+          return reply.code(code)
+            .send({ error: "Brain did not apply the restoration", detail: brain.detail ?? null });
+        }
+        return { status: "updated", action: body.action, effect: { appliedVia: "brain" } };
       }
 
       // DECLINED: no effect application, just record the status.

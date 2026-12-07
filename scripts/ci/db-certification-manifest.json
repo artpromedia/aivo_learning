@@ -530,6 +530,10 @@
           "minCases": 2
         },
         {
+          "file": "test/recommendations-restoration-brain.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/relationship-outbox-mirror.test.ts",
           "minCases": 6
         },

@@ -523,6 +523,8 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
     brainContext: {},
     curriculumContext: curriculumContextFor(ctx),
     ...(LANGUAGE_CODE[language] && LANGUAGE_CODE[language] !== "en" ? { responseLanguage: LANGUAGE_CODE[language] } : {}),
+    // CC7: the context already carries ai-svc's exclusion line, so the digests hold.
+    ...(ctx.resolved.supportContext ? { supportContext: ctx.resolved.supportContext } : {}),
     studioRequest,
     studioMessageDigests: { system_sha256: sha256(messages.system), user_sha256: sha256(user) },
     signal,

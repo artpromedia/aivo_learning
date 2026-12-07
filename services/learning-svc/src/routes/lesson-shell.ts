@@ -615,6 +615,7 @@ import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 import { fetchTeacherMaterial } from "../services/teacher-material.js";
 import type { LearnerSupportProfile } from "@aivo/pedagogy";
 import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
+import { lessonSupportContextFor, supportContextForCell } from "../services/support-context.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -2855,7 +2856,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
-      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment, supportProfile: learners.supportProfile })
+      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment, supportProfile: learners.supportProfile, dateOfBirth: learners.dateOfBirth })
       .from(learners)
       .where(eq(learners.id, learnerId));
     if (!learnerRow) return state("learner_inactive");
@@ -3521,6 +3522,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
     }
     const shellSupportProfile = supportProfileOrNull(storedSupportProfile);
+    // CC7: the closed support codes ai-svc receives beside the access plan on
+    // every generation cell below. The reserve claims and fills by those
+    // cells' grounding key, which binds this block's digest, so the reserve
+    // is covered too. Null without a valid profile: those cells are unchanged.
+    const shellSupportContext = lessonSupportContextFor({
+      subject: identity.subject,
+      supportProfile: shellSupportProfile,
+      adultAccommodations: governed.plannerInputs.activeAccommodations,
+      dateOfBirth: learnerRow.dateOfBirth,
+    });
     const adaptation = await fetchAdaptationProfile({
       learnerId, tenantId, tutorSlug,
       supportProfile: shellSupportProfile,
@@ -4452,6 +4463,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             access_plan: adaptivePlan.accessPlan,
           },
           learnerContext: await generationLearnerContextFor!({ skillCode: openTopicSkillCode(openTopicText), standardCodes: [] }),
+          ...(shellSupportContext ? { supportContext: supportContextForCell(shellSupportContext, adaptivePlan.accessPlan.choiceCount) } : {}),
         };
         const certifiedOpen = await resolveCertifiedTemplate(db, openCell, learningRouteLog.logger);
         const generatedOpen = certifiedOpen
@@ -4842,6 +4854,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerHistory,
               masteryTrend: learnerHistory?.masteryTrend,
               learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
+              ...(shellSupportContext ? { supportContext: supportContextForCell(shellSupportContext, adaptivePlan.accessPlan.choiceCount) } : {}),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
             // Owner direction 2026-12-03: every enrolled subject keeps its
@@ -5160,6 +5173,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             learnerHistory,
             masteryTrend: learnerHistory?.masteryTrend,
             learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
+            ...(shellSupportContext ? { supportContext: supportContextForCell(shellSupportContext, adaptivePlan.accessPlan.choiceCount) } : {}),
             // CR-E: the concept bundle's reviewed distinctions, corrections
             // and glossary, as quoted source material under its pinned id.
             ...(conceptLessonGenerated ? { sourceMaterials: conceptBundleGroundingMaterials(conceptBundle!) } : {}),
