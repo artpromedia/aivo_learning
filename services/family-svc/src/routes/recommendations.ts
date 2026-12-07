@@ -62,21 +62,6 @@ function legacyActionToV2Path(
   }
 }
 
-/**
- * Sprint 5 — v2 is the system of record. When the recommendation id exists
- * in recommendation-svc, the decision is delegated THERE (its durable apply
- * saga writes the effect) and the legacy effect application is skipped; the
- * brain_recommendations row is retained as a back-compat mirror of the
- * status only. Legacy-only rows (ids unknown to v2) keep the original
- * authoritative path.
- *
- * ADR 0011 hardening: the existence probe authenticates with family-svc's
- * SERVICE identity (a 401 is a configuration error and is reported as a
- * delegation failure — it is NEVER conflated with "legacy row"), and the
- * decision call forwards the CALLER'S OWN verified bearer so
- * recommendation-svc derives the real actor + relationship. No actorRole
- * ever travels in a body.
- */
 const LEGACY_SEED_RESTORATION_SOURCE = "legacy_seed_restoration_v1";
 
 /** PUT Brain's resolve route with the parent's own token: Brain requires a PARENT decision. */
@@ -103,6 +88,21 @@ async function resolveRestorationThroughBrain(input: {
   }
 }
 
+/**
+ * Sprint 5 — v2 is the system of record. When the recommendation id exists
+ * in recommendation-svc, the decision is delegated THERE (its durable apply
+ * saga writes the effect) and the legacy effect application is skipped; the
+ * brain_recommendations row is retained as a back-compat mirror of the
+ * status only. Legacy-only rows (ids unknown to v2) keep the original
+ * authoritative path.
+ *
+ * ADR 0011 hardening: the existence probe authenticates with family-svc's
+ * SERVICE identity (a 401 is a configuration error and is reported as a
+ * delegation failure — it is NEVER conflated with "legacy row"), and the
+ * decision call forwards the CALLER'S OWN verified bearer so
+ * recommendation-svc derives the real actor + relationship. No actorRole
+ * ever travels in a body.
+ */
 async function delegateDecisionToV2(input: {
   recId: string;
   action: "APPROVED" | "DECLINED" | "ADJUSTED";

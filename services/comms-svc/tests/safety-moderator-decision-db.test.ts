@@ -33,8 +33,8 @@ test("moderator destroys a family record only for a verified parent request; abu
       tenantId: t!.id, learnerId: learner!.id, requestKey: crypto.randomUUID(), reason: "safety_concern", urgency: "immediate",
       context: "home", serviceContext, safetyCategory, sourceService: "comms-svc", jurisdiction: "US", raisedAt: new Date("2020-01-01T00:00:00Z"),
     } as any).returning())[0]!;
-    const dsar = async (identityVerified: boolean) => (await db.insert(dsarRequests).values({
-      tenantId: t!.id, type: "erasure", regulation: "ccpa", subjectId: learner!.id, requesterId: parent!.id, requesterRole: "PARENT",
+    const dsar = async (identityVerified: boolean, type = "erasure") => (await db.insert(dsarRequests).values({
+      tenantId: t!.id, type, regulation: "ccpa", subjectId: learner!.id, requesterId: parent!.id, requesterRole: "PARENT",
       onBehalfOfMinor: true, status: "assigned", identityVerified, verificationMethod: identityVerified ? "test" : null,
     } as any).returning())[0]!;
     const token = async (u: any) => `Bearer ${await signJWT({ sub: u.id, tenantId: t!.id, role: u.role, email: u.email, name: u.name } as any)}`;
@@ -48,12 +48,20 @@ test("moderator destroys a family record only for a verified parent request; abu
     const noId = await decide(admin, distress.id, { dsarRequestId: unverified.id, decision: "destroy" });
     assert.equal(noId.statusCode, 409);
     assert.equal(noId.json().code, "parent_identity_not_verified");
+    // A verified access request is not a request to erase: no destruction, no keep decision.
+    const access = await dsar(true, "access");
+    const notErasure = await decide(admin, distress.id, { dsarRequestId: access.id, decision: "destroy" });
+    assert.equal(notErasure.statusCode, 409);
+    assert.equal(notErasure.json().error, "not_erasure_request");
+    assert.equal((await decide(admin, distress.id, { dsarRequestId: access.id, decision: "keep" })).json().error, "not_erasure_request");
+    assert.equal((await decide(admin, distress.id, { dsarRequestId: unverified.id, decision: "keep" })).json().code, "parent_identity_not_verified");
     const kept = await decide(admin, distress.id, { dsarRequestId: verified.id, decision: "keep" });
     assert.equal(kept.json().status, "kept");
     const abuse = await alert("abuse_disclosure", "family");
     assert.equal((await decide(admin, abuse.id, { dsarRequestId: verified.id, decision: "destroy" })).json().error, "abuse_decision_required");
     const school = await alert("distress", "school");
     assert.equal((await decide(admin, school.id, { dsarRequestId: verified.id, decision: "destroy" })).json().error, "not_family_record");
+    assert.equal((await decide(admin, school.id, { dsarRequestId: verified.id, decision: "keep" })).json().error, "not_family_record");
     const done = await decide(admin, distress.id, { dsarRequestId: verified.id, decision: "destroy" });
     assert.equal(done.statusCode, 200, done.body);
     assert.equal(done.json().status, "destroyed");

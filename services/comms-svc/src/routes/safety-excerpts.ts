@@ -13,7 +13,7 @@ import type { SafetyRetentionRule } from "@aivo/aivo-intelligence-contracts";
 import { emitCommsAudit } from "../lib/audit.js";
 import { enqueueEmail } from "../lib/email-outbox.js";
 import { commsRouteLog } from "../lib/route-log.js";
-import { destroyFamilySafetyRecordByModerator, destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
+import { decideFamilySafetyRecordByModerator, destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
 
 const PARENT_RECORD_REQUEST_RATE = { burst: 5, windowSeconds: 3600 };
 
@@ -152,10 +152,9 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
         .where(and(eq(learnerAdultAlerts.tenantId, tenantId), eq(learnerAdultAlerts.id, alertId), eq(learnerAdultAlerts.reason, "safety_concern")));
       const outcome = !inTenant
         ? ({ status: "not_found" } as const)
-        : body.decision === "keep"
-        ? ({ status: "kept" } as const)
-        : await destroyFamilySafetyRecordByModerator(tx, {
-          tenantId, alertId, moderatorId: user.sub, dsarRequestId, abuseDisclosureDecision: body.abuseDisclosureDecision === true,
+        : await decideFamilySafetyRecordByModerator(tx, {
+          tenantId, alertId, moderatorId: user.sub, dsarRequestId, decision: body.decision as "destroy" | "keep",
+          abuseDisclosureDecision: body.abuseDisclosureDecision === true,
         });
       const logged = await audit(tx, { outcome: outcome.status, ...(outcome.status === "destroyed" ? { destructionId: outcome.destructionId } : {}) });
       if (!logged) throw new SafetyRecordAuditUnavailable();

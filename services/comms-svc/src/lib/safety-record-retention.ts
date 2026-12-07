@@ -154,14 +154,23 @@ export async function runSafetyRecordRetentionOnce(
 
 /**
  * D14 / DV19: a parent asked for a family safety record to be destroyed
- * sooner and AIVO's safety moderator decides. Acts only on a family record,
- * only against an open DSAR from a parent whose identity was verified
- * (16 CFR 312.6), and an abuse disclosure needs the moderator's own explicit
+ * sooner and AIVO's safety moderator decides. Either decision acts only on a
+ * family record and only against an open erasure request (DSAR type
+ * `erasure`) for that learner from a parent whose identity was verified
+ * (16 CFR 312.6); an access or portability request never authorizes
+ * destruction. An abuse disclosure needs the moderator's own explicit
  * decision. The database function keeps the final say (keep-until, custody).
  */
-export async function destroyFamilySafetyRecordByModerator(
+export async function decideFamilySafetyRecordByModerator(
   tx: TenantTransaction,
-  input: { tenantId: string; alertId: string; moderatorId: string; dsarRequestId: string; abuseDisclosureDecision: boolean },
+  input: {
+    tenantId: string;
+    alertId: string;
+    moderatorId: string;
+    dsarRequestId: string;
+    decision: "destroy" | "keep";
+    abuseDisclosureDecision: boolean;
+  },
 ) {
   const [row] = await tx.select({ id: alerts.id, learnerId: alerts.learnerId, serviceContext: alerts.serviceContext, safetyCategory: alerts.safetyCategory })
     .from(alerts)
@@ -169,12 +178,16 @@ export async function destroyFamilySafetyRecordByModerator(
     .for("update");
   if (!row) return { status: "not_found" } as const;
   if (row.serviceContext !== "family") return { status: "not_family_record" } as const;
-  const [request] = await tx.select({ id: dsarRequests.id, requesterRole: dsarRequests.requesterRole, status: dsarRequests.status })
+  const [request] = await tx.select({ id: dsarRequests.id, type: dsarRequests.type, requesterRole: dsarRequests.requesterRole, status: dsarRequests.status })
     .from(dsarRequests)
     .where(and(eq(dsarRequests.id, input.dsarRequestId), eq(dsarRequests.tenantId, input.tenantId),
       eq(dsarRequests.subjectId, row.learnerId), eq(dsarRequests.identityVerified, true)));
-  const open = request && String(request.requesterRole ?? "").toUpperCase() === "PARENT" && !["rejected", "fulfilled"].includes(request.status);
+  const open = request
+    && String(request.requesterRole ?? "").toUpperCase() === "PARENT"
+    && !["rejected", "fulfilled"].includes(request.status);
   if (!open) return { status: "identity_not_verified" } as const;
+  if (request.type !== "erasure") return { status: "not_erasure_request" } as const;
+  if (input.decision === "keep") return { status: "kept" } as const;
   if (row.safetyCategory === "abuse_disclosure" && !input.abuseDisclosureDecision) return { status: "abuse_decision_required" } as const;
   const [result] = await tx.execute<{ id: string }>(sql`
     select public.aivo_destroy_safety_alert(${row.id}::uuid, 'custodian_instruction', ${input.moderatorId}::uuid, 'safety_moderator') as id
