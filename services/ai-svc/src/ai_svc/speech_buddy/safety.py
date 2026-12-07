@@ -103,6 +103,8 @@ _REGEX_TABLE: tuple[tuple[SafetyFlagCategory, list[re.Pattern[str]]], ...] = (
 # that used the self-harm script directly.
 # ---------------------------------------------------------------------------
 
+CRISIS_SCRIPT_EN: str | None
+CRISIS_SCRIPT_ES: str | None
 try:
     CRISIS_SCRIPT_EN = learner_safety_reply("self_harm", "en")
     CRISIS_SCRIPT_ES = learner_safety_reply("self_harm", "es")
