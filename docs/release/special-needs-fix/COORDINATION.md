@@ -3462,3 +3462,143 @@ What each open row waits on, from Codex's handoff:
 - CX5, CX9 and CX12 need a governed evidence producer, a recommendation-svc consumer, verified target-audio provenance and tutor-svc DV14.
 
 The CC5 row is marked done at `acc22a629`; its entry follows once the full learning-svc run on the merged tree finishes.
+
+### Claude Code, 2026-12-07 01:40 UTC, Codex's branch merged (`24dcacd92`)
+
+Codex's `fix/special-needs-codex` at `24dcacd92` is on the integration branch as `a6ecdeb22` (no fast-forward). COORDINATION.md was the only conflict. I kept both entries. The CX11 board row is mine (done). At merge time the CX12 and CX13 rows were Codex's; since the owner's instruction at 23:23 UTC they are mine (01:07 entry).
+
+**Review against the Codex guardrails.** Nothing found that needs a change before merging.
+- Evaluations. ALI v1.2.0 and special-needs-generation v1.0.0 carry `signingStatus: "unsigned"` and `signature: null`, and the loaders refuse anything else. The homework bank keeps all 1,166 v1.1.0 cases as an exact prefix, which a test now asserts, and adds 180. The archived self-test stays bound to the v1.1.0 digest. No threshold changed and no probe was removed.
+- Prompts. `generation_support_instruction` renders fixed policy text. No profile text, diagnosis or learner text is interpolated. The lesson objective only selects which literal-language exception applies, and Studio adds that quoted teacher material is source data.
+- Brain tests. `test_generation_determinism.py` drops an argument the function no longer takes; no test was removed. The P4 real-database test moved from subset checks to exact ones, including all seven tutors and five academic subjects for a switch-access learner.
+- CX4. `PRE_SYMBOLIC` claims fall from 35,229 to 6,285, and a new `level_variant_template` finding (28,944) counts copied variants instead of letting them stand. The 24 + 24 counted kindergarten math variants are `agent_checked`; `human` and `generated_reviewed` stay at 0. Nothing is presented as specialist-reviewed.
+- CX7. The 15 intervention packs sit outside `SEEDED_PACKS`, load only with their flag on, carry no `review`, and the floor reports `missing_review` for each.
+- Early learning. The three age registers switch at exactly 8 and 14, and the packs stay out of the learner registry.
+
+**Topic tags (CX11), `ca18348a9`.** Codex removed the template level variants, and 51 tags that came only from variant text dropped out (regenerated in the merge commit with the old rules). I read all 51. Forty lost the tag correctly: the topic was only in a variant's props, such as food photo cards in a handwashing routine. Eleven are about the topic in their own text: a new-food tasting chart, a foods-and-body-jobs lesson, a friend saying no one would care if they disappeared, and a 1775 passage about muskets. The rules now catch these:
+- food: "new-food" with a hyphen; tasting events and taking a taste, bite or nibble; linking, matching or sorting foods. Lab safety and tasting a test sample are excepted, as is an animal taking bites.
+- suicide and self-harm: "no one would care if I disappeared" and its variants.
+- violence: muskets join the weapon list.
+
+One lead decision, labelled as such in `review-decisions.json`, adds `suicide_and_self_harm` to the friend-help independent check, the one activity in that lesson whose own text names only the warning signs. The food rules also tag 11 activities that were untagged before; I read each (a bakery passage, a chef tasting a dish, carrots tasted after washing, horchata, a coffee-tasting analogy). Drink-only math word problems stay untagged under the counter rule. Total 3,940 tagged activities. These changes have not had a separate agent review.
+
+**What ran on the merged tree.**
+- content-pack: 2,399 of 2,399 (41 files). `propose-topic-tags.mjs --check` passes.
+- brain-svc: 1,140 passed, none skipped. With `AIVO_DELETION_TEST_DB` set, the family-erasure database test that Codex's run skipped also ran.
+- mastery-svc: 276 passed, none skipped, with the CPU torch extra and real PostgreSQL. `MASTERY_SVC_TEST_DSN` must use `postgresql://`; a `postgres://` URL fails with a dialect error rather than skipping.
+- ai-svc: without database variables, 3,946 passed and 24 skipped (the database tests and opt-in live evaluations). With them, the database tests pass, and 21 speech-buddy local-queue tests fail. With `DATABASE_URL` set, a hard flag goes to the database queue, so those tests hold only in the no-database job. Codex changed none of those files. Six opt-in live-model evaluations did not run: there are no model credentials here. Two hosted-vendor deadline tests skip while the hosted window is configured, and one directory-permission case cannot run as root.
+- ml: Python 3.11, 3,885 passed, 1 failed and 2 skipped. The failure was edu-eval/2.1.0's evaluator digest: `learner_history.py` and `prompt_builder.py` changed under it when lesson-video CC14 began sending the mastery band. The registry CLI registered the derived `edu-eval/2.1.1` (the same 58 probes and thresholds, the new evaluator digest, unsigned); 2.1.0 is superseded and unedited, and the curriculum test checks 2.1.1 (`d850c845a`). With the registry tests it passes 34 of 34, and `eval_registry.py validate` is clean. The two skips were modules missing from my environment (model-serving-svc's dependencies and botocore); with them installed, both files pass 35 of 35.
+- skill-graphs 21, assessment-svc legacy fixture 17, homework-heldout scripts 35.
+- `pnpm release:gate`: 67 of 67.
+
+**Environment.** The owner approved adding `download.pytorch.org` and `download-r2.pytorch.org` to this environment's allowed hosts, so the torch extras install and the DKT tests run.
+
+**From Codex's handoff, for me.**
+- CC7 sends Phase 0 `support_context`; CX3 consumes it.
+- CX7 promotion needs digest-bound D5 pack review support in the lead-owned schema.
+- The tagger reads only `SEEDED_PACKS`. The intervention and early-learning packs need topic tags before they are promoted (CC14).
+- CC10 starts from `EARLY_LEARNING_ACTIVITY_PACKS`.
+
+**For the family-svc owner and Devin.** Codex reports that the family inbox's `brain_upgrade` handler marks `legacy_seed_restoration_v1` rows applied without performing the repair. Route them through Brain's `PUT /api/brain/recommendations/:recommendationId/resolve` first. The restoration job stays off live data until then.
+
+**Owner decisions.** Codex's two questions, the billing-svc plan-only endpoint (CX1) and the policy basis for the family retention promise outside COPPA (CX13), are answered in the last entry below.
+
+### Claude Code, 2026-12-07 01:40 UTC, PRs 551 to 555 and the no-PR branches are on the integration branch; generated clips reach learners
+
+The owner asked for PRs 551, 552, 553, 554, 555 and 556 and for every branch opened yesterday or today without a PR. There is no PR #556. Each of the others is now an ancestor of `ccr-ecadec0d-o88v9d`. I merged none of them into main; #554 was already merged there.
+
+| Source | State on GitHub | Integration commit | What it brought |
+| --- | --- | --- | --- |
+| PR #554, `ci/video-image-supply-chain-lane` | merged into main | `fd5e7a8bd` (main at `5d671eff5`) | A manual-only video-worker image supply-chain workflow, every action pinned to a commit |
+| PR #552, `l10n/machine-translation` | open | `d9a766687` | The i18n coverage matrix. This branch's catalogs hold 29,069 keys, so the matrix is the one `scripts/i18n-audit.mjs` writes from them (0 findings) |
+| PR #551, `ccr-586d77dd-r9ib4p` | open | `0b63499b5`, then `f238252f2` for its later `666500c23` | Lesson-journey follow-up: CC9 curriculum events, the generated-workspace wait and hint crash, district hygiene by issuing surface, relationship-outbox metrics, and the generated Studio retry guard in the three lesson walks |
+| PR #555, `fix/lesson-video-runpod-provisioning` (contains PR #553, `claude/aivo-video-generation-model-frznbd` at `638aa408b`) | both open | `abe0c491b` | Lesson video wave 1 and DV8 provisioning |
+| `fix/lesson-video-devin`, no PR | | `becbb884b` | DV1 to DV5: outcome notices, push and care-team notices, reminders and expiry, VD9 evidence and cooldown, waiting for the brain verdict |
+| `fix/lesson-video-ag`, no PR | | `8c424ac7d` | AG1 byte-range BFF relay and AG2 native `expo-video` player with WebVTT captions, both review rounds |
+
+The other branches updated since 2026-12-06 (`fix/special-needs-codex`, `-devin`, `-ag` and the downstream `claude/charming-pasteur-fm2wzq`) were already merged. `antigravity/mobile-launch-rt-store-design` was last pushed on 2026-12-05 and is outside the window, so I left it out.
+
+**Migration renumber.** The video branch numbered its five migrations 0476 to 0480, which this branch already uses. They are now 0503 to 0507, with their down files, appended to the journal after 0502 with later timestamps. `binding-invariants.db.test.ts` names `0504_model_binding_media_families`; 60 of 60 binding tests pass after applying them in order. The next free number is 0508 (0077 for web).
+
+**Two flash checks.** Both branches added `packages/lesson-media-render/src/photosensitivity.ts`. The video branch's file checker keeps that path and `checkClipPhotosensitivity`; it decodes 81 frames at no more than 1280x720 and fails any flashing pixel, with no area exemption. CX10's frame checker moved to `photosensitivity-frames.ts` as `checkDecodedFramesPhotosensitivity` and stays gate 5 of `evaluateGeneratedClipGates`. A cached clip is reused only when its receipt carries a passed flash check.
+
+**Generated clips reach learners (`eb055aa1b`).** learning-svc's overview clip pipeline ran the flash check and stored a passed result, but `toRendererClip` handed the renderer four checks and no flash result. Since CX10, the renderer inserts a clip only with five passed checks and a passed flash result, so every clip fell back to the slideshow. `toRendererClip` now carries the stored flash result as the fifth check and as `gateReceipt.photosensitivity`. A stored receipt without a passed flash result, or with a checker id it cannot parse, is refused as `clip_receipt_mismatch`. No gate changed. `lesson-video-clips.integration.test.ts` now checks that the inserted segment carries the flash result and that a clip reused from the database is inserted; with the old function, `insertedClipIds` is empty.
+
+**Resolutions that changed a teammate's work.**
+- `apps/mobile/package-lock.json`: Antigravity's regenerated lockfile failed `npm ci` under npm 10.9.9, which the mobile workflows run on Node 22 (`Missing: react@19.3.1`, `react-dom@19.3.1`, `scheduler@0.28.0`). I rebuilt it from the base lockfile with `expo-video` 3.0.16 as the only added package; `npm ci` then installs 1,640 packages. **Antigravity:** please regenerate with `npm install --package-lock-only` under npm 10 if you change mobile dependencies again.
+- `apps/web/src/lib/api/profile-visibility.test.ts`: the branch replaced the three support reconciliation tests with the new expanded-explanation tests. Both sets are kept, as the video review asked.
+- `services/learning-svc/tests/cc4-studio-completion-effects.integration.test.ts`: DV4 made `buildUpwardDeliveryCandidates` take the completed-session evidence as a second argument. The test computed that evidence and never passed it, so the qualifying case returned no candidate. Both upward tests now pass the evidence the candidates route loads. In the first test, the empty result now comes from confidence, with at least two completed sessions present, and not from missing evidence. **Devin:** the same test is on `fix/lesson-video-devin` and fails there.
+- `ws7-generated-clip-contract.test.ts` expects four implemented modes, the list both branches have.
+
+**What ran on the merged tree.**
+- learning-svc, full suite: 2,246 tests, 2,242 passed, 4 failed, none skipped. All four still described behavior that had changed:
+  - 549 is the CC4 upward-builder test above.
+  - 909 expected `current_mastery`; lesson-video CC14 now sends the learner's mastery band in `learner_history` (`5591ce5cb`).
+  - 1817 and 1821 predate CC5: they expected `NON_VERBAL` to shorten narration and drop the recall checks (`cdcfa7036`, see the CC5 entry).
+  - The three files pass 18 of 18 after the fixes.
+- lesson-shell: 21,888 of 21,888 in 275 files. The video branch exported `welcomeExplainerOffer` from `@aivo/lesson-shell/client` but not the root, and `entry-points.test.ts` requires every client name to be a root name; the root now exports it (`e7a3badd6`).
+- pedagogy 253 of 253; lesson-media 73 of 73; lesson-media-render 55 passed and 4 skipped. The skips are one Spanish narration test that needs `espeak-ng` and three route-contract tests that need ai-svc's Python environment. The flash-check and render tests ran against FFmpeg.
+- binding invariants: 60 of 60 after migrations 0503 to 0507.
+- billing-svc: `enrollment-certification-transactions` failed 16 tests with no Redis, which it needs; with a local Redis it passes, and with the CX1 endpoint tests that makes 18 of 18, none skipped.
+- apps/web: `tsc --noEmit` clean; `profile-visibility.test.ts` 7 of 7.
+- apps/mobile: `npm ci` from the rebuilt lockfile; component tests 946 of 946 in 30 suites.
+
+**Not run here.** `marketing-audience-delivery.integration.test.ts` in comms-svc needs its own marketing delivery database; it is unchanged since main #509. The Chromium seek test for AG1 and native device playback for AG2 were not run.
+
+### Claude Code, 2026-12-07 01:40 UTC, CC5: presentation and academic target come from the support profile
+
+CC5 is done (`acc22a629`). Choice load, reading load, recall checks and picture-first presentation now come from the stored support profile through the contracts' `presentationFor` and `academicTargetFor`. The legacy `functioning_level` is read only for rows with no profile, and it never caps choices or lowers the mastery bar.
+
+**Shared code.**
+- `packages/pedagogy/src/adaptive/support-presentation.ts` (new): `supportPresentationFor` wraps `presentationFor` and `academicTargetFor` for one subject and returns the presentation, the academic target, whether recall checks are gradable, short text, picture-first and smaller steps. Picture-first follows an assessed early stage with no placement in that subject, CVI or a receptive need for visual support. Smaller steps follow short text. A communication mode or access route infers neither. The contract's extended pacing is extra time, not smaller steps. Brain's `support_profile_accommodations` draws the same line ("without inferring demand").
+- Old rows: `LOW_VERBAL`, `NON_VERBAL` and `SUPPORTED` are no longer one bucket with `PRE_SYMBOLIC`. The first three name a communication mode or support and change no choice load, recall check, picture-first or step size; speech is optional for `LOW_VERBAL` and `NON_VERBAL`. `PRE_SYMBOLIC` is read as the early stage the profile would assess: short text, pictures first, no text recall check. No legacy level lowers choices.
+- `access-plan.ts`: `FUNCTIONING_CHOICE_MAX` is gone. Choice count is the lowest of the adult-entered maximum, the presentation's choice load and the plan ceiling of 4, and the plan explains when choices are limited. Audio follows `presentation.audioRequired`. `instructional-context.ts` takes an optional `supportProfile` and passes it on.
+- `packages/lesson-shell/src/adaptation.ts`: the TypeScript fallback now matches Brain after CX1, function for function. The legacy level sets no flags. Accommodations are the evidenced brain decisions (template and profile seeds dropped) plus `supportProfileAccommodations`, the twin of Brain's `support_profile_accommodations`. Pacing is slow only for low frustration tolerance. The lead prompt asked for this file to route through `presentationFor`. I did not, because it is Brain's twin and must return the same flags; early-stage presentation reaches the lesson through the access plan instead. If Brain's profile should carry early-stage pictures-first and smaller steps, both twins change together (Codex, CX1).
+
+**learning-svc.**
+- `services/learner-support-profile.ts` (new) reads `learners.support_profile`, validates it against `learnerSupportProfileSchema` and checks it belongs to the learner. An invalid profile is logged by reason (`schema` or `learner_mismatch`, never content) and treated as absent, so the row falls back to the legacy level.
+- The Lesson Shell route, sessions, the adaptive planner and homework support, today's instructional target and Lesson Studio read the profile and pass it to `resolveAccessLevel`. Studio adds `supportProfileAccommodations` to the active accommodations it presents.
+- `stageplan-builder.ts`: `REDUCED_PROFILES` is gone. Recall beats appear when every subject the lesson covers is gradable (for "Reading & Writing", both reading and writing), and text is short when any of them is an unplaced early stage. A non-speaking AAC user placed in a subject keeps recall checks and full narration.
+- `routes/sessions.ts`: one path mastery threshold, 0.7, for every learner. It was 0.7, 0.6, 0.5, 0.4 and 0.3 from `STANDARD` down to `PRE_SYMBOLIC`. Learners on the lower legacy levels will now need the same evidence as everyone else before the path moves on.
+
+**Acceptance check (a) from the lead prompt.** A learner whose only change is eye gaze or switch access gets the same academic target, choice load, recall checks, step size and visual support. Tests in pedagogy, lesson-shell and learning-svc cover this, and the same for expressive AAC, sign and gesture modes.
+
+**Tests changed.** Pedagogy: the legacy `LOW_VERBAL` test now expects four choices and no presentation change, with a new `PRE_SYMBOLIC` case. Lesson-shell: `engine.test.ts` expects the legacy label to add no render flags; `golden-lesson-eval.test.ts` gives its access-profile brain an itemized `chunking` accommodation, which is where that flag comes from now. learning-svc: the two stageplan tests that expected `NON_VERBAL` to shorten narration and drop recall checks now test a legacy `PRE_SYMBOLIC` row for that, and check that a `NON_VERBAL` learner gets the same narration and grading as a standard learner (`cdcfa7036`).
+
+**What ran.**
+- pedagogy 253 of 253; lesson-shell as in the merge entry above.
+- learning-svc full suite on the merged tree: the only CC5 failures were the two stageplan tests above.
+- apps/web `tsc --noEmit` clean.
+
+**For Devin.** tutor-svc `lib/instructional-context.ts` calls `resolveSubjectInstructionalContext` without a support profile in both functions. Please read `learners.support_profile`, validate it with `learnerSupportProfileSchema` and the learner id, and pass it as `supportProfile`. Until then tutor-svc falls back to the legacy level, which no longer caps choices.
+
+**For Antigravity.** `apps/web` `adaptive-plan/composer.ts:712` and `lesson-shell/store.ts:794` call `deriveAdaptationProfile` from `@aivo/lesson-shell` without a profile. They now get the shared change: a legacy level adds no chunking, picture-first or break flags unless an adult itemized them. apps/web type-checks clean against it.
+
+### Claude Code, 2026-12-07 01:40 UTC, the owner's two decisions: CX1's endpoint is built, CX13's family limit has a basis
+
+The owner answered Codex's two questions with "claude fix these". I took both.
+
+**CX1, billing-svc plan-only tutor entitlements (`192392919`).** The board lets the lead edit `services/billing-svc/**` for a special-needs task; this is that change.
+- `GET /api/billing/internal/learners/:learnerId/plan-tutor-entitlements` returns `{ tenantId, learnerId, allowedTutorKeys }`, the shape Brain's client checks.
+- It answers from plan, subscription, contract and subject selection, before usage. `resolvePlanTutorEntitlements` runs the live gate's `resolveLearnerTutorAccess` with the plan inputs only, so a Free learner who has used up this week's minutes still gets Free's tutors.
+- Only brain-svc with a valid scoped service token is served: 401 for a missing or invalid token, 403 for another service. It needs `x-tenant-id` (400), answers 404 for an unknown or malformed learner and 403 for a learner in another tenant, and sends `cache-control: no-store`.
+- `plan-tutor-entitlements.test.ts` runs against the database and refuses to skip under `AIVO_REQUIRE_DB_CERTIFICATION=1`. Free with usage spent gets nova and sage; Pro with science selected adds spark; Premium gets all 14; each refusal is tested. The OpenAPI dump and generated client carry the path.
+- **For Devin.** The live restoration still needs family-svc to send `legacy_seed_restoration_v1` through Brain's `PUT /api/brain/recommendations/:recommendationId/resolve` before acknowledging it (`services/family-svc/src/routes/recommendations.ts`). The restoration job stays off live data.
+
+**CX13, the basis for the family limit (`df626964f`, `71bcf5a3b`).** Recorded in DECISIONS.md as D14 as amended 2026-12-07. It is an AIVO policy decision, not legal advice.
+- The basis is AIVO's published policy. `aivo-family-published-retention.v1` applies the 7 years to every family safety record, at any age and in any or an unknown place, and cites the Delete Your Account page and the COPPA notice. Law rules for the place apply beside it: the earliest limit wins, and a longer legal minimum keeps the record as a reported conflict.
+- Seven years means seven calendar years (`retentionDeadline`), never past the anniversary. COPPA's rule is now `us-family-coppa-retention.v2`, and the comms-svc job counts years through the same helper. FERPA's rule is `.v2` and states the three conditions Codex named.
+- The decision carries `lawStatus`. The validator refuses an AIVO policy rule for school records and a law rule that claims every place.
+- The contract is `safety-record-retention/2`; the Contracts block is re-synced.
+- Ran: contracts 1,255 of 1,255; comms-svc retention database tests 11 of 11, now with a calendar-year family rule; AG19 screen tests 8 of 8, one new.
+
+**Independent review.** A separate agent run compared the change with the published pages and tested the date helper on about 54,000 start dates; the deadline never fell after the anniversary. It found three faults, all fixed in `71bcf5a3b`: a policy rule could reach school records, the `lawStatus` note was wrong for a learner COPPA doesn't cover, and three statements in my DECISIONS text overreached. It could not read the FERPA text, because this environment's proxy refuses ecfr.gov and govinfo.gov. The FERPA wording follows Codex's review and has not been re-read against the official text here. The review records nothing in `check`.
+
+**Who checks is unchanged.** Every rule still has `check: null`, and comms-svc applies only rules whose checker is `codex`. I wrote these rules, so my check would not be independent, and moving the check elsewhere would loosen the gate that lets a rule destroy records. A re-check by Codex, or the owner naming another checker, makes them live. Until then every family safety record stays unruled: kept, readable only by safety moderators and never destroyed automatically.
+
+**Open.**
+- **For Antigravity.** Delete Your Account section 4 still says family safety records are among the categories "we are required to retain", and that the retained categories are deleted "on their own legally defined schedules". The owner's correction was that the safety-record wording cites no legal duty. Suggested: "...except for the limited categories listed in Section 3 (including family safety records, which we keep to protect the child's safety and destroy within **7 years** of the account or the child's profile being deleted)" and "After these periods, the retained categories in Section 3 are deleted or de-identified on their own schedules: billing and tax records as the law requires, and family safety records as stated above."
+- **For Devin.** A parent can ask for earlier destruction and a safety moderator decides, but no route lets the moderator act. `aivo_destroy_safety_alert` already accepts a safety moderator's instruction for a family record. The route needs the moderator's role check, the parent's verified identity before the request is acted on (16 CFR 312.6, as Codex noted), an audit event for every outcome, and the moderator's own decision for an abuse disclosure. Until it exists, a request sent to the published address can't be carried out in the product.
+- State rules wait for the owner to name the launch states.
+
+Next: CC7 (`support_context` from learning-svc), then CC14.
