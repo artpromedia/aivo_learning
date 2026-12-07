@@ -829,3 +829,11 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `audit-maestro-flows` and `lint-maestro-tags`: clean.
   - `tsc --noEmit`: clean.
   - `eslint` on the changed tests: clean.
+
+### Claude Code, 2026-12-07 02:30 UTC, staging focus journey: print the prepare refusal reason
+
+- Mobile E2E run 47721618920 (`666500c2`): both shard 2 lanes passed. Android and iOS shard 1 failed before any lesson step because staging answered the prepare for `learner.alpha` and `nova` with 503 `lesson_generation_unavailable`. `journey-evidence` in deploy 47718239856 failed the same way.
+- learning-svc puts the refusal's reason in that body (`reason`, from `generated.reason` or `no_generated_lesson`; `routes/lesson-shell.ts` ~5280 and ~5460), but the focus journey printed only the code. Its one-line refusal and its attached diagnosis now carry `reason` as well, filtered through the same `safeCode` pattern as the other fields. `PrepareEnvelope` gains the optional field.
+- No gate, timeout or assertion changed.
+- Commands: `npm run typecheck` (e2e): clean. `prepare-outcome.test.ts`: 25/25.
+- Still needs the owner: the learning-svc logs for correlation IDs `89c88a2e63e48758199ee364995d8d21` and `e339af1bacd3a8b1de84f04a77d05bb3` give the reason for the runs that already failed.
