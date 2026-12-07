@@ -185,6 +185,27 @@ runners wired in `reusable-db-migrate.yml`:
   migrator would replay months of already-applied files (staging had 5
   bookkeeping rows against 180 journal entries).
 
+Staging journal-writing actions use the `staging` Environment secret
+`STAGING_MIGRATOR_DATABASE_URL`, not the application `STAGING_DATABASE_URL`.
+Read-only actions and deployment gates retain the application identity;
+production is unchanged. The migration login is
+`aivo_staging_migration_login` (`LOGIN NOINHERIT`, no superuser or
+`BYPASSRLS`), with its default role set to the non-login
+`aivo_staging_migrator`. That owner inherits `aivo_app` for existing
+objects; `aivo_app` must never be able to assume either migration role,
+because the owner can read safeguarded disclosures. The runner verifies
+these identities and memberships before any staging journal write. Neither
+role may create databases, create roles, or replicate.
+
+Before enabling this path, a DBA must provision and rotate the dedicated
+login credential, restrict PostgreSQL authentication to `aivo_staging`
+from the staging runner network (including denying other databases through
+earlier generic local/loopback rules), and store the canonical URL as the
+staging Environment secret. Verify both the allowed connection and refusal
+to other databases, and confirm the application cannot assume the owner or
+select protected disclosure text. Do not copy the migration credential into
+service configuration or grant the owner role to the application.
+
 To remediate a behind journal, dispatch the workflow with
 **action=backfill-journal**: `packages/db/scripts/backfill-drizzle-journal.mjs`
 probes every journal entry statement-by-statement against the live catalog

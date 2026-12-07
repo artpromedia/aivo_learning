@@ -65,6 +65,9 @@ on:
       DATABASE_URL:
         description: "Database connection string for the target environment"
         required: true
+      STAGING_MIGRATOR_DATABASE_URL:
+        description: "Staging Environment secret for the dedicated migration login"
+        required: false
 
 permissions:
   contents: read
@@ -178,20 +181,39 @@ jobs:
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          STAGING_MIGRATOR_DATABASE_URL: ${{ secrets.STAGING_MIGRATOR_DATABASE_URL }}
           # env-indirected: caller-supplied input never expands inside the script.
           ENVIRONMENT: ${{ inputs.environment }}
+          ACTION: ${{ inputs.action }}
+          VERIFY_ONLY: ${{ inputs.verify_only }}
+          VERIFY_PENDING: ${{ inputs.verify_pending }}
         run: |
+          { set +x; } 2>/dev/null
           set -euo pipefail
           fail=0
           if [ -z "${KUBE_CONFIG}" ]; then
             echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
-          if [ -z "${DATABASE_URL}" ]; then
-            echo "::error title=No DATABASE_URL::secrets.DATABASE_URL is empty for environment '${ENVIRONMENT}'."
+          selected="${DATABASE_URL}"
+          secret_name="DATABASE_URL"
+          if [ "${ENVIRONMENT}" = "staging" ] && [ "${VERIFY_ONLY}" = "false" ] && [ "${VERIFY_PENDING}" = "false" ]; then
+            case "${ACTION}" in
+              migrate|backfill-journal|backfill-journal-heal)
+                selected="${STAGING_MIGRATOR_DATABASE_URL}"
+                secret_name="STAGING_MIGRATOR_DATABASE_URL"
+                ;;
+            esac
+          fi
+          if [ -z "${selected}" ]; then
+            echo "::error title=No database URL::secrets.${secret_name} is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
+          case "${selected}" in
+            *$'\n'*|*$'\r'*) echo "::error title=Invalid database URL::secrets.${secret_name} must be a single line."; fail=1 ;;
+          esac
           [ "${fail}" -eq 0 ] || exit 1
+          printf 'DATABASE_URL=%s\n' "${selected}" >> "${GITHUB_ENV}"
 
       - name: Install kubectl + jq
         run: |
@@ -246,8 +268,32 @@ jobs:
       - name: Tunnel to the database through the cluster (relay pod)
         env:
           NAMESPACE: ${{ inputs.namespace }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: bash scripts/ops/db-cluster-tunnel.sh up
+
+      - name: Verify the staging migration owner (fail closed)
+        if: ${{ inputs.environment == 'staging' && !inputs.verify_only && !inputs.verify_pending && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) }}
+        run: |
+          set -euo pipefail
+          safe="$(psql "${DATABASE_URL}" -XAtq -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT current_database() = 'aivo_staging'
+            AND current_user = 'aivo_staging_migrator'
+            AND session_user = 'aivo_staging_migration_login'
+            AND (SELECT NOT rolcanlogin AND rolinherit AND NOT rolsuper AND NOT rolbypassrls
+                        AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication
+                   FROM pg_roles WHERE rolname = 'aivo_staging_migrator')
+            AND (SELECT rolcanlogin AND NOT rolinherit AND NOT rolsuper AND NOT rolbypassrls
+                        AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication
+                   FROM pg_roles WHERE rolname = 'aivo_staging_migration_login')
+            AND pg_has_role('aivo_staging_migration_login', 'aivo_staging_migrator', 'MEMBER')
+            AND pg_has_role('aivo_staging_migrator', 'aivo_app', 'USAGE')
+            AND NOT pg_has_role('aivo_app', 'aivo_staging_migrator', 'MEMBER')
+            AND NOT pg_has_role('aivo_app', 'aivo_staging_migration_login', 'MEMBER');
+          SQL
+          )"
+          if [ "${safe}" != "t" ]; then
+            echo "::error title=Unsafe staging migration identity::The staging migration login, owner, or role memberships do not match the reviewed contract."
+            exit 1
+          fi
 
       # Pre-deploy schema compatibility gate (G5, verify_only path). Proves —
       # against the exact DATABASE_URL identity-svc will serve from — that
