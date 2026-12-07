@@ -322,6 +322,8 @@ jobs:
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      # Pass the name even when its value exists only in the staging Environment.
+      STAGING_MIGRATOR_DATABASE_URL: ${{ secrets.STAGING_MIGRATOR_DATABASE_URL }}
 
   # ---------------------------------------------------------------------------
   # Production path (P01). Schema changes are a PRODUCTION MUTATION: they must
