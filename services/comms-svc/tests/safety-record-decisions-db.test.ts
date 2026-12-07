@@ -221,6 +221,8 @@ test("abuse disclosures get a decision date and their custodians are asked once 
       headers: await bearer(s.moderator), payload: { tenantId: s.district.id } });
     assert.equal(schoolByModerator.statusCode, 409);
     assert.equal(schoolByModerator.json().code, "safety_destruction_not_family_abuse_disclosure");
+    const wrongTenant = await app.inject({ method: "POST", url: destroyUrl, headers: await bearer(s.moderator), payload: { tenantId: s.district.id } });
+    assert.equal(wrongTenant.statusCode, 404, "the record is not found under a tenant it is not in");
     const destroyed = await app.inject({ method: "POST", url: destroyUrl, headers: await bearer(s.moderator), payload: { tenantId: s.family.id } });
     assert.equal(destroyed.statusCode, 200, destroyed.body);
     const [logged] = await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, s.familyRecord.id));

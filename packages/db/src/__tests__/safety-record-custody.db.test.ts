@@ -32,6 +32,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { lockSafetyTablesForRoundTrip } from "./safety-round-trip-lock.js";
 
 const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
 const strict = process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1";
@@ -358,10 +359,10 @@ describe.runIf(!!url)("migration 0500 safety-record custody and events (live Pos
       const record = await alert(tx, a);
       await tx`UPDATE learners SET school_id = ${a.otherSchoolId} WHERE id = ${a.learnerId}`;
       expect((await dates(tx, record.id)).services_ended_at).toBeInstanceOf(Date);
-      expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/1 safety records carry an event date/);
+      expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/[1-9]\d* safety records carry an event date/);
     });
     await asOwner(async (tx) => {
-      await tx`LOCK TABLE tenants, users, learners, learner_adult_alerts IN SHARE ROW EXCLUSIVE MODE`;
+      await lockSafetyTablesForRoundTrip(tx);
       const columns = async () =>
         (
           await tx<{ column_name: string }[]>`

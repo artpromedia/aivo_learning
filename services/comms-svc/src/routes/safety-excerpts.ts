@@ -313,7 +313,14 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
     } catch (err: any) {
       const code = err?.code ?? err?.cause?.code;
       if (code === "P0002") return reply.status(404).send({ error: "Not found" });
-      if (code === "42501") return reply.status(403).send({ error: "Forbidden", code: "not_designated_reporter" });
+      // 0511: the database also refuses a moderator whose grant was revoked
+      // after readerScope checked it.
+      if (code === "42501") {
+        return reply.status(403).send({
+          error: "Forbidden",
+          code: scope.role === "safety_moderator" ? "not_safety_moderator" : "not_designated_reporter",
+        });
+      }
       throw err;
     }
   });

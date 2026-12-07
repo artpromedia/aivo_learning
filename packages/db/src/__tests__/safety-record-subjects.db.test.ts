@@ -32,6 +32,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { lockSafetyTablesForRoundTrip } from "./safety-round-trip-lock.js";
 
 const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
 const strict = process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1";
@@ -50,6 +51,9 @@ const FENCE_UP = readFileSync(path.join(DB_ROOT, "drizzle/0502_safety_record_sub
 const FENCE_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0502_safety_record_subjects_fence.down.sql"), "utf8");
 const HOLDS_UP = readFileSync(path.join(DB_ROOT, "drizzle/0508_safety_record_holds_and_closure.sql"), "utf8");
 const HOLDS_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0508_safety_record_holds_and_closure.down.sql"), "utf8");
+// 0511 replaces the destruction function again (a granted moderator).
+const GRANT_UP = readFileSync(path.join(DB_ROOT, "drizzle/0511_safety_moderator_grant_enforced.sql"), "utf8");
+const GRANT_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0511_safety_moderator_grant_enforced.down.sql"), "utf8");
 const ROLLBACK = new Error("rollback");
 const CHILD_NAME = "Synthetic Child";
 const CHILD_DOB = "2016-04-02";
@@ -90,6 +94,9 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
     unplacedLearnerId: string;
   }
   let f: Family;
+  // A PLATFORM_ADMIN with an open 0509 grant: since 0511 the database takes a
+  // family record's destruction only from a granted moderator.
+  let moderatorId: string;
   let d: District;
 
   async function user(tenantId: string, role: string) {
@@ -193,6 +200,10 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       guardianId: await user(familyTenant, "PARENT"),
       learnerId: await learner(familyTenant, familyParent, null),
     };
+    const granterId = await user(familyTenant, "PLATFORM_ADMIN");
+    moderatorId = await user(familyTenant, "PLATFORM_ADMIN");
+    await sql`INSERT INTO platform_safety_moderator_grants (user_id, granted_by, reason)
+              VALUES (${moderatorId}, ${granterId}, 'Synthetic moderator rota')`;
     const districtTenant = await tenant("B2B_DISTRICT");
     const [school] = await sql<{ id: string }[]>`
       INSERT INTO schools (tenant_id, name) VALUES (${districtTenant}, 'North School') RETURNING id`;
@@ -341,7 +352,7 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       // The kept subject goes with the learner's last safety record.
       await runtime(tx, f.tenantId);
       const destroy = (id: string) =>
-        tx`SELECT public.aivo_destroy_safety_alert(${id}, 'custodian_instruction', ${randomUUID()}, 'safety_moderator')`;
+        tx`SELECT public.aivo_destroy_safety_alert(${id}, 'custodian_instruction', ${moderatorId}, 'safety_moderator')`;
       await destroy(family);
       expect(await tx`SELECT 1 FROM safety_record_subjects WHERE learner_id = ${f.learnerId}`).toHaveLength(1);
       await destroy(unknown);
@@ -376,7 +387,7 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       );
     });
     await asOwner(async (tx) => {
-      await tx`LOCK TABLE tenants, users, learners, learner_adult_alerts IN SHARE ROW EXCLUSIVE MODE`;
+      await lockSafetyTablesForRoundTrip(tx);
       const objects = async () => {
         const [row] = await tx<{ fk: number; subjects: string | null; triggers: number; destroy: string; closed: string }[]>`
           SELECT (SELECT count(*)::int FROM pg_constraint WHERE conname = 'learner_adult_alerts_learner_id_fkey') AS fk,
@@ -389,6 +400,7 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       };
       const before = await objects();
       expect(before).toMatchObject({ fk: 0, subjects: "safety_record_subjects", triggers: 2, closed: null });
+      await tx.unsafe(GRANT_DOWN);
       await tx.unsafe(HOLDS_DOWN);
       await tx.unsafe(FENCE_DOWN);
       await tx.unsafe(DOWN);
@@ -399,6 +411,7 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       await tx.unsafe(UP);
       await tx.unsafe(FENCE_UP);
       await tx.unsafe(HOLDS_UP);
+      await tx.unsafe(GRANT_UP);
       expect(await objects()).toEqual(before);
     });
   });
