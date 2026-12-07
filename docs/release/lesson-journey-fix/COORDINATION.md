@@ -837,3 +837,18 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - No gate, timeout or assertion changed.
 - Commands: `npm run typecheck` (e2e): clean. `prepare-outcome.test.ts`: 25/25.
 - Still needs the owner: the learning-svc logs for correlation IDs `89c88a2e63e48758199ee364995d8d21` and `e339af1bacd3a8b1de84f04a77d05bb3` give the reason for the runs that already failed.
+
+### Claude Code, 2026-12-07 17:15 UTC, main merged after #556; staging prepare refusal
+
+- **Main merged.** PR #556 (the special-needs fix) merged into main as `e1e9e857`. It already held this branch up to `666500c2`, so PR #551 now adds only `fcdf477c` (the refusal reason in the staging focus journey) and this note. Main merged into the branch without conflicts.
+- **Commands:**
+  - `pnpm install --frozen-lockfile`: links the workspace packages main added.
+  - e2e `npm run typecheck`: clean.
+  - `prepare-outcome.test.ts`: 25/25.
+- **Staging refusal (deploy 47718239856, main `5d671eff`).** Seed-preflight run 47734567551 got 503 `lesson_generation_unavailable` with reason `fresh_deadline_exceeded` for learner.alpha + nova (request `lsp-2fc5a9a4cf95`).
+  - The hub counted one stored lesson, but the prepare could claim none.
+  - Fresh generation (35 s or more on staging) cannot meet the 8 s deadline.
+  - Two learning-svc paths fit this pattern; neither is confirmed on staging:
+    1. The hub queues its first fill only at a count of 0, and a 503 queues no fill.
+    2. A failed 1.5 s interest-theme read changes the learner-context digest, and the next claim sweep then withdraws the current objective's stored lessons.
+  - Settling it needs the staging learning-svc logs (PR #551, issuecomment-7469805312). #556 changed learning-svc's support context, so check this again after staging is redeployed on main `e1e9e857` or later.
