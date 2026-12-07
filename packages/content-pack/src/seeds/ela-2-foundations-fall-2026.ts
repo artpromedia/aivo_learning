@@ -43,8 +43,11 @@
  *
  * Agent-authored. See docs/curriculum/k12-7/review/ela-2-foundations-fall-2026.md,
  * which also records an independent agent red-team pass (not a human review).
+ *
+ * Review of the original material: owner-attested:2026-11-16.
+ * Adapted NON_VERBAL provenance is recorded on each LevelVariant.
  */
-import type { Asset, ContentPack, RubricCriterion, RubricLevel } from "../types.js";
+import type { ActivityType, AgentReview, Asset, ContentPack, LevelVariant, ResponseMode, RubricCriterion, RubricLevel } from "../types.js";
 import { sealSeedPack } from "./seal-seed.js";
 
 // ───────────────────────────── pictures (64 × 64) ─────────────────────────────
@@ -295,6 +298,103 @@ const INDEPENDENCE_ALOUD = independence(
   "The learner read every word with no reminder and no word or sound said for them.",
 );
 
+// ───────────────────────────── NON_VERBAL variants ─────────────────────────────
+//
+// Each NON_VERBAL variant is written for that level, not copied from the
+// STANDARD step: a prompt of at most 20 words, at most two answers of at
+// most three words each, the same printed words, sounds, cards and
+// pictures, and an evidence claim that says what a speech-free answer can
+// and cannot show. They are agent-written (`authoredBy: "agent_checked"`);
+// the record of the separate agent run that reviews them is added by that run.
+
+/** Ways to give a keyed NON_VERBAL answer; none needs speech or a timer. */
+const NV_CHOICE_MODES: ResponseMode[] = ["selection", "pointing", "eye_gaze", "switch_scan", "aac_symbol"];
+
+type NvChoice = { id: string; label: string; correct: boolean };
+
+/** A keyed NON_VERBAL step: its own two answers, scored right or wrong. */
+function nvChoose(v: {
+  prompt: string;
+  type?: ActivityType;
+  choices: [NvChoice, NvChoice];
+  assetRefs: string[];
+  supports: string[];
+  note: string;
+}): LevelVariant {
+  return {
+    prompt: v.prompt,
+    ...(v.type ? { type: v.type } : {}),
+    choices: v.choices,
+    assetRefs: v.assetRefs,
+    responseMode: "selection",
+    responseModes: NV_CHOICE_MODES,
+    supports: v.supports,
+    scoring: "accuracy",
+    evidenceClaim: { demand: "recognition", note: v.note },
+    authoredBy: "agent_checked",
+  };
+}
+
+/** An unscored NON_VERBAL model or routine, followed by touch, gaze, a switch or the hands. */
+function nvFollow(v: {
+  prompt: string;
+  responseMode: "pointing" | "manipulation";
+  assetRefs: string[];
+  supports: string[];
+  note: string;
+}): LevelVariant {
+  return {
+    prompt: v.prompt,
+    assetRefs: v.assetRefs,
+    responseMode: v.responseMode,
+    responseModes: v.responseMode === "manipulation" ? ["manipulation", "pointing", "eye_gaze"] : ["pointing", "eye_gaze", "switch_scan"],
+    supports: v.supports,
+    scoring: "observational",
+    evidenceClaim: { demand: "unscored_expression", note: v.note },
+    authoredBy: "agent_checked",
+  };
+}
+
+/** Separate review run for this pack's NON_VERBAL variants (D4 as amended 2026-12-06). */
+const NV_REVIEW: AgentReview = {
+  writer: "claude-code-nv-writer-ela-foundations-20261207",
+  reviewer: "claude-code-nv-review-ela-foundations-20261207",
+  reviewedAt: "2026-12-07T14:42:16Z",
+  batch: "cc-nv-k12-7-ela-foundations-2026-12-07",
+};
+/** Marks a variant this review passed. */
+const reviewed = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW });
+const NV_REVIEW_RECHECK: AgentReview = { ...NV_REVIEW, reviewedAt: "2026-12-07T15:17:10Z" };
+const rechecked = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW_RECHECK });
+const NV_REVIEW_RECHECK_2: AgentReview = { ...NV_REVIEW, reviewedAt: "2026-12-07T15:29:27Z" };
+const rechecked2 = (v: LevelVariant): LevelVariant => ({ ...v, agentReview: NV_REVIEW_RECHECK_2 });
+
+/** Supports quoted on the NON_VERBAL variants. */
+const NV_S = {
+  followAlong: "touching, pointing, looking or a switch press along with the model is the only response; nothing is scored",
+  twoPictures: "only the two pictures named in the prompt can be chosen; any other picture stays on the sheet and is not an answer",
+  twoCards: "only the two cards named in the prompt can be chosen; any other card stays on the sheet and is not an answer",
+  twoAsked: "only the two cards named in the prompt are asked about; the other cards stay on the sheet and are not answers",
+} as const;
+
+/** What a NON_VERBAL answer can and cannot show (the variants' evidence claims). */
+const NV_NOTE = {
+  model:
+    "A modeled step to follow by touch, gaze, a switch or the hands. No response is scored, and following the model does not show the skill on the learner's own.",
+  tryStep:
+    "A modeled routine with one try for the learner, done by hand, touch or gaze. The try is observed, not scored: it shows taking part in the routine, not the skill on the learner's own.",
+  vowelPair:
+    "Choosing which of two printed cards has the long or short vowel sound shows the learner read both spellings silently and recognized the vowel sounds. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess.",
+  pictureCard:
+    "Choosing the printed card that names the picture shows the learner recognized which spelling makes its vowel sound. It is not oral reading or spelling, and one choice between two can be a guess.",
+  team:
+    "Choosing the picture for a printed word with a vowel team shows the learner read the team silently and recognized the word. It is not oral reading or spelling, and one choice between two can be a guess.",
+  teamPair:
+    "Choosing which of two look-alike printed cards has the named team sound shows the learner read both words silently and recognized the sound. It is one pair, not the full sort, it is not oral reading, and one choice between two can be a guess.",
+  spoken:
+    "Choosing which of two named pictures has a long vowel sound shows the learner heard the vowel sounds in spoken words. It does not show the learner saying the words, and one choice between two can be a guess.",
+} as const;
+
 const ALL_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 const LOOP_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] as const;
 
@@ -439,12 +539,13 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one clue shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the three clues. One closed-in vowel is short: kit. A silent e makes the vowel long: kite. A vowel team is long: mail. Touch the clue in each card as it is named: the one vowel, the silent e, the team.",
+          NON_VERBAL: reviewed(nvFollow({
+            prompt: "Clues: kit, one closed-in vowel, short. Kite, silent e, long. Mail, a team, long. Touch each clue.",
             responseMode: "pointing",
-            supports: ["one clue shown at a time, with a pause", "no spoken response required and nothing is scored"],
-          },
+            assetRefs: ["img-rf3a-notebook"],
+            supports: ["one clue shown at a time, with a pause", NV_S.followAlong],
+            note: NV_NOTE.model,
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: hold a soft scarf with the learner, one end each, and keep hold of it yourself throughout; keep it low and away from the learner's neck and face. Say a long, held vowel sound while you both pull the scarf slowly taut, then a short vowel sound with one small shake. Pause and wait for the learner to pull or shake to ask for the next sound. Watch for looks, pulls, shakes and sounds. This shared long-and-short sound play is a first experience of the two kinds of sound; it is not scored as the grade-2 skill.",
@@ -479,11 +580,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.hintRepeated, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Three word cards: A, B and C. Hint: look at the end of each word for a silent e. Touch, point to or look at the card that has a long vowel sound.",
-            responseMode: "selection",
-            supports: [S.hintRepeated, S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Hint: look for a silent e at the end. Which card has a long vowel sound, A or C?",
+            choices: [
+              { id: "rod", label: "Card A", correct: false },
+              { id: "rode", label: "Card C", correct: true },
+            ],
+            assetRefs: ["img-rf3a-cards-01"],
+            supports: [S.hintRepeated, S.cardNotRead, S.touchCard, NV_S.twoCards],
+            note: "The two cards offered differ only in the final e, so choosing Card C over Card A shows the learner linked the silent e to a long vowel; the hint points to the e, so this is guided evidence. Card B (red), dropped here, has an e that is not at the end; choosing it showed the learner looked for any e rather than a final one, and that can no longer be seen. It is not oral reading. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -510,11 +616,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.hintRepeated, S.pictureMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Look at the picture and think of its name. Hint: think about the vowel in the picture's name. Is it short, or does it say its name? Touch, point to or look at the card that is the word for the picture.",
-            responseMode: "selection",
-            supports: [S.hintRepeated, S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Name the picture in your head. Hint: is its vowel short or long? Card A or B?",
+            choices: [
+              { id: "hate", label: "Card A", correct: false },
+              { id: "hat", label: "Card B", correct: true },
+            ],
+            assetRefs: ["img-rf3a-cards-02"],
+            supports: [S.hintRepeated, S.pictureMayBeNamed, S.cardNotRead, S.touchCard],
+            note: NV_NOTE.pictureCard,
+          })),
         },
       },
     },
@@ -544,11 +655,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "No hint this time. Read each of the four word cards by yourself, in your head. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "No hint. Read cards A and C in your head. Which has a long vowel sound?",
+            type: "multiple_choice",
+            choices: [
+              { id: "stem", label: "Card A", correct: false },
+              { id: "soap", label: "Card C", correct: true },
+            ],
+            assetRefs: ["img-rf3a-cards-03"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoAsked],
+            note: NV_NOTE.vowelPair,
+          })),
         },
       },
     },
@@ -576,11 +693,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.pictureMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Another case, with no hint. Look at the picture and think of its name. Three cards look alike, but only one has the right vowel sound. Touch, point to or look at the card that is the word for the picture.",
-            responseMode: "selection",
-            supports: [S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "No hint. Name the picture in your head. Which card is its word, B or C?",
+            choices: [
+              { id: "pan", label: "Card B", correct: true },
+              { id: "pane", label: "Card C", correct: false },
+            ],
+            assetRefs: ["img-rf3a-cards-04"],
+            supports: [S.pictureMayBeNamed, S.cardNotRead, S.touchCard, NV_S.twoCards],
+            note: "The two cards offered differ only in the final e, so choosing Card B over Card C shows the learner matched the vowel sound in the picture's name to the spelling with no silent e. Card A (pain), dropped here, spells a long a with the team ai; choosing it showed the learner did not read ai as a long vowel, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -613,11 +735,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Check. Read the three word cards by yourself, in your head. Touch, point to or look at the card that has a short vowel sound.",
-            responseMode: "selection",
-            supports: [S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Check. Read cards A and B in your head. Which has a short vowel sound?",
+            choices: [
+              { id: "nest", label: "Card A", correct: true },
+              { id: "neat", label: "Card B", correct: false },
+            ],
+            assetRefs: ["img-rf3a-cards-05"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoCards],
+            note: "Card B has the team ea, so choosing Card A over Card B shows the learner did not read a vowel team as short (misconception 'treats-a-vowel-team-as-a-short-vowel'). Card C (nine), dropped here, has a silent e, so the misconception 'does-not-use-the-final-e' can no longer be seen. It is not oral reading. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -655,11 +782,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "One more check. Read the five word cards by yourself, in your head. Two pairs look alike. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Check. Cards A and B look alike. Read them in your head. Which has a long vowel sound?",
+            type: "multiple_choice",
+            choices: [
+              { id: "cut", label: "Card A", correct: false },
+              { id: "cute", label: "Card B", correct: true },
+            ],
+            assetRefs: ["img-rf3a-cards-06"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoAsked],
+            note: NV_NOTE.vowelPair,
+          })),
         },
       },
     },
@@ -684,12 +817,13 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["a pencil for dots, or pointing to each vowel letter", "pointing is accepted; nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch the dots. One dot, closed in: short, rob. Two dots with a silent e at the end: long, robe. Your turn: the word 'bite' is written for you. Put a dot under each vowel letter, or touch each one.",
+          NON_VERBAL: rechecked(nvFollow({
+            prompt: "One dot: short, rob. Silent e, robe, or team ai, ea, oa: the first vowel says its name. Dot 'bite'.",
             responseMode: "manipulation",
-            supports: ["a pencil or dot stickers, with the word written large", "no spoken response required and nothing is scored"],
-          },
+            assetRefs: ["img-rf3a-dots"],
+            supports: ["a pencil or dot stickers, with the word 'bite' written large", "placing a dot, or touching or looking at each vowel letter, is the response; nothing is scored"],
+            note: NV_NOTE.tryStep,
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: write one large vowel letter on a card and give the learner a chunky dot stamper with washable, non-toxic ink, or large round stickers for a learner who does not mouth objects. Help the learner press a dot under the letter, hand-under-hand if that is welcome, and say the vowel's sound each time a dot lands. Pause with the stamper in the learner's hand and wait. This press-and-hear routine is shared participation with print in view; it is not scored as the grade-2 skill.",
@@ -725,11 +859,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "New place: the lunch table. Read the four words on the packing list by yourself, in your head. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Lunch list. Read cards A and B in your head. Which has a short vowel sound?",
+            type: "multiple_choice",
+            choices: [
+              { id: "toast", label: "Card A", correct: false },
+              { id: "jam", label: "Card B", correct: true },
+            ],
+            assetRefs: ["img-rf3a-cards-07"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoAsked],
+            note: NV_NOTE.vowelPair,
+          })),
         },
       },
     },
@@ -783,11 +923,30 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Show what you know. Read the five word cards by yourself, in your head. No one reads them for you. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+          NON_VERBAL: rechecked({
+            prompt: "Read each card in your head as an adult points to it, A to E. Short or long vowel sound?",
+            type: "multiple_choice",
+            choices: [
+              { id: "short", label: "Short vowel sound" },
+              { id: "long", label: "Long vowel sound" },
+            ],
+            assetRefs: ["img-rf3a-cards-08"],
             responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+            responseModes: NV_CHOICE_MODES,
+            supports: [
+              "an adult points to the five cards one at a time, from A to E, and never reads a card aloud or says its vowel sound",
+              "after each card the learner answers Short or Long, and the adult records that answer before pointing to the next card; the rubric is scored from the five recorded answers",
+              S.binsNamed,
+              S.cardNotRead,
+              "touching, pointing to, looking at or switch-selecting Short or Long is the answer; no spoken answer is needed",
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "recognition",
+              note: "The adult records the learner's Short or Long for each of the five cards and scores the rubric from them, as the sort is scored: cards A, B and D have a long vowel sound and cards C and E a short one, and the shortcut criterion reads cards E, A and D. Every rubric level can occur. It shows sorting printed words by vowel sound after reading them silently; it is not oral reading. Each answer is one of two, so a guess is right one time in two; all five right by guessing alone happens one time in thirty-two.",
+            },
+            authoredBy: "agent_checked",
+          }),
         },
       },
     },
@@ -864,11 +1023,13 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one team named at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt: "Look at the key card. oo: zoo, or hook. ou: cloud. ow: town, or grow. oy: joy. au: sauce. aw: paw. Touch each team as it is named.",
+          NON_VERBAL: reviewed(nvFollow({
+            prompt: "Key card: oo, zoo, hook. ou, cloud. ow, town, grow. oy, joy. au, sauce. aw, paw. Touch each team.",
             responseMode: "pointing",
-            supports: ["one team named at a time, with a pause", "no spoken response required and nothing is scored"],
-          },
+            assetRefs: ["img-rf3b-key-card"],
+            supports: ["one team named at a time, with a pause", NV_S.followAlong],
+            note: NV_NOTE.model,
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: use two soft toys with stitched features and no small parts, whose sounds you can make, such as a cow and an owl. Hold one up, make its sound gently with a long, clear vowel, and pause. Offer both toys and wait for the learner to look at, reach for or touch one, then make that toy's sound again. This shared sound-and-toy routine is a first experience of sounds belonging to things; it is not scored as the grade-2 skill.",
@@ -898,12 +1059,13 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["one word worked through at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Watch. When a team has two sounds, try one, and try the other if the word is not real. Scoop uses the zoo sound. Stood uses the hook sound. Touch the key word that worked each time.",
+          NON_VERBAL: rechecked(nvFollow({
+            prompt: "Try one sound and check for a real word; if not, try the other. Scoop: zoo. Stood: hook. Touch each.",
             responseMode: "pointing",
-            supports: ["one word worked through at a time, with a pause", "no spoken response required and nothing is scored"],
-          },
+            assetRefs: ["img-rf3b-key-card"],
+            supports: ["one word worked through at a time, with a pause", NV_S.followAlong],
+            note: NV_NOTE.model,
+          })),
         },
       },
     },
@@ -932,11 +1094,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.hintRepeated, S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Look at the word card. Hint: the two o's are a team, so try the zoo sound. Read the whole word in your head. Touch, point to or look at the picture that matches.",
-            responseMode: "selection",
-            supports: [S.hintRepeated, S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Read the word card in your head. Hint: the two o's say the zoo sound. Picture 2 or 3?",
+            choices: [
+              { id: "spoon", label: "2: for soup", correct: true },
+              { id: "moon", label: "3: night sky", correct: false },
+            ],
+            assetRefs: ["img-rf3b-card-01"],
+            supports: [S.hintRepeated, S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "Both pictures' names have the zoo sound the hint gives, so the hint does not decide; choosing the for-soup picture over the moon shows the learner read the letters around the oo team, though the first letter alone is enough to tell the two apart. The sun, dropped here, has no oo, so with the hint it could be ruled out without reading; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -964,11 +1131,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.hintRepeated, "the key words 'zoo' and 'hook' may be said aloud; the three word cards never are", S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Three word cards with oo: cards 1, 2 and 3. Hint: try each word in your head with the zoo sound, then the hook sound, and keep the real word. Touch, point to or look at the card with the same oo sound as 'zoo'.",
-            responseMode: "selection",
-            supports: [S.hintRepeated, "the key words 'zoo' and 'hook' may be said aloud; the three word cards never are", S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Hint: try the zoo sound, then the hook sound. Which card has the oo of 'zoo', 1 or 2?",
+            choices: [
+              { id: "wood", label: "Card 1", correct: false },
+              { id: "stool", label: "Card 2", correct: true },
+            ],
+            assetRefs: ["img-rf3b-cards-02"],
+            supports: [S.hintRepeated, "the key words 'zoo' and 'hook' may be said aloud; the three word cards never are", S.cardNotRead, S.touchCard, NV_S.twoCards],
+            note: "Card 1 has the hook sound of oo, so choosing Card 2 over Card 1 shows the learner tried the team's two sounds and kept the one that makes a real word, with the hint giving both sounds. Card 3 (shook), dropped here, was a second word with the hook sound; with two such words to reject, a right answer was less likely to be a guess, and that can no longer be seen. It is not oral reading. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -997,11 +1169,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "No hint this time. Read the new word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "No hint. Read the new word card in your head. Which picture matches, 2 or 3?",
+            choices: [
+              { id: "crow", label: "2: black bird", correct: false },
+              { id: "crown", label: "3: royal hat", correct: true },
+            ],
+            assetRefs: ["img-rf3b-card-03"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The crow has every letter of the word card but the last, and its ow has the other sound, so choosing the royal-hat picture over the crow shows the learner read to the end of the word and gave ow the sound that makes a word. The clown, dropped here, shares the team, its sound and the ending; choosing it showed the learner read the team but not the second letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1031,11 +1208,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "The two sounds of oo, with no hint. Read the five word cards by yourself, in your head. Sort every card by its oo sound: the sound in 'zoo', or the sound in 'hook'. Touch a card tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "No hint. Read cards A and B in your head. Which has the oo sound of 'zoo'?",
+            type: "multiple_choice",
+            choices: [
+              { id: "hood", label: "Card A", correct: false },
+              { id: "hoot", label: "Card B", correct: true },
+            ],
+            assetRefs: ["img-rf3b-cards-04"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoAsked],
+            note: NV_NOTE.teamPair,
+          })),
         },
       },
     },
@@ -1063,11 +1246,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "No hint. Read this word card in your head. Which picture matches, 1 or 2?",
+            choices: [
+              { id: "clown", label: "1: funny person", correct: false },
+              { id: "cloud", label: "2: brings rain", correct: true },
+            ],
+            assetRefs: ["img-rf3b-card-09"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The clown shares the first two letters and the same vowel sound, spelled ow, so choosing the brings-rain picture over the clown shows the learner read the team ou and the letter after it. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The crow, dropped here, could be ruled out from the second letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1095,11 +1283,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "One more, no hint. Read the word card in your head. Picture 2 or 3?",
+            choices: [
+              { id: "sauce", label: "2: red topping", correct: true },
+              { id: "saw", label: "3: cuts boards", correct: false },
+            ],
+            assetRefs: ["img-rf3b-card-10"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The saw has the same first two letters and the same vowel sound, spelled aw, so choosing the red-topping picture over the saw shows the learner read the team au and the letters after it. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The sun, dropped here, could be ruled out from the second letter; choosing it showed the learner read only the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1127,11 +1320,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "One more, no hint. Read the card in your head. Which picture matches, 2 or 3?",
+            choices: [
+              { id: "toys", label: "2: for playing", correct: true },
+              { id: "two", label: "3: after one", correct: false },
+            ],
+            assetRefs: ["img-rf3b-card-11"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "Both names start with t, so choosing the for-playing picture over the after-one picture shows the learner read past the first letter to the team oy. The prompt no longer names the team, so knowing how the other picture's name is spelled does not decide. The hat, dropped here, could be ruled out from the first letter; choosing it showed the learner did not use even the first letter, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1164,11 +1362,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Check on the new teams. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Check. Read the word card in your head. Which picture matches, 1 or 3?",
+            choices: [
+              { id: "toast", label: "1: breakfast bread", correct: false },
+              { id: "tooth", label: "3: needs brushing", correct: true },
+            ],
+            assetRefs: ["img-rf3b-card-05"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The toast shares the first two letters, so choosing the needs-brushing picture over the toast shows the learner read the team rather than guessing from the first two letters (misconception 'guesses-from-the-first-two-letters-without-reading-the-team'). The number two, dropped here, would have shown the misconception 'reads-the-team-but-not-the-two-letters-after-it', and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1204,11 +1407,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.binsNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "One more check: the two sounds of ow. Read the four word cards by yourself, in your head. Sort every card: ow as in 'town', or ow as in 'grow'? Touch a card tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Check. Read cards A and B in your head. Which has ow as in 'town'?",
+            type: "multiple_choice",
+            choices: [
+              { id: "bowl", label: "Card A", correct: false },
+              { id: "howl", label: "Card B", correct: true },
+            ],
+            assetRefs: ["img-rf3b-cards-06"],
+            supports: [S.cardNotRead, S.touchCard, NV_S.twoAsked],
+            note: NV_NOTE.teamPair,
+          })),
         },
       },
     },
@@ -1233,12 +1442,13 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "pointing",
             supports: ["four paper keys with the key words on them", "pointing to or holding up a key is accepted; nothing is scored"],
           },
-          NON_VERBAL: {
-            prompt:
-              "Paper keys for two-sound teams. oo: a zoo key and a hook key. ow: a town key and a grow key. Try the first key, and flip to the second if the word is not real. Your turn: the letters are t, oo, l. Hold up or touch the key that makes a real word.",
+          NON_VERBAL: rechecked(nvFollow({
+            prompt: "Keys: zoo, hook; town, grow. B, l, ow: town key, no word; grow key, blow. T, oo, l: which key?",
             responseMode: "manipulation",
-            supports: ["four paper keys with the key words on them", "no spoken response required and nothing is scored"],
-          },
+            assetRefs: ["img-rf3b-keys"],
+            supports: ["four paper keys with the key words on them", "holding up, touching or looking at a key is the response; nothing is scored"],
+            note: NV_NOTE.tryStep,
+          })),
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: cut two big keys from stiff card with rounded corners, in different bright colors. Hold one out in each hand and wait for the learner to reach for or touch a key. Each time, make that key's own sound, one long sound for one color and one short sound for the other, and keep the pairing the same. This choose-and-hear routine is shared participation; it is not scored as the grade-2 skill.",
@@ -1273,11 +1483,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "New place: a picture dictionary. One word is under an empty box. Read the word by yourself, in your head. Touch, point to or look at the picture that belongs in the box.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Picture dictionary: one word under an empty box. Read it in your head. Which picture belongs, 1 or 2?",
+            choices: [
+              { id: "cook", label: "1: makes meals", correct: true },
+              { id: "coat", label: "2: winter wear", correct: false },
+            ],
+            assetRefs: ["img-rf3b-card-07"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The coat shares the first two letters and has another vowel team, oa, so choosing the makes-meals picture over the coat shows the learner read the team oo. The cone, dropped here, also shared the first two letters but has a silent e; choosing it showed the learner did not read the team, and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1320,11 +1535,30 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Show what you know. Read the word card by yourself, in your head. No one reads it or sounds it out for you. Touch, point to or look at the picture that matches the word.",
+          NON_VERBAL: rechecked2({
+            prompt: "Read the word card in your head. An adult points to each picture, 1 to 3. Is it the word?",
+            type: "multiple_choice",
+            choices: [
+              { id: "yes", label: "Yes" },
+              { id: "no", label: "No" },
+            ],
+            assetRefs: ["img-rf3b-card-08"],
             responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+            responseModes: NV_CHOICE_MODES,
+            supports: [
+              "the adult names the three pictures once, as the base allows, then points to pictures 1, 2 and 3 in that order, saying only the number, and records the learner's Yes or No for each before moving on",
+              S.cardNotRead,
+              "a single Yes is the learner's choice and is scored as the base rubric scores that picture",
+              "if more than one picture gets a Yes, the adult points once more to only those pictures, in the same order; if no picture gets a Yes, or more than one still does, the learner did not choose, which is Not yet",
+              "touching, pointing to, looking at or switch-selecting Yes or No is the answer; no spoken answer is needed",
+            ],
+            scoring: "observational",
+            evidenceClaim: {
+              demand: "recognition",
+              note: "For the adult; not read to the learner. Scoring follows the base rubric: a single Yes to the picture of what you drink through (2) is Secure, to the cutting-tool picture (3) Developing, and to the night-sky picture (1), or no single Yes, Not yet. Every rubric level can occur. By chance, a Yes to the key alone on the first pass happens 1 time in 8; counting the one extra pass after more than one Yes, a learner answering at random ends on the key 13 times in 64, about 1 in 5. It shows matching a word card read silently to its picture; it is not oral reading or spelling.",
+            },
+            authoredBy: "agent_checked",
+          }),
         },
       },
     },
@@ -1412,11 +1646,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed],
           },
-          NON_VERBAL: {
-            prompt: "Warm-up. Listen to each picture's name: 1, drum; 2, bike; 3, net. Touch, point to or look at the picture whose name has a long vowel sound.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Warm-up. Pictures 1 and 2: drum, bike. Which name has a long vowel sound?",
+            choices: [
+              { id: "drum", label: "1: drum", correct: false },
+              { id: "bike", label: "2: bike", correct: true },
+            ],
+            assetRefs: ["img-probe-rf2a-01"],
+            supports: [S.picturesMayBeNamed, S.touchPicture, NV_S.twoPictures],
+            note: "Both names are said aloud, so choosing the bike over the drum shows the learner heard the long vowel in a spoken word; it is a listening check, not reading (misconception 'picks-a-word-with-a-short-u-sound'). The net, dropped here, would have shown the misconception 'picks-a-word-with-a-short-e-sound', and that can no longer be seen. It does not show the learner saying the words. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1452,11 +1691,17 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed],
           },
-          NON_VERBAL: {
-            prompt: "One more warm-up. Four pictures: 1, cup; 2, cake; 3, cone; 4, hat. Listen to each name and sort every picture: short vowel sound, or long vowel sound. Touch a picture tag, then touch its bin.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.sortByTouch],
-          },
+          NON_VERBAL: reviewed(nvChoose({
+            prompt: "Warm-up. Pictures 2 and 4: cake, hat. Which name has a long vowel sound?",
+            type: "multiple_choice",
+            choices: [
+              { id: "cake", label: "2: cake", correct: true },
+              { id: "hat", label: "4: hat", correct: false },
+            ],
+            assetRefs: ["img-probe-rf2a-02"],
+            supports: [S.picturesMayBeNamed, S.touchPicture, "only pictures 2 and 4 are asked about; the other pictures stay on the sheet and are not answers"],
+            note: `${NV_NOTE.spoken} It is one pair, not the four-picture sort.`,
+          })),
         },
       },
     },
@@ -1496,11 +1741,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.pictureMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "Warm-up. Look at the picture and think of its name. Touch, point to or look at the one card, out of three, that is the word for the picture.",
-            responseMode: "selection",
-            supports: [S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Warm-up. Name the picture in your head. Which card is its word, 1 or 3?",
+            choices: [
+              { id: "glob", label: "Card 1", correct: false },
+              { id: "globe", label: "Card 3", correct: true },
+            ],
+            assetRefs: ["img-probe-rf3c-01"],
+            supports: [S.pictureMayBeNamed, S.cardNotRead, S.touchCard, NV_S.twoCards],
+            note: "The two cards offered differ only in the final e, so choosing Card 3 over Card 1 shows the learner used the silent e for the long o in the picture's name (misconception 'does-not-use-the-final-e'). Card 2 (gold), dropped here, has the g, l and o in another order, so the misconception 'mixes-up-the-order-of-the-letters' can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
@@ -1533,11 +1783,16 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
-          NON_VERBAL: {
-            prompt: "One more warm-up. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
-            responseMode: "selection",
-            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
-          },
+          NON_VERBAL: rechecked(nvChoose({
+            prompt: "Warm-up. Read the word card in your head. Which picture matches, 1 or 2?",
+            choices: [
+              { id: "paint", label: "1: adds color", correct: true },
+              { id: "pants", label: "2: for legs", correct: false },
+            ],
+            assetRefs: ["img-probe-rf3c-02"],
+            supports: [S.picturesMayBeNamed, S.cardNotRead, S.touchPicture, NV_S.twoPictures],
+            note: "The pants share the first two letters, so choosing the adds-color picture over the for-legs picture shows the learner read the second vowel letter of the team ai (misconception 'says-a-short-a-and-skips-the-second-vowel-letter'). The pin, dropped here, would have shown the misconception 'reads-only-the-second-vowel-letter', and that can no longer be seen. It is not oral reading or spelling. A guess is right one time in two.",
+          })),
         },
       },
     },
