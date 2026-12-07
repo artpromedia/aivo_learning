@@ -85,12 +85,13 @@ export async function prewarmNeutralOverview(
     : null;
 }
 
-const pending = new Map<string, Promise<void>>();
+/** Keys whose prewarm is queued or running; the prepared asset itself is stored in the database. */
+const inflight = new Map<string, Promise<void>>();
 let tail = Promise.resolve();
 
 /** One best-effort background preparation at a time, independent of the reserve. */
 export function queueOverviewPrewarm(key: string, run: () => Promise<unknown>): boolean {
-  if (pending.has(key) || pending.size >= explainerRenderQueueLimit()) return false;
+  if (inflight.has(key) || inflight.size >= explainerRenderQueueLimit()) return false;
   const done = tail
     .then(run)
     .then(() => undefined)
@@ -100,9 +101,9 @@ export function queueOverviewPrewarm(key: string, run: () => Promise<unknown>): 
         errorType: error instanceof Error ? error.name : "unknown",
       }, "overview preparation failed");
     })
-    .finally(() => pending.delete(key));
+    .finally(() => inflight.delete(key));
   tail = done;
-  pending.set(key, tail);
+  inflight.set(key, tail);
   return true;
 }
 
