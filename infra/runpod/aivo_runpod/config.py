@@ -897,10 +897,9 @@ class DeploymentConfig:
                 f"nonportable-checkpoint-storage:{self.volume_kind}: a training Pod needs a "
                 "persistent network volume (or object-store replication) for checkpoints"
             )
-        if (
-            self.image_repository
-            and self.image_repository
-            not in (*APPROVED_IMAGE_REPOSITORIES.values(), VIDEO_IMAGE_REPOSITORY)
+        if self.image_repository and self.image_repository not in (
+            *APPROVED_IMAGE_REPOSITORIES.values(),
+            VIDEO_IMAGE_REPOSITORY,
         ):
             issues.append(f"image-repository-not-approved:{self.image_repository}")
         if self.snapshot_object_key:
