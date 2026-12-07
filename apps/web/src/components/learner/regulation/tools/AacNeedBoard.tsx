@@ -44,16 +44,18 @@ const NEED_IDS = [
   "water",
   "quiet",
   "feel_bad",
+  "feel_sick",
   "get_my_adult",
   "im_okay",
 ] as const;
 type NeedId = (typeof NEED_IDS)[number];
 
-/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4). */
+/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4 / AG15). */
 const NEED_ALERT_REASON: Partial<Record<NeedId, LearnerNotifyReason>> = {
   a_break: "break",
   quiet: "quiet",
   feel_bad: "i_feel_bad",
+  feel_sick: "feel_sick",
 };
 
 const NEED_EMOJI: Record<NeedId, string> = {
@@ -63,6 +65,7 @@ const NEED_EMOJI: Record<NeedId, string> = {
   water: "💧",
   quiet: "🔇",
   feel_bad: "🤕",
+  feel_sick: "🤒",
   get_my_adult: "🧑‍🏫",
   im_okay: "✅",
 };
@@ -75,6 +78,7 @@ const NEED_KEY: Record<NeedId, string> = {
   water: "water",
   quiet: "quiet",
   feel_bad: "feelBad",
+  feel_sick: "feelSick",
   get_my_adult: "getMyAdult",
   im_okay: "imOkay",
 };

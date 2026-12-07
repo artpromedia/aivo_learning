@@ -2902,7 +2902,8 @@
           "quiet": "静かにしたい",
           "feelBad": "気分がよくない",
           "getMyAdult": "おとなの人をよぶ",
-          "imOkay": "もう大丈夫"
+          "imOkay": "もう大丈夫",
+          "feelSick": "気分が悪い"
         },
         "alertSending": "おとなに知らせています。",
         "alertSent": "おとなに知らせました。",
@@ -5284,6 +5285,22 @@
           "participation": "きみの参加を記録したよ。",
           "plan_recorded": "きみの計画を記録したよ。"
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "選択中：{choice}。この答えを送信しますか？",
+        "changeChoice": "選び直す",
+        "confirmAction": "答えを確定する",
+        "dwelling": "確定しています..."
+      },
+      "idleCheckIn": {
+        "title": "大丈夫ですか？",
+        "body": "しばらく操作がありませんでした。今必要なことを教えてください。",
+        "yes": "はい",
+        "needBreak": "休憩したい",
+        "needHelp": "助けてほしい",
+        "notifyingAdult": "大人に知らせています...",
+        "adultNotified": "様子を見に来てもらうよう、大人に知らせました。",
+        "adultNotifiedNames": "様子を見に来てもらうよう、{names} に知らせました。"
       }
     },
     "scratchPad": {

@@ -2902,7 +2902,8 @@
           "quiet": "Du calme",
           "feelBad": "Je ne me sens pas bien",
           "getMyAdult": "Appeler mon adulte",
-          "imOkay": "Ça va mieux maintenant"
+          "imOkay": "Ça va mieux maintenant",
+          "feelSick": "Je me sens malade"
         },
         "alertSending": "Envoi du message à ton adulte.",
         "alertSent": "Ton adulte a été prévenu.",
@@ -5284,6 +5285,22 @@
           "participation": "Ta participation a été enregistrée.",
           "plan_recorded": "Ton plan a été enregistré."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Sélectionné : {choice}. Prêt à envoyer cette réponse ?",
+        "changeChoice": "Changer de choix",
+        "confirmAction": "Confirmer la réponse",
+        "dwelling": "Confirmation..."
+      },
+      "idleCheckIn": {
+        "title": "Est-ce que ça va ?",
+        "body": "Tu es resté calme un moment. Dis-nous de quoi tu as besoin.",
+        "yes": "Oui",
+        "needBreak": "J'ai besoin d'une pause",
+        "needHelp": "J'ai besoin d'aide",
+        "notifyingAdult": "Alerte en cours vers ton adulte...",
+        "adultNotified": "Nous avons prévenu ton adulte pour qu'il vienne te voir.",
+        "adultNotifiedNames": "Nous avons prévenu {names} pour qu'ils viennent te voir."
       }
     },
     "scratchPad": {

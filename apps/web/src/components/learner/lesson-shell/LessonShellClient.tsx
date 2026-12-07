@@ -99,6 +99,7 @@ import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./Respo
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { StageScratchpad } from "../stage/DeferredScratchpad";
 import { SupportTray } from "./SupportTray";
+import { IdleCheckInPrompt } from "./IdleCheckInPrompt";
 import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
@@ -260,7 +261,13 @@ export function LessonShellClient({
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
-  const speech = useSpeech();
+  const { renderSettings, accessSupport, checkWhenUnresponsive: profileCheckWhenUnresponsive } =
+    useLearnerRenderSettings(learnerId);
+  const [idleCheckInOpen, setIdleCheckInOpen] = React.useState(false);
+  const handleIdleTrigger = React.useCallback(() => {
+    setIdleCheckInOpen(true);
+  }, []);
+  const speech = useSpeech({ rate: accessSupport.readAloudRate });
   const cancelSpeech = speech.cancel;
   const modelSpeechStartedRef = React.useRef(false);
   const stopModelSpeech = React.useCallback(() => {
@@ -280,7 +287,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId, onIdle: handleIdleTrigger });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -301,7 +308,6 @@ export function LessonShellClient({
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
-  const { renderSettings, accessSupport } = useLearnerRenderSettings(learnerId);
   const { dimmed: calmDimmed } = useCalmDimEverything(learnerId);
   // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
   // the shell root as --learner-* CSS vars, the canonical engine the IEP
@@ -327,6 +333,9 @@ export function LessonShellClient({
     hapticsEnabled?: boolean;
     extraHints?: boolean;
     photosensitive?: boolean;
+    confirmBeforeSubmit?: boolean;
+    checkWhenUnresponsive?: boolean;
+    healthSafety?: { checkWhenUnresponsive?: boolean };
   } | null;
   const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
   // Choosing "Switch access" in the response-method sheet arms the scanner for
@@ -336,6 +345,18 @@ export function LessonShellClient({
     (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) ||
     !!rpFlags?.switchScan ||
     view.responseMethod === "switch";
+  const effectiveConfirmBeforeSubmit = Boolean(
+    accessSupport.confirmBeforeSubmit || rpExtras?.confirmBeforeSubmit,
+  );
+  const effectiveDwellMs =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer" || view.responseMethod === "look"
+      ? accessSupport.dwellMs
+      : 0;
+  const effectiveCheckWhenUnresponsive = Boolean(
+    profileCheckWhenUnresponsive ||
+      rpExtras?.checkWhenUnresponsive ||
+      rpExtras?.healthSafety?.checkWhenUnresponsive,
+  );
   const photosensitive = Boolean(accessSupport.photosensitive || rpExtras?.photosensitive);
   const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion || photosensitive;
   const lowStimulation =
@@ -1606,6 +1627,8 @@ export function LessonShellClient({
               onTeachingEvent={view.teachingEvent}
               reducedMotion={reducedMotion}
               preservedStageDraft={preservedStageDraft}
+              confirmBeforeSubmit={effectiveConfirmBeforeSubmit}
+              dwellMs={effectiveDwellMs}
             />
           );
           const serverEnvelope =
@@ -2045,6 +2068,24 @@ export function LessonShellClient({
       {view.agentBreakOffer && !view.onBreak && (
         <BreakOfferDialog onAccept={view.acceptAgentBreak} onDecline={view.declineAgentBreak} />
       )}
+
+      <IdleCheckInPrompt
+        open={idleCheckInOpen && !view.onBreak}
+        learnerId={learnerId}
+        checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
+        onYes={() => {
+          setIdleCheckInOpen(false);
+          view.engagement.meaningfulInteraction("idle_check_in_yes");
+        }}
+        onBreak={() => {
+          setIdleCheckInOpen(false);
+          void view.startBreak();
+        }}
+        onHelp={() => {
+          setIdleCheckInOpen(false);
+          setSupportOpen(true);
+        }}
+      />
 
       {/* End-early confirm wires into the SAME exit flow the header uses
           (handleExit → exitAndSave + navigation), the learner is never

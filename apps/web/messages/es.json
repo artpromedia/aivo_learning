@@ -2956,7 +2956,8 @@
           "quiet": "Silencio",
           "feelBad": "Me siento mal",
           "getMyAdult": "Llamar a mi adulto",
-          "imOkay": "Ya estoy bien"
+          "imOkay": "Ya estoy bien",
+          "feelSick": "Me siento mal"
         },
         "alertSending": "Avisando a tu adulto.",
         "alertSent": "Se avisó a tu adulto.",
@@ -5338,6 +5339,22 @@
           "participation": "Se registró tu participación.",
           "plan_recorded": "Se registró tu plan."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Seleccionado: {choice}. ¿Quieres enviar esta respuesta?",
+        "changeChoice": "Cambiar opción",
+        "confirmAction": "Confirmar respuesta",
+        "dwelling": "Confirmando..."
+      },
+      "idleCheckIn": {
+        "title": "¿Estás bien?",
+        "body": "Has estado en silencio un momento. Cuéntanos qué necesitas.",
+        "yes": "Sí",
+        "needBreak": "Necesito un descanso",
+        "needHelp": "Necesito ayuda",
+        "notifyingAdult": "Avisando a tu adulto...",
+        "adultNotified": "Avisamos a tu adulto para que venga a verte.",
+        "adultNotifiedNames": "Avisamos a {names} para que vengan a verte."
       }
     },
     "scratchPad": {

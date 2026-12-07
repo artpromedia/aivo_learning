@@ -39,9 +39,26 @@ const BCP47_BY_LOCALE: Record<string, string> = {
 type StageRoute = (text: string, language?: string) => boolean;
 let stageRoute: StageRoute | null = null;
 let defaultSpeechLocale: string | undefined;
+export const DEFAULT_SPEECH_RATE = 0.92;
+let defaultSpeechRate: number = DEFAULT_SPEECH_RATE;
 let cachedVoices: ReadonlyArray<{ language: string }> | null = null;
 type VoiceMissingListener = (lang: string | null) => void;
 const voiceMissingListeners = new Set<VoiceMissingListener>();
+
+export function clampSpeechRate(rate: number | null | undefined): number {
+  if (typeof rate !== "number" || !Number.isFinite(rate)) return DEFAULT_SPEECH_RATE;
+  return Math.min(2.0, Math.max(0.5, Math.round(rate * 100) / 100));
+}
+
+/** Sync the learner's saved `readAloudRate` from their accessibility profile (PX2 / AG15). */
+export function setSpeechRate(rate: number | null | undefined): void {
+  defaultSpeechRate = clampSpeechRate(rate);
+}
+
+/** Current module-level default read-aloud rate. */
+export function getSpeechRate(): number {
+  return defaultSpeechRate;
+}
 
 /** Normalize a short locale code (e.g. "ar") to a BCP-47 tag (e.g. "ar-SA"). */
 export function toSpeechLanguageTag(locale?: string | null): string | undefined {
@@ -110,6 +127,7 @@ export function getSpeechLocale(): string | undefined {
 /** Reset cached voices (used by unit tests). */
 export function resetSpeechStateForTest(): void {
   defaultSpeechLocale = undefined;
+  defaultSpeechRate = DEFAULT_SPEECH_RATE;
   cachedVoices = null;
   stageRoute = null;
   notifyMissingVoice(null);
@@ -132,7 +150,7 @@ export function speak(text: string, opts: SpeakOptions = {}): void {
   try {
     Speech.stop(); // never overlap utterances
     Speech.speak(text, {
-      rate: opts.rate ?? 0.92, // design token: matches the web shell's calm rate
+      rate: clampSpeechRate(opts.rate ?? defaultSpeechRate), // saved learner rate or calm 0.92 default (PX2 / AG15)
       pitch: opts.pitch ?? 1.05,
       language,
       onStart: opts.onStart,

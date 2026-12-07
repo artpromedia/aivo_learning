@@ -6958,7 +6958,8 @@
           "quiet": "Quiet",
           "feelBad": "I feel bad",
           "getMyAdult": "Get my adult",
-          "imOkay": "I'm okay now"
+          "imOkay": "I'm okay now",
+          "feelSick": "I feel sick"
         },
         "alertSending": "Letting your adult know.",
         "alertSent": "Your adult was told.",
@@ -9380,6 +9381,22 @@
           "participation": "Your participation was recorded.",
           "plan_recorded": "Your plan was recorded."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Selected: {choice}. Ready to send this answer?",
+        "changeChoice": "Change choice",
+        "confirmAction": "Confirm answer",
+        "dwelling": "Confirming..."
+      },
+      "idleCheckIn": {
+        "title": "Are you OK?",
+        "body": "You have been quiet for a bit. Let us know what you need.",
+        "yes": "Yes",
+        "needBreak": "I need a break",
+        "needHelp": "I need help",
+        "notifyingAdult": "Letting your adult know...",
+        "adultNotified": "We let your adult know so they can check on you.",
+        "adultNotifiedNames": "We let {names} know so they can check on you."
       }
     },
     "scratchPad": {

@@ -38,6 +38,10 @@ export interface ChoiceGridProps {
   unscored?: boolean;
   /** Uncommitted choice index carried over from Learner Stage V1 when stageEnabled flips mid-step. */
   initialPicked?: number | null;
+  /** PX1 / AG15: select first, then explicitly confirm (or dwell to confirm for eye gaze). */
+  confirmBeforeSubmit?: boolean;
+  /** Eye-gaze dwell duration in ms when confirmBeforeSubmit is active (> 0 enables dwell-to-confirm). */
+  dwellMs?: number;
   onPick: (choiceIndex: number) => void;
 }
 
@@ -65,10 +69,30 @@ export function ChoiceGrid({
   bigTargets,
   unscored,
   initialPicked,
+  confirmBeforeSubmit = false,
+  dwellMs = 0,
   onPick,
 }: ChoiceGridProps) {
   const t = useTranslations("learner.lesson");
   const [picked, setPicked] = React.useState<number | null>(initialPicked ?? null);
+  const [pendingChoice, setPendingChoice] = React.useState<number | null>(null);
+  const [dwellActive, setDwellActive] = React.useState(false);
+  const dwellTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearDwell = React.useCallback(() => {
+    if (dwellTimerRef.current) {
+      clearTimeout(dwellTimerRef.current);
+      dwellTimerRef.current = null;
+    }
+    setDwellActive(false);
+  }, []);
+
+  React.useEffect(() => {
+    setPendingChoice(null);
+    clearDwell();
+  }, [step.id, awaitingNext, clearDwell]);
+
+  React.useEffect(() => () => clearDwell(), [clearDwell]);
 
   React.useEffect(() => {
     if (initialPicked != null) {
@@ -88,12 +112,60 @@ export function ChoiceGrid({
   const disabled = awaitingNext;
   const isLarge = largeText || !!bigTargets;
 
-  const pick = React.useCallback(
+  const commitPick = React.useCallback(
     (choiceIndex: number) => {
+      clearDwell();
+      setPendingChoice(null);
       setPicked(choiceIndex);
       onPick(choiceIndex);
     },
-    [onPick],
+    [clearDwell, onPick],
+  );
+
+  const pick = React.useCallback(
+    (choiceIndex: number) => {
+      if (confirmBeforeSubmit) {
+        clearDwell();
+        setPendingChoice(choiceIndex);
+        return;
+      }
+      commitPick(choiceIndex);
+    },
+    [confirmBeforeSubmit, clearDwell, commitPick],
+  );
+
+  const confirmPending = React.useCallback(() => {
+    if (pendingChoice === null || disabled) return;
+    commitPick(pendingChoice);
+  }, [pendingChoice, disabled, commitPick]);
+
+  const cancelPending = React.useCallback(() => {
+    clearDwell();
+    setPendingChoice(null);
+  }, [clearDwell]);
+
+  const startDwell = React.useCallback(() => {
+    if (!confirmBeforeSubmit || pendingChoice === null || disabled || !(dwellMs > 0)) return;
+    clearDwell();
+    setDwellActive(true);
+    dwellTimerRef.current = setTimeout(() => {
+      dwellTimerRef.current = null;
+      setDwellActive(false);
+      commitPick(pendingChoice);
+    }, dwellMs);
+  }, [confirmBeforeSubmit, pendingChoice, disabled, dwellMs, clearDwell, commitPick]);
+
+  const confirmTarget = useAACTarget(
+    `lesson-choice-confirm-${step.id}`,
+    t("confirmSubmit.confirmAction"),
+    confirmPending,
+    confirmBeforeSubmit && pendingChoice !== null && !disabled,
+  );
+  const cancelTarget = useAACTarget(
+    `lesson-choice-cancel-${step.id}`,
+    t("confirmSubmit.changeChoice"),
+    cancelPending,
+    confirmBeforeSubmit && pendingChoice !== null && !disabled,
   );
 
   const stateById = React.useMemo(() => {
@@ -110,10 +182,12 @@ export function ChoiceGrid({
         dimmed: boolean;
         acceptedPick: boolean;
         draftSelected: boolean;
+        pendingConfirm: boolean;
       }
     >();
     for (const choiceIndex of indexes) {
       const isPicked = picked === choiceIndex;
+      const pendingConfirm = confirmBeforeSubmit && pendingChoice === choiceIndex && !awaitingNext;
       const showRight = !unscored && ((phase === "right" && isPicked) || (revealed?.has(choiceIndex) ?? false));
       const showWrong = !unscored && phase === "wrong" && isPicked;
       const dimmed = revealed != null && !revealed.has(choiceIndex);
@@ -126,10 +200,11 @@ export function ChoiceGrid({
         dimmed,
         acceptedPick,
         draftSelected,
+        pendingConfirm,
       });
     }
     return map;
-  }, [indexes, picked, unscored, phase, support, reveal?.choiceIndexes, awaitingNext, initialPicked]);
+  }, [indexes, picked, pendingChoice, confirmBeforeSubmit, unscored, phase, support, reveal?.choiceIndexes, awaitingNext, initialPicked]);
 
   const options: ChoiceShellOption[] = indexes.map((choiceIndex) => {
     const choice = all[choiceIndex];
@@ -142,6 +217,7 @@ export function ChoiceGrid({
       buttonStyle: ringStyle(tutor.color),
       dataAttributes: {
         "data-draft-selected": st.draftSelected ? "true" : undefined,
+        "data-pending-confirm": st.pendingConfirm ? "true" : undefined,
       },
       buttonClassName: cn(
         "border-[2.5px] font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
@@ -151,9 +227,11 @@ export function ChoiceGrid({
           ? "border-emerald-500 bg-emerald-50 text-emerald-900"
           : st.showWrong
             ? "border-amber-400 bg-amber-50 text-amber-900"
-            : st.acceptedPick || st.draftSelected
-              ? "border-violet-300 bg-violet-50 text-violet-900"
-              : "border-brand-wash bg-card hover:border-primary-light",
+            : st.pendingConfirm
+              ? "border-action bg-action/10 text-ink ring-2 ring-action"
+              : st.acceptedPick || st.draftSelected
+                ? "border-violet-300 bg-violet-50 text-violet-900"
+                : "border-brand-wash bg-card hover:border-primary-light",
         st.dimmed && "opacity-50",
       ),
     };
@@ -179,42 +257,92 @@ export function ChoiceGrid({
 
   const correctLabel = t("a11y.choiceCorrect");
   const tryAgainLabel = t("a11y.choiceTryAgain");
+  const pendingLabel = pendingChoice !== null ? all[pendingChoice]?.t : undefined;
 
   return (
-    <ChoiceShell
-      mode="action"
-      showLetterBadges={false}
-      options={options}
-      disabled={disabled}
-      largeText={isLarge}
-      gridClassName="gap-3"
-      OptionDecorator={OptionDecorator}
-      highlightedClassName="ring-[3px] ring-offset-2"
-      onSelect={(id) => pick(Number(id))}
-      getActionAriaPressed={(option) =>
-        stateById.get(option.id)?.draftSelected ? true : undefined
-      }
-      renderFeedbackBadge={(option) => {
-        const st = stateById.get(option.id);
-        if (!st) return null;
-        if (st.showRight) {
-          return (
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500">
-              <Check className="size-4 text-white" strokeWidth={3} aria-hidden />
-              <span className="sr-only">{correctLabel}</span>
-            </span>
-          );
-        }
-        if (st.showWrong) {
-          return (
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-400">
-              <RotateCcw className="size-4 text-white" strokeWidth={3} aria-hidden />
-              <span className="sr-only">{tryAgainLabel}</span>
-            </span>
-          );
-        }
-        return null;
-      }}
-    />
+    <div className="space-y-3">
+      <ChoiceShell
+        mode="action"
+        showLetterBadges={false}
+        options={options}
+        disabled={disabled}
+        largeText={isLarge}
+        gridClassName="gap-3"
+        OptionDecorator={OptionDecorator}
+        highlightedClassName="ring-[3px] ring-offset-2"
+        onSelect={(id) => pick(Number(id))}
+        getActionAriaPressed={(option) => {
+          const st = stateById.get(option.id);
+          return st?.draftSelected || st?.pendingConfirm ? true : undefined;
+        }}
+        renderFeedbackBadge={(option) => {
+          const st = stateById.get(option.id);
+          if (!st) return null;
+          if (st.showRight) {
+            return (
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500">
+                <Check className="size-4 text-white" strokeWidth={3} aria-hidden />
+                <span className="sr-only">{correctLabel}</span>
+              </span>
+            );
+          }
+          if (st.showWrong) {
+            return (
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-400">
+                <RotateCcw className="size-4 text-white" strokeWidth={3} aria-hidden />
+                <span className="sr-only">{tryAgainLabel}</span>
+              </span>
+            );
+          }
+          return null;
+        }}
+      />
+
+      {confirmBeforeSubmit && pendingChoice !== null && !disabled && (
+        <div
+          role="region"
+          aria-live="polite"
+          data-testid="choice-confirm-bar"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface p-3"
+        >
+          <span className="text-sm font-semibold text-ink">
+            {t("confirmSubmit.selectedPrompt", { choice: pendingLabel ?? "" })}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              ref={cancelTarget.ref}
+              type="button"
+              data-testid="choice-confirm-cancel"
+              onClick={cancelPending}
+              className={cn(
+                "min-h-[56px] rounded-md border border-default bg-card px-4 py-2 text-sm font-bold text-ink hover:bg-surface",
+                FOCUS_RING,
+                cancelTarget.isHighlighted && "ring-[3px] ring-offset-2",
+              )}
+            >
+              {t("confirmSubmit.changeChoice")}
+            </button>
+            <button
+              ref={confirmTarget.ref}
+              type="button"
+              data-testid="choice-confirm-submit"
+              data-dwell-active={dwellActive ? "true" : "false"}
+              onClick={confirmPending}
+              onPointerEnter={startDwell}
+              onPointerLeave={clearDwell}
+              onFocus={startDwell}
+              onBlur={clearDwell}
+              className={cn(
+                "min-h-[56px] rounded-md bg-action px-5 py-2 text-base font-extrabold text-white hover:bg-action-hover",
+                FOCUS_RING,
+                confirmTarget.isHighlighted && "ring-[3px] ring-offset-2",
+              )}
+            >
+              {dwellActive ? t("confirmSubmit.dwelling") : t("confirmSubmit.confirmAction")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1416,6 +1416,8 @@ export function useLessonSession(options: {
   engagementLifecycleIsAccountActive?: (accountId: string) => boolean;
   engagementAccountId?: string;
   engagementTenantId?: string;
+  /** HM2 / AG15: called when the learner reaches the idle threshold during an active step. */
+  onIdle?: () => void;
   onStageRepresentation?: StageRepresentationProjector;
   stageScaffoldApplied?: () => boolean;
 }): LessonSessionView & LessonSessionActions {
@@ -1450,6 +1452,7 @@ export function useLessonSession(options: {
     engagementLifecycleIsAccountActive,
     engagementAccountId,
     engagementTenantId,
+    onIdle,
   } = options;
   const hasTodayTarget = Boolean(todayTarget);
   const targetInvalid = todayTarget?.invalid;
@@ -2012,6 +2015,7 @@ export function useLessonSession(options: {
     store: engagementLifecycleStore,
     maxEvents: engagementLifecycleMaxEvents,
     isAccountActive: engagementLifecycleIsAccountActive,
+    onIdle,
   });
   const applyRepresentation = React.useCallback((replacement: Step, version: number, scope: RepresentationScope) => {
     const current = lessonRef.current;

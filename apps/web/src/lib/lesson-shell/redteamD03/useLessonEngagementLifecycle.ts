@@ -53,6 +53,8 @@ export interface UseLessonEngagementLifecycleOptions {
   store?: KeyValueStore;
   maxEvents?: number;
   isAccountActive?: (accountId: string) => boolean;
+  /** AG15/AG7: invoked when the idle timer elapses so the host can open the "Are you OK?" check-in. */
+  onIdle?: () => void;
 }
 
 export interface LessonEngagementLifecycle {
@@ -208,6 +210,9 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     timer.current = null;
   }, []);
 
+  const onIdleRef = React.useRef(options.onIdle);
+  onIdleRef.current = options.onIdle;
+
   const scheduleIdle = React.useCallback(() => {
     clearIdle();
     if (!scope || !active || appBackgrounded.current || documentHidden.current) return;
@@ -215,6 +220,7 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       timer.current = null;
       idlePaused.current = true;
       void persist("engagement_paused", { reason: "idle" });
+      onIdleRef.current?.();
     }, IDLE_MS);
   }, [active, clearIdle, persist, scope, scopeKey]);
 

@@ -19,6 +19,7 @@ import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { LearnerReadingProvider } from "@mobile/components/ApprovedType";
 import { useMobileCalmDim } from "@mobile/lib/lowStimulation";
+import { setSpeechRate } from "@mobile/speak";
 
 interface LearnerProfileState {
   tierId: TierId;
@@ -66,6 +67,14 @@ interface LearnerProfileState {
   calmAudioCues: boolean;
   /** Quiet celebration preference from canonical contract. */
   quietCelebration: boolean;
+  /** PX1 / AG15: select then confirm before submitting a lesson choice. */
+  confirmBeforeSubmit: boolean;
+  /** PX2 / AG15: saved read-aloud rate from canonical accessibility profile. */
+  readAloudRate: number;
+  /** HM2 / AG15: send unresponsive AdultAlert if idle check-in receives no answer. */
+  checkWhenUnresponsive: boolean;
+  /** AT3 / AG15: dwell duration in ms for eye-gaze / dwell-to-confirm. */
+  dwellMs: number;
   theme: TierTheme;
   a11y: A11ySettings;
 }
@@ -183,9 +192,17 @@ export function LearnerProfileProvider({
   const [extraHints, setExtraHintsState] = React.useState(false);
   const [calmAudioCues, setCalmAudioCues] = React.useState(false);
   const [quietCelebration, setQuietCelebration] = React.useState(false);
+  const [confirmBeforeSubmit, setConfirmBeforeSubmit] = React.useState<boolean>(ACCESS_SUPPORT_DEFAULTS.confirmBeforeSubmit);
+  const [readAloudRate, setReadAloudRate] = React.useState<number>(ACCESS_SUPPORT_DEFAULTS.readAloudRate);
+  const [checkWhenUnresponsive, setCheckWhenUnresponsive] = React.useState<boolean>(false);
+  const [dwellMs, setDwellMs] = React.useState<number>(ACCESS_SUPPORT_DEFAULTS.dwellMs);
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
   const { dimmed: calmDimmed, setDimmed: setCalmDimmed, toggleDimmed: toggleCalmDimmed } =
     useMobileCalmDim(learnerId);
+
+  React.useEffect(() => {
+    setSpeechRate(readAloudRate);
+  }, [readAloudRate]);
 
   React.useEffect(() => {
     if (!userChoseTierRef.current && userGradeBand) {
@@ -209,6 +226,11 @@ export function LearnerProfileProvider({
       if (!alive || !prefs) return;
       const derived = learnerRenderSettings(prefs);
       const support = extractAccessSupport(prefs);
+      const rawRecord = prefs as Record<string, unknown>;
+      const healthSafety =
+        rawRecord.healthSafety && typeof rawRecord.healthSafety === "object"
+          ? (rawRecord.healthSafety as Record<string, unknown>)
+          : null;
       if (typeof prefs.aacEnabled === "boolean") setScanningState(prefs.aacEnabled);
       if (typeof prefs.audioFirst === "boolean") setAudioFirstState(prefs.audioFirst);
       setDyslexiaFriendlyFontState(derived.dyslexiaFont);
@@ -222,6 +244,12 @@ export function LearnerProfileProvider({
       setExtraHintsState(derived.extraHints);
       setCalmAudioCues(prefs.calmAudioCues === true);
       setQuietCelebration(prefs.quietCelebration === true);
+      setConfirmBeforeSubmit(support.confirmBeforeSubmit);
+      setReadAloudRate(support.readAloudRate);
+      setCheckWhenUnresponsive(
+        rawRecord.checkWhenUnresponsive === true || healthSafety?.checkWhenUnresponsive === true,
+      );
+      setDwellMs(support.dwellMs);
     });
     if (!userChoseTierRef.current && !userGradeBand && typeof api?.getLearner === "function") {
       void Promise.resolve(api.getLearner(learnerId))
@@ -300,6 +328,10 @@ export function LearnerProfileProvider({
         setHapticsEnabled,
         extraHints, setExtraHints,
         calmAudioCues, quietCelebration: quietCelebration || effectiveLowStimulation,
+        confirmBeforeSubmit,
+        readAloudRate,
+        checkWhenUnresponsive,
+        dwellMs,
         theme: TIERS[tierId],
         a11y,
       };
@@ -315,6 +347,7 @@ export function LearnerProfileProvider({
       hapticsEnabled, setHapticsEnabled,
       extraHints, setExtraHints,
       calmAudioCues, quietCelebration,
+      confirmBeforeSubmit, readAloudRate, checkWhenUnresponsive, dwellMs,
     ],
   );
   return (
@@ -348,6 +381,10 @@ export function useLearnerProfile(): LearnerProfileState {
     hapticsEnabled: false, setHapticsEnabled: () => {},
     extraHints: false, setExtraHints: () => {},
     calmAudioCues: false, quietCelebration: false,
+    confirmBeforeSubmit: ACCESS_SUPPORT_DEFAULTS.confirmBeforeSubmit,
+    readAloudRate: ACCESS_SUPPORT_DEFAULTS.readAloudRate,
+    checkWhenUnresponsive: false,
+    dwellMs: ACCESS_SUPPORT_DEFAULTS.dwellMs,
     theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };
 }

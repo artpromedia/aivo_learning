@@ -29,6 +29,7 @@ import {
   toStageSensoryProfile,
 } from "@aivo/stage-runtime";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import { setDefaultSpeechRate } from "@/lib/speechRate";
 import {
   resolveAccessibilityProfile,
   type AccessibilityProfile,
@@ -207,6 +208,7 @@ export function useLearnerRenderSettings(
   profile: AccessibilityProfile | null;
   renderSettings: LearnerRenderSettings;
   accessSupport: AccessSupportSettings;
+  checkWhenUnresponsive: boolean;
 } {
   const [fetched, setFetched] = React.useState<{
     learnerId: string;
@@ -253,21 +255,37 @@ export function useLearnerRenderSettings(
   }, [learnerId]);
 
   const current = fetched?.learnerId === learnerId ? fetched : null;
-  return React.useMemo(() => {
+  const resolved = React.useMemo(() => {
     if (!current && !sensory) {
       return {
         profile: null,
         renderSettings: DEFAULT_RENDER_SETTINGS,
         accessSupport: ACCESS_SUPPORT_DEFAULTS,
+        checkWhenUnresponsive: false,
       };
     }
     const { renderSettings, accessSupport } = resolveWebRenderState(current?.rawPrefs ?? null, sensory);
+    const raw = current?.rawPrefs;
+    const healthSafety =
+      raw && typeof raw.healthSafety === "object" && raw.healthSafety !== null
+        ? (raw.healthSafety as Record<string, unknown>)
+        : null;
+    const checkWhenUnresponsive = Boolean(
+      raw?.checkWhenUnresponsive === true || healthSafety?.checkWhenUnresponsive === true,
+    );
     return {
       profile: current?.profile ?? null,
       renderSettings,
       accessSupport,
+      checkWhenUnresponsive,
     };
   }, [current, sensory]);
+
+  React.useEffect(() => {
+    setDefaultSpeechRate(resolved.accessSupport.readAloudRate);
+  }, [resolved.accessSupport.readAloudRate]);
+
+  return resolved;
 }
 
 /**

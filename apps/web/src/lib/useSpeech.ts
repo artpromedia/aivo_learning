@@ -7,15 +7,29 @@ import {
   type SpeechCapturePolicy,
 } from "@/lib/api/speech-capture-policy";
 import { captureEligibility } from "@/lib/speech-capture-policy";
+import {
+  DEFAULT_SPEECH_RATE,
+  clampSpeechRate,
+  getDefaultSpeechRate,
+  setDefaultSpeechRate,
+} from "@/lib/speechRate";
+
+export {
+  DEFAULT_SPEECH_RATE,
+  clampSpeechRate,
+  getDefaultSpeechRate,
+  setDefaultSpeechRate,
+};
 
 /**
  * Text-to-speech via the Web Speech API (window.speechSynthesis). Real, on-device speech with
  * no backend; gracefully reports `supported: false` where the API is missing (e.g. some
  * embedded webviews) so callers can fall back.
  */
-export function useSpeech() {
+export function useSpeech(defaults?: { rate?: number }) {
   const [speaking, setSpeaking] = React.useState(false);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+  const hookRate = defaults?.rate;
 
   const cancel = React.useCallback(() => {
     if (!supported) return;
@@ -28,7 +42,7 @@ export function useSpeech() {
       if (!supported || !text) return false;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = opts?.rate ?? 0.92; // a touch slower ΓÇö calmer for younger learners
+      u.rate = clampSpeechRate(opts?.rate ?? hookRate ?? getDefaultSpeechRate());
       u.pitch = opts?.pitch ?? 1;
       if (opts?.lang) u.lang = opts.lang;
       u.onstart = () => setSpeaking(true);
@@ -37,10 +51,10 @@ export function useSpeech() {
       window.speechSynthesis.speak(u);
       return true;
     },
-    [supported],
+    [supported, hookRate],
   );
 
-  React.useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);
+  React.useEffect(() => () => { if (supported) window.speechSynthesis?.cancel(); }, [supported]);
 
   return { speak, cancel, speaking, supported };
 }

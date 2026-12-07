@@ -195,6 +195,8 @@ export interface StepActivityProps {
    * resend until that verdict lands, so nothing is refused as "busy".
    */
   hostPending?: boolean;
+  /** PX1 / AG15: select first, then explicitly confirm before submitting a choice. */
+  confirmBeforeSubmit?: boolean;
   responseInterpretation?: AnswerResponse["responseInterpretation"];
   speechTargetLanguage?: string | null;
   sessionId?: string | null;
@@ -865,11 +867,17 @@ function TeachCard(props: StepActivityProps) {
 
 function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
   const { step, renderProfile, phase, awaitingNext, reveal, onAnswer, unscored } = props;
+  const { confirmBeforeSubmit: profileConfirmBeforeSubmit } = useLearnerProfile();
+  const confirmBeforeSubmit = Boolean(props.confirmBeforeSubmit ?? profileConfirmBeforeSubmit);
   const t = useTranslations("learner.lesson");
   const all = step.choices ?? [];
   const reducedOn = !unscored && Boolean(renderProfile?.reducedChoices);
   const indexes = reducedOn && step.reduced?.length ? step.reduced.filter((i) => i >= 0 && i < all.length) : all.map((_, i) => i);
   const [picked, setPicked] = React.useState<number | null>(null);
+  const [pendingChoice, setPendingChoice] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    setPendingChoice(null);
+  }, [step.id, awaitingNext]);
   const large = Boolean(renderProfile?.largeText);
   const support = phase === "support";
   // Verdict styling comes from the PHASE the server's verdict set plus the
@@ -878,6 +886,17 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
   // or any other phase, means nothing highlights and nothing dims.
   const revealed = support && !unscored && reveal?.choiceIndexes?.length ? new Set(reveal.choiceIndexes) : null;
   const prompt = cardPrompt(props);
+  const confirmPending = () => {
+    if (pendingChoice === null || awaitingNext || support) return;
+    const choiceIndex = pendingChoice;
+    setPendingChoice(null);
+    setPicked(choiceIndex);
+    void onAnswer({ choiceIndex }, "tap");
+  };
+  const cancelPending = () => {
+    setPendingChoice(null);
+  };
+  const pendingLabel = pendingChoice !== null ? all[pendingChoice]?.t ?? "" : "";
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
@@ -886,12 +905,17 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
         {indexes.map((i) => {
           const choice = all[i];
           const isPicked = picked === i;
+          const isPending = confirmBeforeSubmit && pendingChoice === i && !awaitingNext && !support;
           const correct = !unscored && ((phase === "right" && isPicked) || (revealed?.has(i) ?? false));
           const wrong = !unscored && phase === "wrong" && isPicked;
           const dimmed = revealed != null && !revealed.has(i);
           const acceptedPick = Boolean(unscored) && isPicked && (phase === "accepted" || awaitingNext);
           const pick = () => {
             if (awaitingNext || support) return;
+            if (confirmBeforeSubmit) {
+              setPendingChoice(i);
+              return;
+            }
             setPicked(i);
             void onAnswer({ choiceIndex: i }, "tap");
           };
@@ -905,7 +929,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
                 onPress={pick}
                 disabled={awaitingNext}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                accessibilityState={{ selected: isPicked || isPending, disabled: awaitingNext }}
                 // E2E hook: positional only. The Maestro journey answers like
                 // a learner and lets the server ladder decide; no id may name
                 // the right answer, because the client no longer knows it.
@@ -913,7 +937,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
                 accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
                 style={[
                   s.choice,
-                  isPicked && s.choicePicked,
+                  (isPicked || isPending) && s.choicePicked,
                   (correct || acceptedPick) && s.choiceCorrect,
                   wrong && s.choiceWrong,
                   dimmed && s.choiceDim,
@@ -927,6 +951,37 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
           );
         })}
       </View>
+      {confirmBeforeSubmit && pendingChoice !== null && !awaitingNext && !support ? (
+        <View style={s.confirmBar} testID="choice-confirm-bar" accessibilityLiveRegion="polite">
+          <Text style={[s.confirmPrompt, large && s.largeText]}>
+            {t("confirmSubmit.selectedPrompt", { choice: pendingLabel })}
+          </Text>
+          <View style={s.confirmActions}>
+            <ScanTarget onActivate={cancelPending} label={t("confirmSubmit.changeChoice")} enabled>
+              <Pressable
+                onPress={cancelPending}
+                accessibilityRole="button"
+                accessibilityLabel={t("confirmSubmit.changeChoice")}
+                testID="choice-confirm-cancel"
+                style={s.confirmCancelBtn}
+              >
+                <Text style={s.confirmCancelText}>{t("confirmSubmit.changeChoice")}</Text>
+              </Pressable>
+            </ScanTarget>
+            <ScanTarget onActivate={confirmPending} label={t("confirmSubmit.confirmAction")} enabled>
+              <Pressable
+                onPress={confirmPending}
+                accessibilityRole="button"
+                accessibilityLabel={t("confirmSubmit.confirmAction")}
+                testID="choice-confirm-submit"
+                style={s.confirmSubmitBtn}
+              >
+                <Text style={s.confirmSubmitText}>{t("confirmSubmit.confirmAction")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -2299,6 +2354,37 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: C.card },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   choiceCorrect: { borderColor: C.green, backgroundColor: C.successWash },
+  confirmBar: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.surface,
+    gap: 10,
+  },
+  confirmPrompt: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  confirmActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  confirmCancelBtn: {
+    minHeight: 56,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: "#fff",
+  },
+  confirmCancelText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  confirmSubmitBtn: {
+    minHeight: 56,
+    justifyContent: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: C.primary,
+  },
+  confirmSubmitText: { fontFamily: FONT.adultBold, fontSize: 15, color: "#fff" },
   // Solve-together: everything the server did not reveal recedes.
   choiceDim: { opacity: 0.55 },
   moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: C.successAccentBright, alignItems: "center", justifyContent: "center", marginVertical: 8 },

@@ -2902,7 +2902,8 @@
           "quiet": "Ruhe",
           "feelBad": "Mir geht es nicht gut",
           "getMyAdult": "Meinen Erwachsenen holen",
-          "imOkay": "Mir geht es wieder gut"
+          "imOkay": "Mir geht es wieder gut",
+          "feelSick": "Mir ist schlecht"
         },
         "alertSending": "Wir geben deiner Bezugsperson Bescheid.",
         "alertSent": "Deine Bezugsperson wurde informiert.",
@@ -5284,6 +5285,22 @@
           "participation": "Deine Teilnahme wurde festgehalten.",
           "plan_recorded": "Dein Plan wurde festgehalten."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Ausgewählt: {choice}. Bereit, diese Antwort abzusenden?",
+        "changeChoice": "Auswahl ändern",
+        "confirmAction": "Antwort bestätigen",
+        "dwelling": "Wird bestätigt..."
+      },
+      "idleCheckIn": {
+        "title": "Geht es dir gut?",
+        "body": "Es war gerade kurz still. Sag uns, was du brauchst.",
+        "yes": "Ja",
+        "needBreak": "Ich brauche eine Pause",
+        "needHelp": "Ich brauche Hilfe",
+        "notifyingAdult": "Deine Bezugsperson wird benachrichtigt...",
+        "adultNotified": "Wir haben deiner Bezugsperson Bescheid gegeben, damit jemand nach dir schaut.",
+        "adultNotifiedNames": "Wir haben {names} Bescheid gegeben, damit jemand nach dir schaut."
       }
     },
     "scratchPad": {

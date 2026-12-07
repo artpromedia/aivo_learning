@@ -2902,7 +2902,8 @@
           "quiet": "هدوء",
           "feelBad": "أشعر بضيق",
           "getMyAdult": "نادِ شخصي الكبير",
-          "imOkay": "أنا بخير الآن"
+          "imOkay": "أنا بخير الآن",
+          "feelSick": "أشعر بالمرض"
         },
         "alertSending": "جارٍ إبلاغ شخص بالغ.",
         "alertSent": "تم إبلاغ الشخص البالغ.",
@@ -5284,6 +5285,22 @@
           "participation": "تم تسجيل مشاركتك.",
           "plan_recorded": "تم تسجيل خطتك."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "المختار: {choice}. هل تريد إرسال هذه الإجابة؟",
+        "changeChoice": "تغيير الاختيار",
+        "confirmAction": "تأكيد الإجابة",
+        "dwelling": "جارٍ التأكيد..."
+      },
+      "idleCheckIn": {
+        "title": "هل أنت بخير؟",
+        "body": "لقد كنت هادئاً لبعض الوقت. أخبرنا بما تحتاجه.",
+        "yes": "نعم",
+        "needBreak": "أحتاج إلى استراحة",
+        "needHelp": "أحتاج إلى مساعدة",
+        "notifyingAdult": "جارٍ إبلاغ الشخص البالغ المسؤول عنك...",
+        "adultNotified": "أبلغنا الشخص البالغ المسؤول عنك ليطمئن عليك.",
+        "adultNotifiedNames": "أبلغنا {names} ليطمئنوا عليك."
       }
     },
     "scratchPad": {

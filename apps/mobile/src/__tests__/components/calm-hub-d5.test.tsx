@@ -239,13 +239,14 @@ test("I-need board (3f): eight >=84px cells with words; the red adult cell sends
   render(<Calm />);
   await waitFor(() => expect(screen.getByTestId("calm-aac-board")).toBeTruthy(), WAIT);
 
-  const NEEDS = ["a_break", "help", "bathroom", "water", "quiet", "feel_bad", "get_my_adult", "im_okay"];
+  const NEEDS = ["a_break", "help", "bathroom", "water", "quiet", "feel_bad", "feel_sick", "get_my_adult", "im_okay"];
   for (const id of NEEDS) {
     expect(screen.getByTestId(`calm-need-${id}`)).toBeTruthy();
     expect(minHeightOf(`calm-need-${id}`)).toBeGreaterThanOrEqual(84);
   }
   // Words, never emoji alone.
   expect(screen.getByText("A break")).toBeTruthy();
+  expect(screen.getByText("I feel sick")).toBeTruthy();
   expect(screen.getByText("Get my adult")).toBeTruthy();
 
   // Board 3f: pressing the red cell IS the ask. One press, one send, and the
@@ -258,11 +259,12 @@ test("I-need board (3f): eight >=84px cells with words; the red adult cell sends
     "We told Ms. Alvarez (your teacher).",
   );
 
-  // AG4: a_break, quiet, and feel_bad send their AdultAlert reasons and show who was told.
+  // AG4 / AG15: a_break, quiet, feel_bad, and feel_sick send their AdultAlert reasons and show who was told.
   for (const [needId, reason] of [
     ["a_break", "break"],
     ["quiet", "quiet"],
     ["feel_bad", "i_feel_bad"],
+    ["feel_sick", "feel_sick"],
   ] as const) {
     fireEvent.press(screen.getByTestId(`calm-need-${needId}`));
     await waitFor(
