@@ -849,6 +849,34 @@ test("[stub generation] Phase A bridge, authored fallback off: the filler fills,
   assert.equal(await sessionCount(h, fam.learnerId), sessionsBefore, "a refused start creates no session");
 });
 
+test("[stub generation] a 503 preparing answer stocks the subject in the background, so the next start is served from the reserve instead of missing the deadline again", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  configureBridge(fam.tenantId);
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  // The fresh generation fails on the start itself; the background fill that
+  // follows reaches a healthy model.
+  failNext = 1;
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 400));
+  assert.deepEqual([refused.body.code, refused.body.state, refused.body.retryable], ["lesson_generation_unavailable", "preparing", true]);
+  assert.equal(await sessionCount(h, fam.learnerId), 0, "a refused start creates no session");
+  await reserve.reserveIdle();
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  assert.ok(ready.length >= 1, `the refusal scheduled a fill (ready after it: ${ready.length})`);
+
+  // Off for the second start: a claim schedules its own refill, which would
+  // ask the model after the start returned.
+  process.env.AIVO_LESSON_RESERVE_REFILL = "off";
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.deepEqual([served.body.contentSource, served.body.serveState], ["generated", "reserve"]);
+  assert.equal(aiRequests.length, 0, "the stocked lesson is served without asking the model");
+  await reserve.reserveIdle();
+  await clearSuiteCache();
+});
+
 test("[stub generation] Phase A bridge, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true: the earlier bridge behaviour, the filler does not fill and a failure serves the authored fallback", { skip: SKIP }, async () => {
   const fam = await seedLearner();
   configureBridge(fam.tenantId, "true");

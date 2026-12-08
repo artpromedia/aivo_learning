@@ -947,6 +947,8 @@ export async function claimShellReserve(db: any, ctx: ShellReserveContext, opts:
 export type ReserveFillTrigger =
   | "claim"
   | "fresh_serve"
+  /** A start answered 503 preparing: nothing matched, so stock this subject now. */
+  | "unavailable"
   | "completion"
   | "nightly"
   | "enrollment"

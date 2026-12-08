@@ -5367,6 +5367,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           );
           recordReserveEmpty({ tutorSlug, format: "lesson_shell" });
           learningRouteLog.logger.info({ event: "lesson_reserve_empty", tutorSlug, freshReason: generated.reason }, "no matching reserve lesson was ready");
+          // The answer says "preparing", so prepare: stock this subject in the
+          // background now. Otherwise an empty store (a version change, a new
+          // profile revision) waited for the nightly pass, and every start
+          // until then missed the fresh deadline again. The filler is
+          // deduplicated per learner and subject and stops at its target.
+          if (reserveRefill) scheduleShellRefill(db, { ...reserveRefill, trigger: "unavailable" });
           return reply.code(503).send({
             error: "lesson_generation_unavailable",
             code: "lesson_generation_unavailable",
