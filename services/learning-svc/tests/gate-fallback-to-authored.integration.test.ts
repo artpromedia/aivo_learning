@@ -386,20 +386,20 @@ test("Phase A bridge, authored fallback off (default): a rejected generated less
     assert.deepEqual(res.body.fallbacksTried, [], "no authored second pass");
     assert.equal(res.body.scriptRetired, true, "the rejected script is still withdrawn so the cell regenerates");
     assert.equal(res.body.requestId, "req-bridge-off-1");
-    assert.equal(generationCalls, callsBefore + 1, "the lesson was generated once");
+    assert.equal(generationCalls, callsBefore + 2, "one recovery generation follows the first rejection");
     assert.ok(reviewCalls.generated > 0, "the generated lesson was reviewed");
     assert.equal(reviewCalls.authored, 0, "the authored lesson was never put through the gate");
     assert.equal((await sessionsOf(learner.learnerId)).length, 0, "no session exists");
 
-    // The retry regenerates; the stub model returns the same words, so the
-    // stored rejection of that digest answers. Still the generated lesson's
-    // own refusal: no authored lesson is reviewed, served or recorded.
+    // The recovery produced the same words. A later prepare finds the known
+    // rejection in cache and buys no new inference for the same active script.
     const retry = await prepare(learner, "req-bridge-off-2");
     assert.equal(retry.status, 503, JSON.stringify(retry.body));
     assert.equal(retry.body.code, "lesson_gate_failed");
     assert.equal(retry.body.contentSource, "generated");
     assert.deepEqual(retry.body.fallbacksTried, []);
     assert.equal(retry.body.verdictSource, "cache_hit");
+    assert.equal(generationCalls, callsBefore + 2, "the known duplicate is not regenerated");
     assert.equal(reviewCalls.authored, 0, "the authored lesson is never put through the gate");
     assert.equal((await sessionsOf(learner.learnerId)).length, 0);
   });

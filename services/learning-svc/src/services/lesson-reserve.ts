@@ -10,7 +10,8 @@
  *            lesson for one planned school day.
  *   Fill     the SAME generator, gates and answer isolation as a fresh serve
  *            (`resolveLeveledTemplate` over the route's own generation cell,
- *            for the learner's current profile revision), stored through
+ *            for the learner's current profile revision), independently
+ *            reviewed before stocking when the served gate is enforced, stored through
  *            `reserveScriptStore` (a generated_lesson_scripts row with status
  *            'reserve', never selected by the serving lookup) and copied into
  *            the reserve row. A failed gate stores nothing. Target 5 school
@@ -65,7 +66,7 @@
  * Nothing here logs lesson text, a learner context, a goal statement or a
  * learner identifier in a metric label.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import {
   brainStates,
@@ -76,6 +77,7 @@ import {
   loadEffectiveIepVersion,
   lookupGoverningProfile,
   plusDaysIso,
+  redteamReviewVerdicts,
   resolveEffectiveCalendar,
   resolveLearnerCalendar,
   tenants,
@@ -87,21 +89,33 @@ import { getTemplatesForTutor, lessonSchema, type LessonTemplate } from "@aivo/l
 import { generateLessonContent } from "./content-generator.js";
 import { selectCertifiedVariant } from "./content-variant-gate.js";
 import { GROUNDING_GATES_VERSION } from "./grounding-gates.js";
+import { classifyServedGateFailure } from "./lesson-gate-refusal.js";
 import {
   lessonContentHash,
   reserveScriptStore,
   resolveLeveledTemplate,
   scriptGroundingKey,
   validateGeneratedTemplate,
+  type LessonGenerationFailureReason,
   type LeveledCell,
   type LessonServingReceipt,
+  type ResolveLeveledOutcome,
+  type ScriptStore,
 } from "./lesson-script-generator.js";
 import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
+import { computeLessonDigest } from "./redteam-review-agent.js";
 import { studioServingRefusal } from "./lesson-studio-generation.js";
+import {
+  gateServedShellLesson,
+  servedObjectiveContextOf,
+  shellLessonForRedteamReview,
+  unifiedEnvelopeGatesEnabled,
+  type ServedLessonGateResult,
+} from "./served-lesson-gate.js";
 import { learningRouteLog } from "../lib/route-log.js";
-import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated } from "../lib/metrics.js";
+import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated, recordReserveReviewRefused } from "../lib/metrics.js";
 
 /* --------------------------------- Config --------------------------------- */
 
@@ -136,6 +150,13 @@ export const RESERVE_TARGET_DAYS = RESERVE_TARGET_LESSONS;
 export const RESERVE_MIN_DAYS = RESERVE_MIN_LESSONS;
 /** A row expires this many days after the school day it was prepared for. */
 export const RESERVE_EXPIRY_DAYS = 7;
+/** Total refused drafts allowed across all school days in one fill. */
+const RESERVE_FILL_MAX_REFUSALS = 2;
+const TERMINAL_FILL_GENERATION_REASONS: ReadonlySet<LessonGenerationFailureReason> = new Set([
+  "flag_off",
+  "required_sources_missing",
+  "ai_unreachable",
+]);
 /** A claim with no bound session after this long is released (the request died between claim and commit). */
 export const RESERVE_ABANDONED_CLAIM_MS = 10 * 60 * 1000;
 export const DEFAULT_LESSON_FRESH_DEADLINE_MS = 8000;
@@ -238,6 +259,12 @@ export interface ReserveCurriculumPin {
 }
 
 const RESERVE_PIN_KEY = "reserveCurriculumPin";
+const RESERVE_REVIEW_KEY = "reserveGateReview";
+
+function hasStoredShellReview(qualityGateResult: ReturnType<typeof sql>) {
+  return sql`(coalesce(${qualityGateResult} #>> '{reserveGateReview,verdictId}', '') <> ''
+    AND coalesce(${qualityGateResult} #>> '{reserveGateReview,lessonDigest}', '') ~ '^[0-9a-f]{64}$')`;
+}
 
 function pinString(value: unknown): string | null {
   return typeof value === "string" && value ? value : null;
@@ -594,6 +621,8 @@ function matchPredicate(m: ReserveMatch) {
     AND r.prompt_version = ${m.promptVersion} AND r.model_policy_version = ${m.modelPolicyVersion}
     AND r.safety_policy_version = ${m.safetyPolicyVersion} AND r.grounding_key = ${m.groundingKey}
     ${digestClause}
+    ${m.format === "lesson_shell" ? dueBucket(m) : sql``}
+    ${m.format === "lesson_shell" && unifiedEnvelopeGatesEnabled() ? sql`AND ${hasStoredShellReview(sql`r.quality_gate_result`)}` : sql``}
     AND r.expires_at > now()
     AND (r.format <> 'lesson_shell' OR NOT EXISTS (
       SELECT 1 FROM generated_lesson_scripts g
@@ -657,6 +686,25 @@ async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<s
          ${objectiveWhere})
      RETURNING r.invalidated_reason AS reason`);
   return countReasons(rowsOf(res));
+}
+
+/** Retire pre-review stock without changing a claim already bound to a session. */
+async function invalidateUnreviewedShellRows(
+  tx: any,
+  tenantId: string,
+  pair?: Pick<ReserveMatch, "learnerId" | "tutorSlug">,
+): Promise<Record<string, number>> {
+  if (!unifiedEnvelopeGatesEnabled()) return {};
+  const reason: ReserveInvalidationReason = "content_review_revoked";
+  const rows = await tx.execute(sql`
+    UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason},
+      claimed_at = NULL, claim_request_key = NULL
+     WHERE r.tenant_id = ${tenantId}::uuid
+       ${pair ? sql`AND r.learner_id = ${pair.learnerId}::uuid AND r.tutor_slug = ${pair.tutorSlug}` : sql``}
+       AND r.format = 'lesson_shell' AND (r.state = 'ready' OR (r.state = 'claimed' AND r.claimed_session_id IS NULL))
+       AND ${hasStoredShellReview(sql`r.quality_gate_result`)} IS NOT TRUE
+     RETURNING ${reason}::text AS reason`);
+  return countReasons(rowsOf(rows));
 }
 
 /**
@@ -723,6 +771,7 @@ export interface ClaimResult {
  */
 export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOptions = {}): Promise<ClaimResult | null> {
   return withReserveTenantContext(db, m.tenantId, async (tx) => {
+    if (m.format === "lesson_shell") await invalidateUnreviewedShellRows(tx, m.tenantId, m);
     const requestKey = opts.requestKey ?? null;
     if (requestKey) {
       const joined = await claimedForRequest(tx, m, requestKey);
@@ -876,6 +925,13 @@ export function shellReserveMatch(ctx: ShellReserveContext): ReserveMatch {
   };
 }
 
+/** Read whether the exact current prepare cell has a reserve replacement. */
+export async function hasReadyShellReserve(db: any, ctx: ShellReserveContext): Promise<boolean> {
+  const m = shellReserveMatch(ctx);
+  const rows = await withReserveTenantContext(db, m.tenantId, (tx) => readyRows(tx, m));
+  return rows.some((item) => validateShellReserveItem(item, ctx.cell) !== null);
+}
+
 export interface ClaimedShellReserve {
   item: ReserveItem;
   template: LessonTemplate;
@@ -958,6 +1014,8 @@ export type ReserveFillTrigger =
 export interface ShellFillInput extends ShellReserveContext {
   subject: string;
   trigger: ReserveFillTrigger;
+  /** Prepare composes this candidate exactly as it would compose a claimed lesson. */
+  reviewCandidate?: (candidate: ShellReserveReviewCandidate) => Promise<ServedLessonGateResult | null>;
   /**
    * CC9: the class curriculum prepare planned this cell for, recorded on
    * every row filled. Omitted by a caller outside prepare: those rows carry
@@ -974,6 +1032,8 @@ export interface ShellFillInput extends ShellReserveContext {
    */
   targetLessons?: number;
 }
+
+export type ShellReserveReviewCandidate = Extract<ResolveLeveledOutcome, { outcome: "generated" }>;
 
 export interface AuthoredReserveCandidate {
   template: LessonTemplate;
@@ -1153,6 +1213,78 @@ async function defaultMaterializeAuthoredSlot(
 
 const inflight = new Set<string>();
 
+type ShellReserveReviewReceipt = { lessonDigest: string; verdictId: string; source: "certified" | "signed_review" };
+
+/** A direct fill has only the template and cell; the prepare route supplies its full composition. */
+function reviewShellReserveTemplate(
+  db: any,
+  input: ShellFillInput,
+  candidate: { template: LessonTemplate; model?: string | null; certificationId?: string | null; contentSource: string },
+  learnerContextDigest: string | null,
+): Promise<ServedLessonGateResult> {
+  const { cell } = input;
+  const requiredAccommodations = cell.learnerContext?.accommodations.required ?? [];
+  return gateServedShellLesson(db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    lesson: candidate.template.lesson,
+    envelopeId: `lesson-reserve:${candidate.template.id}`,
+    targetGrade: cell.gradeTarget,
+    deliveryLevel: cell.readingDemand ?? cell.deliveryLevel,
+    locale: cell.locale,
+    learnerContextDigest: learnerContextDigest ?? createHash("sha256")
+      .update(JSON.stringify({ learnerId: input.learnerId, revision: input.profileRevision, requiredAccommodations }))
+      .digest("hex"),
+    requiredAccommodations,
+    renderProfile: { reducedChoices: cell.accessPlanClass === "reduced_choices" },
+    accessClass: cell.accessPlanClass,
+    functioningLevel: cell.functioningLevel,
+    certificationId: candidate.certificationId,
+    contentModel: candidate.model,
+    contentSource: candidate.contentSource,
+    objectiveContext: servedObjectiveContextOf(cell.instructionContract, candidate.template),
+  });
+}
+
+function reserveReviewReceiptOf(gate: ServedLessonGateResult | null, template: LessonTemplate): ShellReserveReviewReceipt | null {
+  const telemetry = gate?.telemetry;
+  if (!gate?.ok || telemetry?.verdictOutcome !== "passed" || !telemetry.verdictId) return null;
+  const lessonDigest = telemetry.lessonDigest ?? (telemetry.verdictSource === "certified"
+    ? computeLessonDigest(shellLessonForRedteamReview(template.lesson).lesson)
+    : null);
+  return lessonDigest ? {
+    lessonDigest,
+    verdictId: telemetry.verdictId,
+    source: telemetry.verdictSource === "certified" ? "certified" : "signed_review",
+  } : null;
+}
+
+function recordShellReserveRefusal(
+  input: ShellFillInput,
+  reason: string,
+  refused: number,
+  retry: boolean,
+  gate?: ServedLessonGateResult | null,
+): void {
+  recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
+  if (reason === "served_lesson_gate") recordReserveReviewRefused({ trigger: input.trigger, format: "lesson_shell" });
+  learningRouteLog.logger.info(
+    {
+      event: "lesson_reserve.fill_refused",
+      tutorSlug: input.tutorSlug,
+      trigger: input.trigger,
+      reason,
+      refused,
+      retry,
+      failedGates: gate?.ok === false ? gate.failedGates : undefined,
+      verdictSource: gate?.telemetry?.verdictSource,
+      verdictOutcome: gate?.telemetry?.verdictOutcome,
+      reviewErrorCode: gate?.telemetry?.reviewErrorCode,
+    },
+    retry ? "reserve lesson refused by a gate; asking for another draft" : "reserve lesson refused by a gate; nothing stored",
+  );
+}
+
 /**
  * Fill this learner's reserve for one tutor and ONE cell (one objective) up to
  * `input.targetLessons` (default `RESERVE_TARGET_LESSONS`, 5; the plan-aware
@@ -1174,118 +1306,179 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
   if (inflight.has(key)) return { filled: 0, refused: 0, depth: 0, skipped: "busy" };
   inflight.add(key);
   try {
-    return await withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const plan = await withReserveTenantContext(db, input.tenantId, async (tx) => {
       try {
         const release = await readDiscoveryRelease(tx, input.tenantId, input.learnerId);
-        if (release.managed && !release.active_revision_id) return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
+        if (release.managed && !release.active_revision_id) {
+          return { skipped: "discovery_hold", depth: 0 } as const;
+        }
       } catch {
-        return { filled: 0, refused: 0, depth: 0, skipped: "discovery_hold" };
+        return { skipped: "discovery_hold", depth: 0 } as const;
       }
 
       const explicitDigest = resolveShellContextDigest(input);
-      const effectiveDigest =
-        explicitDigest ?? (await currentLearnerContextDigest(tx, input.tenantId, input.learnerId));
+      const effectiveDigest = explicitDigest ?? (await currentLearnerContextDigest(tx, input.tenantId, input.learnerId));
       const dueOn = input.curriculumPin?.effectiveOn ?? null;
-      const m: ReserveMatch = {
+      const match: ReserveMatch = {
         ...shellReserveMatch(input),
         ...(effectiveDigest !== null || input.learnerContextDigest !== undefined ? { learnerContextDigest: effectiveDigest } : {}),
         ...(dueOn ? { dueOn } : {}),
       };
 
-      await _invalidateMismatched(tx, m);
-      const ready = await readyRows(tx, m);
-      const store = await readyStoreRows(tx, m);
-      // Decision D5: refill whenever this objective's ready depth drops below its share, on every trigger.
-      if (ready.length >= target) return { filled: 0, refused: 0, depth: ready.length, totalDepth: store.length, skipped: "at_target" };
+      await invalidateUnreviewedShellRows(tx, match.tenantId, match);
+      await _invalidateMismatched(tx, match);
+      const ready = await readyRows(tx, match);
+      const store = await readyStoreRows(tx, match);
+      // Refill whenever this objective's ready depth drops below its share.
+      if (ready.length >= target) {
+        return { depth: ready.length, totalDepth: store.length, skipped: "at_target" } as const;
+      }
 
-      // Days already taken by ANY ready row of this learner and tutor (the
-      // other objective's too), so the next objective's lessons sit on later
-      // school days than the current one's and expire later.
-      const taken = new Set([...store.map((r) => r.planDay), ...ready.map((r) => r.planDay)]);
+      // The next objective uses later school days. A fill ahead starts on its due day.
+      const taken = new Set(store.map((r) => r.planDay));
       const need = target - ready.length;
-      // A fill ahead (CC9) plans from its due day, so its rows expire counting from then.
-      const days = (await upcomingSchoolDays(tx, input.learnerId, Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + need) * 2) + (dueOn ? 10 : 0), input.now)).filter(
-        (d) => !taken.has(d) && (!dueOn || d >= dueOn),
-      );
-      const planDays = days.slice(0, need);
-      if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, totalDepth: store.length, skipped: "no_school_days" };
+      const days = await upcomingSchoolDays(tx, input.learnerId, Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + need) * 2) + (dueOn ? 10 : 0), input.now);
+      const planDays = days.filter((d) => !taken.has(d) && (!dueOn || d >= dueOn)).slice(0, need);
+      if (planDays.length === 0) {
+        return { depth: ready.length, totalDepth: store.length, skipped: "no_school_days" } as const;
+      }
+      return { match, effectiveDigest, planDays };
+    });
+    if (plan.skipped) return { filled: 0, refused: 0, ...plan };
 
-      let filled = 0;
-      let refused = 0;
-      const generate = deps.generate ?? platformCostGenerate;
-
-      for (let idx = 0; idx < planDays.length; idx += 1) {
-        const planDay = planDays[idx]!;
-        if (decision.state === "authored_only") {
-          const candidate = deps.materializeAuthored
-            ? await deps.materializeAuthored({ planDay, index: idx, cell: input.cell, learnerContextDigest: effectiveDigest })
-            : await defaultMaterializeAuthoredSlot(tx, input, { planDay, index: idx, learnerContextDigest: effectiveDigest });
-          const validated = candidate
-            ? (validateGeneratedTemplate(candidate.template, input.cell) ?? validateAuthoredReserveTemplate(candidate.template, input.cell))
-            : null;
-          if (!candidate || !validated) {
-            refused += 1;
-            recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
-            learningRouteLog.logger.info(
-              { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: "authored_only" },
-              "authored reserve lesson refused by validation gate; nothing stored",
-            );
-            break;
-          }
-          const depthNow = (await readyRows(tx, m)).length;
-          if (depthNow >= target) break;
-          await tx.insert(lessonReserveItems).values({
-            tenantId: input.tenantId,
-            learnerId: input.learnerId,
-            tutorSlug: input.tutorSlug,
-            subject: input.subject,
-            format: "lesson_shell",
-            skillCode: input.cell.skillCode,
-            objectiveId: m.objectiveId,
-            gradeTarget: m.gradeTarget,
-            rubricVersion: m.rubricVersion,
-            profileRevision: m.profileRevision,
-            learnerContextDigest: effectiveDigest,
-            planDay,
-            generationId: candidate.generationId,
-            contentHash: candidate.contentHash ?? lessonContentHash(validated),
-            promptVersion: m.promptVersion,
-            modelPolicyVersion: m.modelPolicyVersion,
-            safetyPolicyVersion: m.safetyPolicyVersion,
-            groundingKey: m.groundingKey,
-            qualityGateResult: {
-              source: candidate.source,
-              servingMode: "authored_only",
-              ...(candidate.qualityGateResult ?? {}),
-              ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
-            },
-            safetyGateResult: candidate.safetyGateResult ?? { passed: true, source: candidate.source },
-            groundingReceipt: candidate.groundingReceipt ?? { hardFailure: false, source: candidate.source },
-            activityPlan: { deliveryLevel: input.cell.deliveryLevel },
-            script: validated,
-            model: candidate.model ?? null,
-            metering: { attribution: "platform", trigger: input.trigger, servingMode: "authored_only", source: candidate.source },
-            expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
-          });
-          filled += 1;
-          recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
-          continue;
-        }
-
-        const outcome = await resolveLeveledTemplate(reserveScriptStore(tx), input.cell, learningRouteLog.logger, generate);
-        if (outcome.outcome !== "generated") {
-          // A failed gate (or an unreachable model) stores nothing.
-          refused += 1;
-          recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
-          learningRouteLog.logger.info(
-            { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, reason: outcome.reason },
-            "reserve lesson generation refused by a gate; nothing stored",
-          );
+    const { match, effectiveDigest, planDays } = plan;
+    const reviewRequired = unifiedEnvelopeGatesEnabled();
+    const generate = deps.generate ?? platformCostGenerate;
+    let filled = 0;
+    let refused = 0;
+    const refuseDraft = (reason: string, canChange: boolean, gate?: ServedLessonGateResult | null): boolean => {
+      refused += 1;
+      const retry = canChange && refused < RESERVE_FILL_MAX_REFUSALS;
+      recordShellReserveRefusal(input, reason, refused, retry, gate);
+      return retry;
+    };
+    // A refused draft leaves its school day available for the next draft.
+    for (let index = 0; index < planDays.length; ) {
+      const planDay = planDays[index]!;
+      // The resolver supplies the normalized script and its generation inputs
+      // here. Persist them with the reserve row after the independent review.
+      const pendingScript: { cell?: LeveledCell; row?: Parameters<ScriptStore["save"]>[1] } = {};
+      let candidate: {
+        template: LessonTemplate;
+        generationId: string;
+        contentHash: string;
+        model?: string | null;
+        certificationId?: string | null;
+        contentSource: string;
+        qualityGateResult?: Record<string, unknown> | null;
+        safetyGateResult?: Record<string, unknown> | null;
+        groundingReceipt?: Record<string, unknown> | null;
+        activityPlan?: Record<string, unknown>;
+        metering: Record<string, unknown>;
+      };
+      let generated: ShellReserveReviewCandidate | null = null;
+      if (decision.state === "authored_only") {
+        const slot = { planDay, index, cell: input.cell, learnerContextDigest: effectiveDigest };
+        const authored = deps.materializeAuthored
+          ? await deps.materializeAuthored(slot)
+          : await withReserveTenantContext(db, input.tenantId, (tx) => defaultMaterializeAuthoredSlot(tx, input, slot));
+        const template = authored
+          ? (validateGeneratedTemplate(authored.template, input.cell) ?? validateAuthoredReserveTemplate(authored.template, input.cell))
+          : null;
+        if (!authored || !template) {
+          refuseDraft("authored_template_invalid", false);
           break;
         }
-        // Re-check against a concurrent fill (another replica) before storing.
-        const depthNow = (await readyRows(tx, m)).length;
-        if (depthNow >= target) break;
+        candidate = {
+          template,
+          generationId: authored.generationId,
+          contentHash: authored.contentHash ?? lessonContentHash(template),
+          model: authored.model,
+          certificationId: authored.certificationId,
+          contentSource: authored.source === "certified_variant" ? "authored_variant" : "authored",
+          qualityGateResult: { source: authored.source, servingMode: "authored_only", ...authored.qualityGateResult },
+          safetyGateResult: authored.safetyGateResult ?? { passed: true, source: authored.source },
+          groundingReceipt: authored.groundingReceipt ?? { hardFailure: false, source: authored.source },
+          metering: { attribution: "platform", trigger: input.trigger, servingMode: "authored_only", source: authored.source },
+        };
+      } else {
+        const outcome = await resolveLeveledTemplate({
+          async loadActive() { return null; },
+          async save(cell, row) {
+            pendingScript.cell = cell;
+            pendingScript.row = row;
+            return { id: randomUUID() };
+          },
+        }, input.cell, learningRouteLog.logger, generate);
+        if (outcome.outcome !== "generated") {
+          if (!refuseDraft(outcome.reason, !TERMINAL_FILL_GENERATION_REASONS.has(outcome.reason))) break;
+          continue;
+        }
+        generated = outcome;
+        candidate = {
+          template: outcome.template,
+          generationId: outcome.scriptId,
+          contentHash: outcome.contentHash,
+          model: outcome.model,
+          contentSource: "generated",
+          qualityGateResult: {
+            ...outcome.qualityGateResult,
+            ...(outcome.servingReceipt.generation ? { serving: outcome.servingReceipt.generation } : {}),
+            gateReceipts: {
+              readability: { passed: true },
+              grounding: { passed: !outcome.groundingReceipt.hardFailure },
+              safety: { passed: true },
+              accommodations: { passed: true },
+              allPassed: true,
+              learnerContextDigest: effectiveDigest,
+            },
+          },
+          safetyGateResult: outcome.safetyGateResult,
+          groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,
+          activityPlan: { ...outcome.activityPlan },
+          metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state },
+        };
+      }
+
+      let review: ShellReserveReviewReceipt | null = null;
+      if (reviewRequired) {
+        const gate = generated && input.reviewCandidate
+          ? await input.reviewCandidate(generated)
+          : await reviewShellReserveTemplate(db, input, candidate, effectiveDigest);
+        review = reserveReviewReceiptOf(gate, candidate.template);
+        if (!review) {
+          const canChange = generated !== null && gate?.ok === false && !classifyServedGateFailure({
+            failedGates: gate.failedGates,
+            telemetry: gate.telemetry ?? null,
+          }).reviewNotDecided;
+          if (!refuseDraft("served_lesson_gate", canChange, gate)) break;
+          continue;
+        }
+      }
+
+      const stored = await withReserveTenantContext(db, input.tenantId, async (tx) => {
+        // Serialize the short write transaction across replicas, for both
+        // objectives: one ready row per school day for this learner and tutor.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
+        if ((await readyRows(tx, match)).length >= target) return "at_target";
+        if ((await readyStoreRows(tx, match)).some((row) => row.planDay === planDay)) return "day_taken";
+        if (review?.source === "signed_review") {
+          // A concurrent gate can win the verdict-cache write for this digest.
+          // Stock only when the actual cached verdict is the one that passed.
+          const [cached] = await tx.select({ verdictId: redteamReviewVerdicts.verdictId })
+            .from(redteamReviewVerdicts)
+            .where(and(
+              eq(redteamReviewVerdicts.tenantId, input.tenantId),
+              eq(redteamReviewVerdicts.lessonDigest, review.lessonDigest),
+              eq(redteamReviewVerdicts.verdictId, review.verdictId),
+              eq(redteamReviewVerdicts.outcome, "passed"),
+            ))
+            .limit(1);
+          if (!cached) return "review_cache_changed";
+        }
+        const generationId = pendingScript.cell && pendingScript.row
+          ? (await reserveScriptStore(tx).save(pendingScript.cell, pendingScript.row)).id
+          : candidate.generationId;
         await tx.insert(lessonReserveItems).values({
           tenantId: input.tenantId,
           learnerId: input.learnerId,
@@ -1293,68 +1486,69 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           subject: input.subject,
           format: "lesson_shell",
           skillCode: input.cell.skillCode,
-          objectiveId: m.objectiveId,
-          gradeTarget: m.gradeTarget,
-          rubricVersion: m.rubricVersion,
-          profileRevision: m.profileRevision,
+          objectiveId: match.objectiveId,
+          gradeTarget: match.gradeTarget,
+          rubricVersion: match.rubricVersion,
+          profileRevision: match.profileRevision,
           learnerContextDigest: effectiveDigest,
           planDay,
-          generationId: outcome.scriptId,
-          contentHash: outcome.contentHash,
-          promptVersion: m.promptVersion,
-          modelPolicyVersion: m.modelPolicyVersion,
-          safetyPolicyVersion: m.safetyPolicyVersion,
-          groundingKey: m.groundingKey,
+          generationId,
+          contentHash: candidate.contentHash,
+          promptVersion: match.promptVersion,
+          modelPolicyVersion: match.modelPolicyVersion,
+          safetyPolicyVersion: match.safetyPolicyVersion,
+          groundingKey: match.groundingKey,
           qualityGateResult: {
-            ...(outcome.qualityGateResult ?? {}),
-            ...(outcome.servingReceipt.generation ? { serving: outcome.servingReceipt.generation } : {}),
-            gateReceipts: {
-              readability: { passed: true },
-              grounding: { passed: !(outcome.groundingReceipt as { hardFailure?: boolean } | null)?.hardFailure },
-              safety: { passed: true },
-              accommodations: { passed: true },
-              allPassed: true,
-              learnerContextDigest: effectiveDigest,
-            },
+            ...candidate.qualityGateResult,
+            [RESERVE_REVIEW_KEY]: review,
             ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
           },
-          safetyGateResult: outcome.safetyGateResult,
-          groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,
-          activityPlan: { ...outcome.activityPlan, deliveryLevel: input.cell.deliveryLevel },
-          script: outcome.template,
-          model: outcome.model,
-          metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state },
+          safetyGateResult: candidate.safetyGateResult,
+          groundingReceipt: candidate.groundingReceipt,
+          activityPlan: { ...candidate.activityPlan, deliveryLevel: input.cell.deliveryLevel },
+          script: candidate.template,
+          model: candidate.model ?? null,
+          metering: candidate.metering,
           expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
         });
+        return "stored";
+      });
+      if (stored === "at_target") break;
+      if (stored === "stored") {
         filled += 1;
         recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
+      } else if (stored === "review_cache_changed") {
+        if (!refuseDraft(stored, true)) break;
+        continue;
       }
+      index += 1;
+    }
 
-      const finalDepth = ready.length + filled;
-      // The alert judges the whole store (current and next objective), as the hub and the sweep's metrics do.
-      const totalDepth = store.length + filled;
-      learningRouteLog.logger.info(
-        { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: decision.state, filled, refused, depth: finalDepth, totalDepth, target },
-        "reserve lessons filled",
+    const { depth, totalDepth } = await withReserveTenantContext(db, input.tenantId, async (tx) => ({
+      depth: (await readyRows(tx, match)).length,
+      totalDepth: (await readyStoreRows(tx, match)).length,
+    }));
+    learningRouteLog.logger.info(
+      { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: decision.state, filled, refused, depth, totalDepth, target },
+      "reserve lessons filled",
+    );
+    if (totalDepth < RESERVE_MIN_LESSONS) {
+      notifyLowDepthAlert(
+        {
+          event: "reserve_depth_below_minimum",
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          tutorSlug: input.tutorSlug,
+          subject: input.subject,
+          readyLessons: totalDepth,
+          minLessons: RESERVE_MIN_LESSONS,
+          targetLessons: RESERVE_TARGET_LESSONS,
+          observedAt: new Date().toISOString(),
+        },
+        deps.onLowDepthAlert,
       );
-      if (totalDepth < RESERVE_MIN_LESSONS) {
-        notifyLowDepthAlert(
-          {
-            event: "reserve_depth_below_minimum",
-            tenantId: input.tenantId,
-            learnerId: input.learnerId,
-            tutorSlug: input.tutorSlug,
-            subject: input.subject,
-            readyLessons: totalDepth,
-            minLessons: RESERVE_MIN_LESSONS,
-            targetLessons: RESERVE_TARGET_LESSONS,
-            observedAt: new Date().toISOString(),
-          },
-          deps.onLowDepthAlert,
-        );
-      }
-      return { filled, refused, depth: finalDepth, totalDepth };
-    });
+    }
+    return { filled, refused, depth, totalDepth };
   } finally {
     inflight.delete(key);
   }
@@ -1683,6 +1877,7 @@ export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promis
       expired += rowsOf(
         await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'expired' WHERE r.state = 'ready' AND r.expires_at <= now() ${tenant} RETURNING r.id`),
       ).length;
+      add(await invalidateUnreviewedShellRows(tx, tenantId));
 
       const invalidate = async (reason: ReserveInvalidationReason, where: ReturnType<typeof sql>) => {
         const rows = rowsOf(

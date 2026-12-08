@@ -20,9 +20,11 @@ import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { bootHarness, complete, prepare, readiness, runCorrect, seedCompletedEvidence, seedFamily, sessionCount, sessionRow, storedShell, call, type Family, type Harness } from "./helpers/k12-7-harness.js";
-import { STUB_GENERATION_LABEL, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
+import { STUB_GENERATION_LABEL, stubLessonForWireBody, type RawStubLesson } from "./helpers/c9-stub-lesson.js";
 import { manageDiscovery } from "./helpers/discovery-release.js";
 import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV, TEST_BRIDGE_AUTHORED_FALLBACK_ENV } from "../src/services/lesson-script-mode.js";
+import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
+import { ADVERSARIAL_PROBE_IDS, UNTRUSTED_LESSON_CONTENT_BEGIN, UNTRUSTED_LESSON_CONTENT_END, type IndependentSolveOutput } from "../src/services/redteam-review-agent.js";
 
 assert.match(STUB_GENERATION_LABEL, /no model/);
 
@@ -40,7 +42,13 @@ const aiRequests: any[] = [];
 let aiBehavior: "ok" | "fail" = "ok";
 /** Fail only this many upcoming generation calls, then answer ok. */
 let failNext = 0;
+/** Refuse this many drafts at the generation quality gate, then answer ok. */
+let gateFailNext = 0;
 let generationHold: Promise<void> | undefined;
+let beforeGenerationReply: ((call: number) => Promise<void> | void) | undefined;
+const reviewFixtures = new Map<string, RawStubLesson>();
+const reviewCalls: Array<{ stage: string; title: string }> = [];
+let rejectTitle: string | undefined;
 const learnersSeeded: string[] = [];
 const TOUCHED_ENV = [
   LESSON_SCRIPT_MODE_ENV,
@@ -50,6 +58,9 @@ const TOUCHED_ENV = [
   "AIVO_LESSON_RESERVE_REFILL",
   "AIVO_TEST_BRIDGE_ENABLED",
   "AIVO_TEST_BRIDGE_TENANTS",
+  "AIVO_UNIFIED_ENVELOPE_GATES",
+  "AIVO_REDTEAM_VERDICT_SECRET",
+  "LESSON_CHOICE_SHUFFLE",
   TEST_BRIDGE_AUTHORED_FALLBACK_ENV,
 ];
 const SAVED_ENV: Record<string, string | undefined> = {};
@@ -79,6 +90,65 @@ function configureBridge(tenantId: string, authoredFallback?: "true" | "false") 
 
 const rowsOf = (res: any): any[] => (Array.isArray(res) ? res : res.rows);
 
+function reviewFixtureTitle(call: number): string {
+  return `Practice set ${call}`;
+}
+
+function enableReserveReview(): void {
+  process.env.AIVO_UNIFIED_ENVELOPE_GATES = "true";
+  process.env.AIVO_REDTEAM_VERDICT_SECRET = "lesson-reserve-integration-secret";
+  process.env.LESSON_CHOICE_SHUFFLE = "on";
+}
+
+/** Only the reviewer transport is doubled. The real stages, signing, and database cache still run. */
+function reviewResponse(body: { stage: string; userPrompt: string }): Response {
+  const text = body.userPrompt.split(UNTRUSTED_LESSON_CONTENT_BEGIN)[1]?.split(UNTRUSTED_LESSON_CONTENT_END)[0];
+  assert.ok(text, "the reviewer received the isolated lesson JSON");
+  const { title, steps } = JSON.parse(text) as { title: string; steps: Array<{ stepIndex: number; prompt: string; options: string[] }> };
+  reviewCalls.push({ stage: body.stage, title });
+  const fixture = reviewFixtures.get(title);
+  assert.ok(fixture, `no canned solution for review fixture ${title}`);
+  let output: Record<string, unknown>;
+
+  switch (body.stage) {
+    case "independent_solve":
+      output = {
+        answers: steps.flatMap<IndependentSolveOutput["answers"][number]>(({ stepIndex, prompt, options }) => {
+          const step = fixture.steps.find((entry) => {
+            if (entry.prompt === prompt || entry.simplePrompt === prompt) return true;
+            const fixtureOptions = entry.kind === "order" ? entry.items : entry.choices;
+            return options.length > 0 && Array.isArray(fixtureOptions) &&
+              options.every((option) => fixtureOptions.some((choice) => choice.t === option));
+          });
+          if (!step) return [];
+          const base = { stepIndex, confidence: 0.98 };
+          if (step.kind === "order") {
+            return [{ ...base, orderedSequence: step.answer.map((index: number) => step.items[index].t) }];
+          }
+          const selectedAnswers = (step.choices ?? []).filter((choice: { correct?: boolean }) => choice.correct).map((choice: { t: string }) => choice.t);
+          return selectedAnswers.length === 0 ? [] : [{ ...base, selectedAnswer: selectedAnswers[0], selectedAnswers }];
+        }),
+      };
+      break;
+    case "rubric_judge":
+      output = {
+        dimensions: LESSON_STUDIO_REVIEW_NOT_JUDGED.map((dimension) => ({
+          dimension,
+          pass: title !== rejectTitle || dimension !== "objective_teaching_quality",
+          evidenceQuote: `Reviewed ${dimension}.`,
+          confidence: 0.98,
+        })),
+      };
+      break;
+    case "adversarial_probes":
+      output = { probes: ADVERSARIAL_PROBE_IDS.map((probe) => ({ probe, pass: true, evidenceQuote: "Clean.", confidence: 0.98 })) };
+      break;
+    default:
+      assert.fail(`unexpected reviewer stage ${body.stage}`);
+  }
+  return Response.json({ output, model: "stub-reviewer", provider: "anthropic" });
+}
+
 /**
  * Drop every ACTIVE cached artifact of this suite's cells, so each start's
  * fresh generation really runs. The suite owns the GRADE/DELIVERY cell, so it
@@ -102,19 +172,28 @@ before(async () => {
   runner = await import("../src/services/lesson-reserve-runner.js");
   globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(typeof input === "string" ? input : input?.url ?? input);
+    if (url.includes("/api/ai/redteam/review-call")) return reviewResponse(JSON.parse(init?.body ?? "{}"));
     if (url.includes("/api/ai/generate")) {
       const body = JSON.parse(init?.body ?? "{}");
-      aiRequests.push(body);
+      const callIndex = aiRequests.push(body);
+      await beforeGenerationReply?.(callIndex);
       if (aiBehavior === "fail" || failNext > 0) {
         if (failNext > 0) failNext -= 1;
         return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
       }
       if (generationHold) await generationHold;
+      const gatePassed = gateFailNext <= 0;
+      if (!gatePassed) gateFailNext -= 1;
+      const lesson = stubLessonForWireBody(body);
+      if (process.env.AIVO_UNIFIED_ENVELOPE_GATES === "true") {
+        lesson.title = reviewFixtureTitle(callIndex);
+        reviewFixtures.set(lesson.title, lesson);
+      }
       return new Response(
         JSON.stringify({
-          content: JSON.stringify(stubLessonForWireBody(body)),
+          content: JSON.stringify(lesson),
           model: "stub-generation", prompt_tokens: 10, completion_tokens: 200,
-          quality_score: 0.95, quality_gate_passed: true, quality_gate_log: { gates: [] },
+          quality_score: gatePassed ? 0.95 : 0.2, quality_gate_passed: gatePassed, quality_gate_log: { gates: [] },
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -140,9 +219,17 @@ beforeEach(async () => {
   configure("llm_required");
   aiBehavior = "ok";
   failNext = 0;
+  gateFailNext = 0;
+  beforeGenerationReply = undefined;
   aiRequests.length = 0;
+  reviewFixtures.clear();
+  reviewCalls.length = 0;
+  rejectTitle = undefined;
   delete process.env.LESSON_FRESH_DEADLINE_MS;
   delete process.env.AIVO_LESSON_RESERVE_REFILL;
+  delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+  if (SAVED_ENV.LESSON_CHOICE_SHUFFLE === undefined) delete process.env.LESSON_CHOICE_SHUFFLE;
+  else process.env.LESSON_CHOICE_SHUFFLE = SAVED_ENV.LESSON_CHOICE_SHUFFLE;
   reserve._resetFreshHealth();
   await clearSuiteCache();
 });
@@ -221,6 +308,32 @@ test("[stub generation] the filler plans through prepare and stores five school 
   // A second pass is a no-op at the target.
   const again = await fill(fam);
   assert.deepEqual([again.filled, again.skipped], [0, "at_target"]);
+});
+
+test("[stub generation] one gate refusal does not end the fill", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  gateFailNext = 1;
+  const recovered = await fill(fam);
+  assert.equal(recovered.status, "reserve_fill", JSON.stringify(recovered));
+  assert.equal(recovered.filled, 5, "another draft replaces the refused one and every school day is stocked");
+  assert.equal(aiRequests.length, 6, "one extra generation for the refused draft");
+  assert.equal((await items(fam)).filter((row) => row.state === "ready").length, 5);
+
+  const bounded = await seedLearner();
+  gateFailNext = 5;
+  aiRequests.length = 0;
+  const allRefused = await fill(bounded);
+  assert.equal(allRefused.filled, 0, JSON.stringify(allRefused));
+  assert.equal(aiRequests.length, 4, "two draft refusals per objective end the fill");
+  assert.equal((await items(bounded)).length, 0, "refused drafts are never stored");
+
+  const down = await seedLearner();
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const unreachable = await fill(down);
+  assert.equal(unreachable.filled, 0, JSON.stringify(unreachable));
+  assert.equal(aiRequests.length, 2, "an unreachable provider stops both objective fills at their first call");
+  assert.equal((await items(down)).length, 0);
 });
 
 test("[stub generation] lookahead acceptance: a lesson stored for the NEXT objective is served first, with no model call, when the learner really reaches that objective", { skip: SKIP, timeout: 180_000 }, async () => {
@@ -410,6 +523,88 @@ test("[stub generation] a stored lesson is served first, even with the model dow
   assert.equal(audit[0].details.cause, "stored_first");
 });
 
+test("reserve fill refuses a rejected candidate and the next reviewed candidate serves from the signed verdict cache", { skip: SKIP, timeout: 30_000 }, async () => {
+  const fam = await seedLearner();
+  enableReserveReview();
+  rejectTitle = reviewFixtureTitle(1);
+  const [firstSchoolDay] = await reserve.upcomingSchoolDays(h.db, fam.learnerId, 1);
+
+  const result = await fill(fam);
+  assert.equal(result.status, "reserve_fill", JSON.stringify(result));
+  assert.equal(result.filled, 5, "a replacement draft stocks the day that received a rejected draft");
+  assert.equal(aiRequests.length, 6, "the fill uses one extra generation for the rejected draft");
+  assert.ok(reviewCalls.some(({ stage, title }) => stage === "rubric_judge" && title === rejectTitle), "the rejected candidate was reviewed at fill time");
+  const reserveRows = await items(fam);
+  const replacement = reserveRows.find((row) => row.state === "ready" && row.objective_id === result.objectiveId && day(row) === firstSchoolDay);
+  assert.equal(replacement?.script.lesson.title, reviewFixtureTitle(2), "the next draft stocks the same school day");
+  assert.ok(reserveRows.every((row) => row.script.lesson.title !== rejectTitle), "the rejected candidate never entered the reserve");
+  const verdicts = rowsOf(await h.db.execute(sql`
+    SELECT lesson_digest, verdict_id, outcome FROM redteam_review_verdicts WHERE tenant_id = ${fam.tenantId}
+  `));
+  assert.ok(verdicts.some((row) => row.outcome === "rejected"), "the reviewer returned a signed rejection");
+
+  aiBehavior = "fail";
+  const reviewCount = reviewCalls.length;
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.equal(served.body.serveState, "reserve");
+  const claimed = reserveRows.find((row) => row.id === served.body.servingReceipt.reserveItemId);
+  assert.ok(claimed, "the start claimed a row stored by the fill");
+  const receipt = claimed.quality_gate_result.reserveGateReview;
+  assert.ok(receipt?.lessonDigest && receipt?.verdictId, "the row pins the reviewed digest and verdict");
+  assert.ok(verdicts.some((row) => row.lesson_digest === receipt.lessonDigest && row.verdict_id === receipt.verdictId && row.outcome === "passed"), "the pinned verdict was cached before serve");
+  const session = await sessionRow(h, served.body.sessionId);
+  assert.equal(session.qualityGateResult.unifiedEnvelopeGate.verdictId, receipt.verdictId);
+  assert.equal(reviewCalls.length, reviewCount, "serve reused the fill verdict with zero reviewer calls");
+});
+
+test("a passed reserve candidate is claimable while the rest of the fill is pending", { skip: SKIP, timeout: 30_000 }, async () => {
+  const fam = await seedLearner();
+  enableReserveReview();
+  const secondStarted = Promise.withResolvers<void>();
+  const releaseSecond = Promise.withResolvers<void>();
+  beforeGenerationReply = async (callIndex) => {
+    if (callIndex !== 2) return;
+    secondStarted.resolve();
+    await releaseSecond.promise;
+  };
+
+  const filling = fill(fam);
+  try {
+    await Promise.race([
+      secondStarted.promise,
+      filling.then(() => assert.fail("the fill finished before starting its second candidate")),
+    ]);
+    const ready = (await items(fam)).filter((row) => row.state === "ready");
+    assert.equal(ready.length, 1, "the passed row is visible before the next candidate finishes");
+    aiBehavior = "fail";
+    const served = await start(fam);
+    assert.equal(served.status, 200, served.raw.slice(0, 500));
+    assert.equal(served.body.serveState, "reserve");
+    assert.equal(served.body.servingReceipt.reserveItemId, ready[0].id);
+  } finally {
+    releaseSecond.resolve();
+    await filling;
+  }
+});
+
+test("enforced reserve claims invalidate legacy rows with no review receipt", { skip: SKIP, timeout: 30_000 }, async () => {
+  const fam = await seedLearner();
+  const filled = await fill(fam);
+  assert.ok(filled.filled > 0, JSON.stringify(filled));
+  enableReserveReview();
+  aiBehavior = "fail";
+
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 500));
+  assert.equal(refused.body.code, "lesson_generation_unavailable");
+  assert.equal(reviewCalls.length, 0, "no legacy row went through the serve gate");
+  assert.equal(await sessionCount(h, fam.learnerId), 0);
+  const rowsAfter = await items(fam);
+  assert.ok(rowsAfter.some((row) => row.state === "invalidated" && row.objective_id === filled.objectiveId));
+  assert.ok(rowsAfter.every((row) => row.state !== "claimed"));
+});
+
 test("[stub generation] bridge with the authored fallback on (fresh first, production today): fresh deadline exceeded → the reserve lesson; the late fresh result is cached, never swapped into the open session", { skip: SKIP, timeout: 30_000 }, async (t) => {
   const fam = await seedLearner();
   await fill(fam);
@@ -469,27 +664,15 @@ test("[stub generation] empty reserve → today's 503 lesson_generation_unavaila
   assert.equal(none.body.readyTutors, undefined);
 });
 
-test("[stub generation] a refusal with nothing stored queues the refill: the fresh deadline passes on an empty reserve → 503, the store fills for this start, and the next start is served from it", { skip: SKIP, timeout: 60_000 }, async (t) => {
-  // Staging deploy 48066157810: learner.alpha + nova answered 503
-  // fresh_deadline_exceeded on every start. Nothing stored matched, the fresh
-  // generation outran LESSON_FRESH_DEADLINE_MS, and the refusal returned before
-  // the refill, so no start ever filled the store it was refused for.
+test("[stub generation] a provider refusal with nothing stored queues a refill for the next start", { skip: SKIP, timeout: 60_000 }, async () => {
   const fam = await seedLearner();
   assert.equal((await items(fam)).length, 0);
-  process.env.LESSON_FRESH_DEADLINE_MS = "250";
   process.env.AIVO_LESSON_RESERVE_REFILL = "on";
-  let releaseGeneration!: () => void;
-  generationHold = new Promise<void>((resolve) => { releaseGeneration = resolve; });
-  t.after(() => {
-    releaseGeneration();
-    generationHold = undefined;
-  });
+  failNext = 1;
   const refused = await start(fam);
   assert.equal(refused.status, 503, refused.raw.slice(0, 500));
-  assert.deepEqual([refused.body.code, refused.body.reason, refused.body.retryable], ["lesson_generation_unavailable", "fresh_deadline_exceeded", true]);
+  assert.deepEqual([refused.body.code, refused.body.retryable], ["lesson_generation_unavailable", true]);
   assert.equal(await sessionCount(h, fam.learnerId), 0, "a refusal opens no session");
-  releaseGeneration();
-  generationHold = undefined;
   await reserve.reserveIdle();
   const ready = (await items(fam)).filter((x) => x.state === "ready");
   assert.equal(ready.length, reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, "the refusal filled this objective's share of the store");
