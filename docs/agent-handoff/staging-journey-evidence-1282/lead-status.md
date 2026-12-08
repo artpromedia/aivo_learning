@@ -51,6 +51,30 @@ Open risks carried to the pull request:
 - An account with an enrolled authenticator whose session has no second-factor verification is released on a `complete` answer (`user.totpEnabled` branch). If identity-svc then refuses, the form shows the service banner and a retry. It does not loop silently, but the retry cannot succeed without a new sign-in.
 - The nine non-English strings for `auth.mfa.enrollmentUnavailable` and `auth.mfa.reverificationRequired` are unreviewed machine translation.
 
+## Intake: branch `ccr-ecadec0d-o88v9d`, 2026-12-08
+
+A separate session worked the same run on its own branch (head `783c4cb0`, three commits, no pull request). The owner asked for it to be pulled in. It is based on `748307f1`, so I cherry-picked with `-x` and did not merge the branch.
+
+| Commit | Decision | Reason |
+|---|---|---|
+| `783c4cb0` reserve fill keeps going after one gate refusal | Verified, then handed to Codex | Cherry-picked as `6c2f13ca`: `lesson-reserve.integration.test.ts` 28 pass against a local Postgres and learning-svc typechecks. While I was verifying it, Codex pushed four commits that restructure the same function, and the two conflict in `lesson-reserve.ts` and its test. That file is in Codex's lane and under active change, so I reverted my cherry-pick and asked Codex to carry the behaviour in their structure, with `783c4cb0` as the reference. |
+| `625c8d82` J10 helper answers Clerk's re-verification dialog | Taken as `7d48a9be`, combined with Antigravity's A-7 diagnostics | It carries the one piece of evidence nobody else had: the J10 trace. Clerk opened its own "Verification required" dialog and asked for an email code before creating the authenticator factor. |
+| `01442809` collaboration spec rewrite | Not taken | Superseded by Devin's spec, which already follows the v2 card, records D1 as decided (no masking) and uses the L7 recipient. |
+
+Consequence for Antigravity's A-4. A-4 called `createTOTP` and `verifyTOTP` outside `useReverification`, so Clerk's request became an in-form refusal telling the adult to sign in again. The trace shows Clerk makes that request on a session that has just signed in, so J10 would have failed at that banner and a real staff member would have had no way forward. Commit `61be5014` puts the two calls back under `useReverification`. Each network attempt keeps its 10 s bound; the time spent in Clerk's dialog is unbounded. A cancelled dialog still lands on the in-form banner. A-1, A-2, A-3 for the other calls, A-5, A-6 and A-7 stand. My brief to Antigravity listed the out-of-form prompt as a defect; the trace shows it was the working path and the journey helper was what missed it.
+
+Checked by the lead after these three commits: `vitest run src/components/auth/clerk` 159 pass; `node --test e2e/utils/*.test.ts` 122 pass; `pnpm --dir e2e typecheck` with a 4 GB heap exits 0; ESLint clean on the changed component.
+
+Corrections to earlier lead statements:
+
+- The flag flip. `AIVO_AUTH_ENTRY_V2` was turned on by `e3547fd9` (authored 2026-12-05, titled as the owner's decision), not by `4a1ff0a7`. My clone was shallow and ended at `4a1ff0a7`. README and LEAD-INTEGRATION are corrected.
+- D4. The trace has now been read by the other session, so nothing needs sending.
+- D2. That session reports the trace reaching the authenticator step, which suggests authenticator-app multi-factor is already enabled on the staging Clerk instance. I have not seen the trace myself. The owner check in the dashboard stays on the list.
+
+Not taken from that session's notes: its D1 view (mask the address) is the option the owner already declined. Its observation that an unknown token still falls through to the legacy review path, and so is distinguishable from the other dead states, is not verified by me and is carried as a risk against D1's second limit.
+
+Revised J10 prediction: sign-in, `mfa_required`, "Confirm it's you", Continue, Clerk's dialog asks for an email code, the helper types the test code, the setup key appears, enrolment, challenge, 200. If the dialog's heading or code field differs from what the helper expects, the helper fails within 10 s naming the re-verification stage.
+
 ## Decisions added
 
 | ID | Decision | Status |

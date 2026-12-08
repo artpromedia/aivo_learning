@@ -70,6 +70,6 @@ After merge, read run results against those predictions. A journey that fails in
 
 ## 5. Process fixes so this stops recurring
 
-1. **Flag changes carry their journeys.** Add a CI check that fails a pull request which changes a value in `infra/k8s/**/feature-flags-configmap.yaml` or `infra/helm/**/values-staging-*.yaml` unless the change is named in the PR title or body under a fixed heading. Commit `4a1ff0a7` turned account entry v2 on under an unrelated message.
+1. **Flag changes carry their journeys.** Add a CI check that fails a pull request which changes a value in `infra/k8s/**/feature-flags-configmap.yaml` or `infra/helm/**/values-staging-*.yaml` unless the change is named in the PR title or body under a fixed heading. Commit `e3547fd9` turned account entry v2 on with an accurate title, but no check tied the flag change to the staging journeys that depended on the old value.
 2. **A pre-merge run of the staging specs.** Today the staging projects run only after deploy from `main`. Propose to the owner a manually dispatched workflow that runs the fixture and Clerk lanes against staging from a pull request's test checkout while staging still serves the previous build, for spec-only changes. It needs the fixture lease the lanes already use. This is a proposal for a human decision, not something to build in this pull request.
 3. **Failure-time diagnostics.** Devin's D-4 and Antigravity's A-7 make the next failure name its own cause from the job log, without the artifact.

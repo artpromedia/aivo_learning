@@ -81,3 +81,17 @@ Confirm the package names from each `package.json` before running. Report counts
 ## What a correct fix predicts on staging
 
 The Focus `beforeAll` prepare for `learner.alpha`/`nova` answers `ready`, either from a reviewed reserve row (`verdictSource` cache hit) or after a `202 preparing` reconcile. `fresh_deadline_exceeded` no longer appears when the reserve is empty. If the next run still shows `lesson_gate_failed` with `verdict=rejected(fresh_review)`, C1 or C3 is incomplete.
+
+## Update 2026-12-08: one more filler behaviour to carry
+
+A separate session fixed one thing in the filler on branch `ccr-ecadec0d-o88v9d`, commit `783c4cb0`. It conflicts with your commits in `lesson-reserve.ts` and its test, so it is not on the integration branch. Read it with `git fetch origin ccr-ecadec0d-o88v9d && git show 783c4cb0`, then carry the behaviour in your own structure:
+
+- After a refusal that another draft could change (quality, grounding, schema, a cached rejected row, and now your fill-time review), the filler asks for another draft of the same school day instead of ending the fill.
+- The fill tolerates a small fixed number of refusals (that commit uses 2) and then stops.
+- It stops at once on a reason no draft can change: `flag_off`, `required_sources_missing`, `ai_unreachable`.
+- A refused draft is never stored, each refusal is counted by the existing metric, and the log line says whether another draft is asked for.
+- Its test is "one gate refusal does not end the fill" in `lesson-reserve.integration.test.ts`. Port it.
+
+If your commits already do this, say so in your report with the test that proves it.
+
+What run 1282 showed for JE-1, from that session's reading of the logs: the fixture controller's converge consumed learner alpha's only stored lesson, the background refill stopped at its first gate refusal, and the Focus stage then generated fresh past `LESSON_FRESH_DEADLINE_MS`. Check this against your own reading before relying on it.

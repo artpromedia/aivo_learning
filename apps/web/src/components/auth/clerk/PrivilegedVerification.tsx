@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useSession, useUser } from "@clerk/nextjs";
+import { useSession, useUser, useReverification } from "@clerk/nextjs";
 import { isClerkAPIResponseError, isReverificationCancelledError } from "@clerk/nextjs/errors";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
@@ -165,6 +165,17 @@ export function PrivilegedVerification({
     [],
   );
 
+  // Clerk may ask the adult to confirm their sign-in before it lets them add
+  // an authenticator. Staging run 1282 (J10) shows it does: its own
+  // "Verification required" dialog opened and asked for an email code.
+  // useReverification owns that dialog and repeats the call once the adult
+  // answers it. Each network attempt is bounded; the time the adult spends in
+  // the dialog is not. A cancelled dialog lands on the in-form banner.
+  const createTotp = useReverification(async () => (user ? boundCall(user.createTOTP()) : undefined));
+  const verifyTotp = useReverification(async () =>
+    user ? boundCall(user.verifyTOTP({ code })) : undefined,
+  );
+
   const complete = async () => {
     if (!session) return;
     await boundCall(session.getToken({ skipCache: true }));
@@ -196,10 +207,7 @@ export function PrivilegedVerification({
       }
     }
     if (user.totpEnabled) throw new StepUpUnavailableError("challenge-unavailable");
-    // Call createTOTP directly instead of wrapping with useReverification: when Clerk
-    // answers session_reverification_required, useReverification opens an external modal
-    // outside this form (or hangs if none is mounted). Catch and show an in-form banner.
-    const totp = await boundCall(user.createTOTP());
+    const totp = await createTotp();
     if (!totp?.secret) throw new StepUpUnavailableError("enrollment-unavailable");
     if (mountedRef.current) {
       setSecret(totp.secret);
@@ -215,7 +223,7 @@ export function PrivilegedVerification({
     try {
       if (step === "start") await start();
       else if (step === "enroll") {
-        const verified = await boundCall(user.verifyTOTP({ code }));
+        const verified = await verifyTotp();
         if (!verified || verified.verified === false) {
           throw new StepUpCodeRejectedError("enrollment-incomplete");
         }
