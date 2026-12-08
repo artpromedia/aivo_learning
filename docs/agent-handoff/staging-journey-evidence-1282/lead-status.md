@@ -75,6 +75,33 @@ Not taken from that session's notes: its D1 view (mask the address) is the optio
 
 Revised J10 prediction: sign-in, `mfa_required`, "Confirm it's you", Continue, Clerk's dialog asks for an email code, the helper types the test code, the setup key appears, enrolment, challenge, 200. If the dialog's heading or code field differs from what the helper expects, the helper fails within 10 s naming the re-verification stage.
 
+## Intake: Codex lane (JE-1), 2026-12-08
+
+Integration head at intake: `e0125ee1`. Merged into `claude/zealous-davinci-vvobk5` as `476dede9`.
+
+Rules: held. Six commits, all with `Lane: codex`, all inside the lane (`lesson-shell.ts`, `lesson-reserve.ts`, `metrics.ts`, three learning-svc test files, the report). No pull request, no workflow run on the integration branch, no rewritten history.
+
+Checked by the lead:
+
+- learning-svc typecheck: exit 0.
+- The five affected Postgres suites (reserve, studio reserve, prepare recovery, gate fallback, reserve RLS): 63 pass, 0 fail, 0 skipped, against a local PostgreSQL 16. Same count as the report.
+- Full learning-svc suite through `tests/run-tests.sh`: 2,283 results, 2,265 pass, 17 skipped, 1 fail. The one failure was `problem-session-ledger-service-auth.test.ts`, which could not load `@aivo/audit-svc` because that service was not built in my session. After building it the file passes 4 of 4. The lane does not touch that file or the code it tests. Codex reports the same cause on the untouched base.
+- Read the gate and recovery paths in `lesson-shell.ts`. Every candidate still passes through the served-lesson gate. Recovery after a content rejection is one further candidate (`MAX_GENERATED_GATE_ATTEMPTS = 2`), inside the existing prepare deadline, and the typed 503 still answers when both fail or the deadline ends. Review-only mode is a parameter of an in-process call and cannot be set from a request. The fill request still requires the service relationship and the internal service header.
+- Start fresh: the saved session is set to `ABANDONED` inside the transaction that publishes the replacement, guarded on its status, and `lesson_abandoned` is logged after commit.
+- Changes to existing tests match the intended behaviour change. `gate-fallback-to-authored` expects two generation calls where it expected one. The old test that an empty reserve refuses at the fresh deadline is replaced by tests that a cold start may run past it and that a stocked fresh-first start is still served at it. No skip, only, retry or timeout was added beyond the suite's existing database gate.
+- The reserve refill behaviour from `783c4cb0` is carried in `514000af` with its test ported.
+
+Not checked by the lead: the web and mobile contract runs Codex lists (the lane changes no web or mobile file), and the fail-on-base proofs. Nothing ran against staging.
+
+L1, the fixture alias that waits for a stocked reserve: not built. Codex's C5 answer is that no existing read reports reviewed, claimable depth for a learner's exact plan, so the alias needs a new internal route. With C2 merged, an empty reserve no longer causes a refusal at 8 s: the cold start runs inside the 25 s interactive budget and the 110 s hard deadline and reconciles through `202 preparing`. The alias is therefore hardening, not part of the fix. It is logged as L12 with Codex's proposed route.
+
+Open risks carried to the pull request:
+
+- The stage's generator and reviewer were test doubles locally. Whether the live reviewer accepts a staging lesson within two candidates is only shown by the next staging run. If both are rejected the Focus setup still ends on `lesson_gate_failed`, now after two attempts.
+- A cold start can now take longer than 8 s before answering. The clients already opt into `202 preparing`; the Focus spec's own wait budgets were not changed and must cover it.
+- Reserve rows stored before this change carry no review receipt. Under enforced gating the claim and fill paths invalidate them, so the first run after deploy starts with an empty reserve for those cells.
+- The offline `GET /api/learning/lesson-reserve/envelopes` read does not require a passed review for lesson-shell rows (Codex's request 2). Out of lane and not fixed; logged as L13.
+
 ## Decisions added
 
 | ID | Decision | Status |
@@ -89,3 +116,5 @@ Revised J10 prediction: sign-in, `mfa_required`, "Confirm it's you", Continue, C
 | L9 | `AccessSecurity.tsx:85-119` wraps `updateContact`, `savePassword` and `endDevice` in `useReverification` with no in-form handling and no timeout, the same pattern removed from the step-up form. Found by Antigravity, out of lane. |
 | L10 | Native review of the nine machine-translated step-up strings before general availability. |
 | L11 | Full typechecks of `@aivo/web` and `e2e` exhaust the default Node heap; they need `NODE_OPTIONS=--max-old-space-size=6144` and `4096`. `pnpm --filter @aivo/e2e typecheck` matches no project and checks nothing; use `pnpm --dir e2e typecheck`. |
+| L12 | Fixture alias for reviewed reserve depth. Needs a new internal read, proposed by Codex as `GET /api/learning/lesson-reserve/internal/ready-depth?learnerId=&tutorSlug=`, service relationship only, returning `{ readyReviewedLessons }` from persisted state. Then a controller alias for `learner.alpha` and `nova` after `session.completed_alpha`. Hardening; not needed for the JE-1 fix. |
+| L13 | `services/learning-svc/src/routes/lesson-reserve.ts:65-89,247-262,315-340`: the offline envelopes read includes lesson-shell rows without a current passed review when unified gates apply. Found by Codex, out of lane. |
