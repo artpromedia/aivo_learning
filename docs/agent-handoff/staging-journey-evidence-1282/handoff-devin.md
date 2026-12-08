@@ -33,8 +33,8 @@ For every test, keep the v1 body as it is and add the v2 body. Under v2 (`apps/w
 
 | Test (spec line) | v2 assertions |
 |---|---|
-| accepts once, reads the learner grant, rejects an ID-based replay (141) | Signed out, the link lands on the card, which names the invited address and role and offers sign-in, with no password form and no accept control. Then the server-side invariants as today: grant counts and the 409 on replay. |
-| a lost success response resolves to the accepted state (168) | Same entry assertion; the lost-response and resolved-state invariants through the same reads the v1 body uses. |
+| acceptance door closed under account entry v2 without a verified Clerk recipient, without consuming the invite; otherwise accepts once, reads the learner grant, and rejects an ID-based replay | Signed out, the link lands on the card, which names the invited address and role and offers sign-in, with no password form and no accept control. Then the server-side invariants as today: grant counts and the 409 on replay. |
+| acceptance door closed under account entry v2 without a verified Clerk recipient, without consuming the invite; otherwise a lost success response resolves to the accepted state | Same entry assertion; the lost-response and resolved-state invariants through the same reads the v1 body uses. |
 | wrong recipient cannot accept (197) | A parent with a legacy session opens the link: the card offers no accept control, and the parent's grants for that learner are unchanged (the existing `accessState` read at 209-212). Do not look for `invite-wrong-account`; it exists only in v1. |
 | interrupted sign-in does not consume the invitation (215) | Open the card, start sign-in, leave, reopen: the card still previews the same pending invitation and the fixture's state read is still PENDING. |
 | revoked invitations cannot be accepted (230) | See D-3. No accept control and no grant created (`CANCELLED`, `grantId` null). |
