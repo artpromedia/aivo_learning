@@ -1214,7 +1214,9 @@
       "useSms": "Receber um código por SMS",
       "useEmail": "Envie um código por e-mail",
       "useBackup": "Usar um código de backup",
-      "incorrect": "Esse código não conferiu. Confira e tente novamente."
+      "incorrect": "Esse código não conferiu. Confira e tente novamente.",
+      "enrollmentUnavailable": "A configuração do aplicativo autenticador em duas etapas não está disponível para esta conta no momento. Entre em contato com o administrador ou o suporte para obter ajuda.",
+      "reverificationRequired": "Seu acesso precisa de uma nova confirmação antes de configurar um aplicativo autenticador. Entre novamente e tente mais uma vez."
     },
     "start": {
       "title": "Entre no Aivo Learning",

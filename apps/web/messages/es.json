@@ -1268,7 +1268,9 @@
       "useSms": "Enviarme un código por SMS",
       "useEmail": "Envíame un código por correo",
       "useBackup": "Usar un código de respaldo",
-      "incorrect": "Ese código no coincidió. Revísalo e inténtalo de nuevo."
+      "incorrect": "Ese código no coincidió. Revísalo e inténtalo de nuevo.",
+      "enrollmentUnavailable": "La configuración de la aplicación de autenticación en dos pasos no está disponible para esta cuenta en este momento. Ponte en contacto con tu administrador o con soporte para obtener ayuda.",
+      "reverificationRequired": "Tu inicio de sesión necesita una nueva confirmación antes de configurar una aplicación de autenticación. Vuelve a iniciar sesión e inténtalo de nuevo."
     },
     "start": {
       "title": "Inicia sesión en Aivo Learning",

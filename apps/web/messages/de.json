@@ -1214,7 +1214,9 @@
       "useSms": "Stattdessen einen Code per SMS erhalten",
       "useEmail": "Code stattdessen per E-Mail senden",
       "useBackup": "Stattdessen einen Backup-Code verwenden",
-      "incorrect": "Dieser Code hat nicht gepasst. Bitte prüfen und erneut versuchen."
+      "incorrect": "Dieser Code hat nicht gepasst. Bitte prüfen und erneut versuchen.",
+      "enrollmentUnavailable": "Die Einrichtung einer Authenticator-App für die zweistufige Bestätigung ist für dieses Konto derzeit nicht verfügbar. Wenden Sie sich an Ihre Verwaltung oder den Support.",
+      "reverificationRequired": "Ihre Anmeldung muss neu bestätigt werden, bevor Sie eine Authenticator-App einrichten können. Melden Sie sich erneut an und versuchen Sie es noch einmal."
     },
     "start": {
       "title": "Bei Aivo Learning anmelden",

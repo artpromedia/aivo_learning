@@ -1472,7 +1472,9 @@
       "useSms": "Text a code to my phone instead",
       "useEmail": "Email a code to me instead",
       "useBackup": "Use a backup code instead",
-      "incorrect": "That code didn't match. Check it and try again."
+      "incorrect": "That code didn't match. Check it and try again.",
+      "enrollmentUnavailable": "Two-step authenticator setup isn't available for this account right now. Contact your administrator or support for help.",
+      "reverificationRequired": "Your sign-in needs a fresh confirmation before setting up an authenticator app. Sign in again and try once more."
     },
     "start": {
       "title": "Sign in to Aivo Learning",
