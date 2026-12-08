@@ -3769,11 +3769,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       let action: FixtureEntry["action"] = "reused";
       const mayWriteForeign = mutating && mayWrite("learner.foreign");
-      if (mayWriteForeign) {
+      // O33: sign in first; register only an account that cannot sign in
+      // (account entry v2 answers every register 410 use_family_signup).
+      let fs = await api.family.login(foreignEmail, foreignPassword).catch((err: unknown) => {
+        if (!mayWriteForeign) throw err;
+        return null;
+      });
+      if (!fs) {
         const reg = await api.family.register(foreignEmail, foreignPassword, "E2E Foreign", "PARENT");
         if (reg === "created") action = "created";
+        fs = await api.family.login(foreignEmail, foreignPassword);
       }
-      const fs = await api.family.login(foreignEmail, foreignPassword);
       const froster = await api.family.listLearners(fs);
       const fcanon = await api.family.canonicalLearnerIds(fs);
       // Counted in its OWN tenant and never merged into the primary roster —
@@ -4542,7 +4548,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
         }
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
-        await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+        // O33: an account that signs in exists, so nothing is registered.
+        // Account entry v2 answers every /api/auth/register 410
+        // use_family_signup, so registering first would fail a recipient
+        // that already exists.
+        if (!(await api.family.tokenSignIn(collabEmail, collabPassword)).ok) {
+          await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+        }
       }
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
@@ -5893,11 +5905,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      if (mutating && sel("teacher.primary") && mayWrite("teacher.primary")) {
+      // O33: sign in first; register only an account that cannot sign in
+      // (account entry v2 answers every register 410 use_family_signup).
+      let tok = await api.family.tokenSignIn(teacherEmail, teacherPassword);
+      if (!tok.ok && mutating && sel("teacher.primary") && mayWrite("teacher.primary")) {
         const reg = await api.family.register(teacherEmail, teacherPassword, "E2E Teacher", "TEACHER");
         if (reg === "created") action = "created";
+        tok = await api.family.tokenSignIn(teacherEmail, teacherPassword);
       }
-      const tok = await api.family.tokenSignIn(teacherEmail, teacherPassword);
       if (tok.ok) {
         observedRoles["teacher.primary"] = contractRoleDialect(tok.role ?? "TEACHER");
         put("teacher.primary", action, verified(`teacher sign-in ok (${tok.detail})`), {}, { role: "TEACHER" });
