@@ -8,14 +8,45 @@ import {
   safeDocumentPathname,
   type InvitationKind,
   type LeasedInvitation,
-} from "./invitation-lease";
+} from "./invitation-lease.ts";
 
 type InvitationFixtures = {
   identityInvite: LeasedInvitation;
   collaborationInvite: LeasedInvitation;
   redactedPage: Page;
 };
-type RedactedPage = Page & { registerRedactionToken(token: string): void };
+type RedactedPage = Page & { registerRedactionToken(token: string): void; attachFailureSnapshot(): Promise<void> };
+
+/** The attachment name of the page text captured when a journey fails. */
+export const FAILURE_SNAPSHOT = "page-diagnostics-at-failure";
+
+/**
+ * The page as it stood when the journey failed, token-redacted. The
+ * after-navigation page-diagnostics capture the first paint (often only the
+ * loading line, "Signing you in…"); this one is taken in teardown, after the
+ * assertion that failed, and before the invitation page is closed. A passing
+ * journey or a closed page attaches nothing. Returns whether it attached.
+ */
+export async function attachFailureSnapshot(
+  page: Pick<Page, "isClosed" | "locator" | "url">,
+  testInfo: Pick<TestInfo, "status" | "expectedStatus" | "attach">,
+  tokens: readonly string[],
+): Promise<boolean> {
+  if (testInfo.status === testInfo.expectedStatus || page.isClosed()) return false;
+  const secrets = [...tokens, ...tokens.map((token) => encodeURIComponent(token))];
+  let path = "(unreadable)";
+  try {
+    path = new URL(page.url()).pathname;
+  } catch {
+    // keep the placeholder
+  }
+  const body = await page.locator("body").innerText({ timeout: 5_000 }).catch(() => "");
+  await testInfo.attach(FAILURE_SNAPSHOT, {
+    body: redactTokens(`failure-time snapshot (${String(testInfo.status)}) of ${path}\n\n${body}`, secrets),
+    contentType: "text/plain",
+  });
+  return true;
+}
 
 /**
  * One invitation test = controller renew (setup) + the browser journey +
@@ -67,6 +98,7 @@ async function withLeasedInvitation(
     await use(lease);
   } finally {
     try {
+      await (redactedPage as RedactedPage).attachFailureSnapshot();
       await closeInvitePage(redactedPage);
     } finally {
       await lease.release();
@@ -85,6 +117,11 @@ export const test = base.extend<InvitationFixtures>({
     const tokens: string[] = [];
     (page as RedactedPage).registerRedactionToken = (token: string) => {
       if (!tokens.includes(token)) tokens.push(token);
+    };
+    let snapshotTaken = false;
+    (page as RedactedPage).attachFailureSnapshot = async () => {
+      if (snapshotTaken) return;
+      snapshotTaken = await attachFailureSnapshot(page, testInfo, tokens);
     };
     const originalGoto = page.goto.bind(page);
     page.goto = async (url, options) => {
@@ -147,6 +184,8 @@ export const test = base.extend<InvitationFixtures>({
     try {
       await use(page);
     } finally {
+      // A journey without a lease (malformed tokens) still has its page here.
+      await (page as RedactedPage).attachFailureSnapshot();
       page.off("request", onRequest);
       page.off("response", onResponse);
       page.off("requestfinished", onRequestFinished);
