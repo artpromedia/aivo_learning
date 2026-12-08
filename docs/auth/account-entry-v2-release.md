@@ -24,6 +24,18 @@ The contact belongs to an adult's AIVO UUID. Enrollment and replacement use a te
 
 **Operational limit.** A locked-out adult can use the email recovery or support path. The existing support ticket and read-only impersonation consent do not prove ownership for a credential change. A support agent cannot yet request phone corroboration on an independently verified recovery case. That requires a case-scoped ownership attestation, recovery permission, challenge and audit trail. Keep contact enrollment out of customer rollout until the intended support use is available and verified.
 
+### Direct invitation accept and the tenant door
+
+The family service's direct accept, `POST /api/access/invitations/:id/accept`, follows the sign-in door of the invitation's tenant. On a `legacy` or `dual` tenant it accepts any valid session, as before. On a `clerk` tenant it answers 403 `verified_invitation_required` unless the session came through the verified sign-in (`amr` contains `clerk`). An invitation that is already accepted, cancelled or expired answers 409 or 410 before this check, for every session.
+
+Before moving a tenant's door to `clerk`, confirm each of these for that tenant:
+
+1. Every client that accepts invitations for the tenant's users signs in through the verified sign-in. The callers of the direct accept are the web accept screen, the shared API client, the adult journeys transport and the mobile apps.
+2. Those clients handle `verified_invitation_required` by sending the recipient to the verified sign-in and back to the invitation. No client handles this code yet.
+3. A token minted after a session refresh on that tenant still carries `clerk` in `amr`.
+
+The other acceptance routes in the family service (the collaboration accept and the adult journeys accept) do not read the tenant door.
+
 ## Release evidence still required
 
 The repository includes component and database tests, the approved HTML and automated native prebuild inspection. For release acceptance, run the mobile launch Maestro flows on the signed binary. Collect cold, retained warm, first-install and invitation starts on a Dynamic Island iPhone, iPad, Android 12+ phone, older Android phone and Android tablet. Measure tap to first visible frame and first usable action. Record any blank, incorrect status bar or wrong-person frame. Verify VoiceOver, TalkBack, large type, Arabic layout, reduced motion, offline retry and interrupted session recovery. Use the thresholds in the approved review as targets. Compare production builds on the same physical devices using the same scenarios.

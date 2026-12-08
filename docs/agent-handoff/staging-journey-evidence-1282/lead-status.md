@@ -17,7 +17,7 @@ Not checked by the lead: the two web vitest files (web dependencies are not inst
 
 Answers to Devin's requests:
 
-1. Direct accept under v2 (`POST /api/access/invitations/:id/accept`, family-svc): confirmed that family-svc has no account-entry-v2 gate. Recorded as decision D5 for the owner. No change in this work.
+1. Direct accept under v2 (`POST /api/access/invitations/:id/accept`, family-svc): confirmed that family-svc has no account-entry-v2 gate. Decided as D5 below and built as a door-tied refusal.
 2. Timeout: accepted. 420 s is a ceiling reached only on the verified-acceptance path, and it is the sum of two existing budgets.
 3. Clerk never loading on the invitation card: confirmed product gap, recorded as follow-up L8. Not in this pull request unless the owner asks.
 4. Recipient password: confirmed. The L7 seed uses the same value the spec resolves (`E2E_STAGING_COLLAB_PASSWORD`, else the parent-derived password).
@@ -33,7 +33,7 @@ Open risks carried to the pull request:
 
 | ID | Decision | Status |
 |---|---|---|
-| D5 | Under account entry v2, should family-svc refuse `POST /api/access/invitations/:id/accept` from a session that is not a verified Clerk sign-in? Today a recipient with a legacy password session and the token can accept. While a tenant door is `dual`, legacy sessions are still valid sessions, so this may be intended. | Open, owner |
+| D5 | The direct accept (`POST /api/access/invitations/:id/accept`, family-svc) is not refused wholesale under account entry v2, because the web accept screen, the shared API client and the mobile apps still call it with password sessions. It is refused with 403 `verified_invitation_required` only when the invitation's tenant door is `clerk` and the session's `amr` lacks `clerk`. Replays, cancelled and expired invitations answer 409 or 410 first. `legacy` and `dual` tenants are unchanged. Built in `services/family-svc/src/lib/verified-invitation-door.ts` and the accept handler; pinned by `services/family-svc/test/access-invitation-verified-door.test.ts`. Release condition added to `docs/auth/account-entry-v2-release.md`. | Decided 2026-12-08, built |
 
 ## Follow-ups
 
