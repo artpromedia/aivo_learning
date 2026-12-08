@@ -1,7 +1,15 @@
-import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 import { armClerkTestingToken, clerkTestingConfigured } from "./clerk-testing-token";
 import { assertPasswordlessInstancePolicy } from "./clerk-instance-preflight";
+import { ensureClerkFixtureUser } from "./clerk-fixture-users";
 import {
   classifyCodeSend,
   describeCodeSendRefusal,
@@ -494,6 +502,26 @@ function requireTestModeIdentifier(kind: "email" | "phone", identifier: string):
   }
 }
 
+interface OtpScreen {
+  /** The one real code input. */
+  input: Locator;
+  /** The control that submits the code. */
+  submit: Locator;
+  /** Names the screen in failure messages (a test id or a short description). */
+  name: string;
+  /**
+   * The v1 screens submit themselves once six digits are in; account entry v2
+   * does not, so its submit must be clicked and must be enabled.
+   */
+  autoSubmits: boolean;
+  /**
+   * Account entry v2 is enumeration-safe: when Clerk refuses the sign-in
+   * create it still shows the code screen, and any code then fails. Check
+   * Clerk's own answer once the screen is up instead of typing into a dead end.
+   */
+  refusalStillShowsScreen: boolean;
+}
+
 /** Submit the 6-digit test code on the shared verify screen. `fill` completes the
  *  OTP input which auto-verifies; the explicit CTA click is a belt-and-braces
  *  fallback and is swallowed when auto-verify already made it busy.
@@ -504,14 +532,19 @@ function requireTestModeIdentifier(kind: "email" | "phone", identifier: string):
  *  which used to surface as a bare 45s locator timeout (staging #588). With
  *  a `resend` callback the driver waits out the quota window (bounded, two
  *  recoveries) and re-requests; still limited afterwards fails NAMING the
- *  limit so the gate log reads as a verdict, not a stack. */
+ *  limit so the gate log reads as a verdict, not a stack.
+ *
+ *  Account entry v2 has no auto-verify: the code step's Continue is clicked
+ *  once it enables, and a refused sign-in create is named before any code
+ *  is typed (see OtpScreen). */
 async function submitTestOtp(
   page: Page,
-  inputTestId: string,
+  screen: OtpScreen,
   resend?: () => Promise<void>,
   lastSignIn?: () => ClerkSignInAnswer | null,
 ): Promise<void> {
-  const codeInput = page.getByTestId(inputTestId);
+  const codeInput = screen.input;
+  const inputTestId = screen.name;
   const RATE_COPY = /try again in a few minutes|too many|couldn't send/i;
   for (let attempt = 0; ; attempt++) {
     try {
@@ -574,11 +607,34 @@ async function submitTestOtp(
       await resend();
     }
   }
-  await codeInput.fill(CLERK_TEST_OTP);
-  const submit = page.getByTestId("auth-clerk-code-submit");
-  if (await submit.isEnabled().catch(() => false)) {
-    await submit.click({ timeout: 2_000 }).catch(() => {});
+  if (screen.refusalStillShowsScreen) {
+    const answer = lastSignIn?.() ?? null;
+    if (answer && classifyCodeSend(answer) === "refused") {
+      throw new Error(describeCodeSendRefusal(answer));
+    }
   }
+  await codeInput.fill(CLERK_TEST_OTP);
+  if (screen.autoSubmits) {
+    if (await screen.submit.isEnabled().catch(() => false)) {
+      await screen.submit.click({ timeout: 2_000 }).catch(() => {});
+    }
+    return;
+  }
+  await expect(screen.submit, `${screen.name}: the code submit must enable once six digits are in`).toBeEnabled({
+    timeout: METHOD_ENTRY_BUDGET_MS,
+  });
+  await screen.submit.click();
+}
+
+/** The v1 unified-start code screens (/signin/email and /signin/phone/verify). */
+function v1OtpScreen(page: Page, inputTestId: string): OtpScreen {
+  return {
+    input: page.getByTestId(inputTestId),
+    submit: page.getByTestId("auth-clerk-code-submit"),
+    name: inputTestId,
+    autoSubmits: true,
+    refusalStillShowsScreen: false,
+  };
 }
 
 /**
@@ -606,8 +662,14 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   // Before any Frontend-API traffic: bot-protection bypass when provisioned
   // (utils/clerk-testing-token.ts) — Turnstile must never wedge the card.
   await armClerkTestingToken(page);
+  // Account entry v2 never creates a Clerk user from sign-in (the release
+  // imports adults into Clerk first), so a v2 sign-in needs the fixture's
+  // Clerk account to exist. Checked before the browser touches Clerk.
+  await ensureClerkFixtureUser(email);
   await page.goto("/signin");
-  await fillUnifiedStartEmail(page, email);
+  if ((await fillAdultEntryEmail(page, email)) === "v2") {
+    return signInWithAccessEntryCode(page, email);
+  }
   await page.getByTestId("auth-clerk-email-method").click();
   await page.waitForURL(/\/signin\/email/);
   // The hand-off contract: the entry screen opens with the address the user
@@ -627,7 +689,7 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
       page,
       async () => {
         await requestCode();
-        await submitTestOtp(page, "auth-clerk-code-input", requestCode, signIn.last);
+        await submitTestOtp(page, v1OtpScreen(page, "auth-clerk-code-input"), requestCode, signIn.last);
       },
       OTP_EXCHANGE_BUDGET_MS,
     );
@@ -662,18 +724,22 @@ function watchSignInCreate(page: Page): { last: () => ClerkSignInAnswer | null; 
   return { last: () => last, stop: () => page.off("response", onResponse) };
 }
 
+/** Which adult entry /signin served: account entry v2 (AccessEntry) or the v1 unified start. */
+export type AdultEntryScreen = "v1" | "v2";
+
 /**
- * Type the address into the unified start, bounded. A bare `fill` waits for
- * the field until the TEST times out, and the timeout then kills the journey's
- * own `finally` cleanup too: Deploy — Staging run 44560008297 left the J13
- * fixture deactivated that way for four minutes, long enough for the
- * deactivation reconcile to lock its Clerk user. Fail within the entry budget
- * and say what the page is showing instead.
+ * Wait, bounded, for the adult entry's address field and say which entry
+ * rendered. A bare `fill` waits for the field until the TEST times out, and
+ * the timeout then kills the journey's own `finally` cleanup too: Deploy —
+ * Staging run 44560008297 left the J13 fixture deactivated that way for four
+ * minutes, long enough for the deactivation reconcile to lock its Clerk user.
+ * Fail within the entry budget and say what the page is showing instead.
  */
-async function fillUnifiedStartEmail(page: Page, email: string): Promise<void> {
-  const field = page.locator(UNIFIED_START_EMAIL_INPUT);
+export async function waitForAdultEntry(page: Page): Promise<AdultEntryScreen> {
+  const v2Field = page.locator(ACCESS_ENTRY_EMAIL_INPUT);
+  const v1Field = page.locator(UNIFIED_START_EMAIL_INPUT);
   try {
-    await field.waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+    await v2Field.or(v1Field).first().waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
   } catch {
     const lifecycleCard = await page
       .getByTestId("auth-lifecycle-card")
@@ -681,7 +747,226 @@ async function fillUnifiedStartEmail(page: Page, email: string): Promise<void> {
       .catch(() => false);
     throw new Error(describeMissingStartField({ url: page.url(), lifecycleCard }, METHOD_ENTRY_BUDGET_MS));
   }
+  return (await v2Field.isVisible()) ? "v2" : "v1";
+}
+
+/** Type the address into whichever adult entry rendered, and say which one it was. */
+async function fillAdultEntryEmail(page: Page, email: string): Promise<AdultEntryScreen> {
+  const screen = await waitForAdultEntry(page);
+  const field = page.locator(screen === "v2" ? ACCESS_ENTRY_EMAIL_INPUT : UNIFIED_START_EMAIL_INPUT);
   await field.fill(email, { timeout: METHOD_ENTRY_BUDGET_MS });
+  return screen;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Account entry v2 (AIVO_AUTH_ENTRY_V2, decision D1)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Account entry v2 (apps/web AccessEntry) replaces the unified start on
+ * /signin. The address comes first; Continue asks identity-svc's discovery
+ * (POST /api/auth/discover) which door the address uses. "sso" sends the
+ * adult to the organization's enterprise connection; "password" opens the
+ * password step, which also offers "Forgot password?" and "Email me a code
+ * instead". Phone sign-in, the /signin/email, /signin/password, /signin/phone
+ * and /signin/sso pages and the "Other ways to sign in" disclosure are gone:
+ * each of those pages redirects to /signin?adult=1. Sign-in never creates a
+ * Clerk user; a new parent comes through "Create a family account"
+ * (/signup → /signin?intent=signup), which discovers and then sends a sign-up
+ * code straight away. The copy below is the English catalog
+ * (apps/web/messages/en.json auth.*, apps/web/messages/access/en.json), the
+ * locale every staging journey runs in.
+ */
+export const ACCESS_ENTRY_TEST_ID = "auth-entry-v2";
+export const ACCESS_ENTRY_EMAIL_INPUT = "#aivo-entry-email";
+const ACCESS_ENTRY_PASSWORD_INPUT = "#aivo-entry-password";
+/** OtpInput's default id; AccessEntry renders one code input at a time. */
+const ACCESS_ENTRY_CODE_INPUT = "#otp-input";
+
+function accessEntry(page: Page): Locator {
+  return page.getByTestId(ACCESS_ENTRY_TEST_ID);
+}
+
+/** The v2 submit while the address or code step is showing ("Continue"). */
+function accessEntryContinue(page: Page): Locator {
+  return accessEntry(page).getByRole("button", { name: "Continue", exact: true });
+}
+
+function accessEntryCodeScreen(page: Page): OtpScreen {
+  return {
+    input: accessEntry(page).locator(ACCESS_ENTRY_CODE_INPUT),
+    submit: accessEntryContinue(page),
+    name: "account entry v2 code step",
+    autoSubmits: false,
+    refusalStillShowsScreen: true,
+  };
+}
+
+/**
+ * Press Continue on the v2 address step and read discovery's answer. Every
+ * fixture address is on a domain no staging tenant has claimed for SSO, so
+ * anything but HTTP 200 `mode: "password"` is a fault in discovery or in the
+ * fixture, named here rather than left to a locator timeout.
+ */
+async function continueThroughDiscovery(page: Page): Promise<void> {
+  const discovery = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/api/auth/discover"),
+    { timeout: METHOD_ENTRY_BUDGET_MS * 3 },
+  );
+  // Continue stays disabled until Clerk's sign-in, sign-up and auth resources
+  // load; the click waits for it.
+  await accessEntryContinue(page).click({ timeout: METHOD_ENTRY_BUDGET_MS * 3 });
+  const response = await discovery;
+  const mode = response.ok()
+    ? ((await response.json().catch(() => null)) as { mode?: unknown } | null)?.mode
+    : undefined;
+  if (mode !== "password") {
+    throw new Error(
+      `clerk-entry-discovery: POST /api/auth/discover answered HTTP ${response.status()} ` +
+        `mode=${typeof mode === "string" ? mode : "unread"}; the fixture address must reach the ` +
+        `password/code door. A "sso" answer means a tenant claimed the fixture domain for SSO.`,
+    );
+  }
+}
+
+/** v2 address step → discovery → password step (no Clerk call yet). */
+async function openAccessEntryPasswordStep(page: Page): Promise<void> {
+  await continueThroughDiscovery(page);
+  await page.locator(ACCESS_ENTRY_PASSWORD_INPUT).waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+}
+
+/**
+ * v2 email-code sign-in, from an address already typed on /signin: discovery
+ * → password step → "Email me a code instead" (signIn.create + the email_code
+ * first factor) → test OTP → Continue → exchange. A rate-limited send keeps
+ * the password step and its alert, so the recovery re-presses the same button.
+ */
+async function signInWithAccessEntryCode(page: Page, email: string): Promise<ExchangeCapture> {
+  await openAccessEntryPasswordStep(page);
+  const requestCode = async () => {
+    await accessEntry(page).getByRole("button", { name: "Email me a code instead", exact: true }).click();
+  };
+  const signIn = watchSignInCreate(page);
+  try {
+    return await captureExchange(
+      page,
+      async () => {
+        await requestCode();
+        await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+      },
+      OTP_EXCHANGE_BUDGET_MS,
+    );
+  } finally {
+    signIn.stop();
+  }
+}
+
+/**
+ * Whether this deployment serves account entry v2 on /signin. Navigates to
+ * /signin; callers that branch on the answer navigate again afterwards.
+ */
+export async function accessEntryServed(page: Page): Promise<boolean> {
+  await page.goto("/signin");
+  return (await waitForAdultEntry(page)) === "v2";
+}
+
+/**
+ * A NEW parent creates a family account by email code: /signup →
+ * /signin?intent=signup → address → Continue (discovery) → sign-up code →
+ * test OTP → Continue → exchange with intent family_signup. Under v2 this is
+ * the only browser path that bootstraps a parent: identity-svc refuses a
+ * sign_in exchange for an address it has never seen (signup_disabled). On
+ * the v1 unified start the same address on /signin pivots to sign-up, so
+ * that deployment runs the v1 email-code driver unchanged.
+ */
+export async function signUpFamilyWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
+  requireTestModeIdentifier("email", email);
+  assertOtpBudgetFits();
+  await assertPasswordlessInstancePolicy();
+  await armClerkTestingToken(page);
+  await page.goto("/signup");
+  if ((await waitForAdultEntry(page)) === "v1") return signInWithClerkEmailCode(page, email);
+  await expect(
+    accessEntry(page).getByRole("heading", { name: "Create a family account" }),
+    "/signup must open account entry v2 framed as family account creation",
+  ).toBeVisible();
+  await page.locator(ACCESS_ENTRY_EMAIL_INPUT).fill(email, { timeout: METHOD_ENTRY_BUDGET_MS });
+  // A refused sign-up send keeps the address step and its alert; the
+  // recovery presses Continue again, which re-runs discovery and the send.
+  const requestCode = async () => {
+    await accessEntryContinue(page).click({ timeout: METHOD_ENTRY_BUDGET_MS * 3 });
+  };
+  const screen: OtpScreen = { ...accessEntryCodeScreen(page), refusalStillShowsScreen: false };
+  return captureExchange(
+    page,
+    async () => {
+      await continueThroughDiscovery(page);
+      await submitTestOtp(page, screen, requestCode);
+    },
+    OTP_EXCHANGE_BUDGET_MS,
+  );
+}
+
+/** Which invitation surface /invite/<token> served. */
+export type InvitationScreen = "v1" | "v2";
+
+/**
+ * Open an invitation link. v1 bounces a signed-out visitor to /signin with
+ * the invite captured in the signed auth-state cookie; v2 keeps the visitor
+ * on the invitation (AccessInvitation, "You're invited") and rewrites the
+ * address to /invite/access once the context loads.
+ */
+export async function openInvitation(page: Page, token: string): Promise<InvitationScreen> {
+  await page.goto(`/invite/${encodeURIComponent(token)}`);
+  const v2Card = page.getByRole("heading", { name: "You're invited" });
+  await Promise.race([
+    page.waitForURL(/\/signin/, { timeout: 30_000 }).catch(() => {}),
+    v2Card.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {}),
+  ]);
+  if (/\/signin/.test(new URL(page.url()).pathname)) return "v1";
+  await expect(v2Card, "the invitation link must open the invitation or the sign-in entry").toBeVisible();
+  return "v2";
+}
+
+/**
+ * v2 invitation, signed out: "Sign in" on the invitation card → the address
+ * is the invited one and read-only → Continue sends the sign-in code at once
+ * (no discovery for an invitation) → test OTP → Continue → the card returns
+ * signed in → "Accept invitation" (POST /api/auth/clerk/accept-invite) → the
+ * exchange. The invited adult's Clerk account must already exist, as for any
+ * v2 sign-in.
+ */
+export async function acceptInvitationWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
+  requireTestModeIdentifier("email", email);
+  assertOtpBudgetFits();
+  await assertPasswordlessInstancePolicy();
+  await ensureClerkFixtureUser(email);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.locator(ACCESS_ENTRY_EMAIL_INPUT),
+    "the invitation's sign-in must carry the invited address, read-only",
+  ).toHaveValue(email);
+  const requestCode = async () => {
+    await accessEntryContinue(page).click({ timeout: METHOD_ENTRY_BUDGET_MS * 3 });
+  };
+  const accept = page.getByRole("button", { name: "Accept invitation", exact: true });
+  const signIn = watchSignInCreate(page);
+  try {
+    // One budget for the code and the acceptance: the invitation's sign-in
+    // refreshes the card instead of exchanging, so the only exchange is the
+    // one the acceptance starts.
+    return await captureExchange(
+      page,
+      async () => {
+        await requestCode();
+        await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+        await accept.click({ timeout: 30_000 });
+      },
+      OTP_EXCHANGE_BUDGET_MS,
+    );
+  } finally {
+    signIn.stop();
+  }
 }
 
 /**
@@ -761,6 +1046,13 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
   await assertPasswordlessInstancePolicy();
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  if ((await waitForAdultEntry(page)) === "v2") {
+    throw new Error(
+      "clerk-phone-withdrawn: this deployment serves account entry v2, which has no phone sign-in " +
+        "(docs/auth/account-entry-v2-release.md step 2). Drive the closed phone door instead " +
+        "(clerk-adult-journeys J12).",
+    );
+  }
   await openOtherWaysToSignIn(page);
   await expectMethodOffered(page, "phone_code", "auth-clerk-phone-method");
   await page.getByTestId("auth-clerk-phone-method").click();
@@ -776,7 +1068,7 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
       page,
       async () => {
         await requestCode();
-        await submitTestOtp(page, "auth-clerk-sms-input", requestCode, signIn.last);
+        await submitTestOtp(page, v1OtpScreen(page, "auth-clerk-sms-input"), requestCode, signIn.last);
       },
       OTP_EXCHANGE_BUDGET_MS,
     );
@@ -791,6 +1083,9 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
  * verified by CLERK (imported hash), then the exchange resolves the AIVO
  * account. No test-mode gate — no OTP is sent — but the credentials must be a
  * provisioned migrated identity (E2E_CLERK_MIGRATED_EMAIL/_PASSWORD).
+ *
+ * Account entry v2: /signin → address → Continue (discovery) → password step
+ * → "Sign in" (signIn.create with the password) → exchange.
  */
 export async function signInWithClerkPassword(
   page: Page,
@@ -800,6 +1095,14 @@ export async function signInWithClerkPassword(
   // Password sign-ins hit the same signIn.create bot check as the OTP lanes.
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  if ((await waitForAdultEntry(page)) === "v2") {
+    await page.locator(ACCESS_ENTRY_EMAIL_INPUT).fill(email, { timeout: METHOD_ENTRY_BUDGET_MS });
+    await openAccessEntryPasswordStep(page);
+    await page.locator(ACCESS_ENTRY_PASSWORD_INPUT).fill(password);
+    return captureExchange(page, async () => {
+      await accessEntry(page).getByRole("button", { name: "Sign in", exact: true }).click();
+    });
+  }
   await openOtherWaysToSignIn(page);
   await page.getByTestId("auth-clerk-password-link").click();
   await page.waitForURL(/\/signin\/password/);

@@ -58,6 +58,15 @@ describe("what a failed code send means", () => {
     const message = describeCodeSendRefusal({ status: 403, code: null });
     assert.match(message, /HTTP 403 \(error code not read\)/);
     assert.doesNotMatch(message, /The Clerk user is locked/);
+    assert.doesNotMatch(message, /Clerk has no account/);
+  });
+
+  it("names a missing Clerk account, which account entry v2 never creates from sign-in", () => {
+    const message = describeCodeSendRefusal({ status: 422, code: "form_identifier_not_found" });
+    assert.match(message, /HTTP 422 \(form_identifier_not_found\)/);
+    assert.match(message, /Clerk has no account for this address/);
+    assert.match(message, /family sign-up/);
+    assert.doesNotMatch(message, /The Clerk user is locked/);
   });
 });
 

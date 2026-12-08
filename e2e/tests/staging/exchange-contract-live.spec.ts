@@ -432,11 +432,21 @@ test.describe("learner-memory", () => {
           await expect(page).toHaveURL(/\/signin\/learner/, { timeout: 5_000 });
         }, `[${journey}] choosing learner must navigate to /signin/learner`).toPass({ timeout: 30_000 });
         // The learner sign-in must hold for a signed-in parent, not flash by
-        // on the way to /parent/home: the PIN pad renders and the URL stays.
+        // on the way to /parent/home: the URL stays. Before account entry v2
+        // the PIN pad renders for the parent to hand over. With v2 on, the
+        // same route first asks the parent to sign out of this device
+        // ("Sign out of this device?", Sign out / Stay signed in), and the
+        // pad follows the sign-out (signin/learner/page.tsx).
+        const pinKey = page.getByRole("button", { name: "5", exact: true });
+        const handoff = page.getByRole("heading", { name: "Sign out of this device?" });
         await expect(
-          page.getByRole("button", { name: "5", exact: true }),
-          `[${journey}] a signed-in parent must be served the learner PIN pad`,
+          pinKey.or(handoff).first(),
+          `[${journey}] a signed-in parent must be served the learner hand-off`,
         ).toBeVisible({ timeout: 15_000 });
+        if (await handoff.isVisible()) {
+          await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeEnabled();
+          await expect(page.getByRole("link", { name: "Stay signed in", exact: true })).toBeVisible();
+        }
         await expect(page, `[${journey}] /signin/learner must not redirect a signed-in parent`).toHaveURL(
           /\/signin\/learner/,
         );
