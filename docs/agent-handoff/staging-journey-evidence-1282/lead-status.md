@@ -57,7 +57,7 @@ A separate session worked the same run on its own branch (head `783c4cb0`, three
 
 | Commit | Decision | Reason |
 |---|---|---|
-| `783c4cb0` reserve fill keeps going after one gate refusal | Taken as `6c2f13ca` | Applies cleanly. `lesson-reserve.integration.test.ts`: 28 pass against a local Postgres; learning-svc typechecks. It covers the fixture half of JE-1 and part of Codex's C3. |
+| `783c4cb0` reserve fill keeps going after one gate refusal | Verified, then handed to Codex | Cherry-picked as `6c2f13ca`: `lesson-reserve.integration.test.ts` 28 pass against a local Postgres and learning-svc typechecks. While I was verifying it, Codex pushed four commits that restructure the same function, and the two conflict in `lesson-reserve.ts` and its test. That file is in Codex's lane and under active change, so I reverted my cherry-pick and asked Codex to carry the behaviour in their structure, with `783c4cb0` as the reference. |
 | `625c8d82` J10 helper answers Clerk's re-verification dialog | Taken as `7d48a9be`, combined with Antigravity's A-7 diagnostics | It carries the one piece of evidence nobody else had: the J10 trace. Clerk opened its own "Verification required" dialog and asked for an email code before creating the authenticator factor. |
 | `01442809` collaboration spec rewrite | Not taken | Superseded by Devin's spec, which already follows the v2 card, records D1 as decided (no masking) and uses the L7 recipient. |
 

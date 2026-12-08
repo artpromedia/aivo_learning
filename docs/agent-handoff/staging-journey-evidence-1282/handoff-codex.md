@@ -82,14 +82,16 @@ Confirm the package names from each `package.json` before running. Report counts
 
 The Focus `beforeAll` prepare for `learner.alpha`/`nova` answers `ready`, either from a reviewed reserve row (`verdictSource` cache hit) or after a `202 preparing` reconcile. `fresh_deadline_exceeded` no longer appears when the reserve is empty. If the next run still shows `lesson_gate_failed` with `verdict=rejected(fresh_review)`, C1 or C3 is incomplete.
 
-## Update 2026-12-08: part of C3 is already on the integration branch
+## Update 2026-12-08: one more filler behaviour to carry
 
-Pull the integration branch before you start. Commit `6c2f13ca` changes `fillShellReserve` in `services/learning-svc/src/services/lesson-reserve.ts`: after a quality, grounding, schema or cached-row refusal the filler asks for another draft, up to `RESERVE_FILL_MAX_REFUSALS` (2) per fill, and stops at once on `flag_off`, `required_sources_missing` or `ai_unreachable`. `lesson-reserve.integration.test.ts` covers it (28 tests).
+A separate session fixed one thing in the filler on branch `ccr-ecadec0d-o88v9d`, commit `783c4cb0`. It conflicts with your commits in `lesson-reserve.ts` and its test, so it is not on the integration branch. Read it with `git fetch origin ccr-ecadec0d-o88v9d && git show 783c4cb0`, then carry the behaviour in your own structure:
 
-Do not redo that. Build on it:
+- After a refusal that another draft could change (quality, grounding, schema, a cached rejected row, and now your fill-time review), the filler asks for another draft of the same school day instead of ending the fill.
+- The fill tolerates a small fixed number of refusals (that commit uses 2) and then stops.
+- It stops at once on a reason no draft can change: `flag_off`, `required_sources_missing`, `ai_unreachable`.
+- A refused draft is never stored, each refusal is counted by the existing metric, and the log line says whether another draft is asked for.
+- Its test is "one gate refusal does not end the fill" in `lesson-reserve.integration.test.ts`. Port it.
 
-- C1 is unchanged and is now the main item: review a reserve lesson before it is stored, or withdraw a stored lesson whose cached verdict is a rejection, so a stored lesson is never refused when opened.
-- C3 now means the serve path only: a rejection at prepare time regenerates within the request budget. Keep the filler's bound as it is unless a test shows it is wrong.
-- C2, C4 and C5 are unchanged.
+If your commits already do this, say so in your report with the test that proves it.
 
-What run 1282 showed for JE-1, from the other session's reading of the logs: the fixture controller's converge consumed learner alpha's only stored lesson, the background refill stopped at its first gate refusal, and the Focus stage then generated fresh past `LESSON_FRESH_DEADLINE_MS`. Check this against your own reading before relying on it.
+What run 1282 showed for JE-1, from that session's reading of the logs: the fixture controller's converge consumed learner alpha's only stored lesson, the background refill stopped at its first gate refusal, and the Focus stage then generated fresh past `LESSON_FRESH_DEADLINE_MS`. Check this against your own reading before relying on it.
