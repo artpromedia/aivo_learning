@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "../../utils/invitation-fixtures";
 import { ACCESS_ENTRY_EMAIL_INPUT } from "../../utils/clerk-journey";
+import { exactAddress, expectV2InvitationCard, invitationPosture, type InvitationPosture } from "../../utils/invitation-posture";
 
 const BASE = process.env.E2E_BASE_URL;
 const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
@@ -43,14 +44,7 @@ async function expectSignInRedirect(page: Page) {
     .toBe(true);
 }
 
-type IdentityInviteScreen = "v1" | "v2";
-
-/** The invitation card's heading under account entry v2 (AccessInvitation, en auth.invite.title). */
-const V2_INVITATION_HEADING = "You're invited";
-
-function exactAddress(email: string): RegExp {
-  return new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
-}
+type IdentityInviteScreen = InvitationPosture;
 
 /**
  * Open the identity invitation link and report which posture served it.
@@ -69,16 +63,9 @@ async function openIdentityInvite(
   v1Marker = "invite-preview",
 ): Promise<IdentityInviteScreen> {
   await page.goto(url);
-  const v1 = page.getByTestId(v1Marker);
-  const v2 = page.getByRole("heading", { name: V2_INVITATION_HEADING });
-  await expect(v1.or(v2), "the identity invitation link must show the invitation").toBeVisible({ timeout: 30_000 });
-  if (await v1.isVisible()) return "v1";
-  // The card prints the address in its one <bdi> (AccessInvitation); select by
-  // structure and assert the text, never select by copy.
-  await expect(page.locator("main p > bdi"), "the v2 invitation card names the invited address").toHaveText([
-    exactAddress(recipientEmail),
-  ]);
-  await expect(page.locator('input[name="password"]'), "v2 offers no password form for an invitation").toHaveCount(0);
+  const posture = await invitationPosture(page, page.getByTestId(v1Marker), "the identity invitation link must show the invitation");
+  if (posture === "v1") return "v1";
+  await expectV2InvitationCard(page, recipientEmail);
   return "v2";
 }
 
