@@ -786,8 +786,15 @@ jobs:
       # status, so the job is red exactly as before; the manifest output only
       # lets the journeys below run (Deploy — Staging #1262 lost all twenty to
       # one refused lesson).
+      #
+      # It runs after a failed core lane too, like the contract and Clerk lanes
+      # below: the fixture journeys share no state with the core lane, and
+      # without this one red core journey left all twenty "missing" (run
+      # 47952930020 attempt 2 lost the Focus strict-lock evidence to two
+      # sign-in selectors). The job is red either way.
       - name: Converge the journey fixture manifest (web lane)
         id: fixture_converge
+        if: ${{ !cancelled() }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
