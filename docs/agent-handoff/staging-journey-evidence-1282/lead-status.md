@@ -102,6 +102,12 @@ Open risks carried to the pull request:
 - Reserve rows stored before this change carry no review receipt. Under enforced gating the claim and fill paths invalidate them, so the first run after deploy starts with an empty reserve for those cells.
 - The offline `GET /api/learning/lesson-reserve/envelopes` read does not require a passed review for lesson-shell rows (Codex's request 2). Out of lane and not fixed; logged as L13.
 
+## Lead work after the three intakes, 2026-12-08
+
+- D2 done by the owner. The staging Clerk instance (Development, Aivo Learning) had Authenticator application switched off; the owner's screenshot showed it, and the owner then enabled it. SMS, backup codes and "Require multi-factor authentication" stay off. The other session's inference from the trace that it was already on was wrong.
+- Tenant door pin. At converge, when the Clerk test recipient's tenant door reads `legacy`, the fixture controller now opens it to `dual` through identity-svc `clerk-cohort` (`pin_tenant`), reads the door again, and records `recipientTenantDoorOpened` in the manifest. It never narrows a door, never pins on a read-only verb, and still refuses by name (`collab-recipient-tenant-refuses-clerk`, or `collab-recipient-tenant-pin-refused`) when the door does not end on `dual` or `clerk`. Controller suite: 291 pass.
+- The tenant is the shared "E2E Fixture District". `dual` keeps the password door open, so fixtures that sign in with a password there are unaffected. The pin is not undone at cleanup.
+
 ## Decisions added
 
 | ID | Decision | Status |

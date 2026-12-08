@@ -8712,6 +8712,79 @@ for (const [door, label] of [["legacy", "legacy"], [null, "unset"]]) {
   });
 }
 
+/** A fake pin: records the call and, unless `sticks` is false, moves the fake tenant's door. */
+function attachDoorPin(api, calls, { startDoor, sticks = true }) {
+  let door = startDoor;
+  calls.pinTenantDoor = [];
+  attachClerkPosture(api, calls, door);
+  const read = api.fixtures.clerkAccountPosture;
+  api.fixtures.clerkAccountPosture = async (email) => {
+    const posture = await read(email);
+    return { ...posture, tenants: posture.tenants.map((t) => ({ ...t, authProvider: door })) };
+  };
+  api.fixtures.pinTenantDoor = async (email, to) => {
+    calls.pinTenantDoor.push({ email, to });
+    if (sticks) door = to;
+  };
+}
+
+test("D3 pin: converge opens a legacy recipient tenant to dual, reads the door again, and records the pin", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachDoorPin(api, calls, { startDoor: "legacy" });
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.deepEqual(calls.pinTenantDoor, [{ email: CLERK_COLLAB_EMAIL, to: "dual" }]);
+  assert.equal(entry.resolvedIds.recipientTenantDoor, "dual");
+  assert.equal(entry.resolvedIds.recipientTenantDoorOpened, "true");
+});
+
+test("D3 pin: a pin that does not take effect is still refused by name and no invitation is minted", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachDoorPin(api, calls, { startDoor: "legacy", sticks: false });
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
+  assert.equal(verification.status, "failed");
+  assert.match(verification.detail, /collab-recipient-tenant-refuses-clerk: the recipient's tenant door is legacy/);
+  assert.equal(calls.pinTenantDoor.length, 1);
+  assert.equal(calls.createCollab.filter((c) => c.email === CLERK_COLLAB_EMAIL).length, 0);
+});
+
+test("D3 pin: a pin the fixture refuses is named", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachDoorPin(api, calls, { startDoor: "legacy" });
+  api.fixtures.pinTenantDoor = async () => { throw new Error("HTTP 404 no such user/tenant"); };
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
+  assert.equal(verification.status, "failed");
+  assert.match(verification.detail, /collab-recipient-tenant-pin-refused: .*HTTP 404/);
+});
+
+for (const door of ["dual", "clerk"]) {
+  test(`D3 pin: a recipient tenant already on ${door} is never pinned`, async () => {
+    const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+    attachDoorPin(api, calls, { startDoor: door });
+    const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+    const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+    assert.equal(entry.verification.status, "verified", entry.verification.detail);
+    assert.equal(calls.pinTenantDoor.length, 0);
+    assert.equal(entry.resolvedIds.recipientTenantDoor, door);
+    assert.equal(entry.resolvedIds.recipientTenantDoorOpened, undefined);
+  });
+}
+
+test("D3 pin: a read-only verb never pins; a legacy door found at preflight is refused by name", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachDoorPin(api, calls, { startDoor: "dual" });
+  await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  attachDoorPin(api, calls, { startDoor: "legacy" });
+  const result = await runController(...opts("preflight", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
+  assert.equal(calls.pinTenantDoor.length, 0);
+  assert.equal(verification.status, "failed");
+  assert.match(verification.detail, /collab-recipient-tenant-refuses-clerk: the recipient's tenant door is legacy/);
+});
+
 test("D3: two active accounts at the recipient address are refused by name", async () => {
   const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
   attachClerkPosture(api, calls, "dual", { holders: 2 });

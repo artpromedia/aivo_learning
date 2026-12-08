@@ -1341,6 +1341,12 @@ export interface ControllerApi {
       users: Array<{ userId: string; tenantId: string | null; role: string; deactivated: boolean }>;
       tenants: Array<{ id: string; authProvider: string | null; status: string | null }>;
     }>;
+    /**
+     * identity-svc POST /api/__test__/clerk-cohort {kind:"pin_tenant"} → sets the
+     * sign-in door of the tenant that holds `email`. The controller only ever
+     * asks for "dual".
+     */
+    pinTenantDoor?(email: string, door: "dual"): Promise<void>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
      * `availableToLearner` is the route's own report of whether the learner
@@ -4548,7 +4554,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const derivedDeviceRecipient = deviceRecipient === "derived";
       const skipCleanup = verb === "cleanup" && !!deps.leaseStore && !cleanupHeldCollaboration;
       let deviceSession: Session | undefined;
-      let clerkRecipient: { userId: string; door: string } | null = null;
+      let clerkRecipient: { userId: string; door: string; pinned: boolean } | null = null;
       let invitationLearnerId = collaborationId;
       if (deviceRecipient && !skipCleanup) {
         if (!collabEmail || !collabPassword || !sameAddress(env.RESOLVED_MAESTRO_COLLAB_EMAIL, collabEmail) ||
@@ -4592,6 +4598,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             throw new Error(`collab-recipient-seed-refused: the identity fixture would not seed the recipient account (${err instanceof Error ? err.message : String(err)})`);
           }
         }
+        let doorPinned = false;
         const posture = await api.fixtures.clerkAccountPosture(collabEmail);
         const holders = posture.users.filter((u) => !u.deactivated);
         if (holders.length === 0) {
@@ -4600,11 +4607,29 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (holders.length > 1) {
           throw new Error(`collab-recipient-account-ambiguous: ${holders.length} active accounts hold the collaboration recipient address; a verified sign-in could not resolve to one`);
         }
-        const door = posture.tenants.find((t) => t.id === holders[0].tenantId)?.authProvider ?? null;
+        const doorOf = (read: typeof posture) => read.tenants.find((t) => t.id === holders[0].tenantId)?.authProvider ?? null;
+        let door = doorOf(posture);
+        // The one repair this branch makes: a recipient tenant still on the
+        // `legacy` door is opened to `dual` when the controller is converging.
+        // `dual` keeps the password door open, so no other fixture in that
+        // tenant loses its sign-in. It never narrows a door (`clerk` is left
+        // alone), never touches an unreadable tenant, and never runs on a
+        // read-only verb. The door is read again after the pin and anything
+        // that still refuses Clerk is refused by name below.
+        if (mutating && door === "legacy" && api.fixtures.pinTenantDoor) {
+          try {
+            await api.fixtures.pinTenantDoor(collabEmail, "dual");
+          } catch (err) {
+            if (isRouteDark(err)) throw err;
+            throw new Error(`collab-recipient-tenant-pin-refused: the identity fixture would not open the recipient's tenant door to dual (${err instanceof Error ? err.message : String(err)})`);
+          }
+          door = doorOf(await api.fixtures.clerkAccountPosture(collabEmail));
+          doorPinned = true;
+        }
         if (!door || !CLERK_ACCEPTING_DOORS.includes(door)) {
           throw new Error(`collab-recipient-tenant-refuses-clerk: the recipient's tenant door is ${door ?? "unset"}; a Clerk sign-in needs ${CLERK_ACCEPTING_DOORS.join(" or ")}, so acceptance under account entry v2 cannot be proven with this recipient`);
         }
-        clerkRecipient = { userId: holders[0].userId, door };
+        clerkRecipient = { userId: holders[0].userId, door, pinned: doorPinned };
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
         // O33: an account that signs in exists, so nothing is registered.
         // Account entry v2 answers every /api/auth/register 410
@@ -4832,7 +4857,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             invitationId: inviteRef.id,
             learnerId: invitationLearnerId,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
-            ...(clerkRecipient ? { recipientUserId: clerkRecipient.userId, recipientClerkTestAddress: "true", recipientTenantDoor: clerkRecipient.door } : {}),
+            ...(clerkRecipient ? { recipientUserId: clerkRecipient.userId, recipientClerkTestAddress: "true", recipientTenantDoor: clerkRecipient.door, ...(clerkRecipient.pinned ? { recipientTenantDoorOpened: "true" } : {}) } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
             ...hygieneIds(),
           },
