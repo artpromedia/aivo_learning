@@ -27,6 +27,10 @@ afterEach(() => {
 });
 beforeEach(() => {
   vi.resetAllMocks();
+  // Clerk's hook returns a function that runs the action and, when Clerk asks
+  // for it, its own re-verification dialog. The dialog is Clerk's; here the
+  // hook passes the action through.
+  fixture.useReverification.mockImplementation((action: () => unknown) => action);
   fixture.user.totpEnabled = true;
   fixture.session.factorVerificationAge = null;
 });
@@ -150,7 +154,7 @@ describe("verified administrator step-up", () => {
     expect(button.disabled).toBe(false);
     expect(fixture.done).not.toHaveBeenCalled();
   });
-  it("handles session_reverification_required on createTOTP inside the form without useReverification", async () => {
+  it("shows the in-form banner when createTOTP still ends on session_reverification_required", async () => {
     fixture.user.totpEnabled = false;
     fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
     fixture.user.createTOTP.mockRejectedValue({
@@ -161,10 +165,9 @@ describe("verified administrator step-up", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.reverificationRequired");
     expect(document.activeElement?.contains(alert)).toBe(true);
-    expect(fixture.useReverification).not.toHaveBeenCalled();
     expect(fixture.done).not.toHaveBeenCalled();
   });
-  it("handles session_reverification_required on verifyTOTP inside the form", async () => {
+  it("shows the in-form banner when verifyTOTP still ends on session_reverification_required", async () => {
     fixture.user.totpEnabled = false;
     fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
     fixture.user.createTOTP.mockResolvedValue({ secret: "ENROLL-SECRET-A4" });
@@ -178,7 +181,34 @@ describe("verified administrator step-up", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.reverificationRequired");
     expect(document.activeElement?.contains(alert)).toBe(true);
-    expect(fixture.useReverification).not.toHaveBeenCalled();
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("runs createTOTP and verifyTOTP under Clerk's re-verification, so its dialog can open and the call repeats", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification
+      .mockResolvedValueOnce({ status: "complete", supportedSecondFactors: [] })
+      .mockResolvedValueOnce(challenge);
+    // Stand-in for Clerk's hook: the first attempt is refused, the adult
+    // answers the dialog, and the hook calls the action again.
+    fixture.useReverification.mockImplementation((action: () => Promise<unknown>) => async () => {
+      try {
+        return await action();
+      } catch (err) {
+        if ((err as { errors?: Array<{ code?: string }> }).errors?.[0]?.code !== "session_reverification_required") throw err;
+        return action();
+      }
+    });
+    fixture.user.createTOTP
+      .mockRejectedValueOnce({ errors: [{ code: "session_reverification_required" }] })
+      .mockResolvedValueOnce({ secret: "AFTER-DIALOG" });
+    fixture.user.verifyTOTP.mockResolvedValue({ verified: true });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await screen.findByText("AFTER-DIALOG");
+    expect(fixture.user.createTOTP).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await enterCode();
+    await waitFor(() => expect(fixture.user.verifyTOTP).toHaveBeenCalledWith({ code: "467829" }));
     expect(fixture.done).not.toHaveBeenCalled();
   });
   it("shows enrollment-unavailable copy and moves focus to the banner when TOTP setup is disabled", async () => {
