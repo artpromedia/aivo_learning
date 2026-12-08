@@ -73,10 +73,11 @@ async function openIdentityInvite(
   const v2 = page.getByRole("heading", { name: V2_INVITATION_HEADING });
   await expect(v1.or(v2), "the identity invitation link must show the invitation").toBeVisible({ timeout: 30_000 });
   if (await v1.isVisible()) return "v1";
-  await expect(
-    page.locator("main").getByText(exactAddress(recipientEmail)).first(),
-    "the v2 invitation card names the invited address",
-  ).toBeVisible();
+  // The card prints the address in its one <bdi> (AccessInvitation); select by
+  // structure and assert the text, never select by copy.
+  await expect(page.locator("main p > bdi"), "the v2 invitation card names the invited address").toHaveText([
+    exactAddress(recipientEmail),
+  ]);
   await expect(page.locator('input[name="password"]'), "v2 offers no password form for an invitation").toHaveCount(0);
   return "v2";
 }
