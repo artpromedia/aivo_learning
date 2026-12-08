@@ -231,4 +231,92 @@ describe("verified administrator step-up", () => {
     expect(alert.textContent).toBe("access.service");
     expect(document.activeElement?.contains(alert)).toBe(true);
   });
+  it("surfaces the error banner and clears busy when verifyTOTP never settles", async () => {
+    vi.useFakeTimers();
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockResolvedValue({ secret: "ENROLL-TIMEOUT" });
+    fixture.user.verifyTOTP.mockImplementation(() => new Promise(() => {}));
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    const button = screen.getByRole("button", { name: "start.continueEmail" }) as HTMLButtonElement;
+    fireEvent.click(button);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.getByText("ENROLL-TIMEOUT")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("mfa.inputLabel"), { target: { value: "467829" } });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STEP_UP_CALL_TIMEOUT_MS);
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("access.service");
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    expect(button.disabled).toBe(false);
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("surfaces the error banner and clears busy when attemptSecondFactorVerification never settles", async () => {
+    vi.useFakeTimers();
+    fixture.session.startVerification.mockResolvedValue(challenge);
+    fixture.session.attemptSecondFactorVerification.mockImplementation(() => new Promise(() => {}));
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    const button = screen.getByRole("button", { name: "start.continueEmail" }) as HTMLButtonElement;
+    fireEvent.click(button);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    fireEvent.change(screen.getByLabelText("mfa.inputLabel"), { target: { value: "467829" } });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STEP_UP_CALL_TIMEOUT_MS);
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("access.service");
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    expect(button.disabled).toBe(false);
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("shows code-not-accepted copy when verifyTOTP returns unverified during enrollment", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockResolvedValue({ secret: "ENROLL-BAD-CODE" });
+    fixture.user.verifyTOTP.mockResolvedValue({ verified: false });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await screen.findByText("ENROLL-BAD-CODE");
+    await enterCode();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.incorrect");
+    expect(screen.getByText("ENROLL-BAD-CODE")).toBeTruthy();
+    expect(document.activeElement?.contains(alert)).toBe(true);
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("ships non-empty step-up error copy across all locales without vendor names or error codes", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const locales = ["en", "ar", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh"] as const;
+    for (const locale of locales) {
+      const catalog = JSON.parse(
+        readFileSync(resolve(__dirname, `../../../../messages/${locale}.json`), "utf8"),
+      ) as { auth: { mfa: Record<string, unknown> } };
+      for (const key of ["enrollmentUnavailable", "reverificationRequired", "incorrect"] as const) {
+        const value = catalog.auth.mfa[key];
+        expect(typeof value, `${locale}: auth.mfa.${key}`).toBe("string");
+        expect((value as string).trim().length, `${locale}: auth.mfa.${key}`).toBeGreaterThan(0);
+        expect((value as string).toLowerCase(), `${locale}: auth.mfa.${key}`).not.toMatch(
+          /\b(clerk|totp|mfa_required|feature_not_enabled|session_reverification_required)\b/,
+        );
+      }
+    }
+  });
 });
