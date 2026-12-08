@@ -15,12 +15,49 @@ import { FocusHeading } from "./FocusHeading";
  */
 export const STEP_UP_CALL_TIMEOUT_MS = 10_000;
 
+type StepUpErrorKind = "service" | "unavailable" | "incorrect_code" | "reverification";
+
 class StepUpTimeoutError extends Error {
   constructor() {
     super("step-up-timeout");
     this.name = "StepUpTimeoutError";
   }
 }
+
+class StepUpUnavailableError extends Error {
+  constructor(reason: string) {
+    super(reason);
+    this.name = "StepUpUnavailableError";
+  }
+}
+
+class StepUpCodeRejectedError extends Error {
+  constructor(reason: string) {
+    super(reason);
+    this.name = "StepUpCodeRejectedError";
+  }
+}
+
+const UNAVAILABLE_ERROR_CODES = new Set([
+  "feature_not_enabled",
+  "totp_not_enabled",
+  "second_factor_not_enabled",
+  "mfa_not_enabled",
+  "strategy_not_allowed",
+  "strategy_for_user_invalid",
+  "verification_strategy_invalid",
+  "unsupported_strategy",
+]);
+
+const CODE_REJECTED_ERROR_CODES = new Set([
+  "form_code_incorrect",
+  "verification_failed",
+  "verification_expired",
+  "incorrect_code",
+  "totp_code_invalid",
+  "form_param_format_invalid",
+  "form_param_invalid",
+]);
 
 function readClerkErrorCode(err: unknown): string {
   if (isClerkAPIResponseError(err)) return err.errors[0]?.code ?? "";
@@ -37,6 +74,16 @@ function isReverificationError(err: unknown): boolean {
   if (isReverificationCancelledError(err)) return true;
   const code = readClerkErrorCode(err);
   return code === "session_reverification_required" || code === "reverification_cancelled";
+}
+
+function classifyStepUpError(err: unknown): StepUpErrorKind {
+  if (err instanceof StepUpUnavailableError) return "unavailable";
+  if (err instanceof StepUpCodeRejectedError) return "incorrect_code";
+  if (isReverificationError(err)) return "reverification";
+  const code = readClerkErrorCode(err);
+  if (UNAVAILABLE_ERROR_CODES.has(code)) return "unavailable";
+  if (CODE_REJECTED_ERROR_CODES.has(code)) return "incorrect_code";
+  return "service";
 }
 
 function hasVerifiedSecondFactor(
@@ -66,11 +113,23 @@ export function PrivilegedVerification({
   const [step, setStep] = React.useState<"start" | "enroll" | "verify">("start");
   const [secret, setSecret] = React.useState("");
   const [code, setCode] = React.useState("");
-  const [error, setError] = React.useState(verificationRejected);
+  const errorSeqRef = React.useRef(verificationRejected ? 1 : 0);
+  const [errorState, setErrorState] = React.useState<{
+    kind: StepUpErrorKind;
+    seq: number;
+  } | null>(() => (verificationRejected ? { kind: "service", seq: 1 } : null));
   const [busy, setBusy] = React.useState(false);
+  const bannerRef = React.useRef<HTMLDivElement>(null);
+  const showError = React.useCallback((kind: StepUpErrorKind) => {
+    errorSeqRef.current += 1;
+    setErrorState({ kind, seq: errorSeqRef.current });
+  }, []);
   React.useEffect(() => {
-    if (verificationRejected) setError(true);
-  }, [verificationRejected]);
+    if (verificationRejected) showError("service");
+  }, [verificationRejected, showError]);
+  React.useEffect(() => {
+    if (errorState) bannerRef.current?.focus({ preventScroll: false });
+  }, [errorState]);
   const mountedRef = React.useRef(true);
   const pendingTimersRef = React.useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   React.useEffect(() => {
@@ -136,12 +195,12 @@ export function PrivilegedVerification({
         throw err;
       }
     }
-    if (user.totpEnabled) throw Error("challenge-unavailable");
+    if (user.totpEnabled) throw new StepUpUnavailableError("challenge-unavailable");
     // Call createTOTP directly instead of wrapping with useReverification: when Clerk
     // answers session_reverification_required, useReverification opens an external modal
     // outside this form (or hangs if none is mounted). Catch and show an in-form banner.
     const totp = await boundCall(user.createTOTP());
-    if (!totp?.secret) throw Error("enrollment-unavailable");
+    if (!totp?.secret) throw new StepUpUnavailableError("enrollment-unavailable");
     if (mountedRef.current) {
       setSecret(totp.secret);
       setCode("");
@@ -152,11 +211,14 @@ export function PrivilegedVerification({
     e.preventDefault();
     if (busy || !session || !user) return;
     setBusy(true);
-    setError(false);
+    setErrorState(null);
     try {
       if (step === "start") await start();
       else if (step === "enroll") {
-        if (!(await boundCall(user.verifyTOTP({ code })))) throw Error("enrollment-incomplete");
+        const verified = await boundCall(user.verifyTOTP({ code }));
+        if (!verified || verified.verified === false) {
+          throw new StepUpCodeRejectedError("enrollment-incomplete");
+        }
         if (mountedRef.current) {
           setSecret("");
           setCode("");
@@ -166,23 +228,35 @@ export function PrivilegedVerification({
         if (verification.status === "complete") await complete();
         else if (verification.supportedSecondFactors?.some((f) => f.strategy === "totp")) {
           if (mountedRef.current) setStep("verify");
-        } else throw Error("challenge-unavailable");
+        } else throw new StepUpUnavailableError("challenge-unavailable");
       } else {
         const verification = await boundCall(
           session.attemptSecondFactorVerification({ strategy: "totp", code }),
         );
-        if (verification.status !== "complete") throw Error("challenge-incomplete");
+        if (verification.status !== "complete") {
+          throw new StepUpCodeRejectedError("challenge-incomplete");
+        }
         await complete();
       }
-    } catch {
-      if (mountedRef.current) setError(true);
+    } catch (err) {
+      if (mountedRef.current) showError(classifyStepUpError(err));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
   }
+  const bannerMessage =
+    errorState?.kind === "unavailable"
+      ? t("mfa.enrollmentUnavailable")
+      : errorState?.kind === "incorrect_code"
+        ? t("mfa.incorrect")
+        : errorState?.kind === "reverification"
+          ? t("mfa.reverificationRequired")
+          : t("access.service");
   return (
     <form onSubmit={submit} className="space-y-4">
-      <FocusHeading className="font-heading text-2xl font-bold">{t("mfa.title")}</FocusHeading>
+      <FocusHeading focus={!verificationRejected} className="font-heading text-2xl font-bold">
+        {t("mfa.title")}
+      </FocusHeading>
       {step === "enroll" ? (
         <>
           <p>{t("security.totpSetup")}</p>
@@ -193,8 +267,19 @@ export function PrivilegedVerification({
       ) : (
         <p>{t("mfa.totp")}</p>
       )}
-      {step !== "start" && <OtpInput value={code} onChange={setCode} label={t("mfa.inputLabel")} />}
-      {error && <Banner tone="error">{t("access.service")}</Banner>}
+      {step !== "start" && (
+        <OtpInput
+          value={code}
+          onChange={setCode}
+          error={errorState?.kind === "incorrect_code"}
+          label={t("mfa.inputLabel")}
+        />
+      )}
+      {errorState && (
+        <div ref={bannerRef} tabIndex={-1} className="outline-none">
+          <Banner tone="error">{bannerMessage}</Banner>
+        </div>
+      )}
       <Button
         type="submit"
         fullWidth

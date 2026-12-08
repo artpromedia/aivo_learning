@@ -158,7 +158,9 @@ describe("verified administrator step-up", () => {
     });
     render(<PrivilegedVerification onVerified={fixture.done} />);
     proceed();
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.reverificationRequired");
+    expect(document.activeElement?.contains(alert)).toBe(true);
     expect(fixture.useReverification).not.toHaveBeenCalled();
     expect(fixture.done).not.toHaveBeenCalled();
   });
@@ -173,8 +175,60 @@ describe("verified administrator step-up", () => {
     proceed();
     await screen.findByText("ENROLL-SECRET-A4");
     await enterCode();
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.reverificationRequired");
+    expect(document.activeElement?.contains(alert)).toBe(true);
     expect(fixture.useReverification).not.toHaveBeenCalled();
     expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("shows enrollment-unavailable copy and moves focus to the banner when TOTP setup is disabled", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockRejectedValue({
+      errors: [{ code: "feature_not_enabled" }],
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.enrollmentUnavailable");
+    expect(document.activeElement?.contains(alert)).toBe(true);
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("shows enrollment-unavailable copy when createTOTP returns no setup secret", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockResolvedValue({ secret: "" });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.enrollmentUnavailable");
+    expect(document.activeElement?.contains(alert)).toBe(true);
+  });
+  it("shows code-not-accepted copy and moves focus to the banner when an authenticator code is rejected", async () => {
+    fixture.session.startVerification.mockResolvedValue(challenge);
+    fixture.session.attemptSecondFactorVerification.mockRejectedValue({
+      errors: [{ code: "form_code_incorrect" }],
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await enterCode();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("mfa.incorrect");
+    expect(document.activeElement?.contains(alert)).toBe(true);
+    expect(screen.getByLabelText("mfa.inputLabel").getAttribute("aria-invalid")).toBe("true");
+  });
+  it("keeps generic access.service copy for unknown failures and focuses the banner", async () => {
+    fixture.session.startVerification.mockRejectedValue(new Error("network-down"));
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("access.service");
+    expect(document.activeElement?.contains(alert)).toBe(true);
+  });
+  it("focuses the announced error banner on mount when verificationRejected is true", () => {
+    render(<PrivilegedVerification onVerified={fixture.done} verificationRejected />);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("access.service");
+    expect(document.activeElement?.contains(alert)).toBe(true);
   });
 });
