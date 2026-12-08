@@ -52,6 +52,12 @@ export interface PrepareEnvelope {
   error?: { code?: string; message?: string } | string | null;
   /** A typed service refusal's code and its diagnosis (codes only). */
   code?: string;
+  /**
+   * Why the service refused, a code: learning-svc's 503
+   * `lesson_generation_unavailable` names it here (`no_generated_lesson`,
+   * a generation failure, ...).
+   */
+  reason?: unknown;
   failedGates?: unknown;
   reviewFailureReasons?: unknown;
   verdictOutcome?: unknown;

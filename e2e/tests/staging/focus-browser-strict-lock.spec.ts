@@ -152,6 +152,10 @@ function typedRefusalCode(envelope: PrepareEnvelope | null): string | null {
 /** A refused prepare in one line, codes only: what the stage was told, never the payload. */
 function describeRefusal(envelope: PrepareEnvelope | null): string {
   const parts = [`code=${typedRefusalCode(envelope) ?? bffErrorCode(envelope) ?? "n/a"}`];
+  // Deploy run 47718239856 got `lesson_generation_unavailable` with no way to
+  // tell which of its reasons applied: the body names it, so say it.
+  const reason = safeCode(envelope?.reason);
+  if (reason) parts.push(`reason=${reason}`);
   const gates = safeCodes(envelope?.failedGates);
   const reasons = safeCodes(envelope?.reviewFailureReasons);
   if (gates.length > 0) parts.push(`failedGates=${gates.join(",")}`);
@@ -393,6 +397,7 @@ async function openFreshLesson(
         operationState: safeCode(envelope?.operationState),
         preparationStatus: safeCode(envelope?.status),
         errorCode: typedRefusalCode(envelope) ?? bffErrorCode(envelope),
+        refusalReason: safeCode(envelope?.reason),
         failedGates: safeCodes(envelope?.failedGates),
         reviewFailureReasons: safeCodes(envelope?.reviewFailureReasons),
         verdictOutcome: safeCode(envelope?.verdictOutcome),

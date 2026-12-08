@@ -2,7 +2,7 @@
 import * as React from "react";
 import { act, waitFor, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import { SEED_SCENES } from "@aivo/content-pack/scenes";
 import { sceneBandActivitySchema } from "@aivo/content-pack/scene-spec";
@@ -33,6 +33,22 @@ vi.mock("next-intl", () => ({
 
 const tutor = { id: "nova", name: "Nova", color: "#6d28d9", border: "#c4b5fd", tint: "#ede9fe" } as unknown as TutorShellIdentity;
 const fetchMock = vi.fn(async () => new Response(null, { status: 202 }));
+
+// StepActivity loads these with next/dynamic and React.lazy. The first step
+// that needs one paid the cold module import inside renderStep's 1s waitFor:
+// ~975ms locally, and over 1s on a loaded CI runner, where the first teach
+// template rendered blank and failed (#551, verify-web-test (4)). Import them
+// once up front so each render is timed on rendering alone.
+beforeAll(async () => {
+  await Promise.all([
+    import("../stage/CodeGrid"),
+    import("../stage/InkPanel"),
+    import("../stage/RhythmPads"),
+    import("../stage/StageScene"),
+    import("./SpeakPanel"),
+    import("./DeferredTeachingStudio"),
+  ]);
+}, 60_000);
 
 beforeEach(() => {
   _resetUnknownActivityReports();
