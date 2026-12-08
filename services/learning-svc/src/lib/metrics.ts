@@ -202,6 +202,8 @@ const lessonReserveEmptyTotal = createCounter("lesson_reserve_empty_total", ["tu
 const lessonReserveInvalidatedTotal = createCounter("lesson_reserve_invalidated_total", ["reason"]);
 /** Reserve lessons generated (stored) or refused by a gate (not stored), by trigger. */
 const lessonReserveFilledTotal = createCounter("lesson_reserve_filled_total", ["outcome", "trigger", "format"]);
+/** Reserve candidates withheld by the served-lesson gate before stocking. */
+const lessonReserveReviewRefusedTotal = createCounter("lesson_reserve_review_refused_total", ["trigger", "format"]);
 /**
  * Reserve depth per subject (platform health view; no learner ids in any label).
  * Rendered WITHOUT a service prefix as `lesson_reserve_depth{subject,measure}`:
@@ -227,6 +229,10 @@ export function recordReserveInvalidated(reason: string, count = 1): void {
 
 export function recordReserveFill(args: { outcome: "stored" | "gate_refused"; trigger: string; format: string }): void {
   lessonReserveFilledTotal.increment(1, args);
+}
+
+export function recordReserveReviewRefused(args: { trigger: string; format: string }): void {
+  lessonReserveReviewRefusedTotal.increment(1, args);
 }
 
 /**
