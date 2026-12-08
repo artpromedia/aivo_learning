@@ -32,6 +32,8 @@ export interface AuthUser {
   name?: string;
   /** LEARNER tokens: the learners-ROW id (sub is the learner's users.id). */
   learnerId?: string;
+  /** How the login session was established (e.g. ["clerk"], ["clerk","mfa"]). */
+  amr?: string[];
 }
 
 export function extractToken(request: FastifyRequest): string | null {

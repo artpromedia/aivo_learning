@@ -1120,6 +1120,8 @@ export async function signInWithClerkPassword(
 
 /** PrivilegedVerification's English copy (apps/web/messages/en.json auth.mfa.title). */
 const STEP_UP_TITLE = "Confirm it's you";
+/** The heading of Clerk's own re-verification dialog (its UserVerification modal). */
+const CLERK_REVERIFICATION_TITLE = "Verification required";
 
 /**
  * Wall clock the step-up may add to a journey: the enrolment and challenge
@@ -1165,14 +1167,119 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
     return totpCounter(now);
   };
 
+  // Clerk re-verifies the adult before it lets them add an authenticator
+  // (PrivilegedVerification runs createTOTP under useReverification): it
+  // opens its own dialog and emails a code. Deploy — Staging #1282 (J10): that
+  // dialog opened over "Confirm it's you", and the setup key could not come
+  // until the code was typed. In Clerk test mode the emailed code is the
+  // fixed test OTP, as for every other email code the journeys type.
+  const reverification = page
+    .getByRole("dialog")
+    .filter({ has: page.getByRole("heading", { name: CLERK_REVERIFICATION_TITLE }) });
+  const answerReverification = async (stage: string): Promise<void> => {
+    const code = reverification.getByRole("textbox", { name: "Enter verification code" });
+    await expect(code, `[${journey}] step-up: Clerk's re-verification at ${stage} must ask for an email code`).toBeVisible({
+      timeout: 10_000,
+    });
+    await code.fill(CLERK_TEST_OTP);
+    // Clerk submits a complete code itself; a dialog still open after that gets its Continue.
+    const closed = await reverification.waitFor({ state: "hidden", timeout: 5_000 }).then(
+      () => true,
+      () => false,
+    );
+    if (!closed) {
+      const submit = reverification.getByRole("button", { name: "Continue" });
+      if (await submit.isEnabled().catch(() => false)) await submit.click();
+      await expect(
+        reverification,
+        `[${journey}] step-up: Clerk's re-verification at ${stage} must accept the test code`,
+      ).toBeHidden({ timeout: 30_000 });
+    }
+  };
+  /** The first of the step-up's outcomes to show; a Clerk re-verification is answered and the wait goes on. */
+  const settle = async (stage: string, outcomes: Record<string, () => Promise<boolean>>): Promise<string> => {
+    let deadline = Date.now() + 30_000;
+    for (;;) {
+      if (await reverification.isVisible()) {
+        await answerReverification(stage);
+        deadline = Date.now() + 30_000;
+        continue;
+      }
+      for (const [name, shows] of Object.entries(outcomes)) if (await shows()) return name;
+      if (Date.now() > deadline) {
+        throw new Error(
+          `[${journey}] step-up: nothing happened at ${stage} within 30 s (expected ${Object.keys(outcomes).join(" or ")})`,
+        );
+      }
+      await page.waitForTimeout(250);
+    }
+  };
+
   // 1. Start: Clerk is asked for a second-factor check. An account with no
   //    second factor gets the enrolment step and its setup key.
-  await proceed.click();
-  await expect(codeInput.or(refusal), `[${journey}] step-up: enrolment or challenge`).toBeVisible({
-    timeout: 30_000,
-  });
-  if (await refusal.isVisible()) await refused("start");
-  if ((await setupKey.count()) === 0) {
+  let started = "";
+  const exchangeStatusesAfterClick: number[] = [];
+  const onExchangeResponse = (res: { url: () => string; status: () => number }) => {
+    try {
+      if (new URL(res.url()).pathname === "/api/auth/clerk/session") {
+        exchangeStatusesAfterClick.push(res.status());
+      }
+    } catch {
+      // Ignore unparseable URLs.
+    }
+  };
+  page.on("response", onExchangeResponse);
+  try {
+    await proceed.click();
+    started = await settle("start", {
+      refused: () => refusal.isVisible(),
+      enrolment: async () => (await codeInput.isVisible()) && (await setupKey.count()) > 0,
+      challenge: async () => (await codeInput.isVisible()) && (await setupKey.count()) === 0,
+    });
+  } catch (err) {
+    // Non-secret failure snapshot: record structural page state and exchange HTTP
+    // statuses only — never setup keys, tokens, or response bodies.
+    const clerkDialog = page.locator(
+      '.cl-modalBackdrop, .cl-modalContent, .cl-reverification, [data-clerk-component], [role="dialog"], [role="alertdialog"]',
+    );
+    const codeFieldPresent = (await codeInput.count().catch(() => 0)) > 0;
+    const setupKeyPresent = (await setupKey.count().catch(() => 0)) > 0;
+    const snapshot = {
+      journey,
+      stage: "start",
+      formVisible: await form.isVisible().catch(() => false),
+      step: codeFieldPresent ? (setupKeyPresent ? "enroll" : "verify") : "start",
+      codeFieldPresent,
+      setupKeyPresent,
+      errorBannerVisible: await refusal.isVisible().catch(() => false),
+      continueButton: {
+        present: (await proceed.count().catch(() => 0)) > 0,
+        disabled: await proceed.isDisabled().catch(() => null),
+        ariaBusy: await proceed.getAttribute("aria-busy").catch(() => null),
+      },
+      clerkDialogPresent: (await clerkDialog.count().catch(() => 0)) > 0,
+      exchangeResponsesAfterClick: {
+        count: exchangeStatusesAfterClick.length,
+        statuses: [...exchangeStatusesAfterClick],
+      },
+    };
+    try {
+      await test.info().attach("j10-step-up-start-diagnostics.json", {
+        body: JSON.stringify(snapshot, null, 2),
+        contentType: "application/json",
+      });
+    } catch {
+      // Outside a Playwright test context, skip attachment.
+    }
+    if (err instanceof Error) {
+      err.message = `${err.message}\n[${journey}] step-up start diagnostics: ${JSON.stringify(snapshot)}`;
+    }
+    throw err;
+  } finally {
+    page.off("response", onExchangeResponse);
+  }
+  if (started === "refused") await refused("start");
+  if (started === "challenge") {
     throw new Error(
       `[${journey}] Clerk asked for a code from an authenticator this run never enrolled: the ` +
         `fixture's Clerk factors were not cleared before sign-in (clearClerkFixtureMfa).`,
@@ -1184,13 +1291,11 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
   //    the session; the page then asks Clerk for a fresh challenge.
   const enrolledAt = await typeCode(key);
   await proceed.click();
-  await expect
-    .poll(
-      async () => ((await refusal.isVisible()) ? "refused" : (await setupKey.count()) === 0 ? "challenge" : "pending"),
-      { message: `[${journey}] step-up: the enrolment must be accepted`, timeout: 30_000 },
-    )
-    .not.toBe("pending");
-  if (await refusal.isVisible()) await refused("enrolment");
+  const enrolled = await settle("enrolment", {
+    refused: () => refusal.isVisible(),
+    challenge: async () => (await setupKey.count()) === 0,
+  });
+  if (enrolled === "refused") await refused("enrolment");
 
   // 3. Challenge: a code from a later step than the enrolment code, so a
   //    verifier that refuses a code it has already accepted still passes it.

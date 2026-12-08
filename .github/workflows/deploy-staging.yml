@@ -800,6 +800,11 @@ jobs:
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           FIXTURE_BASE: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          # D3 (run 1282): under account entry v2 a collaboration invitation is
+          # accepted only by a verified sign-in as the invited address, so the web
+          # lane's recipient is a Clerk test address. On only when Clerk test mode
+          # is configured; unset keeps the former recipient and the closed-door proof.
+          E2E_STAGING_COLLAB_CLERK_TEST: ${{ vars.STAGING_CLERK_TEST_MODE == '1' && '1' || '' }}
           RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set -euo pipefail
@@ -846,6 +851,16 @@ jobs:
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+          # D3 (run 1282): under account entry v2 a collaboration invitation is
+          # accepted only by a verified sign-in as the invited address, so the web
+          # lane's recipient is a Clerk test address. On only when Clerk test mode
+          # is configured; unset keeps the former recipient and the closed-door proof.
+          E2E_STAGING_COLLAB_CLERK_TEST: ${{ vars.STAGING_CLERK_TEST_MODE == '1' && '1' || '' }}
+          # The accept journeys drive the same Clerk test-mode sign-in the Clerk
+          # lane uses; the per-test renew inherits the recipient switch above.
+          E2E_CLERK_TEST_MODE: ${{ vars.STAGING_CLERK_TEST_MODE }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           JOURNEY_RESULTS_FILE: journey-results.fixture.json
           PLAYWRIGHT_HTML_REPORT: playwright-report/fixture
           PLAYWRIGHT_OUTPUT_DIR: test-results/fixture

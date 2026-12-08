@@ -102,6 +102,10 @@
           "minCases": 10
         },
         {
+          "file": "test/access-invitation-verified-door.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/access-learners-ended.test.ts",
           "minCases": 1
         },

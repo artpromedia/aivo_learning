@@ -1214,7 +1214,9 @@
       "useSms": "改为向我的手机发送验证码",
       "useEmail": "改为通过邮箱接收验证码",
       "useBackup": "改用备用验证码",
-      "incorrect": "验证码不匹配。请检查后重试。"
+      "incorrect": "验证码不匹配。请检查后重试。",
+      "enrollmentUnavailable": "此账户目前无法设置两步验证身份验证器应用。请联系管理员或支持团队获取帮助。",
+      "reverificationRequired": "设置身份验证器应用前需要重新确认您的登录状态。请重新登录后再试一次。"
     },
     "start": {
       "title": "登录 Aivo Learning",

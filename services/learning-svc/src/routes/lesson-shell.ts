@@ -35,6 +35,7 @@ import {
   scheduleMeasuredShellGate,
   servedObjectiveContextOf,
   unifiedEnvelopeGatesEnabled,
+  type ServedLessonGateResult,
   type ServedLessonGateTelemetry,
 } from "../services/served-lesson-gate.js";
 import { buildLessonGateRefusal, classifyServedGateFailure } from "../services/lesson-gate-refusal.js";
@@ -425,8 +426,8 @@ import {
   claimShellReserve,
   fillShellReserve,
   freshGenerationHealthy,
+  hasReadyShellReserve,
   lessonFreshDeadlineMs,
-  readyReserveCount,
   readyTutorsFor,
   recordFreshOutcome,
   releaseReserveClaim,
@@ -434,14 +435,16 @@ import {
   reserveDepthByTutor,
   reserveProfileRevision,
   reserveWireOf,
+  shellReserveMatch,
   scheduleShellRefill,
   withFreshDeadline,
   type ClaimedShellReserve,
   type ReserveFillTrigger,
   type ShellFillInput,
   type ShellReserveContext,
+  type ShellReserveReviewCandidate,
 } from "../services/lesson-reserve.js";
-import { recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
+import { recordPrepareGateAttempt, recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
 import { backgroundRefillEnabled } from "../services/lesson-reserve.js";
 import { requestReserveFill } from "../services/lesson-reserve-runner.js";
 import type { GoverningProfileLookup } from "@aivo/db";
@@ -499,6 +502,7 @@ import {
   selectCertifiedVariant,
 } from "../services/content-variant-gate.js";
 import { resolveGradeTargets } from "../services/grade-target.js";
+import { generateLessonContent } from "../services/content-generator.js";
 import {
   classifyAccessPlan,
   dbScriptStore,
@@ -507,6 +511,7 @@ import {
   resolveCertifiedTemplate,
   resolveLeveledTemplate,
   storedGenerationServing,
+  type LeveledCell,
   type LessonGenerationFailureReason,
   type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
@@ -2293,8 +2298,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Generated-lesson reserve: the reserve filler drives THIS route in-process
     // (internal service identity + `reserveFill`) so a reserve lesson is
     // planned through exactly the gates and planner a fresh start uses. It
-    // stops at the generation step: it fills the reserve and never creates a
-    // session, never offers or abandons a saved one, never claims.
+    // composes and reviews candidates for the reserve without creating a
+    // session, changing a saved one, or claiming inventory.
     const reserveFillRequest =
       (request.body as { reserveFill?: unknown }).reserveFill === true &&
       access.relationship === "service" &&
@@ -2850,8 +2855,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // no literal 300-character clamp (hw01 source contract).
     const GATE_FALLBACK_DETAIL_MAX = 300;
     let gateFallback: { detail: string; scriptRetired: boolean } | null = null;
+    const GATE_RECOVERY_RERUN = Symbol("prepare_gate_recovery_rerun");
+    const MAX_GENERATED_GATE_ATTEMPTS = 2;
+    let generatedGateAttempts = 0;
+    let gateRecovery: {
+      refusal: ReturnType<typeof buildLessonGateRefusal>;
+      rejectedScriptId: string | null;
+      rejectedReserveItemId: string | null;
+      forceFresh: boolean;
+    } | null = null;
 
-    const runPrepareBody = async (reply: ReturnType<typeof createReplySink>) => {
+    const runPrepareBody = async (
+      reply: ReturnType<typeof createReplySink>,
+      reserveReview?: {
+        match: ReturnType<typeof shellReserveMatch>;
+        candidate: ShellReserveReviewCandidate;
+        onVerdict: (gate: ServedLessonGateResult) => void;
+      },
+    ) => {
     const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
 
     // Learner row (also the learner_inactive / grade source).
@@ -2906,7 +2927,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       learner: learnerRow,
       brainAlignment: brainRow.curriculumAlignment,
       baselineCompleted: Boolean(release.active_revision_id || profileRow?.baselineCompletedAt),
-      recordMarker: true,
+      recordMarker: !reserveReview,
     });
     if (baselineGate.kind === "baseline_required") {
       return state("baseline_required", { stateContext: { subject: identity.subject } });
@@ -3031,12 +3052,110 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A retry with the same Idempotency-Key: the same claim, the same session.
         const bound = await boundReserveSession(db, claim.item.id, tenantId);
         if (bound) {
-          const replayed = await replayStoredSession(bound);
-          if (replayed) return { claim, replayed };
+          const replayed = await replayStoredSession(bound, { requireEnvelopeGate: true });
+          return { claim: replayed ? claim : null, replayed };
         }
       }
       return { claim, replayed: null };
     };
+    const generateFreshShellLesson = async (cell: LeveledCell) => {
+      const store = dbScriptStore(db);
+      // A reviewer-rejected active script is retired before retry. The
+      // recovery may exempt the store from cache lookup for this one call
+      // (for example, when the rejection was a reserve or certified row).
+      // Keep the existing repeated-content protection: if an identical
+      // active script was previously withdrawn we do not buy another call.
+      if (gateRecovery?.forceFresh) store.loadActive = async () => null;
+      const generated = await resolveLeveledTemplate(store, cell, learningRouteLog.logger, (params) =>
+        generateLessonContent({ ...params, signal: prepareDeadlineCtrl.signal }),
+      );
+      if (gateRecovery && generated.outcome === "generated" && generated.scriptId === gateRecovery.rejectedScriptId) {
+        return { outcome: "failed", reason: "served_gate_rejected" } as const;
+      }
+      return generated;
+    };
+
+    const resolveShellCandidate = async (ctx: ShellReserveContext, useReserve: boolean) => {
+      if (gateRecovery) {
+        if (prepareDeadlineCtrl.signal.aborted) return { generated: null, claim: null, replayed: null };
+        const next = await claimReserveLesson(ctx);
+        if (next.claim && next.claim.item.id !== gateRecovery.rejectedReserveItemId) {
+          return { generated: null, claim: next.claim, replayed: next.replayed };
+        }
+        return {
+          generated: prepareDeadlineCtrl.signal.aborted ? null : await generateFreshShellLesson(ctx.cell),
+          claim: null,
+          replayed: null,
+        };
+      }
+      if (useReserve && generatedOnly) {
+        const first = await claimReserveLesson(ctx);
+        if (first.replayed) return { generated: null, claim: first.claim, replayed: first.replayed };
+        if (first.claim) {
+          reserveFirst = true;
+          return { generated: null, claim: first.claim, replayed: null };
+        }
+      }
+
+      // A short timer is useful only with a matching, claimable fallback.
+      // If it is taken while fresh generation runs, keep waiting for the
+      // same generation within the existing prepare deadline.
+      const raceReserve = useReserve && !generatedOnly &&
+        await hasReadyShellReserve(db, ctx).catch(() => false);
+      const work = generateFreshShellLesson(ctx.cell);
+      if (raceReserve) {
+        const raced = await withFreshDeadline(work, lessonFreshDeadlineMs());
+        if (raced.timedOut) {
+          const after = await claimReserveLesson(ctx);
+          if (after.claim) {
+            freshDeadlineMissed = true;
+            void raced.late.then((late) => {
+              recordFreshOutcome(tutorSlug, late?.outcome === "generated");
+              learningRouteLog.logger.info(
+                { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late?.outcome },
+                "a fresh generation answered after the reserve was claimed; kept as a cached artifact",
+              );
+            });
+            return { generated: null, claim: after.claim, replayed: after.replayed };
+          }
+        }
+      }
+      const generated = await work;
+      if (useReserve) {
+        recordFreshOutcome(tutorSlug, generated?.outcome === "generated");
+        if (generated?.outcome === "failed" && !prepareDeadlineCtrl.signal.aborted) {
+          const after = await claimReserveLesson(ctx);
+          return { generated, claim: after.claim, replayed: after.replayed };
+        }
+      }
+      return { generated, claim: null, replayed: null };
+    };
+
+    // Run each candidate through this same prepare composition, ending at
+    // the gate. Re-resolve the plan and require the original match so a fill
+    // cannot approve an old candidate under a concurrently changed plan.
+    const reviewReserveCandidate =
+      (ctx: ShellReserveContext): NonNullable<ShellFillInput["reviewCandidate"]> =>
+      async (candidate) => {
+        let verdict: ServedLessonGateResult | null = null;
+        await runPrepareBody(createReplySink(), {
+          match: shellReserveMatch(ctx),
+          candidate,
+          onVerdict: (gate) => { verdict = gate; },
+        });
+        return verdict;
+      };
+    const reserveReviewMatches = (ctx: ShellReserveContext) =>
+      reserveReview && stableStringify(reserveReview.match) === stableStringify(shellReserveMatch(ctx));
+
+    const refuseGateRecovery = async () => {
+      recordPrepareGateAttempt({ tutorSlug, candidate: "generated", outcome: "unavailable" });
+      return reply.code(503).send({
+        ...gateRecovery?.refusal,
+        ...(await readyTutorsWire().catch(() => ({}))),
+      });
+    };
+
     const readyTutorsWire = async () => {
       const readyTutors = await readyTutorsFor(db, {
         tenantId,
@@ -3072,6 +3191,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const filled = await fillShellReserve(db, {
         ...ctx,
         trigger: reserveFillTrigger,
+        reviewCandidate: reviewReserveCandidate(ctx),
         ...(reserveFillTarget !== undefined ? { targetLessons: reserveFillTarget } : {}),
       });
       return { status: "reserve_fill", ...filled, objectiveId, ...share };
@@ -3265,7 +3385,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // teaching-runtime/v1 (request 5): a requested resume that did not happen.
     let resumeMiss: { requestedSessionId: string; reason: ResumeUnavailableReason } | null = null;
-    if (body.resumeSessionId) {
+    if (body.resumeSessionId && !reserveReview) {
       // EXACT target only (D2 deep link). The former `?? resumable` fallback
       // meant a stale link silently resumed a DIFFERENT session than the one
       // the learner tapped: the card would say one lesson and the shell would
@@ -3278,7 +3398,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // to a fresh prepare like an unknown id.
       const resumed = row
         ? await withLockedShell(db, row.id, async (tx, locked, s) => {
-            if (!locked || !s) return null;
+            if (!locked || !s || (locked.status !== "CONTENT_READY" && locked.status !== "IN_PROGRESS")) return null;
             const savedBinding = s.todayBinding;
             if (todayOccurrence && (!savedBinding || savedBinding.taskOccurrenceId !== todayOccurrence.id ||
                 savedBinding.commandId !== body.todayCommandId ||
@@ -3444,7 +3564,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
         return reply.code(409).send(refusal);
       }
-    } else if (resumable && !body.startFresh && !todayOccurrence && !reserveFillRequest && !overviewPrewarmRequest) {
+    } else if (resumable && !body.startFresh && !todayOccurrence && !reserveFillRequest && !overviewPrewarmRequest && !reserveReview) {
       const s = shellOf(resumable)!;
       return state("resume", {
         resume: {
@@ -3455,24 +3575,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           assignmentVersion: s.entry?.assignmentVersion ?? null,
         },
       });
-    } else if (resumable && body.startFresh && !todayOccurrence && !freshStartPaused) {
-      await db
-        .update(lessonSessions)
-        .set({ status: "ABANDONED" })
-        .where(eq(lessonSessions.id, resumable.id));
-      await logShellEvent(db, {
-        sessionId: resumable.id, tenantId, learnerId, tutorSlug,
-        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
-      });
     }
+    // Keep the saved session resumable until the replacement commits.
+    const supersededSessionId =
+      body.startFresh && !body.resumeSessionId && !todayOccurrence && !reserveFillRequest && !overviewPrewarmRequest
+        ? resumable?.id ?? null
+        : null;
 
     if (freshStartPaused) {
       // Honest, typed and retryable: its own code, distinct from the
       // "preparing" 503 a generation failure answers. Nothing has been
       // planned, generated, charged or scored, and no session row exists. A
-      // saved session was offered or resumed above and is untouched here —
-      // including under startFresh, which is why the abandon branch above
-      // does not run while paused; the pointer below lets the client offer it.
+      // saved session was offered or resumed above. The pointer below lets
+      // the client offer it again after a paused fresh start.
       const saved = resumable ? shellOf(resumable) : null;
       const refusal = { code: LESSON_GENERATION_PAUSED_CODE, reason: LESSON_GENERATION_PAUSED_REASON };
       recordLessonServingRefusal({ ...refusal, tutorSlug });
@@ -3616,19 +3731,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
       holidayLaunch = holidayLookup.launch;
-      const { markHolidayPlanItem } = await import("@aivo/db");
-      // The launch itself is the durable "started" progress mark (idempotent
-      // per item — a relaunch does not duplicate).
-      await markHolidayPlanItem(db, {
-        itemId: holidayLaunch.itemId,
-        planId: holidayLaunch.planId,
-        learnerId,
-        tenantId: holidayLaunch.tenantId,
-        action: "start",
-        movedToDate: null,
-        idempotencyKey: `holiday-start|${holidayLaunch.itemId}`,
-        actorKind: "learner",
-      });
+      if (!reserveReview && !reserveFillRequest) {
+        const { markHolidayPlanItem } = await import("@aivo/db");
+        // The launch itself is the durable "started" progress mark (idempotent
+        // per item — a relaunch does not duplicate).
+        await markHolidayPlanItem(db, {
+          itemId: holidayLaunch.itemId,
+          planId: holidayLaunch.planId,
+          learnerId,
+          tenantId: holidayLaunch.tenantId,
+          action: "start",
+          movedToDate: null,
+          idempotencyKey: `holiday-start|${holidayLaunch.itemId}`,
+          actorKind: "learner",
+        });
+      }
     }
     const externalFocusEntry = holidayLaunch ? null : targetBundle.externalFocusEntry;
     const externalFocusRun = externalFocusEntry !== null && body.supplemental !== true;
@@ -4465,11 +4582,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerContext: await generationLearnerContextFor!({ skillCode: openTopicSkillCode(openTopicText), standardCodes: [] }),
           ...(shellSupportContext ? { supportContext: supportContextForCell(shellSupportContext, adaptivePlan.accessPlan.choiceCount) } : {}),
         };
-        const certifiedOpen = await resolveCertifiedTemplate(db, openCell, learningRouteLog.logger);
-        const generatedOpen = certifiedOpen
+        const certifiedOpen = gateRecovery ? null : await resolveCertifiedTemplate(db, openCell, learningRouteLog.logger);
+        const generatedOpen = certifiedOpen || (gateRecovery && prepareDeadlineCtrl.signal.aborted)
           ? null
-          : await resolveLeveledTemplate(dbScriptStore(db), openCell, learningRouteLog.logger);
+          : await generateFreshShellLesson(openCell);
         if (!certifiedOpen && (!generatedOpen || generatedOpen.outcome !== "generated")) {
+          if (gateRecovery) return refuseGateRecovery();
           // No authored fallback exists for a topic outside the graphs — the
           // honest answer is a typed, retryable unavailability.
           const reason =
@@ -4856,61 +4974,35 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
               ...(shellSupportContext ? { supportContext: supportContextForCell(shellSupportContext, adaptivePlan.accessPlan.choiceCount) } : {}),
             } as const;
-            const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
+            const certifiedEmpty = reserveReview || gateRecovery ? null : await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
             // Owner direction 2026-12-03: every enrolled subject keeps its
             // reserve of generated lessons, including a subject with no
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
             const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
             const emptyUsesReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
-            if (reserveFillRequest) {
+            if (reserveFillRequest && !reserveReview) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
               return reply.send(await reserveFillAnswer(emptyReserveCtx, { planned: true, certified: Boolean(certifiedEmpty) }));
             }
             let generatedEmpty: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
-            // Stored first where lessons are generated-only (see the main path).
-            if (!certifiedEmpty && emptyUsesReserve && !gateFallback && generatedOnly) {
-              const first = await claimReserveLesson(emptyReserveCtx);
-              if (first.replayed) return first.replayed;
-              reserveClaim = first.claim;
-              reserveFirst = reserveClaim !== null;
-            }
-            // Otherwise the fresh deadline applies only when a reserve lesson is
-            // ready to take over; with none, this path waits for the generation.
-            const emptyReserveReady =
-              !reserveClaim && !certifiedEmpty && emptyUsesReserve && !gateFallback
-                ? (await readyReserveCount(db, { tenantId, learnerId, tutorSlug }).catch(() => 0)) > 0
-                : false;
-            if (reserveClaim) {
-              // Served from the store: no fresh generation for this start.
-            } else if (emptyReserveReady) {
-              const deadlineMs = lessonFreshDeadlineMs();
-              const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger), deadlineMs);
-              if (raced.timedOut) {
-                freshDeadlineMissed = true;
-                void raced.late.then((late) => {
-                  recordFreshOutcome(tutorSlug, late.outcome === "generated");
-                  learningRouteLog.logger.info(
-                    { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
-                    "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
-                  );
-                });
-                generatedEmpty = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
-              } else {
-                generatedEmpty = raced.value;
-                recordFreshOutcome(tutorSlug, generatedEmpty.outcome === "generated");
-              }
-              if (generatedEmpty.outcome === "failed") {
-                const after = await claimReserveLesson(emptyReserveCtx);
-                if (after.replayed) return after.replayed;
-                reserveClaim = after.claim;
-              }
+            if (reserveReview) {
+              if (!reserveReviewMatches(emptyReserveCtx)) return;
+              generatedEmpty = reserveReview.candidate;
             } else if (!certifiedEmpty) {
-              generatedEmpty = await resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger);
+              const result = await resolveShellCandidate(emptyReserveCtx, emptyUsesReserve && !gateFallback);
+              if (result.replayed) return result.replayed;
+              reserveClaim = result.claim;
+              generatedEmpty = result.generated;
             }
             // After a generated serve or a claim, top the reserve back up (background).
-            if (!certifiedEmpty && emptyUsesReserve && !gateFallback) {
-              reserveRefill = { ...emptyReserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve", targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS };
+            if (!reserveReview && !certifiedEmpty && emptyUsesReserve && !gateFallback) {
+              reserveRefill = {
+                ...emptyReserveCtx,
+                trigger: reserveClaim ? "claim" : "fresh_serve",
+                targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS,
+                reviewCandidate: reviewReserveCandidate(emptyReserveCtx),
+              };
             }
             const resolved =
               certifiedEmpty ??
@@ -4948,7 +5040,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                     itemId: reserveClaim.item.id,
                     planDay: reserveClaim.item.planDay,
                     cause: reserveCause(),
-                    freshReason: generatedEmpty && generatedEmpty.outcome === "failed" ? generatedEmpty.reason : null,
+                    freshReason: freshDeadlineMissed ? "fresh_deadline_exceeded" : generatedEmpty?.outcome === "failed" ? generatedEmpty.reason : null,
                   },
                 }),
                 safetyGateResult: reserveClaim.item.safetyGateResult,
@@ -5004,6 +5096,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 "empty authored cell served through the certified/generated path (B01)",
               );
             } else {
+              if (gateRecovery) return refuseGateRecovery();
               // That path also refused: a DISTINCT typed reason, never
               // relabelled as no_lesson_for_grade (the cell is not missing
               // from the curriculum — its generation refused).
@@ -5184,67 +5277,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // generation path (itself bootable only with a sealed scorecard in
         // the llm modes), (4) the authored fallback, (5) empty state.
         const certified =
-          (scriptMode === "llm_preferred" && authoredBound) || gateFallback
+          (scriptMode === "llm_preferred" && authoredBound) || gateFallback || reserveReview || gateRecovery
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
         const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell, curriculumPin: reserveCurriculumPin };
-        if (reserveFillRequest) {
+        if (reserveFillRequest && !reserveReview) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));
         }
-        // Generated-lesson reserve: under llm_required the fresh generation has
-        // a deadline (LESSON_FRESH_DEADLINE_MS). A late result keeps running and
-        // is cached by the resolver as an artifact; it is never swapped into a
-        // session opened from the reserve.
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
         const usesDeadlineAndReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
-        // Owner direction 2026-12-03: where lessons are generated-only, a
-        // lesson stored ahead for this learner, plan and profile is served
-        // FIRST, so a start never waits on the network or the model. The
-        // model's work goes into refilling the store in the background; a
-        // fresh generation runs only when nothing is stored.
-        if (generatedOnly && usesDeadlineAndReserve && mode === "lesson" && !gateFallback && !certified) {
-          const first = await claimReserveLesson(reserveCtx);
-          if (first.replayed) return first.replayed;
-          reserveClaim = first.claim;
-          reserveFirst = reserveClaim !== null;
-        }
-        if (!reserveClaim && !((scriptMode === "llm_preferred" && authoredBound) || certified)) {
+        if (reserveReview) {
+          if (!reserveReviewMatches(reserveCtx)) return;
+          generated = reserveReview.candidate;
+        } else if (gateRecovery || !((scriptMode === "llm_preferred" && authoredBound) || certified)) {
           if (gateFallback) {
-            // Second pass: the generated lesson for this request was refused
-            // by the served-lesson gate. Nothing is generated or claimed again.
+            // The existing authored-fallback pass does not produce or claim a script.
             generated = { outcome: "failed", reason: "served_gate_rejected", detail: gateFallback.detail };
-          } else if (usesDeadlineAndReserve && mode === "lesson") {
-            const deadlineMs = lessonFreshDeadlineMs();
-            const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
-            if (raced.timedOut) {
-              freshDeadlineMissed = true;
-              void raced.late.then((late) => {
-                recordFreshOutcome(tutorSlug, late.outcome === "generated");
-                learningRouteLog.logger.info(
-                  { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
-                  "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
-                );
-              });
-              generated = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
-            } else {
-              generated = raced.value;
-              recordFreshOutcome(tutorSlug, generated.outcome === "generated");
-            }
           } else {
-            generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
+            const result = await resolveShellCandidate(reserveCtx, usesDeadlineAndReserve);
+            if (result.replayed) return result.replayed;
+            reserveClaim = result.claim;
+            generated = result.generated;
           }
         }
-        if (!reserveClaim && generated && generated.outcome === "failed" && usesDeadlineAndReserve && !gateFallback) {
-          // A fresh lesson could not be produced in time: claim a reserve
-          // lesson made ahead for exactly this plan and profile (one winner).
-          const after = await claimReserveLesson(reserveCtx);
-          if (after.replayed) return after.replayed;
-          reserveClaim = after.claim;
+        if (usesDeadlineAndReserve && !reserveReview && !reserveFillRequest && !certified) {
+          reserveRefill = {
+            ...reserveCtx,
+            trigger: reserveClaim ? "claim" : "fresh_serve",
+            targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS,
+            reviewCandidate: reviewReserveCandidate(reserveCtx),
+          };
         }
-        if (usesDeadlineAndReserve && !reserveFillRequest && !certified) {
-          reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve", targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS };
-        }
+        if (gateRecovery && !reserveClaim && generated?.outcome !== "generated") return refuseGateRecovery();
         if (scriptMode === "llm_preferred" && authoredBound) {
           learningRouteLog.logger.info(
             {
@@ -5335,7 +5400,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               groundingReceipt: reserveClaim.item.groundingReceipt,
               servingReceipt: reserveClaim.servingReceipt,
               activityPlan: reserveClaim.item.activityPlan,
-              reserve: { itemId: reserveClaim.item.id, planDay: reserveClaim.item.planDay, cause: reserveCause(), freshReason: generated && generated.outcome === "failed" ? generated.reason : null },
+              reserve: { itemId: reserveClaim.item.id, planDay: reserveClaim.item.planDay, cause: reserveCause(), freshReason: freshDeadlineMissed ? "fresh_deadline_exceeded" : generated?.outcome === "failed" ? generated.reason : null },
             }),
             safetyGateResult: reserveClaim.item.safetyGateResult,
             fallbackReason: null,
@@ -5541,7 +5606,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // state; this holds the rule in one place so a branch added later
       // cannot serve an authored template by omission. Homework mode is the
       // dedicated Socratic stage, not a lesson, and is not checked here.
-      if (reserveFillRequest) {
+      if (reserveFillRequest && !reserveReview) {
         // This start does not reach the generated-lesson path (no plan, a
         // concept, an empty cell, authored-only): nothing to reserve.
         return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_generated_path" });
@@ -5828,7 +5893,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         { event: "lesson_shell.required_support_unavailable", learnerId, tutorSlug, reasonCodes: supportReadiness.reasonCodes, blocked: supportReadiness.supports.filter((x) => x.level === "required" && x.state === "unavailable").map((x) => x.key) },
         "a required support cannot be delivered by this task/client; recoverable refusal (no session created)",
       );
-      if (!overviewPrewarmRequest) {
+      if (!overviewPrewarmRequest && !reserveReview) {
         await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
       }
       return state("support_unavailable", {
@@ -6618,10 +6683,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         objectiveContext: openTopicServe
           ? null
           : servedObjectiveContextOf(instructionContract, { skillCode: effectiveSkillCode || composed.lesson.skillCode, graphSkillIds: servedGraphSkillIds }),
-        signal: prepareDeadlineCtrl.signal,
+        ...(reserveReview ? {} : { signal: prepareDeadlineCtrl.signal }),
         requestId: prepareRequestId,
       };
     };
+    if (reserveReview) {
+      if (provenance.generatedScriptId !== reserveReview.candidate.scriptId) return;
+      reserveReview.onVerdict(await gateServedShellLesson(db, shellGateInput()));
+      return;
+    }
     if (!unifiedEnvelopeGatesEnabled() && lessonShellEnvelopeGateMeasured()) {
       // Audit V3: measure-only. The same gate runs in the background on what
       // is being served; a failure is logged, never refused, and the serve is
@@ -6629,6 +6699,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       scheduleMeasuredShellGate(db, shellGateInput());
     }
     if (unifiedEnvelopeGatesEnabled()) {
+      if (gateRecovery && prepareDeadlineCtrl.signal.aborted) {
+        recordPrepareGateAttempt({ tutorSlug, candidate: reserveClaim ? "reserve" : "generated", outcome: "unavailable" });
+        if (reserveClaim && !reserveClaim.joined) {
+          await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
+        }
+        return reply.code(503).send(gateRecovery.refusal);
+      }
       const gate = await gateServedShellLesson(db, shellGateInput());
       gateTelemetry = gate.telemetry ?? null;
       if (gate.ok && gate.participationAdvisory) {
@@ -6638,27 +6715,55 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         );
         recordParticipationAdvisory(tutorSlug, provenance.contentSource);
       }
-      if (!gate.ok) {
-        const gateFailure = classifyServedGateFailure({ failedGates: gate.failedGates, telemetry: gateTelemetry });
+      const gateFailure = !gate.ok
+        ? classifyServedGateFailure({ failedGates: gate.failedGates, telemetry: gateTelemetry })
+        : null;
+      if (provenance.contentSource === "generated" && !overviewPrewarmRequest) {
+        generatedGateAttempts += 1;
+        recordPrepareGateAttempt({
+          tutorSlug,
+          candidate: reserveClaim ? "reserve" : "generated",
+          outcome: gate.ok ? "passed" : gateFailure?.contentRejected ? "content_rejected" : "refused",
+        });
+      }
+      if (gateRecovery && prepareDeadlineCtrl.signal.aborted) {
+        if (reserveClaim && !reserveClaim.joined) {
+          await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
+        }
+        return reply.code(503).send(gateRecovery.refusal);
+      }
+      if (!gate.ok && gateFailure) {
         // Content the gate found wanting is withdrawn, not put back to be
         // served and refused again by the next request. A review that did not
         // finish, an unsure review and a learner-specific failure withdraw
         // nothing: none of them is a finding about the content.
-        let scriptRetired = gateFallback?.scriptRetired ?? false;
-        if (reserveClaim && !reserveClaim.joined) {
+        let scriptRetired = gateFallback?.scriptRetired ?? gateRecovery?.refusal.scriptRetired ?? false;
+        let retiredThisAttempt = false;
+        if (reserveClaim) {
           const withdrawn = gateFailure.contentRejected
             ? await invalidateRejectedReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => false)
             : false;
           if (withdrawn) scriptRetired = true;
-          else await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
+          else if (!reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
         } else if (!overviewPrewarmRequest && !reserveClaim && gateFailure.contentRejected && provenance.contentSource === "generated" && provenance.generatedScriptId) {
           const retired = await retireRejectedGeneratedScript(db, {
             scriptId: provenance.generatedScriptId,
             reason: `${gateTelemetry?.verdictId ?? "no_verdict"}:${[...gate.failedGates, ...gateFailure.reviewFailureReasons].join(",")}`,
           }).catch(() => false);
-          if (retired) scriptRetired = true;
+          if (retired) scriptRetired = retiredThisAttempt = true;
         }
-        const fallingBackToAuthored = gateFallbackEligible && !gateFallback;
+        // A configured authored fallback already runs through the same gate.
+        const tryingAnotherCandidate =
+          provenance.contentSource === "generated" &&
+          !overviewPrewarmRequest &&
+          gateFailure.contentRejected &&
+          !gateRecovery &&
+          !gateFallback &&
+          !gateFallbackEligible &&
+          generatedGateAttempts < MAX_GENERATED_GATE_ATTEMPTS &&
+          !prepareDeadlineCtrl.signal.aborted;
+        const fallingBackToAuthored =
+          !tryingAnotherCandidate && gateFallbackEligible && !gateFallback && !prepareDeadlineCtrl.signal.aborted;
         const failedChecks = (gate.envelope?.gateReceipts?.checks ?? [])
           .filter((c) => c.status === "failed")
           .map((c) => ({ gateId: c.gateId, ...(c.note ? { note: c.note } : {}) }));
@@ -6677,9 +6782,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             scriptRetired,
             // Named without "auth": the shared logger redacts keys that look like credentials.
             templateFallbackNext: fallingBackToAuthored,
+            tryingAnotherCandidate,
             fallbacksTried: gateFallback ? ["authored"] : [],
           },
-          fallingBackToAuthored
+          tryingAnotherCandidate
+            ? "content rejected by the unified envelope gate; trying another candidate"
+            : fallingBackToAuthored
             ? "generated lesson failed the unified envelope gate; trying the authored lesson through the same gate"
             : "served lesson failed the unified envelope gate; refusing to serve",
         );
@@ -6704,12 +6812,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             reviewFailureReasons: gateFailure.reviewFailureReasons,
             scriptRetired,
             committed: false,
-            operationState: fallingBackToAuthored ? "gate_fallback" : "refused",
+            operationState: tryingAnotherCandidate ? "gate_recovery" : fallingBackToAuthored ? "gate_fallback" : "refused",
           },
-          fallingBackToAuthored
+          tryingAnotherCandidate
+            ? "lesson-shell prepare trace (generated lesson refused; another candidate follows)"
+            : fallingBackToAuthored
             ? "lesson-shell prepare trace (generated lesson refused; authored fallback follows)"
             : "lesson-shell prepare trace (refused before publication)",
         );
+        if (tryingAnotherCandidate) {
+          gateRecovery = {
+            rejectedScriptId: provenance.generatedScriptId,
+            rejectedReserveItemId: reserveClaim?.item.id ?? null,
+            forceFresh: Boolean(reserveClaim || retiredThisAttempt || provenance.qualityGateResult?.certified),
+            refusal: buildLessonGateRefusal({
+              failedGates: gate.failedGates,
+              telemetry: gateTelemetry,
+              requestId: prepareRequestId,
+              contentSource: provenance.contentSource,
+              scriptRetired,
+              fallbacksTried: [],
+            }),
+          };
+          return GATE_RECOVERY_RERUN;
+        }
         if (fallingBackToAuthored) {
           gateFallback = {
             detail: `gates=${gate.failedGates.join(",")} verdict=${gateTelemetry?.verdictId ?? "none"}`.slice(0, GATE_FALLBACK_DETAIL_MAX),
@@ -6949,7 +7075,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           idempotencyKey: `lesson-readiness:${prep.id}:ready`,
         });
       }
-      return { ...row, fulfilledPreparations };
+      const [superseded] = supersededSessionId
+        ? await tx.update(lessonSessions)
+          .set({ status: "ABANDONED" })
+          .where(and(
+            eq(lessonSessions.id, supersededSessionId),
+            eq(lessonSessions.tenantId, tenantId),
+            eq(lessonSessions.learnerId, learnerId),
+            inArray(lessonSessions.status, ["CONTENT_READY", "IN_PROGRESS"]),
+          ))
+          .returning({ id: lessonSessions.id })
+        : [];
+      return { ...row, fulfilledPreparations, abandonedSessionId: superseded?.id ?? null };
     });
     if (session && activeReservation) publishedOperationTerminal = true;
     } catch (err) {
@@ -6965,6 +7102,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!session) {
       if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
       return todayRefusal();
+    }
+    if (session.abandonedSessionId) {
+      await logShellEvent(db, {
+        sessionId: session.abandonedSessionId, tenantId, learnerId, tutorSlug,
+        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
+      });
     }
     if (reserveClaim) {
       // lesson_reserve_claimed: the event, the metric and the learner's charge (audited).
@@ -7375,10 +7518,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const sink = createReplySink();
       try {
         let raw = await runPrepareBody(sink);
-        // One more pass, with generation forced to "failed", when the gate
-        // refused a generated lesson and the authored template may serve.
+        if (raw === GATE_RECOVERY_RERUN) raw = await runPrepareBody(createReplySink());
+        // Preserve the existing authored fallback for modes that allow it.
         if (raw === GATE_FALLBACK_RERUN) raw = await runPrepareBody(createReplySink());
-        if (raw === GATE_FALLBACK_RERUN) throw new Error("prepare_gate_fallback_did_not_settle");
+        if (raw === GATE_RECOVERY_RERUN || raw === GATE_FALLBACK_RERUN) {
+          throw new Error("prepare_gate_recovery_did_not_settle");
+        }
         const result = isCapturedReply(raw)
           ? { statusCode: raw.statusCode, payload: raw.payload }
           : { statusCode: 200, payload: raw };

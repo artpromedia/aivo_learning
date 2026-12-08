@@ -1214,7 +1214,9 @@
       "useSms": "M'envoyer un code par SMS",
       "useEmail": "Envoyez-moi un code par e-mail",
       "useBackup": "Utiliser un code de secours",
-      "incorrect": "Ce code ne correspond pas. Vérifiez-le et réessayez."
+      "incorrect": "Ce code ne correspond pas. Vérifiez-le et réessayez.",
+      "enrollmentUnavailable": "La configuration d'une application d'authentification en deux étapes n'est pas disponible pour ce compte pour le moment. Contactez votre administrateur ou l'assistance pour obtenir de l'aide.",
+      "reverificationRequired": "Votre connexion doit être confirmée à nouveau avant de configurer une application d'authentification. Reconnectez-vous et réessayez."
     },
     "start": {
       "title": "Connectez-vous à Aivo Learning",
