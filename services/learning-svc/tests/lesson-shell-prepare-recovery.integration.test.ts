@@ -30,6 +30,7 @@
 import { test, before, after, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { correctAnswerFor } from "@aivo/lesson-shell";
 import { signJWT } from "@aivo/security";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import { ADVERSARIAL_PROBE_IDS } from "../src/services/redteam-review-agent.js";
@@ -61,6 +62,7 @@ let reviewerCalls = 0;
 const GENERATION_GRADE = "9";
 const GENERATION_MODEL = "stub-recovery-generation";
 let generationCalls = 0;
+let generationFailure = false;
 let beforeGeneration: (() => Promise<void>) | undefined;
 let rejectedGenerationCount = 0;
 let rejectEveryGeneration = false;
@@ -151,6 +153,7 @@ function installFetchStub() {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     if (url.includes("/api/ai/generate")) {
       generationCalls += 1;
+      if (generationFailure) return Response.json({ error: "stub generation unavailable" }, { status: 503 });
       const title = `Practice exercise ${randomUUID()}`;
       generatedTitles.push(title);
       const lesson = stubLessonForWireBody(JSON.parse(String(init?.body ?? "{}")));
@@ -393,6 +396,7 @@ async function useGeneratedLessons(t: TestContext) {
   }
   t.after(() => {
     generationCalls = 0;
+    generationFailure = false;
     beforeGeneration = undefined;
     rejectedGenerationCount = 0;
     rejectEveryGeneration = false;
@@ -948,4 +952,53 @@ test("journey evidence: two rejected candidates leave the existing typed refusal
   assert.deepEqual(generatedReviewTitles, generatedTitles);
   assert.deepEqual(await learnerSessions(fam), []);
   assert.equal((await readPrepare(fam, key)).body.verdictId, refused.body.verdictId);
+});
+
+test("journey evidence: start fresh keeps the saved lesson until a replacement is committed", { skip: SKIP }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await seedFamily(GENERATION_GRADE);
+  const saved = await startLesson(fam, `s1282-saved-${randomUUID()}`);
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.ok(saved.body.sessionId);
+
+  const [savedSession] = await learnerSessions(fam);
+  const step = savedSession.sessionData.lessonShell.lesson.steps[0];
+  const answered = await injectJson(replicaA, fam.parentToken, "POST", `/api/learning/lesson-shell/${saved.body.sessionId}/answer`, {
+    payload: { stepId: step.id, response: correctAnswerFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: randomUUID() },
+  });
+  assert.equal(answered.status, 200, JSON.stringify(answered.body));
+  const paused = await injectJson(replicaA, fam.parentToken, "POST", `/api/learning/lesson-shell/${saved.body.sessionId}/pause`, { payload: {} });
+  assert.equal(paused.status, 200, JSON.stringify(paused.body));
+  assert.equal(paused.body.accepted, true);
+  const scripts = dbm.generatedLessonScripts;
+  assert.ok(savedSession.generatedScriptId);
+  await db.update(scripts).set({ status: "retired" }).where(orm.eq(scripts.id, savedSession.generatedScriptId));
+  generationFailure = true;
+  const refused = await startLesson(fam, `s1282-fresh-refusal-${randomUUID()}`);
+  assert.equal(refused.status, 503, JSON.stringify(refused.body));
+  assert.equal(refused.body.code, "lesson_generation_unavailable");
+  assert.equal(generationCalls, 2, "the replacement generation failed");
+  const [current] = await learnerSessions(fam);
+  assert.equal(current.id, saved.body.sessionId);
+  assert.ok(["CONTENT_READY", "IN_PROGRESS"].includes(current.status));
+
+  const events = dbm.lessonShellEvents;
+  const abandonment = () => db.select().from(events).where(orm.and(
+    orm.eq(events.lessonSessionId, saved.body.sessionId),
+    orm.eq(events.eventType, "lesson_abandoned"),
+  ));
+  assert.deepEqual(await abandonment(), []);
+  const resumed = await startLesson(fam, `s1282-resume-${randomUUID()}`, { startFresh: false, resumeSessionId: saved.body.sessionId });
+  assert.equal(resumed.status, 200, JSON.stringify(resumed.body));
+  assert.equal(resumed.body.sessionId, saved.body.sessionId);
+  assert.equal(resumed.body.stepIndex, 1);
+
+  generationFailure = false;
+  const replaced = await startLesson(fam, `s1282-fresh-success-${randomUUID()}`);
+  assert.equal(replaced.status, 200, JSON.stringify(replaced.body));
+  assert.notEqual(replaced.body.sessionId, saved.body.sessionId);
+  const committed = await learnerSessions(fam);
+  assert.equal(committed.find((session: { id: string }) => session.id === saved.body.sessionId)?.status, "ABANDONED");
+  assert.ok(committed.some((session: { id: string }) => session.id === replaced.body.sessionId));
+  assert.deepEqual((await abandonment()).map((event: { payload: unknown }) => event.payload), [{ reason: "start_fresh" }]);
 });

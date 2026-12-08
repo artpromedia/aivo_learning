@@ -3398,7 +3398,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // to a fresh prepare like an unknown id.
       const resumed = row
         ? await withLockedShell(db, row.id, async (tx, locked, s) => {
-            if (!locked || !s) return null;
+            if (!locked || !s || (locked.status !== "CONTENT_READY" && locked.status !== "IN_PROGRESS")) return null;
             const savedBinding = s.todayBinding;
             if (todayOccurrence && (!savedBinding || savedBinding.taskOccurrenceId !== todayOccurrence.id ||
                 savedBinding.commandId !== body.todayCommandId ||
@@ -3575,24 +3575,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           assignmentVersion: s.entry?.assignmentVersion ?? null,
         },
       });
-    } else if (resumable && body.startFresh && !todayOccurrence && !freshStartPaused && !reserveReview) {
-      await db
-        .update(lessonSessions)
-        .set({ status: "ABANDONED" })
-        .where(eq(lessonSessions.id, resumable.id));
-      await logShellEvent(db, {
-        sessionId: resumable.id, tenantId, learnerId, tutorSlug,
-        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
-      });
     }
+    // Keep the saved session resumable until the replacement commits.
+    const supersededSessionId =
+      body.startFresh && !body.resumeSessionId && !todayOccurrence && !reserveFillRequest && !overviewPrewarmRequest
+        ? resumable?.id ?? null
+        : null;
 
     if (freshStartPaused) {
       // Honest, typed and retryable: its own code, distinct from the
       // "preparing" 503 a generation failure answers. Nothing has been
       // planned, generated, charged or scored, and no session row exists. A
-      // saved session was offered or resumed above and is untouched here —
-      // including under startFresh, which is why the abandon branch above
-      // does not run while paused; the pointer below lets the client offer it.
+      // saved session was offered or resumed above. The pointer below lets
+      // the client offer it again after a paused fresh start.
       const saved = resumable ? shellOf(resumable) : null;
       const refusal = { code: LESSON_GENERATION_PAUSED_CODE, reason: LESSON_GENERATION_PAUSED_REASON };
       recordLessonServingRefusal({ ...refusal, tutorSlug });
@@ -7080,7 +7075,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           idempotencyKey: `lesson-readiness:${prep.id}:ready`,
         });
       }
-      return { ...row, fulfilledPreparations };
+      const [superseded] = supersededSessionId
+        ? await tx.update(lessonSessions)
+          .set({ status: "ABANDONED" })
+          .where(and(
+            eq(lessonSessions.id, supersededSessionId),
+            eq(lessonSessions.tenantId, tenantId),
+            eq(lessonSessions.learnerId, learnerId),
+            inArray(lessonSessions.status, ["CONTENT_READY", "IN_PROGRESS"]),
+          ))
+          .returning({ id: lessonSessions.id })
+        : [];
+      return { ...row, fulfilledPreparations, abandonedSessionId: superseded?.id ?? null };
     });
     if (session && activeReservation) publishedOperationTerminal = true;
     } catch (err) {
@@ -7096,6 +7102,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!session) {
       if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
       return todayRefusal();
+    }
+    if (session.abandonedSessionId) {
+      await logShellEvent(db, {
+        sessionId: session.abandonedSessionId, tenantId, learnerId, tutorSlug,
+        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
+      });
     }
     if (reserveClaim) {
       // lesson_reserve_claimed: the event, the metric and the learner's charge (audited).
