@@ -181,11 +181,26 @@ function flattenSql(query: unknown): { text: string; params: unknown[] } {
   return { text: parts.join(""), params };
 }
 
+/**
+ * The scenarios below fill with `now: 2026-11-30T12:00Z` (one uses 12-01), so
+ * their rows are prepared for school days from 2026-11-30 and expire
+ * RESERVE_EXPIRY_DAYS later at 23:59:59Z. The fake's stand-in for Postgres
+ * now() used the wall clock, so from 2026-12-08T00:00Z the first rows read as
+ * expired and six tests failed on every run. The database clock now starts at
+ * the scenario time and ticks with real elapsed time, so the scenarios mean
+ * the same thing on any date.
+ */
+const RESERVE_TEST_DB_NOW = new Date("2026-11-30T12:00:00Z");
+
 function createRlsEnforcingFakeDb(opts: {
   tenants?: string[];
   studioAssignments?: Array<{ assignment: any; civilDay: string | null }>;
   profileRevisions?: Record<string, string>;
+  /** The database clock at creation (Postgres now()); defaults to RESERVE_TEST_DB_NOW. */
+  now?: Date;
 } = {}) {
+  const clockStartedAt = Date.now();
+  const dbNow = (): number => (opts.now ?? RESERVE_TEST_DB_NOW).getTime() + (Date.now() - clockStartedAt);
   const rows: StoredReserveRow[] = [];
   const activeTenants = opts.tenants ?? [TENANT_A, TENANT_B];
   const setTenantCalls: string[] = [];
@@ -255,7 +270,7 @@ function createRlsEnforcingFakeDb(opts: {
                 claim_request_key: null,
                 invalidated_reason: null,
                 invalidated_at: null,
-                created_at: new Date(),
+                created_at: new Date(dbNow()),
                 expires_at: val.expiresAt instanceof Date ? val.expiresAt : new Date(String(val.expiresAt)),
               });
             }
@@ -372,7 +387,7 @@ function createRlsEnforcingFakeDb(opts: {
             const hasDigestEq = /r\.learner_context_digest = \$13/i.test(normalized);
             const hasDigestNull = /r\.learner_context_digest IS NULL/i.test(normalized);
             const digestParam = hasDigestEq ? String(params[12]) : null;
-            const now = Date.now();
+            const now = dbNow();
             return {
               rows: vis
                 .filter(
@@ -421,7 +436,7 @@ function createRlsEnforcingFakeDb(opts: {
         // 2b. The fill's whole-store read (every objective): days taken and total depth.
         if (/^SELECT r\.plan_day, r\.objective_id FROM lesson_reserve_items r/i.test(normalized)) {
           const [tenantId, learnerId, tutorSlug, format] = params.map(String);
-          const now = Date.now();
+          const now = dbNow();
           return {
             rows: visibleRows(currentTenantRef.id).filter(
               (r) =>
@@ -453,7 +468,7 @@ function createRlsEnforcingFakeDb(opts: {
         // 4. Depth metrics query: SELECT tenant_id, learner_id, tutor_slug, subject, count(*) FILTER ...
         if (/FROM lesson_reserve_items/i.test(normalized) && /ready_lessons/i.test(normalized)) {
           const vis = visibleRows(currentTenantRef.id);
-          const now = Date.now();
+          const now = dbNow();
           const groups = new Map<string, { tenant_id: string; learner_id: string; tutor_slug: string; subject: string; ready_lessons: number }>();
           for (const r of vis) {
             const k = `${r.tenant_id}::${r.learner_id}::${r.tutor_slug}::${r.subject}`;
@@ -473,7 +488,7 @@ function createRlsEnforcingFakeDb(opts: {
         // 5. UPDATE expire
         if (/UPDATE lesson_reserve_items r SET state = 'expired'/i.test(normalized)) {
           const vis = visibleRows(currentTenantRef.id);
-          const now = Date.now();
+          const now = dbNow();
           const expired: Array<{ id: string }> = [];
           for (const r of vis) {
             if (r.state === "ready" && r.expires_at.getTime() <= now) {
@@ -503,7 +518,7 @@ function createRlsEnforcingFakeDb(opts: {
           const hasDigestEq = /r\.learner_context_digest = \$14/i.test(normalized);
           const hasDigestNull = /r\.learner_context_digest IS NULL/i.test(normalized);
           const digestParam = hasDigestEq ? String(params[13]) : null;
-          const now = Date.now();
+          const now = dbNow();
 
           const candidate = vis
             .filter(
@@ -529,7 +544,7 @@ function createRlsEnforcingFakeDb(opts: {
 
           if (!candidate) return { rows: [] };
           candidate.state = "claimed";
-          candidate.claimed_at = new Date();
+          candidate.claimed_at = new Date(dbNow());
           candidate.claim_request_key = requestKey;
           return { rows: [candidate] };
         }
@@ -552,7 +567,7 @@ function createRlsEnforcingFakeDb(opts: {
               if (mismatch) {
                 r.state = "invalidated";
                 r.invalidated_reason = reason;
-                r.invalidated_at = new Date();
+                r.invalidated_at = new Date(dbNow());
                 out.push({ reason });
               }
             }
@@ -564,7 +579,7 @@ function createRlsEnforcingFakeDb(opts: {
               if (r.state === "ready" && (!studioOnly || r.format === "lesson_studio_v1")) {
                 r.state = "invalidated";
                 r.invalidated_reason = reason;
-                r.invalidated_at = new Date();
+                r.invalidated_at = new Date(dbNow());
                 out.push({ reason });
               }
             }
@@ -577,7 +592,7 @@ function createRlsEnforcingFakeDb(opts: {
               if (r.state === "ready" && r.learner_id === learnerId && r.profile_revision !== currentRev) {
                 r.state = "invalidated";
                 r.invalidated_reason = reason;
-                r.invalidated_at = new Date();
+                r.invalidated_at = new Date(dbNow());
                 out.push({ reason });
               }
             }
