@@ -12,12 +12,13 @@ const fixture = vi.hoisted(() => ({
     getToken: vi.fn(),
   },
   user: { totpEnabled: true, createTOTP: vi.fn(), verifyTOTP: vi.fn() },
+  useReverification: vi.fn(),
   done: vi.fn(),
 }));
 vi.mock("@clerk/nextjs", () => ({
   useSession: () => ({ session: fixture.session }),
   useUser: () => ({ user: fixture.user }),
-  useReverification: (action: unknown) => action,
+  useReverification: fixture.useReverification,
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 afterEach(() => {
@@ -147,6 +148,33 @@ describe("verified administrator step-up", () => {
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(button.getAttribute("aria-busy")).toBe("false");
     expect(button.disabled).toBe(false);
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("handles session_reverification_required on createTOTP inside the form without useReverification", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockRejectedValue({
+      errors: [{ code: "session_reverification_required" }],
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(fixture.useReverification).not.toHaveBeenCalled();
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("handles session_reverification_required on verifyTOTP inside the form", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockResolvedValue({ secret: "ENROLL-SECRET-A4" });
+    fixture.user.verifyTOTP.mockRejectedValue({
+      errors: [{ code: "session_reverification_required" }],
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await screen.findByText("ENROLL-SECRET-A4");
+    await enterCode();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(fixture.useReverification).not.toHaveBeenCalled();
     expect(fixture.done).not.toHaveBeenCalled();
   });
 });

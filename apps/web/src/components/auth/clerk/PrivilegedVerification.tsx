@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useSession, useUser, useReverification } from "@clerk/nextjs";
+import { useSession, useUser } from "@clerk/nextjs";
+import { isClerkAPIResponseError, isReverificationCancelledError } from "@clerk/nextjs/errors";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import { OtpInput } from "./OtpInput";
@@ -19,6 +20,23 @@ class StepUpTimeoutError extends Error {
     super("step-up-timeout");
     this.name = "StepUpTimeoutError";
   }
+}
+
+function readClerkErrorCode(err: unknown): string {
+  if (isClerkAPIResponseError(err)) return err.errors[0]?.code ?? "";
+  if (typeof err === "object" && err !== null) {
+    const errors = (err as { errors?: Array<{ code?: unknown }> }).errors;
+    if (Array.isArray(errors) && typeof errors[0]?.code === "string") return errors[0].code;
+    const code = (err as { code?: unknown }).code;
+    if (typeof code === "string") return code;
+  }
+  return "";
+}
+
+function isReverificationError(err: unknown): boolean {
+  if (isReverificationCancelledError(err)) return true;
+  const code = readClerkErrorCode(err);
+  return code === "session_reverification_required" || code === "reverification_cancelled";
 }
 
 function hasVerifiedSecondFactor(
@@ -87,8 +105,6 @@ export function PrivilegedVerification({
       }),
     [],
   );
-  const createTotp = useReverification(async () => user?.createTOTP());
-  const verifyTotp = useReverification(async () => user?.verifyTOTP({ code }));
 
   const complete = async () => {
     if (!session) return;
@@ -116,10 +132,15 @@ export function PrivilegedVerification({
         return;
       }
     } catch (err) {
-      if (user.totpEnabled || err instanceof StepUpTimeoutError) throw err;
+      if (user.totpEnabled || err instanceof StepUpTimeoutError || isReverificationError(err)) {
+        throw err;
+      }
     }
     if (user.totpEnabled) throw Error("challenge-unavailable");
-    const totp = await boundCall(createTotp());
+    // Call createTOTP directly instead of wrapping with useReverification: when Clerk
+    // answers session_reverification_required, useReverification opens an external modal
+    // outside this form (or hangs if none is mounted). Catch and show an in-form banner.
+    const totp = await boundCall(user.createTOTP());
     if (!totp?.secret) throw Error("enrollment-unavailable");
     if (mountedRef.current) {
       setSecret(totp.secret);
@@ -135,7 +156,7 @@ export function PrivilegedVerification({
     try {
       if (step === "start") await start();
       else if (step === "enroll") {
-        if (!(await boundCall(verifyTotp()))) throw Error("enrollment-incomplete");
+        if (!(await boundCall(user.verifyTOTP({ code })))) throw Error("enrollment-incomplete");
         if (mountedRef.current) {
           setSecret("");
           setCode("");
