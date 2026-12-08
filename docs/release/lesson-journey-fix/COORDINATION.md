@@ -872,3 +872,19 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `validate-workflows.sh`: 3 pass, 5 skipped (validators not installed). `check-journey-manifest`: OK.
   - e2e `tsc --noEmit`: clean.
 - **Still open:** the learner.alpha + nova prepare refusal needs a deploy whose fixture lane runs.
+
+### Claude Code, 2026-12-08 15:30 UTC, staging lesson prepare: a refusal now fills the store
+
+- **Deploy 48066157810 (main `5a6e60bb`, after #564 and #565).** The deploy and smoke passed. In `journey-evidence`, the core lane passed 15/15 and the contract lane 5/5.
+  - The fixture lane ran this time (#564), and it shows the lesson refusal is still there. learner.alpha + nova got 503 `lesson_generation_unavailable` with reason `fresh_deadline_exceeded`, both in the converge (`fxc-prep-e13420323d5c`, 10.5 s, nothing claimed) and in the Focus journey (correlation `96545cb670aa5c549121601261f9079a`, again on the retry 33 s later).
+- **Cause (learning-svc, lead's path).** Nothing in the store matched the claim, and the fresh generation outran the 8 s deadline. The 503 branch in `routes/lesson-shell.ts` returned before the refill, which runs only after a lesson is served. The hub fills only a learner with no stored rows at all. So no start ever filled the store it was refused for, and every retry was refused again.
+- **Change.** The 503 branch now schedules the same refill the serve path would, with trigger `refusal` and keyed exactly as the claim matches. `fillShellReserve` already allows one fill in flight per learner and tutor, withdraws mismatched rows, and stops at the objective's share. No deadline, gate or serving rule changed.
+- **Commands (local Postgres 16, migrated with `db:migrate`):**
+  - The new `lesson-reserve.integration` case: without the change the refusal stores 0 rows; with it, 3, and the next start is served from them with the model down.
+  - `lesson-reserve.integration`: 26/26. Its cache cleanup now also clears the suite's own grade cell, because a late result for a learner with no stored rows had no grounding key to be found by.
+  - `lesson-reserve-deadline` 1/1, `lesson-reserve-generate` 2/2, `lesson-reserve-studio.integration` 3/3, `cc9-reserve-curriculum-check` 10/10, `cc9-reserve-curriculum-events` 10/10, `cc6-teacher-material` 6/6.
+  - learning-svc `tsc --noEmit`: clean.
+- **For the owner of account entry v2 (not this board):**
+  - The fixture's collaboration invite gets `register failed: HTTP 410 REGISTER_FAILED use_family_signup`.
+  - `/accept-invite` no longer renders `invite-preview`, so the identity-invitation journeys fail.
+  - In the Clerk matrix, J10 gets 403 `mfa_required` and J11, J19 and J20 miss their review or handoff cards.
