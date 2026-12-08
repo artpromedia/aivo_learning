@@ -683,6 +683,26 @@ export function buildFixturesApi(
       }
       return data.usersByEmail;
     },
+    async clerkAccountPosture(email) {
+      const url = new URL(routeUrl("identity-svc", "clerk-state"));
+      url.searchParams.set("email", email);
+      const result = await transport.send(url.toString(), {
+        headers: { accept: "application/json", "x-fixture-auth": fixtureAuthToken }, redirect: "manual",
+      });
+      const data = await result.json().catch(() => null) as { usersByEmail?: unknown; tenants?: unknown } | null;
+      if (result.status !== 200 || !Array.isArray(data?.usersByEmail)) {
+        throw new Error(`collab-recipient-posture-unreadable: identity-svc clerk-state answered HTTP ${result.status}`);
+      }
+      const text = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
+      return {
+        users: (data.usersByEmail as Array<Record<string, unknown>>).map((row) => ({
+          userId: String(row.userId ?? ""), tenantId: text(row.tenantId), role: String(row.role ?? ""), deactivated: row.deactivated === true,
+        })),
+        tenants: (Array.isArray(data.tenants) ? data.tenants as Array<Record<string, unknown>> : []).map((row) => ({
+          id: String(row.id ?? ""), authProvider: text(row.authProvider), status: text(row.status),
+        })),
+      };
+    },
     async seedAccount(input) {
       const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "seed-account", input, [200, 201]);
       if (!j.userId) throw new Error("identity-svc /api/__test__/seed-account answered without a userId");

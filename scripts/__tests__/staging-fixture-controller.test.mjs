@@ -8667,3 +8667,81 @@ test("learner.iep_canonical: a chooser that does not offer the learner fails pre
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /chooser offers no "IEP Canonical E2E Android"/);
 });
+
+// ── D3 (Deploy — Staging #1282): the web lane's Clerk test recipient ────────
+const CLERK_COLLAB_EMAIL = derive(PARENT_EMAIL, "e2e-collab+clerk_test");
+const CLERK_COLLAB_ONLY = ["parent.primary", "learner.collaboration", "invite.collaboration_existing_account"];
+const clerkCollabEnv = (extra = {}) => plantedEnv({ E2E_STAGING_COLLAB_CLERK_TEST: "1", ...extra });
+/** A fake clerk-state read: the seeded account in one tenant whose door is `door`. */
+function attachClerkPosture(api, calls, door, { holders = 1 } = {}) {
+  api.fixtures.clerkAccountPosture = async (email) => {
+    const seeded = calls.seedAccount.some((input) => input.email === email);
+    const users = seeded
+      ? Array.from({ length: holders }, (_, i) => ({ userId: `user-clerk-collab-${i}`, tenantId: "tenant-fixture", role: "CAREGIVER", deactivated: false }))
+      : [];
+    return { users, tenants: [{ id: "tenant-fixture", authProvider: door, status: "active" }] };
+  };
+}
+
+test("D3: with the Clerk test recipient requested, converge seeds the +clerk_test account and verifies its tenant door", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "dual");
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.recipientEmail, CLERK_COLLAB_EMAIL);
+  assert.equal(entry.resolvedIds.recipientClerkTestAddress, "true");
+  assert.equal(entry.resolvedIds.recipientUserId, "user-clerk-collab-0");
+  assert.equal(entry.resolvedIds.recipientTenantDoor, "dual");
+  assert.deepEqual(
+    calls.seedAccount.filter((input) => input.email === CLERK_COLLAB_EMAIL).map((input) => [input.role, input.verifyEmail]),
+    [["CAREGIVER", true]],
+  );
+  assert.equal(calls.createCollab.at(-1).email, CLERK_COLLAB_EMAIL, "the invitation is addressed to the Clerk test recipient");
+});
+
+for (const [door, label] of [["legacy", "legacy"], [null, "unset"]]) {
+  test(`D3: a recipient whose tenant door is ${label} is refused by name and no invitation is minted`, async () => {
+    const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+    attachClerkPosture(api, calls, door);
+    const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+    const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
+    assert.equal(verification.status, "failed");
+    assert.match(verification.detail, new RegExp(`collab-recipient-tenant-refuses-clerk: the recipient's tenant door is ${label}`));
+    assert.equal(calls.createCollab.filter((c) => c.email === CLERK_COLLAB_EMAIL).length, 0);
+  });
+}
+
+test("D3: two active accounts at the recipient address are refused by name", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "dual", { holders: 2 });
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  assert.match(entryOf(result.manifest, "invite.collaboration_existing_account").verification.detail, /collab-recipient-account-ambiguous/);
+});
+
+test("D3: without the clerk-state read the recipient is refused by name, never assumed", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const result = await runController(...opts("converge", api, { env: clerkCollabEnv(), only: CLERK_COLLAB_ONLY }));
+  const verification = entryOf(result.manifest, "invite.collaboration_existing_account").verification;
+  assert.equal(verification.status, "failed");
+  assert.match(verification.detail, /collab-recipient-posture-unreadable/);
+});
+
+test("D3: a configured recipient that is not a +clerk_test address is refused by name", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "dual");
+  const env = clerkCollabEnv({ E2E_STAGING_COLLAB_EMAIL: derive(PARENT_EMAIL, "someone-else") });
+  const result = await runController(...opts("converge", api, { env, only: CLERK_COLLAB_ONLY }));
+  assert.match(entryOf(result.manifest, "invite.collaboration_existing_account").verification.detail, /collab-recipient-not-clerk-test-address/);
+});
+
+test("D3: without the opt-in the recipient address and behaviour are unchanged", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "legacy");
+  const result = await runController(...opts("converge", api, { only: CLERK_COLLAB_ONLY }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.recipientEmail, COLLAB_EMAIL);
+  assert.equal(entry.resolvedIds.recipientClerkTestAddress, undefined);
+  assert.equal(calls.seedAccount.filter((input) => input.email.includes("+clerk_test")).length, 0);
+});

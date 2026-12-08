@@ -17,26 +17,30 @@ Claude Code is the lead. Codex, Devin and Antigravity commit to one shared branc
 | L3 | Relay the J10 trace to Antigravity if the owner uploads it. | none |
 | L5 | Dropped. D1 no longer masks the invited address (`README.md`, Decisions). | none |
 | L6 | D2: if Clerk's Backend API exposes whether authenticator-app MFA is enabled, add a named check to the deployed-capability preflight. If it does not, record that and rely on Antigravity's A-5 error. | `scripts/ci/deployed-capability-preflight.mjs` |
-| L7 | D3: give the collaboration fixture a recipient that can complete a verified Clerk sign-in. Not a one-line change; design and open points are in section 1a. | see 1a |
+| L7 | Done (section 1a). The collaboration recipient is a Clerk test address in the web lane, with named refusals. | see 1a |
 | L4 | Done. `flag-change-declared` job: a pull request that changes a deployed flag value must name the key under "## Flag changes" in its description. Replayed over `5d671eff..5a6e60bb` it fails on `AIVO_AUTH_ENTRY_V2`. The owner decides whether to make it a required check. | `scripts/ci/check-flag-change-declared.mjs`, its test, `.github/workflows/ci.yml` |
 
-## 1a. L7 design (found 2026-12-08, not yet built)
+## 1a. L7: the Clerk test recipient (built 2026-12-08)
 
-What the code shows:
+What was built:
 
-- The recipient address is not a fixture constant. The controller derives it as `<parent>+e2e-collab@<domain>` unless `E2E_STAGING_COLLAB_EMAIL` is set (`scripts/ops/staging-fixture-controller-core.mts:2542`); `deploy-staging.yml` sets neither. The Clerk drivers refuse any address without `+clerk_test` (`e2e/utils/clerk-journey.ts:489-503`).
-- The same alias and lease serve the mobile lane through `RESOLVED_MAESTRO_COLLAB_*` (`scripts/ci/collab-credentials.mjs`, `.github/workflows/mobile-e2e.yml`). Changing the default address changes the mobile fixture too.
-- A new address has no AIVO account, and `/api/auth/register` answers 410 under v2. The controller must seed it through the staging identity fixture (`api.fixtures.seedAccount`, already used for the device recipient).
-- The fixture-lane step has no Clerk environment (`E2E_CLERK_TEST_MODE`, `CLERK_SECRET_KEY`); only the Clerk-lane step has it. The repository's stated policy is that the native lanes stay required when Clerk credentials are absent.
-- J8 proves a district identity invitation, not a family collaboration invitation. Acceptance of a collaboration invitation by an existing account is proven nowhere under v2 today.
+- **Controller.** With `E2E_STAGING_COLLAB_CLERK_TEST=1` and no device recipient, the web lane's collaboration recipient is `<parent>+e2e-collab+clerk_test@<domain>`. Converge seeds it as a verified CAREGIVER account through the identity fixture, reads identity-svc `clerk-state`, and publishes `recipientEmail`, `recipientUserId`, `recipientClerkTestAddress` and `recipientTenantDoor` in the manifest entry. Pending seats and grants left on the former `+e2e-collab` address are rotated out under the same lease. Without the opt-in nothing changes; the mobile lanes never see it. Files: `scripts/ops/staging-fixture-controller-core.mts`, `scripts/ops/staging-fixture-controller.mts`.
+- **Workflow.** `deploy-staging.yml` sets the opt-in on the converge step and the fixture-lane step only when `vars.STAGING_CLERK_TEST_MODE` is `1`, and gives the fixture-lane step the Clerk test-mode environment.
+- **Spec helper.** `e2e/utils/collab-recipient.ts` reads the recipient from the manifest and drives the acceptance; `e2e/utils/collab-recipient-exchange.ts` classifies the exchange.
 
-Plan:
+Refusals, all by name, none repaired or retried:
 
-1. Web lane only: when the converge runs for `--platform web` and no explicit `E2E_STAGING_COLLAB_EMAIL` is set, derive `<parent>+e2e-collab+clerk_test@<domain>`, seed the account through the identity fixture, and publish `recipientEmail` and `clerkTestAddress: true` in the manifest entry. The mobile lane keeps its resolved credentials untouched.
-2. Pass the Clerk test-mode environment to the fixture-lane step in `deploy-staging.yml`.
-3. Devin's accept journeys: with Clerk test mode present, accept through a verified sign-in as the invited address; without it, assert the closed password door without consuming the invitation, as the identity spec does. This keeps the native lane runnable when Clerk is waived.
+| Where | Name | Meaning |
+|---|---|---|
+| Controller | `collab-recipient-tenant-refuses-clerk` | The recipient's tenant door is `legacy` or unset. Open question 1 answered "no". |
+| Controller | `collab-recipient-account-missing`, `-account-ambiguous`, `-seed-refused`, `-posture-unreadable`, `-not-clerk-test-address`, `-credentials-missing` | The recipient cannot be established or verified. |
+| Spec helper | `collab-recipient-not-linked` | The first verified sign-in did not resolve to the existing account (for example identity review). Open question 2 answered "no". |
+| Spec helper | `collab-recipient-linked-to-another-account` | The exchange resolved to a different account than the one converged. |
+| Spec helper | `collab-recipient-tenant-refuses-clerk` | The exchange itself answered `tenant_legacy_only`. |
 
-Open points to settle before building: whether the recipient's tenant accepts a Clerk exchange (the Clerk lane pins its fixture tenant to `dual` first), and whether an existing AIVO account at a new `+clerk_test` address links on first exchange the way J2 does. Both need a staging read or the owner's knowledge.
+Known risk, stated so the next run is read correctly: the seed route places a new account in the shared "E2E Fixture District" tenant, whose door the Clerk lane pins to `dual` during its own run. The fixture lane runs before the Clerk lane. If the door reads `legacy` at converge, the controller refuses by name and the owner decides who owns that tenant's door. The controller does not pin it.
+
+Verification: 7 new controller tests and 5 helper tests pass; the full controller suite passes (285, up from 278 on the base); the 656 tests that read `deploy-staging.yml` pass. Nothing ran against staging.
 
 ## 2. Intake from the integration branch
 

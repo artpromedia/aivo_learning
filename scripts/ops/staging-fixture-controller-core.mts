@@ -1332,6 +1332,15 @@ export interface ControllerApi {
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
     verifiedIssuerHolders(email: string): Promise<Array<{ userId: string; tenantId: string; role: string; deactivated: boolean }>>;
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string; verifyEmail?: boolean }): Promise<{ userId: string; created: boolean }>;
+    /**
+     * identity-svc GET /api/__test__/clerk-state?email= → the accounts that hold
+     * the address and each account tenant's sign-in door (authProvider). Ids and
+     * enum values only. Read-only.
+     */
+    clerkAccountPosture?(email: string): Promise<{
+      users: Array<{ userId: string; tenantId: string | null; role: string; deactivated: boolean }>;
+      tenants: Array<{ id: string; authProvider: string | null; status: string | null }>;
+    }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     /**
      * `availableToLearner` is the route's own report of whether the learner
@@ -2322,6 +2331,11 @@ export function sameAddress(a: string | null | undefined, b: string | null | und
   return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
+/** Clerk test mode verifies only addresses that carry this subaddress (fixed code, no mail sent). */
+const CLERK_TEST_SUBADDRESS = "+clerk_test";
+/** The sign-in doors (tenants.authProvider) that accept a Clerk exchange. */
+const CLERK_ACCEPTING_DOORS = ["dual", "clerk"];
+
 function deriveEmail(parentEmail: string, tag: string): string {
   const at = parentEmail.indexOf("@");
   if (at < 0) return `${parentEmail}+${tag}`;
@@ -2539,7 +2553,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
   const deviceCredential = (key: string) => env.RESOLVED_MAESTRO_COLLAB_KIND ? nonBlank(env[key]) : undefined;
-  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
+  // D3 (Deploy — Staging #1282): under account entry v2 a collaboration
+  // invitation is accepted only by a verified sign-in as the invited address,
+  // so the web lane's recipient must be an address Clerk test mode can verify.
+  // Opt-in (E2E_STAGING_COLLAB_CLERK_TEST=1, set by deploy-staging.yml for the
+  // fixture lane only) and never for a device recipient: the mobile lanes keep
+  // their resolved credentials and their own address.
+  const collabClerkTestRequested = env.E2E_STAGING_COLLAB_CLERK_TEST === "1" && !env.RESOLVED_MAESTRO_COLLAB_KIND;
+  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ??
+    (parentEmail ? deriveEmail(parentEmail, collabClerkTestRequested ? `e2e-collab${CLERK_TEST_SUBADDRESS}` : "e2e-collab") : "")).trim().toLowerCase();
   const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -4526,6 +4548,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const derivedDeviceRecipient = deviceRecipient === "derived";
       const skipCleanup = verb === "cleanup" && !!deps.leaseStore && !cleanupHeldCollaboration;
       let deviceSession: Session | undefined;
+      let clerkRecipient: { userId: string; door: string } | null = null;
       let invitationLearnerId = collaborationId;
       if (deviceRecipient && !skipCleanup) {
         if (!collabEmail || !collabPassword || !sameAddress(env.RESOLVED_MAESTRO_COLLAB_EMAIL, collabEmail) ||
@@ -4547,6 +4570,41 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (!await api.family.verifiedInvitationRecipient(deviceSession, collabEmail)) {
           throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
         }
+      } else if (collabClerkTestRequested && verb !== "cleanup") {
+        // D3: the recipient must be an EXISTING account that a Clerk test-mode
+        // sign-in can reach. Every unmet condition refuses by name; nothing is
+        // pinned, repaired or assumed here.
+        if (!collabEmail || !collabPassword) {
+          throw new Error("collab-recipient-credentials-missing: no collaboration recipient address or password is resolvable for the Clerk test recipient");
+        }
+        if (!collabEmail.includes(CLERK_TEST_SUBADDRESS)) {
+          throw new Error(`collab-recipient-not-clerk-test-address: E2E_STAGING_COLLAB_CLERK_TEST=1 needs a ${CLERK_TEST_SUBADDRESS} recipient; the configured E2E_STAGING_COLLAB_EMAIL is not one`);
+        }
+        if (!api.fixtures?.clerkAccountPosture) {
+          throw new Error("collab-recipient-posture-unreadable: the identity fixture read (clerk-state) is not wired, so the recipient's account and tenant door cannot be verified");
+        }
+        if (mutating) {
+          try {
+            await api.fixtures.seedAccount({ email: collabEmail, password: collabPassword, role: "CAREGIVER",
+              name: "E2E Collaboration Caregiver", verifyEmail: true });
+          } catch (err) {
+            if (isRouteDark(err)) throw err;
+            throw new Error(`collab-recipient-seed-refused: the identity fixture would not seed the recipient account (${err instanceof Error ? err.message : String(err)})`);
+          }
+        }
+        const posture = await api.fixtures.clerkAccountPosture(collabEmail);
+        const holders = posture.users.filter((u) => !u.deactivated);
+        if (holders.length === 0) {
+          throw new Error("collab-recipient-account-missing: no active account holds the collaboration recipient address (run converge, which seeds it)");
+        }
+        if (holders.length > 1) {
+          throw new Error(`collab-recipient-account-ambiguous: ${holders.length} active accounts hold the collaboration recipient address; a verified sign-in could not resolve to one`);
+        }
+        const door = posture.tenants.find((t) => t.id === holders[0].tenantId)?.authProvider ?? null;
+        if (!door || !CLERK_ACCEPTING_DOORS.includes(door)) {
+          throw new Error(`collab-recipient-tenant-refuses-clerk: the recipient's tenant door is ${door ?? "unset"}; a Clerk sign-in needs ${CLERK_ACCEPTING_DOORS.join(" or ")}, so acceptance under account entry v2 cannot be proven with this recipient`);
+        }
+        clerkRecipient = { userId: holders[0].userId, door };
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
         // O33: an account that signs in exists, so nothing is registered.
         // Account entry v2 answers every /api/auth/register 410
@@ -4560,7 +4618,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
       // open invitation of another relationship is never cancelled here.
       const former = deriveCollabEmail(parentEmail);
-      const migrateFormer = derivedDeviceRecipient && !otherFixtureAddresses.some((address) => sameAddress(address, former));
+      // The Clerk test recipient replaces the former derived web address the same
+      // way the derived device recipient did: its pending seat and its grant are
+      // rotated out under this lease, on this dedicated learner only.
+      const migrateFormer = (derivedDeviceRecipient || (collabClerkTestRequested && !sameAddress(collabEmail, former))) &&
+        !otherFixtureAddresses.some((address) => sameAddress(address, former));
       const invitationRows = await api.invites.list(session, collaborationId);
       const existing = invitationRows.filter(
         (inv) =>
@@ -4770,6 +4832,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             invitationId: inviteRef.id,
             learnerId: invitationLearnerId,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
+            ...(clerkRecipient ? { recipientUserId: clerkRecipient.userId, recipientClerkTestAddress: "true", recipientTenantDoor: clerkRecipient.door } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
             ...hygieneIds(),
           },
@@ -4778,7 +4841,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
           verification: verified((deviceRecipient
             ? "active family invitation resolved by its verified recipient for the exact caregiver scope"
-            : "collaboration invitation PENDING, addressed to an existing account, inside TTL") + hygieneDetail()),
+            : clerkRecipient
+              ? `collaboration invitation PENDING, addressed to an existing account at a Clerk test address whose tenant door is ${clerkRecipient.door}, inside TTL`
+              : "collaboration invitation PENDING, addressed to an existing account, inside TTL") + hygieneDetail()),
           action,
         };
         entries.set("invite.collaboration_existing_account", entry);
