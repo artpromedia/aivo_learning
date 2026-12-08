@@ -8,6 +8,19 @@ import { OtpInput } from "./OtpInput";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 
+/**
+ * Per-call bound for Clerk step-up calls, matching CodeVerifyScreen's 10 s verify
+ * timeout so sequential start + enroll calls stay well within J10's 30 s wait.
+ */
+export const STEP_UP_CALL_TIMEOUT_MS = 10_000;
+
+class StepUpTimeoutError extends Error {
+  constructor() {
+    super("step-up-timeout");
+    this.name = "StepUpTimeoutError";
+  }
+}
+
 function hasVerifiedSecondFactor(
   session: { factorVerificationAge?: [number, number] | null },
   verification?: {
@@ -37,13 +50,50 @@ export function PrivilegedVerification({
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState(verificationRejected);
   const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => {
+    if (verificationRejected) setError(true);
+  }, [verificationRejected]);
+  const mountedRef = React.useRef(true);
+  const pendingTimersRef = React.useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  React.useEffect(() => {
+    mountedRef.current = true;
+    const timers = pendingTimersRef.current;
+    return () => {
+      mountedRef.current = false;
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
+  const boundCall = React.useCallback(
+    <T,>(call: Promise<T> | T): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pendingTimersRef.current.delete(timer);
+          reject(new StepUpTimeoutError());
+        }, STEP_UP_CALL_TIMEOUT_MS);
+        pendingTimersRef.current.add(timer);
+        Promise.resolve(call).then(
+          (value) => {
+            clearTimeout(timer);
+            pendingTimersRef.current.delete(timer);
+            resolve(value);
+          },
+          (err) => {
+            clearTimeout(timer);
+            pendingTimersRef.current.delete(timer);
+            reject(err);
+          },
+        );
+      }),
+    [],
+  );
   const createTotp = useReverification(async () => user?.createTOTP());
   const verifyTotp = useReverification(async () => user?.verifyTOTP({ code }));
 
   const complete = async () => {
     if (!session) return;
-    await session.getToken({ skipCache: true });
-    onVerified();
+    await boundCall(session.getToken({ skipCache: true }));
+    if (mountedRef.current) onVerified();
   };
   const start = async () => {
     if (!user || !session) return;
@@ -51,7 +101,7 @@ export function PrivilegedVerification({
     // factor, while others return `complete` based on first-factor freshness.
     // Enrollment may continue, but only a verified second factor can release access.
     try {
-      const verification = await session.startVerification({ level: "second_factor" });
+      const verification = await boundCall(session.startVerification({ level: "second_factor" }));
       if (verification.status === "complete") {
         if (user.totpEnabled || hasVerifiedSecondFactor(session, verification)) {
           await complete();
@@ -59,19 +109,23 @@ export function PrivilegedVerification({
         }
       }
       if (verification.supportedSecondFactors?.some((f) => f.strategy === "totp")) {
-        setStep("verify");
-        setCode("");
+        if (mountedRef.current) {
+          setStep("verify");
+          setCode("");
+        }
         return;
       }
-    } catch (error) {
-      if (user.totpEnabled) throw error;
+    } catch (err) {
+      if (user.totpEnabled || err instanceof StepUpTimeoutError) throw err;
     }
     if (user.totpEnabled) throw Error("challenge-unavailable");
-    const totp = await createTotp();
+    const totp = await boundCall(createTotp());
     if (!totp?.secret) throw Error("enrollment-unavailable");
-    setSecret(totp.secret);
-    setCode("");
-    setStep("enroll");
+    if (mountedRef.current) {
+      setSecret(totp.secret);
+      setCode("");
+      setStep("enroll");
+    }
   };
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -81,24 +135,28 @@ export function PrivilegedVerification({
     try {
       if (step === "start") await start();
       else if (step === "enroll") {
-        if (!(await verifyTotp())) throw Error("enrollment-incomplete");
-        setSecret("");
-        setCode("");
+        if (!(await boundCall(verifyTotp()))) throw Error("enrollment-incomplete");
+        if (mountedRef.current) {
+          setSecret("");
+          setCode("");
+        }
         // Enrollment alone never upgrades the AIVO session. Ask Clerk for a fresh challenge.
-        const verification = await session.startVerification({ level: "second_factor" });
+        const verification = await boundCall(session.startVerification({ level: "second_factor" }));
         if (verification.status === "complete") await complete();
-        else if (verification.supportedSecondFactors?.some((f) => f.strategy === "totp"))
-          setStep("verify");
-        else throw Error("challenge-unavailable");
+        else if (verification.supportedSecondFactors?.some((f) => f.strategy === "totp")) {
+          if (mountedRef.current) setStep("verify");
+        } else throw Error("challenge-unavailable");
       } else {
-        const verification = await session.attemptSecondFactorVerification({ strategy: "totp", code });
+        const verification = await boundCall(
+          session.attemptSecondFactorVerification({ strategy: "totp", code }),
+        );
         if (verification.status !== "complete") throw Error("challenge-incomplete");
         await complete();
       }
     } catch {
-      setError(true);
+      if (mountedRef.current) setError(true);
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   }
   return (

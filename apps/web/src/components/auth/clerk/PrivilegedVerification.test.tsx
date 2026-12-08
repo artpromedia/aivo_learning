@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { PrivilegedVerification } from "./PrivilegedVerification";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { PrivilegedVerification, STEP_UP_CALL_TIMEOUT_MS } from "./PrivilegedVerification";
 
 const fixture = vi.hoisted(() => ({
   session: {
@@ -20,7 +20,10 @@ vi.mock("@clerk/nextjs", () => ({
   useReverification: (action: unknown) => action,
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 beforeEach(() => {
   vi.resetAllMocks();
   fixture.user.totpEnabled = true;
@@ -106,5 +109,44 @@ describe("verified administrator step-up", () => {
     await waitFor(() => expect(fixture.done).toHaveBeenCalledOnce());
     expect(fixture.session.getToken).toHaveBeenCalledWith({ skipCache: true });
     expect(fixture.user.createTOTP).not.toHaveBeenCalled();
+  });
+  it("exposes busy state and surfaces the error banner when startVerification never settles", async () => {
+    vi.useFakeTimers();
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockImplementation(() => new Promise(() => {}));
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    const button = screen.getByRole("button", { name: "start.continueEmail" }) as HTMLButtonElement;
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.disabled).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STEP_UP_CALL_TIMEOUT_MS);
+    });
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    expect(button.disabled).toBe(false);
+    expect(fixture.user.createTOTP).not.toHaveBeenCalled();
+    expect(fixture.done).not.toHaveBeenCalled();
+  });
+  it("surfaces the error banner and clears busy when createTOTP never settles", async () => {
+    vi.useFakeTimers();
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification.mockResolvedValue({ status: "complete", supportedSecondFactors: [] });
+    fixture.user.createTOTP.mockImplementation(() => new Promise(() => {}));
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    const button = screen.getByRole("button", { name: "start.continueEmail" }) as HTMLButtonElement;
+    fireEvent.click(button);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STEP_UP_CALL_TIMEOUT_MS);
+    });
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    expect(button.disabled).toBe(false);
+    expect(fixture.done).not.toHaveBeenCalled();
   });
 });
