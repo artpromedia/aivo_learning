@@ -18,7 +18,7 @@ With account entry v2 on, district staff must verify a second factor before iden
 - `e2e/utils/clerk-journey.ts`: `completePrivilegedStepUp` only (lines 1146-1200), diagnostics only
 - `docs/auth/account-entry-v2-release.md` (the staff factor prerequisite)
 
-Out of lane: `services/identity-svc/**` (the gate is correct), `e2e/tests/staging/clerk-adult-journeys.spec.ts`, `e2e/utils/clerk-fixture-users.ts`, the invitation specs (Devin), `infra/**`, `.github/**`.
+Out of lane: `apps/web/src/components/auth/clerk/AccessInvitation.tsx` (the lead edits it for D1), `services/identity-svc/**` (the gate is correct), `e2e/tests/staging/clerk-adult-journeys.spec.ts`, `e2e/utils/clerk-fixture-users.ts`, the invitation specs (Devin), `infra/**`, `.github/**`.
 
 ## First: which silent path occurred
 
@@ -28,7 +28,7 @@ Out of lane: `services/identity-svc/**` (the gate is correct), `e2e/tests/stagin
 - (b) `createTotp` is wrapped in Clerk's `useReverification` (line 21). Clerk may open its own verification prompt outside this form, and the promise stays pending.
 - (c) A Clerk call never settles. No call has a timeout.
 
-The lead will send you the J10 Playwright trace if a human provides it. If you have a browser and can read `@clerk/nextjs` in `node_modules`, establish from the SDK source what `useReverification` does when the session has no second factor, and what `startVerification` returns for a user with none enrolled. Cite the SDK file and line. Fix all three paths regardless of which one staging hit; the trace only tells us which fix the next run exercises.
+Decision D4: nobody waits for the J10 trace. The lead relays it only if the owner uploads it. If you have a browser and can read `@clerk/nextjs` in `node_modules`, establish from the SDK source what `useReverification` does when the session has no second factor, and what `startVerification` returns for a user with none enrolled. Cite the SDK file and line. Fix all three paths regardless of which one staging hit; the trace only tells us which fix the next run exercises.
 
 ## Work items, in priority order
 
@@ -62,7 +62,7 @@ In `completePrivilegedStepUp` (`e2e/utils/clerk-journey.ts:1169-1173`), keep the
 
 ### A-8 · Write down the instance prerequisite
 
-`docs/auth/account-entry-v2-release.md:16` says only "provisioned staff operator with the required workforce factor". State the concrete prerequisite: authenticator-app (TOTP) multi-factor must be enabled on the Clerk instance, and where an operator checks it. Do not check or change the instance yourself; that is decision D2 for a human.
+`docs/auth/account-entry-v2-release.md:16` says only "provisioned staff operator with the required workforce factor". State the concrete prerequisite: authenticator-app (TOTP) multi-factor must be enabled on the Clerk instance, and where an operator checks it. Decision D2: the owner enables it on staging and matches production before v2 ships there; record that as a release step. Do not check or change the instance yourself.
 
 ## Verification
 

@@ -54,7 +54,7 @@ JE-2 and JE-3 share one trigger: `AIVO_AUTH_ENTRY_V2` went from `"false"` (at `5
 - The spec has two commits. The sibling identity spec was made posture-aware in `37b7f597` and `855789da` (`openIdentityInvite`, line 65) and passes.
 - Only the malformed-token test passes, because an unknown token is handed to `/accept-invite?review=recipient`, which still redirects to `/signin`.
 
-**Open product decision (D1).** The spec's revoked-invitation comment (lines 242-247) requires that a signed-out visitor learn nothing about invitation state. Under v2 a signed-out token holder sees the invited address, role and inviter for a live invite, and an "expired" screen for a revoked one. `docs/auth/account-entry-v2-release.md:3` suggests this is intended. A human must confirm which contract holds.
+**Product decision (D1, now decided; see Decisions).** The spec's revoked-invitation comment (lines 242-247) requires that a signed-out visitor learn nothing about invitation state. Under v2 a signed-out token holder sees the invited address, role and inviter for a live invite, and an "expired" screen for a revoked one. `docs/auth/account-entry-v2-release.md:3` suggests this is intended.
 
 **Not verified.** What the card showed at the 15-second mark, and whether the collaboration fixture address can complete a verified Clerk sign-in.
 
@@ -73,16 +73,18 @@ JE-2 and JE-3 share one trigger: `AIVO_AUTH_ENTRY_V2` went from `"false"` (at `5
 - `PrivilegedVerification.test.tsx` mocks `useReverification` as identity and covers none of the three.
 - The requirement itself is correct: `services/identity-svc/src/routes/clerk-exchange.ts:275-284, 504-505` behind `authEntryV2()`.
 
-**Not verified.** Which of (a), (b), (c) occurred. The Playwright trace in artifact 16202191815 settles it (Clerk responses for `/v1/client/sessions/*/verify` and `/v1/me/totp`, and whether a second `/api/auth/clerk/session` 403 followed the click). The lead could not download the artifact from its session. Whether authenticator-app MFA is enabled on the staging Clerk development instance is also unconfirmed (D2).
+**Not verified.** Which of (a), (b), (c) occurred. The Playwright trace in artifact 16202191815 settles it (Clerk responses for `/v1/client/sessions/*/verify` and `/v1/me/totp`, and whether a second `/api/auth/clerk/session` 403 followed the click). The lead could not download the artifact from its session. Whether authenticator-app MFA is enabled on the staging Clerk development instance is also unconfirmed (D2, see Decisions).
 
-## Decisions needed from a human
+## Decisions (recorded 2026-12-08, approved by the owner)
 
-| ID | Decision | Blocks |
+| ID | Decision | Consequence |
 |---|---|---|
-| D1 | Under account entry v2, may a signed-out holder of a collaboration token see invitation details and revoked state? | Devin's revoked and signed-out assertions |
-| D2 | Confirm authenticator-app (TOTP) MFA is enabled on the staging Clerk development instance. | JE-3 verification |
-| D3 | May the collaboration fixture recipient be a Clerk test address, so the fixture lane proves acceptance end to end? If not, acceptance stays proven by J8 in the Clerk lane. | Devin's accept journeys |
-| D4 | Provide the Playwright trace for J10 from artifact 16202191815, or allow the artifact host for the lead session. | Antigravity's choice among (a), (b), (c) |
+| D1 | A signed-out holder of a collaboration link may see the v2 card, within three limits. (1) A live invitation shows the role and the inviter, and the invited address is masked on screen. (2) Nothing about the learner is shown before a verified sign-in as the invited address. (3) Every dead invitation (revoked, expired, used) gets the same "no longer available" screen. | The spec's "reveals nothing" comment is replaced by these three assertions (Devin, D-3). The card shows the full address today (`AccessInvitation.tsx:217-219`), so the lead masks it (L5). The context route already withholds learner fields and answers one `invite_unavailable` for dead states (`services/identity-svc/src/lib/invitation-context.ts:44-55`). |
+| D2 | Authenticator-app (TOTP) MFA is to be enabled on the staging Clerk development instance and matched on the production instance before v2 ships there. The owner does this in the Clerk dashboard. The pipeline should check it. | The lead adds a preflight check if Clerk's API exposes the setting (L6). Antigravity documents the prerequisite (A-8) and gives "enrolment unavailable" its own error (A-5). |
+| D3 | The collaboration fixture recipient becomes a dedicated Clerk test address, so the fixture lane proves acceptance by an existing account end to end. J8 stays. | The lead changes the fixture controller (L7). Devin writes the accept step for a verified sign-in as that address (D-2). |
+| D4 | Nobody is blocked on the J10 trace, and the artifact host is not opened to the lead session. The owner may upload the J10 `trace.zip` if convenient. | Antigravity fixes all three silent paths. The lead relays the trace only if it arrives. |
+
+Known limit of D1: the context response still carries the full invited address, because the sign-in step starts from it. Masking is on screen only. Removing the address from the response means the recipient types it and the server compares, which is a separate product change for the owner to schedule.
 
 ## Method and limits
 

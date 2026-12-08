@@ -37,15 +37,20 @@ For every test, keep the v1 body as it is and add the v2 body. Under v2 (`apps/w
 | a lost success response resolves to the accepted state (168) | Same entry assertion; the lost-response and resolved-state invariants through the same reads the v1 body uses. |
 | wrong recipient cannot accept (197) | A parent with a legacy session opens the link: the card offers no accept control, and the parent's grants for that learner are unchanged (the existing `accessState` read at 209-212). Do not look for `invite-wrong-account`; it exists only in v1. |
 | interrupted sign-in does not consume the invitation (215) | Open the card, start sign-in, leave, reopen: the card still previews the same pending invitation and the fixture's state read is still PENDING. |
-| revoked invitations cannot be accepted (230) | See D-3. In either outcome: no accept control and no grant created (`CANCELLED`, `grantId` null). |
+| revoked invitations cannot be accepted (230) | See D-3. No accept control and no grant created (`CANCELLED`, `grantId` null). |
 
-How acceptance itself is proven under v2 depends on decision D3 in `README.md`. Until the lead relays it, write the accept step so that it runs through a verified sign-in as the invited address when the fixture provides a Clerk test address, and otherwise asserts that the password door is closed without consuming the invitation, exactly as the identity spec's first journey does. Do not sign in through `/signin/legacy` and call that an acceptance. Check whether the direct accept endpoint the v1 body uses is still a valid route for a legacy session under v2; if it is not, say so in your report.
+Decision D3 is yes: the lead is changing the fixture controller so the collaboration recipient is a dedicated Clerk test address with an existing AIVO account. Under v2, write the accept step as a verified sign-in as the invited address through the card, using the helpers the Clerk lane already uses for J7 to J9 (`e2e/utils/clerk-journey.ts`, read-only for you; import, do not edit). Read the recipient address from the fixture manifest, never from a constant. If the manifest does not mark the recipient as a Clerk test address, the journey refuses by name, as an unverified fixture; it does not fall back to a weaker assertion. In your report, list the manifest fields you need from the lead (address, a flag that it is a Clerk test address). Do not sign in through `/signin/legacy` and call that an acceptance. Check whether the direct accept endpoint the v1 body uses is still a valid route for a legacy session under v2; if it is not, say so in your report.
 
 `signInAndReturn` (spec 37-40) reopens the link after a legacy sign-in and expects v1 test ids. It will fail under v2 after the redirect assertion is fixed. Give it a v2 path in the same change.
 
-### D-3 · The revoked, signed-out assertion needs a decision
+### D-3 · Signed-out disclosure, as decided (D1)
 
-The spec comment at 242-247 states that a signed-out visitor learns nothing about a collaboration link's state. Under v2 the context route answers 410 and the card shows an unavailable screen. Implement the v2 assertion as: no accept affordance, no grant, and the page does not disclose the invited address, inviter or learner for a revoked invite. Leave a clearly named constant for the one point that depends on D1 (whether showing "unavailable" before sign-in is acceptable), and describe both outcomes in your report. Do not decide D1 yourself and do not change product code to match either answer.
+The comment at spec 242-247 ("reveals NOTHING about its state") is retired. Replace it with the decided contract and assert each part under v2:
+
+- **Live invitation, signed out:** the card shows the role and the inviter. The invited address appears only in masked form: assert the full address from the manifest is absent from the page text, and that a masked form is present. The lead is adding the masking (it is not in the base), so this assertion fails until the lead's change is merged; say so in your report and do not soften it.
+- **Learner privacy, signed out, live or dead:** the page text contains neither the learner's name nor the learner id from the manifest.
+- **Dead invitation:** revoke the invite, open the link signed out, and assert the unavailable screen with no accept control, no sign-in controls for this invite, no address, no inviter. Then assert the same page text for a second dead state the fixture can produce without fabrication (an already accepted invite, after the accept journey). The two must be indistinguishable apart from nothing at all. If the fixture cannot produce a second dead state, assert the revoked one and list the gap.
+- **Server invariants unchanged:** no grant created (`CANCELLED`, `grantId` null), and 409 on a direct accept.
 
 ### D-4 · Diagnostics that show the failure, not the load state
 
@@ -68,4 +73,4 @@ node --test scripts/ci/__tests__/
 
 ## What a correct fix predicts on staging
 
-All six collaboration journeys pass with the card posture detected as v2. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.
+All six collaboration journeys pass with the card posture detected as v2, once the lead's masking (L5) and fixture change (L7) are merged with your branch. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.

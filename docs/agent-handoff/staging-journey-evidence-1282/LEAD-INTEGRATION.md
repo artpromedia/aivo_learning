@@ -6,7 +6,7 @@ Claude Code is the lead. Codex, Devin and Antigravity write code on their own br
 
 1. Commit this folder on `claude/zealous-davinci-vvobk5` and push. Give all three agents the resulting SHA as their base.
 2. Give each agent `SHARED-BRIEF.md`, `README.md` and its own handoff file.
-3. Ask a human for D1 to D4 (`README.md`). No agent is blocked on them at the start. D4 (the J10 trace) is the most useful to have early.
+3. D1 to D4 are decided (`README.md`, Decisions). The owner enables TOTP on the staging Clerk instance (D2).
 
 ## 1. Lead-owned work
 
@@ -14,7 +14,10 @@ Claude Code is the lead. Codex, Devin and Antigravity write code on their own br
 |---|---|---|
 | L1 | After Codex reports C5, add a fixture alias that proves a reviewed, claimable lesson exists for `learner.alpha`/`nova`, ordered after `session.completed_alpha`, verified through a real read. Add it to the `--only` list of the fixture converge step and make the Focus spec refuse when it is unverified, the same way it treats `focus.entitlement`. | `scripts/ops/staging-fixture-controller-core.mts`, `scripts/ops/staging-fixture-controller.mts`, `e2e/fixtures/schema.ts`, `e2e/tests/staging/focus-browser-strict-lock.spec.ts`, `.github/workflows/deploy-staging.yml`, `scripts/__tests__/staging-fixture-controller.test.mjs` |
 | L2 | Pull the staging logs for correlations `0ad8fc1bd334e3e056ad996cc0b3ea27` and `69b010f881effdd8e14ff9788212d5d8` with a human, to confirm why no reserve row matched on run 1282. | none |
-| L3 | Relay D1, D3 and the J10 trace to Devin and Antigravity when a human answers. | none |
+| L3 | Relay the J10 trace to Antigravity if the owner uploads it. | none |
+| L5 | D1: mask the invited address on the v2 card for a signed-out visitor (display only; the sign-in step still receives the address). Add a unit case. Confirm the card renders nothing about the learner. | `apps/web/src/components/auth/clerk/AccessInvitation.tsx`, `AccessInvitation.test.tsx` |
+| L6 | D2: if Clerk's Backend API exposes whether authenticator-app MFA is enabled, add a named check to the deployed-capability preflight. If it does not, record that and rely on Antigravity's A-5 error. | `scripts/ci/deployed-capability-preflight.mjs` |
+| L7 | D3: make the `invite.collaboration_existing_account` recipient a dedicated Clerk test address with an existing AIVO account, distinct from the J8 address, and publish in the manifest the fields Devin asks for. | `scripts/ops/staging-fixture-controller-core.mts` (about 4473), `e2e/fixtures/schema.ts`, `scripts/__tests__/staging-fixture-controller.test.mjs` |
 | L4 | Process guard, section 5. | `.github/workflows/**`, `scripts/ci/**` |
 
 ## 2. Intake of each agent branch
@@ -32,13 +35,13 @@ If a rule was broken, stop and tell the user before merging anything.
 
 ## 3. Merge order
 
-Codex first (largest, backend only), then L1 on top of it, then Antigravity, then Devin. The lanes share no source files. `apps/web/messages/*.json` is touched only by Antigravity.
+Codex first (largest, backend only), then L1 on top of it, then Antigravity, then L5 and L7, then Devin. The lanes share no source files. `apps/web/messages/*.json` is touched only by Antigravity.
 
 ## 4. Exit criteria before the pull request
 
 - Every command in the three handoffs' verification lists passes on the merged branch, with counts no worse than each agent's baseline.
 - `pnpm --filter @aivo/e2e exec playwright test --list` for `staging-fixture-chromium` and `staging-clerk-chromium` matches `e2e/fixtures/staging-journeys.expected.json`.
-- D1 is answered and Devin's constant reflects it.
+- L5 and L7 are merged before Devin's branch, and Devin's D-3 assertions pass against the masked card in the unit tests.
 - The pull request description states, per journey, the predicted staging result from each agent's report section 5, so the next `journey-evidence` run is read against a prediction.
 
 After merge, read run results against those predictions. A journey that fails in a way no prediction covers goes back to diagnosis, not to another patch.
