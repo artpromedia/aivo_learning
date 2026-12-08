@@ -8,6 +8,19 @@ import { OtpInput } from "./OtpInput";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 
+function hasVerifiedSecondFactor(
+  session: { factorVerificationAge?: [number, number] | null },
+  verification?: {
+    session?: { factorVerificationAge?: [number, number] | null } | null;
+    secondFactorVerification?: { status?: string | null } | null;
+  } | null,
+): boolean {
+  if (verification?.secondFactorVerification?.status === "verified") return true;
+  const secondFactorAge =
+    verification?.session?.factorVerificationAge?.[1] ?? session.factorVerificationAge?.[1];
+  return typeof secondFactorAge === "number" && secondFactorAge >= 0;
+}
+
 /** Only used after identity-svc refuses a verified Clerk session for insufficient MFA. */
 export function PrivilegedVerification({ onVerified }: { onVerified: () => void }) {
   const t = useTranslations("auth");
@@ -29,12 +42,15 @@ export function PrivilegedVerification({ onVerified }: { onVerified: () => void 
   const start = async () => {
     if (!user || !session) return;
     // Some Clerk instances reject startVerification when there is no enrolled
-    // factor. Enrollment may continue, but only a later complete challenge can release access.
+    // factor, while others return `complete` based on first-factor freshness.
+    // Enrollment may continue, but only a verified second factor can release access.
     try {
       const verification = await session.startVerification({ level: "second_factor" });
       if (verification.status === "complete") {
-        await complete();
-        return;
+        if (user.totpEnabled || hasVerifiedSecondFactor(session, verification)) {
+          await complete();
+          return;
+        }
       }
       if (verification.supportedSecondFactors?.some((f) => f.strategy === "totp")) {
         setStep("verify");

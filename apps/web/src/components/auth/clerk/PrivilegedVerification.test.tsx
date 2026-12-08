@@ -5,7 +5,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { PrivilegedVerification } from "./PrivilegedVerification";
 
 const fixture = vi.hoisted(() => ({
-  session: { startVerification: vi.fn(), attemptSecondFactorVerification: vi.fn(), getToken: vi.fn() },
+  session: {
+    factorVerificationAge: null as [number, number] | null,
+    startVerification: vi.fn(),
+    attemptSecondFactorVerification: vi.fn(),
+    getToken: vi.fn(),
+  },
   user: { totpEnabled: true, createTOTP: vi.fn(), verifyTOTP: vi.fn() },
   done: vi.fn(),
 }));
@@ -19,6 +24,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.resetAllMocks();
   fixture.user.totpEnabled = true;
+  fixture.session.factorVerificationAge = null;
 });
 const challenge = { status: "needs_second_factor", supportedSecondFactors: [{ strategy: "totp" }] };
 const proceed = () => fireEvent.click(screen.getByRole("button", { name: "start.continueEmail" }));
@@ -55,5 +61,50 @@ describe("verified administrator step-up", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(fixture.done).not.toHaveBeenCalled();
     expect(fixture.session.getToken).not.toHaveBeenCalled();
+  });
+  it("continues to authenticator enrollment when startVerification answers complete without an enrolled second factor", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.factorVerificationAge = [0, -1];
+    fixture.session.startVerification.mockResolvedValue({
+      status: "complete",
+      supportedSecondFactors: [],
+      session: { factorVerificationAge: [0, -1] },
+    });
+    fixture.user.createTOTP.mockResolvedValue({ secret: "ENROLL-SECRET-A1" });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    expect(await screen.findByText("ENROLL-SECRET-A1")).toBeTruthy();
+    expect(screen.getByLabelText("mfa.inputLabel")).toBeTruthy();
+    expect(fixture.user.createTOTP).toHaveBeenCalledOnce();
+    expect(fixture.done).not.toHaveBeenCalled();
+    expect(fixture.session.getToken).not.toHaveBeenCalled();
+  });
+  it("releases when startVerification answers complete for an enrolled, freshly verified second factor", async () => {
+    fixture.user.totpEnabled = true;
+    fixture.session.factorVerificationAge = [0, 0];
+    fixture.session.startVerification.mockResolvedValue({
+      status: "complete",
+      supportedSecondFactors: [{ strategy: "totp" }],
+      session: { factorVerificationAge: [0, 0] },
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await waitFor(() => expect(fixture.done).toHaveBeenCalledOnce());
+    expect(fixture.session.getToken).toHaveBeenCalledWith({ skipCache: true });
+    expect(fixture.user.createTOTP).not.toHaveBeenCalled();
+  });
+  it("releases when startVerification answers complete with another verified second factor on the session", async () => {
+    fixture.user.totpEnabled = false;
+    fixture.session.factorVerificationAge = [0, 1];
+    fixture.session.startVerification.mockResolvedValue({
+      status: "complete",
+      secondFactorVerification: { status: "verified" },
+      session: { factorVerificationAge: [0, 1] },
+    });
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    proceed();
+    await waitFor(() => expect(fixture.done).toHaveBeenCalledOnce());
+    expect(fixture.session.getToken).toHaveBeenCalledWith({ skipCache: true });
+    expect(fixture.user.createTOTP).not.toHaveBeenCalled();
   });
 });
