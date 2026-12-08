@@ -101,26 +101,49 @@ test.describe("exact-SHA staging journeys", () => {
     // serves the password form directly; dual/clerk serve the unified start,
     // whose redesign (728b6fd9) asks for the email address ON the start
     // screen (`#auth-start-email` + the "Continue" submit) instead of
-    // linking out through "Continue with email". Account entry v2 (decision
-    // D1, AIVO_AUTH_ENTRY_V2, on in staging since e3547fd9) replaces that start
-    // with AccessEntry: one address field (`#aivo-entry-email`) whose submit
-    // discovers the account's door (password, code or SSO) on the same page.
-    // Whichever start is served, the door must be interactive…
+    // linking out through "Continue with email"; and with account entry v2
+    // on (AIVO_AUTH_ENTRY_V2, decision D1) dual/clerk serve AccessEntry
+    // (`auth-entry-v2`, `#aivo-entry-email`). Either way the door must be
+    // interactive…
     await page.goto("/signin");
     const legacyEmailInput = page.locator('input[name="email"]');
     const unifiedEmailInput = page.locator("#auth-start-email");
-    const accessEntryEmailInput = page.locator("#aivo-entry-email");
-    await expect(
-      legacyEmailInput.or(unifiedEmailInput).or(accessEntryEmailInput).first(),
-    ).toBeVisible();
-    if (await accessEntryEmailInput.isVisible()) {
-      // …on v2: the address field takes input, the submit is live (it stays
-      // disabled until Clerk has loaded, so this also proves Clerk came up),
-      // and the learner door is a link on the same screen.
+    const accessEntryEmail = page.locator("#aivo-entry-email");
+    await expect(legacyEmailInput.or(unifiedEmailInput).or(accessEntryEmail).first()).toBeVisible();
+    if (await accessEntryEmail.isVisible()) {
+      // …on v2 the address comes first and discovery picks the door, so the
+      // password and code doors are proven by walking to them. Continue stays
+      // disabled until Clerk's sign-in, sign-up and auth resources load, so an
+      // enabled Continue also proves the Clerk frontend API answered. The
+      // probe address is on a reserved domain: discovery answers "password"
+      // for any domain no tenant has claimed for SSO, and neither the step
+      // change nor this probe calls Clerk.
       const entry = page.getByTestId("auth-entry-v2");
-      await expect(accessEntryEmailInput).toBeEditable();
-      await expect(entry.locator('button[type="submit"]')).toBeEnabled();
-      await expect(entry.locator('a[href="/signin/learner"]')).toBeVisible();
+      await expect(accessEntryEmail).toBeEditable();
+      await expect(entry.getByRole("link", { name: "Learner sign-in", exact: true })).toHaveAttribute(
+        "href",
+        "/signin/learner",
+      );
+      await expect(entry.getByRole("link", { name: "Need help getting back in?", exact: true })).toHaveAttribute(
+        "href",
+        "/signin/recovery",
+      );
+      await expect(entry.getByRole("link", { name: "Create a family account", exact: true })).toHaveAttribute(
+        "href",
+        "/signup",
+      );
+      const continueButton = entry.getByRole("button", { name: "Continue", exact: true });
+      await expect(continueButton).toBeEnabled();
+      await accessEntryEmail.fill("exact-sha-probe@example.com");
+      const discovery = page.waitForResponse(
+        (r) => r.request().method() === "POST" && r.url().includes("/api/auth/discover"),
+      );
+      await continueButton.click();
+      expect((await discovery).status(), "email discovery must answer on the deployed BFF").toBe(200);
+      await expect(page.locator("#aivo-entry-password")).toBeEditable();
+      await expect(entry.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+      await expect(entry.getByRole("button", { name: "Forgot password?", exact: true })).toBeEnabled();
+      await expect(entry.getByRole("button", { name: "Email me a code instead", exact: true })).toBeEnabled();
     } else if (await unifiedEmailInput.isVisible()) {
       // …a real form on the unified start: the email submit is live, and the
       // other doors (password, legacy, SSO) are one disclosure away — the
@@ -144,17 +167,19 @@ test.describe("exact-SHA staging journeys", () => {
 
   test("learner sign-in surface serves the chooser + PIN pad", async ({ page }) => {
     await page.goto("/signin/learner");
-    // Before account entry v2 the PIN pad rendered beside the chooser whatever
-    // the device had registered. v2 asks "Who's learning today?" first and
-    // shows the pad once a learner is picked; a browser with no registered
-    // profile (this one) reaches it through the existing-learner door, which
-    // adds the learner ID field above the same pad.
+    // PIN pad digits render regardless of device-profile registrations. With
+    // account entry v2 on, the chooser ("Who’s learning today?") comes first
+    // and the pad opens from "Use my learner ID and PIN", which also asks for
+    // the learner ID (LearnerProfileForm accessV2). Before v2 the pad is
+    // already on the page.
     const firstDigit = page.getByRole("button", { name: "1", exact: true });
-    const existingLearnerDoor = page.getByTestId("existing-learner-pin-toggle");
-    await expect(firstDigit.or(existingLearnerDoor).first()).toBeVisible();
+    const pinToggle = page.getByTestId("existing-learner-pin-toggle");
+    await expect(firstDigit.or(pinToggle).first()).toBeVisible();
     if (!(await firstDigit.isVisible())) {
-      await existingLearnerDoor.click();
-      await expect(page.locator("#existing-learner-id")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /who.s learning today/i })).toBeVisible();
+      await pinToggle.click();
+      await expect(page.locator("#existing-learner-id")).toBeEditable();
+      await expect(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
     }
     for (const digit of ["1", "5", "9", "0"]) {
       await expect(page.getByRole("button", { name: digit, exact: true })).toBeVisible();

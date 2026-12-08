@@ -102,8 +102,16 @@ async function provisionLearnerDevice(context: BrowserContext, learnerId: string
   expect(pinRes.status(), "guardian PIN write must succeed").toBe(200);
   const profileRes = await context.request.post("/api/auth/learner-profiles", { data: { learnerId } });
   expect(profileRes.status(), "device profile registration must succeed").toBe(200);
-  const device = (await context.cookies()).filter((c) => c.name === "aivo_learner_profiles");
-  expect(device.length, "device profile cookie must exist after registration").toBeGreaterThan(0);
+  // Account entry v2 reads the chooser from the signed pairing cookie
+  // (aivo_paired_profiles) and ignores the unsigned list; the registration
+  // writes both, so carry both to the signed-out context.
+  const device = (await context.cookies()).filter(
+    (c) => c.name === "aivo_learner_profiles" || c.name === "aivo_paired_profiles",
+  );
+  expect(
+    device.some((c) => c.name === "aivo_learner_profiles"),
+    "device profile cookie must exist after registration",
+  ).toBe(true);
   await page.close();
   await context.clearCookies();
   await context.addCookies(device);
@@ -116,7 +124,8 @@ async function signInLearner(page: Page, learnerName: string, pin: string) {
   await expect(tile).toBeVisible({ timeout: 30_000 });
   await tile.click();
   for (const digit of pin) await page.getByRole("button", { name: digit, exact: true }).click();
-  await page.getByRole("button", { name: "Sign in" }).click();
+  // The PIN submit reads "Done" with account entry v2 and "Sign in" before it.
+  await page.getByRole("button", { name: /^(Done|Sign in)$/ }).click();
   // "**/learner" would also match /signin/learner and return before the session cookie is set.
   await page.waitForURL((url) => url.pathname === "/learner" || url.pathname.startsWith("/learner/"), { timeout: 60_000 });
 }

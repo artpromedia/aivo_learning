@@ -203,7 +203,6 @@
           "file": "clerk-adult-journeys.spec.ts",
           "tests": [
             "J11 duplicate email → identity review with IR reference, no shadow rows",
-            "J12 duplicate phone via SMS OTP → same review surface, no shadow rows",
             "J19 staff email match never auto-links → 409 review entry, no link, no session"
           ]
         }
@@ -524,7 +523,6 @@
           "file": "clerk-adult-journeys.spec.ts",
           "tests": [
             "J11 duplicate email → identity review with IR reference, no shadow rows",
-            "J12 duplicate phone via SMS OTP → same review surface, no shadow rows",
             "J19 staff email match never auto-links → 409 review entry, no link, no session"
           ]
         }

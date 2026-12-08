@@ -12,6 +12,13 @@ import {
   signInWithClerkEmailCode,
   signInWithClerkPassword,
   signInWithClerkSmsCode,
+  signUpFamilyWithClerkEmailCode,
+  acceptInvitationWithClerkEmailCode,
+  accessEntryServed,
+  openInvitation,
+  waitForAdultEntry,
+  ACCESS_ENTRY_EMAIL_INPUT,
+  ACCESS_ENTRY_TEST_ID,
   type MintableInviteRole,
 } from "../../utils/clerk-journey";
 import { pruneBootstrapClerkUsers } from "../../utils/clerk-user-prune";
@@ -20,8 +27,12 @@ import { pruneBootstrapClerkUsers } from "../../utils/clerk-user-prune";
  * WS-6 — the Clerk adult-auth journey matrix as real-browser evidence against
  * a DEPLOYED environment (ADR 0022 rollout).
  *
- * Every journey drives the REAL unified sign-in surfaces (/signin → email /
- * phone / password / legacy) in Chromium and asserts the one seam that makes
+ * Every journey drives the REAL sign-in surfaces in Chromium: the v1 unified
+ * start (/signin → email / phone / password / legacy) or, with account entry
+ * v2 on (AIVO_AUTH_ENTRY_V2, decision D1), AccessEntry (/signin → address →
+ * discovery → password or email code; /signup for a new family; the
+ * invitation card for invited adults). The drivers in utils/clerk-journey.ts
+ * detect which entry the deployment serves. Each journey asserts the one seam that makes
  * the rollout safe: POST /api/auth/clerk/session — the context exchange whose
  * 200 body carries user{id,role,tenantId} FROM identity-svc (never the
  * client). "The AIVO JWT sub is the existing AIVO UUID" is asserted there,
@@ -249,6 +260,22 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       "E2E_CLERK_SOCIAL=1 once Apple + Microsoft SSO connections are enabled on the instance",
     );
     await page.goto("/signin");
+    if ((await waitForAdultEntry(page)) === "v2") {
+      // Account entry v2 renders the same certified inventory under the
+      // address field, as named buttons (AccessEntry ProviderButton).
+      const entry = page.getByTestId(ACCESS_ENTRY_TEST_ID);
+      for (const [provider, label] of [
+        ["google", "Continue with Google"],
+        ["apple", "Continue with Apple"],
+        ["microsoft", "Continue with Microsoft"],
+      ] as const) {
+        await expect(
+          entry.getByRole("button", { name: label, exact: true }),
+          `certified social provider "${provider}" must render on account entry v2`,
+        ).toBeEnabled();
+      }
+      return;
+    }
     await expect(page.getByTestId("auth-clerk-start-screen")).toBeVisible();
     for (const provider of ["google", "apple", "microsoft"] as const) {
       await expect(
@@ -385,7 +412,11 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       `[${journey}] the fresh identity must not exist before the journey`,
     ).toBe(0);
 
-    const exchange = await signInWithClerkEmailCode(page, email);
+    // A new parent bootstraps through family account creation. Under account
+    // entry v2 that is the only door: identity-svc refuses a sign_in
+    // exchange for an address it has never seen (signup_disabled). On the v1
+    // unified start the driver's /signin email lane pivots to sign-up.
+    const exchange = await signUpFamilyWithClerkEmailCode(page, email);
     const claims = await clerkTokenClaims(page);
     expect(
       exchange.body?.onboarding?.isNewUser,
@@ -444,31 +475,42 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
         authProvider: "dual",
       });
 
-      // Entering via the invitation link captures the invite context in the
-      // signed auth-state cookie (middleware) and bounces to sign-in.
-      await page.goto(`/invite/${invite.token}`);
-      await page.waitForURL(/\/signin/);
-      const exchange = await signInWithClerkEmailCode(page, email);
-      const claims = await clerkTokenClaims(page);
-      expect(exchange.status, `[${journey}] exchange must succeed`).toBe(200);
-      const resolvedId = exchange.body?.user?.id;
-
-      // The invite-accept surface renders for the signed-in adult…
-      await page.waitForURL(/\/invite\//, { timeout: 30_000 });
-      await expect(page.getByTestId("auth-invite-accept"), `[${journey}] invite accept surface`).toBeVisible();
-      await page.getByTestId("auth-invite-accept").click();
-      // …and completes either directly (fresh invite, join-organization) or
-      // through the already-accepted confirmation (gate 3 consumed it during
-      // the exchange on a first run).
-      const alreadyContinue = page.getByRole("button", { name: /continue/i });
-      await Promise.race([
-        page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 }).catch(() => {}),
-        alreadyContinue.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {}),
-      ]);
-      if (/\/invite\//.test(page.url())) {
-        await alreadyContinue.click();
+      // v1: entering via the invitation link captures the invite context in
+      // the signed auth-state cookie (middleware) and bounces to sign-in.
+      // Account entry v2: the invitation card stays up, the adult signs in
+      // from it with the invited address, then accepts; the acceptance links
+      // the account to the invite's role and the exchange follows.
+      const surface = await openInvitation(page, invite.token);
+      let exchange;
+      let claims;
+      if (surface === "v2") {
+        exchange = await acceptInvitationWithClerkEmailCode(page, email);
+        claims = await clerkTokenClaims(page);
+        expect(exchange.status, `[${journey}] exchange must succeed`).toBe(200);
         await page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 });
+      } else {
+        exchange = await signInWithClerkEmailCode(page, email);
+        claims = await clerkTokenClaims(page);
+        expect(exchange.status, `[${journey}] exchange must succeed`).toBe(200);
+
+        // The invite-accept surface renders for the signed-in adult…
+        await page.waitForURL(/\/invite\//, { timeout: 30_000 });
+        await expect(page.getByTestId("auth-invite-accept"), `[${journey}] invite accept surface`).toBeVisible();
+        await page.getByTestId("auth-invite-accept").click();
+        // …and completes either directly (fresh invite, join-organization) or
+        // through the already-accepted confirmation (gate 3 consumed it during
+        // the exchange on a first run).
+        const alreadyContinue = page.getByRole("button", { name: /continue/i });
+        await Promise.race([
+          page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 }).catch(() => {}),
+          alreadyContinue.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {}),
+        ]);
+        if (/\/invite\//.test(page.url())) {
+          await alreadyContinue.click();
+          await page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 });
+        }
       }
+      const resolvedId = exchange.body?.user?.id;
 
       // Role FROM THE INVITE, read back from AIVO — and exactly one account.
       const state = await clerkState(api, { email });
@@ -517,8 +559,17 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     const email = clerkTestEmail("j10-staff");
 
     // The SSO discovery door itself must be served (the IdP leg starts here).
+    // v1 serves it at /signin/sso (#sso-email). Account entry v2 folds it
+    // into the address field: /signin/sso returns to /signin, where
+    // Continue runs the same discovery and an SSO domain goes to its
+    // organization's connection.
     await page.goto("/signin/sso");
-    await expect(page.locator("#sso-email"), `[${journey}] SSO discovery door`).toBeVisible();
+    const ssoDoor = page.locator("#sso-email").or(page.locator(ACCESS_ENTRY_EMAIL_INPUT)).first();
+    await expect(ssoDoor, `[${journey}] SSO discovery door`).toBeVisible();
+    if (await page.locator(ACCESS_ENTRY_EMAIL_INPUT).isVisible()) {
+      await expect(page, `[${journey}] v2 serves the discovery door on /signin`).toHaveURL(/\/signin(\?|$)/);
+      await expect(page.locator(ACCESS_ENTRY_EMAIL_INPUT), `[${journey}] SSO discovery door`).toBeEditable();
+    }
 
     const seed = await seedCohort(api, { kind: "staff", email, role: "DISTRICT_ADMIN" });
     await seedCohort(api, { kind: "pin_tenant", email, authProvider: "dual" });
@@ -620,8 +671,39 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   // no-shadow-row proof here is the 409 itself + zero adopted links + the
   // collision audit — the same review surface as J11, indistinguishable by
   // design.
+  //
+  // ACCOUNT ENTRY V2 (owner decision, 2026-12-08): v2 has no phone sign-in
+  // (docs/auth/account-entry-v2-release.md step 2), so no browser can reach
+  // the SMS collision. Under v2 J12 proves the phone door stays closed: the
+  // adult entry offers no phone method, and /signin/phone and
+  // /signin/phone/verify return to the email entry without a phone field.
+  // Without v2 it runs the SMS collision journey below, unchanged.
   // ───────────────────────────────────────────────────────────────────────────
-  test("J12 duplicate phone via SMS OTP → same review surface, no shadow rows", async ({ page, context }) => {
+  test("J12 phone sign-in closed under account entry v2; otherwise duplicate phone via SMS OTP → same review surface, no shadow rows", async ({ page, context }) => {
+    if (await accessEntryServed(page)) {
+      const journey = "J12 closed phone door (account entry v2)";
+      const entry = page.getByTestId(ACCESS_ENTRY_TEST_ID);
+      await expect(entry, `[${journey}] account entry v2 on /signin`).toBeVisible();
+      await expect(
+        page.getByTestId("auth-clerk-phone-method"),
+        `[${journey}] the adult entry must offer no phone method`,
+      ).toHaveCount(0);
+      await expect(
+        entry.getByRole("button", { name: /phone/i }).or(entry.getByRole("link", { name: /phone/i })),
+        `[${journey}] no control on the adult entry may lead to phone sign-in`,
+      ).toHaveCount(0);
+      await expect(page.locator(ACCESS_ENTRY_EMAIL_INPUT), `[${journey}] the entry asks for an email address`).toHaveAttribute(
+        "type",
+        "email",
+      );
+      for (const path of ["/signin/phone", "/signin/phone/verify"]) {
+        await page.goto(path);
+        await expect(page, `[${journey}] ${path} must return to the email entry`).toHaveURL(/\/signin\?adult=1$/);
+        await expect(page.locator(ACCESS_ENTRY_EMAIL_INPUT), `[${journey}] ${path} lands on the email field`).toBeVisible();
+        await expect(page.locator("#phone-input"), `[${journey}] ${path} must not serve a phone field`).toHaveCount(0);
+      }
+      return;
+    }
     requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
     requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
     requireOrSkip(!SMS_POSTURE, "staging SMS posture (CLERK_SMS_ENABLED)", "E2E_CLERK_SMS=1");

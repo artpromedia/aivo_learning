@@ -52,6 +52,12 @@ export function classifyCodeSend(answer: ClerkSignInAnswer | null): CodeSendVerd
 /** The error a driver throws when Clerk refused the sign-in create for the identifier it was given. */
 export function describeCodeSendRefusal(answer: ClerkSignInAnswer): string {
   const code = answer.code ?? "error code not read";
+  const missing =
+    answer.code === "form_identifier_not_found"
+      ? " Clerk has no account for this address. Account entry v2 never creates one from sign-in " +
+        "(the release imports adults first), so the fixture's Clerk account must exist before the " +
+        "journey (utils/clerk-fixture-users.ts), or a new parent must use family sign-up."
+      : "";
   const locked =
     answer.code === "user_locked"
       ? " The Clerk user is locked. AIVO locks the Clerk account when the AIVO account is deactivated " +
@@ -60,7 +66,7 @@ export function describeCodeSendRefusal(answer: ClerkSignInAnswer): string {
       : "";
   return (
     `clerk-sign-in-refused: Clerk answered the sign-in create with HTTP ${answer.status} (${code}) ` +
-    `for this identifier.${locked} This is not the shared instance's rate limit, so the driver did ` +
+    `for this identifier.${missing}${locked} This is not the shared instance's rate limit, so the driver did ` +
     `not wait out a quota window.`
   );
 }
