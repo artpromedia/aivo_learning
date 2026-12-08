@@ -1169,9 +1169,12 @@ interface PendingFill {
   input: ShellFillInput;
   deps: ShellFillDeps;
 }
-const pendingFills = new Map<string, Map<string, PendingFill>>();
 /** Distinct cells kept per learner and tutor while a fill runs (the current and the next objective, with room for a plan change). */
 const PENDING_CELLS_CAP = 4;
+// Ephemeral and in-process, like `inflight`: it debounces fill REQUESTS, not
+// lessons. The store in Postgres stays the only state (a fill re-reads it),
+// and a restart loses only requests the next trigger or nightly pass repeats.
+const pendingFills = new Map<string, Map<string, PendingFill>>();
 
 function pendingCellKey(input: ShellFillInput): string {
   const m = shellReserveMatch(input);
