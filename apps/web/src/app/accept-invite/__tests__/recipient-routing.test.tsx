@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AcceptInvitePage from '../page';
 import InviteTokenPage from '../../invite/[token]/page';
 
-const state = vi.hoisted(() => ({ signedIn: false, enabled: true, preview: vi.fn() }));
+const state = vi.hoisted(() => ({ signedIn: false, enabled: true, provider: 'clerk', preview: vi.fn() }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/navigation', () => ({ redirect: (url: string) => { throw new Error(url); } }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('@/lib/auth/access-entry', () => ({ accessEntryEnabled: () => state.enabled }));
 vi.mock('@/lib/auth/provider-mode', () => ({ clerkWebEnabled: () => true, serverAuthCapabilities: () => ({}) }));
 vi.mock('@/lib/auth/session', () => ({
-  getSession: async () => state.signedIn ? { userId: 'recipient', provider: 'clerk' } : null,
+  getSession: async () => state.signedIn ? { userId: 'recipient', provider: state.provider } : null,
   getCurrentUser: async () => state.signedIn ? { id: 'recipient', role: 'parent', email: 'recipient@example.test' } : null,
 }));
 vi.mock('@/components/adult-workspace/session', () => ({ webAdultSession: async () => ({ principalId: 'recipient' }) }));
@@ -35,7 +35,7 @@ vi.mock('@/components/invite/InviteUnavailable', () => ({ InviteUnavailable: () 
 const address = { token: 'recipient-token', revision: '7' };
 const recipient = { ...address, review: 'recipient' };
 beforeEach(() => {
-  state.signedIn = false; state.enabled = true; state.preview.mockReset();
+  state.signedIn = false; state.enabled = true; state.provider = 'clerk'; state.preview.mockReset();
   vi.stubEnv('IDENTITY_SVC_URL', 'https://identity.example.test');
 });
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
@@ -45,6 +45,21 @@ describe('email invitation routing', () => {
     await expect(AcceptInvitePage({ searchParams: Promise.resolve(address) })).rejects.toThrow('/invite/recipient-token?revision=7');
     render(await InviteTokenPage({ params: Promise.resolve({ token: address.token }), searchParams: Promise.resolve({ revision: '7' }) }));
     expect(screen.getByText('Public entry recipient-token 7')).toBeTruthy();
+  });
+
+  // Run 1282 JE-2: under account entry v2 a collaboration link opens the
+  // invitation card, never /signin?returnTo=, for a signed-out visitor and for
+  // a legacy session alike; the emailed address is not carried into the URL.
+  it.each([
+    ['signed out', false, 'clerk'],
+    ['holding a legacy session', true, 'legacy'],
+  ])('sends a collaboration link to the invitation card under v2 when %s', async (_who, signedIn, provider) => {
+    state.signedIn = signedIn as boolean; state.provider = provider as string;
+    const link = { token: 'collaboration-token', email: 'invited@example.test' };
+    await expect(AcceptInvitePage({ searchParams: Promise.resolve(link) })).rejects.toThrow(/^\/invite\/collaboration-token$/);
+    expect(state.preview).not.toHaveBeenCalled();
+    render(await InviteTokenPage({ params: Promise.resolve({ token: link.token }), searchParams: Promise.resolve({}) }));
+    expect(screen.getByText('Public entry collaboration-token')).toBeTruthy();
   });
 
   it('resumes recipient review after sign-in without re-entering public invitation lookup', async () => {

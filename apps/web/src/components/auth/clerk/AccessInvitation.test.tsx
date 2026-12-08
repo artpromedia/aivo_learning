@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultAuthCapabilities } from "@/lib/auth/capabilities";
 import { AccessInvitation } from "./AccessInvitation";
 
-const fixture = vi.hoisted(() => ({ signedIn: false, router: { replace: vi.fn(), refresh: vi.fn() }, request: vi.fn(), tx: (key: string) => key }));
+const fixture = vi.hoisted(() => ({ signedIn: false, loaded: true, router: { replace: vi.fn(), refresh: vi.fn() }, request: vi.fn(), tx: (key: string) => key }));
 vi.mock("next-intl", () => ({ useTranslations: () => fixture.tx }));
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isLoaded: true, isSignedIn: fixture.signedIn }) }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isLoaded: fixture.loaded, isSignedIn: fixture.signedIn }) }));
 vi.mock("@clerk/nextjs/legacy", () => ({
   useSignIn: () => ({ isLoaded: true, signIn: {}, setActive: vi.fn() }),
   useSignUp: () => ({ isLoaded: true, signUp: {} }),
@@ -22,6 +22,7 @@ const ok = (data: unknown) => ({ ok: true, json: async () => data });
 
 beforeEach(() => {
   fixture.signedIn = false;
+  fixture.loaded = true;
   fixture.router.replace.mockReset();
   fixture.request.mockReset().mockResolvedValueOnce(ok(invite));
   vi.stubGlobal("fetch", fixture.request);
@@ -67,6 +68,20 @@ describe("invitation access", () => {
     render(<AccessInvitation token="recipient-token" capabilities={defaultAuthCapabilities()} />);
     await screen.findByRole("alert");
     expect(fixture.router.replace).not.toHaveBeenCalled();
+  });
+
+  // Run 1282 diagnostics: a v2 card that read only "Signing you in…". While
+  // Clerk has not loaded, the card holds the loading line even with the
+  // context in hand: no address, no sign-in, nothing to accept. There is no
+  // forward control from this state (reported to the lead).
+  it("holds the loading line until Clerk has loaded, with the context already read", async () => {
+    fixture.loaded = false;
+    render(<AccessInvitation token="example-token" capabilities={defaultAuthCapabilities()} />);
+    await waitFor(() => expect(window.location.pathname).toBe("/invite/access"));
+    expect(screen.getByRole("status").textContent).toBe("exchange.loadingTitle");
+    expect(screen.queryByText(invite.email)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(fixture.request).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a mismatched signed-in recipient out of the exchange", async () => {
