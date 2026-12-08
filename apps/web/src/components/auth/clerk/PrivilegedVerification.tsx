@@ -22,14 +22,20 @@ function hasVerifiedSecondFactor(
 }
 
 /** Only used after identity-svc refuses a verified Clerk session for insufficient MFA. */
-export function PrivilegedVerification({ onVerified }: { onVerified: () => void }) {
+export function PrivilegedVerification({
+  onVerified,
+  verificationRejected = false,
+}: {
+  onVerified: () => void;
+  verificationRejected?: boolean;
+}) {
   const t = useTranslations("auth");
   const { session } = useSession();
   const { user } = useUser();
   const [step, setStep] = React.useState<"start" | "enroll" | "verify">("start");
   const [secret, setSecret] = React.useState("");
   const [code, setCode] = React.useState("");
-  const [error, setError] = React.useState(false);
+  const [error, setError] = React.useState(verificationRejected);
   const [busy, setBusy] = React.useState(false);
   const createTotp = useReverification(async () => user?.createTOTP());
   const verifyTotp = useReverification(async () => user?.verifyTOTP({ code }));
