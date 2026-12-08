@@ -17,8 +17,26 @@ Claude Code is the lead. Codex, Devin and Antigravity commit to one shared branc
 | L3 | Relay the J10 trace to Antigravity if the owner uploads it. | none |
 | L5 | Dropped. D1 no longer masks the invited address (`README.md`, Decisions). | none |
 | L6 | D2: if Clerk's Backend API exposes whether authenticator-app MFA is enabled, add a named check to the deployed-capability preflight. If it does not, record that and rely on Antigravity's A-5 error. | `scripts/ci/deployed-capability-preflight.mjs` |
-| L7 | D3: make the `invite.collaboration_existing_account` recipient a dedicated Clerk test address with an existing AIVO account, distinct from the J8 address, and publish in the manifest the fields Devin asks for. | `scripts/ops/staging-fixture-controller-core.mts` (about 4473), `e2e/fixtures/schema.ts`, `scripts/__tests__/staging-fixture-controller.test.mjs` |
-| L4 | Process guard, section 5. | `.github/workflows/**`, `scripts/ci/**` |
+| L7 | D3: give the collaboration fixture a recipient that can complete a verified Clerk sign-in. Not a one-line change; design and open points are in section 1a. | see 1a |
+| L4 | Done. `flag-change-declared` job: a pull request that changes a deployed flag value must name the key under "## Flag changes" in its description. Replayed over `5d671eff..5a6e60bb` it fails on `AIVO_AUTH_ENTRY_V2`. The owner decides whether to make it a required check. | `scripts/ci/check-flag-change-declared.mjs`, its test, `.github/workflows/ci.yml` |
+
+## 1a. L7 design (found 2026-12-08, not yet built)
+
+What the code shows:
+
+- The recipient address is not a fixture constant. The controller derives it as `<parent>+e2e-collab@<domain>` unless `E2E_STAGING_COLLAB_EMAIL` is set (`scripts/ops/staging-fixture-controller-core.mts:2542`); `deploy-staging.yml` sets neither. The Clerk drivers refuse any address without `+clerk_test` (`e2e/utils/clerk-journey.ts:489-503`).
+- The same alias and lease serve the mobile lane through `RESOLVED_MAESTRO_COLLAB_*` (`scripts/ci/collab-credentials.mjs`, `.github/workflows/mobile-e2e.yml`). Changing the default address changes the mobile fixture too.
+- A new address has no AIVO account, and `/api/auth/register` answers 410 under v2. The controller must seed it through the staging identity fixture (`api.fixtures.seedAccount`, already used for the device recipient).
+- The fixture-lane step has no Clerk environment (`E2E_CLERK_TEST_MODE`, `CLERK_SECRET_KEY`); only the Clerk-lane step has it. The repository's stated policy is that the native lanes stay required when Clerk credentials are absent.
+- J8 proves a district identity invitation, not a family collaboration invitation. Acceptance of a collaboration invitation by an existing account is proven nowhere under v2 today.
+
+Plan:
+
+1. Web lane only: when the converge runs for `--platform web` and no explicit `E2E_STAGING_COLLAB_EMAIL` is set, derive `<parent>+e2e-collab+clerk_test@<domain>`, seed the account through the identity fixture, and publish `recipientEmail` and `clerkTestAddress: true` in the manifest entry. The mobile lane keeps its resolved credentials untouched.
+2. Pass the Clerk test-mode environment to the fixture-lane step in `deploy-staging.yml`.
+3. Devin's accept journeys: with Clerk test mode present, accept through a verified sign-in as the invited address; without it, assert the closed password door without consuming the invitation, as the identity spec does. This keeps the native lane runnable when Clerk is waived.
+
+Open points to settle before building: whether the recipient's tenant accepts a Clerk exchange (the Clerk lane pins its fixture tenant to `dual` first), and whether an existing AIVO account at a new `+clerk_test` address links on first exchange the way J2 does. Both need a staging read or the owner's knowledge.
 
 ## 2. Intake from the integration branch
 
