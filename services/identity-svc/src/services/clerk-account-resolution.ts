@@ -747,7 +747,11 @@ export async function resolveClerkIdentity(
   // parentSignupEnabled check so a known adult gets the SAME answer in both
   // migration postures — with the flag on, paths 4/5 have already answered
   // for every holder, so this lookup only ever runs when it is load-bearing.
-  if (!cfg.migrationEnabled) {
+  // Account entry v2 skips paths 4/5 in both postures, so here it must run
+  // with the flag on too: otherwise a known adult, a staff holder or a
+  // platform operator falls through to "sign-ups are paused" with no
+  // collision audit.
+  if (!cfg.migrationEnabled || authEntryV2()) {
     const knownByEmail = await usersByVerifiedEmails(db, verifiedEmails);
     const knownByPhone =
       authEntryV2() || knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
