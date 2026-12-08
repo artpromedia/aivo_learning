@@ -2,9 +2,9 @@
 
 You are one of three implementation agents. Claude Code is the lead. Read `SHARED-BRIEF.md` first; its rules override anything here. Evidence is in `README.md`, section JE-2.
 
-- **Branch:** `devin/staging-1282-collab-invite-v2`
-- **Base:** `origin/claude/zealous-davinci-vvobk5` at the commit that adds this folder
-- **Do not:** open a PR, dispatch a workflow, run anything against staging, push anywhere but your branch.
+- **Branch:** the shared integration branch `integration/staging-1282-journey-evidence` (see `SHARED-BRIEF.md`, "One integration branch"). No branch of your own on the remote.
+- **Commit trailer:** `Lane: devin`
+- **Do not:** open a PR, start or re-run any GitHub Actions workflow, run anything against staging, force-push, or push to any ref except the integration branch.
 
 ## Why this lane matters
 
@@ -73,4 +73,4 @@ node --test scripts/ci/__tests__/
 
 ## What a correct fix predicts on staging
 
-All six collaboration journeys pass with the card posture detected as v2, once the lead's masking (L5) and fixture change (L7) are merged with your branch. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.
+All six collaboration journeys pass with the card posture detected as v2, once the lead's masking (L5) and fixture change (L7) are on the integration branch. Pull them before your final verification. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.

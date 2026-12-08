@@ -2,9 +2,9 @@
 
 You are one of three implementation agents. Claude Code is the lead. Read `SHARED-BRIEF.md` first; its rules override anything here. Evidence is in `README.md`, section JE-1.
 
-- **Branch:** `codex/staging-1282-lesson-prepare`
-- **Base:** `origin/claude/zealous-davinci-vvobk5` at the commit that adds this folder
-- **Do not:** open a PR, dispatch a workflow, call staging, push anywhere but your branch.
+- **Branch:** the shared integration branch `integration/staging-1282-journey-evidence` (see `SHARED-BRIEF.md`, "One integration branch"). No branch of your own on the remote.
+- **Commit trailer:** `Lane: codex`
+- **Do not:** open a PR, start or re-run any GitHub Actions workflow, run anything against staging, force-push, or push to any ref except the integration branch.
 
 ## Why this lane matters
 
@@ -76,7 +76,7 @@ pnpm --filter @aivo/learning-svc test          # needs Postgres; see docs/ci/run
 pnpm --filter @aivo/web exec vitest run src/lib/api/__tests__ src/lib/lesson-shell
 ```
 
-Confirm the package names from each `package.json` before running. Report counts for the base and for your branch.
+Confirm the package names from each `package.json` before running. Report counts for the base and for your commits.
 
 ## What a correct fix predicts on staging
 

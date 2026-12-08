@@ -1,10 +1,10 @@
 # Lead integration plan (Claude Code)
 
-Claude Code is the lead. Codex, Devin and Antigravity write code on their own branches and stop. The lead merges the three branches into `claude/zealous-davinci-vvobk5`, does its own items, verifies, and opens one pull request to `main` when the exit criteria below are met. The merge of that pull request is the only point where the staging journeys run.
+Claude Code is the lead. Codex, Devin and Antigravity commit to one shared branch, `integration/staging-1282-journey-evidence`, and stop. They never open a pull request and never start a GitHub Actions workflow. The lead pulls that branch into `claude/zealous-davinci-vvobk5`, does its own items, verifies, and opens the only pull request to `main` when the exit criteria below are met. The merge of that pull request is the only point where the staging journeys run.
 
 ## 0. Before the agents start
 
-1. Commit this folder on `claude/zealous-davinci-vvobk5` and push. Give all three agents the resulting SHA as their base.
+1. Commit this folder on `claude/zealous-davinci-vvobk5`, push, and create `integration/staging-1282-journey-evidence` at the same commit.
 2. Give each agent `SHARED-BRIEF.md`, `README.md` and its own handoff file.
 3. D1 to D4 are decided (`README.md`, Decisions). The owner enables TOTP on the staging Clerk instance (D2).
 
@@ -20,22 +20,22 @@ Claude Code is the lead. Codex, Devin and Antigravity write code on their own br
 | L7 | D3: make the `invite.collaboration_existing_account` recipient a dedicated Clerk test address with an existing AIVO account, distinct from the J8 address, and publish in the manifest the fields Devin asks for. | `scripts/ops/staging-fixture-controller-core.mts` (about 4473), `e2e/fixtures/schema.ts`, `scripts/__tests__/staging-fixture-controller.test.mjs` |
 | L4 | Process guard, section 5. | `.github/workflows/**`, `scripts/ci/**` |
 
-## 2. Intake of each agent branch
+## 2. Intake from the integration branch
 
-For `codex/staging-1282-lesson-prepare`, `devin/staging-1282-collab-invite-v2` and `antigravity/staging-1282-staff-step-up`:
+The lead pushes each finished lead item to `integration/staging-1282-journey-evidence` as well, so the agents build on it. For intake, `git fetch origin integration/staging-1282-journey-evidence` and, per lane (`git log --grep "Lane: <agent>"`):
 
-1. Fetch the branch and read `report-<agent>.md` first.
-2. Confirm the rules held: no pull request for the branch (`gh api "repos/artpromedia/aivo_learning/pulls?head=artpromedia:<branch>&state=all"`), no workflow run from it, every commit inside its lane.
-3. Confirm no gate was weakened: `git diff <base>..<branch> -- scripts/ci e2e/fixtures/staging-journeys.expected.json e2e/playwright.config.ts .github` shows no removed journey, no added skip, no changed retry count, no lowered floor. `grep -rn "test\.skip\|test\.fixme\|ALLOW_SKIPS" ` over the diff shows nothing new.
+1. Read `report-<agent>.md` first.
+2. Confirm the rules held: no pull request exists with the integration branch or any agent-named branch as head (`gh api "repos/artpromedia/aivo_learning/pulls?state=all&per_page=100"`), no workflow run exists for the integration branch (`gh api "repos/artpromedia/aivo_learning/actions/runs?branch=integration/staging-1282-journey-evidence"`), no history was rewritten (the previous intake SHA is an ancestor of the new head), and every commit with a lane trailer touches only that lane.
+3. Confirm no gate was weakened: `git diff <base>..<integration head> -- scripts/ci e2e/fixtures/staging-journeys.expected.json e2e/playwright.config.ts .github` shows no removed journey, no added skip, no changed retry count, no lowered floor. `grep -rn "test\.skip\|test\.fixme\|ALLOW_SKIPS" ` over the diff shows nothing new.
 4. For each closed item, run the new tests on a worktree at the base SHA and confirm they fail there.
 5. For Codex: read every hunk in `lesson-shell.ts` and `served-lesson-gate.ts`, and confirm the reviewer is called with the same inputs at fill time as at serve time and that no path serves a row without a stored verdict.
 6. For Antigravity: confirm nothing in the browser can satisfy identity-svc's second-factor check, and that `services/identity-svc` is untouched.
 
 If a rule was broken, stop and tell the user before merging anything.
 
-## 3. Merge order
+## 3. Pulling into the lead branch
 
-Codex first (largest, backend only), then L1 on top of it, then Antigravity, then L5 and L7, then Devin. The lanes share no source files. `apps/web/messages/*.json` is touched only by Antigravity.
+Merge the integration branch into `claude/zealous-davinci-vvobk5` with a merge commit once a lane's intake passes; never rebase it. Lanes share no source files, and `apps/web/messages/*.json` is touched only by Antigravity. Dependencies: L1 needs Codex's C5 answer; Devin's final verification needs L5 and L7 on the integration branch.
 
 ## 4. Exit criteria before the pull request
 

@@ -2,9 +2,9 @@
 
 You are one of three implementation agents. Claude Code is the lead. Read `SHARED-BRIEF.md` first; its rules override anything here. Evidence is in `README.md`, section JE-3.
 
-- **Branch:** `antigravity/staging-1282-staff-step-up`
-- **Base:** `origin/claude/zealous-davinci-vvobk5` at the commit that adds this folder
-- **Do not:** open a PR, dispatch a workflow, touch the staging Clerk instance, push anywhere but your branch.
+- **Branch:** the shared integration branch `integration/staging-1282-journey-evidence` (see `SHARED-BRIEF.md`, "One integration branch"). No branch of your own on the remote.
+- **Commit trailer:** `Lane: antigravity`
+- **Do not:** open a PR, start or re-run any GitHub Actions workflow, run anything against staging, force-push, or push to any ref except the integration branch.
 
 ## Why this lane matters
 
