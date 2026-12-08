@@ -44,7 +44,9 @@
 //                --snapshot <path>         evaluate a stored snapshot offline
 //                --now <iso>               only with --snapshot (reproduction)
 //                --wait-pending-minutes <n> re-observe while the ONLY hold
-//                                          reasons are pending work (bounded)
+//                                          reasons are pending work or a
+//                                          GitHub read that failed for a
+//                                          moment (5xx/429/no answer); bounded
 //                --poll-seconds <n>        (default 90)
 //                --policy <path>           (default: the committed policy)
 //              exit 0 = PHASE_PASS / ROLLOUT_VERIFIED / ROLLOUT_VERIFIED_PARTIAL
@@ -247,6 +249,35 @@ function evaluationNow(args) {
   return t;
 }
 
+/**
+ * A GitHub API 5xx or 429, or a request that never got an answer, says nothing
+ * about the evidence: GitHub could not be read for a moment. Deploy — Staging
+ * run 47967084602 lost its CI verdict to one 502 on a CI run's jobs list that
+ * outlasted the client's three tries. The client's own messages
+ * (candidate-evidence-github.mjs) are the only details matched; any other
+ * unobservable evidence (a 404, a truncated history, a bad artifact) stays
+ * final.
+ */
+const TRANSIENT_OBSERVATION_RE = /^(?:GitHub API (?:5\d\d|429) for |request failed after \d+ attempts: )/;
+
+/**
+ * Whether a HOLD may be observed again within --wait-pending-minutes: every
+ * reason is pending work or a transient GitHub read. Bounded by the caller's
+ * deadline, so a read that keeps failing still ends in the same HOLD.
+ */
+export function holdIsRetryable(verdict) {
+  const reasons = Array.isArray(verdict?.reasons) ? verdict.reasons : [];
+  return (
+    verdict?.decision === DECISION.HOLD &&
+    reasons.length > 0 &&
+    reasons.every(
+      (r) =>
+        r?.code === REASON.EVIDENCE_PENDING ||
+        (r?.code === REASON.EVIDENCE_UNOBSERVABLE && TRANSIENT_OBSERVATION_RE.test(String(r?.detail ?? ""))),
+    )
+  );
+}
+
 async function evaluateOnce({ args, env, policy, policySha256, phase, candidate, scope, context, currentRun, client, cache, log }) {
   let snapshot;
   const now = evaluationNow(args);
@@ -320,9 +351,8 @@ async function cmdEvaluate(args, env, log) {
   let result;
   for (let attempt = 1; ; attempt++) {
     result = await evaluateOnce({ args, env, policy, policySha256, phase, candidate, scope, context, currentRun, client, cache, log });
-    const onlyPending = result.verdict.decision === DECISION.HOLD && result.verdict.reasons.length > 0 && result.verdict.reasons.every((r) => r.code === REASON.EVIDENCE_PENDING);
-    if (!onlyPending || typeof args.snapshot === "string" || Date.now() + pollSeconds * 1000 > deadline) break;
-    log(`[candidate-evidence] observation ${attempt}: only pending work (${result.verdict.reasonCodes.join(", ")}); re-observing in ${pollSeconds}s`);
+    if (!holdIsRetryable(result.verdict) || typeof args.snapshot === "string" || Date.now() + pollSeconds * 1000 > deadline) break;
+    log(`[candidate-evidence] observation ${attempt}: only pending work or a transient GitHub read (${result.verdict.reasonCodes.join(", ")}); re-observing in ${pollSeconds}s`);
     await new Promise((r) => setTimeout(r, pollSeconds * 1000));
   }
   // Only the trusted online evaluation is ever signed: an offline

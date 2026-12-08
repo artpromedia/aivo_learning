@@ -73,7 +73,7 @@ import {
   pickZipEntry,
   readZipEntries,
 } from "../candidate-evidence-github.mjs";
-import { loadVerdictForSurface, main } from "../verify-candidate-evidence.mjs";
+import { holdIsRetryable, loadVerdictForSurface, main } from "../verify-candidate-evidence.mjs";
 import * as F from "../__fixtures__/candidate-evidence/fixtures.mjs";
 
 const CLI = join(F.REPO_ROOT, "scripts", "ci", "verify-candidate-evidence.mjs");
@@ -3236,4 +3236,35 @@ describe("CLI", () => {
   });
 
   test("cleanup", () => rmSync(scratch, { recursive: true, force: true }));
+});
+
+describe("--wait-pending-minutes: which HOLDs are observed again", () => {
+  const hold = (...reasons) => ({ decision: DECISION.HOLD, reasons });
+  const pending = { evidenceId: "ci", code: REASON.EVIDENCE_PENDING, detail: "run 1 is in_progress" };
+  // Deploy — Staging run 47967084602's verdict, verbatim.
+  const github502 = { evidenceId: "ci", code: REASON.EVIDENCE_UNOBSERVABLE, detail: "GitHub API 502 for /repos/artpromedia/aivo_learning/actions/runs/47959799539/jobs" };
+
+  test("pending work and transient GitHub reads are re-observed", () => {
+    assert.equal(holdIsRetryable(hold(pending)), true);
+    assert.equal(holdIsRetryable(hold(github502)), true);
+    assert.equal(holdIsRetryable(hold(pending, github502)), true);
+    assert.equal(holdIsRetryable(hold({ ...github502, detail: "GitHub API 429 for /repos/o/r/actions/runs" })), true);
+    assert.equal(holdIsRetryable(hold({ ...github502, detail: "request failed after 3 attempts: The operation was aborted due to timeout" })), true);
+  });
+
+  test("a final reason anywhere ends the wait", () => {
+    assert.equal(holdIsRetryable(hold(github502, { evidenceId: "ci", code: REASON.EVIDENCE_UNOBSERVABLE, detail: "GitHub API 404 for /repos/o/r/actions/runs/1/jobs" })), false);
+    assert.equal(holdIsRetryable(hold({ ...github502, detail: "no observation was collected for this evidence" })), false);
+    assert.equal(holdIsRetryable(hold({ ...github502, detail: ".github/workflows/x.yml: more than 50 runs since t; the mutator history is truncated" })), false);
+    assert.equal(holdIsRetryable(hold({ ...github502, detail: "artifact 7 download: GitHub API 502 for x" })), false, "only the client's own message prefix counts");
+    const failed = Object.values(REASON).find((code) => code !== REASON.EVIDENCE_PENDING && code !== REASON.EVIDENCE_UNOBSERVABLE);
+    assert.equal(holdIsRetryable(hold(pending, { evidenceId: "ci", code: failed, detail: "GitHub API 502 for x" })), false);
+  });
+
+  test("only a HOLD with reasons waits", () => {
+    assert.equal(holdIsRetryable(hold()), false);
+    assert.equal(holdIsRetryable({ decision: DECISION.PHASE_PASS, reasons: [] }), false);
+    assert.equal(holdIsRetryable({ decision: "BLOCK", reasons: [github502] }), false);
+    assert.equal(holdIsRetryable(undefined), false);
+  });
 });
