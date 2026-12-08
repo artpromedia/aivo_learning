@@ -40,8 +40,6 @@ const aiRequests: any[] = [];
 let aiBehavior: "ok" | "fail" = "ok";
 /** Fail only this many upcoming generation calls, then answer ok. */
 let failNext = 0;
-/** Answer this many upcoming generation calls with a draft that fails ai-svc's quality gate, then answer ok. */
-let gateFailNext = 0;
 let generationHold: Promise<void> | undefined;
 const learnersSeeded: string[] = [];
 const TOUCHED_ENV = [
@@ -112,13 +110,11 @@ before(async () => {
         return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
       }
       if (generationHold) await generationHold;
-      const gatePassed = gateFailNext <= 0;
-      if (!gatePassed) gateFailNext -= 1;
       return new Response(
         JSON.stringify({
           content: JSON.stringify(stubLessonForWireBody(body)),
           model: "stub-generation", prompt_tokens: 10, completion_tokens: 200,
-          quality_score: gatePassed ? 0.95 : 0.2, quality_gate_passed: gatePassed, quality_gate_log: { gates: [] },
+          quality_score: 0.95, quality_gate_passed: true, quality_gate_log: { gates: [] },
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -144,7 +140,6 @@ beforeEach(async () => {
   configure("llm_required");
   aiBehavior = "ok";
   failNext = 0;
-  gateFailNext = 0;
   aiRequests.length = 0;
   delete process.env.LESSON_FRESH_DEADLINE_MS;
   delete process.env.AIVO_LESSON_RESERVE_REFILL;
@@ -226,39 +221,6 @@ test("[stub generation] the filler plans through prepare and stores five school 
   // A second pass is a no-op at the target.
   const again = await fill(fam);
   assert.deepEqual([again.filled, again.skipped], [0, "at_target"]);
-});
-
-test("[stub generation] one gate refusal does not end the fill: the filler asks for another draft and still stores five; two refusals per objective end it, and an unreachable model ends it at once", { skip: SKIP, timeout: 60_000 }, async () => {
-  // Staging run 1282: the filler broke at its first quality-gate refusal, so
-  // learner alpha's reserve held nothing when the Focus stage asked. The
-  // drive fills the current objective (3) and then the next (2).
-  const fam = await seedLearner();
-  assert.equal(reserve.RESERVE_FILL_MAX_REFUSALS, 2);
-  gateFailNext = 1;
-  const r = await fill(fam);
-  assert.equal(r.status, "reserve_fill", JSON.stringify(r));
-  assert.equal(r.filled, 5, "the refused draft is replaced by another; every school day is still stored");
-  assert.equal(aiRequests.length, 6, "one extra model call for the refused draft, no more");
-  assert.equal((await items(fam)).filter((x) => x.state === "ready").length, 5);
-
-  // The bound: RESERVE_FILL_MAX_REFUSALS refusals end an objective's fill with nothing more asked of the model for it.
-  const bounded = await seedLearner();
-  gateFailNext = 2 * reserve.RESERVE_FILL_MAX_REFUSALS;
-  aiRequests.length = 0;
-  const b = await fill(bounded);
-  assert.equal(b.filled, 0, JSON.stringify(b));
-  assert.equal(aiRequests.length, 2 * reserve.RESERVE_FILL_MAX_REFUSALS, "two drafts per objective, then the fill stops");
-  assert.equal((await items(bounded)).length, 0, "a refused draft is never stored");
-
-  // A reason another draft cannot change ends the fill on the first refusal.
-  const down = await seedLearner();
-  aiBehavior = "fail";
-  aiRequests.length = 0;
-  const d = await fill(down);
-  assert.equal(d.filled, 0, JSON.stringify(d));
-  assert.equal(aiRequests.length, 2, "ai_unreachable is terminal: one call per objective, no second draft");
-  assert.equal((await items(down)).length, 0);
-  aiBehavior = "ok";
 });
 
 test("[stub generation] lookahead acceptance: a lesson stored for the NEXT objective is served first, with no model call, when the learner really reaches that objective", { skip: SKIP, timeout: 180_000 }, async () => {

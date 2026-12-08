@@ -93,7 +93,6 @@ import {
   resolveLeveledTemplate,
   scriptGroundingKey,
   validateGeneratedTemplate,
-  type LessonGenerationFailureReason,
   type LeveledCell,
   type LessonServingReceipt,
 } from "./lesson-script-generator.js";
@@ -137,21 +136,6 @@ export const RESERVE_TARGET_DAYS = RESERVE_TARGET_LESSONS;
 export const RESERVE_MIN_DAYS = RESERVE_MIN_LESSONS;
 /** A row expires this many days after the school day it was prepared for. */
 export const RESERVE_EXPIRY_DAYS = 7;
-/**
- * Gate refusals one fill tolerates before it stops asking the model. The
- * first refusal was never the cell's verdict: a quality or grounding gate
- * judges one draft, and staging run 1282 saw the filler give up on learner
- * alpha's only lesson at its first `objective_teaching_quality` rejection,
- * leaving the stage to generate fresh past its deadline. Two refusals cost
- * one extra model call per fill and no more.
- */
-export const RESERVE_FILL_MAX_REFUSALS = 2;
-/** Refusal reasons another draft cannot change: the fill stops at the first one. */
-export const RESERVE_FILL_TERMINAL_REASONS: ReadonlySet<LessonGenerationFailureReason> = new Set<LessonGenerationFailureReason>([
-  "flag_off",
-  "required_sources_missing",
-  "ai_unreachable",
-]);
 /** A claim with no bound session after this long is released (the request died between claim and commit). */
 export const RESERVE_ABANDONED_CLAIM_MS = 10 * 60 * 1000;
 export const DEFAULT_LESSON_FRESH_DEADLINE_MS = 8000;
@@ -1288,26 +1272,17 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           continue;
         }
 
-        let outcome = await resolveLeveledTemplate(reserveScriptStore(tx), input.cell, learningRouteLog.logger, generate);
-        // A failed gate stores nothing. A gate judges ONE draft, not the cell:
-        // the next draft of the same school day may pass, so the fill asks
-        // again, within RESERVE_FILL_MAX_REFUSALS for the whole fill. A reason
-        // that no further draft can change (the model unreachable, generation
-        // off, sources missing) ends the fill at once.
-        while (outcome.outcome !== "generated") {
+        const outcome = await resolveLeveledTemplate(reserveScriptStore(tx), input.cell, learningRouteLog.logger, generate);
+        if (outcome.outcome !== "generated") {
+          // A failed gate (or an unreachable model) stores nothing.
           refused += 1;
           recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
-          const retry = !RESERVE_FILL_TERMINAL_REASONS.has(outcome.reason) && refused < RESERVE_FILL_MAX_REFUSALS;
           learningRouteLog.logger.info(
-            { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, reason: outcome.reason, refused, retry },
-            retry
-              ? "reserve lesson generation refused by a gate; nothing stored, asking for another draft"
-              : "reserve lesson generation refused by a gate; nothing stored",
+            { event: "lesson_reserve.fill_refused", tutorSlug: input.tutorSlug, trigger: input.trigger, reason: outcome.reason },
+            "reserve lesson generation refused by a gate; nothing stored",
           );
-          if (!retry) break;
-          outcome = await resolveLeveledTemplate(reserveScriptStore(tx), input.cell, learningRouteLog.logger, generate);
+          break;
         }
-        if (outcome.outcome !== "generated") break;
         // Re-check against a concurrent fill (another replica) before storing.
         const depthNow = (await readyRows(tx, m)).length;
         if (depthNow >= target) break;
