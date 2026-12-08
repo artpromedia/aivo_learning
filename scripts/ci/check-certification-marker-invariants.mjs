@@ -239,6 +239,13 @@ assertThat(
   /assert-journeys-ran\.mjs journey-results\.fixture\.json \\\n[^\n]*\\\n\s*--fixture-diagnostics journey-fixture-diagnostics\.json/.test(job),
   "S4m: the fixture assert reads the fixture diagnostics (a lane whose converge was not ready cannot pass)",
 );
+// S4n: the fixture lane is independent of the core lane, as the contract and
+// Clerk lanes are: a red core journey must not leave all twenty fixture
+// journeys "missing" (run 47952930020 attempt 2).
+assertThat(
+  /- name: Converge the journey fixture manifest \(web lane\)\n\s*id: fixture_converge\n\s*if: \$\{\{ !cancelled\(\) \}\}\n/.test(job),
+  "S4n: the fixture converge runs after a failed core lane (only a cancelled run skips it)",
+);
 
 // ── deploy-production ───────────────────────────────────────────────────────
 

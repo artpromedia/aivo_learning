@@ -852,3 +852,23 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
     1. The hub queues its first fill only at a count of 0, and a 503 queues no fill.
     2. A failed 1.5 s interest-theme read changes the learner-context digest, and the next claim sweep then withdraws the current objective's stored lessons.
   - Settling it needs the staging learning-svc logs (PR #551, issuecomment-7469805312). #556 changed learning-svc's support context, so check this again after staging is redeployed on main `e1e9e857` or later.
+
+### Claude Code, 2026-12-08 03:40 UTC, staging journey evidence after the redeploy
+
+- **Deploy 47952930020 attempt 2 (`18ae2bd8`).** Every surface served `18ae2bd8`, so staging ran one release. `journey-evidence` failed in three lanes, and the fixture lane never ran:
+  - Core: the exact-SHA adult and learner sign-in checks looked for the pre-v2 fields. Account entry v2 (D1, `AIVO_AUTH_ENTRY_V2`, on since `e3547fd9`) serves `#aivo-entry-email` on `/signin` and asks "Who's learning today?" before the PIN pad on `/signin/learner`.
+  - Fixture: the converge step had no `if:`, so the red core lane skipped it, and all 20 journeys (the Focus strict-lock journey among them) were reported missing. The lesson-prepare refusal for learner.alpha + nova therefore went unchecked in this run.
+  - Clerk exchange and Clerk adult matrix: the journey drivers in `e2e/utils/clerk-journey.ts` start from the pre-v2 unified start screen (`#auth-start-email`, "Other ways to sign in", `/signin/email`, `/signin/password`, `#sso-email`). They fail with `clerk-start-not-rendered`. Moving them to v2's one-page step form is an auth-suite change for the owner of account entry v2, not for this board.
+- **Deploy 47967084602 (main `1bb46322`).** `verify-candidate-ci` stopped on one GitHub API 502 while listing CI run 47959799539's jobs (that run had passed). The 502 outlasted the client's three tries, became a final `evidence-unobservable` HOLD, and the run was cancelled before `journey-evidence`.
+- **Changes:**
+  - `exact-sha-journeys.spec.ts`: the adult check accepts the v2 entry: the address field is editable, the submit is enabled (it waits for Clerk), and the learner door is linked. The learner check opens the existing-learner door when the chooser comes first, then expects the learner ID field and the pad. The legacy and unified paths are unchanged.
+  - `deploy-staging.yml`: the fixture converge runs after a failed core lane (`if: ${{ !cancelled() }}`), as the contract and Clerk lanes already do. Invariant S4n in `check-certification-marker-invariants.mjs` pins it.
+  - `verify-candidate-evidence.mjs`: within `--wait-pending-minutes`, a HOLD whose reasons are only pending work or the GitHub client's own 5xx/429/no-answer messages is observed again. Any other reason still ends the wait, and the deadline still ends in the same HOLD.
+- **Commands:**
+  - The two sign-in checks against staging (`1bb46322`): 2/2 pass. The unchanged spec fails both here, as in CI.
+  - `check-certification-marker-invariants.mjs`: OK, and S4n fails without the workflow change.
+  - `verify-candidate-evidence.test.mjs`: 163/163.
+  - `production-mutation-graph`: 54/54. `select-superseded-mobile-e2e-runs`: 9/9. `write-kubeconfig`: 31/31.
+  - `validate-workflows.sh`: 3 pass, 5 skipped (validators not installed). `check-journey-manifest`: OK.
+  - e2e `tsc --noEmit`: clean.
+- **Still open:** the learner.alpha + nova prepare refusal needs a deploy whose fixture lane runs.

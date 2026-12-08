@@ -101,13 +101,27 @@ test.describe("exact-SHA staging journeys", () => {
     // serves the password form directly; dual/clerk serve the unified start,
     // whose redesign (728b6fd9) asks for the email address ON the start
     // screen (`#auth-start-email` + the "Continue" submit) instead of
-    // linking out through "Continue with email". Either way the door must be
-    // interactive…
+    // linking out through "Continue with email". Account entry v2 (decision
+    // D1, AIVO_AUTH_ENTRY_V2, on in staging since e3547fd9) replaces that start
+    // with AccessEntry: one address field (`#aivo-entry-email`) whose submit
+    // discovers the account's door (password, code or SSO) on the same page.
+    // Whichever start is served, the door must be interactive…
     await page.goto("/signin");
     const legacyEmailInput = page.locator('input[name="email"]');
     const unifiedEmailInput = page.locator("#auth-start-email");
-    await expect(legacyEmailInput.or(unifiedEmailInput).first()).toBeVisible();
-    if (await unifiedEmailInput.isVisible()) {
+    const accessEntryEmailInput = page.locator("#aivo-entry-email");
+    await expect(
+      legacyEmailInput.or(unifiedEmailInput).or(accessEntryEmailInput).first(),
+    ).toBeVisible();
+    if (await accessEntryEmailInput.isVisible()) {
+      // …on v2: the address field takes input, the submit is live (it stays
+      // disabled until Clerk has loaded, so this also proves Clerk came up),
+      // and the learner door is a link on the same screen.
+      const entry = page.getByTestId("auth-entry-v2");
+      await expect(accessEntryEmailInput).toBeEditable();
+      await expect(entry.locator('button[type="submit"]')).toBeEnabled();
+      await expect(entry.locator('a[href="/signin/learner"]')).toBeVisible();
+    } else if (await unifiedEmailInput.isVisible()) {
       // …a real form on the unified start: the email submit is live, and the
       // other doors (password, legacy, SSO) are one disclosure away — the
       // redesign folds them behind "Other ways to sign in", which is where
@@ -130,7 +144,18 @@ test.describe("exact-SHA staging journeys", () => {
 
   test("learner sign-in surface serves the chooser + PIN pad", async ({ page }) => {
     await page.goto("/signin/learner");
-    // PIN pad digits render regardless of device-profile registrations.
+    // Before account entry v2 the PIN pad rendered beside the chooser whatever
+    // the device had registered. v2 asks "Who's learning today?" first and
+    // shows the pad once a learner is picked; a browser with no registered
+    // profile (this one) reaches it through the existing-learner door, which
+    // adds the learner ID field above the same pad.
+    const firstDigit = page.getByRole("button", { name: "1", exact: true });
+    const existingLearnerDoor = page.getByTestId("existing-learner-pin-toggle");
+    await expect(firstDigit.or(existingLearnerDoor).first()).toBeVisible();
+    if (!(await firstDigit.isVisible())) {
+      await existingLearnerDoor.click();
+      await expect(page.locator("#existing-learner-id")).toBeVisible();
+    }
     for (const digit of ["1", "5", "9", "0"]) {
       await expect(page.getByRole("button", { name: digit, exact: true })).toBeVisible();
     }
