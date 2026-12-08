@@ -19,8 +19,12 @@ import {
   waitForAdultEntry,
   ACCESS_ENTRY_EMAIL_INPUT,
   ACCESS_ENTRY_TEST_ID,
+  OTP_JOURNEY_TEST_TIMEOUT_MS,
+  PRIVILEGED_STEP_UP_BUDGET_MS,
+  completePrivilegedStepUp,
   type MintableInviteRole,
 } from "../../utils/clerk-journey";
+import { clearClerkFixtureMfa } from "../../utils/clerk-fixture-users";
 import { pruneBootstrapClerkUsers } from "../../utils/clerk-user-prune";
 
 /**
@@ -550,10 +554,17 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   // JIT-link — gate 4 refuses privileged roles by design, so the pre-link is
   // the only lane). This journey drives that CONTROLLED PRE-LINK lane with
   // the real browser identity, and pins the SSO discovery door render.
+  //
+  // Account entry v2 also refuses a staff session on a first factor alone
+  // (identity-svc clerk-exchange: 403 mfa_required, then "Confirm it's
+  // you"). Under v2 the journey proves that refusal and then earns the
+  // session the way staff do: it enrols an authenticator from the setup key
+  // the page shows and answers Clerk's challenge with a real TOTP code.
   // ───────────────────────────────────────────────────────────────────────────
   test("J10 district staff via controlled pre-link; SSO discovery door renders", async ({ page, context }) => {
     requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
     requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+    test.setTimeout(OTP_JOURNEY_TEST_TIMEOUT_MS + PRIVILEGED_STEP_UP_BUDGET_MS);
     const journey = "J10 staff controlled pre-link";
     const api = page.request;
     const email = clerkTestEmail("j10-staff");
@@ -566,9 +577,17 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     await page.goto("/signin/sso");
     const ssoDoor = page.locator("#sso-email").or(page.locator(ACCESS_ENTRY_EMAIL_INPUT)).first();
     await expect(ssoDoor, `[${journey}] SSO discovery door`).toBeVisible();
-    if (await page.locator(ACCESS_ENTRY_EMAIL_INPUT).isVisible()) {
+    const v2Entry = await page.locator(ACCESS_ENTRY_EMAIL_INPUT).isVisible();
+    if (v2Entry) {
       await expect(page, `[${journey}] v2 serves the discovery door on /signin`).toHaveURL(/\/signin(\?|$)/);
       await expect(page.locator(ACCESS_ENTRY_EMAIL_INPUT), `[${journey}] SSO discovery door`).toBeEditable();
+      // The step-up below enrols an authenticator, so the fixture's Clerk
+      // account must start with none (the previous run enrolled one).
+      const mfa = await clearClerkFixtureMfa(email);
+      expect(
+        ["cleared", "none", "no-account"],
+        `[${journey}] the fixture's Clerk second factors must be cleared before the step-up (got ${mfa})`,
+      ).toContain(mfa);
     }
 
     const seed = await seedCohort(api, { kind: "staff", email, role: "DISTRICT_ADMIN" });
@@ -586,8 +605,17 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       });
     });
 
-    const exchange = await signInWithClerkEmailCode(page, email);
+    const firstFactor = await signInWithClerkEmailCode(page, email);
     await held.released;
+    let exchange = firstFactor;
+    if (v2Entry) {
+      expect(
+        { status: firstFactor.status, error: firstFactor.body?.error },
+        `[${journey}] v2 must refuse the staff session until a second factor is verified ` +
+          `(got ${firstFactor.status}: ${JSON.stringify(firstFactor.body)})`,
+      ).toEqual({ status: 403, error: "mfa_required" });
+      exchange = await completePrivilegedStepUp(page, journey);
+    }
     const claims = await clerkTokenClaims(page);
 
     await assertClerkJourney({

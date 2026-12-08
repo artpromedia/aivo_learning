@@ -67,6 +67,7 @@ import {
   LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS,
   LESSON_SHELL_PREPARE_GATE_RETRIES,
   LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS,
+  LESSON_SHELL_PREPARE_PREPARING_RETRY_WAIT_MS,
   PrepareRefusedError,
   parsePrepareRefusal,
   describePrepareRefusal,
@@ -7175,6 +7176,23 @@ test("O33: an existing parent account is signed into, never re-registered; only 
   assert.equal(entryOf(result.manifest, "parent.primary").action, "created");
 });
 
+test("O33 under account entry v2: register answers 410 for every address, so existing collaboration, foreign and teacher accounts are signed into and never registered", async () => {
+  const { api, calls, env } = await convergedFixture();
+  const before = calls.register.length;
+  // identity-svc under AIVO_AUTH_ENTRY_V2: a uniform 410 use_family_signup.
+  api.family.register = async (email, _password, _name, role) => {
+    calls.register.push({ email, role });
+    throw new Error("register failed: HTTP 410 REGISTER_FAILED use_family_signup");
+  };
+  const only = ["parent.primary", "learner.collaboration", "invite.collaboration_existing_account", "learner.foreign", "teacher.primary"];
+  const result = await runController(...opts("converge", api, { env, only }));
+  assert.equal(calls.register.length, before, "no register call reaches the closed door");
+  for (const alias of ["invite.collaboration_existing_account", "learner.foreign", "teacher.primary"]) {
+    const entry = entryOf(result.manifest, alias);
+    assert.equal(entry.verification.status, "verified", `${alias}: ${entry.verification.detail}`);
+  }
+});
+
 test("S8: a shard's renew rotates the collaboration invitation ONLY while its own lane holds invite.collaboration (the lease its preflight took)", async () => {
   const COLLAB = ["invite.collaboration_existing_account"];
   const { api, calls, env } = await convergedFixture();
@@ -8299,7 +8317,65 @@ test("a retryable refusal followed by a served lesson converges on the second at
   assert.deepEqual(t.transport.prepareTraces.map((trace) => trace.outcome), ["refused", "ready"]);
 });
 
-test("only lesson_gate_failed is retried: a retryable-looking 409 quarantine is sent once", async () => {
+// Staging 1281: a 503 "preparing" answer stocks the subject in the background
+// (learning-svc lesson-shell), so the controller asks again once it may be ready.
+const preparingRefusal = (over = {}) => ({
+  error: "lesson_generation_unavailable",
+  code: "lesson_generation_unavailable",
+  retryable: true,
+  state: "preparing",
+  reason: "fresh_deadline_exceeded",
+  serveState: { contentSource: null },
+  ...over,
+});
+
+test("a retryable 503 preparing answer is asked again after fill-sized waits and converges once the reserve serves", async () => {
+  const t = fakeTransport([
+    json200(preparingRefusal(), 503),
+    json200({ status: "ready", sessionId: "sess-reserve", contentSource: "generated" }),
+  ]);
+  const before = t.elapsed();
+  const prepared = await buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" });
+  assert.deepEqual(prepared, { sessionId: "sess-reserve" });
+  const posts = postsOf(t.sent);
+  assert.equal(posts.length, 2);
+  assert.equal(new Set(posts.map((p) => p.idempotencyKey)).size, 2, "a retry is a new operation, never a replay");
+  assert.ok(t.elapsed() - before >= LESSON_SHELL_PREPARE_PREPARING_RETRY_WAIT_MS[0], "it waits long enough for a background fill");
+  assert.deepEqual(t.transport.prepareTraces.map((trace) => trace.outcome), ["refused", "ready"]);
+});
+
+test("a preparing answer that never serves stops after the same ceiling and keeps the server's reason", async () => {
+  const t = fakeTransport([json200(preparingRefusal(), 503)]);
+  const before = t.elapsed();
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    (err) =>
+      err instanceof PrepareRefusedError &&
+      err.code === "lesson_generation_unavailable" &&
+      /\[attempt 3 of 3\]/.test(err.message) &&
+      /reason: fresh_deadline_exceeded/.test(err.message),
+  );
+  assert.equal(postsOf(t.sent).length, 1 + LESSON_SHELL_PREPARE_GATE_RETRIES);
+  const waited = LESSON_SHELL_PREPARE_PREPARING_RETRY_WAIT_MS.reduce((a, b) => a + b, 0);
+  assert.ok(t.elapsed() - before >= waited);
+});
+
+test("a generation refusal is final unless it is a retryable 503 that says preparing", async () => {
+  for (const [body, status] of [
+    [preparingRefusal({ retryable: false }), 503],
+    [preparingRefusal({ state: undefined }), 503],
+    [preparingRefusal(), 409],
+  ]) {
+    const t = fakeTransport([json200(body, status)]);
+    await assert.rejects(
+      buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+      /lesson_generation_unavailable/,
+    );
+    assert.equal(postsOf(t.sent).length, 1, JSON.stringify({ status, retryable: body.retryable, state: body.state ?? null }));
+  }
+});
+
+test("only lesson_gate_failed and a 503 preparing answer are retried: a retryable-looking 409 quarantine is sent once", async () => {
   const t = fakeTransport([json200({ error: "content_quarantined", code: "content_quarantined", retryable: true }, 409)]);
   await assert.rejects(
     buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),

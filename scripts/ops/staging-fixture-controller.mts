@@ -1021,6 +1021,27 @@ export function prepareRequestId(): string {
 export const LESSON_SHELL_PREPARE_GATE_RETRIES = 2;
 export const LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS: readonly number[] = [3_000, 10_000];
 
+/**
+ * A 503 `lesson_generation_unavailable` marked `retryable: true` is the
+ * server's "preparing" answer (staging 1281): no ready stored lesson matched
+ * and fresh generation missed LESSON_FRESH_DEADLINE_MS. learning-svc now
+ * stocks that learner and subject in the background when it answers this
+ * way, so the controller asks again after waits long enough for one
+ * background generation. The attempt ceiling and the new-operation rule are
+ * the gate retry's; a lesson still has to pass every gate to be served.
+ */
+export const LESSON_SHELL_PREPARE_PREPARING_RETRY_WAIT_MS: readonly number[] = [20_000, 40_000];
+
+/** Which retry schedule a refused prepare gets, or null when it is final. */
+export function prepareRetrySchedule(err: unknown): readonly number[] | null {
+  if (!(err instanceof PrepareRefusedError) || err.diagnosis.retryable !== true) return null;
+  if (err.code === "lesson_gate_failed") return LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS;
+  if (err.code === "lesson_generation_unavailable" && err.httpStatus === 503 && err.diagnosis.state === "preparing") {
+    return LESSON_SHELL_PREPARE_PREPARING_RETRY_WAIT_MS;
+  }
+  return null;
+}
+
 const SAFE_REFUSAL_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const MAX_REFUSAL_CODES = 8;
 
@@ -2034,17 +2055,9 @@ export function buildLiveApi(
           try {
             return await attemptOnce(attempt);
           } catch (err) {
-            const retry =
-              err instanceof PrepareRefusedError &&
-              err.code === "lesson_gate_failed" &&
-              err.diagnosis.retryable === true &&
-              attempt < maxAttempts &&
-              !transport.signal?.aborted;
-            if (!retry) throw err;
-            const waitMs =
-              LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS[attempt - 1] ??
-              LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS[LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS.length - 1] ??
-              0;
+            const schedule = prepareRetrySchedule(err);
+            if (!schedule || attempt >= maxAttempts || transport.signal?.aborted) throw err;
+            const waitMs = schedule[attempt - 1] ?? schedule[schedule.length - 1] ?? 0;
             try {
               await transport.sleep(waitMs, transport.signal);
             } catch {

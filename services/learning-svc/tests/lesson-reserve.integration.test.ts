@@ -79,13 +79,19 @@ function configureBridge(tenantId: string, authoredFallback?: "true" | "false") 
 
 const rowsOf = (res: any): any[] => (Array.isArray(res) ? res : res.rows);
 
-/** Drop every ACTIVE cached artifact of this suite's cells, so each start's fresh generation really runs. */
+/**
+ * Drop every ACTIVE cached artifact of this suite's cells, so each start's
+ * fresh generation really runs. The suite owns the GRADE/DELIVERY cell, so it
+ * clears that cell outright too: a late fresh result for a learner with no
+ * stored rows (a refusal, or an earlier run stopped mid-test) has no
+ * grounding key in the reserve to be found by.
+ */
 async function clearSuiteCache() {
-  if (learnersSeeded.length === 0) return;
   await h.db.execute(sql`
     DELETE FROM generated_lesson_scripts
      WHERE status = 'active'
-       AND grounding_key IN (SELECT grounding_key FROM lesson_reserve_items WHERE learner_id IN (${sql.join(learnersSeeded.map((id) => sql`${id}::uuid`), sql`, `)}))`);
+       AND ((grade_target = ${GRADE} AND delivery_level = ${DELIVERY})
+         ${learnersSeeded.length === 0 ? sql`` : sql`OR grounding_key IN (SELECT grounding_key FROM lesson_reserve_items WHERE learner_id IN (${sql.join(learnersSeeded.map((id) => sql`${id}::uuid`), sql`, `)}))`})`);
 }
 
 before(async () => {
@@ -461,6 +467,40 @@ test("[stub generation] empty reserve → today's 503 lesson_generation_unavaila
   assert.equal(none.status, 503);
   assert.equal(none.body.code, "lesson_generation_unavailable");
   assert.equal(none.body.readyTutors, undefined);
+});
+
+test("[stub generation] a refusal with nothing stored queues the refill: the fresh deadline passes on an empty reserve → 503, the store fills for this start, and the next start is served from it", { skip: SKIP, timeout: 60_000 }, async (t) => {
+  // Staging deploy 48066157810: learner.alpha + nova answered 503
+  // fresh_deadline_exceeded on every start. Nothing stored matched, the fresh
+  // generation outran LESSON_FRESH_DEADLINE_MS, and the refusal returned before
+  // the refill, so no start ever filled the store it was refused for.
+  const fam = await seedLearner();
+  assert.equal((await items(fam)).length, 0);
+  process.env.LESSON_FRESH_DEADLINE_MS = "250";
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  let releaseGeneration!: () => void;
+  generationHold = new Promise<void>((resolve) => { releaseGeneration = resolve; });
+  t.after(() => {
+    releaseGeneration();
+    generationHold = undefined;
+  });
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 500));
+  assert.deepEqual([refused.body.code, refused.body.reason, refused.body.retryable], ["lesson_generation_unavailable", "fresh_deadline_exceeded", true]);
+  assert.equal(await sessionCount(h, fam.learnerId), 0, "a refusal opens no session");
+  releaseGeneration();
+  generationHold = undefined;
+  await reserve.reserveIdle();
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  assert.equal(ready.length, reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, "the refusal filled this objective's share of the store");
+  // The next start needs no model at all: it is served from what the refusal stored.
+  aiBehavior = "fail";
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.equal(served.body.serveState, "reserve");
+  assert.ok(ready.some((x) => x.id === served.body.servingReceipt.reserveItemId), "served one of the rows the refusal stored");
+  await reserve.reserveIdle();
+  await clearSuiteCache();
 });
 
 test("pause → lesson_generation_paused; nothing is claimed and the filler fills nothing", { skip: SKIP }, async () => {
@@ -847,6 +887,34 @@ test("[stub generation] Phase A bridge, authored fallback off: the filler fills,
   assert.deepEqual([refused.body.code, refused.body.state, refused.body.retryable], ["lesson_generation_unavailable", "preparing", true]);
   assert.ok(!refused.body.lesson, "no authored lesson leaks through");
   assert.equal(await sessionCount(h, fam.learnerId), sessionsBefore, "a refused start creates no session");
+});
+
+test("[stub generation] a 503 preparing answer stocks the subject in the background, so the next start is served from the reserve instead of missing the deadline again", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  configureBridge(fam.tenantId);
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  // The fresh generation fails on the start itself; the background fill that
+  // follows reaches a healthy model.
+  failNext = 1;
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 400));
+  assert.deepEqual([refused.body.code, refused.body.state, refused.body.retryable], ["lesson_generation_unavailable", "preparing", true]);
+  assert.equal(await sessionCount(h, fam.learnerId), 0, "a refused start creates no session");
+  await reserve.reserveIdle();
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  assert.ok(ready.length >= 1, `the refusal scheduled a fill (ready after it: ${ready.length})`);
+
+  // Off for the second start: a claim schedules its own refill, which would
+  // ask the model after the start returned.
+  process.env.AIVO_LESSON_RESERVE_REFILL = "off";
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.deepEqual([served.body.contentSource, served.body.serveState], ["generated", "reserve"]);
+  assert.equal(aiRequests.length, 0, "the stocked lesson is served without asking the model");
+  await reserve.reserveIdle();
+  await clearSuiteCache();
 });
 
 test("[stub generation] Phase A bridge, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true: the earlier bridge behaviour, the filler does not fill and a failure serves the authored fallback", { skip: SKIP }, async () => {

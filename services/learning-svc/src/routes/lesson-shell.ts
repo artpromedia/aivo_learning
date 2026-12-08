@@ -5367,6 +5367,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           );
           recordReserveEmpty({ tutorSlug, format: "lesson_shell" });
           learningRouteLog.logger.info({ event: "lesson_reserve_empty", tutorSlug, freshReason: generated.reason }, "no matching reserve lesson was ready");
+          // Fill the store this start was refused for, keyed exactly as its
+          // claim matches, so the retry has something to claim. The refill
+          // after a serve (below) is never reached from here, and the hub
+          // fills only a learner with no stored rows at all: a learner whose
+          // stored rows no longer match, or with none, and whose fresh
+          // generation outruns the deadline was refused on every start
+          // (staging deploy 48066157810). One fill per learner and tutor runs
+          // at a time, and it stops at this objective's share.
+          if (reserveRefill) scheduleShellRefill(db, { ...reserveRefill, trigger: "refusal" });
           return reply.code(503).send({
             error: "lesson_generation_unavailable",
             code: "lesson_generation_unavailable",

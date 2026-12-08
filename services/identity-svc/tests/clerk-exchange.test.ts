@@ -724,6 +724,60 @@ test(
 );
 
 test(
+  "account entry v2 with migration ON still detects known addresses: review for adults and staff, the platform door for operators, signup refusal only for strangers",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { identityLinks, auditEvents } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const parent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const teacher = await seedUser(db, tenant.id, { role: "TEACHER" });
+    const operator = await seedUser(db, tenant.id, { role: "PLATFORM_ADMIN" });
+    const sharedEmail = `clerk-v2-shared-${stamp()}@example.test`;
+    const twinA = await seedUser(db, tenant.id, { email: sharedEmail });
+    const twinB = await seedUser(db, tenant.id, { email: sharedEmail });
+    const linksFor = (subject: string) =>
+      db.select().from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+    const auditsFor = (subject: string, eventType: string) =>
+      db.select().from(auditEvents)
+        .where(and(eq(auditEvents.eventType, eventType), eq(auditEvents.resourceId, subject)));
+    try {
+      await withFlags({ AIVO_AUTH_ENTRY_V2: "true", CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        // v2 never auto-links by address, so each known holder is a review,
+        // never a link and never "sign-ups are paused".
+        for (const [label, email] of [["parent", parent.email], ["staff", teacher.email], ["duplicate", sharedEmail]] as const) {
+          const subject = newSubject();
+          registerProfile(subject, { verifiedEmails: [email] });
+          assertRefusal(await exchange(app, await signSessionToken(subject)), 409, "identity_review");
+          assert.equal((await linksFor(subject)).length, 0, `${label}: nothing is linked`);
+          assert.ok((await auditsFor(subject, "CLERK_IDENTITY_COLLISION")).length >= 1, `${label}: the collision is audited`);
+        }
+
+        const operatorSubject = newSubject();
+        registerProfile(operatorSubject, { verifiedEmails: [operator.email] });
+        const wrongSurface = await exchange(app, await signSessionToken(operatorSubject));
+        assert.equal(wrongSurface.statusCode, 403, wrongSurface.body);
+        assert.equal(wrongSurface.json().error, "platform_surface_required");
+        assert.equal((await linksFor(operatorSubject)).length, 0, "the operator is linked to nothing");
+        assert.ok((await auditsFor(operatorSubject, "PLATFORM_SURFACE_REFUSED")).length >= 1, "the refusal is audited");
+
+        const strangerSubject = newSubject();
+        registerProfile(strangerSubject, { verifiedEmails: [`clerk-v2-stranger-${stamp()}@example.test`] });
+        assertRefusal(await exchange(app, await signSessionToken(strangerSubject)), 403, "signup_disabled");
+      });
+    } finally {
+      await cleanup(db, {
+        userIds: [parent.id, teacher.id, operator.id, twinA.id, twinB.id],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
   "ambiguous email (two AIVO users) → 409 identity_review + CLERK_IDENTITY_COLLISION audit",
   { skip: SKIP },
   async () => {

@@ -947,6 +947,8 @@ export async function claimShellReserve(db: any, ctx: ShellReserveContext, opts:
 export type ReserveFillTrigger =
   | "claim"
   | "fresh_serve"
+  /** prepare refused (503) with nothing stored to claim: fill what it was refused for. */
+  | "refusal"
   | "completion"
   | "nightly"
   | "enrollment"

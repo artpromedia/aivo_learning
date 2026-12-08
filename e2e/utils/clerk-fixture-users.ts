@@ -67,3 +67,54 @@ export async function ensureClerkFixtureUser(
       `(${body?.errors?.[0]?.code ?? "error code not read"})`,
   );
 }
+
+export type FixtureMfaOutcome = "cleared" | "none" | "no-account" | "not-a-fixture-address" | "no-secret-key";
+
+/**
+ * Remove every second factor (authenticator app, SMS code, backup codes)
+ * from a stable fixture's Clerk account, so a journey that enrols an
+ * authenticator through the product (J10's privileged step-up) starts from
+ * an account with none. Without this, the second run would meet an
+ * authenticator the run before enrolled, whose setup key it no longer has.
+ *
+ * SAFETY: the same fixture-address rule as ensureClerkFixtureUser; any other
+ * address is left alone. Only the fixture's Clerk factors change: no AIVO
+ * row, link or audit is touched, and identity-svc still refuses the staff
+ * session until the journey proves a fresh second factor.
+ */
+export async function clearClerkFixtureMfa(
+  email: string,
+  emailDomain = process.env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com",
+): Promise<FixtureMfaOutcome> {
+  if (!fixtureEmailPattern(emailDomain).test(email)) return "not-a-fixture-address";
+  const secretKey = process.env.CLERK_SECRET_KEY;
+  if (!secretKey) return "no-secret-key";
+  const headers = { Authorization: `Bearer ${secretKey}`, "content-type": "application/json" };
+  const lookup = new URL("/v1/users", BAPI_BASE);
+  lookup.searchParams.append("email_address", email);
+  const found = await fetch(lookup, { headers });
+  if (!found.ok) {
+    throw new Error(`clerk-fixture-mfa: Clerk user lookup answered HTTP ${found.status}`);
+  }
+  const users = (await found.json()) as Array<{
+    id?: string;
+    two_factor_enabled?: boolean;
+    totp_enabled?: boolean;
+    backup_code_enabled?: boolean;
+  }>;
+  if (users.length === 0) return "no-account";
+  let cleared = false;
+  for (const user of users) {
+    if (!user.id) continue;
+    if (!user.two_factor_enabled && !user.totp_enabled && !user.backup_code_enabled) continue;
+    const res = await fetch(new URL(`/v1/users/${encodeURIComponent(user.id)}/mfa`, BAPI_BASE), {
+      method: "DELETE",
+      headers,
+    });
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`clerk-fixture-mfa: removing the fixture's second factors answered HTTP ${res.status}`);
+    }
+    cleared = true;
+  }
+  return cleared ? "cleared" : "none";
+}
