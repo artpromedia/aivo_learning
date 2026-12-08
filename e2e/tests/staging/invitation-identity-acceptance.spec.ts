@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "../../utils/invitation-fixtures";
+import { ACCESS_ENTRY_EMAIL_INPUT } from "../../utils/clerk-journey";
 
 const BASE = process.env.E2E_BASE_URL;
 const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
@@ -42,6 +43,61 @@ async function expectSignInRedirect(page: Page) {
     .toBe(true);
 }
 
+type IdentityInviteScreen = "v1" | "v2";
+
+/** The invitation card's heading under account entry v2 (AccessInvitation, en auth.invite.title). */
+const V2_INVITATION_HEADING = "You're invited";
+
+function exactAddress(email: string): RegExp {
+  return new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+}
+
+/**
+ * Open the identity invitation link and report which posture served it.
+ * v1 previews it on /accept-invite (`v1Marker`, invite-preview unless the
+ * visitor is signed in as someone else). Account entry v2
+ * (AIVO_AUTH_ENTRY_V2) sends the link to the invitation card, which must
+ * name the invited address and offer sign-in, never a password form: under
+ * v2 an invitation is accepted only by a verified sign-in as that address
+ * (POST /api/auth/clerk/accept-invite, proven end to end by the Clerk lane's
+ * J7-J9 with Clerk test addresses).
+ */
+async function openIdentityInvite(
+  page: Page,
+  url: string,
+  recipientEmail: string,
+  v1Marker = "invite-preview",
+): Promise<IdentityInviteScreen> {
+  await page.goto(url);
+  const v1 = page.getByTestId(v1Marker);
+  const v2 = page.getByRole("heading", { name: V2_INVITATION_HEADING });
+  await expect(v1.or(v2), "the identity invitation link must show the invitation").toBeVisible({ timeout: 30_000 });
+  if (await v1.isVisible()) return "v1";
+  await expect(
+    page.locator("main").getByText(exactAddress(recipientEmail)).first(),
+    "the v2 invitation card names the invited address",
+  ).toBeVisible();
+  await expect(page.locator('input[name="password"]'), "v2 offers no password form for an invitation").toHaveCount(0);
+  return "v2";
+}
+
+/**
+ * Account entry v2 closes the password acceptance door: identity-svc answers
+ * every POST /api/auth/accept-invite 403 verified_invitation_required before
+ * it reads the token, so nothing is created and nothing is consumed.
+ */
+async function expectPasswordAcceptanceRefused(page: Page, token: string, why: string): Promise<void> {
+  const password = `E2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}!`;
+  const response = await page.request.post("/api/bff/identity/api/auth/accept-invite", {
+    data: { token, password, confirm: password },
+  });
+  const body = (await response.json().catch(() => null)) as { error?: string } | null;
+  expect({ status: response.status(), error: body?.error }, why).toEqual({
+    status: 403,
+    error: "verified_invitation_required",
+  });
+}
+
 // Token-bearing URLs would land verbatim in a Playwright trace (which cannot
 // be redacted after capture); tracing is off for this flow and the
 // redactedPage fixture keeps token-scrubbed page/console diagnostics.
@@ -56,12 +112,19 @@ test.describe("identity invitation acceptance", () => {
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");
   requireOrSkip(!PARENT_EMAIL || !PARENT_PASSWORD, "staging parent credentials", "E2E_STAGING_PARENT_EMAIL/_PASSWORD");
 
-  test("previews twice, accepts once, reads the account, and rejects replay", async ({ identityInvite, redactedPage: page }) => {
+  test("previews twice; password door closed under account entry v2 without consuming the invite; otherwise accepts once, reads the account, and rejects replay", async ({ identityInvite, redactedPage: page }) => {
     test.info().annotations.push({ type: "fixture", description: identityInvite.masked });
     const token = identityInvite.token();
     const url = `/accept-invite?token=${encodeURIComponent(token)}`;
-    await page.goto(url);
-    await expect(page.getByTestId("invite-preview")).toBeVisible();
+    if ((await openIdentityInvite(page, url, identityInvite.recipientEmail)) === "v2") {
+      await expectPasswordAcceptanceRefused(page, token, "account entry v2 must refuse a password acceptance");
+      const me = await page.request.get("/api/bff/identity/api/users/me");
+      expect(me.ok(), "a refused acceptance signs no one in").toBe(false);
+      // The second preview, after the refusal: the invitation still opens for
+      // the invited address, so the refusal consumed nothing.
+      expect(await openIdentityInvite(page, url, identityInvite.recipientEmail)).toBe("v2");
+      return;
+    }
     await page.reload();
     await expect(page.getByTestId("invite-preview")).toBeVisible();
     const password = `E2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}!`;
@@ -83,8 +146,16 @@ test.describe("identity invitation acceptance", () => {
     await signIn(page, PARENT_EMAIL!, PARENT_PASSWORD!);
     const before = await page.request.get("/api/bff/identity/api/users/me");
     const beforeBody = await before.json();
-    await page.goto(`/accept-invite?token=${encodeURIComponent(identityInvite.token())}`);
-    await expect(page.getByTestId("invite-wrong-account")).toBeVisible();
+    const token = identityInvite.token();
+    const url = `/accept-invite?token=${encodeURIComponent(token)}`;
+    const screen = await openIdentityInvite(page, url, identityInvite.recipientEmail, "invite-wrong-account");
+    if (screen === "v2") {
+      // A password session is not a verified sign-in as the invited address:
+      // the card offers sign-in only, and the password door refuses this
+      // session too.
+      await expect(page.getByRole("button", { name: "Accept invitation", exact: true })).toHaveCount(0);
+      await expectPasswordAcceptanceRefused(page, token, "account entry v2 must refuse the signed-in wrong account");
+    }
     await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
     const after = await page.request.get("/api/bff/identity/api/users/me");
     expect(await after.json()).toEqual(beforeBody);
@@ -93,22 +164,42 @@ test.describe("identity invitation acceptance", () => {
   test("cancel/back leaves the identity invitation previewable", async ({ identityInvite, redactedPage: page }) => {
     test.info().annotations.push({ type: "fixture", description: identityInvite.masked });
     const url = `/accept-invite?token=${encodeURIComponent(identityInvite.token())}`;
-    await page.goto(url);
-    await expect(page.getByTestId("invite-preview")).toBeVisible();
-    await page.getByTestId("invite-decline").click();
-    await page.goto(url);
-    await expect(page.getByTestId("invite-preview")).toBeVisible();
+    const screen = await openIdentityInvite(page, url, identityInvite.recipientEmail);
+    if (screen === "v1") {
+      await page.getByTestId("invite-decline").click();
+    } else {
+      // v2 has no decline: the visitor starts setting up sign-in for the
+      // invited address, then leaves before sending a code.
+      await page.getByRole("button", { name: "Set up sign-in", exact: true }).click();
+      await expect(page.locator(ACCESS_ENTRY_EMAIL_INPUT)).toHaveValue(exactAddress(identityInvite.recipientEmail));
+    }
+    expect(await openIdentityInvite(page, url, identityInvite.recipientEmail)).toBe(screen);
   });
 
-  test("concurrent identity acceptance creates exactly one account", async ({ identityInvite, redactedPage: page }) => {
+  test("concurrent identity acceptance: account entry v2 refuses both password accepts and creates none; otherwise exactly one account", async ({ identityInvite, redactedPage: page }) => {
     test.info().annotations.push({ type: "fixture", description: identityInvite.masked });
     const token = identityInvite.token();
+    const url = `/accept-invite?token=${encodeURIComponent(token)}`;
+    // The posture is read from the page before the race, never from its answers.
+    const screen = await openIdentityInvite(page, url, identityInvite.recipientEmail);
     const password = `E2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}!`;
     const accept = () => page.request.post("/api/bff/identity/api/auth/accept-invite", {
       data: { token, password, confirm: password },
     });
     const responses = await Promise.all([accept(), accept()]);
     const statuses = responses.map((response) => response.status());
+    if (screen === "v2") {
+      const errors = await Promise.all(
+        responses.map(async (response) => ((await response.json().catch(() => null)) as { error?: string } | null)?.error),
+      );
+      expect({ statuses, errors }, "account entry v2 must refuse both password accepts").toEqual({
+        statuses: [403, 403],
+        errors: ["verified_invitation_required", "verified_invitation_required"],
+      });
+      // Nothing consumed: the invitation still opens for the invited address.
+      expect(await openIdentityInvite(page, url, identityInvite.recipientEmail)).toBe("v2");
+      return;
+    }
     expect(statuses.filter((status) => status >= 200 && status < 300)).toHaveLength(1);
     expect(statuses.filter((status) => status === 409 || (status >= 400 && status < 500))).toHaveLength(1);
     const preview = await page.request.get(`/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`);

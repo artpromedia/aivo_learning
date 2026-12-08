@@ -10,6 +10,7 @@ import {
 import { armClerkTestingToken, clerkTestingConfigured } from "./clerk-testing-token";
 import { assertPasswordlessInstancePolicy } from "./clerk-instance-preflight";
 import { ensureClerkFixtureUser } from "./clerk-fixture-users";
+import { msUntilUsableStep, totp, totpCounter } from "./totp";
 import {
   classifyCodeSend,
   describeCodeSendRefusal,
@@ -1111,6 +1112,94 @@ export async function signInWithClerkPassword(
   return captureExchange(page, async () => {
     await page.locator('button[type="submit"]').first().click();
   });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Privileged step-up (account entry v2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** PrivilegedVerification's English copy (apps/web/messages/en.json auth.mfa.title). */
+const STEP_UP_TITLE = "Confirm it's you";
+
+/**
+ * Wall clock the step-up may add to a journey: the enrolment and challenge
+ * round trips to Clerk, at most one wait for a later 30-second code step,
+ * and the exchange the page then runs again.
+ */
+export const PRIVILEGED_STEP_UP_BUDGET_MS = 150_000;
+
+/**
+ * Account entry v2 refuses a staff session whose Clerk token carries no
+ * fresh second factor (identity-svc clerk-exchange: 403 mfa_required), and
+ * the exchange runner then shows PrivilegedVerification ("Confirm it's
+ * you"). This drives that step the way an adult with an authenticator app
+ * does: Continue, add the setup key the page shows, type the app's code,
+ * then answer Clerk's fresh challenge with a code from a later step. It
+ * resolves with the exchange the page runs once Clerk marks the second
+ * factor verified, so the journey asserts the session that the step-up
+ * actually earned.
+ *
+ * The journey must clear the fixture's Clerk factors before it signs in
+ * (clearClerkFixtureMfa): enrolment starts from none, and a challenge for
+ * an authenticator this run never enrolled fails here by name.
+ */
+export async function completePrivilegedStepUp(page: Page, journey: string): Promise<ExchangeCapture> {
+  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: STEP_UP_TITLE }) });
+  await expect(
+    form,
+    `[${journey}] a staff session refused for mfa_required must open "${STEP_UP_TITLE}"`,
+  ).toBeVisible({ timeout: 30_000 });
+  const proceed = form.getByRole("button", { name: "Continue", exact: true });
+  const codeInput = form.locator("#otp-input");
+  const setupKey = form.locator("p.font-mono");
+  const refusal = form.getByTestId("auth-error-banner");
+  const refused = async (stage: string): Promise<never> => {
+    const text = (await refusal.innerText().catch(() => "")).trim();
+    throw new Error(`[${journey}] the step-up was refused at ${stage}: "${text}"`);
+  };
+  const typeCode = async (key: string, afterCounter?: number): Promise<number> => {
+    const wait = msUntilUsableStep(Date.now(), { afterCounter });
+    if (wait > 0) await page.waitForTimeout(wait);
+    const now = Date.now();
+    await codeInput.fill(totp(key, now));
+    return totpCounter(now);
+  };
+
+  // 1. Start: Clerk is asked for a second-factor check. An account with no
+  //    second factor gets the enrolment step and its setup key.
+  await proceed.click();
+  await expect(codeInput.or(refusal), `[${journey}] step-up: enrolment or challenge`).toBeVisible({
+    timeout: 30_000,
+  });
+  if (await refusal.isVisible()) await refused("start");
+  if ((await setupKey.count()) === 0) {
+    throw new Error(
+      `[${journey}] Clerk asked for a code from an authenticator this run never enrolled: the ` +
+        `fixture's Clerk factors were not cleared before sign-in (clearClerkFixtureMfa).`,
+    );
+  }
+  const key = (await setupKey.innerText()).trim();
+
+  // 2. Enrol: the authenticator's first code. Enrolment alone never upgrades
+  //    the session; the page then asks Clerk for a fresh challenge.
+  const enrolledAt = await typeCode(key);
+  await proceed.click();
+  await expect
+    .poll(
+      async () => ((await refusal.isVisible()) ? "refused" : (await setupKey.count()) === 0 ? "challenge" : "pending"),
+      { message: `[${journey}] step-up: the enrolment must be accepted`, timeout: 30_000 },
+    )
+    .not.toBe("pending");
+  if (await refusal.isVisible()) await refused("enrolment");
+
+  // 3. Challenge: a code from a later step than the enrolment code, so a
+  //    verifier that refuses a code it has already accepted still passes it.
+  await typeCode(key, enrolledAt);
+  const exchange = captureExchange(page, () => proceed.click());
+  const challengeRefused = refusal
+    .waitFor({ state: "visible", timeout: EXCHANGE_DEFAULT_TIMEOUT_MS })
+    .then(() => refused("challenge"));
+  return Promise.race([exchange, challengeRefused]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
