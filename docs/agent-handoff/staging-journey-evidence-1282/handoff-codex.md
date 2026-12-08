@@ -81,3 +81,15 @@ Confirm the package names from each `package.json` before running. Report counts
 ## What a correct fix predicts on staging
 
 The Focus `beforeAll` prepare for `learner.alpha`/`nova` answers `ready`, either from a reviewed reserve row (`verdictSource` cache hit) or after a `202 preparing` reconcile. `fresh_deadline_exceeded` no longer appears when the reserve is empty. If the next run still shows `lesson_gate_failed` with `verdict=rejected(fresh_review)`, C1 or C3 is incomplete.
+
+## Update 2026-12-08: part of C3 is already on the integration branch
+
+Pull the integration branch before you start. Commit `6c2f13ca` changes `fillShellReserve` in `services/learning-svc/src/services/lesson-reserve.ts`: after a quality, grounding, schema or cached-row refusal the filler asks for another draft, up to `RESERVE_FILL_MAX_REFUSALS` (2) per fill, and stops at once on `flag_off`, `required_sources_missing` or `ai_unreachable`. `lesson-reserve.integration.test.ts` covers it (28 tests).
+
+Do not redo that. Build on it:
+
+- C1 is unchanged and is now the main item: review a reserve lesson before it is stored, or withdraw a stored lesson whose cached verdict is a rejection, so a stored lesson is never refused when opened.
+- C3 now means the serve path only: a rejection at prepare time regenerates within the request budget. Keep the filler's bound as it is unless a test shows it is wrong.
+- C2, C4 and C5 are unchanged.
+
+What run 1282 showed for JE-1, from the other session's reading of the logs: the fixture controller's converge consumed learner alpha's only stored lesson, the background refill stopped at its first gate refusal, and the Focus stage then generated fresh past `LESSON_FRESH_DEADLINE_MS`. Check this against your own reading before relying on it.

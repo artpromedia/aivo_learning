@@ -12,7 +12,7 @@ Run 1282 failed on 11 required journeys in two lanes. They reduce to three indep
 | JE-2 | fixture | 5 | Account entry v2 replaced the `/signin?returnTo=` redirect with the `/invite/<token>` card. The collaboration spec still asserts the old contract. | Stale spec, plus one open product decision | Devin |
 | JE-3 | clerk | 1 (J10) | Account entry v2 makes identity-svc require a second factor from district staff. The step-up screen stays on its first step after Continue, with no code field and no error. | Product defect (silent state) | Antigravity |
 
-JE-2 and JE-3 share one trigger: `AIVO_AUTH_ENTRY_V2` went from `"false"` (at `5d671eff`, the last run with a green Clerk lane) to `"true"` (from `5a6e60bb`). The change landed on 2026-12-07 inside commit `4a1ff0a7`, whose message describes an unrelated ML change. JE-1 predates it and has failed on runs 1275, 1281 and 1282.
+JE-2 and JE-3 share one trigger: `AIVO_AUTH_ENTRY_V2` went from `"false"` (at `5d671eff`, the last run with a green Clerk lane) to `"true"` (from `5a6e60bb`). The change is commit `e3547fd9` (authored 2026-12-05, "ship account entry v2 and activation v2 (d1)"), which reached main between those two runs. An earlier version of this report blamed `4a1ff0a7`; that was wrong. `4a1ff0a7` is where this session's shallow clone ended, so its diff showed the whole tree as added. JE-1 predates it and has failed on runs 1275, 1281 and 1282.
 
 ## Why this keeps recurring
 
