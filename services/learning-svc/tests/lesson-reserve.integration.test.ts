@@ -42,6 +42,8 @@ const aiRequests: any[] = [];
 let aiBehavior: "ok" | "fail" = "ok";
 /** Fail only this many upcoming generation calls, then answer ok. */
 let failNext = 0;
+/** Refuse this many drafts at the generation quality gate, then answer ok. */
+let gateFailNext = 0;
 let generationHold: Promise<void> | undefined;
 let beforeGenerationReply: ((call: number) => Promise<void> | void) | undefined;
 const reviewFixtures = new Map<string, RawStubLesson>();
@@ -180,6 +182,8 @@ before(async () => {
         return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
       }
       if (generationHold) await generationHold;
+      const gatePassed = gateFailNext <= 0;
+      if (!gatePassed) gateFailNext -= 1;
       const lesson = stubLessonForWireBody(body);
       if (process.env.AIVO_UNIFIED_ENVELOPE_GATES === "true") {
         lesson.title = reviewFixtureTitle(callIndex);
@@ -189,7 +193,7 @@ before(async () => {
         JSON.stringify({
           content: JSON.stringify(lesson),
           model: "stub-generation", prompt_tokens: 10, completion_tokens: 200,
-          quality_score: 0.95, quality_gate_passed: true, quality_gate_log: { gates: [] },
+          quality_score: gatePassed ? 0.95 : 0.2, quality_gate_passed: gatePassed, quality_gate_log: { gates: [] },
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
@@ -215,6 +219,7 @@ beforeEach(async () => {
   configure("llm_required");
   aiBehavior = "ok";
   failNext = 0;
+  gateFailNext = 0;
   beforeGenerationReply = undefined;
   aiRequests.length = 0;
   reviewFixtures.clear();
@@ -303,6 +308,32 @@ test("[stub generation] the filler plans through prepare and stores five school 
   // A second pass is a no-op at the target.
   const again = await fill(fam);
   assert.deepEqual([again.filled, again.skipped], [0, "at_target"]);
+});
+
+test("[stub generation] one gate refusal does not end the fill", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  gateFailNext = 1;
+  const recovered = await fill(fam);
+  assert.equal(recovered.status, "reserve_fill", JSON.stringify(recovered));
+  assert.equal(recovered.filled, 5, "another draft replaces the refused one and every school day is stocked");
+  assert.equal(aiRequests.length, 6, "one extra generation for the refused draft");
+  assert.equal((await items(fam)).filter((row) => row.state === "ready").length, 5);
+
+  const bounded = await seedLearner();
+  gateFailNext = 5;
+  aiRequests.length = 0;
+  const allRefused = await fill(bounded);
+  assert.equal(allRefused.filled, 0, JSON.stringify(allRefused));
+  assert.equal(aiRequests.length, 4, "two draft refusals per objective end the fill");
+  assert.equal((await items(bounded)).length, 0, "refused drafts are never stored");
+
+  const down = await seedLearner();
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const unreachable = await fill(down);
+  assert.equal(unreachable.filled, 0, JSON.stringify(unreachable));
+  assert.equal(aiRequests.length, 2, "an unreachable provider stops both objective fills at their first call");
+  assert.equal((await items(down)).length, 0);
 });
 
 test("[stub generation] lookahead acceptance: a lesson stored for the NEXT objective is served first, with no model call, when the learner really reaches that objective", { skip: SKIP, timeout: 180_000 }, async () => {
@@ -496,12 +527,16 @@ test("reserve fill refuses a rejected candidate and the next reviewed candidate 
   const fam = await seedLearner();
   enableReserveReview();
   rejectTitle = reviewFixtureTitle(1);
+  const [firstSchoolDay] = await reserve.upcomingSchoolDays(h.db, fam.learnerId, 1);
 
   const result = await fill(fam);
   assert.equal(result.status, "reserve_fill", JSON.stringify(result));
+  assert.equal(result.filled, 5, "a replacement draft stocks the day that received a rejected draft");
+  assert.equal(aiRequests.length, 6, "the fill uses one extra generation for the rejected draft");
   assert.ok(reviewCalls.some(({ stage, title }) => stage === "rubric_judge" && title === rejectTitle), "the rejected candidate was reviewed at fill time");
   const reserveRows = await items(fam);
-  assert.ok(reserveRows.some((row) => row.state === "ready" && row.objective_id === result.objectiveId), "the fill continued within the current objective");
+  const replacement = reserveRows.find((row) => row.state === "ready" && row.objective_id === result.objectiveId && day(row) === firstSchoolDay);
+  assert.equal(replacement?.script.lesson.title, reviewFixtureTitle(2), "the next draft stocks the same school day");
   assert.ok(reserveRows.every((row) => row.script.lesson.title !== rejectTitle), "the rejected candidate never entered the reserve");
   const verdicts = rowsOf(await h.db.execute(sql`
     SELECT lesson_digest, verdict_id, outcome FROM redteam_review_verdicts WHERE tenant_id = ${fam.tenantId}

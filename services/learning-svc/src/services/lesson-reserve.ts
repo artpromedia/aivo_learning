@@ -89,12 +89,14 @@ import { getTemplatesForTutor, lessonSchema, type LessonTemplate } from "@aivo/l
 import { generateLessonContent } from "./content-generator.js";
 import { selectCertifiedVariant } from "./content-variant-gate.js";
 import { GROUNDING_GATES_VERSION } from "./grounding-gates.js";
+import { classifyServedGateFailure } from "./lesson-gate-refusal.js";
 import {
   lessonContentHash,
   reserveScriptStore,
   resolveLeveledTemplate,
   scriptGroundingKey,
   validateGeneratedTemplate,
+  type LessonGenerationFailureReason,
   type LeveledCell,
   type LessonServingReceipt,
   type ResolveLeveledOutcome,
@@ -148,6 +150,13 @@ export const RESERVE_TARGET_DAYS = RESERVE_TARGET_LESSONS;
 export const RESERVE_MIN_DAYS = RESERVE_MIN_LESSONS;
 /** A row expires this many days after the school day it was prepared for. */
 export const RESERVE_EXPIRY_DAYS = 7;
+/** Total refused drafts allowed across all school days in one fill. */
+const RESERVE_FILL_MAX_REFUSALS = 2;
+const TERMINAL_FILL_GENERATION_REASONS: ReadonlySet<LessonGenerationFailureReason> = new Set([
+  "flag_off",
+  "required_sources_missing",
+  "ai_unreachable",
+]);
 /** A claim with no bound session after this long is released (the request died between claim and commit). */
 export const RESERVE_ABANDONED_CLAIM_MS = 10 * 60 * 1000;
 export const DEFAULT_LESSON_FRESH_DEADLINE_MS = 8000;
@@ -1250,7 +1259,13 @@ function reserveReviewReceiptOf(gate: ServedLessonGateResult | null, template: L
   } : null;
 }
 
-function recordShellReserveRefusal(input: ShellFillInput, reason: string, gate?: ServedLessonGateResult | null): void {
+function recordShellReserveRefusal(
+  input: ShellFillInput,
+  reason: string,
+  refused: number,
+  retry: boolean,
+  gate?: ServedLessonGateResult | null,
+): void {
   recordReserveFill({ outcome: "gate_refused", trigger: input.trigger, format: "lesson_shell" });
   if (reason === "served_lesson_gate") recordReserveReviewRefused({ trigger: input.trigger, format: "lesson_shell" });
   learningRouteLog.logger.info(
@@ -1259,12 +1274,14 @@ function recordShellReserveRefusal(input: ShellFillInput, reason: string, gate?:
       tutorSlug: input.tutorSlug,
       trigger: input.trigger,
       reason,
+      refused,
+      retry,
       failedGates: gate?.ok === false ? gate.failedGates : undefined,
       verdictSource: gate?.telemetry?.verdictSource,
       verdictOutcome: gate?.telemetry?.verdictOutcome,
       reviewErrorCode: gate?.telemetry?.reviewErrorCode,
     },
-    "reserve lesson refused by a gate; nothing stored",
+    retry ? "reserve lesson refused by a gate; asking for another draft" : "reserve lesson refused by a gate; nothing stored",
   );
 }
 
@@ -1334,7 +1351,15 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
     const generate = deps.generate ?? platformCostGenerate;
     let filled = 0;
     let refused = 0;
-    for (const [index, planDay] of planDays.entries()) {
+    const refuseDraft = (reason: string, canChange: boolean, gate?: ServedLessonGateResult | null): boolean => {
+      refused += 1;
+      const retry = canChange && refused < RESERVE_FILL_MAX_REFUSALS;
+      recordShellReserveRefusal(input, reason, refused, retry, gate);
+      return retry;
+    };
+    // A refused draft leaves its school day available for the next draft.
+    for (let index = 0; index < planDays.length; ) {
+      const planDay = planDays[index]!;
       // The resolver supplies the normalized script and its generation inputs
       // here. Persist them with the reserve row after the independent review.
       const pendingScript: { cell?: LeveledCell; row?: Parameters<ScriptStore["save"]>[1] } = {};
@@ -1361,8 +1386,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           ? (validateGeneratedTemplate(authored.template, input.cell) ?? validateAuthoredReserveTemplate(authored.template, input.cell))
           : null;
         if (!authored || !template) {
-          refused += 1;
-          recordShellReserveRefusal(input, "authored_template_invalid");
+          refuseDraft("authored_template_invalid", false);
           break;
         }
         candidate = {
@@ -1387,9 +1411,8 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           },
         }, input.cell, learningRouteLog.logger, generate);
         if (outcome.outcome !== "generated") {
-          refused += 1;
-          recordShellReserveRefusal(input, outcome.reason);
-          break;
+          if (!refuseDraft(outcome.reason, !TERMINAL_FILL_GENERATION_REASONS.has(outcome.reason))) break;
+          continue;
         }
         generated = outcome;
         candidate = {
@@ -1424,8 +1447,11 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           : await reviewShellReserveTemplate(db, input, candidate, effectiveDigest);
         review = reserveReviewReceiptOf(gate, candidate.template);
         if (!review) {
-          refused += 1;
-          recordShellReserveRefusal(input, "served_lesson_gate", gate);
+          const canChange = generated !== null && gate?.ok === false && !classifyServedGateFailure({
+            failedGates: gate.failedGates,
+            telemetry: gate.telemetry ?? null,
+          }).reviewNotDecided;
+          if (!refuseDraft("served_lesson_gate", canChange, gate)) break;
           continue;
         }
       }
@@ -1492,9 +1518,10 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
         filled += 1;
         recordReserveFill({ outcome: "stored", trigger: input.trigger, format: "lesson_shell" });
       } else if (stored === "review_cache_changed") {
-        refused += 1;
-        recordShellReserveRefusal(input, stored);
+        if (!refuseDraft(stored, true)) break;
+        continue;
       }
+      index += 1;
     }
 
     const { depth, totalDepth } = await withReserveTenantContext(db, input.tenantId, async (tx) => ({
