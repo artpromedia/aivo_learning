@@ -18,7 +18,7 @@ With account entry v2 on, district staff must verify a second factor before iden
 - `e2e/utils/clerk-journey.ts`: `completePrivilegedStepUp` only (lines 1146-1200), diagnostics only
 - `docs/auth/account-entry-v2-release.md` (the staff factor prerequisite)
 
-Out of lane: `apps/web/src/components/auth/clerk/AccessInvitation.tsx` (the lead edits it for D1), `services/identity-svc/**` (the gate is correct), `e2e/tests/staging/clerk-adult-journeys.spec.ts`, `e2e/utils/clerk-fixture-users.ts`, the invitation specs (Devin), `infra/**`, `.github/**`.
+Out of lane: `apps/web/src/components/auth/clerk/AccessInvitation.tsx`, `services/identity-svc/**` (the gate is correct), `e2e/tests/staging/clerk-adult-journeys.spec.ts`, `e2e/utils/clerk-fixture-users.ts`, the invitation specs (Devin), `infra/**`, `.github/**`.
 
 ## First: which silent path occurred
 

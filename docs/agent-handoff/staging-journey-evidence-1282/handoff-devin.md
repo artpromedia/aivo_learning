@@ -47,7 +47,7 @@ Decision D3 is yes: the lead is changing the fixture controller so the collabora
 
 The comment at spec 242-247 ("reveals NOTHING about its state") is retired. Replace it with the decided contract and assert each part under v2:
 
-- **Live invitation, signed out:** the card shows the role and the inviter. The invited address appears only in masked form: assert the full address from the manifest is absent from the page text, and that a masked form is present. The lead is adding the masking (it is not in the base), so this assertion fails until the lead's change is merged; say so in your report and do not soften it.
+- **Live invitation, signed out:** the card shows the role, the inviter and the invited address, exactly as the identity spec already asserts (select the address by structure, `main p > bdi`, as `openIdentityInvite` does). The address is not masked; that option was considered and dropped.
 - **Learner privacy, signed out, live or dead:** the page text contains neither the learner's name nor the learner id from the manifest.
 - **Dead invitation:** revoke the invite, open the link signed out, and assert the unavailable screen with no accept control, no sign-in controls for this invite, no address, no inviter. Then assert the same page text for a second dead state the fixture can produce without fabrication (an already accepted invite, after the accept journey). The two must be indistinguishable apart from nothing at all. If the fixture cannot produce a second dead state, assert the revoked one and list the gap.
 - **Server invariants unchanged:** no grant created (`CANCELLED`, `grantId` null), and 409 on a direct accept.
@@ -73,4 +73,4 @@ node --test scripts/ci/__tests__/
 
 ## What a correct fix predicts on staging
 
-All six collaboration journeys pass with the card posture detected as v2, once the lead's masking (L5) and fixture change (L7) are on the integration branch. Pull them before your final verification. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.
+All six collaboration journeys pass with the card posture detected as v2, once the lead's fixture change (L7) is on the integration branch. Pull them before your final verification. If the wrong-recipient journey fails on an accept control being present, that is a product defect to report, not a spec defect to soften.
