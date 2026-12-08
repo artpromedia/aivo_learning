@@ -62,6 +62,8 @@ const GENERATION_GRADE = "9";
 const GENERATION_MODEL = "stub-recovery-generation";
 let generationCalls = 0;
 let beforeGeneration: (() => Promise<void>) | undefined;
+let rejectedGenerationCount = 0;
+let rejectEveryGeneration = false;
 const generatedTitles: string[] = [];
 const generatedReviewTitles: string[] = [];
 const generatedChoices = new Set<string>();
@@ -219,7 +221,10 @@ function installFetchStub() {
             output: {
               dimensions: LESSON_STUDIO_REVIEW_NOT_JUDGED.map((dimension) => ({
                 dimension,
-                pass: reviewerMode === "pass",
+                pass: reviewerMode === "pass" && !(
+                  dimension === "unkeyed_subject_accuracy" && generated &&
+                  (rejectEveryGeneration || titleIndex < rejectedGenerationCount)
+                ),
                 evidenceQuote: `Verified ${dimension}.`,
                 confidence: 0.96,
               })),
@@ -389,6 +394,8 @@ async function useGeneratedLessons(t: TestContext) {
   t.after(() => {
     generationCalls = 0;
     beforeGeneration = undefined;
+    rejectedGenerationCount = 0;
+    rejectEveryGeneration = false;
     generatedTitles.length = 0;
     generatedReviewTitles.length = 0;
     generatedChoices.clear();
@@ -900,4 +907,45 @@ test("journey evidence: a stocked reserve is served at the fresh deadline in fre
     releaseGeneration();
     if (generationCalls === calls + 1) await waitForLateGeneration();
   }
+});
+
+test("journey evidence: a rejected generated lesson is replaced once in the same prepare operation", { skip: SKIP }, async (t) => {
+  await useGeneratedLessons(t);
+  rejectedGenerationCount = 1;
+  const fam = await seedFamily(GENERATION_GRADE);
+  const key = `s1282-recover-rejection-${randomUUID()}`;
+
+  const ready = await startLesson(fam, key);
+  assert.equal(ready.status, 200, JSON.stringify(ready.body));
+  assert.equal(ready.body.operationState, "ready");
+  assert.equal(generationCalls, 2);
+  assert.deepEqual(generatedReviewTitles, generatedTitles);
+  assert.equal(ready.body.lesson.title, generatedTitles[1]);
+  const sessions = await learnerSessions(fam);
+  assert.equal(sessions.length, 1, "only the gate-approved replacement was persisted");
+  assert.equal(sessions[0].qualityGateResult.unifiedEnvelopeGate.passed, true);
+  assert.equal((await readPrepare(fam, key)).body.sessionId, ready.body.sessionId);
+});
+
+test("journey evidence: two rejected candidates leave the existing typed refusal and no session", { skip: SKIP }, async (t) => {
+  await useGeneratedLessons(t);
+  rejectEveryGeneration = true;
+  const fam = await seedFamily(GENERATION_GRADE);
+  const key = `s1282-reject-both-${randomUUID()}`;
+
+  const refused = await startLesson(fam, key);
+  assert.equal(refused.status, 503, JSON.stringify(refused.body));
+  assert.equal(refused.body.code, "lesson_gate_failed");
+  assert.equal(refused.body.error, "lesson_gate_failed");
+  assert.equal(refused.body.operationState, "refused");
+  assert.equal(refused.body.verdictOutcome, "rejected");
+  assert.equal(refused.body.contentSource, "generated");
+  assert.deepEqual(refused.body.failedGates, ["redteam-review"]);
+  assert.ok(refused.body.reviewFailureReasons.includes("unkeyed_subject_accuracy"));
+  assert.match(refused.body.verdictId, /^rtv_/);
+  assert.match(refused.body.lessonDigestPrefix, /^[0-9a-f]{12}$/);
+  assert.equal(generationCalls, 2, "the prepare may regenerate once");
+  assert.deepEqual(generatedReviewTitles, generatedTitles);
+  assert.deepEqual(await learnerSessions(fam), []);
+  assert.equal((await readPrepare(fam, key)).body.verdictId, refused.body.verdictId);
 });

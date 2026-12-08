@@ -202,6 +202,17 @@ const lessonReserveEmptyTotal = createCounter("lesson_reserve_empty_total", ["tu
 const lessonReserveInvalidatedTotal = createCounter("lesson_reserve_invalidated_total", ["reason"]);
 /** Reserve lessons generated (stored) or refused by a gate (not stored), by trigger. */
 const lessonReserveFilledTotal = createCounter("lesson_reserve_filled_total", ["outcome", "trigger", "format"]);
+/** Outcomes of generated and reserve candidates in the prepare gate. */
+const lessonPrepareGateAttemptsTotal = createCounter("lesson_prepare_gate_attempts_total", ["tutor", "candidate", "outcome"]);
+
+export function recordPrepareGateAttempt(args: {
+  tutorSlug: string;
+  candidate: "generated" | "reserve";
+  outcome: "passed" | "content_rejected" | "refused" | "unavailable";
+}): void {
+  lessonPrepareGateAttemptsTotal.increment(1, { tutor: args.tutorSlug, candidate: args.candidate, outcome: args.outcome });
+}
+
 /** Reserve candidates withheld by the served-lesson gate before stocking. */
 const lessonReserveReviewRefusedTotal = createCounter("lesson_reserve_review_refused_total", ["trigger", "format"]);
 /**
