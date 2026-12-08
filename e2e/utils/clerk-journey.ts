@@ -1167,10 +1167,64 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
 
   // 1. Start: Clerk is asked for a second-factor check. An account with no
   //    second factor gets the enrolment step and its setup key.
-  await proceed.click();
-  await expect(codeInput.or(refusal), `[${journey}] step-up: enrolment or challenge`).toBeVisible({
-    timeout: 30_000,
-  });
+  const exchangeStatusesAfterClick: number[] = [];
+  const onExchangeResponse = (res: { url: () => string; status: () => number }) => {
+    try {
+      if (new URL(res.url()).pathname === "/api/auth/clerk/session") {
+        exchangeStatusesAfterClick.push(res.status());
+      }
+    } catch {
+      // Ignore unparseable URLs.
+    }
+  };
+  page.on("response", onExchangeResponse);
+  try {
+    await proceed.click();
+    await expect(codeInput.or(refusal), `[${journey}] step-up: enrolment or challenge`).toBeVisible({
+      timeout: 30_000,
+    });
+  } catch (err) {
+    // Non-secret failure snapshot: record structural page state and exchange HTTP
+    // statuses only — never setup keys, tokens, or response bodies.
+    const clerkDialog = page.locator(
+      '.cl-modalBackdrop, .cl-modalContent, .cl-reverification, [data-clerk-component], [role="dialog"], [role="alertdialog"]',
+    );
+    const codeFieldPresent = (await codeInput.count().catch(() => 0)) > 0;
+    const setupKeyPresent = (await setupKey.count().catch(() => 0)) > 0;
+    const snapshot = {
+      journey,
+      stage: "start",
+      formVisible: await form.isVisible().catch(() => false),
+      step: codeFieldPresent ? (setupKeyPresent ? "enroll" : "verify") : "start",
+      codeFieldPresent,
+      setupKeyPresent,
+      errorBannerVisible: await refusal.isVisible().catch(() => false),
+      continueButton: {
+        present: (await proceed.count().catch(() => 0)) > 0,
+        disabled: await proceed.isDisabled().catch(() => null),
+        ariaBusy: await proceed.getAttribute("aria-busy").catch(() => null),
+      },
+      clerkDialogPresent: (await clerkDialog.count().catch(() => 0)) > 0,
+      exchangeResponsesAfterClick: {
+        count: exchangeStatusesAfterClick.length,
+        statuses: [...exchangeStatusesAfterClick],
+      },
+    };
+    try {
+      await test.info().attach("j10-step-up-start-diagnostics.json", {
+        body: JSON.stringify(snapshot, null, 2),
+        contentType: "application/json",
+      });
+    } catch {
+      // Outside a Playwright test context, skip attachment.
+    }
+    if (err instanceof Error) {
+      err.message = `${err.message}\n[${journey}] step-up start diagnostics: ${JSON.stringify(snapshot)}`;
+    }
+    throw err;
+  } finally {
+    page.off("response", onExchangeResponse);
+  }
   if (await refusal.isVisible()) await refused("start");
   if ((await setupKey.count()) === 0) {
     throw new Error(
