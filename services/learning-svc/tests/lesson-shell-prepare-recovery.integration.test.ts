@@ -27,13 +27,15 @@
  *      distinct authorized keys produce independent sessions; cross-tenant
  *      `GET /prepare` fails closed.
  */
-import { test, before, after } from "node:test";
+import { test, before, after, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import { ADVERSARIAL_PROBE_IDS } from "../src/services/redteam-review-agent.js";
+import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV, TEST_BRIDGE_AUTHORED_FALLBACK_ENV } from "../src/services/lesson-script-mode.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -56,6 +58,26 @@ let reviewerMode: ReviewerMode = "pass";
 let reviewerDelayMs = 0;
 let reviewerCalls = 0;
 
+const GENERATION_GRADE = "9";
+const GENERATION_MODEL = "stub-recovery-generation";
+let generationCalls = 0;
+let beforeGeneration: (() => Promise<void>) | undefined;
+const generatedTitles: string[] = [];
+const generatedReviewTitles: string[] = [];
+const generatedChoices = new Set<string>();
+const generatedOrderings: string[][] = [];
+
+function rememberGeneratedAnswers(steps: ReturnType<typeof stubLessonForWireBody>["steps"]) {
+  for (const step of steps) {
+    for (const choice of step.choices ?? []) {
+      if (choice.correct === true) generatedChoices.add(String(choice.t));
+    }
+    if (Array.isArray(step.answer) && Array.isArray(step.items) && step.items.every((item) => typeof item?.t === "string")) {
+      generatedOrderings.push(step.answer.map((index) => String(step.items[index].t)));
+    }
+  }
+}
+
 function parseFractionValue(text: string): number {
   const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
   if (m) return Number(m[1]) / Number(m[2]);
@@ -64,10 +86,10 @@ function parseFractionValue(text: string): number {
 }
 
 /**
- * Solve the Nova grade-3 authored lesson steps cleanly from the isolated
- * reviewer prompt so real WS9 Stage (b) independent_solve passes in tests.
+ * Solve the authored and generated fixtures from the isolated reviewer
+ * prompt, so the real WS9 independent solve runs against keyed answers.
  */
-function buildPassingSolveAnswers(userPrompt: string): Array<Record<string, unknown>> {
+function buildPassingSolveAnswers(userPrompt: string, generated: boolean): Array<Record<string, unknown>> {
   const KNOWN_CORRECT = new Set([
     "Bar A",
     "3/4 is bigger",
@@ -102,10 +124,13 @@ function buildPassingSolveAnswers(userPrompt: string): Array<Record<string, unkn
       const opts = JSON.parse(m[3]) as string[];
       if (!Array.isArray(opts) || opts.length === 0) continue;
       if (tool === "order") {
-        const sorted = [...opts].sort((a, b) => parseFractionValue(a) - parseFractionValue(b));
+        const sorted = generated
+          ? generatedOrderings.find((sequence) => sequence.length === opts.length && sequence.every((item) => opts.includes(item)))
+          : [...opts].sort((a, b) => parseFractionValue(a) - parseFractionValue(b));
+        if (!sorted) continue;
         answers.push({ stepIndex: idx, orderedSequence: sorted, confidence: 0.96 });
       } else {
-        const hit = opts.find((o) => KNOWN_CORRECT.has(o)) ?? opts[0];
+        const hit = opts.find((o) => (generated ? generatedChoices : KNOWN_CORRECT).has(o)) ?? opts[0];
         answers.push({ stepIndex: idx, selectedAnswer: hit, confidence: 0.96 });
       }
     } catch {
@@ -116,13 +141,29 @@ function buildPassingSolveAnswers(userPrompt: string): Array<Record<string, unkn
 }
 
 /**
- * Intercept ONLY `/api/ai/redteam/review-call` so the real WS9 pipeline
- * (signing, caching, independence checks, stages a/b/c/d) runs end to end
- * against Postgres while using deterministic fast responses.
+ * Stub the outbound generator and reviewer while the real generation and
+ * WS9 pipelines run through their validation, signing, and Postgres caches.
  */
 function installFetchStub() {
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("/api/ai/generate")) {
+      generationCalls += 1;
+      const title = `Practice exercise ${randomUUID()}`;
+      generatedTitles.push(title);
+      const lesson = stubLessonForWireBody(JSON.parse(String(init?.body ?? "{}")));
+      rememberGeneratedAnswers(lesson.steps);
+      await beforeGeneration?.();
+      return Response.json({
+        content: JSON.stringify({ ...lesson, title }),
+        model: GENERATION_MODEL,
+        prompt_tokens: 10,
+        completion_tokens: 200,
+        quality_score: 0.95,
+        quality_gate_passed: true,
+        quality_gate_log: { gates: [] },
+      });
+    }
     if (url.includes("/api/ai/redteam/review-call")) {
       reviewerCalls += 1;
       if (reviewerDelayMs > 0) {
@@ -141,7 +182,10 @@ function installFetchStub() {
         });
       }
       const reqBody = JSON.parse(String(init?.body ?? "{}")) as { stage?: string; userPrompt?: string };
+      const titleIndex = generatedTitles.findIndex((title) => reqBody.userPrompt?.includes(title));
+      const generated = titleIndex >= 0;
       if (reqBody.stage === "independent_solve") {
+        if (generated) generatedReviewTitles.push(generatedTitles[titleIndex]!);
         if (reviewerMode === "reject") {
           return new Response(
             JSON.stringify({
@@ -162,7 +206,7 @@ function installFetchStub() {
           JSON.stringify({
             model: "claude-sonnet-4-5",
             provider: "anthropic",
-            output: { answers: buildPassingSolveAnswers(reqBody.userPrompt ?? "") },
+            output: { answers: buildPassingSolveAnswers(reqBody.userPrompt ?? "", generated) },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         );
@@ -239,7 +283,7 @@ interface SeededFamily {
   learnerToken: string;
 }
 
-async function seedFamily(): Promise<SeededFamily> {
+async function seedFamily(grade = "3"): Promise<SeededFamily> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = dbm;
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `s1260-${stamp}`, type: "B2C_FAMILY" } as any).returning();
@@ -253,7 +297,7 @@ async function seedFamily(): Promise<SeededFamily> {
     .returning();
   const [learner] = await db
     .insert(learners)
-    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Recovery Learner", gradeLevel: "3" } as any)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Recovery Learner", gradeLevel: grade } as any)
     .returning();
   await db.insert(brainStates).values({
     tenantId: t.id,
@@ -261,7 +305,7 @@ async function seedFamily(): Promise<SeededFamily> {
     masteryLevels: { math: 0.5 },
     functioningLevelProfile: { level: "STANDARD" },
     activeAccommodations: [],
-    curriculumAlignment: { grade_band: "3" },
+    curriculumAlignment: { grade_band: grade },
     approvalStatus: "approved",
     version: 1,
   } as any);
@@ -318,6 +362,76 @@ async function injectJson(
     body = res.body;
   }
   return { status: res.statusCode, body, headers: res.headers };
+}
+
+async function useGeneratedLessons(t: TestContext) {
+  const values = {
+    [LESSON_SCRIPT_MODE_ENV]: "llm_required",
+    [GENERATED_LESSONS_FLAG_ENV]: "true",
+    [GENERATED_LESSONS_KILL_ENV]: undefined,
+    AIVO_TEST_BRIDGE_ENABLED: undefined,
+    AIVO_TEST_BRIDGE_TENANTS: undefined,
+    [TEST_BRIDGE_AUTHORED_FALLBACK_ENV]: undefined,
+    AIVO_LESSON_RESERVE_REFILL: "off",
+    AIVO_UNIFIED_ENVELOPE_GATES: "true",
+    LESSON_FRESH_DEADLINE_MS: undefined,
+    AIVO_PREPARE_INTERACTIVE_BUDGET_MS: "10000",
+  };
+  for (const [key, value] of Object.entries(values)) {
+    const original = process.env[key];
+    t.after(() => {
+      if (original === undefined) delete process.env[key];
+      else process.env[key] = original;
+    });
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  t.after(() => {
+    generationCalls = 0;
+    beforeGeneration = undefined;
+    generatedTitles.length = 0;
+    generatedReviewTitles.length = 0;
+    generatedChoices.clear();
+    generatedOrderings.length = 0;
+  });
+
+  // Generation is cached across learners. Keep earlier runs of this fixture
+  // from serving a synthetic script before this test reaches its generator.
+  const scripts = dbm.generatedLessonScripts;
+  const clearCachedFixtures = () => db.delete(scripts).where(orm.and(orm.eq(scripts.model, GENERATION_MODEL), orm.eq(scripts.status, "active")));
+  await clearCachedFixtures();
+  t.after(async () => { await clearCachedFixtures(); });
+}
+
+const prepareUrl = "/api/learning/lesson-shell/prepare";
+
+function startLesson(fam: SeededFamily, key: string, intent: Record<string, unknown> = {}) {
+  return injectJson(replicaA, fam.parentToken, "POST", prepareUrl, {
+    payload: { learnerId: fam.learnerId, tutorSlug: "nova", mode: "lesson", startFresh: true, ...intent },
+    headers: { "idempotency-key": key },
+  });
+}
+
+function readPrepare(fam: SeededFamily, key: string) {
+  return injectJson(replicaB, fam.parentToken, "GET", `${prepareUrl}?learnerId=${fam.learnerId}&tutorSlug=nova`, {
+    headers: { "idempotency-key": key },
+  });
+}
+
+function learnerSessions(fam: SeededFamily) {
+  return db.select().from(dbm.lessonSessions).where(orm.eq(dbm.lessonSessions.learnerId, fam.learnerId));
+}
+
+async function waitForLateGeneration() {
+  const scripts = dbm.generatedLessonScripts;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const [cached] = await db.select({ id: scripts.id }).from(scripts).where(orm.and(
+      orm.eq(scripts.model, GENERATION_MODEL), orm.eq(scripts.status, "active"),
+    )).limit(1);
+    if (cached) return;
+    await new Promise((resolve) => setTimeout(resolve, 75));
+  }
+  assert.fail("the synthetic fresh generation never finished caching");
 }
 
 test("simultaneous starts with the same Idempotency-Key across two replicas produce ONE deliverable session and ONE completion", { skip: SKIP }, async () => {
@@ -734,5 +848,56 @@ test("intent mismatch returns 409 conflict, distinct keys create independent ses
     assert.ok(crossTenant.status === 403 || crossTenant.status === 404, `expected 403/404, got ${crossTenant.status}`);
   } finally {
     process.env.AIVO_UNIFIED_ENVELOPE_GATES = "true";
+  }
+});
+
+test("journey evidence: an empty reserve lets a slow generated lesson finish after the fresh deadline", { skip: SKIP }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await seedFamily(GENERATION_GRADE);
+  process.env.LESSON_FRESH_DEADLINE_MS = "250";
+  beforeGeneration = () => new Promise<void>((resolve) => setTimeout(resolve, 400));
+  const key = `s1282-empty-reserve-${randomUUID()}`;
+
+  const started = await startLesson(fam, key, { acceptsStatuses: ["preparing"] });
+  // The old deadline path still caches a late model result. Let that write
+  // finish before asserting so it cannot warm the next test's fresh cell.
+  if (started.body.reason === "fresh_deadline_exceeded") await waitForLateGeneration();
+  assert.equal(started.status, 200, JSON.stringify(started.body));
+  assert.equal(started.body.operationState, "ready");
+  assert.equal(started.body.lesson.title, generatedTitles[0]);
+  assert.equal(generationCalls, 1);
+  assert.deepEqual(generatedReviewTitles, generatedTitles);
+  const replayed = await readPrepare(fam, key);
+  assert.equal(replayed.body.sessionId, started.body.sessionId);
+  assert.equal(replayed.body.operationState, "ready");
+});
+
+test("journey evidence: a stocked reserve is served at the fresh deadline in fresh-first mode", { skip: SKIP, timeout: 20_000 }, async (t) => {
+  await useGeneratedLessons(t);
+  const fam = await seedFamily(GENERATION_GRADE);
+  const { driveShellReserveFill } = await import("../src/services/lesson-reserve-runner.js");
+  const filled = await driveShellReserveFill(replicaA, db, { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: "nova", trigger: "nightly" });
+  assert.ok(filled.filled > 0, JSON.stringify(filled));
+
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
+  process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+  process.env.AIVO_TEST_BRIDGE_TENANTS = fam.tenantId;
+  process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV] = "true";
+  process.env.LESSON_FRESH_DEADLINE_MS = "250";
+  const calls = generationCalls;
+  let releaseGeneration!: () => void;
+  const blocked = new Promise<void>((resolve) => { releaseGeneration = resolve; });
+  beforeGeneration = () => blocked;
+  try {
+    const started = await startLesson(fam, `s1282-stocked-reserve-${randomUUID()}`);
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    assert.equal(started.body.serveState, "reserve");
+    assert.ok(started.body.servingReceipt.reserveItemId);
+    assert.equal(generationCalls, calls + 1, "fresh generation began and was still blocked when the reserve was served");
+    const [session] = await learnerSessions(fam);
+    assert.equal(session.qualityGateResult.reserve.cause, "fresh_deadline");
+  } finally {
+    releaseGeneration();
+    if (generationCalls === calls + 1) await waitForLateGeneration();
   }
 });

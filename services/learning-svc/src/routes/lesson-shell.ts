@@ -426,8 +426,8 @@ import {
   claimShellReserve,
   fillShellReserve,
   freshGenerationHealthy,
+  hasReadyShellReserve,
   lessonFreshDeadlineMs,
-  readyReserveCount,
   readyTutorsFor,
   recordFreshOutcome,
   releaseReserveClaim,
@@ -502,6 +502,7 @@ import {
   selectCertifiedVariant,
 } from "../services/content-variant-gate.js";
 import { resolveGradeTargets } from "../services/grade-target.js";
+import { generateLessonContent } from "../services/content-generator.js";
 import {
   classifyAccessPlan,
   dbScriptStore,
@@ -510,6 +511,7 @@ import {
   resolveCertifiedTemplate,
   resolveLeveledTemplate,
   storedGenerationServing,
+  type LeveledCell,
   type LessonGenerationFailureReason,
   type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
@@ -3047,6 +3049,55 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       return { claim, replayed: null };
     };
+    const generateFreshShellLesson = (cell: LeveledCell) =>
+      resolveLeveledTemplate(dbScriptStore(db), cell, learningRouteLog.logger, (params) =>
+        generateLessonContent({ ...params, signal: prepareDeadlineCtrl.signal }),
+      );
+
+    const resolveShellCandidate = async (ctx: ShellReserveContext, useReserve: boolean) => {
+      if (useReserve && generatedOnly) {
+        const first = await claimReserveLesson(ctx);
+        if (first.replayed) return { generated: null, claim: first.claim, replayed: first.replayed };
+        if (first.claim) {
+          reserveFirst = true;
+          return { generated: null, claim: first.claim, replayed: null };
+        }
+      }
+
+      // A short timer is useful only with a matching, claimable fallback.
+      // If it is taken while fresh generation runs, keep waiting for the
+      // same generation within the existing prepare deadline.
+      const raceReserve = useReserve && !generatedOnly &&
+        await hasReadyShellReserve(db, ctx).catch(() => false);
+      const work = generateFreshShellLesson(ctx.cell);
+      if (raceReserve) {
+        const raced = await withFreshDeadline(work, lessonFreshDeadlineMs());
+        if (raced.timedOut) {
+          const after = await claimReserveLesson(ctx);
+          if (after.claim) {
+            freshDeadlineMissed = true;
+            void raced.late.then((late) => {
+              recordFreshOutcome(tutorSlug, late.outcome === "generated");
+              learningRouteLog.logger.info(
+                { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
+                "a fresh generation answered after the reserve was claimed; kept as a cached artifact",
+              );
+            });
+            return { generated: null, claim: after.claim, replayed: after.replayed };
+          }
+        }
+      }
+      const generated = await work;
+      if (useReserve) {
+        recordFreshOutcome(tutorSlug, generated.outcome === "generated");
+        if (generated.outcome === "failed" && !prepareDeadlineCtrl.signal.aborted) {
+          const after = await claimReserveLesson(ctx);
+          return { generated, claim: after.claim, replayed: after.replayed };
+        }
+      }
+      return { generated, claim: null, replayed: null };
+    };
+
     // Run each candidate through this same prepare composition, ending at
     // the gate. Re-resolve the plan and require the original match so a fill
     // cannot approve an old candidate under a concurrently changed plan.
@@ -4898,48 +4949,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               return reply.send(await reserveFillAnswer(emptyReserveCtx, { planned: true, certified: Boolean(certifiedEmpty) }));
             }
             let generatedEmpty: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
-            // Stored first where lessons are generated-only (see the main path).
-            if (!reserveReview && !certifiedEmpty && emptyUsesReserve && !gateFallback && generatedOnly) {
-              const first = await claimReserveLesson(emptyReserveCtx);
-              if (first.replayed) return first.replayed;
-              reserveClaim = first.claim;
-              reserveFirst = reserveClaim !== null;
-            }
-            // Otherwise the fresh deadline applies only when a reserve lesson is
-            // ready to take over; with none, this path waits for the generation.
-            const emptyReserveReady =
-              !reserveReview && !reserveClaim && !certifiedEmpty && emptyUsesReserve && !gateFallback
-                ? (await readyReserveCount(db, { tenantId, learnerId, tutorSlug }).catch(() => 0)) > 0
-                : false;
             if (reserveReview) {
               if (!reserveReviewMatches(emptyReserveCtx)) return;
               generatedEmpty = reserveReview.candidate;
-            } else if (reserveClaim) {
-              // Served from the store: no fresh generation for this start.
-            } else if (emptyReserveReady) {
-              const deadlineMs = lessonFreshDeadlineMs();
-              const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger), deadlineMs);
-              if (raced.timedOut) {
-                freshDeadlineMissed = true;
-                void raced.late.then((late) => {
-                  recordFreshOutcome(tutorSlug, late.outcome === "generated");
-                  learningRouteLog.logger.info(
-                    { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
-                    "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
-                  );
-                });
-                generatedEmpty = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
-              } else {
-                generatedEmpty = raced.value;
-                recordFreshOutcome(tutorSlug, generatedEmpty.outcome === "generated");
-              }
-              if (generatedEmpty.outcome === "failed") {
-                const after = await claimReserveLesson(emptyReserveCtx);
-                if (after.replayed) return after.replayed;
-                reserveClaim = after.claim;
-              }
             } else if (!certifiedEmpty) {
-              generatedEmpty = await resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger);
+              const result = await resolveShellCandidate(emptyReserveCtx, emptyUsesReserve && !gateFallback);
+              if (result.replayed) return result.replayed;
+              reserveClaim = result.claim;
+              generatedEmpty = result.generated;
             }
             // After a generated serve or a claim, top the reserve back up (background).
             if (!reserveReview && !certifiedEmpty && emptyUsesReserve && !gateFallback) {
@@ -4986,7 +5003,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                     itemId: reserveClaim.item.id,
                     planDay: reserveClaim.item.planDay,
                     cause: reserveCause(),
-                    freshReason: generatedEmpty && generatedEmpty.outcome === "failed" ? generatedEmpty.reason : null,
+                    freshReason: freshDeadlineMissed ? "fresh_deadline_exceeded" : generatedEmpty?.outcome === "failed" ? generatedEmpty.reason : null,
                   },
                 }),
                 safetyGateResult: reserveClaim.item.safetyGateResult,
@@ -5230,58 +5247,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));
         }
-        // Generated-lesson reserve: under llm_required the fresh generation has
-        // a deadline (LESSON_FRESH_DEADLINE_MS). A late result keeps running and
-        // is cached by the resolver as an artifact; it is never swapped into a
-        // session opened from the reserve.
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
         const usesDeadlineAndReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
-        // Owner direction 2026-12-03: where lessons are generated-only, a
-        // lesson stored ahead for this learner, plan and profile is served
-        // FIRST, so a start never waits on the network or the model. The
-        // model's work goes into refilling the store in the background; a
-        // fresh generation runs only when nothing is stored.
-        if (!reserveReview && generatedOnly && usesDeadlineAndReserve && mode === "lesson" && !gateFallback && !certified) {
-          const first = await claimReserveLesson(reserveCtx);
-          if (first.replayed) return first.replayed;
-          reserveClaim = first.claim;
-          reserveFirst = reserveClaim !== null;
-        }
         if (reserveReview) {
           if (!reserveReviewMatches(reserveCtx)) return;
           generated = reserveReview.candidate;
-        } else if (!reserveClaim && !((scriptMode === "llm_preferred" && authoredBound) || certified)) {
+        } else if (!((scriptMode === "llm_preferred" && authoredBound) || certified)) {
           if (gateFallback) {
-            // Second pass: the generated lesson for this request was refused
-            // by the served-lesson gate. Nothing is generated or claimed again.
+            // The existing authored-fallback pass does not produce or claim a script.
             generated = { outcome: "failed", reason: "served_gate_rejected", detail: gateFallback.detail };
-          } else if (usesDeadlineAndReserve && mode === "lesson") {
-            const deadlineMs = lessonFreshDeadlineMs();
-            const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
-            if (raced.timedOut) {
-              freshDeadlineMissed = true;
-              void raced.late.then((late) => {
-                recordFreshOutcome(tutorSlug, late.outcome === "generated");
-                learningRouteLog.logger.info(
-                  { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
-                  "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
-                );
-              });
-              generated = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
-            } else {
-              generated = raced.value;
-              recordFreshOutcome(tutorSlug, generated.outcome === "generated");
-            }
           } else {
-            generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
+            const result = await resolveShellCandidate(reserveCtx, usesDeadlineAndReserve);
+            if (result.replayed) return result.replayed;
+            reserveClaim = result.claim;
+            generated = result.generated;
           }
-        }
-        if (!reserveClaim && generated && generated.outcome === "failed" && usesDeadlineAndReserve && !gateFallback) {
-          // A fresh lesson could not be produced in time: claim a reserve
-          // lesson made ahead for exactly this plan and profile (one winner).
-          const after = await claimReserveLesson(reserveCtx);
-          if (after.replayed) return after.replayed;
-          reserveClaim = after.claim;
         }
         if (usesDeadlineAndReserve && !reserveReview && !reserveFillRequest && !certified) {
           reserveRefill = {
@@ -5381,7 +5361,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               groundingReceipt: reserveClaim.item.groundingReceipt,
               servingReceipt: reserveClaim.servingReceipt,
               activityPlan: reserveClaim.item.activityPlan,
-              reserve: { itemId: reserveClaim.item.id, planDay: reserveClaim.item.planDay, cause: reserveCause(), freshReason: generated && generated.outcome === "failed" ? generated.reason : null },
+              reserve: { itemId: reserveClaim.item.id, planDay: reserveClaim.item.planDay, cause: reserveCause(), freshReason: freshDeadlineMissed ? "fresh_deadline_exceeded" : generated?.outcome === "failed" ? generated.reason : null },
             }),
             safetyGateResult: reserveClaim.item.safetyGateResult,
             fallbackReason: null,

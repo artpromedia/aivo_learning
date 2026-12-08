@@ -629,27 +629,15 @@ test("[stub generation] empty reserve → today's 503 lesson_generation_unavaila
   assert.equal(none.body.readyTutors, undefined);
 });
 
-test("[stub generation] a refusal with nothing stored queues the refill: the fresh deadline passes on an empty reserve → 503, the store fills for this start, and the next start is served from it", { skip: SKIP, timeout: 60_000 }, async (t) => {
-  // Staging deploy 48066157810: learner.alpha + nova answered 503
-  // fresh_deadline_exceeded on every start. Nothing stored matched, the fresh
-  // generation outran LESSON_FRESH_DEADLINE_MS, and the refusal returned before
-  // the refill, so no start ever filled the store it was refused for.
+test("[stub generation] a provider refusal with nothing stored queues a refill for the next start", { skip: SKIP, timeout: 60_000 }, async () => {
   const fam = await seedLearner();
   assert.equal((await items(fam)).length, 0);
-  process.env.LESSON_FRESH_DEADLINE_MS = "250";
   process.env.AIVO_LESSON_RESERVE_REFILL = "on";
-  let releaseGeneration!: () => void;
-  generationHold = new Promise<void>((resolve) => { releaseGeneration = resolve; });
-  t.after(() => {
-    releaseGeneration();
-    generationHold = undefined;
-  });
+  failNext = 1;
   const refused = await start(fam);
   assert.equal(refused.status, 503, refused.raw.slice(0, 500));
-  assert.deepEqual([refused.body.code, refused.body.reason, refused.body.retryable], ["lesson_generation_unavailable", "fresh_deadline_exceeded", true]);
+  assert.deepEqual([refused.body.code, refused.body.retryable], ["lesson_generation_unavailable", true]);
   assert.equal(await sessionCount(h, fam.learnerId), 0, "a refusal opens no session");
-  releaseGeneration();
-  generationHold = undefined;
   await reserve.reserveIdle();
   const ready = (await items(fam)).filter((x) => x.state === "ready");
   assert.equal(ready.length, reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, "the refusal filled this objective's share of the store");
