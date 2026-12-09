@@ -46,7 +46,8 @@ import {
   type RedteamReviewerModelClient,
   type ReviewerCurriculumContext,
 } from "./redteam-review-agent.js";
-import { conceptFamiliesIn } from "./objective-alignment-gate.js";
+import { objectiveDriftOf } from "./objective-alignment-gate.js";
+export { objectiveDriftOf } from "./objective-alignment-gate.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 import { learningRouteLog } from "../lib/route-log.js";
@@ -858,7 +859,14 @@ export function servedObjectiveContextOf(
   served: { skillCode: string; graphSkillIds?: readonly string[] | null },
 ): ServedObjectiveContext | null {
   if (!contract) return null;
-  const match = contract.sequence.objectives.find((o) => {
+  // Contract sequences teach bridges first. Selection and conformance,
+  // however, bind a validated target before any matching bridge alias.
+  // A graph ID and a display/standard code can legitimately match both.
+  const target = contract.curriculum.targetStatus === "validated" ? contract.skills.targetSkill : null;
+  const boundTarget = target && (graphSkillIdsMatchSkill(served.graphSkillIds, target) || skillCodeMatchesSkill(served.skillCode, target))
+    ? contract.sequence.objectives.find((o) => o.kind === "target" && o.skillId === target.id)
+    : null;
+  const match = boundTarget ?? contract.sequence.objectives.find((o) => {
     if (!o.skillId) return false;
     const ref = { id: o.skillId, title: o.text, gradeBand: o.gradeBand ?? "", standardCode: o.standardCode };
     return graphSkillIdsMatchSkill(served.graphSkillIds, ref) || skillCodeMatchesSkill(served.skillCode, ref);
@@ -880,19 +888,6 @@ export function servedObjectiveContextOf(
       teacherMethodLines,
     },
   };
-}
-
-/**
- * Audit V1: the generated lesson names an objective in a different concept
- * family from the contract objective. Lexical and deliberately narrow (the
- * objective-alignment gate's strong markers): true only when both sides name
- * a recognised family and they share none. Anything it cannot read is not
- * drift.
- */
-export function objectiveDriftOf(lessonObjective: string, contractObjective: string): boolean {
-  const wanted = conceptFamiliesIn(contractObjective);
-  const named = conceptFamiliesIn(lessonObjective);
-  return wanted.length > 0 && named.length > 0 && !named.some((family) => wanted.includes(family));
 }
 
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
