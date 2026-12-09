@@ -34,7 +34,7 @@ import {
   scheduleMeasuredShellGate,
   servedObjectiveContextOf,
 } from "../src/services/served-lesson-gate.js";
-import { classifyServedGateFailure } from "../src/services/lesson-gate-refusal.js";
+import { buildLessonGateRefusal, classifyServedGateFailure } from "../src/services/lesson-gate-refusal.js";
 
 process.env.AIVO_REDTEAM_VERDICT_SECRET ??= "lesson-journey-gate-test-secret";
 
@@ -247,6 +247,16 @@ test("V1: a generated lesson whose objective names another concept is refused as
   assert.equal(drifted.ok, false);
   assert.ok(!drifted.ok && drifted.failedGates.includes(OBJECTIVE_DRIFT_REASON), JSON.stringify(!drifted.ok && drifted.failedGates));
   assert.equal(drifted.telemetry?.objectiveDrift, true);
+  assert.deepEqual(drifted.telemetry?.objectiveDriftFamilies, ["wanted:ratios", "named:fractions"]);
+  const body = buildLessonGateRefusal({
+    failedGates: !drifted.ok ? drifted.failedGates : [],
+    telemetry: drifted.telemetry ?? null,
+    requestId: "req-1",
+    contentSource: "generated",
+    scriptRetired: true,
+    fallbacksTried: [],
+  });
+  assert.deepEqual(body.objectiveDriftFamilies, ["wanted:ratios", "named:fractions"], "the refusal names the families, never the texts");
   const refusal = classifyServedGateFailure({ failedGates: !drifted.ok ? drifted.failedGates : [], telemetry: drifted.telemetry ?? null });
   assert.equal(refusal.contentRejected, true, "a drifted script is content-rejected, so it is retired");
 

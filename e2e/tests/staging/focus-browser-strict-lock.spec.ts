@@ -172,6 +172,8 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   const source = safeCode(envelope?.verdictSource);
   if (outcome || source) parts.push(`verdict=${outcome ?? "none"}(${source ?? "unknown"})`);
   if (reasons.length > 0) parts.push(`reasons=${reasons.join(",")}`);
+  const drift = safeCodes((envelope as { objectiveDriftFamilies?: unknown } | null)?.objectiveDriftFamilies);
+  if (drift.length > 0) parts.push(`drift=${drift.join(",")}`);
   return parts.join(" ");
 }
 

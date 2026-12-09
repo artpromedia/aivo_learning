@@ -1430,6 +1430,11 @@ export interface LessonGateRefusal {
   scriptRetired?: boolean;
   /** Other content tried under the same gate before refusing, e.g. `["authored"]`. */
   fallbacksTried?: string[];
+  /**
+   * On an `objective_drift` refusal: the concept families that disagreed, as codes
+   * (`wanted:<family>` from the contract objective, `named:<family>` from the lesson's).
+   */
+  objectiveDriftFamilies?: string[];
   /** Subjects the learner can start now (max 3). */
   readyTutors?: ReadyTutorOffer[];
   /** Present on a refusal stored for, or replayed from, a durable prepare operation. */

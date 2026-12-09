@@ -36,7 +36,7 @@ export interface ServedGateFailureInput {
   failedGates: readonly string[];
   telemetry:
     | (Pick<ServedLessonGateTelemetry, "verdictOutcome" | "verdictSource" | "verdictFailureReasons" | "verdictId" | "lessonDigest"> &
-        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode">>)
+        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode" | "objectiveDriftFamilies">>)
     | null;
 }
 
@@ -137,6 +137,9 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
     contentSource: input.contentSource,
     scriptRetired: input.scriptRetired,
     fallbacksTried: [...input.fallbacksTried],
+    ...(input.telemetry?.objectiveDriftFamilies?.length
+      ? { objectiveDriftFamilies: safeCodes(input.telemetry.objectiveDriftFamilies) }
+      : {}),
     ...(input.readyTutors?.length ? { readyTutors: input.readyTutors.slice(0, 3) } : {}),
   };
 }

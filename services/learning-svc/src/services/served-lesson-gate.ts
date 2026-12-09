@@ -547,6 +547,13 @@ export interface ServedLessonGateTelemetry {
    * recognised concept on either side). Optional: older readers ignore it.
    */
   objectiveDrift?: boolean | null;
+  /**
+   * On drift only: the concept families each side named, as codes
+   * (`wanted:<family>` from the contract objective, `named:<family>` from the
+   * lesson's own objective). Staging run 1284 refused two candidates for
+   * drift with nothing to say which concepts disagreed.
+   */
+  objectiveDriftFamilies?: string[];
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -895,6 +902,15 @@ export function objectiveDriftOf(lessonObjective: string, contractObjective: str
   return wanted.length > 0 && named.length > 0 && !named.some((family) => wanted.includes(family));
 }
 
+/** The families behind a drift finding, as codes; empty when there is no drift. */
+export function objectiveDriftFamiliesOf(lessonObjective: string, contractObjective: string): string[] {
+  if (!objectiveDriftOf(lessonObjective, contractObjective)) return [];
+  return [
+    ...conceptFamiliesIn(contractObjective).map((family) => `wanted:${family}`),
+    ...conceptFamiliesIn(lessonObjective).map((family) => `named:${family}`),
+  ].slice(0, 8);
+}
+
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
   const startedAt = Date.now();
   let lessonDigest: string | null = null;
@@ -908,6 +924,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   // objective is the author's, and the conformance check owns its skill.
   const objectiveDrift: boolean | null =
     input.objectiveContext && input.contentModel ? objectiveDriftOf(input.lesson.objective, input.objectiveContext.objectiveText) : null;
+  const objectiveDriftFamilies =
+    objectiveDrift === true && input.objectiveContext
+      ? objectiveDriftFamiliesOf(input.lesson.objective, input.objectiveContext.objectiveText)
+      : [];
   const buildTelemetry = (): ServedLessonGateTelemetry => ({
     lessonDigest,
     verdictSource,
@@ -916,6 +936,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictId,
     reviewErrorCode,
     objectiveDrift,
+    ...(objectiveDriftFamilies.length > 0 ? { objectiveDriftFamilies } : {}),
     durationMs: Date.now() - startedAt,
     stageTimingsMs,
   });
