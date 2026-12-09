@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
+import { canWithdrawLearnerRequest } from "@/lib/api/learner-deletion";
 import { useLearnerDeletion } from "@/lib/api/useLearnerDeletion";
 
 export function LearnerDeletionSection() {
@@ -40,7 +41,7 @@ export function LearnerDeletionSection() {
           {reason && <p>{t(reason)}</p>}
           {row.status === "pending" && <>
             <p>{t("eligible", { date: new Date(row.eligibleAt).toLocaleDateString(locale) })}</p>
-            <Button variant="secondary" disabled={busy} onClick={() => void submit(row.learnerId)}>{t("withdraw")}</Button>
+            <Button variant="secondary" disabled={busy || !canWithdrawLearnerRequest(row)} onClick={() => void submit(row.learnerId)}>{t("withdraw")}</Button>
           </>}
           {row.receipt && <p>{t("receipt", { id: row.receipt })}</p>}
         </li>; })}

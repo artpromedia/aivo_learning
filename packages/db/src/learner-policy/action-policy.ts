@@ -316,6 +316,17 @@ async function loadLegacyLinkGrants(
 const TEACHER_RELATIONSHIPS: readonly RelationshipKind[] = ["parent_invited_teacher", "district_teacher"];
 const LIVE_GRANT_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
 
+// A scheduled caregiver assignment supersedes a stale collaboration link,
+// but cannot supply permissions until the coverage window opens.
+function scheduledCaregiver(
+  g: { relationship: string; status: string; effectiveAt: Date },
+  now: Date,
+): boolean {
+  return g.relationship === "caregiver" &&
+    (g.status === "ACCEPTED" || g.status === "SUSPENDED") &&
+    g.effectiveAt.getTime() > now.getTime();
+}
+
 /**
  * Teacher relationship decision (audit A01 / C01 fix round 1, F1).
  *
@@ -643,7 +654,7 @@ export async function resolveLearnerActionAccess(
     const isTimeExpired = (g: { expiresAt: Date | null }) =>
       g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
     const grantRows = allGrantRows.filter(
-      (g) => LIVE_STATUSES.includes(g.status) && !isTimeExpired(g),
+      (g) => LIVE_STATUSES.includes(g.status) && !isTimeExpired(g) && !scheduledCaregiver(g, now),
     );
     const revokedRelationships = new Set<RelationshipKind>(
       allGrantRows
@@ -695,6 +706,7 @@ export async function resolveLearnerActionAccess(
     //     has ENDED (revoked/expired tombstone) is covered too: the stale
     //     legacy link cannot re-supply permissions the parent took away.
     const coveredRelationships = new Set(active.map((g) => g.relationship));
+    if (allGrantRows.some((g) => scheduledCaregiver(g, now))) coveredRelationships.add("caregiver");
     for (const r of revokedRelationships) coveredRelationships.add(r);
     for (const r of expiredRelationships) coveredRelationships.add(r);
     const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
@@ -847,7 +859,9 @@ export async function resolveEffectivePermissions(
           eq(learnerAccessGrants.learnerId, learnerId),
         ),
       );
-    const rows = allRows.filter((r) => ["ACCEPTED", "SUSPENDED"].includes(r.status) && !isTimeExpired(r));
+    const rows = allRows.filter(
+      (r) => ["ACCEPTED", "SUSPENDED"].includes(r.status) && !isTimeExpired(r) && !scheduledCaregiver(r, now),
+    );
     const endedRelationships = new Set<RelationshipKind>(
       allRows
         .filter(
@@ -897,6 +911,7 @@ export async function resolveEffectivePermissions(
     // relationship, and an ended (revoked/expired) canonical relationship
     // suppresses its legacy fallback entirely (B11).
     const covered = new Set(grants.map((g) => g.relationship));
+    if (allRows.some((g) => scheduledCaregiver(g, now))) covered.add("caregiver");
     for (const r of endedRelationships) covered.add(r);
     const legacy = await loadLegacyLinkGrants(tx, user.sub, learnerId);
     for (const link of legacy) {
@@ -1021,7 +1036,9 @@ async function loadGrantEntries(
     );
   const isTimeExpired = (g: { expiresAt: Date | null }) =>
     g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
-  const live = allGrantRows.filter((g) => LIVE_GRANT_STATUSES.includes(g.status) && !isTimeExpired(g));
+  const live = allGrantRows.filter(
+    (g) => LIVE_GRANT_STATUSES.includes(g.status) && !isTimeExpired(g) && !scheduledCaregiver(g, now),
+  );
   const ended = allGrantRows.filter(
     (g) => g.status === "REVOKED" || g.status === "EXPIRED" || (LIVE_GRANT_STATUSES.includes(g.status) && isTimeExpired(g)),
   );
@@ -1043,8 +1060,11 @@ async function loadGrantEntries(
     list.push(entry);
     out.set(entry.learnerId, list);
   };
-  // Covered (learner, relationship) pairs: live canonical rows AND tombstones.
+  // Cover live, scheduled and ended canonical relationships before falling back.
   const covered = new Set<string>();
+  for (const g of allGrantRows) {
+    if (scheduledCaregiver(g, now)) covered.add(`${g.learnerId}:${g.relationship}`);
+  }
   for (const g of live) {
     covered.add(`${g.learnerId}:${g.relationship}`);
     push({

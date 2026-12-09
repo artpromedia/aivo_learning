@@ -27,3 +27,9 @@ export function detectClientCapabilities(): ClientCapabilities {
   }
   return caps;
 }
+
+/** Only lesson preparation negotiates generated workspaces. Reconciliation
+ * uses the existing device capabilities and does not choose a new activity. */
+export function prepareClientCapabilities(overrides?: Partial<ClientCapabilities>) {
+  return { ...detectClientCapabilities(), generated_actions: true, ...overrides };
+}

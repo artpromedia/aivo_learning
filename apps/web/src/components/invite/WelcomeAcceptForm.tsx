@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Lock, Shield } from "lucide-react";
 import { acceptInviteWithPassword } from "@/lib/auth/actions";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { InviteUnavailable } from "./InviteUnavailable";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -52,6 +53,11 @@ export function WelcomeAcceptForm({
   const [password, setPassword] = React.useState("");
   const [confirmation, setConfirmation] = React.useState("");
   const where = schoolName || orgName;
+
+  // Password activation forwards identity's machine-readable error unchanged.
+  if (state?.error === "verified_invitation_required") {
+    return <InviteUnavailable reason="sign_in_required" token={token} />;
+  }
 
   return (
     <div className="aivo-access aivo-access-stage">

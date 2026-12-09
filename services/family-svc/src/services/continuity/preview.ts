@@ -165,7 +165,7 @@ export function computePreview(input: PreviewInput): ContinuityPreview {
         }
       }
       const affiliationItem = destTenantId === learner.tenantId ? "affiliation" : "external_school";
-      if (!(process.env.IDENTITY_SVC_URL || "").trim()) {
+      if (input.transition.destinationSchoolId && !(process.env.IDENTITY_SVC_URL || "").trim()) {
         p.unavailable.push(affiliationItem);
         p.reasons[affiliationItem] = AFFILIATION_UNAVAILABLE_REASON;
       }

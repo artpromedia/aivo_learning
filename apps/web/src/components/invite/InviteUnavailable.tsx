@@ -44,6 +44,7 @@ const TITLE_KEY: Record<InviteReason, string> = {
   offline: "offlineTitle",
   server_error: "serverErrorTitle",
   verification_required: "verificationTitle",
+  sign_in_required: "signInTitle",
   wrong_account: "wrongAccountTitle",
   seat_limit: "seatLimitTitle",
 };
@@ -60,11 +61,42 @@ const BODY_KEY: Record<InviteReason, string> = {
   offline: "offlineBody",
   server_error: "serverErrorBody",
   verification_required: "verificationBody",
+  sign_in_required: "signInBody",
   wrong_account: "wrongAccountBody",
   seat_limit: "seatLimitBody",
 };
 
 type RequestPhase = "idle" | "requesting" | "sent" | "failed";
+
+/** Resume only this invitation. Keep credentials out of link attributes and prefetches. */
+export function InviteSignInButton({ token, inviteId }: { token?: string | null; inviteId?: string | null }) {
+  const router = useRouter();
+  const t = useTranslations("mobile.pages.inviteGate");
+  const signIn = () => {
+    const query = new URLSearchParams();
+    if (token) {
+      query.set("token", token);
+      const current = new URLSearchParams(window.location.search);
+      if (current.get("token") === token) {
+        const revision = current.get("revision");
+        if (revision) query.set("revision", revision);
+        if (current.get("review") === "recipient") query.set("review", "recipient");
+      }
+    } else if (inviteId) query.set("invite", inviteId);
+    const target = query.size ? `/accept-invite?${query}` : "/accept-invite";
+    router.push(`/signin?returnTo=${encodeURIComponent(target)}`);
+  };
+  return (
+    <button
+      type="button"
+      onClick={signIn}
+      data-testid="invite-sign-in-required"
+      className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center px-4 py-3"
+    >
+      {t("signInCta")}
+    </button>
+  );
+}
 
 export function InviteUnavailable({
   reason,
@@ -76,7 +108,7 @@ export function InviteUnavailable({
   /** The V2 route already provides an AuthCard and the full-height access shell. */
   embedded?: boolean;
   reason: InviteReason;
-  /** The invite token from the deep link — needed to request a replacement.
+  /** The deep-link token for an explicit sign-in or replacement request.
    *  Never rendered, never placed in a data-* attribute. */
   token?: string | null;
 }) {
@@ -159,12 +191,16 @@ export function InviteUnavailable({
           </button>
         )}
 
-        <Link
-          href={district ? "/signin?returnTo=%2Fadmin%2Fdistrict%2Flaunch%2Fda2" : "/signin"}
-          className="aivo-access-back mt-4 inline-flex min-h-11 items-center justify-center font-bold text-primary"
-        >
-          {t("returnToSignIn")}
-        </Link>
+        {reason === "sign_in_required" && !district ? (
+          <InviteSignInButton token={token} />
+        ) : (
+          <Link
+            href={district ? "/signin?returnTo=%2Fadmin%2Fdistrict%2Flaunch%2Fda2" : "/signin"}
+            className="aivo-access-back mt-4 inline-flex min-h-11 items-center justify-center font-bold text-primary"
+          >
+            {t("returnToSignIn")}
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -5,9 +5,9 @@
  * movement and a client can send any number, so the scorer records it as
  * participation: accepted, always advancing, zero mastery, zero stars — for a
  * full count, a partial count, no count, an inflated count, in every scoring
- * mode and for every stored lesson shape. The knowledge and decision
- * questions of the same lesson keep the normal ladder, and the speech
- * contract of the other gentle tutors is pinned here exactly as it was.
+ * mode and for every stored lesson shape. Correct knowledge responses keep
+ * their credit. A valid miss in a gentle shell advances as a try, without
+ * mastery, stars or a negative prompt.
  *
  * The route-level regression (the real answer handler on the grade 3–5
  * marching template) is
@@ -125,13 +125,20 @@ describe("C7: the grade 3–5 marching template's movement rounds", () => {
 });
 
 describe("C7: the knowledge and decision questions of the same lesson still score", () => {
-  it("the form check, the show-what-you-know check and the exit ticket keep the full ladder", () => {
+  it("Vigor scores the correct choice and records a valid miss as tried, including on a resumed retry", () => {
     for (const [id, delta] of [["vm4", 10], ["vm8", 14], ["vm10", 6]] as const) {
       const step = stepOf(id);
       expect(score(step, correctAnswerFor(step)), id).toMatchObject({ result: "correct", masteryDelta: delta, starsDelta: 1, advance: true });
       const wrongIndex = step.choices!.findIndex((c) => !c.correct);
-      expect(score(step, { choiceIndex: wrongIndex }), id).toMatchObject({ result: "incorrect", masteryDelta: 0, starsDelta: 0, advance: false });
-      expect(score(step, { choiceIndex: wrongIndex }, VIGOR, { priorAttempts: 1, hintsUsed: 1 }), id).toMatchObject({ result: "support", advance: true });
+      expect(wrongIndex).toBeGreaterThanOrEqual(0);
+      for (const priorAttempts of [0, 1]) {
+        expect(score(step, { choiceIndex: wrongIndex }, VIGOR, { priorAttempts, hintsUsed: priorAttempts }), id).toEqual({
+          result: "accepted", advance: true, masteryDelta: 0, starsDelta: 0,
+          revealHint: null, revealAnotherWay: null, feedback: "Thanks for trying.",
+          scoringVersion: "response-validity/v1",
+          responseInterpretation: { version: "gentle-attempt/v1", status: "unscored", reason: "tried" },
+        });
+      }
     }
   });
 
@@ -252,7 +259,7 @@ describe("C7: every stored lesson shape of a movement counter", () => {
   });
 });
 
-describe("C7: the speech contract of the other gentle tutors is unchanged", () => {
+describe("C7: speech participation and scored responses in gentle tutors", () => {
   const speak: Step = { id: "sp1", stage: "guided", kind: "speak", prompt: "Say sun", micSeed: "sun", hints: ["Stretch the sound."], feedbackRight: "Lovely sound!", masteryDelta: 12 };
 
   for (const slug of ["echo", "harmony", "forge"] as const) {
@@ -294,7 +301,7 @@ describe("C7: the speech contract of the other gentle tutors is unchanged", () =
       });
     });
 
-    it(`${slug}: a scene-scored speak response keeps half-weight mastery, a star and no verdict`, () => {
+    it(`${slug}: correct scene speech keeps half credit and a valid miss advances without credit`, () => {
       const shell = getTutorShell(slug)!;
       const scene = { answer: { kind: "count", target: 3 } } as NonNullable<Step["scene"]>;
       const scored: Step = { ...speak, scene };
@@ -311,14 +318,18 @@ describe("C7: the speech contract of the other gentle tutors is unchanged", () =
       });
       expect(score(scored, { sceneResponse: { value: 2 } }, shell)).toEqual({
         result: "accepted",
-        masteryDelta: 6,
-        starsDelta: 1,
+        masteryDelta: 0,
+        starsDelta: 0,
         revealHint: null,
         revealAnotherWay: null,
         advance: true,
-        feedback: "I heard a great try — let's say it together once more. 💗",
+        feedback: "Thanks for trying.",
         scoringVersion: "response-validity/v1",
-        responseInterpretation: expect.objectContaining({ version: "numeric-interpretation/v1", status: "valid" }),
+        responseInterpretation: { version: "gentle-attempt/v1", status: "unscored", reason: "tried" },
+      });
+      expect(score(scored, { sceneResponse: { value: "unreadable" } }, shell)).toMatchObject({
+        advance: false, masteryDelta: 0, starsDelta: 0,
+        responseInterpretation: { version: "numeric-interpretation/v1" },
       });
     });
   }

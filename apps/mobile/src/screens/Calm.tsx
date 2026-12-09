@@ -945,14 +945,14 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
   React.useEffect(() => {
     let live = true;
     const sync = () => {
-      if (live) setPending(pendingAdultNotifies().length);
+      if (live) setPending(pendingAdultNotifies(learnerId).length);
     };
     sync();
-    void flushAdultNotifyQueue().then(sync).catch(sync);
+    void flushAdultNotifyQueue(learnerId).then(sync).catch(sync);
     return () => {
       live = false;
     };
-  }, []);
+  }, [learnerId]);
 
   const send = React.useCallback(async () => {
     if (sendingRef.current) return;

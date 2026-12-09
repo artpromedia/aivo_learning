@@ -84,3 +84,26 @@ test("legacy templates are untouched", async () => {
   const legacy = getTemplateById("nova.comparing-fractions.v1")!;
   assert.equal(await realizeTeachingForLearner({ ...base, template: legacy, learnerId: "l" }), null);
 });
+
+test("a teen on foundational content gets the teen train art, including neutral fallback and cache replay", async () => {
+  const dateOfBirth = new Date(Date.UTC(new Date().getUTCFullYear() - 15, 0, 1));
+  const input = { ...base, learnerId: "learner-older", dateOfBirth };
+  setTeachingInterestResolverForTests(async (request) => {
+    assert.equal("dateOfBirth" in request, false);
+    return { slug: "trains", source: "profile" };
+  });
+  const teen = await realizeTeachingForLearner(input);
+  const child = await realizeTeachingForLearner({ ...input, dateOfBirth: new Date(Date.UTC(new Date().getUTCFullYear() - 10, 0, 1)) });
+  const replay = await realizeTeachingForLearner(input);
+  assert.equal(teen!.receipt.register, "teen");
+  assert.equal(teen!.receipt.contextId, "trains.rail-logistics");
+  assert.equal(child!.receipt.contextId, "trains.cargo-panel");
+  assert.notEqual(teen!.receipt.cacheKey, child!.receipt.cacheKey);
+  assert.deepEqual(replay!.template.lesson, teen!.template.lesson);
+  assert.equal(JSON.stringify(teen!.receipt).includes(dateOfBirth.toISOString()), false);
+  setTeachingInterestResolverForTests(async () => null);
+  const neutral = await realizeTeachingForLearner(input);
+  assert.equal(neutral!.receipt.register, "teen");
+  assert.equal(neutral!.receipt.contextId, "neutral.bar");
+  assert.equal(neutral!.template.lesson.teaching!.targetSkillId, teen!.template.lesson.teaching!.targetSkillId);
+});

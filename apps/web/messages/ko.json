@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "받은 편지함을 확인하세요",
-      "checkInboxBody": "이메일로 인증 링크를 보냈습니다. 링크를 클릭하여 계정 설정을 완료하세요.",
-      "checkInboxBodyWith": "{email}(으)로 인증 링크를 보냈습니다. 링크를 클릭하여 계정 설정을 완료하세요.",
+      "checkInboxBody": "받은 편지함에서 인증 링크를 확인하세요. 이미 계정이 있다면 로그인하세요.",
+      "checkInboxBodyWith": "{email}의 받은 편지함에서 인증 링크를 확인하세요. 이미 계정이 있다면 로그인하세요.",
       "resend": "이메일 다시 보내기",
-      "resent": "이메일을 보냈습니다 — 받은 편지함을 확인하세요",
+      "resent": "요청을 받았습니다. 받은 편지함을 확인하세요.",
       "resendFailed": "이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "verifyingTitle": "인증하는 중…",
       "verifyingBody": "잠시만 기다려 주세요 — 이메일을 확인하고 있습니다.",
@@ -23712,7 +23712,7 @@
         "resend": "다시 보내기",
         "signupError": "계정을 만들 수 없습니다. 다시 시도해 주세요.",
         "checkEmailTitle": "이메일을 확인하세요",
-        "signupSentSub": "{email}(으)로 인증 링크를 보냈습니다. 이메일을 인증한 다음 여기에서 로그인하여 학습자를 설정하세요.",
+        "signupSentSub": "{email}의 받은 편지함에서 인증 링크를 확인하세요. 이미 계정이 있다면 로그인하세요.",
         "createAccountTitle": "계정 만들기",
         "createAccountSub": "온 가족을 위한 하나의 계정 — 다음 단계에서 학습자를 추가합니다.",
         "nameLabel": "이름",
@@ -33376,6 +33376,15 @@
     "skillUpdated": "업데이트되었습니다"
   },
   "continuity": {
+    "sectionsLabel": "학습자 메뉴",
+    "receiptOutcomes": {
+      "applied": "적용됨",
+      "skipped_already_applied": "이미 적용됨",
+      "compensated": "취소됨",
+      "not_compensable": "취소할 수 없음",
+      "failed": "실패"
+    },
+    "externalUnavailable": "서비스를 이용할 수 없음",
     "overview": {
       "title": "학습자 연속성",
       "entryLink": "학교 및 결제 연속성",

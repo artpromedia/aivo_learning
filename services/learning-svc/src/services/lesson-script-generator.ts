@@ -1,4 +1,5 @@
 import type { LearnerHistoryForGeneration } from "@aivo/aivo-intelligence-contracts";
+import { generationTopicFor, usesContractTopic } from "./lesson-generation-topic.js";
 import { learnerHistoryWire } from "./lesson-learner-history.js";
 /**
  * Generated leveled lesson scripts (Phase 2, G1 → ADR 0014 Decision 6) —
@@ -101,6 +102,8 @@ export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choi
 }
 
 export interface LeveledCell {
+  /** Negotiated renderer support, bound to the plan's grounding digest. */
+  accessibleActions?: true;
   tutorSlug: string;
   subject: string;
   skillCode: string;
@@ -495,6 +498,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           targetGrade: c.curriculum.targetGrade,
           objectiveGradeBand: c.curriculum.objectiveGradeBand,
           targetStatus: c.curriculum.targetStatus,
+          // A script generated with a competing graph topic cannot satisfy
+          // an objective-anchored request, even under the same curriculum pins.
+          ...(usesContractTopic(cell) ? { topicSource: "contract-objective/1" } : {}),
           bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
           // BX06: present only when the target carries a class-objective
           // binding, so pre-BX06 cells keep their exact grounding keys.
@@ -640,7 +646,9 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     gradeTarget: c.curriculum.targetGrade,
     objectiveGradeBand: c.curriculum.objectiveGradeBand,
     targetStatus: c.curriculum.targetStatus,
-    targetSkill: target ? { id: target.id, title: target.title, standardCode: target.standardCode } : null,
+    // The prompt renderer accepts an ID and standard without a display
+    // title. Do not give it a second, competing description of this goal.
+    targetSkill: target ? { id: target.id, ...(usesContractTopic(cell) ? {} : { title: target.title }), standardCode: target.standardCode } : null,
     prerequisiteBridge: c.skills.bridgeSkills.map((b) => ({ skillId: b.id, title: b.title, gradeBand: b.gradeBand, reason: b.reason })),
     accessConstraints: {
       readingDemand: c.access.readingDemand,
@@ -944,6 +952,18 @@ export async function resolveLeveledTemplate(
 
   try {
     const cached = await store.loadActive(cell);
+    if (!cached && activityPlan.accessibleActions === true) {
+      // A capable renderer can also open original v1 content. Verify the
+      // original key, plan and gates together, never under the new digest.
+      const { accessibleActions: _capability, ...originalCell } = cell;
+      const original = await store.loadActive(originalCell);
+      if (original) {
+        return await resolveLeveledTemplate(
+          { loadActive: async () => original, save: store.save.bind(store) },
+          originalCell, log, generate,
+        );
+      }
+    }
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
       if (template) {
@@ -1027,7 +1047,7 @@ export async function resolveLeveledTemplate(
     try {
       result = await generate({
         subject: cell.subject,
-        topic: `${cell.topic} (skill ${cell.skillCode})`,
+        topic: generationTopicFor(cell),
         gradeTarget: cell.gradeTarget,
         deliveryLevel: cell.deliveryLevel,
         functioningLevel: cell.functioningLevel,

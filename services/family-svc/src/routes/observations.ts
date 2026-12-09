@@ -1,10 +1,10 @@
 import { FastifyInstance } from "fastify";
-import { eq, desc } from "drizzle-orm";
-import { caregiverObservations, recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
+import { and, eq, desc } from "drizzle-orm";
+import { caregiverObservations, roleTaskRequests, recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import type { CaregiverObservationCreatedPayload, ContributorRole } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
-import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
-import { OBSERVATIONS_READ, OBSERVATION_CONTRIBUTE, sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { authenticateRequest, verifyLearnerAccess, isUuid } from "../auth.js";
+import { OBSERVATIONS_READ, OBSERVATION_REQUEST_RECEIVE, OBSERVATION_CONTRIBUTE, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getObservationsSchema, observationsSchema, updateObservationSchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getRealtimeBus } from "../realtime/bus.js";
@@ -82,9 +82,13 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       notes: string;
       mood?: string;
       date?: string;
+      taskRequestId?: string;
     };
 
-    if (!body.learnerId || !body.notes) {
+    if (body.taskRequestId !== undefined && !isUuid(body.taskRequestId)) {
+      return reply.status(400).send({ error: "Invalid task request" });
+    }
+    if (!body.learnerId || typeof body.notes !== "string" || !body.notes.trim()) {
       return reply.status(400).send({ error: "learnerId and notes required" });
     }
 
@@ -101,7 +105,41 @@ export async function registerObservationRoutes(app: FastifyInstance) {
 
     const tenantId = claims.tenantId || claims.sub;
 
-    const [obs] = await db.transaction(async (tx) => {
+    // A requested observation is a single contribution. Reserve its evidence
+    // in the same transaction as version one, without completing the task.
+    // Independent requests for identical notes remain independent.
+    const result = await db.transaction(async (tx) => {
+      if (body.taskRequestId) {
+        const [task] = await tx.select().from(roleTaskRequests).where(and(
+          eq(roleTaskRequests.id, body.taskRequestId),
+          eq(roleTaskRequests.tenantId, tenantId),
+          eq(roleTaskRequests.recipientUserId, claims.sub),
+          eq(roleTaskRequests.learnerId, body.learnerId),
+          eq(roleTaskRequests.kind, "observation_requested"),
+        )).for("update");
+        if (!task) return { type: "missing" } as const;
+        // Recheck after acquiring the lock, including on an idempotent retry.
+        // Use this transaction's connection: concurrent retries may occupy
+        // every other pool slot while waiting for this row lock.
+        const access = await verifyLearnerAccess(tx as unknown as typeof db, claims, body.learnerId, OBSERVATION_REQUEST_RECEIVE);
+        if (!access.allow) return { type: "denied", access } as const;
+        if (task.status === "WITHDRAWN") return { type: "conflict" } as const;
+        if (task.completionEvidenceId && task.completionEvidenceKind === "observation") {
+          const [saved] = await tx.select().from(caregiverObservations).where(and(
+            eq(caregiverObservations.id, task.completionEvidenceId),
+            eq(caregiverObservations.submittedBy, claims.sub),
+            eq(caregiverObservations.tenantId, tenantId),
+            eq(caregiverObservations.learnerId, body.learnerId),
+          ));
+          if (!saved || saved.notes !== body.notes || saved.category !== (body.category || "General") ||
+              saved.mood !== (body.mood || null) || (body.date && saved.date.getTime() !== Date.parse(body.date))) {
+            return { type: "conflict" } as const;
+          }
+          return { type: "replay", obs: saved } as const;
+        }
+        if (task.completionEvidenceKind || task.completionEvidenceId ||
+            (task.status !== "REQUESTED" && task.status !== "EXPIRED")) return { type: "conflict" } as const;
+      }
       const [o] = await tx
         .insert(caregiverObservations)
         .values({
@@ -112,6 +150,9 @@ export async function registerObservationRoutes(app: FastifyInstance) {
           notes: body.notes,
           mood: body.mood || null,
           date: body.date ? new Date(body.date) : new Date(),
+          // This column is timestamp-without-zone. Drizzle serializes Date in
+          // UTC, matching the task's absolute creation time on non-UTC servers.
+          ...(body.taskRequestId ? { createdAt: new Date() } : {}),
         })
         .returning();
       await recordSubmissionInsertVersion(tx, {
@@ -123,8 +164,18 @@ export async function registerObservationRoutes(app: FastifyInstance) {
         snapshot: o as unknown as Record<string, unknown>,
         touchedFields: ["category", "notes", ...(body.mood !== undefined ? ["mood"] : []), ...(body.date ? ["date"] : [])],
       });
-      return [o];
+      if (body.taskRequestId) {
+        await tx.update(roleTaskRequests).set({
+          completionEvidenceKind: "observation", completionEvidenceId: o.id, updatedAt: new Date(),
+        }).where(eq(roleTaskRequests.id, body.taskRequestId));
+      }
+      return { type: "insert", obs: o } as const;
     });
+    if (result.type === "missing") return reply.code(404).send({ error: "Request not found" });
+    if (result.type === "denied") return sendLearnerReadDenied(reply, result.access);
+    if (result.type === "conflict") return reply.code(409).send({ error: "observation_request_changed" });
+    const { obs } = result;
+    if (result.type === "replay") return obs;
 
     await emitFamilyAudit({
       db,
@@ -197,8 +248,20 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       // Ownership: only the author may edit. Platform admins are intentionally
       // NOT granted an edit bypass here — an observation is a first-person
       // record; an admin override would falsify authorship.
-      if (existing.submittedBy !== claims.sub) {
+      if (existing.submittedBy !== claims.sub || existing.tenantId !== claims.tenantId) {
         return reply.status(403).send({ error: "Only the author may edit this observation" });
+      }
+
+      // A cached task response is not authority to amend a contribution
+      // after caregiver coverage ends. Standalone notes keep their author rule.
+      const [linked] = await db.select({ id: roleTaskRequests.id }).from(roleTaskRequests).where(and(
+        eq(roleTaskRequests.tenantId, existing.tenantId),
+        eq(roleTaskRequests.completionEvidenceKind, "observation"),
+        eq(roleTaskRequests.completionEvidenceId, id),
+      )).limit(1);
+      if (linked) {
+        const access = await verifyLearnerAccess(db, claims, existing.learnerId, OBSERVATION_REQUEST_RECEIVE);
+        if (!access.allow) return sendLearnerReadDenied(reply, access);
       }
 
       // 15-minute window from creation.

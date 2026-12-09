@@ -1240,8 +1240,19 @@ export function evaluateBaselineReadiness(
     blockers.push({ code: READINESS_BLOCKER_CODES.guardianConsent });
   }
 
+  // Advisory policies can defer additional care-team input. The system's
+  // primary-parent minimum still needs canonical evidence, even when an
+  // optional preparation round is unavailable or ambiguous. A verified
+  // sponsor manifest is evaluated separately by scopePreparationPolicy.
+  const parentPending = required.some(
+    (e) =>
+      e.source === "system" &&
+      e.evidenceType === "parent_assessment" &&
+      e.completionStatus !== "waived" &&
+      e.syncStatus !== "canonical_complete",
+  );
   const canFinalize = allRequiredSatisfied;
-  const canStart = (allRequiredSatisfied || policy.set.startGate === "advisory") && !consentMissing;
+  const canStart = !consentMissing && (allRequiredSatisfied || (policy.set.startGate === "advisory" && !parentPending));
 
   const needsDecision = blockers.some((b) => DECISION_CODES.has(b.code));
   const optionalPending = optional.some((e) => e.completionStatus === "pending");

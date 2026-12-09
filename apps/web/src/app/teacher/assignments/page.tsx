@@ -530,6 +530,7 @@ function ScoreModal({
   const max = data.data?.assignment.maxPoints ?? assignment.maxPoints;
 
   const save = async () => {
+    if (saving || data.status !== "success" || !rows.length || rows.some((row) => draft[row.learnerId] == null)) return;
     setSaving(true);
     const scores = rows.map((r) => ({
       learnerId: r.learnerId,
@@ -538,9 +539,11 @@ function ScoreModal({
           ? null
           : Number(draft[r.learnerId]),
     }));
-    const r = await api.saveAssignmentScores(assignment.id, scores);
+    const r = await api.saveAssignmentScores(assignment.id, scores, {
+      ifMatch: data.data?.assignment.scoreVersion,
+    });
     setSaving(false);
-    if (r.status === "success") {
+    if (r.status === "success" && r.data?.saved === scores.length) {
       // Success only inside the server envelope — the draft is gone only now.
       toast(tc("validation.looksGood"), { tone: "success" });
       onSaved();
@@ -570,7 +573,7 @@ function ScoreModal({
           <button
             type="button"
             onClick={save}
-            disabled={saving || data.status !== "success"}
+            disabled={saving || data.status !== "success" || !rows.length}
             className={TEACHER_PRIMARY_BUTTON}
           >
             {saving ? tc("states.loading") : t("saveScores")}

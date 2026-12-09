@@ -16,7 +16,12 @@ export const bootEnvContract: BootEnvContract = {
     { name: "DATABASE_URL", kind: "postgres-url" },
     { name: "PORT", kind: "integer", required: false },
     { name: "IEP_SVC_PORT", kind: "integer", required: false },
+    { name: "IEP_SVC_HOST", kind: "string", required: false },
     { name: "NATS_URL", kind: "nats-url", required: false },
     { name: "INTERNAL_SERVICE_TOKEN", kind: "secret", required: false },
   ],
 };
+
+export function resolveListenHost(configured: string | undefined): string {
+  return configured?.trim() || "0.0.0.0";
+}

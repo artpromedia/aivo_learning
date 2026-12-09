@@ -5,6 +5,7 @@ import { useSession, useUser, useReverification } from "@clerk/nextjs";
 import { isClerkAPIResponseError, isReverificationCancelledError } from "@clerk/nextjs/errors";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
+import { ShieldCheck } from "lucide-react";
 import { OtpInput } from "./OtpInput";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
@@ -262,8 +263,11 @@ export function PrivilegedVerification({
           : t("access.service");
   return (
     <form onSubmit={submit} aria-busy={busy} className="space-y-4">
-      <FocusHeading focus={!verificationRejected} className="aivo-access-heading text-center font-heading text-2xl font-bold">
-        {t("mfa.title")}
+      <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+        <ShieldCheck className="size-7" aria-hidden />
+      </div>
+      <FocusHeading key={step} focus={!verificationRejected} className="aivo-access-heading text-center font-heading text-2xl font-bold">
+        {step === "enroll" ? t("access.setupAuthenticator") : t("mfa.title")}
       </FocusHeading>
       {step === "enroll" ? (
         <>
@@ -273,7 +277,7 @@ export function PrivilegedVerification({
           </p>
         </>
       ) : (
-        <p className="aivo-access-lede">{t("mfa.totp")}</p>
+        <p className="aivo-access-lede text-center">{step === "start" ? t("access.stepUpIntro") : t("mfa.totp")}</p>
       )}
       {step !== "start" && (
         <OtpInput

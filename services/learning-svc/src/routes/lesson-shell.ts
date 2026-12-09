@@ -1,3 +1,4 @@
+import { enterpriseFeatureFlags } from "@aivo/feature-flags";
 /**
  * Adaptive Lesson Shell runtime — the structured-lesson replacement for the
  * chat-only tutor stage (design handoff specs/01–05).
@@ -27,7 +28,7 @@ import { projectLearnerStageScaffold, LearnerStageCapabilitiesSchema, type Learn
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
 import {
   gateServedShellLesson,
@@ -136,12 +137,11 @@ import {
   pauseForExit,
   planContinuation,
   HOMEWORK_TEMPLATE,
-  projectLessonForClient,
+  learnerProjectors,
   shuffleLessonChoices,
   shuffleInsertedSteps,
   type ChoiceShuffleSeed,
   LEARNER_STAGE_CAPABILITIES,
-  projectStepsForClient,
   projectSummaryForAudience,
   recordHint,
   adaptiveLedgerOf,
@@ -167,6 +167,7 @@ import {
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
+  gentleAttemptValidity,
   scoredAnswersOfSteps,
   standardRenderProfile,
   getTemplateById,
@@ -1944,6 +1945,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   // ---- Homework intake confirm / reject (D05) ------------------------------
+  // If a correction rebinds a pending intake while a decision is in
+  // flight, the new worksheet must receive its own decision.
+  const pendingIntake = (row: typeof homeworkIntakes.$inferSelect) => and(
+    eq(homeworkIntakes.id, row.id), eq(homeworkIntakes.tenantId, row.tenantId),
+    eq(homeworkIntakes.learnerId, row.learnerId), eq(homeworkIntakes.status, "pending"),
+    row.assignmentId === null ? isNull(homeworkIntakes.assignmentId) : eq(homeworkIntakes.assignmentId, row.assignmentId),
+    row.assignmentVersion === null ? isNull(homeworkIntakes.assignmentVersion) : eq(homeworkIntakes.assignmentVersion, row.assignmentVersion),
+  );
   app.post("/api/learning/lesson-shell/homework/intake/:intakeId/confirm", {
     schema: {
       tags: ["LessonShell"],
@@ -1965,37 +1974,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
+    if (intake.tenantId !== access.tenantId) return reply.code(404).send({ error: "not found" });
     const release = await readDiscoveryRelease(db, access.tenantId, intake.learnerId);
     if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
-    // B03 (F04): a confirm may BIND the intake to the tutor-svc homework
-    // assignment (same assignment across corrections — never a new generic
-    // intake). The assignment must be this learner's and the version the
-    // client saw must be current, so a confirm never binds a stale copy.
-    let assignmentBinding: { assignmentId: string; assignmentVersion: number } | null = null;
+    // A correction can bind the intake before the client confirms. A bare
+    // confirm must still name the same current worksheet and revision.
     if (body.assignmentId !== undefined || body.version !== undefined) {
-      if (typeof body.assignmentId !== "string" || typeof body.version !== "number") {
+      if (typeof body.assignmentId !== "string" || !body.assignmentId ||
+          typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 1) {
         return reply.code(400).send({ error: "assignmentId and version bind together", code: "assignment_binding_invalid" });
       }
-      const { homeworkAssignments } = await import("@aivo/db");
-      const [assignment] = await db
-        .select({
-          id: homeworkAssignments.id,
-          learnerId: homeworkAssignments.learnerId,
-          status: homeworkAssignments.status,
-          currentVersion: homeworkAssignments.currentVersion,
-        })
-        .from(homeworkAssignments)
-        .where(eq(homeworkAssignments.id, body.assignmentId));
-      if (!assignment || assignment.learnerId !== intake.learnerId) {
-        return reply.code(404).send({ error: "assignment not found for this learner", code: "assignment_not_found" });
+      if (intake.assignmentId && (intake.assignmentId !== body.assignmentId || intake.assignmentVersion !== body.version)) {
+        return reply.code(409).send({ code: "stale_version", currentVersion: intake.assignmentVersion });
       }
-      if (assignment.status === "CANCELLED" || assignment.status === "FAILED") {
-        return reply.code(409).send({ code: "assignment_withdrawn", status: assignment.status });
-      }
-      if ((assignment.currentVersion ?? 1) !== body.version) {
-        return reply.code(409).send({ code: "stale_version", currentVersion: assignment.currentVersion ?? 1 });
-      }
-      assignmentBinding = { assignmentId: assignment.id, assignmentVersion: body.version };
+    }
+    const assignmentId = intake.assignmentId ?? body.assignmentId;
+    const assignmentVersion = intake.assignmentVersion ?? body.version;
+    if ((assignmentId == null) !== (assignmentVersion == null)) {
+      return reply.code(409).send({ code: "assignment_binding_invalid" });
     }
     if (intake.status !== "pending") {
       return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
@@ -2056,9 +2052,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(clientTitle ? { title: clientTitle } : {}),
       ...(objectiveText ? { objectiveText } : {}),
     };
-    const [confirmed] = await db
-      .update(homeworkIntakes)
-      .set({
+    const outcome = await db.transaction(async (tx: any) => {
+      if (assignmentId) {
+        // Match the tutor correction writer's lock order. A concurrent edit
+        // cannot change the worksheet between this check and the decision.
+        const { homeworkAssignments } = await import("@aivo/db");
+        const [assignment] = await tx.select({
+          status: homeworkAssignments.status, currentVersion: homeworkAssignments.currentVersion,
+        }).from(homeworkAssignments).where(and(
+          eq(homeworkAssignments.id, assignmentId), eq(homeworkAssignments.learnerId, intake.learnerId),
+        )).for("share");
+        if (!assignment) return { status: 404, error: { code: "assignment_not_found" } } as const;
+        if (assignment.status === "CANCELLED" || assignment.status === "FAILED") {
+          return { status: 409, error: { code: "assignment_withdrawn", status: assignment.status } } as const;
+        }
+        if ((assignment.currentVersion ?? 1) !== assignmentVersion) {
+          return { status: 409, error: { code: "stale_version", currentVersion: assignment.currentVersion ?? 1 } } as const;
+        }
+      }
+      const [confirmed] = await tx.update(homeworkIntakes).set({
         status: "confirmed",
         tutorSlug: resolvedTutorSlug,
         detectedSubject: resolvedDetectedSubject,
@@ -2066,13 +2078,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         confirmedObjective,
         confirmedBy: (request as any).auth?.sub ?? null,
         confirmedAt: new Date(),
-        ...(assignmentBinding ?? {}),
-      })
-      .where(and(eq(homeworkIntakes.id, intakeId), eq(homeworkIntakes.status, "pending")))
-      .returning();
-    if (!confirmed) {
-      return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending" });
-    }
+        ...(assignmentId ? { assignmentId, assignmentVersion } : {}),
+      }).where(pendingIntake(intake)).returning();
+      if (!confirmed) return { status: 409, error: { error: "intake is not pending", code: "intake_not_pending" } } as const;
+      return { status: 200, confirmed } as const;
+    });
+    if (outcome.status !== 200) return reply.code(outcome.status).send(outcome.error);
+    const { confirmed } = outcome;
     return {
       intakeId: confirmed.id,
       status: confirmed.status,
@@ -2104,13 +2116,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
+    if (intake.tenantId !== access.tenantId) return reply.code(404).send({ error: "not found" });
     const release = await readDiscoveryRelease(db, access.tenantId, intake.learnerId);
     if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const [rejected] = await db
       .update(homeworkIntakes)
       .set({ status: "rejected", confirmedAt: new Date() })
-      .where(eq(homeworkIntakes.id, intakeId))
+      .where(pendingIntake(intake))
       .returning();
+    if (!rejected) return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending" });
     return { intakeId: rejected.id, status: rejected.status };
   });
 
@@ -2428,7 +2442,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(
+          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")),
@@ -2650,7 +2664,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : "ready";
       return state(targetStatus, {
         sessionId: existing.id,
-        lesson: projectLessonForClient(
+        lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
           await withholdWholeLearnerStepsResolved(
             db,
             await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -3066,7 +3080,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Keep the existing repeated-content protection: if an identical
       // active script was previously withdrawn we do not buy another call.
       if (gateRecovery?.forceFresh) store.loadActive = async () => null;
-      const generated = await resolveLeveledTemplate(store, cell, learningRouteLog.logger, (params) =>
+      // Renderer declarations select a newly generated plan. They never
+      // change support authority or rewrite an in-progress / reserve lesson.
+      const requestedCell = capabilityParse?.success && capabilityParse.data.generated_actions === true
+        ? { ...cell, accessibleActions: true as const } : cell;
+      const generated = await resolveLeveledTemplate(store, requestedCell, learningRouteLog.logger, (params) =>
         generateLessonContent({ ...params, signal: prepareDeadlineCtrl.signal }),
       );
       if (gateRecovery && generated.outcome === "generated" && generated.scriptId === gateRecovery.rejectedScriptId) {
@@ -3501,7 +3519,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(
+          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")),
@@ -5658,7 +5676,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tenantId,
           learnerId,
           tutorSlug,
-          enrolledGrade: adaptation.gradeLevel ?? null,
+          enrolledGrade: learnerRow.gradeLevel ?? null,
+          dateOfBirth: learnerRow.dateOfBirth,
           log: learningRouteLog.logger,
         });
         if (realized) {
@@ -7422,7 +7441,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(
+      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(composed.lesson),
@@ -7793,7 +7812,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         meterLabel: identity.meterLabel, shellName: identity.shellName,
       },
       sessionId: existing.id,
-      lesson: projectLessonForClient(
+      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -8872,6 +8891,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   : {}),
               }
             : {}),
+          ...gentleAttemptValidity("responseInterpretation" in outcome ? outcome.responseInterpretation : undefined),
         };
         // learner-work/v1: what this submission is, from the verdict the
         // server just reached and its own ledgers (hints, earlier attempts,
@@ -9047,7 +9067,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
             replacementSteps: replacementSteps
-              ? projectStepsForClient(
+              ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
                   await withholdWholeLearnerStepListResolved(tx, replacementSteps, servePolicy, {
                     locale: wholeLearnerSessionLocale(nextLesson, locked.qualityGateResult),
                   }),
@@ -9433,7 +9453,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? projectStepsForClient(
+                  ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
                       await withholdWholeLearnerStepListResolved(
                         tx,
                         shellData.lesson.steps.slice(startIdx),
@@ -9554,7 +9574,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerStagePatch,
           support: supportText ? { kind: decision.action, text: supportText } : null,
           replacementSteps: remaining
-            ? projectStepsForClient(
+            ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
                 await withholdWholeLearnerStepListResolved(
                   tx,
                   remaining,
@@ -11450,7 +11470,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(
+      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(shellData.lesson),
@@ -12046,7 +12066,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(
+      ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
           await withholdWholeLearnerStepListResolved(
             tx,
             lesson.steps.slice(stepIndex + 1),
@@ -12088,6 +12108,10 @@ async function replayCommittedAttempt(
             countsTowardMastery: snap.countsTowardMastery ?? false,
           }
         : {}),
+      ...(snap?.responseInterpretation?.version === "gentle-attempt/v1" ? {
+        responseInterpretation: snap.responseInterpretation, scoringVersion: snap.scoringVersion,
+        advance: snap.advance, nextStepIndex: state.completedAt ? null : snap.advance ? state.stepIndex : Math.max(0, stepIndex),
+      } : {}),
       ...(snap?.evidenceClassification
         ? { evidenceClassification: snap.evidenceClassification }
         : {}),

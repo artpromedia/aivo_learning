@@ -15,13 +15,14 @@
  * Fault injection: `injectAnswerPersistenceFault` arms a process-local fault
  * at a named point between the writes (tests only; refuses in production).
  */
+import { enterpriseFeatureFlags } from "@aivo/feature-flags";
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import {
   ANSWER_KEY_REUSED,
   ATTEMPT_EVENT_SUFFIXES,
   canonicalAnswerInput,
-  projectStepsForClient,
+  learnerProjectors,
   revealFor,
   verdictClientEventId,
   type AnswerReceipt,
@@ -218,6 +219,9 @@ export type VerdictSnapshot = Pick<
   | "result"
   | "scoringVersion"
   | "responseInterpretation"
+  | "validity"
+  | "reasonCode"
+  | "countsTowardMastery"
   | "feedback"
   | "revealHint"
   | "revealAnotherWay"
@@ -288,6 +292,11 @@ export function answerReceiptFor(
     eventType: row.eventType,
     recordedAt: isoOf(row.createdAt),
   };
+}
+
+/** Project stored steps with the same learner contract for fresh answers and retries. */
+export function projectAnswerReplacements(steps: Step[], renderProfile: ShellSessionData["renderProfile"]) {
+  return learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(steps, renderProfile);
 }
 
 /**
@@ -401,7 +410,7 @@ export async function replayCommittedAttempt(
   // continuation replays with the same `reduced` subsets it was served with.
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      ? projectAnswerReplacements(lesson.steps.slice(stepIndex + 1), current.renderProfile)
       : null;
   return {
     fresh: false,
@@ -418,6 +427,11 @@ export async function replayCommittedAttempt(
       stars: state.stars,
       advance: result !== "incorrect",
       nextStepIndex: state.completedAt ? null : result === "incorrect" ? Math.max(0, stepIndex) : state.stepIndex,
+      ...(snap?.responseInterpretation?.version === "gentle-attempt/v1" ? {
+        scoringVersion: snap.scoringVersion, responseInterpretation: snap.responseInterpretation,
+        validity: snap.validity, reasonCode: snap.reasonCode, countsTowardMastery: snap.countsTowardMastery,
+        advance: snap.advance, nextStepIndex: state.completedAt ? null : snap.advance ? state.stepIndex : Math.max(0, stepIndex),
+      } : {}),
       replacementSteps,
       completed: Boolean(state.completedAt),
       usage: null,

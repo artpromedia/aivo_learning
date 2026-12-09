@@ -25,6 +25,7 @@
  * the governed external Speech evidence + adult SEL observations it passes in.
  */
 import { randomUUID } from "node:crypto";
+import { planFirstActivities, type FirstActivityByDomain, type FirstActivityPlan } from "./discovery-first-activity.js";
 import {
   startRun,
   respondToItem,
@@ -110,6 +111,7 @@ export interface DiscoverySectionRunState {
 
 /** The seed a later section open reuses (stored so pause/defer can advance). */
 export interface DiscoveryRunSeed {
+  firstActivities?: FirstActivityPlan;
   priorTheta?: number;
   readingDifficulty?: boolean;
   exposureSeed?: string;
@@ -188,6 +190,7 @@ function advanceToOpenSection(
     const bank = discoverySectionItems(snapshot, key);
     const { session, nextItem, stop } = startRun({
       bank,
+      firstActivities: bundle.runSeed.firstActivities,
       priorTheta: bundle.runSeed.priorTheta,
       readingDifficulty: bundle.runSeed.readingDifficulty,
       exposureSeed: sectionExposureSeed(bundle.runSeed, key),
@@ -227,6 +230,7 @@ function advanceToOpenSection(
 /* -------------------------------- Start ---------------------------------- */
 
 export interface StartDiscoveryInput {
+  firstActivityByDomain?: FirstActivityByDomain;
   snapshot: BankSnapshot;
   bp: DiscoveryCoverageBlueprint;
   priorTheta?: number;
@@ -246,6 +250,7 @@ export function startDiscoveryBundle(input: StartDiscoveryInput): StartDiscovery
   const { snapshot, bp } = input;
   const nowIso = (input.now ?? new Date()).toISOString();
   const sectionOrder = bp.sections.filter((s) => s.learnerTasks).map((s) => s.key);
+  const firstActivities = planFirstActivities(input.firstActivityByDomain);
   const bundle: DiscoveryBundleState = {
     coverageBlueprint: { version: bp.version, hash: coverageBlueprintHash(bp) },
     sectionOrder,
@@ -255,6 +260,7 @@ export function startDiscoveryBundle(input: StartDiscoveryInput): StartDiscovery
     breaksTaken: 0,
     paused: false,
     runSeed: {
+      ...(firstActivities ? { firstActivities } : {}),
       ...(input.priorTheta !== undefined ? { priorTheta: input.priorTheta } : {}),
       ...(input.readingDifficulty !== undefined ? { readingDifficulty: input.readingDifficulty } : {}),
       ...(input.exposureSeed ? { exposureSeed: input.exposureSeed } : {}),

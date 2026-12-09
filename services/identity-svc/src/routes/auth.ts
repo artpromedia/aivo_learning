@@ -511,22 +511,6 @@ function timingSafeInternalKeyMatch(provided: string): boolean {
   return matchesInternalServiceToken(provided);
 }
 
-/**
- * Absolute origin for links embedded in emails. The register/resend callers
- * reach this service via server-side fetch (no Origin header), so without a
- * configured WEB_APP_URL the verify link used to render RELATIVE — an
- * unclickable href in the email client. Production falls back to the
- * canonical site rather than emitting a broken link.
- */
-function webOriginFor(headerOrigin: string): string {
-  return (
-    process.env.WEB_APP_URL ||
-    process.env.APP_URL ||
-    headerOrigin ||
-    (IS_PROD_AUTH ? "https://aivolearning.com" : "http://localhost:3000")
-  );
-}
-
 /** Verification links are valid for 24h — long enough to survive a delayed
  *  inbox without leaving an indefinitely-redeemable credential around. */
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -579,75 +563,83 @@ export async function supersedeRetiredVerificationEmails(db: any, userId: string
  *   - an HTTP 200 from comms means accepted-for-delivery only. identity-svc
  *     never marks the row `sent`; the worker does, with the provider id.
  */
-async function issueAndSendEmailVerification(
-  db: any,
+async function queueEmailVerification(
+  tx: any,
   user: { id: string; email: string | null; name: string | null },
-  request: { headers: { origin?: string } | Record<string, unknown>; log: { error: (...a: any[]) => void } },
+) {
+  if (!user.email) throw new Error("verification_email_required");
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+  // Verification links must use our configured site, never a request header.
+  const verifyUrl = `${canonicalWebOrigin()}/verify-email?token=${rawToken}`;
+  const dedupeKey = verifyEmailDedupeKey(user.id, tokenHash);
+  const name = user.name ?? "there";
+
+  // Registration, resends and redemption share a per-user transaction lock.
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`verify-email:${user.id}`}))`);
+  const [current] = await tx.select({ emailVerified: users.emailVerified, email: users.email })
+    .from(users).where(eq(users.id, user.id)).for("update");
+  if (!current || current.emailVerified || current.email !== user.email) return null;
+  await tx
+    .update(emailVerificationTokens)
+    .set({ usedAt: new Date() })
+    .where(and(eq(emailVerificationTokens.userId, user.id), sql`used_at IS NULL`));
+
+  await tx.insert(emailVerificationTokens).values({
+    userId: user.id,
+    tokenHash,
+    expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
+  });
+
+  // Template fields mirror comms-svc's verify_email render so the worker
+  // drains this row unchanged.
+  await tx
+    .insert(emailOutbox)
+    .values({
+      dedupeKey,
+      sendKind: "template",
+      toEmail: user.email,
+      templateAlias: "verify_email",
+      templateModel: { verifyUrl, name } as any,
+      tag: "verify_email",
+      metadata: { userId: user.id } as any,
+      status: "pending",
+    } as any)
+    .onConflictDoNothing({
+      target: emailOutbox.dedupeKey,
+      // dedupe_key's unique index is partial (WHERE dedupe_key IS NOT
+      // NULL), so the ON CONFLICT arbiter must carry the same predicate.
+      where: sql`${emailOutbox.dedupeKey} is not null`,
+    } as any);
+
+  // Same transaction as the retirement, so a worker cannot reserve the
+  // retired link's row in between.
+  await supersedeRetiredVerificationEmails(tx, user.id);
+
+  return { userId: user.id, email: user.email, verifyUrl, name, dedupeKey };
+}
+
+// The outbox is already committed. A communications outage cannot roll
+// back the account or make the registration response disclose its status.
+async function dispatchEmailVerification(
+  db: any,
+  queued: NonNullable<Awaited<ReturnType<typeof queueEmailVerification>>>,
+  dispatchBudgetMs?: number,
 ): Promise<void> {
-  if (!user.email) return;
+  const { userId, email, verifyUrl, name, dedupeKey } = queued;
   try {
-    const rawToken = crypto.randomBytes(32).toString("hex");
-    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-    const headerOrigin =
-      typeof (request.headers as Record<string, unknown>).origin === "string"
-        ? ((request.headers as Record<string, unknown>).origin as string)
-        : "";
-    const verifyUrl = `${webOriginFor(headerOrigin)}/verify-email?token=${rawToken}`;
-    const dedupeKey = verifyEmailDedupeKey(user.id, tokenHash);
-    const name = user.name ?? "there";
-
-    await db.transaction(async (tx: any) => {
-      // Serialize concurrent resends per user so each one retires the token
-      // the previous one committed, leaving exactly one redeemable link.
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`verify-email:${user.id}`}))`);
-      await tx
-        .update(emailVerificationTokens)
-        .set({ usedAt: new Date() })
-        .where(and(eq(emailVerificationTokens.userId, user.id), sql`used_at IS NULL`));
-
-      await tx.insert(emailVerificationTokens).values({
-        userId: user.id,
-        tokenHash,
-        expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
-      });
-
-      // Template fields mirror comms-svc's verify_email render so the worker
-      // drains this row unchanged.
-      await tx
-        .insert(emailOutbox)
-        .values({
-          dedupeKey,
-          sendKind: "template",
-          toEmail: user.email,
-          templateAlias: "verify_email",
-          templateModel: { verifyUrl, name } as any,
-          tag: "verify_email",
-          metadata: { userId: user.id } as any,
-          status: "pending",
-        } as any)
-        .onConflictDoNothing({
-          target: emailOutbox.dedupeKey,
-          // dedupe_key's unique index is partial (WHERE dedupe_key IS NOT
-          // NULL), so the ON CONFLICT arbiter must carry the same predicate.
-          where: sql`${emailOutbox.dedupeKey} is not null`,
-        } as any);
-
-      // Same transaction as the retirement, so a worker cannot reserve the
-      // retired link's row in between.
-      await supersedeRetiredVerificationEmails(tx, user.id);
-    });
-
     const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/verify-email`, {
+      ...(dispatchBudgetMs ? { signal: AbortSignal.timeout(dispatchBudgetMs) } : {}),
       method: "POST",
       headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken() },
-      body: JSON.stringify({ to: user.email, verifyUrl, name: user.name, dedupeKey }),
+      body: JSON.stringify({ to: email, verifyUrl, name, dedupeKey }),
     }).catch(() => null);
 
     if (!commsRes || !commsRes.ok) {
       const detail = commsRes
         ? `comms-svc rejected verify-email dispatch: HTTP ${commsRes.status}`
         : "comms-svc unreachable for verify-email dispatch";
-      identityRouteLog.logger.error({ userId: user.id, detail }, "Failed to send verification email");
+      identityRouteLog.logger.error({ userId, detail }, "Failed to send verification email");
       // The row stays pending, so the drain worker still delivers it; only
       // the diagnostic is recorded.
       await db
@@ -656,7 +648,7 @@ async function issueAndSendEmailVerification(
         .where(and(eq(emailOutbox.dedupeKey, dedupeKey), eq(emailOutbox.status, "pending")));
     }
   } catch (err) {
-    identityRouteLog.logger.error({ err: errorCode(err), userId: user.id }, "issueAndSendEmailVerification error");
+    identityRouteLog.logger.error({ err: errorCode(err), userId }, "verification dispatch failed");
   }
 }
 
@@ -971,6 +963,12 @@ export function tokenRejectionReason(
   return record.expiresAt && new Date(record.expiresAt) < now ? "token_expired" : "token_unknown";
 }
 
+// Accounts created through this flow need email proof before a password
+// login. Preserve the pre-existing rules for legacy and federated accounts.
+function awaitingRegistrationProof(user: { provisionedBy?: string | null; emailVerified?: boolean | null }): boolean {
+  return user.provisionedBy === "self_registration" && !user.emailVerified;
+}
+
 export async function registerAuthRoutes(app: FastifyInstance) {
   app.addHook("onRequest", async (request, reply) => {
     if (!authEntryV2() || request.method !== "POST") return;
@@ -1024,10 +1022,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const email = normalizeEmail(rawEmail);
       const db = (app as any).db;
 
-      const existing = await db.select().from(users).where(emailMatches(email)).limit(1);
-      if (existing.length > 0) {
-        return reply.status(409).send({ error: "Email already registered" });
+      // A public attempt never proves ownership. Evaluate the same policy and
+      // perform the same expensive hash before consulting the account table.
+      const policy = await evaluatePassword(password, { role, email, name });
+      if (!policy.ok) {
+        return reply.header("cache-control", "no-store").status(400).send({
+          error: "Password does not meet our policy",
+          reasons: policy.reasons,
+          strengthScore: policy.strengthScore,
+          minLength: minLengthFor(role),
+        });
       }
+      const newHash = await hashPassword(password);
+      const started = performance.now();
 
       // Each self-serve persona gets its own freshly-provisioned tenant so
       // the new account is isolated and can be scoped/upgraded later (staff
@@ -1045,101 +1052,56 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       };
       const tenantSpec = TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
 
-      const [tenant] = await db
-        .insert(tenants)
-        .values({
-          name: tenantSpec.name,
-          type: tenantSpec.type,
-        })
-        .returning();
-
-      const policy = await evaluatePassword(password, { role, email, name });
-      if (!policy.ok) {
-        // We created a tenant a few lines up; tear it back down so we don't
-        // leak orphan rows on a rejected registration.
-        await db.delete(tenants).where(eq(tenants.id, tenant.id));
-        return reply.status(400).send({
-          error: "Password does not meet our policy",
-          reasons: policy.reasons,
-          strengthScore: policy.strengthScore,
-          minLength: minLengthFor(role),
+      let created: Awaited<ReturnType<typeof queueEmailVerification>>;
+      try {
+        created = await db.transaction(async (tx: any) => {
+          // The lower(email) index is not unique. Serialize this specific
+          // normalized address across instances before allocating a tenant.
+          await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${"registration:" + email}, 0))`);
+          const [existing] = await tx.select({ id: users.id }).from(users).where(emailMatches(email)).limit(1);
+          if (existing) return null;
+          const [tenant] = await tx.insert(tenants).values(tenantSpec).returning();
+          const [user] = await tx.insert(users).values({
+            tenantId: tenant.id,
+            email,
+            passwordHash: newHash,
+            name,
+            role,
+            passwordChangedAt: new Date(),
+            provisionedBy: "self_registration",
+            emailVerified: false,
+          }).returning();
+          await tx.insert(passwordHistory).values({ userId: user.id, passwordHash: newHash });
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: tenant.id,
+            userId: user.id,
+            eventType: "REGISTER",
+            resourceType: "user",
+            resourceId: user.id,
+            details: { role, email, tenantType: tenantSpec.type },
+            ipAddress: req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+          // Commit registration, proof and outbox together or none of them.
+          const queued = await queueEmailVerification(tx, user);
+          if (!queued) throw new Error("registration_verification_not_queued");
+          return queued;
         });
+      } catch (err) {
+        identityRouteLog.logger.error({ err: errorCode(err), requestId: req.id }, "Registration write failed");
+        return reply.header("cache-control", "no-store").status(503).send({ error: "Registration unavailable" });
       }
-      const newHash = await hashPassword(password);
-      const [user] = await db
-        .insert(users)
-        .values({
-          tenantId: tenant.id,
-          email,
-          passwordHash: newHash,
-          name,
-          role,
-          passwordChangedAt: new Date(),
-        } as any)
-        .returning();
-      await db.insert(passwordHistory).values({ userId: user.id, passwordHash: newHash });
 
-      // Send a verification link. Best-effort by design: the account is usable
-      // immediately (so onboarding isn't blocked on inbox latency) but stays
-      // `email_verified = false` until the link is redeemed, so downstream
-      // gates can require a verified address where it matters.
-      await issueAndSendEmailVerification(db, user, req);
-
-      // Stable session id + auth context (round 9): the sessions row id is
-      // the token's `sid`, and the row records how the session
-      // authenticated so refresh preserves it.
-      const sessionId = crypto.randomUUID();
-      const authTime = new Date();
-      const accessToken = await mintAccessToken(db, user, "15m", {
-        sid: sessionId,
-        amr: ["pwd"],
-        acr: "aal1",
-        authTime,
-      });
-
-      const rawRefreshToken = crypto.randomUUID();
-      await db.insert(sessions).values({
-        id: sessionId,
-        userId: user.id,
-        refreshToken: hashRefreshToken(rawRefreshToken),
-        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        provider: "password",
-        amr: JSON.stringify(["pwd"]),
-        acr: "aal1",
-        authenticatedAt: authTime,
-      });
-
-      reply.setCookie("refreshToken", rawRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 30 * 24 * 60 * 60,
-      });
-      await setSurfaceCookie(reply, user.role);
-
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: tenant.id,
-        userId: user.id,
-        eventType: "REGISTER",
-        resourceType: "user",
-        resourceId: user.id,
-        details: { role, email, tenantType: tenantSpec.type },
-        ipAddress:
-          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
-
-      return {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          tenantId: tenant.id,
-        },
-        accessToken,
-      };
+      if (created) {
+        await dispatchEmailVerification(db, created, 400);
+      } else {
+        identityRouteLog.logger.info({ requestId: req.id }, "registration already on file");
+      }
+      // Bound the dispatch wait and absorb ordinary write-time differences.
+      // Do not mint an access token, refresh session, or surface cookie here.
+      const remaining = 650 - (performance.now() - started);
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+      return reply.header("cache-control", "no-store").status(200).send({ status: "check_email" });
     },
   );
 
@@ -1163,8 +1125,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
 
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
-      if (!user || !user.passwordHash) {
-        if (authEntryV2()) await verifyNegativePassword(password);
+      if (!user || !user.passwordHash || awaitingRegistrationProof(user)) {
+        await verifyNegativePassword(password);
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
@@ -1360,8 +1322,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       try {
         const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
-        if (!user || !user.passwordHash) {
-          if (authEntryV2()) await verifyNegativePassword(password);
+        if (!user || !user.passwordHash || awaitingRegistrationProof(user)) {
+          await verifyNegativePassword(password);
           userId = user?.id;
           outcome(user ? "no_password_hash" : "user_not_found", 401);
           return reply.status(401).send({ error: genericError });
@@ -1376,7 +1338,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // argon2 throws on a hash it cannot parse (e.g. an imported
           // non-argon2 hash). Account-specific: refuse generically, name it
           // internally.
-          if (authEntryV2()) await verifyNegativePassword(password);
+          await verifyNegativePassword(password);
           outcome("password_hash_unverifiable", 401, { errName: errorName(err) });
           return reply.status(401).send({ error: genericError });
         }
@@ -1592,8 +1554,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       };
 
       const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
-      if (!user || !user.passwordHash) {
-        if (authEntryV2()) await verifyNegativePassword(password);
+      if (!user || !user.passwordHash || awaitingRegistrationProof(user)) {
+        await verifyNegativePassword(password);
         await emitDistrictLoginFailure(null, null, "unknown_user");
         return reply.status(401).send({ error: genericError });
       }
@@ -2305,6 +2267,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       if (!user) return reply.status(401).send({ error: "User not found" });
 
+      if (awaitingRegistrationProof(user)) {
+        return reply.status(401).send({ error: "Invalid or expired refresh token" });
+      }
+
       if (user.deactivatedAt) {
         await db.delete(sessions).where(eq(sessions.userId, user.id));
         reply.clearCookie("refreshToken", { path: "/" });
@@ -2595,7 +2561,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
     async (request, reply) => {
       const { token, newPassword } = request.body as { token: string; newPassword: string };
-      const db = (request.server as any).db;
+      const db = (request.server as any).db as import("@aivo/db").Database;
 
       const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
       const [record] = await db
@@ -2662,47 +2628,83 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       const newHash = await hashPassword(newPassword);
-      await db
-        .update(users)
-        .set({
-          passwordHash: newHash,
-          passwordChangedAt: new Date(),
-          mustChangePassword: false,
-          updatedAt: new Date(),
-        } as any)
-        .where(eq(users.id, record.userId));
-      await db.insert(passwordHistory).values({ userId: user.id, passwordHash: newHash });
-      // Trim history beyond the depth so we don't grow forever.
-      await db.execute(sql`
-      DELETE FROM password_history
-      WHERE user_id = ${user.id}
-        AND id NOT IN (
-          SELECT id FROM password_history
-          WHERE user_id = ${user.id}
-          ORDER BY created_at DESC
-          LIMIT ${PASSWORD_HISTORY_DEPTH}
-        )
-    `);
-      await db
-        .update(passwordResetTokens)
-        .set({ usedAt: new Date() })
-        .where(eq(passwordResetTokens.id, record.id));
-      await db.delete(sessions).where(eq(sessions.userId, record.userId));
+      // Keep slow password work outside row locks. Revalidate the policy inputs
+      // after waiting so a concurrent password change cannot use stale history.
+      const committed = await db.transaction(async (tx) => {
+        const [current] = await tx.select().from(users).where(eq(users.id, user.id)).for("update");
+        if (
+          !current ||
+          current.passwordHash !== user.passwordHash ||
+          current.role !== user.role ||
+          current.email !== user.email ||
+          current.name !== user.name ||
+          current.tenantId !== user.tenantId
+        ) return false;
 
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: user.tenantId || null,
-        userId: user.id,
-        eventType: "PASSWORD_RESET_COMPLETED",
-        resourceType: "user",
-        resourceId: user.id,
-        details: { email: user.email },
-        ipAddress:
-          request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
-          request.ip ||
-          null,
-        userAgent: (request.headers["user-agent"] as string) || null,
+        const [held] = await tx
+          .select()
+          .from(passwordResetTokens)
+          .where(
+            and(
+              eq(passwordResetTokens.id, record.id),
+              eq(passwordResetTokens.userId, user.id),
+              eq(passwordResetTokens.tokenHash, tokenHash),
+              isNull(passwordResetTokens.usedAt),
+            ),
+          )
+          .for("update");
+        const now = new Date();
+        if (!held || held.expiresAt < now) return false;
+        await tx
+          .update(passwordResetTokens)
+          .set({ usedAt: now })
+          .where(eq(passwordResetTokens.id, held.id));
+        await tx
+          .update(users)
+          .set({
+            passwordHash: newHash,
+            passwordChangedAt: now,
+            mustChangePassword: false,
+            updatedAt: now,
+          })
+          .where(eq(users.id, record.userId));
+        await tx.insert(passwordHistory).values({ userId: user.id, passwordHash: newHash });
+        // Trim history beyond the depth so we don't grow forever.
+        await tx.execute(sql`
+        DELETE FROM password_history
+        WHERE user_id = ${user.id}
+          AND id NOT IN (
+            SELECT id FROM password_history
+            WHERE user_id = ${user.id}
+            ORDER BY created_at DESC
+            LIMIT ${PASSWORD_HISTORY_DEPTH}
+          )
+      `);
+        await tx.delete(sessions).where(eq(sessions.userId, record.userId));
+
+        await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId: user.tenantId || null,
+          userId: user.id,
+          eventType: "PASSWORD_RESET_COMPLETED",
+          resourceType: "user",
+          resourceId: user.id,
+          details: { email: user.email },
+          ipAddress:
+            request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
+            request.ip ||
+            null,
+          userAgent: (request.headers["user-agent"] as string) || null,
+        });
+
+        return true;
       });
-
+      if (!committed) {
+        identityRouteLog.logger.warn(
+          { reason: "reset_no_longer_valid", resetRecordId: record.id, userId: user.id },
+          "password reset rejected",
+        );
+        return reply.status(400).send({ error: "Invalid or expired reset link" });
+      }
       return { ok: true };
     },
   );
@@ -2748,48 +2750,38 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Invalid or expired verification link" });
       }
 
-      const [user] = await db.select().from(users).where(eq(users.id, record.userId)).limit(1);
-      if (!user) {
-        identityRouteLog.logger.warn(
-          { reason: "user_missing", verificationRecordId: record.id, userId: record.userId },
-          "email verification rejected",
-        );
-        return reply.status(400).send({ error: "Invalid or expired verification link" });
-      }
-
-      // Idempotent: flip the flag (no-op if already true) and burn the token so
-      // the link can't be replayed. Both updates are safe to repeat.
-      const wasAlreadyVerified = !!user.emailVerified;
-      if (!user.emailVerified) {
-        await db
-          .update(users)
-          .set({ emailVerified: true, updatedAt: new Date() } as any)
-          .where(eq(users.id, user.id));
-      }
-      await db.transaction(async (tx: any) => {
-        await tx
-          .update(emailVerificationTokens)
-          .set({ usedAt: new Date() })
-          .where(eq(emailVerificationTokens.id, record.id));
-        // A redeemed link is dead too: never deliver its still-queued email.
-        await supersedeRetiredVerificationEmails(tx, user.id);
+      // The earlier lookup only identifies the lock. A concurrent resend or
+      // redemption may have retired this link by the time the lock is ours.
+      const user = await db.transaction(async (tx: any) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`verify-email:${record.userId}`}))`);
+        const [current] = await tx.select().from(users).where(eq(users.id, record.userId)).for("update");
+        if (!current) return null;
+        const now = new Date();
+        const [redeemed] = await tx.update(emailVerificationTokens).set({ usedAt: now })
+          .where(and(
+            eq(emailVerificationTokens.id, record.id),
+            eq(emailVerificationTokens.userId, current.id),
+            isNull(emailVerificationTokens.usedAt),
+            gt(emailVerificationTokens.expiresAt, now),
+          )).returning({ id: emailVerificationTokens.id });
+        if (!redeemed) return null;
+        if (!current.emailVerified) {
+          await tx.update(users).set({ emailVerified: true, updatedAt: now }).where(eq(users.id, current.id));
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: current.tenantId || null,
+            userId: current.id,
+            eventType: "EMAIL_VERIFIED",
+            resourceType: "user",
+            resourceId: current.id,
+            details: { email: current.email },
+            ipAddress: request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || request.ip || null,
+            userAgent: (request.headers["user-agent"] as string) || null,
+          });
+        }
+        await supersedeRetiredVerificationEmails(tx, current.id);
+        return current;
       });
-
-      if (!wasAlreadyVerified) {
-        await appendAudit(db, "audit_events", auditEvents, {
-          tenantId: user.tenantId || null,
-          userId: user.id,
-          eventType: "EMAIL_VERIFIED",
-          resourceType: "user",
-          resourceId: user.id,
-          details: { email: user.email },
-          ipAddress:
-            request.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
-            request.ip ||
-            null,
-          userAgent: (request.headers["user-agent"] as string) || null,
-        });
-      }
+      if (!user) return reply.status(400).send({ error: "Invalid or expired verification link" });
 
       return { ok: true, email: user.email };
     },
@@ -2833,7 +2825,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .limit(1);
 
         if (user && !user.emailVerified) {
-          await issueAndSendEmailVerification(db, user, request);
+          const queued = await db.transaction((tx: any) => queueEmailVerification(tx, user));
+          if (queued) await dispatchEmailVerification(db, queued);
         }
       } catch (err) {
         identityRouteLog.logger.error(
@@ -3801,6 +3794,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const ctx = await requireUser(app, req, reply);
       if (!ctx) return;
       const { user, db, payload } = ctx;
+      if (awaitingRegistrationProof(user)) return reply.status(401).send({ error: "Invalid token" });
       const { code, email } = req.body as { code: string; email?: string };
 
       const found = await lookupValidInvite(db, code);

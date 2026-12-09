@@ -1,4 +1,6 @@
-import { test, expect, type APIResponse } from "@playwright/test";
+import { test, expect, type APIResponse, type Response } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 /**
  * WS7b — WRITE-PATH journey evidence against the deployed environment
@@ -182,6 +184,67 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     // mode-safe (serves the form under dual/clerk, redirects to /signin —
     // which serves it — under legacy). See ADR 0022 dual rule.
     await signInLegacy(page, PARENT_EMAIL!, PARENT_PASSWORD!);
+  });
+
+  test("parent continuity opens the live school links and request history without writing", async ({ page }) => {
+    const learnerId = LEARNER_ID!;
+    const overview = `/parent/learners/${encodeURIComponent(learnerId)}/continuity`;
+    const bff = "/api/bff/family/api/family/continuity/";
+    const writes: string[] = [];
+    page.on("request", req => {
+      if (new URL(req.url()).pathname.startsWith(bff) && !["GET", "HEAD", "OPTIONS"].includes(req.method())) {
+        writes.push(req.method());
+      }
+    });
+    const read = (leaf: string, scoped = true) => page.waitForResponse((res: Response) => {
+      const url = new URL(res.url());
+      return res.request().method() === "GET" && url.pathname === bff + leaf &&
+        (!scoped || url.searchParams.get("learnerId") === learnerId);
+    });
+    const [links, requests] = await Promise.all([read("links"), read("transitions"), page.goto(overview)]);
+    for (const res of [links, requests]) expect(res.status(), "family service read").toBe(200);
+    const linkRows = await links.json() as { links: { learnerId: string; status: string }[]; source: { service: string } };
+    const history = await requests.json() as {
+      transitions: { transition: { id: string; learnerId: string; status: string } }[]; source: { service: string };
+    };
+    expect(linkRows.source.service).toBe("family-svc");
+    expect(history.source.service).toBe("family-svc");
+    for (const row of [...linkRows.links, ...history.transitions.map(row => row.transition)]) expect(row.learnerId).toBe(learnerId);
+    // Use the fixture account's actual language, including a saved non-English preference.
+    const lang = (await page.locator("html").getAttribute("lang") ?? "").split("-")[0];
+    expect(["en", "es", "fr", "de", "pt", "zh", "ar", "hi", "ja", "ko"]).toContain(lang);
+    const { continuity: copy } = JSON.parse(readFileSync(path.join(__dirname, "../../../apps/web/messages", `${lang}.json`), "utf8"));
+    const screen = page.getByRole("region", { name: copy.overview.title, exact: true });
+    await expect(page.getByTestId("learner-detail-tab-continuity")).toHaveAttribute("aria-selected", "true");
+    await expect(screen.getByRole("heading", { name: copy.overview.links, exact: true })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: copy.overview.history, exact: true })).toBeVisible();
+    const active = linkRows.links.filter(row => row.status === "active").length;
+    await expect(screen.getByRole("heading", { name: copy.overview.activeLink, exact: true })).toHaveCount(active);
+    if (!active) await expect(screen.getByText(copy.overview.noLinks, { exact: true })).toBeVisible();
+    const first = history.transitions[0]?.transition;
+    if (first) {
+      const id = encodeURIComponent(first.id);
+      const [detail] = await Promise.all([
+        read(`transitions/${id}`, false), screen.locator(`a[href="${overview}/${id}"]`).last().click(),
+      ]);
+      expect(detail.status()).toBe(200);
+      expect((await detail.json()).transition).toMatchObject({ id: first.id, learnerId });
+      await expect(page.getByRole("heading", { name: copy.detail.preview, exact: true })).toBeVisible();
+      await page.getByRole("link", { name: copy.actions.backToOverview, exact: true }).click();
+    } else {
+      await expect(screen.getByText(copy.overview.noHistory, { exact: true })).toBeVisible();
+    }
+    // A live request takes precedence. An empty/settled history permits opening a draft form.
+    const ongoing = history.transitions.some(({ transition }) => !["committed", "cancelled", "compensated"].includes(transition.status));
+    if (!ongoing) {
+      await screen.locator(`a[href="${overview}/new?kind=payer_change"]`).click();
+      await expect(page.getByRole("button", { name: copy.actions.createDraft, exact: true })).toBeEnabled();
+      await expect(page.getByText(copy.draft.householdPayer, { exact: true })).toBeVisible();
+    } else {
+      await expect(screen.getByRole("link", { name: copy.actions.openTransition, exact: true })).toBeVisible();
+      await expect(screen.locator('a[href*="/new?kind="]')).toHaveCount(0);
+    }
+    expect(writes).toEqual([]);
   });
 
   test("adaptive baseline start persists a session and serves a render-safe item", async ({ page }) => {

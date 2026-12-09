@@ -353,6 +353,15 @@ export function buildBaselineAlignmentPatch(opts: {
       alignment.delivery_levels = { ...existingLevels, ...deliveryLevels };
       alignment.delivery_levels_theta = { ...existingThetas, ...canonicalThetas };
       alignment.delivery_levels_source = source;
+      // A previous approval or probe describes the old band, even when the
+      // new projection happens to be identical. The consent reader checks
+      // these sources per subject, so preserve only untouched attributions.
+      const priorSources = base.delivery_levels_source_by_subject;
+      if (priorSources && typeof priorSources === "object" && !Array.isArray(priorSources)) {
+        const sources = { ...(priorSources as Record<string, unknown>) };
+        for (const key of Object.keys(deliveryLevels)) sources[key] = source;
+        alignment.delivery_levels_source_by_subject = sources;
+      }
       // The operational policy the bands were projected with (contract §5.3).
       alignment.delivery_levels_policy =
         servePolicy === 2 && ladder ? DELIVERY_POLICY_V2_VERSION : DELIVERY_POLICY_VERSION;

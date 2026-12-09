@@ -12,6 +12,7 @@ import { test } from "../../utils/invitation-fixtures";
 import { CONTROLLER_TIMEOUT_MS } from "../../utils/invitation-lease";
 import {
   INVITE_UNAVAILABLE,
+  V2_INVITATION_HEADING,
   V2_ACCEPT_CONTROL,
   V2_SIGN_IN_CONTROL,
   deadInvitationDisclosureProblems,
@@ -112,6 +113,9 @@ const signInControl = (page: Page) => page.getByRole("button", { name: V2_SIGN_I
 /** The live v2 card seen signed out: names the invited address, offers sign-in, no password form, nothing to accept. */
 async function expectSignedOutCard(page: Page, address: string) {
   await expectV2InvitationCard(page, address);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: V2_INVITATION_HEADING })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Set up sign-in", exact: true })).toBeVisible();
   await expect(signInControl(page), "the card offers a signed-out visitor sign-in").toBeVisible();
   await expect(acceptControl(page), "nothing can be accepted signed out").toHaveCount(0);
 }
@@ -351,6 +355,7 @@ test.describe("collaboration invitation acceptance", () => {
         // (decision D1) and offers nothing to accept.
         await page.goto(url);
         await expect(page.getByTestId(INVITE_UNAVAILABLE), "a used invitation shows the unavailable state").toBeVisible();
+        await expect(page.getByRole("heading", { name: V2_INVITATION_HEADING })).toHaveCount(0);
         await expect(acceptControl(page)).toHaveCount(0);
         const replay = await familyAccept(page, String(invitation!.id), token);
         expect(replay.status()).toBe(409);
@@ -466,6 +471,7 @@ test.describe("collaboration invitation acceptance", () => {
         // invitation and offers nothing for it.
         const address = collabEmail();
         await expect(page.getByTestId(INVITE_UNAVAILABLE), "a revoked invitation shows the unavailable state").toBeVisible();
+        await expect(page.getByRole("heading", { name: V2_INVITATION_HEADING })).toHaveCount(0);
         await expect(acceptControl(page)).toHaveCount(0);
         await expect(signInControl(page), "a dead invitation offers no sign-in for itself").toHaveCount(0);
         await expect(page.locator('input[name="password"]')).toHaveCount(0);

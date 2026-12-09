@@ -77,6 +77,8 @@ export interface ScoredBankItem {
    * in-flight session's pinned hash still verifies.
    */
   section?: DiscoverySectionKey;
+  /** Authored grade for whole-bank first draws. Never part of a render payload. */
+  openingGradeBand?: string;
   role?: SnapshotItemRole;
   /**
    * Skill-graph identity (BD-3): the @aivo/skill-graphs catalogue id this
@@ -312,8 +314,9 @@ export function resolveItem(snapshot: BankSnapshot, id: string): ScoredBankItem 
  * a calibrated blueprint is held-for-calibration material, not measurement.
  * Legacy snapshots carry no flag and pass through unchanged.
  */
-export function bankBaselineItems(snapshot: BankSnapshot): BaselineItem[] {
-  return snapshot.items.filter((it) => it.uncalibrated !== true).map((it) => it.baseline);
+export function bankBaselineItems(snapshot: BankSnapshot, includeOpeningGrades = false): BaselineItem[] {
+  return snapshot.items.filter((it) => it.uncalibrated !== true).map((it) =>
+    includeOpeningGrades && it.openingGradeBand ? { ...it.baseline, gradeBand: it.openingGradeBand } : it.baseline);
 }
 
 /** Count of uncalibrated (theta-excluded) items held in a snapshot. */

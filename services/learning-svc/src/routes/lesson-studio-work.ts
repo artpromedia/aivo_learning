@@ -120,7 +120,7 @@ export async function studioStepContext(
   if (!assignment || assignment.status !== "active") return notFound;
   const who = await authorizeStudioLearner(request, db, assignment.learnerId, options.action);
   if (isRefusal(who)) return who;
-  if (who.tenantId !== assignment.tenantId || generation.tenantId !== assignment.tenantId) return notFound;
+  if (who.tenantId !== assignment.tenantId || generation.tenantId !== assignment.tenantId || generation.learnerId !== assignment.learnerId) return notFound;
 
   // Every pin of the request against the generation's own scope.
   const stored = generation.record as StoredGeneratedLesson;
@@ -192,9 +192,21 @@ export function identityFromKey(draftKey: string): { identity: ServedLessonIdent
   return parsed ? { identity: parsed.identity, studio: { id: parsed.studioId, version: parsed.studioVersion } } : null;
 }
 
-export async function lockedSession(tx: any, lessonSessionId: string): Promise<{ row: any; data: StudioSessionData }> {
-  const [row] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, lessonSessionId)).for("update");
-  return { row, data: row.sessionData as StudioSessionData };
+/** The session is the serialization point for saves, checks and advances. A shared
+ * lock keeps a resume's ledger, saved bytes and attempt history on one revision. */
+export async function sessionForStep(tx: any, ctx: StudioStepContext, mode: "share" | "update") {
+  const [row] = await tx.select()
+    .from(lessonSessions)
+    .where(and(
+      eq(lessonSessions.id, ctx.lessonSessionId),
+      eq(lessonSessions.tenantId, ctx.assignment.tenantId),
+      eq(lessonSessions.learnerId, ctx.assignment.learnerId),
+    )).for(mode);
+  const data = row?.sessionData as StudioSessionData | undefined;
+  if (!data?.studio || data.studio.assignmentRowId !== ctx.assignment.id ||
+      data.studio.generationId !== ctx.generation.generationId ||
+      data.studio.stepOccurrences?.[ctx.stepIndex] !== ctx.occurrences[ctx.stepIndex]) return null;
+  return { row, data };
 }
 
 /** The screens' `Attempt` records of a step, from its check events, first and last. */
@@ -202,7 +214,7 @@ async function attemptsOf(db: any, ctx: StudioStepContext): Promise<{ first?: St
   const events = await db
     .select({ payload: lessonShellEvents.payload })
     .from(lessonShellEvents)
-    .where(and(eq(lessonShellEvents.lessonSessionId, ctx.lessonSessionId), eq(lessonShellEvents.eventType, STUDIO_CHECK_EVENT), eq(lessonShellEvents.stepId, ctx.occurrences[ctx.stepIndex]!)))
+    .where(and(eq(lessonShellEvents.lessonSessionId, ctx.lessonSessionId), eq(lessonShellEvents.tenantId, ctx.assignment.tenantId), eq(lessonShellEvents.learnerId, ctx.assignment.learnerId), eq(lessonShellEvents.eventType, STUDIO_CHECK_EVENT), eq(lessonShellEvents.stepId, ctx.occurrences[ctx.stepIndex]!)))
     .orderBy(asc(lessonShellEvents.createdAt));
   const attempts = events
     .map((e: { payload: any }) => e.payload)
@@ -211,23 +223,26 @@ async function attemptsOf(db: any, ctx: StudioStepContext): Promise<{ first?: St
   return attempts.length ? { first: attempts[0], last: attempts.at(-1) } : {};
 }
 
-async function storedSessionOf(db: any, lessonSessionId: string, occurrenceId: string): Promise<StudioSession | null> {
-  const [row] = await db
-    .select({ session: lessonStudioStepWork.session })
-    .from(lessonStudioStepWork)
-    .where(and(eq(lessonStudioStepWork.lessonSessionId, lessonSessionId), eq(lessonStudioStepWork.stepOccurrenceId, occurrenceId)))
-    .limit(1);
-  return (row?.session as StudioSession | undefined) ?? null;
-}
+const invalidWork: LessonStudioRefusal = { code: "lesson_generation_withheld", reason: "stored_invalid" };
 
-/** The session a load returns: the learner's saved fields, with the server's own check and attempts. */
-async function servedSession(db: any, ctx: StudioStepContext, ledger: StudioStepLedger): Promise<StudioSession | null> {
-  const occurrenceId = ctx.occurrences[ctx.stepIndex]!;
-  const saved = await storedSessionOf(db, ctx.lessonSessionId, occurrenceId);
-  if (!saved) return null;
-  const attempts = await attemptsOf(db, ctx);
-  const checkedNow = ledger.checked && ledger.checked.workDigest === ledger.workDigest ? ledger.checked.check : undefined;
-  return { ...saved, ...(attempts.first ? { first: attempts.first } : {}), ...(attempts.last ? { last: attempts.last } : {}), ...(checkedNow ? { check: checkedNow } : {}) };
+/** Never present an unmatched revision as an empty draft, or overwrite it on retry. */
+async function storedSessionOf(tx: any, ctx: StudioStepContext, revision: number): Promise<StudioSession | null | undefined> {
+  const key = and(
+    eq(lessonStudioStepWork.lessonSessionId, ctx.lessonSessionId),
+    eq(lessonStudioStepWork.stepOccurrenceId, ctx.occurrences[ctx.stepIndex]!),
+  );
+  if (revision === 0) {
+    // The unique key also covers orphan rows. Do not claim or overwrite one.
+    const [existing] = await tx.select({ id: lessonStudioStepWork.id }).from(lessonStudioStepWork).where(key).limit(1);
+    return existing ? undefined : null;
+  }
+  const [row] = await tx.select({ session: lessonStudioStepWork.session }).from(lessonStudioStepWork).where(and(
+    key,
+    eq(lessonStudioStepWork.tenantId, ctx.assignment.tenantId),
+    eq(lessonStudioStepWork.learnerId, ctx.assignment.learnerId),
+    eq(lessonStudioStepWork.revision, revision),
+  )).limit(1);
+  return row?.session ?? undefined;
 }
 
 const permittedRefusal = (ctx: StudioStepContext): LessonStudioRefusal => ({ code: "response_mode_not_permitted", reason: "mode_outside_plan", extra: { permitted: [...(ctx.delivery?.presentation.inputModes ?? [])] } });
@@ -265,6 +280,7 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
           practiceStepIndexes: (ctx.assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
         },
         targetObjective: ctx.delivery?.studio.goal ?? ctx.stored.lesson.title,
+        studioAudience: resolved.context?.audienceBand,
         targetGrade: String(resolved.plan.grade),
         deliveryLevel: resolved.server.readingLevel,
         locale: resolved.server.locale,
@@ -294,20 +310,23 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     if (!key) return sendRefusal(reply, { code: "invalid_request", reason: "draft_key_invalid" });
     const ctx = await studioStepContext(request, db, key.identity, { action: "read", compile: false, studio: key.studio });
     if (isRefusal(ctx)) return sendRefusal(reply, ctx);
-    const [row] = await db.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions).where(eq(lessonSessions.id, ctx.lessonSessionId)).limit(1);
-    const ledger = ledgerOf((row?.sessionData as StudioSessionData | undefined)?.studio.steps, ctx.occurrences[ctx.stepIndex]!);
-    const now = new Date().toISOString();
-    const session = ledger.revision > 0 ? await servedSession(db, ctx, ledger) : null;
-    return reply.send(
-      lessonWorkDocumentSchema.parse({
+    const outcome = await db.transaction(async (tx: any) => {
+      const locked = await sessionForStep(tx, ctx, "share");
+      if (!locked) return { refusal: notFound };
+      const ledger = ledgerOf(locked.data.studio.steps, ctx.occurrences[ctx.stepIndex]!);
+      const stored = await storedSessionOf(tx, ctx, ledger.revision);
+      if (stored === undefined) return { refusal: invalidWork };
+      return { document: lessonWorkDocumentSchema.parse({
         contract: LESSON_WORK_CONTRACT,
         draftKey: parsed.data.draftKey,
-        revision: session ? ledger.revision : 0,
-        savedAt: session ? ledger.savedAt : null,
-        session,
-        receipt: session ? currentReceipt(stepFacts(ctx), ledger, now) : null,
-      }),
-    );
+        revision: ledger.revision,
+        savedAt: stored ? ledger.savedAt : null,
+        session: stored ? await servedSessionTx(tx, ctx, ledger, stored) : null,
+        receipt: stored ? currentReceipt(stepFacts(ctx), ledger, new Date().toISOString()) : null,
+      }) };
+    });
+    if ("refusal" in outcome) return sendRefusal(reply, outcome.refusal);
+    return reply.send(outcome.document);
   });
 
   // ---- Work save: StudioPorts.save -----------------------------------------
@@ -328,9 +347,12 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     const facts = stepFacts(ctx);
 
     const outcome = await db.transaction(async (tx: any) => {
-      const { row, data } = await lockedSession(tx, ctx.lessonSessionId);
+      const locked = await sessionForStep(tx, ctx, "update");
+      if (!locked) return { refusal: notFound };
+      const { row, data } = locked;
       const ledger = ledgerOf(data.studio.steps, occurrenceId);
-      const stored = ledger.revision > 0 ? await storedSessionOf(tx, ctx.lessonSessionId, occurrenceId) : null;
+      const stored = await storedSessionOf(tx, ctx, ledger.revision);
+      if (stored === undefined) return { refusal: invalidWork };
       // The learner owns the work and the fresh task; the observer fields of an observe step are an adult's.
       const incoming: StudioSession = { ...body.session, hintUsed: body.session.hintUsed || ledger.hintUsed };
       if (ctx.delivery!.studio.tool === "observe" && ctx.who.callerIsLearner) {
@@ -406,11 +428,13 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     const clientEventId = `lsc:${ctx.stepIndex}:${body.attemptKey}`;
 
     const outcome = await db.transaction(async (tx: any) => {
-      const { data } = await lockedSession(tx, ctx.lessonSessionId);
+      const locked = await sessionForStep(tx, ctx, "update");
+      if (!locked) return { refusal: notFound };
+      const { data } = locked;
       const [replay] = await tx
         .select({ payload: lessonShellEvents.payload })
         .from(lessonShellEvents)
-        .where(and(eq(lessonShellEvents.lessonSessionId, ctx.lessonSessionId), eq(lessonShellEvents.clientEventId, clientEventId)))
+        .where(and(eq(lessonShellEvents.lessonSessionId, ctx.lessonSessionId), eq(lessonShellEvents.tenantId, ctx.assignment.tenantId), eq(lessonShellEvents.learnerId, ctx.assignment.learnerId), eq(lessonShellEvents.clientEventId, clientEventId)))
         .limit(1);
       if (replay) {
         const payload = replay.payload as { requestDigest: string; response: Record<string, unknown> };
@@ -418,7 +442,8 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
         return { body: { ...payload.response, replayed: true } };
       }
       const ledger = ledgerOf(data.studio.steps, occurrenceId);
-      const stored = ledger.revision > 0 ? await storedSessionOf(tx, ctx.lessonSessionId, occurrenceId) : null;
+      const stored = await storedSessionOf(tx, ctx, ledger.revision);
+      if (stored === undefined) return { refusal: invalidWork };
       const storedWork = stored ? submittedWork(stored.work) : null;
       // The check reads the STORED revision; the body must be that work, at that revision.
       if (body.baseRevision !== ledger.revision || (storedWork ? canonical(storedWork) !== canonical(body.work) : canonical(body.work) !== canonical(submittedWork(emptyStudioWork())))) {
@@ -546,11 +571,13 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     // Only a teacher, parent or case manager with write access to this learner reviews; never the learner.
     if (who.callerIsLearner || who.callerIsService) return sendRefusal(reply, { code: "unauthorized", reason: "adult_reviewer_required" });
 
-    const [assignment] = (await db.select({ tutorSlug: lessonStudioAssignments.tutorSlug }).from(lessonStudioAssignments).where(and(eq(lessonStudioAssignments.lessonSessionId, work.lessonSessionId), eq(lessonStudioAssignments.tenantId, work.tenantId))).limit(1)) as Array<{ tutorSlug: string }>;
+    const [assignment] = (await db.select({ tutorSlug: lessonStudioAssignments.tutorSlug }).from(lessonStudioAssignments).where(and(eq(lessonStudioAssignments.lessonSessionId, work.lessonSessionId), eq(lessonStudioAssignments.tenantId, work.tenantId), eq(lessonStudioAssignments.learnerId, work.learnerId))).limit(1)) as Array<{ tutorSlug: string }>;
     if (!assignment) return sendRefusal(reply, notFound);
     const outcome = await db.transaction(async (tx: any) => {
-      const { row, data } = await lockedSession(tx, work.lessonSessionId);
-      if (!row || row.tenantId !== work.tenantId || !data?.studio) return { refusal: notFound };
+      const [row] = await tx.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions)
+        .where(and(eq(lessonSessions.id, work.lessonSessionId), eq(lessonSessions.tenantId, work.tenantId), eq(lessonSessions.learnerId, work.learnerId))).for("update");
+      const data = row?.sessionData as StudioSessionData | undefined;
+      if (!data?.studio) return { refusal: notFound };
       const ledger = ledgerOf(data.studio.steps, work.stepOccurrenceId);
       const checked = ledger.checked;
       const pending = checked && checked.workDigest === ledger.workDigest && (STUDIO_ADULT_REVIEW_PENDING_REASONS as readonly string[]).includes(checked.receipt.reasonCode ?? "");
@@ -600,8 +627,9 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
     if (isRefusal(ctx)) return sendRefusal(reply, ctx);
     const sequenceMatches = JSON.stringify(parsed.data.sequence.steps) === JSON.stringify(ctx.compiled!.steps.map((step) => ({ ...pinsOf(step), expectedGenerationId: step.generationId })));
     if (!sequenceMatches) return sendRefusal(reply, { code: "generation_not_found", reason: "sequence_mismatch" });
-    const [row] = await db.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions).where(eq(lessonSessions.id, ctx.lessonSessionId)).limit(1);
-    const document: LessonJourneyDocument = journeyDocumentFor(ctx, row.sessionData as StudioSessionData, "loaded");
+    const session = await sessionForStep(db, ctx, "share");
+    if (!session) return sendRefusal(reply, notFound);
+    const document: LessonJourneyDocument = journeyDocumentFor(ctx, session.data, "loaded");
     return reply.send(lessonJourneyDocumentSchema.parse(document));
   });
 
@@ -646,7 +674,7 @@ function pinsOf(step: ServedLessonDelivery) {
   };
 }
 
-/** `servedSession` inside a transaction, with the stored session already read. */
+/** Combine saved learner fields with the server-owned attempts and current check. */
 async function servedSessionTx(tx: any, ctx: StudioStepContext, ledger: StudioStepLedger, stored: StudioSession): Promise<StudioSession> {
   const attempts = await attemptsOf(tx, ctx);
   const checkedNow = ledger.checked && ledger.checked.workDigest === ledger.workDigest ? ledger.checked.check : undefined;

@@ -10,7 +10,7 @@
  *
  * Pinned: each refusal shows its own line (the same lines the learner profile
  * form shows, from the same catalog keys), in every locale, and only a wrong
- * PIN shakes the dots.
+ * PIN highlights the dots with a static ring. No refusal shakes them.
  */
 import * as React from "react";
 import { act } from "react";
@@ -70,10 +70,11 @@ describe("PIN gate: what a refused sign-in says", () => {
     expect(fd.get("pin")).toBe("4821");
   });
 
-  it("a wrong PIN says the PIN is not right, and shakes the dots", async () => {
+  it("a wrong PIN shows the localized error and a static ring without shaking", async () => {
     const en = await gateRefusing("bad_pin");
     expect(errorLine()?.textContent).toBe(en.onboarding.pinGate.error);
-    expect(dots().className).toContain("animate-shake");
+    expect(dots().classList.contains("ring-2")).toBe(true);
+    expect(dots().className).not.toContain("animate-shake");
     expect(view!.intlErrors).toEqual([]);
   });
 
@@ -83,6 +84,7 @@ describe("PIN gate: what a refused sign-in says", () => {
     expect(errorLine()?.textContent).toBe("Sign-in is paused for a little while. You can try again soon, or ask a grown-up.");
     expect(errorLine()?.textContent).not.toBe(en.onboarding.pinGate.error);
     expect(dots().className).not.toContain("animate-shake");
+    expect(dots().classList.contains("ring-2")).toBe(false);
     expect(view!.intlErrors).toEqual([]);
   });
 
@@ -92,6 +94,7 @@ describe("PIN gate: what a refused sign-in says", () => {
     expect(errorLine()?.textContent).toBe("We can’t sign you in right now. That is not about your PIN. Try again soon.");
     expect(errorLine()?.textContent).not.toBe(en.onboarding.pinGate.error);
     expect(dots().className).not.toContain("animate-shake");
+    expect(dots().classList.contains("ring-2")).toBe(false);
     expect(view!.intlErrors).toEqual([]);
   });
 

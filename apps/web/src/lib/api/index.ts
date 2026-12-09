@@ -37,6 +37,8 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
+import { checkedContinuity, completePreview, matchesTransition } from "./continuity-response";
+import { parseAccountDeletion } from "./account-deletion";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
@@ -2153,20 +2155,20 @@ export const respondToInvite = (token: ID, accept: boolean) =>
 // F2 guardian continuity. These remain direct exports so parity and release
 // audits can verify the service routes consumed by web and native screens.
 export const listContinuityTransitions = (learnerId: string) =>
-  viaService<ContinuityTransitionsResponse, ContinuityTransitionsResponse>(
+  checkedContinuity(viaService<ContinuityTransitionsResponse, ContinuityTransitionsResponse>(
     "family",
     `/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}`,
     (wire) => wire,
     () => unavailable<ContinuityTransitionsResponse>("CONTINUITY_UNAVAILABLE", "Continuity information is unavailable.", "AIVO-FAMILY-503"),
-  );
+  ), wire => Array.isArray(wire.transitions) && wire.transitions.every(row => matchesTransition(row, { learnerId })));
 
 export const listContinuityLinks = (learnerId: string) =>
-  viaService<ContinuityLinksResponse, LearnerRecordLink[]>(
+  checkedContinuity(viaService<ContinuityLinksResponse, LearnerRecordLink[]>(
     "family",
     `/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}`,
     (wire) => wire.links,
     () => unavailable<LearnerRecordLink[]>("CONTINUITY_UNAVAILABLE", "Continuity links are unavailable.", "AIVO-FAMILY-503"),
-  );
+  ), rows => Array.isArray(rows) && rows.every(row => row?.learnerId === learnerId && typeof row.id === "string" && Array.isArray(row.scope)));
 
 // B16: destination-school lookup for family_to_school_link / school_change
 // drafts (guardian / co-parent / platform only; display fields only).
@@ -2174,75 +2176,77 @@ export const searchContinuityDestinations = (input: ContinuityDestinationsQuery)
   const params = new URLSearchParams({ learnerId: input.learnerId, q: input.q, kind: input.kind });
   if (input.cursor) params.set("cursor", input.cursor);
   if (input.limit) params.set("limit", String(input.limit));
-  return viaService<ContinuityDestinationsResponse, ContinuityDestinationsResponse>(
+  return checkedContinuity(viaService<ContinuityDestinationsResponse, ContinuityDestinationsResponse>(
     "family",
     `/api/family/continuity/destinations?${params.toString()}`,
     (wire) => wire,
     () => unavailable<ContinuityDestinationsResponse>("CONTINUITY_UNAVAILABLE", "The school directory is unavailable.", "AIVO-FAMILY-503"),
-  );
+  ), wire => (wire.learnerId === undefined || wire.learnerId === input.learnerId) && wire.kind === input.kind &&
+    Array.isArray(wire.destinations) && wire.destinations.every(dest => dest && typeof dest.tenantId === "string" &&
+      typeof dest.name === "string" && Array.isArray(dest.schools) && dest.schools.every(s => s && typeof s.id === "string" && typeof s.name === "string")));
 };
 
 export const getContinuityTransition = (transitionId: string) =>
-  viaService<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaService<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}`,
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "Transition details are unavailable.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }));
 
 export const createContinuityTransition = (input: CreateContinuityTransitionInput) =>
-  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     "/api/family/continuity/transitions",
     { method: "POST", body: input },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "A continuity request could not be created.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { draft: input }));
 
 export const previewContinuityTransition = (transitionId: string, expectedVersion: number) =>
-  viaServiceWrite<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }, ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }, ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview`,
     { method: "POST", body: { expectedVersion } },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>("CONTINUITY_UNAVAILABLE", "A transition preview is unavailable.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }) && wire.previewVersion === wire.transition.previewVersion && completePreview(wire.preview));
 
 export const decideContinuityTransition = (transitionId: string, input: ContinuityDecisionInput) =>
-  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions`,
     { method: "POST", body: input },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The decision could not be recorded.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }) && !!wire.decisions?.some(row => row.party === input.party && row.decision === input.decision && row.previewVersion === input.previewVersion));
 
 export const commitContinuityTransition = (transitionId: string, expectedVersion: number) =>
-  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit`,
     { method: "POST", body: { expectedVersion } },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be committed.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }) && ["committing", "committed", "failed"].includes(wire.transition.status));
 
 export const cancelContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
-  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel`,
     { method: "POST", body: { expectedVersion, reason } },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be cancelled.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }) && wire.transition.status === "cancelled");
 
 export const compensateContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
-  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+  checkedContinuity(viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate`,
     { method: "POST", body: { expectedVersion, reason } },
     (wire) => wire,
     () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be corrected.", "AIVO-FAMILY-503"),
-  );
+  ), wire => matchesTransition(wire, { transitionId }) && wire.transition.status === "compensated");
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
@@ -3559,10 +3563,10 @@ export const deleteGradeAssignment = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
     () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getAssignmentScores = (id: ID) =>
-  viaService<{ assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }, { assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }>(
+  viaService<{ assignment: { id: ID; title: string; maxPoints: number; scoreVersion?: string }; scores: GradeScoreRow[] }, { assignment: { id: ID; title: string; maxPoints: number; scoreVersion?: string }; scores: GradeScoreRow[] }>(
     "family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, (w) => w, () => ok({ assignment: { id, title: "", maxPoints: 100 }, scores: [] as GradeScoreRow[] }));
-export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarned: number | null; notes?: string }[]) =>
-  viaServiceWrite<{ saved: number }, { saved: number }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, { method: "PUT", body: { scores } }, (w) => w,
+export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarned: number | null; notes?: string | null }[], opts?: { ifMatch?: string }) =>
+  viaServiceWrite<{ saved: number }, { saved: number }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, { method: "PUT", body: { scores }, headers: ifMatchHeaders(opts) }, (w) => w,
     // A teacher must never see "saved" for scores that never landed in the gradebook.
     () => unavailable<{ saved: number }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getPointsGradebook = () =>
@@ -3762,6 +3766,9 @@ export const getRoleTasks = (role: RoleTaskRoleWire, query: RoleTaskQuery = {}) 
  * private note.
  */
 export interface TaskRequestRecord {
+  supportsObservationReplay?: boolean;
+  completionEvidenceKind?: string | null;
+  completionEvidenceId?: ID | null;
   id: ID;
   kind: "observation_requested" | "iep_input_requested";
   learnerId: ID;
@@ -3783,13 +3790,21 @@ export const completeTaskRequest = (
   requestId: ID,
   evidence: { kind: "observation" | "iep_goal"; id: ID },
 ) =>
-  viaServiceWrite<{ deduped?: boolean }, { completed: true; deduped: boolean }>(
+  strictAccessResult(viaServiceWrite<{ request?: TaskRequestRecord; deduped?: boolean }, { completed: true; deduped: boolean }>(
     "family",
     `/api/family/task-requests/${encodeURIComponent(requestId)}/complete`,
     { method: "POST", body: { evidence } },
-    (w) => ({ completed: true as const, deduped: w?.deduped === true }),
+    (w) => {
+      const row = w?.request;
+      if (row?.id !== requestId || row.status !== "COMPLETED" || row.completionEvidenceKind !== evidence.kind ||
+          row.completionEvidenceId !== evidence.id ||
+          (evidence.kind === "observation" && row.kind !== "observation_requested")) {
+        throw new Error("Unconfirmed task completion");
+      }
+      return { completed: true as const, deduped: w.deduped === true };
+    },
     () => unavailable<{ completed: true; deduped: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Task updates are unavailable right now.", "AIVO-FAMILY-503"),
-  );
+  ));
 
 // ── Canonical therapy session notes (GL-F06) ────────────────────────────────
 // ONE write path, replacing four: the web Notes page posted a COLLABORATION
@@ -3903,7 +3918,7 @@ export const listObservations = (learnerId: ID) =>
     (w) => (Array.isArray(w?.observations) ? w!.observations : []),
     () => resolve<LearnerObservation[]>([], []),
   );
-export const createObservation = (input: { learnerId: ID; notes: string; category?: string; mood?: string }) =>
+export const createObservation = (input: { learnerId: ID; notes: string; category?: string; mood?: string; taskRequestId?: ID }) =>
   viaServiceWrite<LearnerObservation, LearnerObservation>(
     "family",
     "/api/family/observations",
@@ -6672,6 +6687,13 @@ export const createIepIngestion = async (
   return assessmentRaw<IepDocumentUploadResult>(`/api/iep/documents`, { method: "POST", body: form as unknown as BodyInit });
 };
 
+/** Resume only the signed-in uploader's pending official review. */
+export const resumeOfficialIepReview = (id: ID, scope: string) =>
+  assessmentRaw<IepIngestion & { resumeVerified: true }>(
+    `/api/iep/ingestions/${encodeURIComponent(id)}?resumeScope=${encodeURIComponent(scope)}`,
+    { cache: "no-store" },
+  );
+
 export const getIepIngestion = (id: ID) =>
   assessmentRaw<IepIngestion>(`/api/iep/ingestions/${encodeURIComponent(id)}`);
 /** Per-item human decision: accept / amend (edit+accept) / reject / reopen (pending). Returns refreshed state. */
@@ -6702,7 +6724,7 @@ export interface IepOfficialEvidenceResult {
  * materializes every reviewed claim as official-record evidence; it does NOT
  * create a web-local draft IEP — the onboarding official-record station uses
  * this because its outcome is profile evidence, not an IEP document. */
-export const finalizeIepIngestionOfficialRecord = (id: ID) =>
+export const finalizeIepIngestionOfficialRecord = (id: ID, expectedReview: string) =>
   assessmentRaw<{
     learnerId: string;
     alreadyFinalized: boolean;
@@ -6712,7 +6734,7 @@ export const finalizeIepIngestionOfficialRecord = (id: ID) =>
   }>(`/api/iep/ingestions/${encodeURIComponent(id)}/finalize`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: "{}",
+    body: JSON.stringify({ expectedReview }),
   });
 // ---------- AIVO Brain console (AivoBrain.dc.html) — admin oversight, REAL backend ----------
 export const getMasterBrain = () => call<MasterBrain>(`/api/brain/master`);
@@ -7094,25 +7116,20 @@ export const eraseLearnerData = (learnerId: ID) =>
 // accountDeletion service. Creating a request deletes NOTHING: it queues the
 // account for the admin-gated erasure workflow (30-day SLA). `call` surfaces
 // honest typed errors (NETWORK / server envelope) — never a fabricated success.
-export interface AccountDeletionRequestView {
-  id: ID;
-  status: "pending" | "processing" | "completed" | "cancelled";
-  scope: string;
-  requestedAt: ISODate;
-  reason: string | null;
-  cancelledAt: ISODate | null;
-  /** True when the server found an existing open request (idempotent create). */
-  alreadyRequested?: boolean;
-}
-export const requestAccountDeletion = (reason?: string) =>
-  call<AccountDeletionRequestView>(`/api/account/deletion-request`, {
+export type { AccountDeletionRequestView } from "./account-deletion";
+export const requestAccountDeletion = async (reason?: string) =>
+  parseAccountDeletion(await call<unknown>("/api/account/deletion-request", {
     method: "POST",
     body: JSON.stringify(reason?.trim() ? { reason: reason.trim() } : {}),
-  });
-export const getAccountDeletionRequest = () =>
-  call<AccountDeletionRequestView | null>(`/api/account/deletion-request`);
-export const cancelAccountDeletionRequest = () =>
-  call<AccountDeletionRequestView>(`/api/account/deletion-request`, { method: "DELETE" });
+  }, { requireHttpSuccess: true }), "POST");
+export const getAccountDeletionRequest = async () =>
+  parseAccountDeletion(await call<unknown>("/api/account/deletion-request", {
+    cache: "no-store",
+  }, { requireHttpSuccess: true }), "GET");
+export const cancelAccountDeletionRequest = async () =>
+  parseAccountDeletion(await call<unknown>("/api/account/deletion-request", {
+    method: "DELETE",
+  }, { requireHttpSuccess: true }), "DELETE");
 
 export interface LearnerDeletionRequest {
   id: ID;

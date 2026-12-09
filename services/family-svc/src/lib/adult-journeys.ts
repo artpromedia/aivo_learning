@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lte, or } from 'drizzle-orm';
 import {
   adultGuardianContactRequests,
   adultJourneyAudit,
@@ -598,9 +598,14 @@ export async function saveAdultPersonalSettings(
             tenantId: actor.tenantId,
             emailAlerts: input.email,
             pushAlerts: input.push,
-            revision: 1,
+            // Revision 1 is the unsaved default returned to every device.
+            revision: 2,
           })
+          .onConflictDoNothing({ target: adultPersonalSettings.userId })
           .returning();
+        if (!inserted) {
+          return fail(409, 'stale_revision', 'Settings changed concurrently. Reload and retry.');
+        }
         await audit(tx, actor.tenantId, actor.sub, 'personal_settings', actor.sub, 'save_preferences');
         return ok({
           email: inserted.emailAlerts,
@@ -1064,8 +1069,10 @@ export async function readInvitationActivity(
       if (!gReq) return fail(404, 'not_found', 'Invitation record not found.');
 
       const parentAuth = await requireActiveVerifiedParent(tx, actor.tenantId, actor.sub, gReq.learnerId, 'district');
-      const teacherAuth = await verifyActiveRosterTeacher(tx, actor.tenantId, actor.sub, gReq.learnerId);
-      if (!parentAuth && !teacherAuth) {
+      const teacherAuth = await verifyActiveRosterTeacher(tx, actor.tenantId, actor.sub, gReq.learnerId, {
+        schoolId: gReq.schoolId,
+      });
+      if (!parentAuth && (!teacherAuth || !(await hasCurrentRequestEnrollment(tx, gReq)))) {
         return fail(403, 'forbidden', 'You cannot view this guardian contact request.');
       }
 
@@ -1086,8 +1093,8 @@ export async function readInvitationActivity(
             eq(districtGuardianRosterContacts.learnerId, gReq.learnerId),
             eq(districtGuardianRosterContacts.guardianEmail, gReq.recipientEmail),
             eq(districtGuardianRosterContacts.standing, 'verified'),
-            sql`${districtGuardianRosterContacts.issuedAt} <= ${now}`,
-            sql`${districtGuardianRosterContacts.validUntil} > ${now}`,
+            lte(districtGuardianRosterContacts.issuedAt, now),
+            gt(districtGuardianRosterContacts.validUntil, now),
           ),
         )
         .limit(1);
@@ -1588,7 +1595,12 @@ export async function promoteSecondParentAuthority(
         return ok({ recordId: member.id, revision: String(nextRevision), coParentProof: 'proof-requested' as const });
       }
 
-      // Confirm independent verified parent authority — recipient account must also have verified email!
+      // Invitation acceptance grants an ordinary seat. Only a separate request
+      // on this locked membership and its current revision can be confirmed.
+      if (member.coParentProof !== 'proof-requested') {
+        return fail(409, 'parent_proof_required', 'Request verification for this co-parent before confirming.');
+      }
+      // The nominee must also have a verified email address.
       const nomineeAccount = await loadVerifiedAccount(tx, member.userId);
       if (!nomineeAccount) {
         return fail(409, 'nominee_email_unverified', 'The second parent must verify their email address first.');
@@ -2135,10 +2147,11 @@ export async function requestInvitationReplacement(
 // ============================================================================
 
 async function verifyActiveRosterTeacher(
-  tx: TenantTransaction,
+  tx: Database | TenantTransaction,
   tenantId: string,
   teacherId: string,
   learnerId: string,
+  scope?: { schoolId: string; enrollmentId?: string },
 ): Promise<{ schoolId: string; enrollmentId: string; learnerName: string } | null> {
   const [row] = await tx
     .select({
@@ -2154,7 +2167,13 @@ async function verifyActiveRosterTeacher(
       and(
         eq(classrooms.tenantId, tenantId),
         eq(classrooms.teacherId, teacherId),
+        eq(learners.tenantId, tenantId),
+        eq(schools.tenantId, tenantId),
+        or(isNull(learners.schoolId), eq(learners.schoolId, classrooms.schoolId)),
+        scope ? eq(classrooms.schoolId, scope.schoolId) : undefined,
+        scope?.enrollmentId ? eq(classroomEnrollments.id, scope.enrollmentId) : undefined,
         eq(classroomEnrollments.learnerId, learnerId),
+        lte(classroomEnrollments.enrolledAt, new Date()),
         isNull(classroomEnrollments.removedAt),
         eq(schools.status, 'active'),
       ),
@@ -2374,8 +2393,10 @@ export async function updateTeacherGuardianContactRequest(
         .for('update');
       if (!gReq) return fail(404, 'not_found', 'Guardian contact request not found.');
 
-      const rosterAuth = await verifyActiveRosterTeacher(tx, actor.tenantId, actor.sub, gReq.learnerId);
-      if (!rosterAuth) {
+      const rosterAuth = await verifyActiveRosterTeacher(tx, actor.tenantId, actor.sub, gReq.learnerId, {
+        schoolId: gReq.schoolId,
+      });
+      if (!rosterAuth || !(await hasCurrentRequestEnrollment(tx, gReq))) {
         return fail(403, 'district_roster_teacher_required', 'Active district classroom assignment required.');
       }
       if (gReq.revision !== expectedRevision) {
@@ -2496,6 +2517,15 @@ export async function decideGuardianNominee(
   );
 }
 
+// A new classroom assignment does not restore an invitation issued under an
+// earlier enrollment. Recheck the original school, teacher and enrollment.
+async function hasCurrentRequestEnrollment(
+  db: Database | TenantTransaction,
+  request: typeof adultGuardianContactRequests.$inferSelect,
+): Promise<boolean> {
+  return !!(await verifyActiveRosterTeacher(db, request.tenantId, request.requestedBy, request.learnerId, request));
+}
+
 async function evaluateDistrictGuardianRoster(
   db: Database | TenantTransaction,
   gReq: typeof adultGuardianContactRequests.$inferSelect,
@@ -2513,6 +2543,9 @@ async function evaluateDistrictGuardianRoster(
     | 'declined-by-current-parent'
     | null;
 }> {
+  if (gReq.status === 'pending' && !(await hasCurrentRequestEnrollment(db, gReq))) {
+    return { roster: 'unavailable', sameRosterGuardian: false, parentDecision: null };
+  }
   const now = new Date();
   const contacts = await db
     .select()
@@ -2636,7 +2669,17 @@ export async function confirmDistrictGuardianRequest(
         return fail(409, 'request_expired', 'This guardian request has expired.');
       }
 
-      // Lock existing district verified parents for this learner so concurrent first-guardian claims serialize!
+      // There may be no membership to lock yet. Serialize first claims on the
+      // learner so a concurrent request must see the first committed parent
+      // before deciding whether an additional guardian needs approval.
+      const [learner] = await tx
+        .select({ id: learners.id })
+        .from(learners)
+        .where(and(eq(learners.tenantId, gReq.tenantId), eq(learners.id, gReq.learnerId)))
+        .for('no key update');
+      if (!learner) return fail(404, 'invitation_unavailable', 'Guardian request unavailable.');
+
+      // Keep active memberships stable during roster and approval checks.
       await tx
         .select({ id: verifiedParentMemberships.id })
         .from(verifiedParentMemberships)

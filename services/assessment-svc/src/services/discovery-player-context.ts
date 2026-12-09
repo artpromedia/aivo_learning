@@ -7,6 +7,7 @@ import { mayUseScopedRun, preparationStart, type PreparedStart } from "./prelear
 import { loadBaselineReadiness } from "./baseline-readiness.js";
 import { scopePreparationPolicy } from "./prelearner-policy.js";
 import { type BaselineAccessContext, resolveStartAccessContext, scopedStartAccess } from "./baseline-access-context.js";
+import { loadDiscoveryOpening } from "./discovery-opening-evidence.js";
 import { resolveLearnerInstructionLanguage } from "./learner-instruction-language.js";
 
 export type DiscoveryFaultKind = "permission" | "consent" | "conflict" | "invalid" | "offline" | "configuration" | "model";
@@ -92,13 +93,17 @@ function extractProjection(ctx:BaselineAccessContext, prepared:PreparedStart|nul
 export async function prepareDiscovery(tx:any,actor:Actor,child:Child,options:DiscoveryStartOptions) {
   const prepared = await optionalRound(tx,actor,child,options);
   const readiness = await readinessFor(tx,child,prepared);
-  if (readiness.set.startGate === "strict" && !readiness.readiness.canStart) throw new DiscoveryFault("conflict","Required discovery preparation is still in progress.",true);
+  if (!readiness.readiness.canStart) throw new DiscoveryFault("conflict","Required discovery preparation is still in progress.",true);
   const access = prepared ? await scopedStartAccess(tx,child,prepared.receipts) : await resolveStartAccessContext(tx,child);
   if (!access.ok) throw new DiscoveryFault("offline","Learning supports are temporarily unavailable.",true);
   if (prepared) await preparationStart(tx,child,prepared.scope,true,prepared);
   const reported = extractProjection(access.context,prepared,options,actor,child);
   const instruction = await resolveLearnerInstructionLanguage(tx,{tenantId:child.tenantId,learnerId:child.id});
+  const { firstActivityByDomain } = await loadDiscoveryOpening(
+    tx, child, access.context, !!prepared || !!options.preparationCycle,
+  );
   return {scope:prepared?.scope ?? null,reported,engineContext:{
+    ...(firstActivityByDomain ? {firstActivityByDomain} : {}),
     functioningLevel:(child as Child & {functioningLevel?:string}).functioningLevel, supports:reported.supports, ...(reported.theme ? {theme:reported.theme} : {}),
     ...(access.context.responseMode ? {responseMode:access.context.responseMode} : {}),locale:instruction.locale,
   }};

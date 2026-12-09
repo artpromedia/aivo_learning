@@ -203,6 +203,8 @@ export function parseDurationMinutes(raw: unknown): number | null {
 export interface PractitionerIdentity {
   /** The care-team link id, which is what therapy_sessions.therapistId holds. */
   linkId: string;
+  learnerId: string;
+  tenantId: string;
   therapistUserId: string | null;
   /** The recorded discipline, e.g. "SLP", "OT", "PT". Null when unrecorded. */
   specialty: string | null;
@@ -231,6 +233,8 @@ export async function resolvePractitioners(
   const rows = await db
     .select({
       id: learnerTherapists.id,
+      learnerId: learnerTherapists.learnerId,
+      tenantId: learnerTherapists.tenantId,
       therapistUserId: learnerTherapists.therapistUserId,
       specialty: learnerTherapists.specialty,
       credentials: learnerTherapists.credentials,
@@ -240,6 +244,8 @@ export async function resolvePractitioners(
   for (const row of rows) {
     out.set(row.id, {
       linkId: row.id,
+      learnerId: row.learnerId,
+      tenantId: row.tenantId,
       therapistUserId: row.therapistUserId ?? null,
       specialty: row.specialty ?? null,
       credentials: row.credentials ?? null,

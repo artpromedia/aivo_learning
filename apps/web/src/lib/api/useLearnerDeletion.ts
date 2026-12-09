@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cancelLearnerDeletion, listLearnerDeletionRequests, requestLearnerDeletion } from "./index";
+import { validLearnerDeletion } from "./learner-deletion";
 import { useResult } from "./useResult";
 
 export function useLearnerDeletion() {
@@ -16,8 +17,7 @@ export function useLearnerDeletion() {
       const result = confirmation === undefined
         ? await cancelLearnerDeletion(learnerId)
         : await requestLearnerDeletion(learnerId, confirmation);
-      if (result.status !== "success" || result.data?.learnerId !== learnerId ||
-          result.data.scope !== "learner" || result.data.status !== (confirmation === undefined ? "cancelled" : "pending")) {
+      if (result.status !== "success" || !validLearnerDeletion(result.data, confirmation === undefined ? "DELETE" : "POST", learnerId)) {
         setFailed(true);
         return false;
       }

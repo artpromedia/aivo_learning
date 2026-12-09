@@ -11,7 +11,14 @@ export type CommunicationBoardSymbol = StudioCommunicationSymbol & {
   compositionLabels?: readonly string[];
 };
 
-type Access = { saved: CommunicationBoardSymbol[]; locale: string; aac: boolean };
+type Access = {
+  saved: CommunicationBoardSymbol[];
+  locale: string;
+  aac: boolean;
+  /** Optional host controls register the existing tiles and sequence controls with a switch scanner. */
+  Button?: React.ComponentType<React.ComponentPropsWithRef<'button'>>;
+  Choice?: React.ComponentType<React.ComponentPropsWithoutRef<'input'>>;
+};
 export const StudioCommunicationContext = React.createContext<Access>({ saved: [], locale: 'en', aac: false });
 
 function compositionChoices(symbol: CommunicationBoardSymbol): string[] {
@@ -26,7 +33,7 @@ export function CommunicationBoard({ fringe, sequence, onChange }: {
   sequence: readonly { id: string; label: string }[];
   onChange: (sequence: { id: string; label: string }[]) => void;
 }) {
-  const { saved, locale } = React.useContext(StudioCommunicationContext);
+  const { saved, locale, Button = 'button' } = React.useContext(StudioCommunicationContext);
   const symbols = React.useMemo(
     () => studioCommunicationSymbols(saved, fringe, locale) as CommunicationBoardSymbol[],
     [saved, fringe, locale],
@@ -39,7 +46,7 @@ export function CommunicationBoard({ fringe, sequence, onChange }: {
         const safetyGloss = symbol.safetyGloss?.trim() || undefined;
         const choices = compositionChoices(symbol);
         const renderTile = (choice: string, isVariant: boolean) => (
-          <button
+          <Button
             key={isVariant ? `${id}:${choice}` : id}
             type="button"
             data-aac-symbol-id={id}
@@ -56,7 +63,7 @@ export function CommunicationBoard({ fringe, sequence, onChange }: {
                 {safetyGloss}
               </span>
             ) : null}
-          </button>
+          </Button>
         );
         if (choices.length > 1) {
           return (
@@ -74,8 +81,8 @@ export function CommunicationBoard({ fringe, sequence, onChange }: {
         return renderTile(choices[0]!, false);
       })}
     </div>
-    <button type="button" disabled={!sequence.length} onClick={() => onChange(sequence.slice(0, -1))}>Undo last symbol</button>
-    <button type="button" disabled={!sequence.length} onClick={() => onChange([])}>Clear symbols</button>
+    <Button type="button" disabled={!sequence.length} onClick={() => onChange(sequence.slice(0, -1))}>Undo last symbol</Button>
+    <Button type="button" disabled={!sequence.length} onClick={() => onChange([])}>Clear symbols</Button>
   </div>;
 }
 

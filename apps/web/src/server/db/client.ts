@@ -9,6 +9,7 @@
 import path from "node:path";
 import { configureEnrollmentPolicy } from "@aivo/billing-entitlements/qualification";
 import * as schema from "./schema";
+import { migrateWeb } from "./migrate-web.mjs";
 
 export type Db = import("drizzle-orm/pglite").PgliteDatabase<typeof schema>;
 
@@ -110,7 +111,7 @@ async function connect(): Promise<Db> {
     const client = postgres(url, { max: 10 });
     const db = drizzle(client, { schema }) as unknown as Db;
     try {
-      await migrate(db as never, { migrationsFolder: migrationsDir() });
+      await migrateWeb(db, migrationsDir(), migrate);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(
@@ -131,7 +132,7 @@ async function connect(): Promise<Db> {
   const client = new PGlite(dataDir);
   wirePgliteAbortRecovery(client as never);
   const db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: migrationsDir() });
+  await migrateWeb(db, migrationsDir(), migrate);
   return db;
 }
 
@@ -177,6 +178,6 @@ export async function createTestDb(): Promise<Db> {
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const client = new PGlite(); // in-memory
   const db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: migrationsDir() });
+  await migrateWeb(db, migrationsDir(), migrate);
   return db;
 }

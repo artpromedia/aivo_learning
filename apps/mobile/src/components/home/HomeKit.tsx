@@ -5,6 +5,7 @@ import { C, FONT, RADIUS, shadow, WORKSPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
 import { ICON_PATHS, Icon } from "@mobile/icons";
+import { exactInboxCount } from "@/components/home/inbox-count";
 import type { RoleTaskCoverage } from "@aivo/role-tasks";
 import {
   aboveFoldTasks,
@@ -198,12 +199,15 @@ export function PriorityInbox({
   flat?: boolean;
 }) {
   const t = useTranslations("home.common");
+  const freshness = useTranslations("home.freshness");
   const [expanded, setExpanded] = React.useState(false);
   const [filter, setFilter] = React.useState("");
   const [page, setPage] = React.useState(0);
   const { visible } = aboveFoldTasks(tasks.filter((task) => task.id !== promotedTaskId), visibleCount);
   const kinds = Array.from(new Set(tasks.map((task) => task.taskKind).filter(Boolean))) as string[];
-  const filtered = filter ? tasks.filter((task) => task.taskKind === filter) : tasks;
+  const activeFilter = expanded ? filter : "";
+  const filtered = activeFilter ? tasks.filter((task) => task.taskKind === activeFilter) : tasks;
+  const exact = degraded || pending ? undefined : exactInboxCount(filtered, coverage, activeFilter);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 10));
   const pageTasks = filtered.slice(page * 10, page * 10 + 10);
   const totalCount = tasks.length;
@@ -222,15 +226,19 @@ export function PriorityInbox({
           </Pressable>
         ) : null}
       </View>
-      <Text style={[s.taskMeta, workspace && { color: WORKSPACE.muted }]}>
-        {coverage?.length && coverage.every((item) => item.complete && item.totalCount !== null)
-          ? t("totalTasksCount", { count: coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0) })
-          : t("shownCountMoreMayExist", { count: totalCount })}
-      </Text>
-      {visible.length === 0 ? (
+      {totalCount > 0 || (exact !== undefined && exact > 0) ? (
+        <Text style={[s.taskMeta, workspace && { color: WORKSPACE.muted }]}>
+          {exact === undefined
+            ? t("shownCountMoreMayExist", { count: filtered.length })
+            : t("totalTasksCount", { count: exact })}
+        </Text>
+      ) : null}
+      {visible.length === 0 && !(expanded && pageTasks.length > 0) ? (
         pending ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
-        ) : (
+        ) : totalCount === 0 && coverage !== undefined && exact !== 0 ? (
+          <PartialDataState message={freshness("unavailable")} />
+        ) : totalCount > 0 || (exact !== undefined && exact > 0) ? null : (
           <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
         )
       ) : (

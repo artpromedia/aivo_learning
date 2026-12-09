@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, gte, desc } from "drizzle-orm";
+import { eq, and, gte, lte, desc } from "drizzle-orm";
 import { learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, parentAssessments, learners } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import {
@@ -198,7 +198,7 @@ async function loadEngagementAggregates(db: EngDb, learnerId: string, now: Date 
       durationSeconds: lessonSessions.durationSeconds,
     })
     .from(lessonSessions)
-    .where(and(eq(lessonSessions.learnerId, learnerId), gte(lessonSessions.startedAt, prevWeekStart)))
+    .where(and(eq(lessonSessions.learnerId, learnerId), gte(lessonSessions.startedAt, prevWeekStart), lte(lessonSessions.startedAt, now)))
     .orderBy(desc(lessonSessions.startedAt));
 
   type Bucket = { sessions: number; completed: number; minutes: number; measured: number; unmeasured: number; days: Set<string> };
@@ -222,7 +222,7 @@ async function loadEngagementAggregates(db: EngDb, learnerId: string, now: Date 
     }
   }
   const minutesOf = (b: Bucket) => (b.measured > 0 ? Math.round(b.minutes) : null);
-  const hasHistory = prev.sessions > 0;
+  const hasHistory = prev.sessions > 0 && week.sessions > 0;
   const newest = (rows as Array<{ startedAt: Date }>)[0]?.startedAt ?? null;
   return {
     window: { days: 7, thisWeekFrom: thisWeekStart.toISOString(), previousWeekFrom: prevWeekStart.toISOString(), to: now.toISOString() },

@@ -44,11 +44,21 @@ export async function studioTodayResumeEntry(
   if (!occurrenceId) return null;
   const ledger = ledgerOf(studio.steps, occurrenceId);
 
-  let contentChanged = assignment.authorizedGenerationId !== studio.generationId;
+  // The assignment binds the learner's work to one session and generation.
+  // A replaced session may still describe its prior save, never claim it is current.
+  let contentChanged = assignment.lessonSessionId !== row.id || assignment.authorizedGenerationId !== studio.generationId;
   if (!contentChanged) {
-    const [generation] = await db.select({ record: lessonStudioGenerations.record }).from(lessonStudioGenerations).where(eq(lessonStudioGenerations.generationId, studio.generationId)).limit(1);
+    const [generation] = await db.select({ record: lessonStudioGenerations.record })
+      .from(lessonStudioGenerations)
+      .where(and(
+        eq(lessonStudioGenerations.tenantId, scope.tenantId),
+        eq(lessonStudioGenerations.learnerId, scope.learnerId),
+        eq(lessonStudioGenerations.assignmentRowId, assignment.id),
+        eq(lessonStudioGenerations.generationId, studio.generationId),
+      ))
+      .limit(1);
     const scopePins = generation ? (JSON.parse((generation.record as { scope: string }).scope) as string[]) : null;
-    const resolved = await resolveStudioPlan(db, assignment).catch(() => null);
+    const resolved = scopePins ? await resolveStudioPlan(db, assignment).catch(() => null) : null;
     contentChanged = !scopePins || !resolved || !resolved.ok || resolved.plan.request.profileRevision !== scopePins[4];
   }
   const parsed = TodayResumeSourceSessionSchema.safeParse({

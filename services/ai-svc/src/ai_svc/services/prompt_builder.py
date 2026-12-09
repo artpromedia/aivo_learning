@@ -1455,7 +1455,11 @@ Generate 5 practice problems as JSON:
         # for. Supports and context only; the objective stays the
         # grade-target objective. Never logged.
         if learner_context:
-            user_prompt_parts.append(build_learner_profile_block(learner_context))
+            user_prompt_parts.append(
+                build_learner_profile_block(
+                    learner_context, accessible_actions=plan.get("accessibleActions") is True,
+                )
+            )
 
         # ACCESS PLAN hard rules for the shell contract. These tighten the
         # generic 2-4 choice rule above to the learner's resolved plan; the

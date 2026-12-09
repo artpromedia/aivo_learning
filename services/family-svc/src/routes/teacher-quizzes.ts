@@ -1,3 +1,4 @@
+import { activeClassEnrollment } from "../lib/active-class-enrollment.js";
 import { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
 import { eq, and, inArray, desc, isNull, sql } from "drizzle-orm";
@@ -180,7 +181,8 @@ async function learnerQuizTeacherIds(
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
       .innerJoin(schools, eq(classrooms.schoolId, schools.id))
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt), eq(schools.tenantId, claims.tenantId)))) {
+      .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), activeClassEnrollment(), eq(schools.tenantId, claims.tenantId)))) {
       if (r.teacherId) teacherIds.add(r.teacherId);
     }
     return teacherIds;

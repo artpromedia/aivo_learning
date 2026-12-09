@@ -28,8 +28,9 @@
  *   client can queue on. It never returns a soft success for a request no
  *   adult will see.
  */
+import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   classroomEnrollments,
   classrooms,
@@ -41,11 +42,13 @@ import {
   schoolSafeguardingContacts,
   spedTeamMemberships,
   users,
+  verifiedParentMemberships,
   withTenantContext,
+  type TenantTransaction,
 } from "@aivo/db";
 import { adultAlertIssues, normalizeJurisdiction, schoolJurisdiction, type AdultAlert, type AdultAlertUrgency as ContractAlertUrgency } from "@aivo/aivo-intelligence-contracts";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
-import { authenticateRequest, isUuid, resolveLearnerRowId } from "../auth.js";
+import { authenticateRequest, isUuid, resolveLearnerRowId, runScoped } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { learnerNotifySchema } from "./schemas.js";
 import { familyRouteLog } from "../lib/route-log.js";
@@ -130,6 +133,8 @@ export const deliverStaffAlertViaComms: StaffAlertDeliverer = async (d) => {
   try {
     const res = await fetch(`${base}/api/comms/internal/in-app-notify`, {
       method: "POST",
+      // Bound the wait for comms while a keyed retry holds its alert lock.
+      signal: AbortSignal.timeout(8_000),
       headers: { "Content-Type": "application/json", "x-internal-key": internalSenderSecret("INTERNAL_SERVICE_KEY") },
       body: JSON.stringify({
         parentId: d.recipient.userId,
@@ -146,7 +151,10 @@ export const deliverStaffAlertViaComms: StaffAlertDeliverer = async (d) => {
       return null;
     }
     const out = (await res.json().catch(() => null)) as { id?: string; status?: string } | null;
-    return out?.id ?? (out?.status === "duplicate" || out?.status === "created" ? d.requestKey : null);
+    // A queue/job id alone is not confirmation of an inbox write.
+    if (out?.status !== undefined && out.status !== "created" && out.status !== "duplicate") return null;
+    if (typeof out?.id === "string" && out.id.trim()) return out.id;
+    return out?.status === "duplicate" || out?.status === "created" ? d.requestKey : null;
   } catch (err: any) {
     familyRouteLog.logger.error({ err: err?.message, role: d.recipient.role }, "adult alert delivery to comms-svc failed");
     return null;
@@ -173,12 +181,28 @@ export async function resolveAdultRecipients(
     recipients.push({ userId, role, name });
   };
 
+  // Match the active roster used for district guardian authority. A stale
+  // room must not authorize a school, its staff or its fallback contacts.
+  const now = new Date();
+  const activeUser = and(eq(users.tenantId, learner.tenantId), isNull(users.deactivatedAt));
   const rooms: Array<{ schoolId: string; teacherId: string | null; teacherName: string | null }> = await db
-    .select({ schoolId: classrooms.schoolId, teacherId: classrooms.teacherId, teacherName: users.name })
+    .select({ schoolId: classrooms.schoolId, teacherId: users.id, teacherName: users.name })
     .from(classroomEnrollments)
     .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
-    .leftJoin(users, eq(users.id, classrooms.teacherId))
-    .where(and(eq(classroomEnrollments.learnerId, learner.id), isNull(classroomEnrollments.removedAt)));
+    .innerJoin(schools, eq(schools.id, classrooms.schoolId))
+    .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+    // Keep the room for fallback even if its teacher is no longer active.
+    .leftJoin(users, and(eq(users.id, classrooms.teacherId), activeUser))
+    .where(and(
+      eq(classroomEnrollments.learnerId, learner.id),
+      eq(learners.tenantId, learner.tenantId),
+      eq(classrooms.tenantId, learner.tenantId),
+      eq(schools.tenantId, learner.tenantId),
+      eq(schools.status, "active"),
+      or(isNull(learners.schoolId), eq(learners.schoolId, classrooms.schoolId)),
+      lte(classroomEnrollments.enrolledAt, now),
+      isNull(classroomEnrollments.removedAt),
+    ));
   const schoolEnrolled = rooms.length > 0;
 
   // A roster-provisioned placeholder parent (no email, so nobody can sign in
@@ -187,22 +211,43 @@ export async function resolveAdultRecipients(
     const [parent] = await db
       .select({ name: users.name, email: users.email })
       .from(users)
-      .where(eq(users.id, learner.parentId))
+      // The ownership policy gives an explicit removal precedence over a
+      // stale learners.parent_id. A later active grant restores authority.
+      .leftJoin(verifiedParentMemberships, and(
+        eq(verifiedParentMemberships.tenantId, learner.tenantId),
+        eq(verifiedParentMemberships.learnerId, learner.id),
+        eq(verifiedParentMemberships.userId, users.id),
+      ))
+      .where(and(
+        eq(users.id, learner.parentId),
+        isNull(users.deactivatedAt),
+        or(
+          eq(verifiedParentMemberships.status, "active"),
+          and(isNull(verifiedParentMemberships.id), eq(users.tenantId, learner.tenantId)),
+        ),
+      ))
       .limit(1);
     if (parent?.email) add(learner.parentId, "parent", parent.name ?? null);
   }
   if (!schoolEnrolled) return { schoolEnrolled, recipients };
 
+  const schoolIds = [...new Set(rooms.map((r) => r.schoolId))];
   for (const room of rooms) add(room.teacherId, "supervising_teacher", room.teacherName);
 
   const caseManagers: Array<{ personId: string; name: string | null }> = await db
     .select({ personId: spedTeamMemberships.personId, name: users.name })
     .from(spedTeamMemberships)
-    .leftJoin(users, eq(users.id, spedTeamMemberships.personId))
+    .innerJoin(users, and(eq(users.id, spedTeamMemberships.personId), activeUser))
     .where(
       and(
         eq(spedTeamMemberships.learnerId, learner.id),
         eq(spedTeamMemberships.tenantId, learner.tenantId),
+        inArray(spedTeamMemberships.schoolId, schoolIds),
+        or(
+          lte(spedTeamMemberships.effectiveAt, now),
+          and(isNull(spedTeamMemberships.effectiveAt), lte(spedTeamMemberships.createdAt, now)),
+        ),
+        or(isNull(spedTeamMemberships.expiresAt), gt(spedTeamMemberships.expiresAt, now)),
         eq(spedTeamMemberships.role, "case_manager"),
         eq(spedTeamMemberships.state, "active"),
       ),
@@ -213,11 +258,11 @@ export async function resolveAdultRecipients(
     const nurses: Array<{ userId: string; name: string | null }> = await db
       .select({ userId: schoolSafeguardingContacts.userId, name: users.name })
       .from(schoolSafeguardingContacts)
-      .leftJoin(users, eq(users.id, schoolSafeguardingContacts.userId))
+      .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), activeUser))
       .where(
         and(
           eq(schoolSafeguardingContacts.tenantId, learner.tenantId),
-          inArray(schoolSafeguardingContacts.schoolId, [...new Set(rooms.map((r) => r.schoolId))]),
+          inArray(schoolSafeguardingContacts.schoolId, schoolIds),
           eq(schoolSafeguardingContacts.role, "school_nurse"),
           isNull(schoolSafeguardingContacts.revokedAt),
         ),
@@ -226,11 +271,10 @@ export async function resolveAdultRecipients(
   }
 
   if (recipients.length === 0) {
-    const schoolIds = [...new Set(rooms.map((r) => r.schoolId))];
     const contacts: Array<{ id: string; name: string | null }> = await db
       .select({ id: users.id, name: users.name })
       .from(users)
-      .where(and(inArray(users.schoolId, schoolIds), eq(users.role, "SCHOOL_ADMIN")));
+      .where(and(activeUser, inArray(users.schoolId, schoolIds), eq(users.role, "SCHOOL_ADMIN")));
     for (const c of contacts) add(c.id, "school_contact", c.name);
   }
   return { schoolEnrolled, recipients };
@@ -261,6 +305,11 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       return reply.code(400).send({ error: "Invalid reason" });
     }
 
+    const key = request.headers["idempotency-key"];
+    if (key !== undefined && (typeof key !== "string" || !/^[A-Za-z0-9._:-]{1,96}$/.test(key))) {
+      return reply.code(400).send({ error: "invalid_idempotency_key" });
+    }
+
     // Explicit learner-self gate: the token's sub is the learner's users.id,
     // so the row id has to be resolved before it can be compared.
     const self = await resolveLearnerRowId(db, claims);
@@ -268,20 +317,31 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       return reply.code(403).send({ error: "Learner access required" });
     }
 
-    const [learnerRow] = await db
-      .select({ tenantId: learners.tenantId, parentId: learners.parentId, name: learners.name })
-      .from(learners)
-      .where(eq(learners.id, learnerId))
-      .limit(1);
-    if (!learnerRow) {
+    // resolveLearnerRowId accepts the signed row id as a fast path. Check
+    // both that the subject still owns it and that the tenant still matches,
+    // even for database roles that bypass RLS. Older tokens used the row id
+    // as their subject instead of the learner's users.id.
+    if (!isUuid(claims.tenantId) || !isUuid(claims.sub)) {
+      return reply.code(403).send({ error: "Learner access required" });
+    }
+    const scoped = await runScoped(db, claims, async (tx) => {
+      const [learnerRow] = await tx
+        .select({ tenantId: learners.tenantId, parentId: learners.parentId, name: learners.name })
+        .from(learners)
+        .where(and(
+          eq(learners.id, learnerId),
+          eq(learners.tenantId, claims.tenantId),
+          or(eq(learners.userId, claims.sub), eq(learners.id, claims.sub)),
+        ))
+        .limit(1);
+      if (!learnerRow) return null;
+      const routing = await resolveAdultRecipients(tx, { id: learnerId, ...learnerRow }, reason);
+      return { learnerRow, ...routing };
+    });
+    if (!scoped) {
       return reply.code(404).send({ error: "Learner not found" });
     }
-    const parentId = learnerRow.parentId && isUuid(learnerRow.parentId) ? learnerRow.parentId : null;
-    const { schoolEnrolled, recipients } = await resolveAdultRecipients(db, {
-      id: learnerId,
-      tenantId: learnerRow.tenantId,
-      parentId,
-    }, reason);
+    const { learnerRow, schoolEnrolled, recipients } = scoped;
     // A learner outside school with no adult on file: nobody would ever see
     // this. Say so rather than a 201 the surface would render as "an adult is
     // coming". A school-enrolled learner never gets this answer.
@@ -291,12 +351,15 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
 
     const spec = NOTIFICATION_BY_REASON[reason as LearnerNotifyReason];
     const who = learnerRow.name && learnerRow.name.length > 0 ? learnerRow.name : "Your learner";
-    const requestKey = crypto.randomUUID();
+    // Comms also uses this value as an event key. Scope it to the learner
+    // even when two devices generate the same local queue id.
+    const requestKey = key === undefined ? crypto.randomUUID() : createHash("sha256")
+      .update(JSON.stringify(["learner-notify", learnerRow.tenantId, learnerId, key])).digest("hex");
     const alertUrgency = contractUrgency(spec.urgency);
     const alertContext = schoolEnrolled ? "school_session" : "home";
     // The durable record (DB-07) is written before anyone is told, so a
-    // delivery that fails is still on file. A write failure never stops the
-    // learner's call from going out.
+    // delivery that fails is still on file. Keyless clients retain the
+    // original best-effort behavior if the alert store is unavailable.
     const alertId = await recordAdultAlert(db, {
       tenantId: learnerRow.tenantId,
       learnerId,
@@ -308,47 +371,107 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
     const delivered: Array<{ id: string; recipient: AdultRecipient }> = [];
     let parentCreatedAt: Date | string | null = null;
 
-    for (const recipient of recipients) {
-      if (recipient.role === "parent") {
-        try {
-          const [row] = await db
-            .insert(parentNotifications)
-            .values({
-              parentId: recipient.userId,
-              learnerId,
-              type: spec.type,
-              title: spec.title(who),
-              actionUrl: `/parent/learners/${learnerId}`,
-              urgency: spec.urgency,
-            })
-            .returning();
-          if (row) {
-            delivered.push({ id: row.id, recipient });
-            parentCreatedAt = row.createdAt ?? null;
+    let replayed = false;
+    const sendToAdults = async (locked?: TenantTransaction) => {
+      for (const recipient of recipients) {
+        if (recipient.role === "parent") {
+          try {
+            const insert = async (tx: TenantTransaction) => tx.insert(parentNotifications)
+              .values({
+                parentId: recipient.userId,
+                learnerId,
+                type: spec.type,
+                title: spec.title(who),
+                actionUrl: `/parent/learners/${learnerId}`,
+                urgency: spec.urgency,
+              })
+              .returning();
+            // A savepoint isolates a failed parent insert from staff delivery.
+            const [row] = await (locked ? locked.transaction(insert) : runScoped(db, claims, insert));
+            if (row) {
+              delivered.push({ id: row.id, recipient });
+              if (!locked) parentCreatedAt = row.createdAt ?? null;
+            }
+          } catch (err: any) {
+            familyRouteLog.logger.warn({ err: err?.message }, "learner adult-notify insert failed");
           }
-        } catch (err: any) {
-          familyRouteLog.logger.warn({ err: err?.message }, "learner adult-notify insert failed");
+          continue;
         }
-        continue;
+        const id = await deliverStaffAlert({
+          recipient, learnerId, requestKey, type: spec.type, title: spec.title(who), urgency: spec.urgency,
+        });
+        if (id?.trim()) delivered.push({ id, recipient });
       }
-      const id = await deliverStaffAlert({
-        recipient,
-        learnerId,
-        requestKey,
-        type: spec.type,
-        title: spec.title(who),
-        urgency: spec.urgency,
-      });
-      if (id) delivered.push({ id, recipient });
-    }
+    };
 
-    const deliveredIds = new Map(delivered.map((d) => [d.recipient.userId, d.id]));
-    if (alertId) {
-      await recordAlertRecipients(
-        db,
-        { tenantId: learnerRow.tenantId, learnerId, alertId },
-        recipients.map((r) => ({ recipient: r, deliveryRef: deliveredIds.get(r.userId) ?? null })),
-      );
+    if (key === undefined) {
+      await sendToAdults();
+      if (alertId) {
+        const ids = new Map(delivered.map((d) => [d.recipient.userId, d.id]));
+        await recordAlertRecipients(
+          db,
+          { tenantId: learnerRow.tenantId, learnerId, alertId },
+          recipients.map((r) => ({ recipient: r, deliveryRef: ids.get(r.userId) ?? null })),
+        );
+      }
+    } else {
+      if (!alertId) return reply.code(503).send({ error: "notify_unavailable" });
+      const tenantId = learnerRow.tenantId;
+      // Serialize duplicate submissions on the existing unique alert, and
+      // commit the parent inbox row and its actual delivery receipt together.
+      // A rolled-back staff attempt reuses the comms event key on retry.
+      // A query has no guaranteed order. Keep the same primary staff receipt
+      // when the learner has more than one supervising adult and no parent.
+      recipients.sort((a, b) => Number(b.role === "parent") - Number(a.role === "parent") ||
+        a.role.localeCompare(b.role) || a.userId.localeCompare(b.userId));
+      const outcome = await runScoped(db, claims, async (tx) => {
+        const [head] = await tx.select().from(learnerAdultAlerts).where(and(
+          eq(learnerAdultAlerts.id, alertId), eq(learnerAdultAlerts.tenantId, tenantId),
+          eq(learnerAdultAlerts.learnerId, learnerId), eq(learnerAdultAlerts.requestKey, requestKey),
+        )).for("update");
+        if (!head || head.reason !== reason || head.context !== alertContext || head.sourceService !== "family-svc") {
+          return "conflict";
+        }
+        parentCreatedAt = head.raisedAt;
+        const previous = await tx.select().from(learnerAdultAlertRecipients).where(and(
+          eq(learnerAdultAlertRecipients.alertId, alertId), eq(learnerAdultAlertRecipients.tenantId, tenantId),
+          eq(learnerAdultAlertRecipients.learnerId, learnerId),
+        ));
+        const byUser = new Map(previous.map((row) => [row.userId, row]));
+        if (previous.length) {
+          // Never return a stale adult's identity or redirect an old tap to
+          // a replacement adult. Only replay a matching, confirmed receipt.
+          if (previous.length !== recipients.length ||
+              recipients.some((r) => byUser.get(r.userId)?.role !== r.role)) return "conflict";
+          for (const recipient of recipients) {
+            const row = byUser.get(recipient.userId)!;
+            if (row.status === "sent" && row.deliveryRef?.trim()) delivered.push({ id: row.deliveryRef, recipient });
+          }
+          if (delivered.length) return "replayed";
+        }
+        await sendToAdults(tx);
+        const ids = new Map(delivered.map((d) => [d.recipient.userId, d.id]));
+        for (const { userId, role } of recipients) {
+          const deliveryRef = ids.get(userId) ?? null;
+          const status = deliveryRef ? "sent" : "failed";
+          const prior = byUser.get(userId);
+          if (prior) {
+            await tx.update(learnerAdultAlertRecipients).set({ status, deliveryRef, updatedAt: new Date() })
+              .where(eq(learnerAdultAlertRecipients.id, prior.id));
+          } else {
+            await tx.insert(learnerAdultAlertRecipients).values({
+              alertId, tenantId, learnerId, userId, role, status, deliveryRef,
+            });
+          }
+        }
+        return "attempted";
+      }).catch((err) => {
+        familyRouteLog.logger.error({ err: err?.message }, "learner notify transaction failed");
+        return "unavailable";
+      });
+      if (outcome === "conflict") return reply.code(409).send({ error: "notify_conflict" });
+      if (outcome === "unavailable") return reply.code(503).send({ error: "notify_unavailable" });
+      replayed = outcome === "replayed";
     }
 
     // Fail loud. The learner surface queues on a non-2xx and keeps showing
@@ -366,7 +489,7 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
     const requestId = delivered.find((d) => d.recipient.role === "parent")?.id ?? delivered[0]!.id;
     const deliveredTo = delivered.map((d) => ({ role: d.recipient.role, name: d.recipient.name, status: "sent" as const }));
 
-    await emitFamilyAudit({
+    if (!replayed) await emitFamilyAudit({
       db,
       request,
       eventType: "LEARNER_ADULT_NOTIFY",

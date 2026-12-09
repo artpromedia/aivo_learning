@@ -14,6 +14,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { assertCheckEmail } from "./helpers/public-registration.js";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -76,11 +77,7 @@ for (const tc of ROLE_CASES) {
       payload: { email, password: STRONG_PASSWORD, name: "Sam Signup", role: tc.role },
     });
 
-    assert.equal(res.statusCode, 200, res.body);
-    const body = res.json();
-    assert.equal(body.user.role, tc.role, "response echoes the requested role");
-    assert.ok(body.user.tenantId, "a tenant was provisioned");
-    assert.ok(body.accessToken, "an access token was minted");
+    assertCheckEmail(res);
 
     // The persisted user row really carries the requested role.
     const { sql } = await import("drizzle-orm");
@@ -89,10 +86,10 @@ for (const tc of ROLE_CASES) {
     );
     const urow = (Array.isArray(userRows) ? userRows : userRows.rows)[0];
     assert.equal(urow.role, tc.role);
-    assert.equal(urow.tenant_id, body.user.tenantId);
+    assert.ok(urow.tenant_id);
 
     // The provisioned tenant has the licensing-driving type for this persona.
-    assert.equal(await tenantType(db, body.user.tenantId), tc.tenantType);
+    assert.equal(await tenantType(db, urow.tenant_id), tc.tenantType);
   });
 }
 
@@ -126,4 +123,85 @@ test.after(async () => {
     await identity.close();
     await closeDb(db);
   }
+});
+
+
+test("concurrent mixed-case registrations expose no account data and leave one unverified identity", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { identity, db } = await setup();
+  const { sql } = await import("drizzle-orm");
+  const email = "private-" + crypto.randomUUID() + "@example.test";
+  const request = (address: string, password = STRONG_PASSWORD) => identity.inject({
+    method: "POST", url: "/api/auth/register",
+    payload: { name: "Sam Example", email: address, password, role: "PARENT" },
+  });
+  const results = await Promise.all([request(email), request(email.toUpperCase())]);
+  for (const res of results) assertCheckEmail(res);
+  const again = await request(email, "An0ther-Strong-Pass!98");
+  assertCheckEmail(again);
+  for (const address of [email, "unknown-" + email]) {
+    const refused = await identity.inject({
+      method: "POST", url: "/api/auth/login",
+      payload: { email: address, password: STRONG_PASSWORD },
+    });
+    assert.equal(refused.statusCode, 401);
+    assert.equal(refused.headers["set-cookie"], undefined);
+  }
+  const rows: any = await db.execute(sql`
+    SELECT u.id, u.email_verified,
+           (SELECT count(*)::int FROM sessions WHERE user_id=u.id) AS sessions,
+           (SELECT count(*)::int FROM email_verification_tokens WHERE user_id=u.id) AS links
+      FROM users u WHERE lower(u.email)=${email}`);
+  const users = Array.from(rows.rows ?? rows) as any[];
+  assert.equal(users.length, 1);
+  assert.equal(users[0].email_verified, false);
+  assert.equal(users[0].sessions, 0);
+  assert.equal(users[0].links, 1);
+  const weak = await Promise.all([request(email, "password"), request("unknown-" + email, "password")]);
+  assert.equal(weak[0].statusCode, 400);
+  assert.equal(weak[1].statusCode, 400);
+  assert.deepEqual(weak[0].json(), weak[1].json());
+});
+
+test("an outbox write failure leaves no stranded account and a retry can register", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { identity, db } = await setup();
+  const { emailOutbox, users } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const email = "rollback-" + crypto.randomUUID() + "@example.test";
+  const register = () => identity.inject({
+    method: "POST", url: "/api/auth/register",
+    payload: { name: "Test Family", email, password: STRONG_PASSWORD, role: "PARENT" },
+  });
+  let failed = false;
+  // Fail the actual outbox operation, leaving the rest of the transaction on PostgreSQL.
+  (identity as any).db = new Proxy(db, {
+    get(target, key) {
+      if (key !== "transaction") return Reflect.get(target, key);
+      return (run: (tx: unknown) => Promise<unknown>) => target.transaction((tx) => run(new Proxy(tx, {
+        get(inner, prop) {
+          if (prop !== "insert") return Reflect.get(inner, prop);
+          return (table: Parameters<typeof inner.insert>[0]) => {
+            if (table === emailOutbox) {
+              failed = true;
+              throw new Error("simulated durable queue failure");
+            }
+            return inner.insert(table);
+          };
+        },
+      })));
+    },
+  });
+  try {
+    const res = await register();
+    assert.equal(failed, true);
+    assert.ok(res.statusCode >= 500);
+    assert.equal(res.headers["set-cookie"], undefined);
+    assert.ok(!res.body.includes("simulated durable queue failure"));
+  } finally {
+    (identity as any).db = db;
+  }
+  assert.equal((await db.select().from(users).where(eq(users.email, email))).length, 0);
+  assertCheckEmail(await register());
+  assert.equal((await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email))).length, 1);
 });

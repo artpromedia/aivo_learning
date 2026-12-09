@@ -89,7 +89,6 @@ import { resolveBaselineSnapshot, sessionSnapshotParams } from "./baseline-bank-
 import {
   measuredInLanguageBySubject,
   placementLanguageResult,
-  type PlacementLanguagePin,
   type PlacementLanguageResult,
 } from "./placement-language.js";
 import { PRE_KT4_MEASURED_LANGUAGE, measuredInLanguageOf } from "./measured-in-language.js";
@@ -347,9 +346,9 @@ export interface FinalizePlacementResponse {
   sessionId: string;
   /**
    * True when `adaptiveProfileId` is the revision finalized from THIS session
-   * (`source_baseline_session_id`). False only for a session finalized before
-   * revisions recorded their source run (pre-0296): the id then names the
-   * learner's latest revision, which a client must not present as this run's.
+   * (`source_baseline_session_id`). For an unlinked pre-0296 session the
+   * legacy revision pointer is informational only. It cannot supply any
+   * measurements and must not be shown as the result of this session.
    */
   revisionMatchesSession: boolean;
   /**
@@ -398,15 +397,21 @@ export interface FinalizeSessionInput {
   actor?: BaselineRunActor;
 }
 
-/** Latest canonical profile revision for a learner (id + version), if any. */
-async function latestProfileRevision(db: any, learnerId: string) {
+/** Latest revision within the same learner and tenant, including legacy pointers. */
+async function latestProfileRevision(db: any, learner: { id: string; tenantId: string | null }) {
+  if (!learner.tenantId) return null;
   const [rev] = await db
     .select({
       id: learnerAdaptiveProfiles.id,
       profileVersion: learnerAdaptiveProfiles.profileVersion,
     })
     .from(learnerAdaptiveProfiles)
-    .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, learner.id),
+      ),
+    )
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
     .limit(1);
   return rev ?? null;
@@ -435,21 +440,14 @@ async function governingRevisionBefore(db: any, learner: any, belowVersion: numb
 }
 
 /**
- * Idempotent replay: the persisted placement + THIS session's profile
- * revision (source_baseline_session_id, migration 0296) + finalizedAt. A
- * session finalized before 0296 has no linked revision and keeps the
- * historical answer (the learner's latest revision).
+ * A receipt is written under the session lock with the source revision. The
+ * learner_profiles row is a moving projection, never a source for replay.
  */
 async function readFinalizedReplay(
   db: any,
   learner: any,
   sessionId: string,
 ): Promise<FinalizePlacementResponse> {
-  const [p] = await db
-    .select()
-    .from(learnerProfiles)
-    .where(eq(learnerProfiles.learnerId, learner.id))
-    .limit(1);
   const own = learner.tenantId
     ? await selectRevisionForBaselineSession(db, {
         tenantId: learner.tenantId,
@@ -457,36 +455,77 @@ async function readFinalizedReplay(
         sessionId,
       })
     : null;
-  const rev = own ?? (await latestProfileRevision(db, learner.id));
   const [sess] = await db
     .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt, state: adaptiveBaselineSessions.state })
     .from(adaptiveBaselineSessions)
-    .where(eq(adaptiveBaselineSessions.id, sessionId))
+    .where(
+      and(
+        eq(adaptiveBaselineSessions.id, sessionId),
+        eq(adaptiveBaselineSessions.learnerId, learner.id),
+        eq(adaptiveBaselineSessions.tenantId, learner.tenantId),
+      ),
+    )
     .limit(1);
-  const finalizedAt = sess?.finalizedAt ?? null;
-  // K-T4: the session's pin; a session started before K-T4 has none, and its
-  // stored records say what each subject was measured in (English).
-  const estimates = (p?.subjectEstimates ?? {}) as Record<string, unknown>;
-  const recorded = Object.fromEntries(
-    Object.entries(estimates).map(([key, record]) => [key, measuredInLanguageOf(record, true) ?? PRE_KT4_MEASURED_LANGUAGE]),
-  );
-  return {
+  const finalizedAt = sess?.finalizedAt instanceof Date ? sess.finalizedAt.toISOString() : sess?.finalizedAt ?? null;
+  const state = sess?.state;
+  const stored = state?.finalizationReceipt;
+  const saved: FinalizePlacementResponse | undefined = stored?.version === 1 ? stored.response : undefined;
+  // Preserve P03-W3 for a scoped historical session. A receipt without its
+  // linked revision is inconsistent, not a reason to borrow another run.
+  const pointer = own ?? (learner.tenantId && finalizedAt && stored == null
+    ? await latestProfileRevision(db, learner) : null);
+  const identity = {
     learnerId: learner.id,
-    thetaPlacement: p?.thetaPlacement ?? null,
-    subjectThetas: p?.subjectThetas ?? null,
-    itemsAdministered: p?.itemsAdministered ?? null,
-    adaptiveProfileId: rev?.id ?? null,
-    adaptiveProfileVersion: rev?.profileVersion ?? null,
-    finalizedAt:
-      finalizedAt instanceof Date ? finalizedAt.toISOString() : (finalizedAt as string | null),
-    alreadyFinalized: true,
     sessionId,
+    finalizedAt,
+    alreadyFinalized: true,
+    adaptiveProfileId: pointer?.id ?? null,
+    adaptiveProfileVersion: pointer?.profileVersion ?? null,
     revisionMatchesSession: own != null,
+  };
+  if (
+    own && saved && finalizedAt && saved.finalizedAt === finalizedAt &&
+    saved.learnerId === learner.id && saved.sessionId === sessionId &&
+    saved.adaptiveProfileId === own.id && saved.adaptiveProfileVersion === own.profileVersion
+  ) {
+    // Project only fields of the public receipt. Neither the rest of the
+    // session nor the revision's internal measurement records leave here.
+    return {
+      ...identity,
+      thetaPlacement: saved.thetaPlacement,
+      subjectThetas: saved.subjectThetas,
+      subjectPlacements: saved.subjectPlacements,
+      itemsAdministered: saved.itemsAdministered,
+      profile: saved.profile,
+      dynamicAssessment: saved.dynamicAssessment,
+      priorGoverningRevision: saved.priorGoverningRevision,
+      placementLanguage: saved.placementLanguage,
+    };
+  }
+
+  // Older linked runs have no receipt. Read only evidence this run actually
+  // measured. A carried-forward placement or a shadow estimator that did
+  // not serve the run would be a different measurement. Raw counts and
+  // other unavailable fields stay unknown. Never re-score stored answers.
+  const shadow = own ? state?.estimatorShadow : undefined;
+  const mode = shadow?.servingEstimator;
+  const theta = mode === "sgd" || mode === "posterior" ? shadow[mode]?.theta : null;
+  const recorded: Record<string, string> = {};
+  const subjectThetas: Record<string, number> = {};
+  for (const [key, value] of Object.entries(own?.academicPlacements ?? {})) {
+    const placement = value as { source?: string; measurement?: { theta?: number; basis?: string } } | null;
+    const m = placement?.measurement;
+    if (placement?.source !== "baseline" || m?.basis !== "estimated" || typeof m.theta !== "number" || !Number.isFinite(m.theta)) continue;
+    recorded[key] = measuredInLanguageOf(m, true) ?? PRE_KT4_MEASURED_LANGUAGE;
+    subjectThetas[key] = Math.round(m.theta * 10) / 10;
+  }
+  return {
+    ...identity,
+    thetaPlacement: Number.isFinite(theta) ? theta : null,
+    subjectThetas: Object.keys(subjectThetas).length ? subjectThetas : null,
+    itemsAdministered: null,
     priorGoverningRevision: own ? await governingRevisionBefore(db, learner, own.profileVersion) : null,
-    placementLanguage: placementLanguageResult(
-      (sess?.state as { bankParams?: { placementLanguage?: PlacementLanguagePin } } | undefined)?.bankParams?.placementLanguage,
-      recorded,
-    ),
+    placementLanguage: placementLanguageResult(state?.bankParams?.placementLanguage, recorded),
   };
 }
 
@@ -526,8 +565,6 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   }
   const artifacts = await pinnedArtifactsFor(db, log);
   const enrolledBand = normalizeGradeBand(learner.gradeLevel ?? null);
-  // Known only once the transaction has recomputed from the locked state.
-  let final: ReturnType<typeof finalizeServerSession> | null = null;
 
   // ATOMIC FINALIZATION. Every required downstream write — learner profile,
   // canonical adaptive profile, curriculum delivery level, decision
@@ -538,12 +575,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   // finalize serializes on the FOR UPDATE row lock and then replays
   // idempotently.
   let stage: FinalizeStage = "readiness_recheck";
-  let committed: {
-    profileId: string;
-    profileVersion: number;
-    finalizedAt: string;
-    priorGoverningRevision: { id: string; profileVersion: number } | null;
-  } | null = null;
+  let committed: FinalizePlacementResponse | null = null;
   try {
     committed = await db.transaction(async (tx: any) => {
       // CONSENT FIRST (lock order: consent gate → session row → revision
@@ -606,6 +638,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       if (discoveryBundle) {
         session = { ...session, run: hydrateSession(combinedAcademicRun(discoveryBundle, snapshot)) };
       }
+      let final: ReturnType<typeof finalizeServerSession>;
       try {
         final = finalizeServerSession({
           session,
@@ -886,7 +919,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // as the learner's latest — inside the same transaction, so a silent
       // write anomaly (RLS filtering the row away, a trigger rewriting it)
       // aborts finalization instead of committing an unreadable profile.
-      const readBack = await latestProfileRevision(tx, learner.id);
+      const readBack = await latestProfileRevision(tx, learner);
       if (
         !readBack ||
         readBack.id !== written.id ||
@@ -1160,6 +1193,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
               ]),
             ),
           )
+          .for("update")
           .limit(1);
         if (openJob) {
           // A re-baseline while a job is still open: point the open job at
@@ -1169,6 +1203,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
             .update(brainCloneJobs)
             .set({
               profileRevision: version,
+              assessmentVersions: { adaptiveProfileVersion: version, bankVersion: snapshot.bankVersion },
               policyVersion: finalizeCtx.set.policyHash,
               sourceSnapshotHash: finalSnap.snapshotHash,
               updatedAt: new Date().toISOString(),
@@ -1221,6 +1256,49 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // is the LOCKED state the placement was computed from (S2).
       stage = "session_finalize";
       const finalizedAt = finalizeClock;
+      // Build once from the locked run. First response and retries share
+      // exactly the same projection, even if approval or placement changes.
+      // Per-subject calibration disclosure (WS5): the SAME 1.0 projection the
+      // committed revision's placements carry, keyed canonically.
+      let subjectPlacements: Record<string, FinalizeSubjectPlacement> | null = null;
+      if (subjectMeasurements) {
+        for (const [key, m] of Object.entries(subjectMeasurements)) {
+          const precision = m.gradePrecision;
+          if (!precision || m.record.theta === null) continue;
+          (subjectPlacements ??= {})[key] = {
+            theta: Math.round(m.record.theta * 10) / 10,
+            independentItemCount: m.record.independentCount,
+            calibration: precision.calibration,
+            bandLabel: precision.bandLabel,
+            exactGradeEquivalent: precision.exactGrade,
+            precisionReason: precision.reason,
+            precisionMethod: precision.method,
+            cutScoreVersion: precision.cutScoreVersion,
+            measuredInLanguage: measuredInLanguageOf(m.record, true) ?? PRE_KT4_MEASURED_LANGUAGE,
+          };
+        }
+      }
+      const response: FinalizePlacementResponse = {
+        learnerId: learner.id,
+        thetaPlacement: result.finalTheta,
+        subjectThetas: hasSubjectThetas ? subjectThetas : null,
+        subjectPlacements,
+        profile: result.profile,
+        itemsAdministered: result.itemsAdministered,
+        dynamicAssessment: {
+          retestedItems: final.supportedRetest.length,
+          bySubject: retestSummaries,
+        },
+        adaptiveProfileId: written.id,
+        adaptiveProfileVersion: version,
+        finalizedAt: finalizedAt.toISOString(),
+        alreadyFinalized: false,
+        sessionId: row.id,
+        // Written by this transaction with source_baseline_session_id = row.id.
+        revisionMatchesSession: true,
+        priorGoverningRevision: priorGoverning ?? null,
+        placementLanguage: placementLanguageResult(lockedState.bankParams?.placementLanguage, measuredInLanguageBySubject(snapshot)),
+      };
       await tx
         .update(adaptiveBaselineSessions)
         .set({
@@ -1250,6 +1328,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
             : {}),
           state: {
             ...lockedState,
+            finalizationReceipt: { version: 1, response },
             ...(exitTicket ? { exitTicket } : {}),
             // Estimator shadow record (GL-A5-3 remainder): both estimators
             // over the same evidence + which one served. The cutover
@@ -1335,12 +1414,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         },
       });
 
-      return {
-        profileId: written.id,
-        profileVersion: version,
-        finalizedAt: finalizedAt.toISOString(),
-        priorGoverningRevision: priorGoverning ?? null,
-      };
+      return response;
     });
   } catch (err: any) {
     if (err instanceof GuardianConsentNotEffectiveError) {
@@ -1461,57 +1535,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   }
 
   // If a concurrent finalize won the race, replay its persisted placement.
-  if (committed === null || final === null) {
+  if (committed === null) {
     baselineFinalizeOutcomeTotal.increment(1, { outcome: "already_finalized" });
     return { kind: "already_finalized", response: await readFinalizedReplay(db, learner, row.id) };
   }
 
   baselineFinalizeOutcomeTotal.increment(1, { outcome: "finalized" });
-  const { result, subjectThetas, subjectMeasurements, retestSummaries, supportedRetest } =
-    final as ReturnType<typeof finalizeServerSession>;
-  const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
-  // Per-subject calibration disclosure (WS5): the SAME 1.0 projection the
-  // committed revision's placements carry, keyed canonically.
-  let subjectPlacements: Record<string, FinalizeSubjectPlacement> | null = null;
-  if (subjectMeasurements) {
-    for (const [key, m] of Object.entries(subjectMeasurements)) {
-      const precision = m.gradePrecision;
-      if (!precision || m.record.theta === null) continue;
-      (subjectPlacements ??= {})[key] = {
-        theta: Math.round(m.record.theta * 10) / 10,
-        independentItemCount: m.record.independentCount,
-        calibration: precision.calibration,
-        bandLabel: precision.bandLabel,
-        exactGradeEquivalent: precision.exactGrade,
-        precisionReason: precision.reason,
-        precisionMethod: precision.method,
-        cutScoreVersion: precision.cutScoreVersion,
-        measuredInLanguage: measuredInLanguageOf(m.record, true) ?? PRE_KT4_MEASURED_LANGUAGE,
-      };
-    }
-  }
-  return {
-    kind: "finalized",
-    response: {
-      learnerId: learner.id,
-      thetaPlacement: result.finalTheta,
-      subjectThetas: hasSubjectThetas ? subjectThetas : null,
-      subjectPlacements,
-      profile: result.profile,
-      itemsAdministered: result.itemsAdministered,
-      dynamicAssessment: {
-        retestedItems: supportedRetest.length,
-        bySubject: retestSummaries,
-      },
-      adaptiveProfileId: committed.profileId,
-      adaptiveProfileVersion: committed.profileVersion,
-      finalizedAt: committed.finalizedAt,
-      alreadyFinalized: false,
-      sessionId: row.id,
-      // Written by this transaction with source_baseline_session_id = row.id.
-      revisionMatchesSession: true,
-      priorGoverningRevision: committed.priorGoverningRevision,
-      placementLanguage: placementLanguageResult(persisted.bankParams?.placementLanguage, measuredInLanguageBySubject(snapshot)),
-    },
-  };
+  return { kind: "finalized", response: committed };
 }

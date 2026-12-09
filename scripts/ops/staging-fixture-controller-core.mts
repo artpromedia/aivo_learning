@@ -2339,6 +2339,17 @@ export function sameAddress(a: string | null | undefined, b: string | null | und
 
 /** Clerk test mode verifies only addresses that carry this subaddress (fixed code, no mail sent). */
 const CLERK_TEST_SUBADDRESS = "+clerk_test";
+
+/**
+ * Web-only, stable per fixture family. This is the exact non-bootstrap
+ * address format eligible for the existing Clerk development import in
+ * e2e/utils/clerk-fixture-users.ts. A parent subaddress is not eligible.
+ * Both converge and renew derive it here, never from a manifest or token.
+ */
+function webClerkRecipient(parent: string, domain: string): string {
+  const family = createHash("sha256").update(canonicalEmail(parent)).digest("hex").slice(0, 16);
+  return `e2e-clerk-collab-${family}${CLERK_TEST_SUBADDRESS}@${domain}`;
+}
 /** The sign-in doors (tenants.authProvider) that accept a Clerk exchange. */
 const CLERK_ACCEPTING_DOORS = ["dual", "clerk"];
 
@@ -2567,7 +2578,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // their resolved credentials and their own address.
   const collabClerkTestRequested = env.E2E_STAGING_COLLAB_CLERK_TEST === "1" && !env.RESOLVED_MAESTRO_COLLAB_KIND;
   const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ??
-    (parentEmail ? deriveEmail(parentEmail, collabClerkTestRequested ? `e2e-collab${CLERK_TEST_SUBADDRESS}` : "e2e-collab") : "")).trim().toLowerCase();
+    (!parentEmail ? "" : collabClerkTestRequested
+      ? webClerkRecipient(parentEmail, env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com")
+      : deriveCollabEmail(parentEmail))).trim().toLowerCase();
   const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -4642,12 +4655,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
       // open invitation of another relationship is never cancelled here.
-      const former = deriveCollabEmail(parentEmail);
-      // The Clerk test recipient replaces the former derived web address the same
-      // way the derived device recipient did: its pending seat and its grant are
-      // rotated out under this lease, on this dedicated learner only.
-      const migrateFormer = (derivedDeviceRecipient || (collabClerkTestRequested && !sameAddress(collabEmail, former))) &&
-        !otherFixtureAddresses.some((address) => sameAddress(address, former));
+      // An old derived recipient can still occupy the dedicated learner's one
+      // caregiver seat. Never select cleanup targets from manifest data. Only
+      // the default web fixture may rotate its previous Clerk subaddress.
+      const formerAddresses = [
+        ...(derivedDeviceRecipient || collabClerkTestRequested ? [deriveCollabEmail(parentEmail)] : []),
+        ...(collabClerkTestRequested && !nonBlank(env.E2E_STAGING_COLLAB_EMAIL)
+          ? [deriveEmail(parentEmail, `e2e-collab${CLERK_TEST_SUBADDRESS}`)] : []),
+      ].filter((former) => !sameAddress(collabEmail, former) &&
+        !otherFixtureAddresses.some((address) => sameAddress(address, former)));
+      const formerCaregiver = (inv: InviteRecord) => inv.relationship === "caregiver" &&
+        formerAddresses.some((former) => sameAddress(inv.recipientEmail, former));
       const invitationRows = await api.invites.list(session, collaborationId);
       const existing = invitationRows.filter(
         (inv) =>
@@ -4694,7 +4712,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           const producing = (await api.invites!.list(session!, collaborationId, { grantId: grant.id })).find(
             (inv) => inv.grantId === grant.id && inv.status === "ACCEPTED" && (!deviceRecipient || inv.relationship === "caregiver") && (
               sameAddress(inv.recipientEmail, collabEmail) ||
-              (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
+              formerCaregiver(inv)
             ),
           );
           if (producing) accepted.push(producing);
@@ -4727,13 +4745,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (unreleasedGrants.length > 0) {
           throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
         }
-        // A failed run on the former derived PARENT can leave one pending seat
-        // reservation. Rotate it under the same exclusive lease, only on this
-        // dedicated learner and only for the previous derived address.
-        const previousDevicePending = migrateFormer ? invitationRows.filter((inv) =>
-          inv.status === "PENDING" && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former),
-        ) : [];
-        for (const inv of [...existing, ...previousDevicePending]) {
+        const priorPending = invitationRows.filter((inv) => inv.status === "PENDING" && formerCaregiver(inv));
+        for (const inv of [...existing, ...priorPending]) {
           await api.invites!.remove(session!, inv.id);
         }
       };

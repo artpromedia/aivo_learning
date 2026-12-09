@@ -261,6 +261,37 @@ def _set_status(db: Session, job_id: str, expected: str, **fields: Any) -> bool:
     return cast("CursorResult[Any]", result).rowcount > 0
 
 
+def _hold_claim(db: Session, job: dict[str, Any], now: str) -> bool:
+    """Lock only the still-claimed revision. A rebaseline may re-point the
+    open job while readiness is in flight or when the generator commits.
+    Never stamp the old build's result on a replacement revision.
+    """
+    held = db.execute(
+        text(
+            """UPDATE brain_clone_jobs SET updated_at = :now
+               WHERE id = :jid AND tenant_id = :tid AND learner_id = :lid
+                 AND status = 'generating_profile'
+                 AND profile_revision IS NOT DISTINCT FROM :rev
+                 AND source_snapshot_hash IS NOT DISTINCT FROM :snapshot"""
+        ),
+        {"jid": job["id"], "tid": job["tenant_id"], "lid": job["learner_id"], "now": now,
+         "rev": job.get("profile_revision"), "snapshot": job.get("source_snapshot_hash")},
+    )
+    if cast("CursorResult[Any]", held).rowcount > 0:
+        return True
+    # A re-pointed in-flight job must be claimed again and pass both gates
+    # under its new pins. Leave a completed or cancelled job alone.
+    db.execute(
+        text(
+            """UPDATE brain_clone_jobs SET status = 'queued', updated_at = :now
+               WHERE id = :jid AND tenant_id = :tid AND learner_id = :lid AND status = 'generating_profile'"""
+        ),
+        {"jid": job["id"], "tid": job["tenant_id"], "lid": job["learner_id"], "now": now},
+    )
+    db.commit()
+    return False
+
+
 async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     """Drive one claimed job to its next state. Returns the resulting status.
 
@@ -338,6 +369,9 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             _count_park(family)
         return "awaiting_required_inputs"
 
+    if not _hold_claim(db, job, now_iso):
+        return "queued"
+
     # Policy drift: the job was queued under a pinned policy hash. A differing
     # live hash does NOT block (canFinalize above is the gate) but must be
     # visible in the ledger — the build proceeds under a newer policy than the
@@ -358,13 +392,45 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     request = BrainCloneRequest(learner_id=learner_id, tenant_id=job["tenant_id"])
     approved = db.execute(
         text(
-            """SELECT id, profile_version, bundle_snapshot_id
+            """SELECT id, profile_version, bundle_snapshot_id, source_baseline_session_id, measured_from_revision_id
                FROM learner_adaptive_profiles
-               WHERE learner_id = :lid AND review_status = 'approved'
+               WHERE tenant_id = :tid AND learner_id = :lid AND review_status = 'approved'
                ORDER BY profile_version DESC LIMIT 1"""
         ),
-        {"lid": learner_id},
+        {"tid": job["tenant_id"], "lid": learner_id},
     ).mappings().first()
+    queued = job.get("profile_revision")
+    if queued is not None and (not approved or approved["profile_version"] != queued):
+        # Jobs predating both the readiness pin and Discovery linkage used
+        # the latest approved revision. A tracked round must match exactly.
+        tracked = job.get("source_snapshot_hash") or (approved and (
+            approved.get("source_baseline_session_id") or approved.get("measured_from_revision_id")
+        ))
+        if not tracked:
+            tracked = db.execute(
+                text(
+                    """SELECT id FROM learner_adaptive_profiles
+                       WHERE tenant_id = :tid AND learner_id = :lid AND profile_version = :version
+                         AND (source_baseline_session_id IS NOT NULL OR measured_from_revision_id IS NOT NULL)"""
+                ),
+                {"tid": job["tenant_id"], "lid": learner_id, "version": queued},
+            ).first()
+        if tracked:
+            newer = bool(approved and approved["profile_version"] > queued)
+            status = "superseded" if newer else "awaiting_required_inputs"
+            _set_status(db, job["id"], "generating_profile", status=status, updated_at=now_iso,
+                        **({"completed_at": now_iso} if newer else {}))
+            _append_event(
+                db, job, status,
+                "A newer approved profile governs this learner." if newer
+                else "Waiting for approval of the queued profile revision.",
+                failure_reason=None if newer else "profile_revision_unavailable",
+                stage="checking_evidence",
+            )
+            db.commit()
+            if not newer:
+                _count_park("profile_revision_unavailable")
+            return status
     if approved:
         request.learning_profile_revision_id = str(approved["id"])
         request.learning_profile_version = approved["profile_version"]
@@ -400,6 +466,8 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
         stage="creating_brain",
     )
     result = clone_brain(db, request)
+    if not _hold_claim(db, job, now_iso):
+        return "queued"
 
     if isinstance(result, dict) and result.get("error"):
         # A brain already exists (built by another path, or by a previous
@@ -425,6 +493,8 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
 
         if has_newer_evidence:
             rebuild = rebuild_brain_from_new_evidence(db, request)
+            if not _hold_claim(db, job, now_iso):
+                return "queued"
             if not (isinstance(rebuild, dict) and rebuild.get("error")):
                 _set_status(
                     db, job["id"], "generating_profile",
@@ -581,7 +651,7 @@ async def recheck_learner_jobs(db: Session, learner_id: str) -> int:
     rows = db.execute(
         text(
             """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status,
-                      updated_at, policy_version
+                      updated_at, policy_version, source_snapshot_hash
                FROM brain_clone_jobs
                WHERE learner_id = :lid AND status = 'awaiting_required_inputs'
                ORDER BY created_at"""

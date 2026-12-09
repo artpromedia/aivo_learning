@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { recoveryConfirmed } from "./recoveryReceipt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +14,10 @@ import { PasswordInput } from "./PasswordInput";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export function ResetPasswordView({ token }: { token: string | null }) {
+  return <ResetForm key={token} token={token} />;
+}
+
+function ResetForm({ token }: { token: string | null }) {
   const t = useTranslations("auth.reset");
   const access = useTranslations("auth.access");
   const tPolicy = useTranslations("auth.passwordPolicy");
@@ -22,6 +27,13 @@ export function ResetPasswordView({ token }: { token: string | null }) {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
+
+  const pending = React.useRef(false);
+  React.useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => router.push("/signin"), 1500);
+    return () => clearTimeout(timer);
+  }, [done, router]);
 
   if (!token) {
     return (
@@ -43,6 +55,7 @@ export function ResetPasswordView({ token }: { token: string | null }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending.current) return;
     // Same policy the server enforces (minus the server-only breach/history
     // checks), so rejections here are specific and immediate. The token flow
     // doesn't know the user's role client-side; internal roles' longer
@@ -50,6 +63,7 @@ export function ResetPasswordView({ token }: { token: string | null }) {
     const pre = precheckPassword(pw, {});
     if (!pre.ok) { setErr(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("invalid")); return; }
     if (pw !== confirm) { setErr(t("mismatch")); return; }
+    pending.current = true;
     setBusy(true);
     setErr(null);
     try {
@@ -59,18 +73,21 @@ export function ResetPasswordView({ token }: { token: string | null }) {
         body: JSON.stringify({ token, newPassword: pw }),
       });
       const body = (await res.json().catch(() => null)) as
-        | { ok?: boolean; error?: string; reasons?: string[]; minLength?: number }
+        | { ok?: boolean; error?: unknown; reasons?: string[]; minLength?: number }
         | null;
-      if (!res.ok || !body || body.error) {
+      if (!res.ok || !recoveryConfirmed(body)) {
         const reasonText = passwordPolicyMessage(tPolicy, body?.reasons, body?.minLength ?? PASSWORD_MIN_LENGTH);
-        setErr(reasonText ?? body?.error ?? t("invalid"));
+        const message = typeof body?.error === "string" ? body.error : null;
+        setErr(reasonText ?? (res.status >= 500 ? t("error") : message || t("invalid")));
         return;
       }
+      setPw("");
+      setConfirm("");
       setDone(true);
-      setTimeout(() => router.push("/signin"), 1500);
     } catch {
       setErr(t("error"));
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   };

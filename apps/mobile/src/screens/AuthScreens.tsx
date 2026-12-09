@@ -33,16 +33,31 @@ async function postAuth(
       | {
           status?: string;
           ok?: boolean;
-          error?: { message?: string; details?: string[]; minLength?: number } | string;
+          data?: { next?: string };
+          error?: { code?: string; message?: string; details?: string[]; minLength?: number } | string;
           reasons?: string[];
           minLength?: number;
         }
       | null;
-    if (res.ok && json && !json.error && (json.status === "success" || json.status === undefined)) {
+    const err = json?.error;
+    if (path === "/api/auth/register") {
+      // During a rolling deployment the previous gateway can still return
+      // EMAIL_TAKEN or a success envelope without a next step. Neither is
+      // a session. Keep unrelated conflicts and malformed replies as errors.
+      const accepted = res.ok && !err && json?.status === "success" &&
+        (json.data?.next === "check_email" || json.data?.next === undefined);
+      const duplicate = res.status === 409 && typeof err === "object" &&
+        err?.code === "EMAIL_TAKEN" && err.message === "Email already registered";
+      if (accepted || duplicate) return { ok: true, message: null };
+    } else if (res.ok && json && !err && (
+      (json.ok === true && json.status === undefined) ||
+      (json.status === "success" && (json.ok === undefined || json.ok === true))
+    )) {
       return { ok: true, message: null };
     }
-    const err = json?.error;
-    const message = (typeof err === "string" ? err : err?.message) ?? null;
+    const detail = typeof err === "string" ? err : err?.message;
+    const message = res.status < 500 || res.status === undefined
+      ? (typeof detail === "string" ? detail : null) : null;
     const reasons = (typeof err === "object" && err !== null ? err.details : undefined) ?? json?.reasons;
     const minLength = (typeof err === "object" && err !== null ? err.minLength : undefined) ?? json?.minLength;
     return {
@@ -58,7 +73,7 @@ async function postAuth(
 
 /** Shared form structure for the legacy auth helpers. */
 function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
-  title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children: React.ReactNode;
+  title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children?: React.ReactNode;
 }) {
   const t = useTranslations("mobile.pages.authScreens");
   return (
@@ -67,7 +82,7 @@ function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
         <MobileCard style={access.card} testID={testID}>
           <MobileHeader title={title} subtitle={sub} brand />
           {children}
-          <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant="outline" />
+          <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant={children === undefined ? "primary" : "outline"} />
           <View style={s.secure}>
             <Icon name="shield" size={18} color={C.actionBg} />
             <Text style={s.secureText}>{t("secureFooter")}</Text>
@@ -234,9 +249,8 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   );
 }
 
-/** Sign up — registers the account for real (identity-svc via /api/auth/register).
- *  Registration sends a verification email and does NOT auto-sign-in (web parity:
- *  SignupForm → /verify-email), so success here shows the check-your-email state. */
+/** Legacy registration shows the same receipt for new and existing addresses.
+ *  Verification and sign-in remain separate from registration. */
 export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.authScreens");
   const tPolicy = useTranslations("auth.passwordPolicy");
@@ -244,7 +258,7 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
   const [email, setEmail] = React.useState("");
   const [pw, setPw] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
+  const [sentTo, setSentTo] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= PASSWORD_MIN_LENGTH;
 
@@ -260,18 +274,21 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
     }
     setBusy(true);
     setError(null);
-    const r = await postAuth("/api/auth/register", { name: name.trim(), email: email.trim(), password: pw, role: "PARENT" });
+    const address = email.trim();
+    const r = await postAuth("/api/auth/register", { name: name.trim(), email: address, password: pw, role: "PARENT" });
     setBusy(false);
-    if (r.ok) setSent(true);
-    else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("signupError"));
+    if (r.ok) {
+      setPw("");
+      setSentTo(address);
+    } else {
+      setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? t("signupError"));
+    }
   };
 
-  if (sent) {
+  if (sentTo) {
     return (
       <MobileThemeProvider tone="adult">
-        <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone} testID="auth-signup-screen">
-          <Cta label={t("backToSignIn")} onPress={onDone} />
-        </AuthCard>
+        <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: sentTo })} onBack={onDone} testID="auth-signup-screen" />
       </MobileThemeProvider>
     );
   }
@@ -332,7 +349,18 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
 /** A4 · Reset password — redeems a single-use reset token (from the emailed
  *  deep link) against /api/auth/reset-password. identity-svc validates the
  *  token, applies password policy, and revokes live sessions. */
-export function ResetPassword({ token, onDone, onBack }: { token: string; onDone: () => void; onBack: () => void }) {
+type ResetProps = { token: string; onDone: () => void; onBack: () => void };
+export function ResetPassword(props: ResetProps) {
+  return <ResetForm key={props.token} {...props} />;
+}
+
+function ResetForm({ token, onDone, onBack }: ResetProps) {
+  const active = React.useRef(false);
+  const pending = React.useRef(false);
+  React.useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const t = useTranslations("mobile.pages.authScreens");
   const tPolicy = useTranslations("auth.passwordPolicy");
   const [pw, setPw] = React.useState("");
@@ -343,7 +371,7 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   const match = pw.length > 0 && pw === confirm;
 
   const submit = async () => {
-    if (busy || !(strong && match)) return;
+    if (pending.current || busy || !(strong && match)) return;
     const pre = precheckPassword(pw, {});
     if (!pre.ok) {
       setError(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("resetError"));
@@ -351,7 +379,10 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
     }
     setBusy(true);
     setError(null);
+    pending.current = true;
     const r = await postAuth("/api/auth/reset-password", { token, newPassword: pw });
+    pending.current = false;
+    if (!active.current) return;
     setBusy(false);
     if (r.ok) onDone();
     else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("resetError"));

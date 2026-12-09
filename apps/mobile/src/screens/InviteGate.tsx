@@ -43,12 +43,22 @@ export function InviteGate({
   const [state, setState] = React.useState<GateState>({ k: "probing" });
   const [requested, setRequested] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
+  // A second link can arrive while the first one is still being checked.
+  // Invalidate previous responses before they can clear the new secure hold
+  // or advance the new token with the old recipient's identity.
+  const currentProbe = React.useRef<symbol | null>(null);
+  const identityHandler = React.useRef(onIdentityInvite);
+  React.useLayoutEffect(() => { identityHandler.current = onIdentityInvite; }, [onIdentityInvite]);
+
   const probe = React.useCallback(async () => {
+    const attempt = Symbol();
+    currentProbe.current = attempt;
     setState({ k: "probing" });
     const r = await previewInvite(token);
+    if (attempt !== currentProbe.current) return;
     if (r.ok) {
       setState({ k: "identity", invite: r.invite });
-      onIdentityInvite(r.invite);
+      identityHandler.current(r.invite);
       return;
     }
     // A terminal token (malformed/expired/consumed/revoked) must not
@@ -66,17 +76,23 @@ export function InviteGate({
     }
     if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
     setState({ k: "unavailable", reason: r.reason, retryAfterSec: r.retryAfterSec });
-  }, [token, onIdentityInvite]);
+  }, [token]);
 
-  React.useEffect(() => { void probe(); }, [probe]);
+  React.useLayoutEffect(() => {
+    setRequested("idle");
+    void probe();
+    return () => { currentProbe.current = null; };
+  }, [probe]);
 
   // Request-new is a real server mutation: it notifies the inviter and rotates
   // the token server-side. A failure says so — it never pretends to have sent
   // anything.
   const requestNew = async () => {
     if (requested === "sending") return;
+    const attempt = currentProbe.current;
     setRequested("sending");
     const ok = await requestNewInvite(token);
+    if (attempt !== currentProbe.current) return;
     setRequested(ok ? "sent" : "failed");
   };
 

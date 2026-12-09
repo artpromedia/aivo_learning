@@ -681,6 +681,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
           practiceStepIndexes: (assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
         },
         targetObjective: baseDocument.sequence.title,
+        studioAudience: runPlan.context?.audienceBand,
         targetGrade: String(runPlan.plan.grade),
         deliveryLevel: runPlan.server.readingLevel,
         locale: runPlan.server.locale,

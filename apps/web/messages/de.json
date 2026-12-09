@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "Prüfen Sie Ihren Posteingang",
-      "checkInboxBody": "Wir haben einen Bestätigungslink an Ihre E-Mail gesendet. Klicken Sie darauf, um die Einrichtung Ihres Kontos abzuschließen.",
-      "checkInboxBodyWith": "Wir haben einen Bestätigungslink an {email} gesendet. Klicken Sie darauf, um die Einrichtung Ihres Kontos abzuschließen.",
+      "checkInboxBody": "Sieh in deinem Posteingang nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
+      "checkInboxBodyWith": "Sieh im Posteingang von {email} nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
       "resend": "E-Mail erneut senden",
-      "resent": "E-Mail gesendet – prüfen Sie Ihren Posteingang",
+      "resent": "Anfrage erhalten. Sieh in deinem Posteingang nach.",
       "resendFailed": "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.",
       "verifyingTitle": "Wird verifiziert …",
       "verifyingBody": "Einen Moment – wir bestätigen Ihre E-Mail.",
@@ -23712,7 +23712,7 @@
         "resend": "Erneut senden",
         "signupError": "Wir konnten dein Konto nicht erstellen. Bitte versuche es erneut.",
         "checkEmailTitle": "Sieh in deinem E-Mail-Postfach nach",
-        "signupSentSub": "Wir haben einen Bestätigungslink an {email} gesendet. Bestätige deine E-Mail und melde dich dann hier an, um deinen Lernenden einzurichten.",
+        "signupSentSub": "Sieh im Posteingang von {email} nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
         "createAccountTitle": "Erstelle dein Konto",
         "createAccountSub": "Ein Konto für deine ganze Familie — deinen Lernenden fügst du als Nächstes hinzu.",
         "nameLabel": "Dein Name",
@@ -33376,6 +33376,15 @@
     "skillUpdated": "Aktualisiert"
   },
   "continuity": {
+    "sectionsLabel": "Bereiche des Lernprofils",
+    "receiptOutcomes": {
+      "applied": "Angewendet",
+      "skipped_already_applied": "Bereits angewendet",
+      "compensated": "Rückgängig gemacht",
+      "not_compensable": "Nicht rückgängig zu machen",
+      "failed": "Fehlgeschlagen"
+    },
+    "externalUnavailable": "Dienst nicht verfügbar",
     "overview": {
       "title": "Kontinuität für Lernende",
       "entryLink": "Schul- und Zahlungskontinuität",

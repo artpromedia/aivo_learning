@@ -123,6 +123,7 @@ async function main() {
     // "test" so this launcher has exclusive, deterministic control over
     // draining (required by the dead-letter scenario) — see src/index.ts.
     PORT: String(IEP_SVC_PORT),
+    IEP_SVC_HOST: "127.0.0.1",
     DATABASE_URL,
     JWT_KEY_DIR,
     INTERNAL_SERVICE_TOKEN,

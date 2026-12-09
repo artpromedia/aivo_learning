@@ -11,10 +11,10 @@
  *
  * The classroom must belong to the caller's tenant; anything else reads as
  * 404 `classroom_not_found` so a foreign class's existence never leaks.
- * Roster = classroom_enrollments with removed_at IS NULL, joined to learners
- * of the same tenant (a removed enrollment drops out on the next read).
+ * Roster membership starts at enrollment, ends on removal, and follows
+ * the classroom tenant and the learner’s current school when known.
  */
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { classroomCoTeachers, classroomEnrollments, classrooms, learners } from "@aivo/db";
 import type { Caller } from "../../lib/learning-experience.js";
 import { UUID_RE } from "../../lib/learning-experience.js";
@@ -116,16 +116,28 @@ export interface RosterLearner {
   enrolledAt: Date;
 }
 
+// Use one condition for counts, command delivery, joins and assignment
+// targeting. A scheduled enrollment must not grant early access.
+function currentEnrollment() {
+  return and(
+    isNull(classroomEnrollments.removedAt),
+    lte(classroomEnrollments.enrolledAt, new Date()),
+    eq(learners.tenantId, classrooms.tenantId),
+    or(isNull(learners.schoolId), eq(learners.schoolId, classrooms.schoolId)),
+  );
+}
+
 /** Active roster: enrollment not removed, learner in the classroom's tenant. */
 export async function classroomRoster(db: any, classroom: ClassroomRow): Promise<RosterLearner[]> {
   const rows = await db
     .select({ learnerId: learners.id, displayName: learners.name, enrolledAt: classroomEnrollments.enrolledAt })
     .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
     .innerJoin(learners, eq(classroomEnrollments.learnerId, learners.id))
     .where(
       and(
         eq(classroomEnrollments.classroomId, classroom.id),
-        isNull(classroomEnrollments.removedAt),
+        currentEnrollment(),
         eq(learners.tenantId, classroom.tenantId),
       ),
     )
@@ -138,7 +150,9 @@ export async function rosterCounts(db: any, classroomIds: string[]): Promise<Map
   const rows = await db
     .select({ classroomId: classroomEnrollments.classroomId, n: sql<number>`count(*)::int` })
     .from(classroomEnrollments)
-    .where(and(inArray(classroomEnrollments.classroomId, classroomIds), isNull(classroomEnrollments.removedAt)))
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+    .innerJoin(learners, eq(classroomEnrollments.learnerId, learners.id))
+    .where(and(inArray(classroomEnrollments.classroomId, classroomIds), currentEnrollment()))
     .groupBy(classroomEnrollments.classroomId);
   return new Map(rows.map((r: { classroomId: string; n: number }) => [r.classroomId, Number(r.n)]));
 }
@@ -149,12 +163,13 @@ export async function assertLearnerInClass(db: any, classroom: ClassroomRow, lea
   const [row] = await db
     .select({ id: classroomEnrollments.id })
     .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
     .innerJoin(learners, eq(classroomEnrollments.learnerId, learners.id))
     .where(
       and(
         eq(classroomEnrollments.classroomId, classroom.id),
         eq(classroomEnrollments.learnerId, learnerId),
-        isNull(classroomEnrollments.removedAt),
+        currentEnrollment(),
         eq(learners.tenantId, classroom.tenantId),
       ),
     )
@@ -169,12 +184,13 @@ export async function enrolledSubset(db: any, classroom: ClassroomRow, learnerId
   const rows = await db
     .select({ learnerId: classroomEnrollments.learnerId })
     .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
     .innerJoin(learners, eq(classroomEnrollments.learnerId, learners.id))
     .where(
       and(
         eq(classroomEnrollments.classroomId, classroom.id),
         inArray(classroomEnrollments.learnerId, ids),
-        isNull(classroomEnrollments.removedAt),
+        currentEnrollment(),
         eq(learners.tenantId, classroom.tenantId),
       ),
     );
@@ -193,6 +209,7 @@ export async function learnersInCallerClasses(db: any, caller: Caller, learnerId
   const rows = await db
     .select({ learnerId: classroomEnrollments.learnerId })
     .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
     .innerJoin(learners, eq(classroomEnrollments.learnerId, learners.id))
     .where(
       and(
@@ -201,7 +218,7 @@ export async function learnersInCallerClasses(db: any, caller: Caller, learnerId
           classes.map((c) => c.id),
         ),
         inArray(classroomEnrollments.learnerId, ids),
-        isNull(classroomEnrollments.removedAt),
+        currentEnrollment(),
         eq(learners.tenantId, caller.tenantId!),
       ),
     );
@@ -213,6 +230,10 @@ export async function activeCoTeacherIds(db: any, classroom: ClassroomRow): Prom
   const rows = await db
     .select({ userId: classroomCoTeachers.userId })
     .from(classroomCoTeachers)
-    .where(and(eq(classroomCoTeachers.classroomId, classroom.id), eq(classroomCoTeachers.status, "active")));
+    .where(and(
+      eq(classroomCoTeachers.classroomId, classroom.id),
+      eq(classroomCoTeachers.tenantId, classroom.tenantId),
+      eq(classroomCoTeachers.status, "active"),
+    ));
   return rows.map((r: { userId: string }) => r.userId);
 }

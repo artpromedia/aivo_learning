@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { recoveryConfirmed } from "./recoveryReceipt";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Mail, MailCheck, ArrowLeft } from "lucide-react";
@@ -16,10 +17,12 @@ export function ForgotForm() {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
 
+  const pending = React.useRef(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed) return;
+    if (!trimmed || pending.current) return;
+    pending.current = true;
     setBusy(true);
     setErr(null);
     try {
@@ -28,7 +31,7 @@ export function ForgotForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: trimmed }),
       });
-      if (!res.ok) {
+      if (!res.ok || !recoveryConfirmed(await res.json().catch(() => null))) {
         setErr(t("error"));
         return;
       }
@@ -36,6 +39,7 @@ export function ForgotForm() {
     } catch {
       setErr(t("error"));
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   };
@@ -72,6 +76,7 @@ export function ForgotForm() {
               dir="ltr"
               containerClassName="aivo-access-field"
               aria-describedby={err ? "fp-help fp-error" : "fp-help"}
+              disabled={busy}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={tEmail("placeholder")}

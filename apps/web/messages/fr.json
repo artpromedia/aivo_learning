@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "Vérifiez votre boîte de réception",
-      "checkInboxBody": "Nous avons envoyé un lien de vérification à votre adresse e-mail. Cliquez dessus pour finaliser la configuration de votre compte.",
-      "checkInboxBodyWith": "Nous avons envoyé un lien de vérification à {email}. Cliquez dessus pour finaliser la configuration de votre compte.",
+      "checkInboxBody": "Cherchez un lien de vérification dans votre boîte de réception. Si vous avez déjà un compte, connectez-vous.",
+      "checkInboxBodyWith": "Cherchez un lien de vérification dans la boîte de réception de {email}. Si vous avez déjà un compte, connectez-vous.",
       "resend": "Renvoyer l’e-mail",
-      "resent": "E-mail envoyé — vérifiez votre boîte de réception",
+      "resent": "Demande reçue. Consultez votre boîte de réception.",
       "resendFailed": "Impossible d'envoyer l'e-mail. Réessayez dans un instant.",
       "verifyingTitle": "Vérification…",
       "verifyingBody": "Un instant — nous confirmons votre e-mail.",
@@ -23712,7 +23712,7 @@
         "resend": "Renvoyer",
         "signupError": "Nous n'avons pas pu créer votre compte. Veuillez réessayer.",
         "checkEmailTitle": "Consultez votre e-mail",
-        "signupSentSub": "Nous avons envoyé un lien de vérification à {email}. Vérifiez votre e-mail, puis connectez-vous ici pour configurer votre apprenant.",
+        "signupSentSub": "Cherchez un lien de vérification dans la boîte de réception de {email}. Si vous avez déjà un compte, connectez-vous.",
         "createAccountTitle": "Créez votre compte",
         "createAccountSub": "Un seul compte pour toute la famille — vous ajouterez votre apprenant ensuite.",
         "nameLabel": "Votre nom",
@@ -33376,6 +33376,15 @@
     "skillUpdated": "Mis à jour"
   },
   "continuity": {
+    "sectionsLabel": "Rubriques de l’élève",
+    "receiptOutcomes": {
+      "applied": "Appliqué",
+      "skipped_already_applied": "Déjà appliqué",
+      "compensated": "Annulé",
+      "not_compensable": "Impossible à annuler",
+      "failed": "Échec"
+    },
+    "externalUnavailable": "Service indisponible",
     "overview": {
       "title": "Continuité de l'apprenant",
       "entryLink": "Continuité scolaire et des paiements",

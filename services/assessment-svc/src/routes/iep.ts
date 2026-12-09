@@ -24,6 +24,7 @@ import {
   learners,
   learnerFunctioningLevels,
   learnerTeachers,
+  resolveTeacherLink,
   learnerTherapists,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
@@ -142,13 +143,17 @@ export async function checkIepAccess(db: any, user: any, learner: any): Promise<
         .from(learnerTeachers)
         .where(
           and(
+            eq(learnerTeachers.tenantId, learner.tenantId),
             eq(learnerTeachers.learnerId, learner.id),
             eq(learnerTeachers.teacherUserId, user.sub),
             eq(learnerTeachers.status, "ACCEPTED"),
           ),
         )
         .limit(1);
-      return rows.length > 0;
+      // Retain the IEP-specific accepted-link requirement. A stale roster
+      // entry cannot override an expired, suspended or revoked grant.
+      if (!rows.length) return false;
+      return (await resolveTeacherLink(db, user, learner.id)).allow;
     }
     if (user.role === "THERAPIST") {
       const rows = await db

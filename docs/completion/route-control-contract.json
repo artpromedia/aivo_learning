@@ -6,7 +6,7 @@
       "web": {
         "routes": 403,
         "apis": 308,
-        "controls": 777
+        "controls": 780
       },
       "platform-admin": {
         "routes": 84,
@@ -28,7 +28,7 @@
       "routes": 502,
       "apis": 338,
       "screens": 119,
-      "controls": 1856
+      "controls": 1859
     }
   },
   "apps": {
@@ -1551,6 +1551,27 @@
               "auditWired": null
             },
             {
+              "name": "createIepIngestion",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/documents",
+              "auditWired": false
+            },
+            {
+              "name": "decideIngestionItem",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+              "auditWired": null
+            },
+            {
+              "name": "finalizeIepIngestion",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+              "auditWired": false
+            },
+            {
               "name": "resolveAffiliation",
               "wire": "service",
               "store": "services/identity-svc",
@@ -2488,6 +2509,27 @@
               "store": "services/identity-svc",
               "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
               "auditWired": null
+            },
+            {
+              "name": "createIepIngestion",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/documents",
+              "auditWired": false
+            },
+            {
+              "name": "decideIngestionItem",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+              "auditWired": null
+            },
+            {
+              "name": "finalizeIepIngestion",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+              "auditWired": false
             },
             {
               "name": "resolveAffiliation",
@@ -3883,13 +3925,6 @@
               "store": "web-bff",
               "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
               "auditWired": false
-            },
-            {
-              "name": "finalizeIepIngestionOfficialRecord",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-              "auditWired": null
             }
           ]
         },
@@ -4332,13 +4367,6 @@
               "store": "web-bff",
               "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
               "auditWired": false
-            },
-            {
-              "name": "finalizeIepIngestionOfficialRecord",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-              "auditWired": null
             }
           ]
         },
@@ -6847,13 +6875,6 @@
               "store": "web-bff",
               "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
               "auditWired": false
-            },
-            {
-              "name": "finalizeIepIngestionOfficialRecord",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-              "auditWired": null
             },
             {
               "name": "getIepIngestion",

@@ -39,7 +39,13 @@ import { learnerNameParam } from "@/lib/onboarding/learner-name";
 import { IepIngestionFlow } from "@/components/iep/IepIngestionFlow";
 
 export default function OfficialRecordStationPage() {
+  const params = useSearchParams();
+  return <OfficialRecordStation key={params.get("learnerId") ?? ""} />;
+}
+
+function OfficialRecordStation() {
   const t = useTranslations("onboarding.officialRecord");
+  const status = useTranslations("mobile.pages.onboarding.officialRecord");
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
@@ -136,7 +142,7 @@ export default function OfficialRecordStationPage() {
             <>
               {projected.kind === "in_review" && (
                 <p className="mx-auto mb-4 w-full max-w-[680px] rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
-                  {t("inReviewNote")}
+                  {status("statusInReview")}
                 </p>
               )}
               <IepIngestionFlow

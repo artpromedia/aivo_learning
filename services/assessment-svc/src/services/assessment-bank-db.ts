@@ -914,7 +914,12 @@ export async function buildBaselineSnapshotFromDb(
       chosen.push(sorted[(offset + i) % poolSize]);
     }
   }
-  const items = chosen.map((it) => toScored(it, gradeBand));
+  const items = chosen.map((it) => ({
+    ...toScored(it, gradeBand),
+    // Keep legacy baseline tags and the pinned bank hash unchanged. Only
+    // newly planned subject openings consult this server-side metadata.
+    ...(it.gradeBand ? { openingGradeBand: it.gradeBand } : {}),
+  }));
   return makeSnapshot({
     bankId: BASELINE_BANK_ID,
     bankVersion: bank.version,

@@ -1,5 +1,6 @@
-import { FastifyInstance } from "fastify";
-import { eq, and, desc, ne, or, inArray, sql } from "drizzle-orm";
+import { enterpriseFeatureFlags } from "@aivo/feature-flags";
+import { FastifyInstance, type FastifyReply } from "fastify";
+import { eq, and, desc, ne, or, inArray, isNull, sql } from "drizzle-orm";
 import {
   lessonSessions,
   lessonContent,
@@ -8,7 +9,7 @@ import {
   learners,
   learnerProfiles,
   brainStates,
-  learnerAdaptiveProfiles,
+  selectGoverningRevision,
   consents,
   tutorServedSurfaces,
   learnerPlanTaskOccurrences,
@@ -23,7 +24,7 @@ import {
 } from "../services/content-generator.js";
 import { buildStagePlan, redactStagePlanForClient, servedSurfaceSpecsFrom } from "../services/stageplan-builder.js";
 import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
-import { projectLessonForClient, type Lesson } from "@aivo/lesson-shell";
+import { learnerProjectors, type Lesson } from "@aivo/lesson-shell";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
   computeLessonXp,
@@ -410,6 +411,16 @@ async function recordProblemSessionForLesson(
   }
 }
 
+/** Preserve the same opaque 404 as requireLearnerAccess on a tenant change. */
+function pathReadFailure(reply: FastifyReply, status: 404 | 503) {
+  if (status === 404) return reply.code(404).send({ error: "not_found" });
+  return reply.code(503).send({
+    error: "Learning could not be opened right now. Please try again.",
+    code: "learning_path_verification_unavailable",
+    retryable: true,
+  });
+}
+
 /**
  * Sprint C-12 (ADR 0042) — the EXPLICIT services-side teach gate.
  *
@@ -427,14 +438,17 @@ async function recordProblemSessionForLesson(
  * status is approved/amended. Returns the typed `brain_not_approved` code in
  * parity with web-v2's `createLessonRun`.
  *
- * Returns true to proceed, or false after sending a 403 (caller must `return`).
- * Fail-closed: a missing brain row is "not approved".
+ * Only a verified identity can create a path. False means a refusal was sent.
+ * After base approval, an unavailable revision or consent read allows only an
+ * idempotent lookup of an existing path. A successful empty read still uses
+ * the legacy rules below.
  */
 async function ensureBrainApprovedForTeaching(
   db: any,
   reply: any,
   learnerId: string,
-): Promise<{ brainStateId: string; brainVersion: number | null; brainApprovalStatus: string | null; profileRevisionId: string | null } | false> {
+  tenantId: string,
+): Promise<{ brainStateId: string; brainVersion: number | null; brainApprovalStatus: string | null; profileRevisionId: string | null } | false | "verification_unavailable"> {
   // Returns the exact APPROVED revision identity on success (AIVO-P1-11), so
   // the caller records which revision opened the gate — not just that one did.
   let brain: { id: string; version: number | null; approvalStatus: string | null; learningProfileRevisionId: string | null } | undefined;
@@ -447,10 +461,13 @@ async function ensureBrainApprovedForTeaching(
         learningProfileRevisionId: brainStates.learningProfileRevisionId,
       })
       .from(brainStates)
-      .where(eq(brainStates.learnerId, learnerId))
+      .where(and(eq(brainStates.tenantId, tenantId), eq(brainStates.learnerId, learnerId)))
       .orderBy(desc(brainStates.version));
   } catch {
-    brain = undefined;
+    // Never log the database message: it can include learner identifiers.
+    learningRouteLog.logger.error({ event: "learning.path_approval_unavailable" }, "Path approval lookup failed");
+    pathReadFailure(reply, 503);
+    return false;
   }
   const status = brain?.approvalStatus ?? null;
   if (!brain || !canTeach(status)) {
@@ -464,9 +481,8 @@ async function ensureBrainApprovedForTeaching(
 
   // WS6 — the approval must still be ABOUT the revision that governs
   // instruction. Reads the newest approved canonical revision and verifies:
-  //   1. consent revocation closes the gate (an explicit granted=false on a
-  //      teaching-relevant consent — absence is legacy, enforced upstream at
-  //      build time);
+  //   1. a withdrawn or out-of-window consent closes the gate. Absence
+  //      is legacy, enforced upstream at build time;
   //   2. a stale pin (approval references a superseded revision) closes the
   //      gate — EXCEPT when the newer revision was itself a guardian-decided
   //      recommendation effect, which is designed to flow into the next
@@ -476,82 +492,89 @@ async function ensureBrainApprovedForTeaching(
   // A null pin (approval predating pinning) is grandfathered, logged via the
   // refusal-free path — new approvals always pin.
   try {
-    const [currentRevision] = await db
-      .select({
-        id: learnerAdaptiveProfiles.id,
-        profileVersion: learnerAdaptiveProfiles.profileVersion,
-        revisionReason: learnerAdaptiveProfiles.revisionReason,
-        guardianReviewStatus: learnerAdaptiveProfiles.guardianReviewStatus,
-      })
-      .from(learnerAdaptiveProfiles)
-      .where(
-        and(
-          eq(learnerAdaptiveProfiles.learnerId, learnerId),
-          eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-        ),
-      )
-      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-      .limit(1);
-    if (currentRevision) {
-      const pinned = brain.learningProfileRevisionId ?? null;
-      const guardianDecidedEffect = currentRevision.revisionReason === "recommendation_effect";
-      if (pinned && pinned !== currentRevision.id && !guardianDecidedEffect) {
-        reply.code(403).send({
-          error: "Brain approval references a superseded profile revision",
-          code: "brain_profile_revision_stale",
-          pinnedRevisionId: pinned,
-          currentRevisionId: currentRevision.id,
-          currentProfileVersion: currentRevision.profileVersion,
-        });
-        return false;
-      }
-      if (currentRevision.guardianReviewStatus === "changes_requested") {
-        reply.code(403).send({
-          error: "The guardian requested changes on the governing profile revision",
-          code: "guardian_changes_requested",
-          currentRevisionId: currentRevision.id,
-          currentProfileVersion: currentRevision.profileVersion,
-        });
-        return false;
-      }
+    // Use the learner tenant resolved by requireLearnerAccess. Onboarding
+    // and path init must agree on which approved Discovery revision governs.
+    const currentRevision = await selectGoverningRevision(db, { tenantId, learnerId });
+    const pinned = brain.learningProfileRevisionId ?? null;
+    const guardianDecidedEffect = currentRevision?.revisionReason === "recommendation_effect";
+    // Only historical unpinned approvals are grandfathered. A real pin
+    // cannot match a missing or out-of-tenant governing revision.
+    if (pinned && pinned !== currentRevision?.id && !guardianDecidedEffect) {
+      reply.code(403).send({
+        error: "Brain approval references a superseded profile revision",
+        code: "brain_profile_revision_stale",
+        pinnedRevisionId: pinned,
+        currentRevisionId: currentRevision?.id ?? null,
+        currentProfileVersion: currentRevision?.profileVersion ?? null,
+      });
+      return false;
     }
-    const [revokedConsent] = await db
-      .select({ id: consents.id })
+    if (currentRevision?.guardianReviewStatus === "changes_requested") {
+      reply.code(403).send({
+        error: "The guardian requested changes on the governing profile revision",
+        code: "guardian_changes_requested",
+        currentRevisionId: currentRevision.id,
+        currentProfileVersion: currentRevision.profileVersion,
+      });
+      return false;
+    }
+    // As in Discovery, a decision may name the learner or the linked user.
+    // Resolve that alias only from the authorized tenant. The web forwarder
+    // also wrote legacy decisions without a tenant. Newer decisions in a
+    // different tenant must never override a local withdrawal or re-grant.
+    const [latestConsent] = await db
+      .select({
+        granted: consents.granted,
+        revokedAt: consents.revokedAt,
+        effectiveFrom: consents.effectiveFrom,
+        effectiveUntil: consents.effectiveUntil,
+      })
       .from(consents)
       .where(
         and(
-          eq(consents.subjectId, learnerId),
-          eq(consents.granted, false),
+          or(eq(consents.tenantId, tenantId), isNull(consents.tenantId)),
+          or(
+            eq(consents.subjectId, learnerId),
+            eq(consents.subjectId, sql`(
+              SELECT ${learners.userId} FROM ${learners}
+              WHERE ${learners.id} = ${learnerId} AND ${learners.tenantId} = ${tenantId}
+            )`),
+          ),
           eq(consents.consentType, "child_data_collection"),
         ),
       )
       .orderBy(desc(consents.createdAt))
       .limit(1);
-    if (revokedConsent) {
-      // Only the LATEST decision for the purpose counts — a re-grant after a
-      // revocation reopens the gate.
-      const [latestConsent] = await db
-        .select({ granted: consents.granted })
-        .from(consents)
-        .where(
-          and(eq(consents.subjectId, learnerId), eq(consents.consentType, "child_data_collection")),
-        )
-        .orderBy(desc(consents.createdAt))
-        .limit(1);
-      if (latestConsent && latestConsent.granted === false) {
+    // Filter after selecting the latest decision. An expired or future grant
+    // must not expose a superseded grant, and a later re-grant must work.
+    if (latestConsent) {
+      if (latestConsent.granted === false || latestConsent.revokedAt) {
         reply.code(403).send({
           error: "Consent for instruction has been withdrawn",
           code: "consent_withdrawn",
         });
         return false;
       }
+      // GL-A3-2 uses an inclusive effectiveFrom and an exclusive effectiveUntil.
+      const now = Date.now();
+      if (latestConsent.effectiveFrom && new Date(latestConsent.effectiveFrom).getTime() > now) {
+        reply.code(403).send({
+          error: "Consent for instruction is not yet effective",
+          code: "guardian_consent_not_effective",
+        });
+        return false;
+      }
+      if (latestConsent.effectiveUntil && new Date(latestConsent.effectiveUntil).getTime() <= now) {
+        reply.code(403).send({
+          error: "Consent for instruction has expired",
+          code: "consent_expired",
+        });
+        return false;
+      }
     }
   } catch {
-    // The verification reads failed (schema drift in a partial deployment):
-    // the base approval gate above already passed; the extended checks are
-    // additive and must not turn an infrastructure read error into a hard
-    // outage for every learner. The refusals above only ever fire on
-    // POSITIVE evidence of staleness/withdrawal.
+    learningRouteLog.logger.error({ event: "learning.path_verification_unavailable" }, "Path verification failed");
+    return "verification_unavailable";
   }
 
   return {
@@ -2400,7 +2423,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const lesson = shell?.lesson;
       const projected =
         shell && lesson && Array.isArray(lesson.steps)
-          ? projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
+          ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
           : null;
       const lessonShell = !shell
         ? null
@@ -2559,13 +2582,27 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const [path] = await db
         .select()
         .from(learningPaths)
-        .where(and(eq(learningPaths.learnerId, learnerId), eq(learningPaths.subject, subject)));
+        .where(and(
+          eq(learningPaths.tenantId, access.tenantId),
+          eq(learningPaths.learnerId, learnerId),
+          eq(learningPaths.subject, subject),
+        ));
 
       if (!path) {
+        // GET also initializes missing paths. A read-only relationship can
+        // inspect existing work, but cannot authorize this implicit write.
+        const writer = await requireLearnerAccess(request, reply, db, learnerId, "write");
+        if (!writer) return;
+        if (writer.tenantId !== access.tenantId) return pathReadFailure(reply, 404);
+        if (await holdUntilDiscoveryReleased(db, reply, writer.tenantId, learnerId)) return;
+        const approved = await ensureBrainApprovedForTeaching(db, reply, learnerId, writer.tenantId);
+        if (!approved) return;
+        if (approved === "verification_unavailable") return pathReadFailure(reply, 503);
         const [newPath] = await db
           .insert(learningPaths)
           .values({
-            tenantId: access.tenantId,
+            ...approved,
+            tenantId: writer.tenantId,
             learnerId,
             subject,
             topicSequence: getDefaultTopics(subject),
@@ -2597,20 +2634,29 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // initialised for a child whose brain profile is not approved/amended,
       // regardless of caller (internal-token included). This is the services
       // half of the cross-stack teach gate proven by the integration test.
-      const approved = await ensureBrainApprovedForTeaching(db, reply, learnerId);
+      const approved = await ensureBrainApprovedForTeaching(db, reply, learnerId, access.tenantId);
       if (!approved) return;
+      // Explicit denials above take precedence, even for a repeat request.
+      // If extended verification is unavailable, a scoped, read-only replay
+      // is still safe after base approval. An insert always needs all checks.
+      try {
+        const [existing] = await db
+          .select()
+          .from(learningPaths)
+          .where(and(
+            eq(learningPaths.tenantId, access.tenantId),
+            eq(learningPaths.learnerId, learnerId),
+            eq(learningPaths.subject, subject),
+          ));
+        if (existing) return { status: "already_exists", path: existing };
+      } catch {
+        learningRouteLog.logger.error({ event: "learning.path_lookup_unavailable" }, "Path lookup failed");
+        return pathReadFailure(reply, 503);
+      }
+      if (approved === "verification_unavailable") return pathReadFailure(reply, 503);
+
       // AIVO-P1-11: the path records which approved revision opened the gate.
       const brainIdentity = approved;
-
-      const [existing] = await db
-        .select()
-        .from(learningPaths)
-        .where(and(eq(learningPaths.learnerId, learnerId), eq(learningPaths.subject, subject)));
-
-      if (existing) {
-        return { status: "already_exists", path: existing };
-      }
-
       const tenantId = access.tenantId;
 
       // Insert with static defaults first so we always return something fast.
@@ -2643,7 +2689,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           const [updated] = await db
             .update(learningPaths)
             .set({ topicSequence: topicNames, updatedAt: new Date() })
-            .where(eq(learningPaths.id, newPath.id))
+            .where(and(eq(learningPaths.tenantId, access.tenantId), eq(learningPaths.id, newPath.id)))
             .returning();
           return { status: "created", path: updated, personalized: true };
         }
@@ -2666,7 +2712,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const [path] = await db
         .select()
         .from(learningPaths)
-        .where(and(eq(learningPaths.learnerId, learnerId), eq(learningPaths.subject, subject)));
+        .where(and(
+          eq(learningPaths.tenantId, access.tenantId),
+          eq(learningPaths.learnerId, learnerId),
+          eq(learningPaths.subject, subject),
+        ));
 
       if (!path) {
         return reply.code(404).send({ error: "Learning path not found" });
@@ -2705,7 +2755,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const [updated] = await db
         .update(learningPaths)
         .set({ topicSequence: topicNames, updatedAt: new Date() })
-        .where(eq(learningPaths.id, path.id))
+        .where(and(eq(learningPaths.tenantId, access.tenantId), eq(learningPaths.id, path.id)))
         .returning();
 
       return { status: "refreshed", path: updated, topicCount: topicNames.length };
@@ -2725,7 +2775,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const [path] = await db
         .select()
         .from(learningPaths)
-        .where(and(eq(learningPaths.learnerId, learnerId), eq(learningPaths.subject, subject)));
+        .where(and(
+          eq(learningPaths.tenantId, access.tenantId),
+          eq(learningPaths.learnerId, learnerId),
+          eq(learningPaths.subject, subject),
+        ));
 
       if (!path) {
         return reply.code(404).send({ error: "Learning path not found" });
@@ -2751,7 +2805,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         .select()
         .from(gradebookEntries)
         .where(
-          and(eq(gradebookEntries.learnerId, learnerId), eq(gradebookEntries.skill, currentTopic)),
+          and(
+            eq(gradebookEntries.tenantId, access.tenantId),
+            eq(gradebookEntries.learnerId, learnerId),
+            eq(gradebookEntries.skill, currentTopic),
+          ),
         );
       const masteryScore = Number(gradebook[0]?.masteryScore) || 0;
 
@@ -2772,7 +2830,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       await db
         .update(learningPaths)
         .set({ completedTopics: newCompleted, currentTopic: nextTopic, updatedAt: new Date() })
-        .where(eq(learningPaths.id, path.id));
+        .where(and(eq(learningPaths.tenantId, access.tenantId), eq(learningPaths.id, path.id)));
 
       // Trigger refresh once the queue is running low (fire-and-forget).
       if (remaining.length <= 3) {
@@ -2792,7 +2850,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               await db
                 .update(learningPaths)
                 .set({ topicSequence: merged, updatedAt: new Date() })
-                .where(eq(learningPaths.id, path.id));
+                .where(and(eq(learningPaths.tenantId, access.tenantId), eq(learningPaths.id, path.id)));
             }
           } catch {}
         })();

@@ -13,7 +13,7 @@ import {
   learners,
   learnerTherapists,
 } from "@aivo/db";
-import { authenticateRequest, runScoped, type AuthUser } from "../auth.js";
+import { authenticateRequest, isUuid, runScoped, type AuthUser } from "../auth.js";
 import {
   authorizeLearnerRead,
   listReadableLearnerIds,
@@ -317,6 +317,23 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       const decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_SESSION_CONTRIBUTE);
       if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
+      // A caseload can span households. Bind both the session and its goals
+      // to the authorized learner, without disclosing which supplied id failed.
+      const [learner] = await runScoped(db, claims, (tx) => tx
+        .select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)).limit(1));
+      if (!learner) return reply.code(403).send({ error: "learner_access_denied" });
+      const goalIds: unknown[] = Array.isArray(body.goalIds) ? body.goalIds : [];
+      if (!goalIds.every(isUuid)) return reply.code(400).send({ error: "invalid_therapy_goals" });
+      const goalsAddressed = [...new Set(goalIds.map((id) => id.toLowerCase()))];
+      if (goalsAddressed.length) {
+        const matched = await db.select({ id: therapyGoals.id }).from(therapyGoals).where(and(
+          eq(therapyGoals.tenantId, learner.tenantId),
+          eq(therapyGoals.learnerId, learnerId),
+          inArray(therapyGoals.id, goalsAddressed),
+        ));
+        if (matched.length !== goalsAddressed.length) return reply.code(400).send({ error: "invalid_therapy_goals" });
+      }
+
       // Resolve the caller's therapist link to this learner when they have one
       // (therapist_id is a nullable FK — parents/admins record with null).
       const [link] = await db
@@ -324,6 +341,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         .from(learnerTherapists)
         .where(
           and(
+            eq(learnerTherapists.tenantId, learner.tenantId),
             eq(learnerTherapists.learnerId, learnerId),
             eq(learnerTherapists.therapistUserId, claims.sub),
             eq(learnerTherapists.status, "ACCEPTED"),
@@ -335,14 +353,13 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         typeof body.sessionDate === "string" && body.sessionDate
           ? new Date(body.sessionDate)
           : new Date();
-      const goalsAddressed = Array.isArray(body.goalIds) ? body.goalIds : [];
       const duration =
         typeof body.durationMinutes === "number" ? `${body.durationMinutes} min` : null;
 
       const [row] = await db
         .insert(therapySessions)
         .values({
-          tenantId: claims.tenantId,
+          tenantId: learner.tenantId,
           learnerId,
           therapistId: link?.id ?? null,
           sessionDate,
@@ -362,7 +379,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         db,
         request,
         eventType: "THERAPY_SESSION_RECORDED",
-        tenantId: claims.tenantId,
+        tenantId: learner.tenantId,
         learnerId,
         resourceId: row.id,
         details: { therapistLinked: Boolean(link?.id) },

@@ -125,13 +125,46 @@ function sendError(reply: FastifyReply, err: ContinuityError) {
   return reply.code(err.status).send(err.toBody());
 }
 
-function isUniqueViolation(err: unknown, constraint?: string): boolean {
-  const e = err as { code?: unknown; constraint_name?: unknown; cause?: { code?: unknown; constraint_name?: unknown } } | null;
-  const code = String(e?.code ?? e?.cause?.code ?? "");
-  if (code !== "23505") return false;
-  if (!constraint) return true;
-  const name = String(e?.constraint_name ?? e?.cause?.constraint_name ?? "");
-  return name === constraint || name === "";
+function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return String(e?.code ?? e?.cause?.code ?? "") === "23505";
+}
+
+/** Only caller-selected fields identify a draft. Derived IDs (e.g. the sole
+ * programme selected for an exit) remain pinned to the original draft, even
+ * after a commit removes the link or changes the account manager. */
+function matchesDraftIntent(t: Transition, body: Record<string, unknown>): boolean {
+  if (t.learnerId !== body.learnerId || t.kind !== body.kind) return false;
+  const incoming = (body.request ?? {}) as Record<string, unknown>;
+  const saved = (t.request ?? {}) as Record<string, unknown>;
+  const dest = body.destinationTenantId ?? null;
+  const school = body.destinationSchoolId ?? null;
+  const sameSet = (a: unknown, b: unknown): boolean => {
+    if (!Array.isArray(a) || !Array.isArray(b)) return false;
+    const x = new Set(a), y = new Set(b);
+    return x.size === y.size && [...x].every(value => y.has(value));
+  };
+  switch (t.kind) {
+    case "family_to_school_link":
+      return dest === t.destinationTenantId && school === t.destinationSchoolId &&
+        sameSet(incoming.scope ?? DEFAULT_LINK_SCOPE, saved.scope) &&
+        sameSet(incoming.staffUserIds ?? [], saved.staffUserIds) &&
+        (typeof incoming.programmeRef === "string" ? incoming.programmeRef.slice(0, 200) : null) === saved.programmeRef;
+    case "school_programme_exit":
+      return (dest === null || dest === t.destinationTenantId) && school === t.destinationSchoolId;
+    case "school_change":
+      return dest === t.destinationTenantId && (incoming.toSchoolId ?? school) === t.destinationSchoolId &&
+        (dest === t.sourceTenantId || sameSet(incoming.scope ?? DEFAULT_LINK_SCOPE, saved.scope));
+    case "payer_change":
+      return incoming.toProviderOwnership === saved.toProviderOwnership && school === t.destinationSchoolId &&
+        (saved.toProviderOwnership === "aivo:household" || dest === t.destinationTenantId);
+    case "duplicate_review":
+      return incoming.candidateId === saved.candidateId && sameSet(incoming.scope ?? DEFAULT_DUPLICATE_LINK_SCOPE, saved.scope);
+    case "account_manager_recovery":
+      return incoming.newManagerUserId === saved.newManagerUserId;
+    default:
+      return false;
+  }
 }
 
 interface Loaded {
@@ -401,25 +434,28 @@ export async function registerContinuityRoutes(
         if (!isUuid(learnerId)) throw new ContinuityError(404, "NOT_FOUND", "Learner not found");
         const kind = body.kind;
 
-        // Replay: same key ⇒ the original row (same requester only).
-        const [replay] = await db
-          .select()
-          .from(learnerContinuityTransitions)
-          .where(eq(learnerContinuityTransitions.idempotencyKey, idempotencyKey))
-          .limit(1);
-        if (replay) {
-          if (replay.requestedBy !== claims.sub) {
-            throw new ContinuityError(409, "IDEMPOTENCY_KEY_REUSED", "idempotencyKey belongs to another requester");
+        const findByKey = async (): Promise<Transition | undefined> => {
+          const [row] = await db.select().from(learnerContinuityTransitions)
+            .where(eq(learnerContinuityTransitions.idempotencyKey, idempotencyKey)).limit(1);
+          return row;
+        };
+        const returnReplay = async (row: Transition) => {
+          if (row.requestedBy !== claims.sub) {
+            throw new ContinuityError(409, "IDEMPOTENCY_KEY_REUSED", "This key was already used for another request");
           }
-          return reply.code(200).send(
-            envelope({
-              transition: json(replay),
-              decisions: json(await loadDecisions(replay.id)),
-              receipts: json(await listReceipts(db, replay.id)),
-              replayed: true,
-            }),
-          );
-        }
+          const loaded = await loadFull(row);
+          if (!loaded) throw new ContinuityError(404, "NOT_FOUND", "Transition not found");
+          await requireAnyParty(request, claims, loaded);
+          if (!matchesDraftIntent(row, body)) throw new ContinuityError(409, "IDEMPOTENCY_KEY_REUSED", "This key was already used for another request");
+          reply.header("cache-control", "private, no-store");
+          return reply.code(200).send(envelope({
+            transition: json(row), decisions: json(await loadDecisions(row.id)),
+            receipts: json(await listReceipts(db, row.id)), replayed: true,
+          }));
+        };
+
+        const prior = await findByKey();
+        if (prior) return await returnReplay(prior);
 
         const learner = await loadLearnerSummary(db, learnerId);
         if (!learner) throw new ContinuityError(404, "NOT_FOUND", "Learner not found");
@@ -675,19 +711,11 @@ export async function registerContinuityRoutes(
             })
             .returning();
         } catch (err) {
-          if (isUniqueViolation(err, "uq_lct_idempotency")) {
-            const [again] = await db
-              .select()
-              .from(learnerContinuityTransitions)
-              .where(eq(learnerContinuityTransitions.idempotencyKey, idempotencyKey))
-              .limit(1);
-            if (again && again.requestedBy === claims.sub) {
-              return reply.code(200).send(
-                envelope({ transition: json(again), decisions: [], receipts: [], replayed: true }),
-              );
-            }
-          }
           if (isUniqueViolation(err)) {
+            // A parallel retry can collide with either the key or the active
+            // learner constraint. Return the same authorized result in both cases.
+            const prior = await findByKey();
+            if (prior) return await returnReplay(prior);
             throw await refused(request, claims, learnerId, null, new ContinuityError(409, "TRANSITION_IN_FLIGHT", "Another transition for this learner is in flight"));
           }
           throw err;
@@ -898,6 +926,10 @@ export async function registerContinuityRoutes(
             await audit(request, "CONTINUITY_TRANSITION_CANCELLED", claims, loaded.learner.tenantId, loaded.learner.id, t.id, { reason: cancelled.cancelReason, party: d.party });
             throw await refused(request, claims, loaded.learner.id, t.id, new ContinuityError(409, "AUTHORITY_REVOKED", `The ${d.party} who approved no longer holds that authority; the transition was cancelled`), { party: d.party });
           }
+        }
+        if ((t.kind === "family_to_school_link" || t.kind === "school_change") && t.destinationSchoolId &&
+          (loaded.ctx.destinationSchool?.id !== t.destinationSchoolId || loaded.ctx.destinationSchool.tenantId !== t.destinationTenantId)) {
+          throw new ContinuityError(409, "STALE_PREVIEW", "The selected school no longer belongs to the approved destination");
         }
         const committing = await updateGuarded(db, t.id, expectedVersion, { status: "committing", lastError: null });
         const preview = (t.preview ?? {}) as unknown as ContinuityPreview;

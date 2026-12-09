@@ -1,4 +1,5 @@
 import * as React from "react";
+import { OfficialRecordPanel } from "@mobile/components/onboarding/OfficialRecordPanel";
 import { View } from "react-native";
 import { Text } from "@mobile/components/ApprovedType";
 import { C } from "@mobile/theme";
@@ -156,6 +157,13 @@ export function Coordinator({ f }: { f: Flow }) {
             </>
           )}
         </Card>
+        {ready && (
+          <OfficialRecordPanel
+            key={JSON.stringify([b.tenantId, b.cycleId, b.learnerId, b.coordinatorId])}
+            learnerId={b.learnerId}
+            name={b.learnerName}
+          />
+        )}
         <Card>
           <H2>{t("assessments")}</H2>
           <Body small>{t("everyActive")}</Body>

@@ -193,7 +193,7 @@ test("round trip: multipart upload → clean row + review-ready ingestion → by
     setEnv("CLAMAV_TIMEOUT_MS", "2000");
     setEnv("OCR_SVC_URL", undefined);
 
-    const { app } = await bootstrap();
+    const { app, db } = await bootstrap();
     const fx = await seed((app as any).db);
 
     const data = Buffer.from(IEP_TEXT, "utf8");
@@ -243,11 +243,30 @@ test("round trip: multipart upload → clean row + review-ready ingestion → by
     assert.equal(unchanged.json().status, "review");
     assert.notEqual(unchanged.json().reviewToken, body.ingestion.reviewToken);
 
+    const headers = { authorization: `Bearer ${fx.parentToken}` };
+    const reviewPath = `/api/iep/ingestions/${body.ingestion.id}`;
+    for (const payload of [{ expectedReview: unchanged.json().reviewToken }, {}]) {
+      const incomplete = await app.inject({ method: "POST", url: `${reviewPath}/finalize`, headers, payload });
+      assert.equal(incomplete.statusCode, 409, incomplete.body);
+      assert.equal(incomplete.json().code, "review_incomplete");
+    }
+    assert.equal((await db.$client`SELECT id FROM assessment_evidence WHERE learner_id = ${fx.learnerId}`).length, 0);
+    for (const item of body.ingestion.items.slice(1)) {
+      const reject = await app.inject({
+        method: "POST", url: `${reviewPath}/items/${item.id}/decision`, headers, payload: { decision: "rejected" },
+      });
+      assert.equal(reject.statusCode, 200, reject.body);
+    }
+    const reviewed = (await app.inject({ method: "GET", url: reviewPath, headers })).json();
+    assert.equal(reviewed.status, "review");
+    assert.equal(reviewed.counts.pending, 0);
+    assert.equal(reviewed.counts.accepted, 1);
+
     const fin = await app.inject({
       method: "POST",
       url: `/api/iep/ingestions/${body.ingestion.id}/finalize`,
       headers: { authorization: `Bearer ${fx.parentToken}`, "content-type": "application/json" },
-      payload: JSON.stringify({ draftProfileId: "web-draft-1", expectedReview: unchanged.json().reviewToken }),
+      payload: JSON.stringify({ draftProfileId: "web-draft-1", expectedReview: reviewed.reviewToken }),
     });
     assert.equal(fin.statusCode, 200);
     assert.equal(fin.json().acceptedItems.length, 1);
@@ -291,6 +310,139 @@ test("a guardian's private upload keeps the source and review owner-only and can
     assert.equal(decide.statusCode, 200);
     const publish = await app.inject({ method: "POST", url: `${reviewPath}/finalize`, headers: owner, payload: {} });
     assert.equal(publish.statusCode, 404, publish.body);
+  } finally { await closeAll(); }
+});
+
+// Wait for the actual row-lock conflict. A sleep cannot tell us whether the
+// competing request has reached the database on a busy CI worker.
+async function waitForReviewWriter(tx: any) {
+  const deadline = Date.now() + 10_000;
+  do {
+    const [blocked] = await tx`
+      SELECT 1 FROM pg_catalog.pg_locks
+       WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+       LIMIT 1`;
+    if (blocked) return;
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  } while (Date.now() < deadline);
+  assert.fail("The competing review request did not wait for the ingestion lock");
+}
+
+test("a sibling correction wins before finalize and stale evidence is never published", { skip: SKIP }, async () => {
+  try {
+    await freshDataDir();
+    setEnv("IEP_AV_REQUIRED", "true");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(await startClamd("ok")));
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const uploaded = await upload(app, fx.parentToken, fx, undefined, { text: IEP_TEXT });
+    assert.equal(uploaded.statusCode, 200, uploaded.body);
+    const { ingestion } = uploaded.json();
+    const url = `/api/iep/ingestions/${ingestion.id}`;
+    const headers = { authorization: `Bearer ${fx.parentToken}` };
+    const get = () => app.inject({ method: "GET", url, headers });
+    const finalize = (expectedReview: string, draftProfileId: string) =>
+      app.inject({ method: "POST", url: `${url}/finalize`, headers, payload: { expectedReview, draftProfileId } });
+    const decide = (itemId: string, decision: string, editedText?: string) =>
+      app.inject({ method: "POST", url: `${url}/items/${itemId}/decision`, headers, payload: { decision, editedText } });
+    assert.ok(ingestion.items.length > 1);
+    for (const token of [fx.learnerToken, fx.otherAdminToken]) {
+      const denied = { authorization: `Bearer ${token}` };
+      for (const [path, payload] of [
+        [`items/${ingestion.items[0].id}/decision`, { decision: "accepted" }],
+        ["finalize", {}],
+      ] as const) {
+        const result = await app.inject({ method: "POST", url: `${url}/${path}`, headers: denied, payload });
+        assert.equal(result.statusCode, 404, result.body);
+      }
+    }
+    for (const [index, item] of ingestion.items.entries()) {
+      const res = await decide(item.id, index === 0 ? "accepted" : "rejected");
+      assert.equal(res.statusCode, 200, res.body);
+    }
+    const { reviewToken } = (await get()).json();
+    const sibling = ingestion.items[1].id;
+    const client = db.$client;
+    let stale!: Promise<any>;
+    await client.begin(async (tx) => {
+      await tx`SELECT id FROM iep_ingestions WHERE id = ${ingestion.id} FOR UPDATE`;
+      await tx`UPDATE iep_ingestion_items SET decision = 'amended', edited_text = 'Reviewed correction',
+        decided_by = ${fx.parentId}, decided_at = now() WHERE id = ${sibling}`;
+      stale = Promise.resolve(finalize(reviewToken, "obsolete"));
+      await waitForReviewWriter(tx);
+    });
+    const refused = await stale;
+    assert.equal(refused.statusCode, 409, refused.body);
+    assert.equal(refused.json().code, "review_changed");
+    const current = (await get()).json();
+    assert.equal(current.status, "review");
+    assert.notEqual(current.reviewToken, reviewToken);
+    assert.equal((await client`SELECT id FROM assessment_evidence WHERE learner_id = ${fx.learnerId}`).length, 0);
+
+    // Tokenless callers must also see the latest pending decision under lock.
+    let incomplete!: Promise<any>;
+    await client.begin(async (tx) => {
+      await tx`SELECT id FROM iep_ingestions WHERE id = ${ingestion.id} FOR UPDATE`;
+      await tx`UPDATE iep_ingestion_items SET decision = 'pending', decided_by = NULL, decided_at = NULL
+        WHERE id = ${sibling}`;
+      incomplete = Promise.resolve(app.inject({ method: "POST", url: `${url}/finalize`, headers, payload: {} }));
+      await waitForReviewWriter(tx);
+    });
+    const conflict = await incomplete;
+    assert.equal(conflict.statusCode, 409, conflict.body);
+    assert.equal(conflict.json().code, "review_incomplete");
+    assert.equal((await client`SELECT id FROM assessment_evidence WHERE learner_id = ${fx.learnerId}`).length, 0);
+    const restored = await decide(sibling, "amended", "Reviewed correction");
+    assert.equal(restored.statusCode, 200, restored.body);
+    const token = restored.json().reviewToken;
+    const concurrent = await Promise.all([finalize(token, "draft-a"), finalize(token, "draft-b")]);
+    for (const result of concurrent) {
+      assert.equal(result.statusCode, 200, result.body);
+      assert.equal(result.json().acceptedItems.find((item: any) => item.id === sibling)?.text, "Reviewed correction");
+    }
+    const [first, second] = concurrent.map((res) => res.json());
+    assert.notEqual(first.alreadyFinalized, second.alreadyFinalized);
+    assert.equal(first.draftProfileId, second.draftProfileId);
+    assert.equal(first.officialEvidence.bundleSnapshotId, second.officialEvidence.bundleSnapshotId);
+    assert.equal(first.officialEvidence.inserted + second.officialEvidence.inserted, ingestion.items.length);
+    const corrected = await decide(sibling, "amended", "Updated after review");
+    assert.equal(corrected.statusCode, 200, corrected.body);
+    const revised = await finalize(corrected.json().reviewToken, "new-pointer");
+    assert.equal(revised.statusCode, 200, revised.body);
+    assert.equal(revised.json().draftProfileId, first.draftProfileId);
+    assert.equal(revised.json().officialEvidence.superseded, 1);
+  } finally { await closeAll(); }
+});
+
+test("a queued item decision cannot change a private review after it is saved", { skip: SKIP }, async () => {
+  try {
+    await freshDataDir();
+    setEnv("IEP_AV_REQUIRED", "true");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(await startClamd("ok")));
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const uploaded = await upload(app, fx.parentToken, fx, undefined, { purpose: "private_family_import", text: IEP_TEXT });
+    assert.equal(uploaded.statusCode, 200, uploaded.body);
+    const { ingestion } = uploaded.json();
+    const itemId = ingestion.items[0].id;
+    const client = db.$client;
+    let decision!: Promise<any>;
+    await client.begin(async (tx) => {
+      await tx`UPDATE iep_ingestions SET status = 'done' WHERE id = ${ingestion.id}`;
+      await tx`UPDATE iep_ingestion_items SET decision = 'accepted' WHERE id = ${itemId}`;
+      decision = Promise.resolve(app.inject({
+        method: "POST", url: `/api/iep/ingestions/${ingestion.id}/items/${itemId}/decision`,
+        headers: { authorization: `Bearer ${fx.parentToken}` }, payload: { decision: "rejected" },
+      }));
+      await waitForReviewWriter(tx);
+    });
+    const res = await decision;
+    assert.equal(res.statusCode, 409, res.body);
+    assert.equal(res.json().code, "family_review_saved");
+    const [item] = await client`SELECT decision FROM iep_ingestion_items WHERE id = ${itemId}`;
+    assert.equal(item?.decision, "accepted");
   } finally { await closeAll(); }
 });
 

@@ -20,6 +20,7 @@
  * the closed reason code and the compile cache key. No learner interest
  * list, profile revision or signal provenance is written to it.
  */
+import { learnerRegisterForBirthDate } from "./learner-audience.js";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import {
   TEACHING_VARIANT_INTEREST_SLUGS,
@@ -115,7 +116,9 @@ export async function realizeTeachingForLearner(input: {
   tenantId: string;
   learnerId: string;
   tutorSlug: string;
-  /** Enrolled grade: drives the presentation register only, never the concept level. */
+  /** Trusted roster value. Never forwarded to the interest service or the receipt. */
+  dateOfBirth?: Date | string | null;
+  /** The interest service still expects the enrolled grade as eligibility context. */
   enrolledGrade: string | null;
   log?: { warn: (obj: unknown, msg?: string) => void };
 }): Promise<RealizedForLearner | null> {
@@ -136,7 +139,9 @@ export async function realizeTeachingForLearner(input: {
       decision = null;
     }
   }
-  const register = registerForGrade(input.enrolledGrade);
+  // Legacy rosters without a birth date retain the kit's enrollment-based
+  // fallback. Placement, activity grade and access settings are never inputs.
+  const register = learnerRegisterForBirthDate(input.dateOfBirth) ?? registerForGrade(input.enrolledGrade);
   const result = realizeTeachingTemplate(input.template, {
     decision: decision ?? { slug: null, source: "none" },
     register,

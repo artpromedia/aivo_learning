@@ -23,7 +23,6 @@ type Selection = Awaited<ReturnType<typeof resolveSelection>>;
 
 export function GuardianPinReset() {
   const t = useTranslations("auth.access");
-  const onboarding = useTranslations("onboarding");
   const resolution = React.useRef<Promise<Selection> | null>(null);
   const [selection, setSelection] = React.useState<Selection>(null);
   const [phase, setPhase] = React.useState<"checking" | "denied" | "unavailable" | "new" | "confirm" | "saved">("checking");
@@ -102,7 +101,7 @@ export function GuardianPinReset() {
       {editing && selection && (
         <form className="space-y-4" autoComplete="off" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <label className="block font-bold" htmlFor="guardian-new-pin">
-            {phase === "confirm" ? t("pinRepeat") : t("pinSet", { name: selection.learner.firstName || onboarding("yourChild") })}
+            {phase === "confirm" ? t("pinRepeat") : t("pinSet", { name: selection.learner.firstName || t("pinChild") })}
           </label>
           <p id="guardian-pin-help">{t("pinHint")}</p>
           <div role="alert">{mismatch && <p className="aivo-access-alert">{t("pinNoMatch")}</p>}</div>

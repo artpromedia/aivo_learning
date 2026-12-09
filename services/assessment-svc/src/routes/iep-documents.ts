@@ -216,6 +216,18 @@ async function loadDocument(db: any, id: string) {
   return doc ?? null;
 }
 
+// Every review writer locks the ingestion first, then reads the current
+// claims. A finalizer must never publish decisions from a pre-lock snapshot.
+async function lockReview(tx: any, id: string, user: any) {
+  const [ing] = await tx.select().from(iepIngestions).where(eq(iepIngestions.id, id)).for("update");
+  if (!ing || user.role === "LEARNER") return null;
+  const learner = await loadLearner(tx, ing.learnerId);
+  if (!learner || !(await checkIepAccess(tx, user, learner))) return null;
+  const source = await loadDocument(tx, ing.sourceDocumentId);
+  if (!source || (source.privateFamily && source.uploadedBy !== user.sub)) return null;
+  return { ing, learner, source };
+}
+
 export async function registerIepDocumentRoutes(app: FastifyInstance) {
   // ── POST /api/iep/documents — multipart upload → scan → store → extract ────
   app.post(
@@ -551,12 +563,29 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       if (!learner || !(await checkIepAccess(db, user, learner))) {
         return reply.status(404).send({ error: "Not found" }); // non-disclosing
       }
+      const sourceDoc = await loadDocument(db, ing.sourceDocumentId);
+      const { resumeScope } = req.query as { resumeScope?: string };
+      if (resumeScope !== undefined) {
+        // A local pointer is only a hint. Recheck the signed-in uploader,
+        // current grant, learner and source before returning any claim.
+        const scope = createHash("sha256").update(JSON.stringify([
+          "official-review-v1", user.tenantId, user.sub, user.role, learner.id,
+        ])).digest("hex");
+        if (resumeScope !== scope || !["PARENT", "TEACHER"].includes(user.role) ||
+          !user.tenantId || user.tenantId !== learner.tenantId || ing.tenantId !== learner.tenantId ||
+          ing.createdBy !== user.sub || ing.status !== "review" || !sourceDoc ||
+          sourceDoc.tenantId !== learner.tenantId || sourceDoc.learnerId !== learner.id ||
+          sourceDoc.uploadedBy !== user.sub || sourceDoc.privateFamily || sourceDoc.deletedAt ||
+          sourceDoc.scanStatus !== "clean" || sourceDoc.extractionStatus !== "complete") {
+          return reply.status(404).send({ error: "Not found" });
+        }
+        reply.header("Cache-Control", "private, no-store");
+      }
       const items = await db
         .select()
         .from(iepIngestionItems)
         .where(eq(iepIngestionItems.ingestionId, ing.id))
         .orderBy(asc(iepIngestionItems.createdAt));
-      const sourceDoc = await loadDocument(db, ing.sourceDocumentId);
       if (sourceDoc?.privateFamily && sourceDoc.uploadedBy !== user.sub) return reply.status(404).send({ error: "Not found" });
       // sourceText is returned only by the upload response (the web engine
       // behaved the same) — the stored bytes never re-enter read paths here.
@@ -564,6 +593,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         ...toIngestionContract(ing, items, learner.name ?? learner.id, ""),
         // The source document's specific extraction outcome (header vocabulary).
         extractionStatus: sourceDoc?.extractionStatus ?? "unavailable",
+        ...(resumeScope !== undefined ? { resumeVerified: true } : {}),
       };
     },
   );
@@ -599,37 +629,38 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f-]{36}$/i.test(itemId)) {
         return reply.status(404).send({ error: "Not found" });
       }
-      const [ing] = await db.select().from(iepIngestions).where(eq(iepIngestions.id, id)).limit(1);
-      if (!ing) return reply.status(404).send({ error: "Not found" });
-      const learner = await loadLearner(db, ing.learnerId);
-      if (!learner || !(await checkIepAccess(db, user, learner)) || user.role === "LEARNER") {
-        return reply.status(404).send({ error: "Not found" }); // non-disclosing
-      }
-      const source = await loadDocument(db, ing.sourceDocumentId);
-      if (source?.privateFamily && source.uploadedBy !== user.sub) return reply.status(404).send({ error: "Not found" });
-      if (source?.privateFamily && ing.status === "done") return reply.status(409).send({ code: "family_review_saved", error: "This private review has already been saved." });
-      const [item] = await db
-        .select()
-        .from(iepIngestionItems)
-        .where(and(eq(iepIngestionItems.id, itemId), eq(iepIngestionItems.ingestionId, id)))
-        .limit(1);
-      if (!item) return reply.status(404).send({ error: "Not found" });
+      const result = await db.transaction(async (tx: any) => {
+        const review = await lockReview(tx, id, user);
+        if (!review) return null;
+        const { ing, learner, source } = review;
+        if (source.privateFamily && ing.status === "done") return { saved: true };
 
-      const editedText = body.editedText ?? body.editedValue;
-      await db
-        .update(iepIngestionItems)
-        .set({
-          decision,
-          editedText: decision === "amended" ? (editedText?.trim() || item.text) : item.editedText,
-          decidedBy:
-            decision === "pending"
-              ? null
-              : typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub)
-                ? user.sub
-                : null,
-          decidedAt: decision === "pending" ? null : new Date(),
-        })
-        .where(eq(iepIngestionItems.id, itemId));
+        const match = and(eq(iepIngestionItems.id, itemId), eq(iepIngestionItems.ingestionId, id));
+        const [item] = await tx.select().from(iepIngestionItems).where(match).for("update");
+        if (!item) return null;
+        const editedText = body.editedText ?? body.editedValue;
+        await tx
+          .update(iepIngestionItems)
+          .set({
+            decision,
+            editedText: decision === "amended" ? (editedText?.trim() || item.text) : item.editedText,
+            decidedBy:
+              decision === "pending"
+                ? null
+                : typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub)
+                  ? user.sub
+                  : null,
+            decidedAt: decision === "pending" ? null : new Date(),
+          })
+          .where(match);
+        const items = await tx.select().from(iepIngestionItems)
+          .where(eq(iepIngestionItems.ingestionId, id))
+          .orderBy(asc(iepIngestionItems.createdAt));
+        return { ing, learner, items };
+      });
+      if (!result) return reply.status(404).send({ error: "Not found" });
+      if (result.saved) return reply.status(409).send({ code: "family_review_saved", error: "This private review has already been saved." });
+      const { ing, learner, items } = result;
 
       await emitAssessmentAudit({
         db,
@@ -642,11 +673,6 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         details: { itemId, decision },
       });
 
-      const items = await db
-        .select()
-        .from(iepIngestionItems)
-        .where(eq(iepIngestionItems.ingestionId, id))
-        .orderBy(asc(iepIngestionItems.createdAt));
       return toIngestionContract(ing, items, learner.name ?? learner.id, "");
     },
   );
@@ -677,37 +703,29 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const { id } = req.params as { id: string };
       const body = (req.body ?? {}) as { draftProfileId?: string; expectedReview?: string };
       if (!/^[0-9a-f-]{36}$/i.test(id)) return reply.status(404).send({ error: "Not found" });
-      const [ing] = await db.select().from(iepIngestions).where(eq(iepIngestions.id, id)).limit(1);
-      if (!ing) return reply.status(404).send({ error: "Not found" });
-      const learner = await loadLearner(db, ing.learnerId);
-      if (!learner || !(await checkIepAccess(db, user, learner)) || user.role === "LEARNER") {
-        return reply.status(404).send({ error: "Not found" }); // non-disclosing
-      }
+      const result = await db.transaction(async (tx: any) => {
+        const review = await lockReview(tx, id, user);
+        if (!review || review.source.privateFamily) return null;
+        // Retention tombstones preserve the source id and digest for replay.
+        const { ing, learner, source: sourceDocument } = review;
+        const items = await tx.select().from(iepIngestionItems)
+          .where(eq(iepIngestionItems.ingestionId, id))
+          .orderBy(asc(iepIngestionItems.id))
+          .for("update");
+        if (body.expectedReview && body.expectedReview !== reviewToken(items)) {
+          return { code: "review_changed" };
+        }
+        if (items.some((item: any) => !["accepted", "amended", "rejected"].includes(item.decision))) {
+          return { code: "review_incomplete" };
+        }
+        const accepted = items.filter((i: any) => i.decision === "accepted" || i.decision === "amended");
+        if (accepted.length === 0) return { code: "no_accepted_items" };
 
-      // The materializer needs the REAL stored source document (id + sha256).
-      // Tombstoned rows keep both, so retention purges never block a replay.
-      const sourceDocument = await loadDocument(db, ing.sourceDocumentId);
-      if (!sourceDocument || sourceDocument.privateFamily) return reply.status(404).send({ error: "Not found" });
-
-      const items = await db
-        .select()
-        .from(iepIngestionItems)
-        .where(eq(iepIngestionItems.ingestionId, id));
-      if (body.expectedReview && body.expectedReview !== reviewToken(items)) {
-        return reply.status(409).send({ code: "review_changed", error: "The ingestion review changed. Reload it before creating a draft." });
-      }
-      const accepted = items.filter((i: any) => i.decision === "accepted" || i.decision === "amended");
-      if (accepted.length === 0) {
-        return reply.status(400).send({ error: "Accept at least one item first.", code: "no_accepted_items" });
-      }
-
-      const alreadyFinalized = ing.status === "done";
-      const draftProfileId =
-        ing.draftProfileId || (body.draftProfileId ? String(body.draftProfileId).slice(0, 64) : "");
-
-      const reviewerId =
-        typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null;
-      const officialEvidence = await db.transaction(async (tx: any) => {
+        const alreadyFinalized = ing.status === "done";
+        const draftProfileId =
+          ing.draftProfileId || (body.draftProfileId ? String(body.draftProfileId).slice(0, 64) : "");
+        const reviewerId =
+          typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null;
         await tx
           .update(iepIngestions)
           .set({
@@ -717,7 +735,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
             updatedAt: new Date(),
           })
           .where(eq(iepIngestions.id, id));
-        return materializeOfficialEvidence(tx, {
+        const officialEvidence = await materializeOfficialEvidence(tx, {
           ingestion: ing,
           sourceDocument,
           items,
@@ -725,7 +743,19 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           tenantId: learner.tenantId,
           learnerId: learner.id,
         });
+        return { ing, learner, accepted, alreadyFinalized, draftProfileId, officialEvidence };
       });
+      if (!result) return reply.status(404).send({ error: "Not found" });
+      if (result.code === "review_changed") {
+        return reply.status(409).send({ code: result.code, error: "The ingestion review changed. Reload it before creating a draft." });
+      }
+      if (result.code === "review_incomplete") {
+        return reply.status(409).send({ code: result.code, error: "Review every item before creating a draft." });
+      }
+      if (result.code === "no_accepted_items") {
+        return reply.status(400).send({ code: result.code, error: "Accept at least one item first." });
+      }
+      const { ing, learner, accepted, alreadyFinalized, draftProfileId, officialEvidence } = result;
 
       if (!alreadyFinalized) {
         await emitAssessmentAudit({

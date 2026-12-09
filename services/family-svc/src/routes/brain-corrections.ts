@@ -1,10 +1,11 @@
 import { FastifyInstance } from "fastify";
-import { and, eq, desc, inArray } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
   brainProfileParentCorrections,
   brainProfileApprovals,
   learnerBrainProfiles,
+  learners,
   brainStates,
 } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
@@ -114,6 +115,7 @@ export interface BrainProfileAnchor {
 export async function resolveBrainProfileAnchor(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   learnerId: string,
+  tenantId: string,
 ): Promise<BrainProfileAnchor | null> {
   const [profile] = await db
     .select({
@@ -122,7 +124,7 @@ export async function resolveBrainProfileAnchor(
       approvalStatus: learnerBrainProfiles.approvalStatus,
     })
     .from(learnerBrainProfiles)
-    .where(eq(learnerBrainProfiles.learnerId, learnerId))
+    .where(and(eq(learnerBrainProfiles.learnerId, learnerId), eq(learnerBrainProfiles.tenantId, tenantId)))
     .orderBy(desc(learnerBrainProfiles.revision))
     .limit(1);
   if (profile) {
@@ -140,7 +142,7 @@ export async function resolveBrainProfileAnchor(
       approvalStatus: brainStates.approvalStatus,
     })
     .from(brainStates)
-    .where(eq(brainStates.learnerId, learnerId))
+    .where(and(eq(brainStates.learnerId, learnerId), eq(brainStates.tenantId, tenantId)))
     .orderBy(desc(brainStates.version))
     .limit(1);
   if (!state) return null;
@@ -168,12 +170,16 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
-      const anchor = await resolveBrainProfileAnchor(db, learnerId);
+      // The learner's own tenant also governs an authorized cross-workspace read.
+      const [learner] = await db.select({ tenantId: learners.tenantId }).from(learners)
+        .where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) return { learnerId, profile: null, approval: null, corrections: [] };
+      const anchor = await resolveBrainProfileAnchor(db, learnerId, learner.tenantId);
 
       // "approved by you {date}" — from the append-only approval ledger, never
       // guessed from a status flag. Only a teaching decision counts as an
       // approval; a decline is recorded but is not an approval.
-      const [approval] = await db
+      const [approval] = anchor ? await db
         .select({
           action: brainProfileApprovals.action,
           actorUserId: brainProfileApprovals.actorUserId,
@@ -184,22 +190,27 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
         .where(
           and(
             eq(brainProfileApprovals.learnerId, learnerId),
-            inArray(brainProfileApprovals.action, ["approved", "amended"]),
+            eq(brainProfileApprovals.tenantId, learner.tenantId),
+            eq(brainProfileApprovals.brainProfileId, anchor.brainProfileId),
+            eq(brainProfileApprovals.profileRevision, anchor.revision),
           ),
         )
         .orderBy(desc(brainProfileApprovals.createdAt))
-        .limit(1);
+        .limit(1) : [];
 
       const rows = await db
         .select()
         .from(brainProfileParentCorrections)
-        .where(eq(brainProfileParentCorrections.learnerId, learnerId))
+        .where(and(
+          eq(brainProfileParentCorrections.learnerId, learnerId),
+          eq(brainProfileParentCorrections.tenantId, learner.tenantId),
+        ))
         .orderBy(desc(brainProfileParentCorrections.createdAt));
 
       return {
         learnerId,
         profile: anchor,
-        approval: approval
+        approval: approval && (approval.action === "approved" || approval.action === "amended")
           ? {
               action: approval.action,
               approvedByYou: approval.actorUserId === claims.sub,
@@ -242,6 +253,8 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
       }
 
       const body = (request.body ?? {}) as {
+        brainProfileId?: unknown;
+        profileRevision?: unknown;
         fieldPath?: unknown;
         correctedValue?: unknown;
         originalValue?: unknown;
@@ -280,9 +293,19 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: `note must be ${MAX_NOTE} characters or fewer` });
       }
 
-      const anchor = await resolveBrainProfileAnchor(db, learnerId);
+      const anchor = await resolveBrainProfileAnchor(db, learnerId, claims.tenantId);
       if (!anchor) {
         return reply.code(404).send({ error: "No brain profile found for this learner" });
+      }
+
+      // Older clients omit both fields. Never attach an edit that names a
+      // different profile or revision to whatever now happens to be current.
+      if ((body.brainProfileId !== undefined || body.profileRevision !== undefined) &&
+          (body.brainProfileId !== anchor.brainProfileId || body.profileRevision !== anchor.revision)) {
+        return reply.code(409).send({
+          code: "stale_profile_revision",
+          error: "This profile changed. Reload it before submitting a correction.",
+        });
       }
 
       const now = new Date().toISOString();

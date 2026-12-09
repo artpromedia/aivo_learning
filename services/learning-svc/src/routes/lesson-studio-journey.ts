@@ -53,7 +53,7 @@ import type { StudioObjective, StudioPlanRecord } from "../services/lesson-studi
 import { STUDIO_ADVANCE_EVENT, STUDIO_COMPLETION_EVENT, currentReceipt, ledgerOf, stepAdvanceable, type StudioStepFacts } from "../services/lesson-studio-work.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import type { LessonStudioRefusal } from "../services/lesson-studio-generation.js";
-import { lockedSession, type StudioStepContext } from "./lesson-studio-work.js";
+import { sessionForStep, type StudioStepContext } from "./lesson-studio-work.js";
 import { occurrencePinOf } from "./lesson-studio.js";
 
 type JourneyOutcome = LessonJourneyDocument["outcome"];
@@ -100,7 +100,9 @@ interface StudioJourneyState {
 export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Promise<LessonJourneyDocument | LessonStudioRefusal> {
   let completedSessionId: string | null = null;
   const result = await db.transaction(async (tx: any) => {
-    const { row, data } = await lockedSession(tx, ctx.lessonSessionId);
+    const locked = await sessionForStep(tx, ctx, "update");
+    if (!locked) return { code: "generation_not_found" as const };
+    const { row, data } = locked;
     const studio = data.studio as StudioSessionData["studio"] & StudioJourneyState;
     const cursor = studio.cursor;
     const last = ctx.occurrences.length - 1;

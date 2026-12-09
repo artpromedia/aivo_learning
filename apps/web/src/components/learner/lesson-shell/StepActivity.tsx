@@ -267,6 +267,7 @@ export function StepActivity({
   if (generatedTask && step.activity) {
     return (
       <GeneratedActivityWorkspace
+        responseMethod={responseMethod}
         step={step}
         {...generatedTask}
         onAnswer={onAnswer}

@@ -400,7 +400,7 @@ function planEffects(input: ExecutorInput): Effect[] {
       : r.status === "unavailable"
         ? { outcome: "not_compensable", detail: { status: "unavailable", reason: r.reason } }
         : { outcome: "failed", detail: { status: "failed", ...(r.detail ?? {}) }, error: r.error, retryable: r.retryable };
-  const affiliationEffect = (schoolId: string | null): Effect => ({
+  const affiliationEffect = (schoolId: string | null | undefined, externalSchool: { name: string } | null = null): Effect => ({
     kind: "affiliation_updated",
     targetKind: "learner",
     targetId: learnerId,
@@ -410,8 +410,8 @@ function planEffects(input: ExecutorInput): Effect[] {
           transitionId: t.id,
           learnerId,
           tenantId: ctx.learner.tenantId,
-          schoolId,
-          externalSchool: null,
+          ...(schoolId === undefined ? {} : { schoolId }),
+          externalSchool,
         }),
       ),
   });
@@ -457,7 +457,14 @@ function planEffects(input: ExecutorInput): Effect[] {
           },
         });
       }
-      effects.push(affiliationEffect(t.destinationSchoolId ?? null));
+      // Linking a programme does not transfer the learner out of their
+      // home school. A selected foreign campus is an external description;
+      // only a school within the home tenant can be its canonical schoolId.
+      if (ctx.destinationSchool && ctx.destinationSchool.id === t.destinationSchoolId && ctx.destinationSchool.tenantId === destTenantId) {
+        effects.push(destTenantId === ctx.learner.tenantId
+          ? affiliationEffect(ctx.destinationSchool.id)
+          : affiliationEffect(undefined, { name: ctx.destinationSchool.name }));
+      }
       if (preview.reassessmentRouted) effects.push(reassessmentEffect());
       break;
     }
@@ -476,7 +483,9 @@ function planEffects(input: ExecutorInput): Effect[] {
         for (const linkId of preview.willEnd) effects.push(endLinkEffect(linkId));
         effects.push(...revokeEffects(preview.willRevoke));
         if (preview.willRevoke.length > 0) effects.push(reauthorizeEffect(preview.willRevoke));
-        effects.push(affiliationEffect(null));
+        // This is an approved change of school, not an additional programme
+        // link. Clear the previous local binding even if no campus was named.
+        effects.push(affiliationEffect(null, ctx.destinationSchool ? { name: ctx.destinationSchool.name } : null));
       }
       if (preview.reassessmentRouted) effects.push(reassessmentEffect());
       break;

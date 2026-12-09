@@ -10,8 +10,8 @@ supply:
 - `learners.functioning_level` (an IEP's recommended level when the learner
   row still says STANDARD);
 - the completed parent assessment;
-- the baseline: `learner_profiles` theta and per-subject results, plus the
-  legacy discovery adventure attempt when one exists;
+- the baseline measured by the approved revision's own Discovery run.
+  Only unpinned legacy requests may read the latest learner projection;
 - completed teacher assessments, as role-tagged informant assessments;
 - the accommodations of the learner's finalised IEP.
 
@@ -20,7 +20,9 @@ Adult input shapes supports only; it never touches mastery (ADR 0009).
 from __future__ import annotations
 
 import logging
+import math
 from contextlib import AbstractContextManager, nullcontext
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import text
@@ -49,6 +51,87 @@ def _strings(value: Any) -> list[str]:
 def _first(db: Session, sql: str, params: dict) -> Any:
     row = db.execute(text(sql), params).mappings().first()
     return row if isinstance(row, dict) or hasattr(row, "get") else None
+
+
+def _timestamp(value: Any) -> datetime | None:
+    try:
+        stamp = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=UTC)
+
+
+def _number(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _bound_baseline(db: Session, request: BrainCloneRequest) -> dict | None:
+    """Follow an approved pin back to its measuring revision and finalized run.
+
+    A synthesis may carry a measured_from_revision_id. That link does not
+    confer approval: the request's own revision must be approved. Select
+    only the measurement inputs, not the session's raw answers or reports.
+    """
+    if not request.learning_profile_revision_id or not request.tenant_id:
+        return None
+    row = _first(
+        db,
+        """SELECT m.id AS measurement_id, m.profile_version AS measurement_version,
+                  m.academic_placements AS placements, s.id AS session_id, s.completed_at, s.finalized_at,
+                  s.state -> 'finalizationReceipt' AS receipt, s.state -> 'estimatorShadow' AS shadow
+             FROM learner_adaptive_profiles p
+             JOIN learner_adaptive_profiles m
+               ON m.id = COALESCE(p.measured_from_revision_id, p.id)
+              AND m.learner_id = p.learner_id AND m.tenant_id = p.tenant_id
+             JOIN adaptive_baseline_sessions s
+               ON s.id = m.source_baseline_session_id
+              AND s.learner_id = p.learner_id AND s.tenant_id = p.tenant_id
+            WHERE p.learner_id = :lid AND p.tenant_id = :tid AND p.id = :rid
+              AND p.profile_version = COALESCE(:version, p.profile_version)
+              AND p.review_status = 'approved' AND s.finalized_at IS NOT NULL""",
+        {"lid": request.learner_id, "tid": request.tenant_id, "rid": request.learning_profile_revision_id,
+         "version": request.learning_profile_version},
+    )
+    if not row or not row.get("finalized_at"):
+        return None
+    completed = row.get("completed_at") or row["finalized_at"]
+    if row.get("receipt") is not None:
+        receipt = safe_json_parse(row["receipt"], {})
+        if not isinstance(receipt, dict) or receipt.get("version") != 1:
+            return None
+        saved = receipt.get("response")
+        if (
+            not isinstance(saved, dict)
+            or saved.get("learnerId") != request.learner_id
+            or saved.get("sessionId") != str(row["session_id"])
+            or saved.get("adaptiveProfileId") != str(row["measurement_id"])
+            or saved.get("adaptiveProfileVersion") != row["measurement_version"]
+            or _timestamp(saved.get("finalizedAt")) != _timestamp(row["finalized_at"])
+        ):
+            return None
+        theta = saved.get("thetaPlacement")
+        subjects = saved.get("subjectThetas") or {}
+        if not isinstance(subjects, dict) or not all(_number(n) for n in subjects.values()):
+            return None
+    else:
+        # Linked historical sessions: use only the estimator that served,
+        # never substitute the shadow comparison or earlier placements.
+        shadow = safe_json_parse(row.get("shadow"), {})
+        mode = shadow.get("servingEstimator") if isinstance(shadow, dict) else None
+        estimate = shadow.get(mode) if mode in ("sgd", "posterior") else None
+        theta = estimate.get("theta") if isinstance(estimate, dict) else None
+        subjects = {}
+        placements = safe_json_parse(row.get("placements"), {})
+        for key, placement in placements.items() if isinstance(placements, dict) else ():
+            if not isinstance(placement, dict) or placement.get("source") != "baseline":
+                continue
+            m = placement.get("measurement")
+            if isinstance(m, dict) and m.get("basis") == "estimated" and _number(m.get("theta")):
+                # Mirror the 0.1 compatibility projection (JavaScript Math.round).
+                subjects[key] = math.floor(m["theta"] * 10 + 0.5) / 10
+    if not _number(theta) and not subjects:
+        return None
+    return {"theta": theta if _number(theta) else None, "subjectThetas": subjects, "completedAt": str(completed)}
 
 
 def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
@@ -85,7 +168,8 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
             )
             loaded.append("parent_assessment")
 
-    if not request.discovery_results:
+    pinned = request.learning_profile_revision_id is not None or request.learning_profile_version is not None
+    if not pinned and not request.discovery_results:
         attempt = _first(
             db,
             """SELECT id, domain_scores, metadata FROM assessment_attempts
@@ -105,7 +189,11 @@ def hydrate_clone_request(db: Session, request: BrainCloneRequest) -> list[str]:
             )
             loaded.append("discovery_adventure")
 
-    if request.baseline_placement is None:
+    if pinned and request.baseline_placement is None:
+        request.baseline_placement = _bound_baseline(db, request)
+        if request.baseline_placement is not None:
+            loaded.append("baseline")
+    elif request.baseline_placement is None:
         profile = _first(
             db,
             """SELECT theta_placement, subject_thetas, baseline_completed_at

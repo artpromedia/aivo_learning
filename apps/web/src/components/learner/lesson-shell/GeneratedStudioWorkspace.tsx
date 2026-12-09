@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { GeneratedButton, GeneratedControlScope, generatedMode } from "./GeneratedAccessControls";
 import { StudioWorkSurface } from "@aivo/studio-slices/web";
 import { emptyWork, hasWork } from "@aivo/studio-slices/core";
-import type { Studio, Work } from "@aivo/studio-slices/core";
+import type { WorkspaceStudio, Work } from "@aivo/studio-slices/core";
 import {
   learnerWorkToStudioResponse,
   studioResponseSchema,
@@ -14,7 +15,7 @@ import {
   type LearnerWork,
   type ResponseMethod,
   type StudioResponse,
-  type StudioTaskV1,
+  type ClientStudioTask,
 } from "@aivo/lesson-shell/client";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
@@ -29,7 +30,7 @@ export interface GeneratedStudioSaved {
 
 export interface GeneratedStudioTaskProps {
   step: ClientStep;
-  task: StudioTaskV1;
+  task: ClientStudioTask;
   planVersion: number;
   revision: number;
   work?: LearnerWork | null;
@@ -50,23 +51,10 @@ export interface GeneratedStudioTaskProps {
   onExit: () => void;
 }
 
-const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
-/** The server labels grades "Pre-K", "Kindergarten" and "Grade N" (lesson-shell studioGradeLabel). */
-function gradeLabelKey(label: string): string {
-  const key = label.trim().toLowerCase();
-  return key === "kindergarten" ? "k" : key;
-}
-function studioFor(task: StudioTaskV1): Studio | null {
-  const label = gradeLabelKey(task.gradeLabel);
-  const gradeMatch = grades.find((grade) =>
-    label === grade.toLowerCase() ||
-    label === `grade ${grade}`.toLowerCase(),
-  );
-  if (!gradeMatch) return null;
+function studioFor(task: ClientStudioTask): WorkspaceStudio {
   return {
     id: task.taskId,
     version: String(task.version),
-    grade: gradeMatch as Studio["grade"],
     subject: task.subject,
     slug: task.action,
     skill: task.taskId,
@@ -107,7 +95,7 @@ function studioInputModes(modes: readonly string[] | undefined) {
  * grid, so it gets its own control: the learner picks a group for each piece.
  * The server reads only the column; a piece's row is its place in that column.
  */
-function isGroupedBoard(task: StudioTaskV1): boolean {
+function isGroupedBoard(task: ClientStudioTask): boolean {
   return task.action === "board" && (task.board?.groups?.length ?? 0) > 0;
 }
 
@@ -120,7 +108,7 @@ function groupedAssignment(cells: Work["cells"]): Record<string, number> {
   return assignment;
 }
 
-function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): Work["cells"] {
+function groupedCells(task: ClientStudioTask, assignment: Record<string, number>): Work["cells"] {
   const nextRow = new Map<number, number>();
   const cells: Work["cells"] = {};
   for (const option of task.options) {
@@ -133,7 +121,7 @@ function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): W
   return cells;
 }
 
-function GroupedBoard(props: { task: StudioTaskV1; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
+function GroupedBoard(props: { task: ClientStudioTask; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
   const assignment = groupedAssignment(props.work.cells);
   const groups = props.task.board?.groups ?? [];
   return (
@@ -145,8 +133,9 @@ function GroupedBoard(props: { task: StudioTaskV1; work: Work; onChange: (work: 
             {groups.map((group) => {
               const chosen = assignment[piece.id] === group.col;
               return (
-                <button
+                <GeneratedButton
                   key={group.id}
+                  scanLabel={`${piece.label}, ${group.label}`}
                   type="button"
                   role="radio"
                   aria-checked={chosen}
@@ -156,7 +145,7 @@ function GroupedBoard(props: { task: StudioTaskV1; work: Work; onChange: (work: 
                   onClick={() => props.onChange({ ...props.work, cells: groupedCells(props.task, { ...assignment, [piece.id]: group.col }) })}
                 >
                   {group.label}
-                </button>
+                </GeneratedButton>
               );
             })}
           </div>
@@ -166,7 +155,7 @@ function GroupedBoard(props: { task: StudioTaskV1; work: Work; onChange: (work: 
   );
 }
 
-function responseFor(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
+function responseFor(task: ClientStudioTask, work: Work, mode: string): StudioResponse {
   const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
     const match = /^([A-L])(\d{1,2})$/.exec(cell);
     return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
@@ -193,7 +182,7 @@ function responseFor(task: StudioTaskV1, work: Work, mode: string): StudioRespon
   return studioResponseSchema.parse(response);
 }
 
-function workFor(task: StudioTaskV1, response: StudioResponse): Work {
+function workFor(task: ClientStudioTask, response: StudioResponse): Work {
   const work = emptyWork();
   switch (response.action) {
     case "mark": work.selected = [...response.selectedIds]; break;
@@ -248,9 +237,12 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   const saveRef = React.useRef<Promise<{ kind: string; revision?: number } | null> | null>(null);
   const lastSaved = React.useRef(initialResponse ? JSON.stringify(initialResponse) : "");
   const modes = props.step.activity?.responseBinding.modes;
-  const selectedMode = (modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : modes?.[0] ?? props.step.activity?.responseBinding.preferredMode ?? "tap";
-  const responseMode: AnswerRequest["inputMode"] = selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
-  const supportedModes = studioInputModes(modes);
+  const responseMode = generatedMode(props.step, props.responseMethod);
+  const fullOrderRequired = props.task.action === "order" && props.step.activity?.responseBinding.carrier === "order";
+  const orderIncomplete = fullOrderRequired && work.ordered.length !== props.task.options.length;
+  const textAlternative = props.task.action === "compose" || props.task.action === "sketch";
+  const supportedModes = studioInputModes(textAlternative && modes
+    ? [...modes, ...(props.step.activity?.accessibleEquivalent.modes ?? [])] : modes);
   const grouped = isGroupedBoard(props.task);
   const boardUnsupported = !grouped
     && (props.task.action === "board" || (props.task.action === "sketch" && props.task.options.length > 0 && supportedModes?.includes("manipulate")))
@@ -304,7 +296,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   }, [work, responseMode, props.task, props.awaitingNext, unsupported]);
 
   const send = async () => {
-    if (busyRef.current || !hasWork(props.task.action, work) || unsupported || groupedIncomplete) return;
+    if (busyRef.current || !hasWork(props.task.action, work) || unsupported || groupedIncomplete || orderIncomplete || props.awaitingNext) return;
     busyRef.current = true;
     setBusy(true);
     try {
@@ -325,12 +317,12 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       <section data-testid="generated-studio-changed" className="rounded-xl border p-4">
         <p>{t("changedStep")}</p>
         {props.work ? <pre>{JSON.stringify(props.work.parts)}</pre> : null}
-        <button type="button" onClick={() => {
+        <GeneratedButton type="button" onClick={() => {
           setFreshAfterChange(true);
           setWork(emptyWork());
           setRevision(props.revision);
-        }}>{t("startFresh")}</button>
-        <button type="button" onClick={props.onExit}>{t("exit")}</button>
+        }}>{t("startFresh")}</GeneratedButton>
+        <GeneratedButton type="button" onClick={props.onExit}>{t("exit")}</GeneratedButton>
       </section>
     );
   }
@@ -339,7 +331,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       <section data-testid="generated-studio-unsupported" className="rounded-xl border p-4">
         <p>{t("unsupported")}</p>
         {initialResponse ? <p>{t("savedWork")}</p> : null}
-        <button type="button" onClick={props.onExit}>{t("exit")}</button>
+        <GeneratedButton type="button" onClick={props.onExit}>{t("exit")}</GeneratedButton>
       </section>
     );
   }
@@ -354,38 +346,40 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       <p>{props.task.prompt}</p>
       {feedback ? <p role="status" aria-live="polite">{feedback}</p> : null}
       {props.step.activity?.responseBinding.scoring === "unscored" && props.task.hints?.length ? <details><summary>{t("hints")}</summary>{props.task.hints.map((hint, index) => <p key={index}>{hint}</p>)}</details> : null}
-      {props.step.activity?.responseBinding.scoring !== "unscored" && (props.step.hintCount ?? 0) > 0 ? <button type="button" onClick={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</button> : null}
+      {props.step.activity?.responseBinding.scoring !== "unscored" && (props.step.hintCount ?? 0) > 0 ? <GeneratedButton type="button" onClick={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</GeneratedButton> : null}
       {chargedHint ? <p role="status" aria-live="polite">{chargedHint}</p> : null}
+      <GeneratedControlScope disabled={busy || props.awaitingNext}>
       {grouped
         ? <GroupedBoard task={props.task} work={work} onChange={setWork} disabled={busy || props.awaitingNext} />
         : <StudioWorkSurface studio={studio!} work={work} onChange={setWork} inputModes={supportedModes as never} canObserve />}
+      </GeneratedControlScope>
       {modelOutOfRange ? <p role="alert">{t("modelRange")}</p> : null}
       {conflict ? (
         <div role="alert">
           <p>{t("draftConflict")}</p>
-          <button type="button" onClick={() => {
+          <GeneratedButton type="button" onClick={() => {
             const saved = props.saved;
             if (saved?.taskId === props.task.taskId && saved.version === props.task.version) {
               setWork(workFor(props.task, saved.response));
               setRevision(saved.revision);
               setConflict(false);
             }
-          }}>{t("useSaved")}</button>
-          <button type="button" disabled={!props.saved} onClick={() => {
+          }}>{t("useSaved")}</GeneratedButton>
+          <GeneratedButton type="button" disabled={!props.saved} onClick={() => {
             if (props.saved) setRevision(props.saved.revision);
             setConflict(false);
             void save(response());
-          }}>{t("useMyLatest")}</button>
+          }}>{t("useMyLatest")}</GeneratedButton>
         </div>
       ) : null}
       {saveFailed ? <p role="status">{t("saveFailed")}</p> : null}
       {props.step.activity?.responseBinding.scoring === "unscored" ? <p>{t("savedWork")}. {t("noScore")}</p> : null}
       {props.workReceipt?.status === "independent" ? <p role="status">{t("independent")}</p> : null}
       {props.workReceipt?.status === "supported" ? <p role="status">{t("supported")}</p> : null}
-      {props.hostVerdict ? <button type="button" onClick={() => setWork({ ...work })}>{t("revise")}</button> : null}
-      <button type="button" disabled={busy || props.awaitingNext || modelOutOfRange || groupedIncomplete || !hasWork(props.task.action, work)} onClick={() => void send()}>
+      {props.hostVerdict ? <GeneratedButton type="button" onClick={() => setWork({ ...work })}>{t("revise")}</GeneratedButton> : null}
+      <GeneratedButton type="button" disabled={busy || props.awaitingNext || modelOutOfRange || groupedIncomplete || orderIncomplete || !hasWork(props.task.action, work)} onClick={() => void send()}>
         {busy ? t("saving") : t("send")}
-      </button>
+      </GeneratedButton>
     </section>
   );
 }

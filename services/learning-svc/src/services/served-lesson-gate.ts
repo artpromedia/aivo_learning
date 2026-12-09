@@ -18,6 +18,7 @@
  * (>= 40% production steps) is stamped with the rest.
  */
 import { and, eq } from "drizzle-orm";
+import { servedReviewAgeBand } from "./learner-audience.js";
 import type { Lesson } from "@aivo/lesson-shell";
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type LessonInstructionContract } from "@aivo/pedagogy";
@@ -505,14 +506,6 @@ export function shellLessonForRedteamReview(lesson: Lesson): {
   };
 }
 
-function ageBandFor(grade: string): string {
-  const n = /^k/i.test(grade.trim()) ? 0 : Number.parseInt(grade, 10);
-  if (!Number.isFinite(n) || n <= 2) return "5-8";
-  if (n <= 5) return "8-11";
-  if (n <= 8) return "11-14";
-  return "14-18";
-}
-
 export interface ServedLessonReviewInput {
   tenantId: string;
   /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
@@ -562,6 +555,7 @@ interface VerdictRequest {
   studioInput: StudioReviewInput;
   expected?: RedteamAnswerKeyExpectation;
   targetObjective: string;
+  studioAudience?: string;
   targetGrade: string;
   deliveryLevel: string;
   locale: string;
@@ -596,7 +590,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       tenantId: input.tenantId,
       ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     });
-  const ageBand = ageBandFor(input.targetGrade);
+  const ageBand = servedReviewAgeBand(input.targetGrade, input.studioAudience);
   const reviewBasis = computeRedteamReviewBasis({
     reviewerModelId: reviewerClient.modelId,
     reviewerRevision: reviewerClient.revision,
@@ -858,7 +852,14 @@ export function servedObjectiveContextOf(
   served: { skillCode: string; graphSkillIds?: readonly string[] | null },
 ): ServedObjectiveContext | null {
   if (!contract) return null;
-  const match = contract.sequence.objectives.find((o) => {
+  // Contract sequences teach bridges first. Selection and conformance,
+  // however, bind a validated target before any matching bridge alias.
+  // A graph ID and a display/standard code can legitimately match both.
+  const target = contract.curriculum.targetStatus === "validated" ? contract.skills.targetSkill : null;
+  const boundTarget = target && (graphSkillIdsMatchSkill(served.graphSkillIds, target) || skillCodeMatchesSkill(served.skillCode, target))
+    ? contract.sequence.objectives.find((o) => o.kind === "target" && o.skillId === target.id)
+    : null;
+  const match = boundTarget ?? contract.sequence.objectives.find((o) => {
     if (!o.skillId) return false;
     const ref = { id: o.skillId, title: o.text, gradeBand: o.gradeBand ?? "", standardCode: o.standardCode };
     return graphSkillIdsMatchSkill(served.graphSkillIds, ref) || skillCodeMatchesSkill(served.skillCode, ref);
@@ -1031,6 +1032,7 @@ export interface ServedStudioGateInput {
   deliveries: readonly ServedLessonDelivery[];
   studioInput: StudioReviewInput;
   targetObjective: string;
+  studioAudience?: string;
   targetGrade: string;
   deliveryLevel: string;
   locale: string;
@@ -1066,6 +1068,7 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
         ...(input.learnerId ? { learnerId: input.learnerId } : {}),
         studioInput: input.studioInput,
         targetObjective: input.targetObjective,
+        studioAudience: input.studioAudience,
         targetGrade: input.targetGrade,
         deliveryLevel: input.deliveryLevel,
         locale: input.locale,

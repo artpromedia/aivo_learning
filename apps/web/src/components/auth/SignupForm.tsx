@@ -13,6 +13,7 @@ import { rememberSignupPlan, rememberSignupTrialIntent, type SignupPlanId } from
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
+import { registrationReturnTo, registrationSignIn } from "./registrationLinks";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type SignupRole = "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "DISTRICT_ADMIN";
@@ -43,6 +44,8 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
 
   // The plan selection is a parent-flow concept; other roles ignore it.
   const planForRole = role === "PARENT" ? plan : undefined;
+  const effectiveReturnTo = registrationReturnTo(returnTo) ??
+    (planForRole ? `/onboarding/learner/new?plan=${planForRole}` : undefined);
 
   // Persist the choice so onboarding preselects it even if the returnTo query
   // is lost along the verify-email → sign-in hops (same-tab journeys).
@@ -80,20 +83,15 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role }),
       });
       const body = (await res.json().catch(() => null)) as
-        | { status: "success"; data?: { userId?: string } }
-        | { status: "error"; error?: { message?: string; details?: string[]; minLength?: number } }
+        | { status: "success"; data?: { next?: "check_email" } }
+        | { status: "error"; error?: { details?: string[]; minLength?: number } }
         | null;
-      if (!res.ok || !body || body.status !== "success") {
+      if (!res.ok || body?.status !== "success" || body.data?.next !== "check_email") {
         const errBody = body && body.status === "error" ? body.error : null;
         const reasonText = passwordPolicyMessage(tPolicy, errBody?.details, errBody?.minLength ?? minLen);
-        setErr(reasonText ?? errBody?.message ?? t("error"));
+        setErr(reasonText ?? t("error"));
         return;
       }
-      // Carry the plan through the post-signup redirect chain: verify-email →
-      // sign-in → returnTo. With no explicit returnTo, a plan-carrying parent
-      // lands directly in onboarding with the plan preselected.
-      const effectiveReturnTo =
-        returnTo ?? (planForRole ? `/onboarding/learner/new?plan=${planForRole}` : undefined);
       router.push(
         `/verify-email?email=${encodeURIComponent(email.trim())}${effectiveReturnTo ? `&returnTo=${encodeURIComponent(effectiveReturnTo)}` : ""}`,
       );
@@ -198,7 +196,7 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
 
       <p className="mt-5 text-center text-sm text-muted">
         {t("haveAccount")}{" "}
-        <Link href="/signin" className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
+        <Link href={registrationSignIn(effectiveReturnTo)} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("signin")}
         </Link>
       </p>

@@ -11,6 +11,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { assertCheckEmail, proveRegistration } from "./helpers/public-registration.js";
 import crypto from "node:crypto";
 
 const SKIP = !process.env.DATABASE_URL;
@@ -103,8 +104,13 @@ async function registerStaff(app: any, email: string, role: string) {
     url: "/api/auth/register",
     payload: { name: "Self Signup", email, password: STRONG_PASSWORD, role },
   });
-  assert.equal(res.statusCode, 200, `register failed: ${res.body}`);
-  const body = res.json() as any;
+  assertCheckEmail(res);
+  await proveRegistration(app, email);
+  const login = await app.inject({
+    method: "POST", url: "/api/auth/login", payload: { email, password: STRONG_PASSWORD },
+  });
+  assert.equal(login.statusCode, 200, login.body);
+  const body = login.json() as any;
   return {
     accessToken: body.accessToken as string,
     userId: body.user.id as string,

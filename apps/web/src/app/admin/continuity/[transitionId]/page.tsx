@@ -5,5 +5,5 @@ import { requireRole } from "@/lib/auth/session";
 export default async function ContinuityDetailPage() {
   const { user, allowed } = await requireRole(["school_admin", "district_admin"]);
   if (!allowed) return <RoleDenied user={user} />;
-  return <ContinuityDecisionDetail />;
+  return <ContinuityDecisionDetail key={JSON.stringify([user.id, user.tenantId])} actorId={user.id} />;
 }

@@ -16,6 +16,7 @@ import type { Invite } from "@/lib/contracts/types";
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
 import { FocusHeading } from "@/components/auth/clerk/FocusHeading";
+import { InviteSignInButton } from "./InviteUnavailable";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Phase =
@@ -77,7 +78,7 @@ function reasonFromResultError(err?: { code: string; ref?: string; contractCode?
   }
   const status = statusFromResultError(err);
   const contract = inviteReasonFromPreview(status ?? 0, denialCodeFromResultError(err));
-  if (["verification_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
+  if (["verification_required", "sign_in_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
   // No decodable status = the service never answered coherently → server_error.
   return status == null ? "server_error" : inviteReasonFromPreview(status);
 }
@@ -106,6 +107,7 @@ const ERROR_TITLE_KEY: Record<InviteReason, string> = {
   offline: "offlineTitle",
   server_error: "serverErrorTitle",
   verification_required: "verificationTitle",
+  sign_in_required: "signInTitle",
   wrong_account: "wrongAccountTitle",
   seat_limit: "seatLimitTitle",
 };
@@ -121,6 +123,7 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
   offline: "offlineBody",
   server_error: "serverErrorBody",
   verification_required: "verificationBody",
+  sign_in_required: "signInBody",
   wrong_account: "wrongAccountBody",
   seat_limit: "seatLimitBody",
 };
@@ -800,22 +803,26 @@ export function AcceptInviteClient({
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {errReason ? t(ERROR_BODY_KEY[errReason]) : (errMsg ?? teamAccept("errorBody"))}
               </p>
-              <button
-                type="button"
-                data-testid="invite-try-again"
-                onClick={() => {
-                  // Back to the confirm step AND re-run the exact resolution:
-                  // a failure here may have been the resolver's own, and the
-                  // accept action waits for a fresh answer either way.
-                  setErrMsg(null);
-                  setErrReason(null);
-                  setPhase("confirm");
-                  setResolveAttempt((attempt) => attempt + 1);
-                }}
-                className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
-              >
-                {t("tryAgain")}
-              </button>
+              {errReason === "sign_in_required" ? (
+                <InviteSignInButton token={token} inviteId={inviteId} />
+              ) : (
+                <button
+                  type="button"
+                  data-testid="invite-try-again"
+                  onClick={() => {
+                    // Back to the confirm step AND re-run the exact resolution:
+                    // a failure here may have been the resolver's own, and the
+                    // accept action waits for a fresh answer either way.
+                    setErrMsg(null);
+                    setErrReason(null);
+                    setPhase("confirm");
+                    setResolveAttempt((attempt) => attempt + 1);
+                  }}
+                  className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
+                >
+                  {t("tryAgain")}
+                </button>
+              )}
             </div>
           )}
         </div>

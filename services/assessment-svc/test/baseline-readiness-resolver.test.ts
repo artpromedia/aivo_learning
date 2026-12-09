@@ -420,6 +420,36 @@ test("pure: optional rows and derived optional members NEVER block", () => {
   assert.equal(readiness.blockers.length, 0);
 });
 
+test("pure: advisory start still needs a complete canonical primary-parent assessment", () => {
+  const policy = { set: makeSet({ startGate: "advisory" }), requirements: [parentReq] };
+  for (const parentAssessments of [
+    [], // A local draft or a failed sync has no canonical row.
+    [parentRow({ completedAt: null })],
+    [parentRow({ responseMethod: null })],
+    [parentRow({
+      submittedBy: CAREGIVER,
+      submitterRelationship: "caregiver",
+      verifiedEducationDecisionAuthority: false,
+    })],
+  ]) {
+    const { readiness, satisfiedEvidence } = evaluateBaselineReadiness(
+      policy,
+      makeInputs({ parentAssessments, guardianConsent: { active: true } }),
+    );
+    assert.equal(readiness.canStart, false);
+    assert.equal(readiness.canFinalize, false);
+    assert.equal(readiness.status, "waiting_for_required_inputs");
+    assert.ok(readiness.blockers.some((b) => b.requirementId === parentReq.id));
+    assert.deepEqual(satisfiedEvidence, []);
+  }
+  const { readiness } = evaluateBaselineReadiness(
+    policy,
+    makeInputs({ parentAssessments: [parentRow()], guardianConsent: { active: true } }),
+  );
+  assert.equal(readiness.required[0].syncStatus, "canonical_complete");
+  assert.equal(readiness.canStart, true);
+});
+
 test("pure: advisory startGate lists blockers but canStart=true; finalize stays strict", () => {
   const req = makeReq({
     id: "req-teacher-adv",
