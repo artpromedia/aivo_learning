@@ -70,8 +70,11 @@ export function InviteUnavailable({
   reason,
   token,
   district = false,
+  embedded = false,
 }: {
   district?: boolean;
+  /** The V2 route already provides an AuthCard and the full-height access shell. */
+  embedded?: boolean;
   reason: InviteReason;
   /** The invite token from the deep link — needed to request a replacement.
    *  Never rendered, never placed in a data-* attribute. */
@@ -101,18 +104,18 @@ export function InviteUnavailable({
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[var(--workspace-warm-canvas)] px-4 py-10">
+    <div className={embedded ? undefined : "aivo-access grid min-h-screen place-items-center px-4 py-10"}>
       <div
         data-testid={`invite-unavailable-${reason}`}
         role="alert"
         aria-live="polite"
-        className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center"
+        className={embedded ? "text-center" : "aivo-access-card w-full text-center"}
       >
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
           <AlertTriangle className="size-7 text-amber-600" aria-hidden />
         </div>
-        <h1 className="font-heading text-xl font-bold text-ink">{t(TITLE_KEY[reason])}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+        <h1 className="aivo-access-heading text-center">{t(TITLE_KEY[reason])}</h1>
+        <p className="aivo-access-lede mt-2 text-center">
           {t(BODY_KEY[reason])}
         </p>
 
@@ -131,14 +134,14 @@ export function InviteUnavailable({
                   type="button"
                   onClick={() => void requestNew()}
                   disabled={requestPhase === "requesting"}
-                  className="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="aivo-access-primary inline-flex w-full items-center justify-center gap-2 px-4 py-3"
                 >
                   {requestPhase === "requesting" && (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
                   )}
                   {requestPhase === "requesting" ? t("requesting") : t("requestNew")}
                 </button>
-                <p aria-live="polite" className="mt-2 text-sm font-bold text-journey-status-failure-fg">
+                <p aria-live="polite" className={requestPhase === "failed" ? "aivo-access-alert mt-2" : undefined}>
                   {requestPhase === "failed" ? t("requestFailed") : null}
                 </p>
               </>
@@ -150,7 +153,7 @@ export function InviteUnavailable({
           <button
             type="button"
             onClick={() => router.refresh()}
-            className="mt-5 h-[48px] w-full rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3"
           >
             {t("tryAgain")}
           </button>
@@ -158,7 +161,7 @@ export function InviteUnavailable({
 
         <Link
           href={district ? "/signin?returnTo=%2Fadmin%2Fdistrict%2Flaunch%2Fda2" : "/signin"}
-          className="mt-4 inline-block text-sm font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="aivo-access-back mt-4 inline-flex min-h-11 items-center justify-center font-bold text-primary"
         >
           {t("returnToSignIn")}
         </Link>

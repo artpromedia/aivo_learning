@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { MailOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
@@ -14,7 +15,7 @@ import { PrivilegedVerification } from "./PrivilegedVerification";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { Banner } from "./Banner";
 import { AuthCard } from "./AuthCard";
-import { BrandHeader } from "./BrandHeader";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 import { FocusHeading } from "./FocusHeading";
 
 type Invitation = {
@@ -36,6 +37,8 @@ export function AccessInvitation({
   capabilities: AuthCapabilities;
 }) {
   const t = useTranslations("auth");
+  const recipient = useTranslations("caregiver.access");
+  const profile = useTranslations("parent.settings.account.profile");
   const router = useRouter();
   const { isSignedIn, isLoaded } = useAuth();
   const [invite, setInvite] = React.useState<Invitation | null>(null);
@@ -168,12 +171,12 @@ export function AccessInvitation({
   }
 
   return (
-    <main className="auth-stage min-h-screen px-4 py-7">
-      <div className="mx-auto flex max-w-lg justify-end">
+    <main className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto" />
         <AuthLanguageControl />
-      </div>
-      <div className="mx-auto mt-5 max-w-[440px] space-y-5">
-        <BrandHeader />
+      </header>
+      <div className="aivo-access-content">
         <AuthCard>
           {accepted ? (
             <ExchangeRunner invitationDestination={resourcePath} />
@@ -190,13 +193,13 @@ export function AccessInvitation({
                 <Banner tone="warn">
                   {error === "rate_limited" ? t("code.rate") : t("access.service")}
                 </Banner>
-                <Button onClick={() => setRetry((n) => n + 1)}>{t("exchange.retry")}</Button>
+                <Button fullWidth className="aivo-access-primary py-3" onClick={() => setRetry((n) => n + 1)}>{t("exchange.retry")}</Button>
               </div>
             ) : (
-              <InviteUnavailable reason={error} token={null} />
+              <InviteUnavailable reason={error} token={null} embedded />
             )
           ) : !invite || !isLoaded ? (
-            <p role="status">{t("exchange.loadingTitle")}</p>
+            <p role="status" className="aivo-access-status text-center">{t("exchange.loadingTitle")}</p>
           ) : choice && !isSignedIn ? (
             <AccessEntry
               key={choice}
@@ -206,36 +209,56 @@ export function AccessInvitation({
             />
           ) : (
             <div className="space-y-4">
-              <FocusHeading className="font-heading text-3xl font-bold">
+              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+                <MailOpen className="size-7" aria-hidden />
+              </div>
+              <FocusHeading className="aivo-access-heading text-center">
                 {t("invite.title")}
               </FocusHeading>
               {invite.organizationName && (
-                <p>{t("access.inviteScope", { scope: invite.organizationName })}</p>
+                <p className="aivo-access-lede text-center [overflow-wrap:anywhere]">
+                  {t("access.inviteScope", { scope: invite.organizationName })}
+                </p>
               )}
-              {roleLabel && <p>{roleLabel}</p>}
-              {invite.inviterName && <p className="text-muted">{invite.inviterName}</p>}
-              <p className="break-all">
-                <bdi dir="ltr">{invite.email}</bdi>
-              </p>
+              <dl className="divide-y divide-default rounded-input bg-primary/5 px-4 py-1 text-start">
+                {invite.inviterName && (
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                    <dt className="text-muted">{recipient("invitedBy")}</dt>
+                    <dd className="min-w-0 font-bold [overflow-wrap:anywhere]" dir="auto">{invite.inviterName}</dd>
+                  </div>
+                )}
+                {roleLabel && (
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                    <dt className="text-muted">{profile("role")}</dt>
+                    <dd className="font-bold">{roleLabel}</dd>
+                  </div>
+                )}
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                  <dt className="text-muted">{t("password.emailLabel")}</dt>
+                  <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
+                    <p><bdi dir="ltr">{invite.email}</bdi></p>
+                  </dd>
+                </div>
+              </dl>
               {acceptError && <Banner tone="error">{acceptError}</Banner>}
               {isSignedIn ? (
                 <>
-                  <Button fullWidth onClick={() => void accept()} loading={busy}>
+                  <Button fullWidth className="aivo-access-primary py-3" onClick={() => void accept()} loading={busy}>
                     {t("access.acceptInvite")}
                   </Button>
                   <form action={signOutAction}>
                     <input type="hidden" name="accessInviteReturn" value="1" />
-                    <Button fullWidth variant="ghost" type="submit">
+                    <Button fullWidth className="aivo-access-secondary" variant="ghost" type="submit">
                       {t("invite.switchAccount")}
                     </Button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Button fullWidth onClick={() => setChoice("existing")}>
+                  <Button fullWidth className="aivo-access-primary py-3" onClick={() => setChoice("existing")}>
                     {t("password.cta")}
                   </Button>
-                  <Button fullWidth variant="secondary" onClick={() => setChoice("new")}>
+                  <Button fullWidth className="aivo-access-secondary" variant="secondary" onClick={() => setChoice("new")}>
                     {t("access.inviteSetup")}
                   </Button>
                 </>

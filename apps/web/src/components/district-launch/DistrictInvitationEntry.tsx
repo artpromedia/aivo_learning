@@ -10,7 +10,7 @@ import "./launch.css";
 /** Public invite UI. The admin rail appears only after an authenticated grant. */
 export function DistrictInvitationFrame({ children }: { children: ReactNode }) {
   return (
-    <main className="aivo-launch mx-auto w-full max-w-2xl px-4 py-7 sm:px-7" data-testid="invite-gate">
+    <main className="aivo-access aivo-launch mx-auto w-full max-w-2xl px-4 py-7 sm:px-7" data-testid="invite-gate">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <AivoLogo className="h-9 w-auto" />
         <AuthLanguageControl />
@@ -26,8 +26,8 @@ export async function DistrictInvitationEntry({ token, invite, sessionEmail }: {
   const t = await getTranslations("admin");
   return (
     <DistrictInvitationFrame>
-      <h1 id="district-invite-heading">Accept district access</h1>
-      <section aria-labelledby="district-invite-heading" data-testid="invite-preview">
+      <h1 className="aivo-access-heading text-center" id="district-invite-heading">Accept district access</h1>
+      <section className="aivo-access-card mx-auto" aria-labelledby="district-invite-heading" data-testid="invite-preview">
         {invite.role.toUpperCase() === "DISTRICT_ADMIN" ? (
           <DistrictSetup screen="DA1" invite={{ state: "pending", token, email: invite.email,
             districtName: invite.districtName, expiresAt: invite.expiresAt, sessionEmail }}

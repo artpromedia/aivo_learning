@@ -167,12 +167,12 @@ export function InviteAccept({
     default:
       return (
         <>
-          <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+          <FocusHeading className="aivo-access-heading text-center">
             {t("title")}
           </FocusHeading>
-          <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+          <p className="aivo-access-lede mt-2 text-center">{t("subtitle")}</p>
 
-          <div className="mt-5 rounded-input border border-violet-200 bg-violet-50 px-4 py-3.5">
+          <div className="mt-5 rounded-input border border-default bg-primary/5 px-4 py-3.5">
             <div className="flex items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-input bg-primary text-white" aria-hidden>
                 <MailOpen className="size-5" />
@@ -201,6 +201,7 @@ export function InviteAccept({
 
           <div className="mt-6 flex flex-col gap-3">
             <Button
+              className="aivo-access-primary inline-flex w-full items-center justify-center gap-2 px-4 py-3"
               type="button"
               size="lg"
               shape="rounded"
@@ -211,7 +212,7 @@ export function InviteAccept({
             >
               {t("accept")}
             </Button>
-            <Button type="button" variant="ghost" size="lg" shape="rounded" fullWidth onClick={switchAccount}>
+            <Button className="aivo-access-secondary" type="button" variant="ghost" size="lg" shape="rounded" fullWidth onClick={switchAccount}>
               {t("switchAccount")}
             </Button>
           </div>

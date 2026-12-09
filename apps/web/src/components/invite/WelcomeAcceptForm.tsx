@@ -6,18 +6,19 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Lock, Shield } from "lucide-react";
 import { acceptInviteWithPassword } from "@/lib/auth/actions";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const ROLE_LABEL: Record<string, string> = {
-  PARENT: "parent / guardian",
-  DISTRICT_ADMIN: "district administrator",
-  SCHOOL_ADMIN: "school administrator",
-  SPED_LEAD: "SPED lead",
-  TEACHER: "teacher",
-  THERAPIST: "therapist",
-  CAREGIVER: "caregiver",
-  NONPROFIT_ADMIN: "nonprofit administrator",
-  FOUNDATION_ADMIN: "foundation administrator",
+  PARENT: "roleParent",
+  DISTRICT_ADMIN: "roleDistrictAdmin",
+  SCHOOL_ADMIN: "roleSchoolAdmin",
+  SPED_LEAD: "roleSpedLead",
+  TEACHER: "roleTeacher",
+  THERAPIST: "roleTherapist",
+  CAREGIVER: "roleCaregiver",
+  NONPROFIT_ADMIN: "roleNonprofitAdmin",
+  FOUNDATION_ADMIN: "roleFoundationAdmin",
 };
 
 /**
@@ -43,103 +44,108 @@ export function WelcomeAcceptForm({
   schoolName: string | null;
 }) {
   const t = useTranslations("team.accept");
+  const welcome = useTranslations("mobile.pages.welcomeAccept");
+  const auth = useTranslations("auth.access");
   const [state, formAction, pending] = useActionState(acceptInviteWithPassword, {});
-  const roleLabel = ROLE_LABEL[role.toUpperCase()] ?? role.toLowerCase();
+  const roleKey = ROLE_LABEL[role.toUpperCase()];
+  const roleLabel = roleKey ? welcome(roleKey) : role.toLowerCase();
+  const [password, setPassword] = React.useState("");
+  const [confirmation, setConfirmation] = React.useState("");
   const where = schoolName || orgName;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
-      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
-        <AivoLogo className="h-[30px] w-auto" />
+    <div className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
-          <Lock className="size-4" aria-hidden /> Secure invitation
+          <Lock className="size-4" aria-hidden /> {t("secure")}
         </span>
       </header>
 
-      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9">
-          <h1 className="text-start font-heading text-3xl font-bold text-ink">
-            {isGuardian ? t("guardianWelcomeTitle") : "Set up your account"}
+      <main className="aivo-access-content">
+        <div data-testid="invite-preview" className="aivo-access-card w-full [overflow-wrap:anywhere]">
+          <h1 className="aivo-access-heading text-center">
+            {isGuardian ? t("guardianWelcomeTitle") : welcome("titleStaff")}
           </h1>
-          <p className="mx-auto mt-2 max-w-sm text-center text-base leading-relaxed text-muted">
-            {isGuardian ? (
-              <>
-                You&apos;ve been invited to set up your child&apos;s learning on Aivo
-                {where ? <> by <span className="font-extrabold text-ink">{where}</span></> : null}. Create your
-                password, then we&apos;ll walk you through a short assessment and your child&apos;s first
-                activities.
-              </>
-            ) : (
-              <>
-                You&apos;re joining{where ? <> <span className="font-extrabold text-ink">{where}</span></> : null} as
-                a <span className="font-extrabold text-ink">{roleLabel}</span>. Choose a password to finish
-                setting up your account.
-              </>
-            )}
+          <p className="aivo-access-lede mt-2 text-center">
+            {isGuardian
+              ? where ? welcome("guardianSubWhere", { where }) : welcome("guardianSub")
+              : where ? welcome("staffSubWhere", { where, role: roleLabel }) : welcome("staffSub", { role: roleLabel })}
           </p>
-
-          <div className="mt-4 rounded-lg bg-primary/5 px-3.5 py-3 text-center text-sm text-muted">
-            Signing in as <span className="font-extrabold text-ink">{email}</span>
-            {name ? <> · {name}</> : null}
+          <div className="mt-4 rounded-input bg-primary/5 px-4 py-3 text-center">
+            {welcome("signingInAs")} <bdi dir="ltr" className="font-bold">{email}</bdi>
+            {name ? <> · <bdi>{name}</bdi></> : null}
           </div>
 
-          <form action={formAction} className="mt-5 space-y-3.5">
+          <form action={formAction} className="mt-5 space-y-4" aria-busy={pending}>
             <input type="hidden" name="token" value={token} />
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-extrabold text-ink">
-                Create a password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                className="w-full rounded-lg border border-default bg-card px-3.5 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              />
-            </div>
-            <div>
-              <label htmlFor="confirm" className="mb-1.5 block text-sm font-extrabold text-ink">
-                Confirm password
-              </label>
-              <input
-                id="confirm"
-                name="confirm"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                className="w-full rounded-lg border border-default bg-card px-3.5 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              />
-            </div>
-
             {state?.error ? (
-              <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-journey-status-failure-fg">
+              <p id="invite-password-error" role="alert" className="aivo-access-alert">
                 {state.error}
               </p>
             ) : null}
+            <div>
+              <label htmlFor="password" className="mb-1.5 block font-extrabold text-ink">
+                {welcome("createPassword")}
+              </label>
+              <PasswordInput
+                id="password"
+                name="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                showLabel={auth("showPassword")}
+                hideLabel={auth("hidePassword")}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                aria-describedby={state?.error ? "invite-password-hint invite-password-error" : "invite-password-hint"}
+                containerClassName="aivo-access-field"
+                className="min-w-0"
+              />
+              <p className="mt-1.5 text-sm text-muted" id="invite-password-hint">
+                {welcome("minChars", { min: 8 })}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="confirm" className="mb-1.5 block font-extrabold text-ink">
+                {welcome("confirmPassword")}
+              </label>
+              <PasswordInput
+                id="confirm"
+                name="confirm"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                showLabel={auth("showPassword")}
+                hideLabel={auth("hidePassword")}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                aria-describedby={state?.error ? "invite-password-error" : undefined}
+                containerClassName="aivo-access-field"
+                className="min-w-0"
+              />
+            </div>
 
             <button
               data-testid="invite-accept-cta"
               type="submit"
               disabled={pending}
-              className="mt-1 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="aivo-access-primary w-full px-4 py-3 disabled:opacity-60"
             >
-              {pending ? "Setting up…" : isGuardian ? "Create account & start" : "Create account"}
+              {welcome(pending ? "settingUp" : isGuardian ? "createAndStart" : "createAccount")}
             </button>
             <Link
               href="/"
               data-testid="invite-decline"
-              className="block pt-1 text-center text-sm font-extrabold text-muted"
+              className="aivo-access-back flex min-h-11 items-center justify-center font-extrabold text-muted"
             >
-              Go back
+              {t("goBack")}
             </Link>
           </form>
 
-          <p className="mt-3 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-faint">
+          <p className="mt-3 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted">
             <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            Invitations are single-use and expire automatically.
+            {t("singleUseNote")}
           </p>
         </div>
       </main>
