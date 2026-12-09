@@ -33,6 +33,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { LearnerEntrySupports } from "./LearnerEntrySupports";
+import { matchPinSelection, rememberPinSelection, takePinSelection } from "./learnerPinHandoff";
 import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bird, Cat, Check, Cloud, Delete, Dog, Fish, Flower2, Moon, Plus, Rabbit, Snail, Star, Sun, Turtle, Volume2 } from "lucide-react";
@@ -109,6 +111,36 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
   React.useEffect(() => { if (accessV2) titleRef.current?.focus(); }, [accessV2,showPin]);
   React.useEffect(() => { if (findExisting) learnerIdRef.current?.focus(); }, [findExisting]);
   const [pin, setPin] = React.useState("");
+  const [revealed, setRevealed] = React.useState(false);
+  const [handoff, setHandoff] = React.useState(false);
+  const [handoffError, setHandoffError] = React.useState(false);
+  const [preparing, setPreparing] = React.useState(false);
+  const returning = React.useRef<Promise<LearnerProfileSummary | null> | null>(null);
+  React.useEffect(() => {
+    if (!accessV2 || showPin || !profiles.length) return;
+    if (!returning.current) {
+      const hint = takePinSelection("return");
+      if (!hint) return;
+      returning.current = matchPinSelection(hint, profiles).catch(() => null);
+    }
+    let active = true;
+    void returning.current.then((match) => {
+      if (!active) return;
+      returning.current = null;
+      if (match && profiles.some((row) => row.id === match.id)) {
+        setProfile(match.id);
+        setShowPin(true);
+      }
+    });
+    return () => { active = false; };
+  }, [accessV2, profiles, showPin]);
+  React.useEffect(() => {
+    if (!accessV2) return;
+    const mask = () => setRevealed(false);
+    window.addEventListener("blur", mask);
+    return () => window.removeEventListener("blur", mask);
+  }, [accessV2]);
+  React.useEffect(() => { setRevealed(false); }, [profile, showPin, findExisting]);
   const [err, setErr] = React.useState<SignInFailure | null>(null);
   const [hint, setHint] = React.useState<string | null>(null);
   const [attempts, setAttempts] = React.useState(0);
@@ -192,7 +224,30 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
     trackLearnerEvent("pin_help_requested", { attempt: Math.min(attempts, 100) });
   };
 
+  const startReset = () => {
+    if (!showPin || !profile || findExisting || pending) return;
+    askForHelp();
+    setRevealed(false);
+    setPin("");
+    setHandoffError(false);
+    setHandoff(true);
+  };
+
+  const verifyAdult = async () => {
+    if (preparing) return;
+    setPreparing(true);
+    if (await rememberPinSelection(profile)) {
+      // Only a fixed return destination is passed through the existing auth
+      // flow. Its normal context chooser, step-up and redirects stay in force.
+      window.location.assign("/signin?adult=1&returnTo=%2Fparent%2Fhome%3FpinReset%3D1");
+      return;
+    }
+    setPreparing(false);
+    setHandoffError(true);
+  };
+
   const submit = (fd: FormData) => {
+    setRevealed(false);
     setErr(null);
     // Nothing here is disabled into a dead end for a switch user, so an
     // incomplete entry is answered on the client with a plain instruction
@@ -231,22 +286,43 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
   // ever counts back down: help that appears and then vanishes is worse than
   // help that was never offered.
   const showHelp = attempts >= HELP_AFTER_ATTEMPTS || pausedSeen;
+  const chosen = profiles.find((item) => item.id === profile);
+  React.useEffect(() => {
+    if (accessV2) titleRef.current?.focus();
+  }, [accessV2, handoff]);
+
+  if (handoff) return (
+    <LearnerEntrySupports>
+      <section className="space-y-4 text-center">
+        <h1 tabIndex={-1} ref={titleRef} className="aivo-access-heading text-2xl font-bold">{access("pinGive")}</h1>
+        <p>{access("pinAdultCheck")}</p>
+        {handoffError && <p className="aivo-access-alert" role="alert">{access("service")}</p>}
+        <button type="button" disabled={preparing} onClick={() => void verifyAdult()} className="aivo-access-primary min-h-16 w-full rounded-input bg-action font-bold text-action-fg">
+          {preparing ? access("pinChecking") : access("pinAdult")}
+        </button>
+        <button type="button" disabled={preparing} onClick={() => setHandoff(false)} className="aivo-access-secondary min-h-16 w-full font-bold text-primary">{access("pinCancel")}</button>
+      </section>
+    </LearnerEntrySupports>
+  );
 
   return (
-    <>
-      <h1 ref={titleRef} tabIndex={accessV2 ? -1 : undefined} id={headingId} className="text-center font-heading text-3xl font-bold text-ink">
+    <LearnerEntrySupports enabled={accessV2}>
+      {accessV2 && showPin && !findExisting && chosen && (
+        <p className="mb-2 text-center text-lg font-bold text-primary"><bdi>{chosen.name}</bdi></p>
+      )}
+      <h1 ref={titleRef} tabIndex={accessV2 ? -1 : undefined} id={headingId} className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {accessV2 ? (showPin ? t("enterPin") : access("who")) : t("title")}
       </h1>
-      <p className="mt-1.5 text-center text-base text-muted">{findExisting ? access("pinHint") : !profiles.length ? t("sharedDeviceHint") : accessV2 && showPin ? access("pinHint") : t("subtitle")}</p>
+      <p className="aivo-access-lede mt-1.5 text-center text-base text-muted">{findExisting ? access("pinHint") : !profiles.length ? t("sharedDeviceHint") : accessV2 && showPin ? access("pinHint") : accessV2 ? access("pinPick") : t("subtitle")}</p>
 
-      {accessV2 && canSpeak && <div className="text-center"><button type="button" className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center font-bold text-primary" aria-label={access("listen")} onClick={speakInstructions}><Volume2 aria-hidden /></button></div>}
+      {accessV2 && canSpeak && <div className="text-center"><button type="button" className="inline-flex min-h-16 min-w-16 items-center justify-center font-bold text-primary" aria-label={access("listen")} onClick={speakInstructions}><Volume2 aria-hidden /></button></div>}
       {!findExisting && (!accessV2 || !showPin) && <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
         {profiles.length > 0 && (
           <div
             role="radiogroup"
             aria-labelledby={headingId}
             onKeyDown={onPickerKeyDown}
-            className="flex flex-wrap items-start justify-center gap-3"
+            className={accessV2 ? "grid w-full grid-cols-2 gap-3" : "flex flex-wrap items-start justify-center gap-3"}
           >
             {profiles.map((u, i) => {
               const on = profile === u.id;
@@ -264,7 +340,8 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
                   tabIndex={i === checkedIndex ? 0 : -1}
                   onClick={() => pickProfile(u.id)}
                   className={cn(
-                    "relative flex w-[92px] flex-col items-center gap-2 rounded-lg p-2.5",
+                    "relative flex flex-col items-center gap-2 rounded-lg p-2.5",
+                    accessV2 ? "aivo-access-choice min-w-0 border border-default" : "w-[92px]",
                     "transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
                     FOCUS_RING,
                     on ? "bg-primary/5" : "hover:bg-surface",
@@ -294,12 +371,12 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
                       </span>
                     )}
                     {on && (
-                      <span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-white bg-primary">
+                      <span className="absolute -end-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-white bg-primary">
                         <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden />
                       </span>
                     )}
                   </span>
-                  <span className={cn("text-xs font-extrabold", on ? "text-primary" : "text-slate-700")}>
+                  <span className={cn(accessV2 ? "max-w-full break-words text-lg font-extrabold" : "text-xs font-extrabold", on ? "text-primary" : "text-slate-700")}>
                     {u.name}
                   </span>
                 </button>
@@ -332,12 +409,23 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
             <label htmlFor="existing-learner-id" className="block font-semibold text-ink">{t("learnerIdLabel")}</label>
             <input ref={learnerIdRef} id="existing-learner-id" name="learnerId" value={learnerId} maxLength={128} autoComplete="off"
               autoCapitalize="none" spellCheck={false} aria-describedby="existing-learner-id-hint"
-              className={cn("mt-1 min-h-[48px] w-full rounded-lg border border-default px-3", FOCUS_RING)}
+              className={cn("mt-1 min-h-16 w-full rounded-lg border border-default px-3", FOCUS_RING)}
               onChange={(event) => { setLearnerId(event.target.value); setPin(""); setErr(null); setHint(null); }} />
             <p id="existing-learner-id-hint" className="mt-1 text-sm text-muted">{t("learnerIdHint")}</p>
           </div>
         ) : <input type="hidden" name="learnerId" value={profile} />}
-        <input type="hidden" name="pin" value={pin} />
+        {accessV2 ? (
+          <div className="mb-4 flex w-full max-w-[300px] gap-2">
+            <input type={revealed ? "text" : "password"} name="pin" inputMode="numeric" autoComplete="off"
+              maxLength={maxDigits} value={pin} dir="ltr" aria-label={t("enterPin")}
+              className="aivo-access-field min-h-16 min-w-0 flex-1 rounded-input border border-default text-center text-2xl tracking-widest"
+              onChange={(event) => { setHint(null); setPin(event.target.value.replace(/\D/g, "").slice(0, maxDigits)); }} />
+            <button type="button" className="aivo-access-secondary min-h-16 min-w-16 text-primary" onClick={() => setRevealed(!revealed)}>
+              {revealed ? access("pinHide") : access("pinShow")}
+            </button>
+          </div>
+        ) : <input type="hidden" name="pin" value={pin} />}
+        {!accessV2 && <>
         <p className="mb-3 font-heading text-base font-semibold text-slate-700">{t("enterPin")}</p>
         <div className="mb-4 flex items-center gap-3" aria-hidden>
           {Array.from({ length: maxDigits }, (_, i) => (
@@ -351,6 +439,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
             />
           ))}
         </div>
+        </>}
         {/* The dots are decorative, so the count is spoken instead. */}
         <p className="sr-only" role="status">
           {accessV2 || findExisting ? access("pinProgress", { count: pin.length }) : t("pinProgress", { count: pin.length, total: PIN_LENGTH })}
@@ -360,7 +449,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
             to lose the announcement entirely. */}
         <div role="alert">
           {err && (
-            <p className="mb-3 text-center text-sm font-bold text-red-600">{t(FAILURE_KEY[err])}</p>
+            <p className="aivo-access-alert mb-3 text-center font-bold text-ink">{t(FAILURE_KEY[err])}</p>
           )}
         </div>
         <div role="status">
@@ -369,7 +458,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
           )}
         </div>
 
-        <div role="group" aria-label={t("padLabel")} className="grid w-full max-w-[280px] grid-cols-3 gap-2.5">
+        <div role="group" aria-label={t("padLabel")} dir="ltr" className="grid w-full max-w-[280px] grid-cols-3 gap-2.5">
           {KEYS.map((k) => (
             <button
               key={k}
@@ -422,7 +511,7 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
           fullWidth
           disabled={pending}
           loading={pending}
-          className="mt-5 max-w-[430px]"
+          className="aivo-access-primary mt-5 min-h-16 max-w-[430px]"
           leftIcon={<Check className="size-5" aria-hidden />}
         >
           {accessV2 ? access("done") : t("signin")}
@@ -430,16 +519,16 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
       </form>}
 
       {findExisting && <button type="button" onClick={() => toggleExisting(false)}
-        className={cn("mx-auto mt-3 block min-h-[48px] font-bold text-primary", FOCUS_RING)}>{t("existingPinCancel")}</button>}
+        className={cn("mx-auto mt-3 block min-h-16 font-bold text-primary", FOCUS_RING)}>{t("existingPinCancel")}</button>}
 
       {accessV2 && <nav className="mt-3 flex flex-wrap items-center justify-center gap-4">
-        {showPin && !findExisting && <button type="button" className="inline-flex min-h-[48px] items-center font-bold text-primary" onClick={() => {setPin("");setShowPin(false);setErr(null);setHint(null);}}>{access("who")}</button>}
-        <Link className="inline-flex min-h-[48px] items-center font-bold text-primary" href="/signin?adult=1">{access("adult")}</Link>
-        {profiles.length > 0 && <Link className="inline-flex min-h-[48px] items-center font-bold text-primary" href="/signin?adult=1&returnTo=/parent/home" onClick={askForHelp}>{access("forgotPin")}</Link>}
+        {showPin && !findExisting && <button type="button" className="inline-flex min-h-16 items-center font-bold text-primary" onClick={() => {setPin("");setShowPin(false);setErr(null);setHint(null);}}>{access("who")}</button>}
+        <Link className="inline-flex min-h-16 items-center font-bold text-primary" href="/signin?adult=1">{access("adult")}</Link>
+        {showPin && chosen && !findExisting && <button className="inline-flex min-h-16 items-center font-bold text-primary" type="button" onClick={startReset}>{access("forgotPin")}</button>}
       </nav>}
-      <p className="mx-auto mt-4 max-w-[430px] text-center text-sm font-bold text-muted">
+      {!accessV2 && <p className="mx-auto mt-4 max-w-[430px] text-center text-sm font-bold text-muted">
         <span aria-hidden>🙋</span> {t("helpLine")}
-      </p>
+      </p>}
 
       {/* Present from the first render so the offer is announced when it
           arrives, rather than appearing silently for a screen-reader user. */}
@@ -451,20 +540,22 @@ export function LearnerProfileForm({ profiles = [], accessV2 = false }: { profil
           >
             <h2 className="font-heading text-base font-bold text-ink">{t("help.title")}</h2>
             <p className="mt-1 text-sm font-semibold text-muted-strong">{t("help.body")}</p>
-            <Link
+            {accessV2 && showPin && chosen && !findExisting ? (
+              <button className="min-h-16 font-bold text-primary" type="button" onClick={startReset}>{t("help.cta")}</button>
+            ) : <Link
               href="/signin"
               onClick={askForHelp}
               className={cn(
-                "mt-3 inline-flex min-h-[44px] items-center justify-center rounded-pill px-5 text-sm font-extrabold text-primary hover:underline",
+                "mt-3 inline-flex min-h-16 items-center justify-center rounded-pill px-5 text-sm font-extrabold text-primary hover:underline",
                 FOCUS_RING,
               )}
             >
               {t("help.cta")}
-            </Link>
+            </Link>}
           </div>
         )}
       </div>
-    </>
+    </LearnerEntrySupports>
   );
 }
 
@@ -549,14 +640,14 @@ function SchoolBadgeSignInToggle() {
         placeholder={t("schoolBadgePlaceholder")}
         aria-label={t("schoolBadgeLabel")}
         className={cn(
-          "min-h-[44px] w-full rounded-md border border-default bg-card px-3 text-sm text-ink",
+          "min-h-16 w-full rounded-md border border-default bg-card px-3 text-sm text-ink",
           FOCUS_RING,
         )}
       />
       {canReadPhoto && <label className="text-sm font-bold">
         {t("scanBadge")}
         <input type="file" accept="image/*" capture="environment" disabled={pending}
-          className={cn("mt-1 block min-h-[44px] w-full", FOCUS_RING)}
+          className={cn("mt-1 block min-h-16 w-full", FOCUS_RING)}
           onChange={async (event) => {
             const image = event.target.files?.[0];
             event.target.value = "";
@@ -575,7 +666,7 @@ function SchoolBadgeSignInToggle() {
       </label>}
       <div role="alert">
         {badgeErr && (
-          <p className="text-xs font-bold text-red-600">
+          <p className="aivo-access-alert font-bold text-ink">
             {t(badgeErr === "unreadable" ? "unreadableBadge" : badgeErr === "unavailable" ? "schoolBadgeUnavailable" : "schoolBadgeInvalid")}
           </p>
         )}
@@ -588,7 +679,7 @@ function SchoolBadgeSignInToggle() {
             setBadgeCode("");
             setBadgeErr(null);
           }}
-          className={cn("min-h-[44px] rounded-pill px-4 text-xs font-bold text-muted hover:text-ink", FOCUS_RING)}
+          className={cn("min-h-16 rounded-pill px-4 text-xs font-bold text-muted hover:text-ink", FOCUS_RING)}
         >
           {t("schoolBadgeCancel")}
         </button>

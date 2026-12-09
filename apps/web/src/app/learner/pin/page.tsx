@@ -40,12 +40,12 @@ export default async function LearnerPinPage() {
   }));
 
   return (
-    <main className={`${styles.page} min-h-screen px-4 py-10 sm:py-16`}>
+    <main className={`aivo-access aivo-access-learner ${styles.page} min-h-screen px-4 py-10 sm:py-16`}>
       <div className="mx-auto w-full max-w-[520px]">
         <div className="mb-5 flex justify-center">
           <AivoLogo className="h-[46px] w-auto" />
         </div>
-        <div className="w-full rounded-panel border border-subtle bg-card p-5 sm:p-8">
+        <div className="aivo-access-card w-full rounded-panel border border-subtle bg-card p-5 sm:p-8">
           <LearnerProfileForm profiles={profiles} />
         </div>
       </div>

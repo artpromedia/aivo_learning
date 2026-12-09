@@ -217,3 +217,18 @@
   transition: none;
 }
 .aivo-access-learner[data-calm="true"] img[src$="/cloud-coach.png"] { display: none; }
+:root[data-aivo-app][data-workspace-theme="warm"] .aivo-access-learner .aivo-control {
+  min-block-size: var(--access-learner-target);
+  min-inline-size: var(--access-learner-target);
+}
+.aivo-access-learner div:has(> [data-testid="existing-learner-pin-toggle"]) {
+  inline-size: 100%;
+  align-items: stretch;
+}
+.aivo-access-learner div:has(> [data-testid="existing-learner-pin-toggle"]) > :is(a, button) {
+  flex: 1 1 8.5rem;
+  align-self: stretch;
+  inline-size: auto;
+  text-align: center;
+  line-height: 1.35;
+}
