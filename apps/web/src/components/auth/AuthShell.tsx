@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/** Two-column auth layout: form card (left) + mascot aside (right). */
+/** The legacy entry forms share the same narrow, single-task layout. */
 export function AuthShell({
   children,
   aside,
@@ -16,14 +16,14 @@ export function AuthShell({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1040px] flex-col items-center gap-9 lg:flex-row",
+        "aivo-access aivo-access-grid",
         className,
       )}
     >
-      <div className="w-full max-w-[520px] rounded-lg border border-white bg-card p-8 shadow-auth sm:p-10">
+      <div className="aivo-access-card w-full">
         {children}
       </div>
-      {aside && <aside className="hidden flex-1 lg:block">{aside}</aside>}
+      {aside && <aside className="aivo-access-trust">{aside}</aside>}
     </div>
   );
 }

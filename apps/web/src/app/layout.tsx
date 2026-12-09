@@ -22,6 +22,7 @@ import { metadataRobotsForDeployEnv } from "@/lib/robots-policy";
 import "@aivo/design-tokens/tokens.css";
 import "./globals.css";
 import "@aivo/design-tokens/approved-frontend.css";
+import "./account-access.css";
 
 /**
  * Typography per the design-system decision record (03): Fredoka is the display

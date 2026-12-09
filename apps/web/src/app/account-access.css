@@ -1,0 +1,207 @@
+/* Only the customer access surface opts in. Never theme the platform sign-in. */
+.aivo-access {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-body-adult);
+  color: var(--ink);
+  line-height: 1.5;
+  --font-body: var(--font-body-adult);
+  --font-heading: var(--font-body-adult);
+  --radius-input: var(--access-field-radius);
+  --radius-action: var(--access-button-radius);
+  --radius-card: var(--access-card-radius);
+  --access-target: var(--access-adult-target);
+}
+
+:root:not([data-contrast="high"]):not([data-sensory="focus"]) .aivo-access {
+  --canvas: var(--access-page);
+  --ink: var(--access-ink);
+  --ink-rgb: var(--access-ink-rgb);
+  --fg-1: var(--access-ink);
+  --fg-2: var(--access-ink);
+  --fg-3: var(--access-muted);
+  --fg-3-rgb: var(--access-muted-rgb);
+  --fg-4: var(--access-muted);
+  --card: var(--access-surface);
+  --action-bg: var(--access-accent);
+  --action-bg-rgb: var(--access-accent-rgb);
+  --grad-primary-from: var(--access-accent);
+  --grad-primary-to: var(--access-accent);
+  --aivo-primary: var(--access-accent);
+  --aivo-primary-rgb: var(--access-accent-rgb);
+  --aivo-surface: var(--access-tint);
+  --focus-ring-color: var(--access-focus);
+}
+.aivo-access-stage {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  background: var(--canvas);
+}
+.aivo-access-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.875rem clamp(1rem, 5.5vw, 5.625rem);
+  gap: 0.75rem;
+  background: var(--card);
+  border-block-end: 1px solid var(--access-line);
+}
+.aivo-access-header > img { inline-size: clamp(5.125rem, 24vw, 7.25rem); }
+.aivo-access-header > div { min-inline-size: 0; max-inline-size: 100%; }
+.aivo-access-content {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.375rem, 4vw, 2rem) clamp(0.875rem, 4vw, 1.25rem);
+}
+.aivo-access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-inline: auto;
+  inline-size: min(100%, var(--access-card-width));
+}
+.aivo-access-card {
+  min-inline-size: 0;
+  max-inline-size: var(--access-card-width);
+  border-radius: var(--access-card-radius);
+  border: 1px solid var(--access-line);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: var(--card);
+  box-shadow: var(--access-shadow);
+}
+.aivo-access-stage .aivo-access-brand,
+.aivo-access-stage .aivo-access-card > div:has(> img[src^="/assets/aivo-logo-"]:only-child) {
+  display: none;
+}
+.aivo-access .aivo-access-trust > div > :not(:has(a)),
+.aivo-access .aivo-access-trust svg { display: none; }
+.aivo-access .aivo-access-trust > div > div:has(a) {
+  justify-content: center;
+  margin: 0;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.aivo-access .aivo-access-trust a {
+  display: inline-flex;
+  align-items: center;
+  text-align: center;
+  color: var(--fg-3);
+  min-block-size: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.aivo-access :where(button, a, input, select, textarea) {
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+}
+.aivo-access :where(input, select, textarea) { min-inline-size: 0; }
+.aivo-access :where(button, select, [role="button"]) { min-block-size: 44px; min-inline-size: 44px; }
+.aivo-access :where(input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+  min-block-size: var(--access-target);
+}
+.aivo-access :is(h1, .aivo-access-heading) {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.aivo-access .aivo-access-heading { font-size: clamp(1.5rem, 4vw, 2rem); }
+.aivo-access .aivo-access-lede { color: var(--fg-3); line-height: 1.5; }
+.aivo-access .aivo-access-field,
+.aivo-access-code input {
+  min-block-size: var(--access-target);
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--fg-3);
+  background: var(--card);
+  color: var(--ink);
+  max-inline-size: 100%;
+}
+.aivo-access-code { display: grid; gap: 0.5rem; min-inline-size: 0; }
+.aivo-access-code label { font-size: 0.9375rem; font-weight: 750; }
+.aivo-access-code input {
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0.625rem;
+  text-align: center;
+  font-size: 1.375rem;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.aivo-access-code input[aria-invalid="true"] { border-width: 2px; }
+.aivo-access :is(.aivo-access-primary, .aivo-access-secondary, .aivo-access-choice, .aivo-access-back) {
+  min-block-size: var(--access-target);
+  border-radius: var(--access-button-radius);
+  white-space: normal;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.aivo-access .aivo-access-primary {
+  color: var(--action-fg);
+  background: var(--action-bg);
+  border-color: var(--action-bg);
+}
+.aivo-access .aivo-access-primary:enabled:hover { background: var(--action-hover); }
+.aivo-access .aivo-access-secondary {
+  color: var(--aivo-primary);
+  background: var(--card);
+  border: 1.5px solid var(--aivo-primary);
+}
+.aivo-access .aivo-access-choice {
+  text-align: start;
+  border: 1.5px solid var(--border-default);
+  background: var(--card);
+}
+.aivo-access :is(.aivo-access-choice, .aivo-access-secondary):hover {
+  border-color: var(--aivo-primary);
+  background: var(--aivo-surface);
+}
+.aivo-access :is(.aivo-access-status, .aivo-access-alert) {
+  display: flex;
+  align-items: start;
+  gap: 0.625rem;
+  border-radius: var(--radius-input);
+  padding: 0.875rem;
+  text-align: start;
+  line-height: 1.5;
+}
+.aivo-access .aivo-access-status { background: var(--aivo-surface); color: var(--ink); }
+.aivo-access .aivo-access-alert { border-inline-start: 4px solid currentColor; }
+.aivo-access-learner, .aivo-access-learner .aivo-access { --access-target: var(--access-learner-target); }
+.aivo-access-learner :is(.aivo-access-card, .aivo-access-grid) { max-inline-size: 42rem; inline-size: 100%; }
+.aivo-access-learner :is(button, select, [role="button"], [role="radio"], a) {
+  min-block-size: var(--access-learner-target);
+  min-inline-size: var(--access-learner-target);
+}
+.aivo-access-learner a { display: inline-flex; align-items: center; }
+.aivo-access :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible,
+.aivo-access-code input:focus-visible {
+  outline: 4px solid var(--focus-ring-color, var(--access-focus));
+  outline-offset: 3px;
+  scroll-margin-block: 1rem;
+}
+@media (max-width: 359px) {
+  .aivo-access-header, .aivo-access-content { padding: 0.75rem 0.5rem; }
+  .aivo-access-card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aivo-access *, .aivo-access *::before, .aivo-access *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-sensory="focus"] .aivo-access-card { box-shadow: none; }
+@media (forced-colors: active) {
+  .aivo-access-card, .aivo-access-code input { border: 2px solid CanvasText; }
+  .aivo-access :focus-visible { outline-color: Highlight; }
+}

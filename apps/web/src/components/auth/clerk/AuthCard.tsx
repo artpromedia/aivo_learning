@@ -1,10 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 
-/**
- * Auth card (design contract §4): 440px max, token radius (`rounded-card` →
- * --radius-3xl ≈ 28px), purple-tinted `shadow-auth`. Pure layout — no strings.
- */
+/** The shared width and focus rules also apply outside the auth route group. */
 export function AuthCard({
   children,
   className,
@@ -15,7 +12,7 @@ export function AuthCard({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[440px] rounded-card border border-white bg-card p-7 shadow-auth sm:p-9",
+        "aivo-access aivo-access-card mx-auto w-full",
         className,
       )}
     >

@@ -14,7 +14,7 @@ export function BrandHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex justify-center", className)}>
+    <div className={cn("aivo-access-brand mb-6 flex justify-center", className)}>
       <AivoLogo variant={variant} className="h-[58px] w-auto" />
     </div>
   );
