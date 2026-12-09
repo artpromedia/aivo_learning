@@ -101,6 +101,21 @@ function contains(text: string, value: string): boolean {
 }
 
 /**
+ * The card text with the disclosures D1 permits removed, so a learner name
+ * is looked for only in what is left. The fixture learner's last name is
+ * "E2E" and the fixture addresses start with "e2e.", so the permitted address
+ * alone read as a shown learner name (staging run 1284).
+ */
+function withoutPermitted(text: string, permitted: readonly string[]): string {
+  let rest = text.toLowerCase();
+  for (const value of permitted) {
+    const needle = value.trim().toLowerCase();
+    if (needle) rest = rest.split(needle).join("\n");
+  }
+  return rest;
+}
+
+/**
  * D1 for a LIVE card seen signed out: the role, the inviter and the invited
  * address are shown; no learner information is. Returns the violated
  * clauses by name, never the values (they are fixture PII).
@@ -111,7 +126,8 @@ export function liveCardDisclosureProblems(text: string, facts: DisclosureFacts)
   if (!contains(text, facts.inviter)) problems.push("the inviter is not shown");
   if (!contains(text, facts.address)) problems.push("the invited address is not shown");
   if (contains(text, facts.learnerId)) problems.push("the learner id is shown before sign-in");
-  if (facts.learnerNames.some((name) => contains(text, name))) problems.push("the learner name is shown before sign-in");
+  const rest = withoutPermitted(text, [facts.address, facts.inviter]);
+  if (facts.learnerNames.some((name) => contains(rest, name))) problems.push("the learner name is shown before sign-in");
   return problems;
 }
 

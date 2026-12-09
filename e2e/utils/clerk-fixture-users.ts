@@ -18,6 +18,11 @@
  * addresses (`e2e-clerk-boot-*`) are excluded: that journey must create its
  * Clerk user through the product's own family sign-up. `+clerk_test`
  * addresses exist only on a development instance and never receive mail.
+ * The one other address is the collaboration invitation's recipient,
+ * `<parent>+e2e-collab+clerk_test@<fixture domain>`, which the fixture
+ * controller seeds as an existing AIVO account (staging run 1284: without
+ * its Clerk account the verified acceptance stopped at Clerk's
+ * `form_identifier_not_found`).
  * Without CLERK_SECRET_KEY this is a no-op with a warning, as in
  * clerk-user-prune.ts; the sign-in driver then names Clerk's refusal itself.
  */
@@ -29,13 +34,24 @@ function fixtureEmailPattern(emailDomain: string): RegExp {
   return new RegExp(`^e2e-clerk-(?!boot-)[a-z0-9-]+\\+clerk_test@${domain}$`, "i");
 }
 
+/** The collaboration recipient the controller derives from the parent address (deriveEmail, `e2e-collab+clerk_test`). */
+function collabRecipientPattern(emailDomain: string): RegExp {
+  const domain = emailDomain.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^[a-z0-9._-]+\\+e2e-collab\\+clerk_test@${domain}$`, "i");
+}
+
+/** Whether ensureClerkFixtureUser may create a Clerk account for this address. */
+export function isClerkFixtureAccountAddress(email: string, emailDomain: string): boolean {
+  return fixtureEmailPattern(emailDomain).test(email) || collabRecipientPattern(emailDomain).test(email);
+}
+
 export type FixtureUserOutcome = "exists" | "created" | "not-a-fixture-address" | "no-secret-key";
 
 export async function ensureClerkFixtureUser(
   email: string,
   emailDomain = process.env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com",
 ): Promise<FixtureUserOutcome> {
-  if (!fixtureEmailPattern(emailDomain).test(email)) return "not-a-fixture-address";
+  if (!isClerkFixtureAccountAddress(email, emailDomain)) return "not-a-fixture-address";
   const secretKey = process.env.CLERK_SECRET_KEY;
   if (!secretKey) {
     console.warn(

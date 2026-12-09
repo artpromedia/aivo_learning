@@ -96,6 +96,21 @@ describe("D1 disclosure on the signed-out card", () => {
     assert.deepEqual(liveCardDisclosureProblems(live, facts), []);
   });
 
+  it("the staging fixture: a learner last name that is part of the permitted address is not a shown learner", () => {
+    const staging = {
+      address: "e2e.maestro.parent+e2e-collab+clerk_test@example.test",
+      inviter: "Maestro Parent",
+      role: "Caregiver",
+      learnerId: facts.learnerId,
+      learnerNames: ["Collab E2E", "E2E"],
+    };
+    const card = `You're invited\nCaregiver\nMaestro Parent\n${staging.address}\nSign in\nSet up sign-in`;
+    assert.deepEqual(liveCardDisclosureProblems(card, staging), []);
+    // The name anywhere outside the permitted address or inviter is still a leak.
+    assert.deepEqual(liveCardDisclosureProblems(`${card}\nfor Collab E2E`, staging), ["the learner name is shown before sign-in"]);
+    assert.deepEqual(liveCardDisclosureProblems(`${card}\nE2E`, staging), ["the learner name is shown before sign-in"]);
+  });
+
   it("names each missing or leaked clause, never its value", () => {
     const problems = liveCardDisclosureProblems(`You're invited\nfor E2E Collaboration (${facts.learnerId})`, facts);
     assert.deepEqual(problems, [
