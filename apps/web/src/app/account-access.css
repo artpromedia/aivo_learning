@@ -51,15 +51,13 @@
 }
 .aivo-access-header > img { inline-size: clamp(5.125rem, 24vw, 7.25rem); }
 .aivo-access-header > div { min-inline-size: 0; max-inline-size: 100%; }
-.aivo-access-content {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: center;
-  gap: 1rem;
-  padding: clamp(1.375rem, 4vw, 2rem) clamp(0.875rem, 4vw, 1.25rem);
+.aivo-access-stage > :not(.aivo-access-header) {
+  margin-block: auto;
+  padding-block: clamp(1.375rem, 4vw, 2rem);
+  max-inline-size: calc(100% - clamp(1.75rem, 8vw, 2.5rem));
+  align-self: center;
 }
+.aivo-access :is(button, a.aivo-control) { white-space: normal; }
 .aivo-access-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -190,7 +188,7 @@
   scroll-margin-block: 1rem;
 }
 @media (max-width: 359px) {
-  .aivo-access-header, .aivo-access-content { padding: 0.75rem 0.5rem; }
+  .aivo-access-header { padding: 0.75rem 0.5rem; }
   .aivo-access-card { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -205,3 +203,17 @@
   .aivo-access-card, .aivo-access-code input { border: 2px solid CanvasText; }
   .aivo-access :focus-visible { outline-color: Highlight; }
 }
+.aivo-access-content {
+  inline-size: 100%;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.aivo-access-learner[data-calm="true"] :is(.aivo-access-card, button),
+.aivo-access-card:has(.aivo-access-learner[data-calm="true"]) {
+  box-shadow: none;
+  animation: none;
+  transition: none;
+}
+.aivo-access-learner[data-calm="true"] img[src$="/cloud-coach.png"] { display: none; }

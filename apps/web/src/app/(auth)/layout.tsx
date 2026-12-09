@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <AivoLogo className="h-auto min-w-0" />
         <AuthLanguageControl />
       </header>
-      <div className="aivo-access-content">{children}</div>
+      {children}
       <AuthAppPrompt />
     </div>
   );

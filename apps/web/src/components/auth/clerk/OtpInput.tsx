@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-
 /** One visible input preserves autofill, selection and paste in either direction. */
 export function OtpInput({
   length = 6,
@@ -28,7 +27,11 @@ export function OtpInput({
   "data-testid"?: string;
 }) {
   const handleChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, "").slice(0, length);
+    const digits = raw.normalize("NFKC")
+      .replace(/[٠-٩۰-۹०-९]/g, (digit) => String(digit.charCodeAt(0) -
+        (digit >= "०" ? 2406 : digit >= "۰" ? 1776 : 1632)))
+      .replace(/\D/g, "")
+      .slice(0, length);
     onChange(digits);
     if (digits.length === length && digits !== value) onComplete?.(digits);
   };
