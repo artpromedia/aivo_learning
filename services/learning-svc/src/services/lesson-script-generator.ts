@@ -500,7 +500,7 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           targetStatus: c.curriculum.targetStatus,
           // A script generated with a competing graph topic cannot satisfy
           // an objective-anchored request, even under the same curriculum pins.
-          ...(usesContractTopic(cell) ? { topicSource: "contract-objective/1" } : {}),
+          ...(usesContractTopic(cell) ? { topicSource: "contract-objective/2" } : {}),
           bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
           // BX06: present only when the target carries a class-objective
           // binding, so pre-BX06 cells keep their exact grounding keys.
@@ -690,8 +690,13 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
  * against its own target skill, never against the class objective it merely
  * builds toward. Ids and standard codes are deliberately absent.
  */
-export function objectiveReferenceFor(cell: LeveledCell): { texts: Array<string | null>; locale: string } {
+export function objectiveReferenceFor(cell: LeveledCell): { boundObjective?: string | null; texts: Array<string | null>; locale: string } {
   const c = cell.instructionContract ?? null;
+  // The alignment gate accepts a match against ANY reference. A competing
+  // graph title could therefore admit a different concept before storage.
+  if (c && usesContractTopic(cell)) {
+    return { boundObjective: c.curriculum.objectiveText, texts: [c.curriculum.objectiveText], locale: cell.locale };
+  }
   return {
     texts: [
       c && c.curriculum.targetStatus === "validated" ? c.curriculum.objectiveText : null,

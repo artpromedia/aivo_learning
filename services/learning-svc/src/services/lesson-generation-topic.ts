@@ -1,3 +1,4 @@
+import { skillCodeMatchesSkill } from "@aivo/pedagogy";
 import type { LeveledCell } from "./lesson-script-generator.js";
 
 /**
@@ -9,7 +10,10 @@ export function usesContractTopic(cell: LeveledCell): boolean {
   const c = cell.instructionContract;
   if (!c || c.curriculum.targetStatus !== "validated" || !cell.skillCode) return false;
   const target = c.skills.targetSkill;
-  if (target?.id !== cell.skillCode || (c.curriculum.objectiveBinding && c.curriculum.objectiveBinding.state !== "bound")) return false;
+  // Use the same display-code and standard-code matching as conformance
+  // and servedObjectiveContextOf. A bridge-only contract still exits above.
+  if (!target || !skillCodeMatchesSkill(cell.skillCode, target)) return false;
+  if (c.curriculum.objectiveBinding && c.curriculum.objectiveBinding.state !== "bound") return false;
   const text = c.sequence.objectives.find((o) => o.kind === "target" && o.skillId === target.id)?.text.trim();
   return Boolean(text && text === c.curriculum.objectiveText?.trim() && (text !== cell.topic || text !== target.title));
 }

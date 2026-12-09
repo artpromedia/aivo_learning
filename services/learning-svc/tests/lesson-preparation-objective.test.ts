@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import { buildLessonInstructionContract, checkLessonConformance } from "@aivo/pedagogy";
 import {
   curriculumContextFor,
+  objectiveReferenceFor,
   scriptGroundingKey,
   resolveLeveledTemplate,
   type GeneratedScriptRow,
   type ScriptStore,
   type LeveledCell,
 } from "../src/services/lesson-script-generator.js";
+import { runObjectiveAlignmentGate } from "../src/services/objective-alignment-gate.js";
 import { generationTopicFor } from "../src/services/lesson-generation-topic.js";
 import { claimShellReserve, hasReadyShellReserve, shellReserveMatch } from "../src/services/lesson-reserve.js";
 import { stubLessonFor } from "./helpers/c9-stub-lesson.js";
@@ -76,6 +78,26 @@ test("Nova preparation refers to the same validated objective as review, with no
   assert.deepEqual(context.targetSkill, { id: skillCode, standardCode: "6.NS.A.1" });
   assert.equal(objectiveDriftOf("Divide two fractions.", served.objectiveText), false);
   assert.equal(objectiveDriftOf("Add two whole numbers.", served.objectiveText), true);
+});
+
+test("a standard code and graph ID both keep Nova on the validated objective before caching", () => {
+  for (const code of [skillCode, "6.NS.A.1"]) {
+    const cell = { ...nova(), skillCode: code };
+    const served = servedObjectiveContextOf(cell.instructionContract, cell)!;
+    assert.equal(served.objectiveText, goal);
+    assert.equal(generationTopicFor(cell), `the target objective quoted in Curriculum Grounding (skill ${code})`);
+    const reference = objectiveReferenceFor(cell);
+    assert.deepEqual(reference.texts, [goal]);
+    const check = (prompt: string) => runObjectiveAlignmentGate({
+      lesson: { steps: [{
+        id: "check", stage: "show", kind: "mcq", prompt, hints: [],
+        choices: [{ t: "2", correct: true }, { t: "3" }],
+      }] },
+      referenceTexts: reference.texts, locale: reference.locale, version: "test",
+    }).verdict;
+    assert.equal(check(graphTitle), "fail");
+    assert.equal(check(goal), "pass");
+  }
 });
 
 test("A validated target wins over a bridge alias in both conformance and review, regardless of sequence order", () => {
@@ -145,6 +167,28 @@ test("A generated Nova request and its cached replay keep the target, delivery b
       qualityScore: 1, qualityGatePassed: true, qualityGateLog: {}, serving: null,
     };
   };
+  // A high model quality score cannot authorize a competing graph topic.
+  for (const [exercises, objective] of [[goal, graphTitle], [graphTitle, goal]] as const) {
+    const wrong = await resolveLeveledTemplate(store, cell, log, async () => {
+      const lesson = stubLessonFor(cell, { pack: stubPackForTopic(exercises) });
+      lesson.objective = objective;
+      // The canned word problems use numbers alone. Name the competing
+      // concept on the scored prompts so the lexical gate can decide.
+      if (exercises === graphTitle) {
+        for (const step of lesson.steps) {
+          if (step.choices || step.items) step.prompt = `Use whole numbers. ${step.prompt}`;
+        }
+      }
+      return {
+        content: JSON.stringify(lesson), model: "fixture", promptTokens: 0, completionTokens: 0,
+        qualityScore: 1, qualityGatePassed: true, qualityGateLog: {}, serving: null,
+      };
+    });
+    assert.equal(wrong.outcome, "failed", JSON.stringify({ exercises, objective }));
+    assert.equal(wrong.reason, "grounding_gate_failed");
+    assert.match(wrong.detail ?? "", /objective/i);
+    assert.equal(row, null);
+  }
   for (const cacheHit of [false, true]) {
     const result = await resolveLeveledTemplate(store, cell, log, generate);
     assert.equal(result.outcome, "generated", JSON.stringify(result.outcome === "failed" && result));
