@@ -30,7 +30,7 @@ function ParentAccessFrame({ shell, children }: { shell: React.ReactNode; childr
   const query = useSearchParams();
   // ParentLayout still verifies the role. Keep the usual navigation, active
   // learner, and dashboard out of the device handoff until it has ended.
-  if (path === "/parent/home" && query?.get("pinReset") === "1") {
+  if (path?.replace(/\/$/, "").endsWith("/parent/home") && query?.get("pinReset") === "1") {
     return <main id="main" className="aivo-access aivo-access-stage justify-center p-4">{children}</main>;
   }
 
