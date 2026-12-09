@@ -8,13 +8,5 @@ export async function loadCatalog(locale: Locale): Promise<AbstractIntlMessages>
     import(`../../messages/access/${locale}.json`),
   ]);
   const messages = base.default as AbstractIntlMessages;
-  // Auth-only pages receive a limited catalog. Preserve the same translated
-  // labels without sending the onboarding, caregiver or parent sections.
-  const authAccess = {
-    ...access.default,
-    pinChild: base.default.onboarding.yourChild,
-    invitedBy: base.default.caregiver.access.invitedBy,
-    invitationRole: base.default.parent.settings.account.profile.role,
-  };
-  return { ...messages, auth: { ...(messages.auth as AbstractIntlMessages), access: authAccess } };
+  return { ...messages, auth: { ...(messages.auth as AbstractIntlMessages), access: access.default } };
 }

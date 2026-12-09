@@ -55,7 +55,9 @@ export default async function ParentHomePage({ searchParams }: { searchParams?: 
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
       <ContextRestoredNote adultUserId={session.userId} />
-      <AdultWorkspaceEntry route={{ screen: "AC1" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
+      <AdultWorkspaceEntry route={{ screen: "AC1" }} prominent={flags.adultExperienceV2}>
+        {tWorkspace("chooseLearner")}
+      </AdultWorkspaceEntry>
       <PreparationInvites />
       <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
     </>

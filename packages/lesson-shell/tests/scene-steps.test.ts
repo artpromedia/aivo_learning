@@ -56,10 +56,11 @@ describe("sceneToStep", () => {
       answer: { sceneResponse: { placements: [1, 0, 1, 0] } },
       priorAttempts: 0, hintsUsed: 0,
     });
-    // Gentle scoring still routes through the ladder: first wrong retries
-    // without marking; nothing red, nothing punitive.
-    expect(wrong.result).toBe("incorrect");
-    expect(wrong.masteryDelta).toBe(0);
+    expect(wrong).toMatchObject({
+      result: "accepted", advance: true, masteryDelta: 0, starsDelta: 0,
+      revealHint: null, revealAnotherWay: null,
+      responseInterpretation: { version: "gentle-attempt/v1", status: "unscored", reason: "tried" },
+    });
     expect(wrong.feedback).not.toMatch(/wrong|fail/i);
   });
 

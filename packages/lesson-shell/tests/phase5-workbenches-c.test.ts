@@ -179,8 +179,15 @@ describe("order steps are winnable and not rubber stamps", () => {
           priorAttempts: 0,
           hintsUsed: 0,
         });
-        expect(wrong.result, `${template.id}/${step.id}: reversed order passed`).toBe("incorrect");
-        expect(wrong.advance).toBe(false);
+        if (shell.scoringMode === "gentle") {
+          expect(wrong).toMatchObject({
+            result: "accepted", advance: true, masteryDelta: 0, starsDelta: 0,
+            responseInterpretation: { status: "unscored", reason: "tried" },
+          });
+        } else {
+          expect(wrong.result, `${template.id}/${step.id}: reversed order passed`).toBe("incorrect");
+          expect(wrong.advance).toBe(false);
+        }
       }
     },
   );
