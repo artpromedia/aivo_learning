@@ -635,6 +635,8 @@ export interface FlagMeta {
   defaultValue: boolean;
 }
 
+const adultExperience = "adultExperienceV2" as const;
+
 export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
   learnerExperienceV2: {
     key: "learnerExperienceV2",
@@ -646,8 +648,8 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     defaultValue: false,
   },
   adultExperienceV2: {
-    key: "adultExperienceV2",
-    envVar: ENTERPRISE_FLAG_ENV_VARS.adultExperienceV2,
+    key: adultExperience,
+    envVar: ENTERPRISE_FLAG_ENV_VARS[adultExperience],
     label: "Adult experience v2",
     description: "Use the shared adult experience with the existing server access rules.",
     surface: "ux",
