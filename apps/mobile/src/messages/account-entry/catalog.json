@@ -85,7 +85,12 @@
     "entryHelp": "هل تحتاج إلى مساعدة في استعادة الوصول؟",
     "or": "أو",
     "manageSecurity": "إدارة طرق تسجيل الدخول في المتصفح",
-    "pinLockedUntil": "اطلب المساعدة من شخص بالغ. حاول مجددًا بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}."
+    "pinLockedUntil": "اطلب المساعدة من شخص بالغ. حاول مجددًا بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+    "learnerPin": "رمز المتعلم",
+    "showPin": "عرض الرمز",
+    "hidePin": "إخفاء الرمز",
+    "loadingProfiles": "جارٍ تحميل المتعلمين…",
+    "resendWait": "يمكنك طلب رمز آخر بعد ٣٠ ثانية."
   },
   "de": {
     "signIn": "Bei AIVO anmelden",
@@ -173,7 +178,12 @@
     "entryHelp": "Brauchst du Hilfe, um wieder auf dein Konto zuzugreifen?",
     "or": "oder",
     "manageSecurity": "Anmeldemethoden im Browser verwalten",
-    "pinLockedUntil": "Bitte einen Erwachsenen um Hilfe. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal."
+    "pinLockedUntil": "Bitte einen Erwachsenen um Hilfe. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal.",
+    "learnerPin": "Lernenden-PIN",
+    "showPin": "PIN anzeigen",
+    "hidePin": "PIN verbergen",
+    "loadingProfiles": "Lernende werden geladen…",
+    "resendWait": "Nach 30 Sekunden kannst du einen neuen Code anfordern."
   },
   "en": {
     "signIn": "Sign in to AIVO",
@@ -261,7 +271,12 @@
     "entryHelp": "Need help getting back in?",
     "or": "or",
     "manageSecurity": "Manage sign-in methods in your browser",
-    "pinLockedUntil": "Ask a grown-up for help. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+    "pinLockedUntil": "Ask a grown-up for help. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "learnerPin": "Learner PIN",
+    "showPin": "Show PIN",
+    "hidePin": "Hide PIN",
+    "loadingProfiles": "Loading learners…",
+    "resendWait": "You can request another code after 30 seconds."
   },
   "es": {
     "signIn": "Iniciar sesión en AIVO",
@@ -349,7 +364,12 @@
     "entryHelp": "¿Necesitas ayuda para volver a entrar?",
     "or": "o",
     "manageSecurity": "Administrar los métodos de inicio de sesión en el navegador",
-    "pinLockedUntil": "Pídele ayuda a un adulto. Vuelve a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}."
+    "pinLockedUntil": "Pídele ayuda a un adulto. Vuelve a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}.",
+    "learnerPin": "PIN del estudiante",
+    "showPin": "Mostrar PIN",
+    "hidePin": "Ocultar PIN",
+    "loadingProfiles": "Cargando estudiantes…",
+    "resendWait": "Puedes solicitar otro código después de 30 segundos."
   },
   "fr": {
     "signIn": "Se connecter à AIVO",
@@ -437,7 +457,12 @@
     "entryHelp": "Besoin d’aide pour accéder à votre compte ?",
     "or": "ou",
     "manageSecurity": "Gérer les méthodes de connexion dans le navigateur",
-    "pinLockedUntil": "Demande de l’aide à un adulte. Réessaie dans {minutes, plural, one {# minute} other {# minutes}}."
+    "pinLockedUntil": "Demande de l’aide à un adulte. Réessaie dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "learnerPin": "Code PIN de l’élève",
+    "showPin": "Afficher le PIN",
+    "hidePin": "Masquer le PIN",
+    "loadingProfiles": "Chargement des élèves…",
+    "resendWait": "Vous pouvez demander un autre code après 30 secondes."
   },
   "hi": {
     "signIn": "AIVO में साइन इन करें",
@@ -525,7 +550,12 @@
     "entryHelp": "खाता दोबारा खोलने में मदद चाहिए?",
     "or": "या",
     "manageSecurity": "ब्राउज़र में साइन इन करने के तरीके प्रबंधित करें",
-    "pinLockedUntil": "किसी बड़े से मदद लें। {minutes, number} मिनट बाद फिर कोशिश करें।"
+    "pinLockedUntil": "किसी बड़े से मदद लें। {minutes, number} मिनट बाद फिर कोशिश करें।",
+    "learnerPin": "विद्यार्थी का पिन",
+    "showPin": "पिन दिखाएँ",
+    "hidePin": "पिन छिपाएँ",
+    "loadingProfiles": "विद्यार्थियों की सूची लोड हो रही है…",
+    "resendWait": "आप 30 सेकंड बाद दूसरा कोड माँग सकते हैं।"
   },
   "ja": {
     "signIn": "AIVO にサインイン",
@@ -613,7 +643,12 @@
     "entryHelp": "アカウントに戻るためのヘルプ",
     "or": "または",
     "manageSecurity": "ブラウザでログイン方法を管理",
-    "pinLockedUntil": "大人に相談してね。{minutes, number}分後にもう一度試してね。"
+    "pinLockedUntil": "大人に相談してね。{minutes, number}分後にもう一度試してね。",
+    "learnerPin": "学習者の暗証番号",
+    "showPin": "番号を表示",
+    "hidePin": "番号を隠す",
+    "loadingProfiles": "学習者を読み込んでいます…",
+    "resendWait": "30秒後に別のコードをリクエストできます。"
   },
   "ko": {
     "signIn": "AIVO에 로그인",
@@ -701,7 +736,12 @@
     "entryHelp": "계정에 다시 로그인하는 데 도움이 필요하신가요?",
     "or": "또는",
     "manageSecurity": "브라우저에서 로그인 방법 관리",
-    "pinLockedUntil": "어른에게 도움을 요청하고 {minutes, number}분 뒤에 다시 해 보세요."
+    "pinLockedUntil": "어른에게 도움을 요청하고 {minutes, number}분 뒤에 다시 해 보세요.",
+    "learnerPin": "학습자 PIN",
+    "showPin": "PIN 표시",
+    "hidePin": "PIN 숨기기",
+    "loadingProfiles": "학습자를 불러오는 중…",
+    "resendWait": "30초 후에 새 코드를 요청할 수 있습니다."
   },
   "pt": {
     "signIn": "Entrar no AIVO",
@@ -789,7 +829,12 @@
     "entryHelp": "Precisa de ajuda para entrar de novo?",
     "or": "ou",
     "manageSecurity": "Gerenciar os métodos de login no navegador",
-    "pinLockedUntil": "Peça ajuda a um adulto. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}."
+    "pinLockedUntil": "Peça ajuda a um adulto. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}.",
+    "learnerPin": "PIN do estudante",
+    "showPin": "Mostrar PIN",
+    "hidePin": "Ocultar PIN",
+    "loadingProfiles": "Carregando estudantes…",
+    "resendWait": "Você pode solicitar outro código após 30 segundos."
   },
   "zh": {
     "signIn": "登录 AIVO",
@@ -877,6 +922,11 @@
     "entryHelp": "重新登录遇到困难？",
     "or": "或",
     "manageSecurity": "在浏览器中管理登录方式",
-    "pinLockedUntil": "请找大人帮忙，{minutes, number} 分钟后再试。"
+    "pinLockedUntil": "请找大人帮忙，{minutes, number} 分钟后再试。",
+    "learnerPin": "学习者 PIN 码",
+    "showPin": "显示 PIN 码",
+    "hidePin": "隐藏 PIN 码",
+    "loadingProfiles": "正在加载学习者…",
+    "resendWait": "30 秒后可以重新请求验证码。"
   }
 }

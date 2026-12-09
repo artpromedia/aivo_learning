@@ -1,3 +1,5 @@
+import { AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { AccessPasswordField } from "@mobile/components/auth/AccessPasswordField";
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
@@ -60,10 +62,10 @@ function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
 }) {
   const t = useTranslations("mobile.pages.authScreens");
   return (
-    <View style={s.page}>
-      <MobileHeader title={title} subtitle={sub} brand />
-      <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={SPACE.lg}>
-        <MobileCard style={s.card} testID={testID}>
+    <AccessSurface.Provider value>
+      <KeyboardAwareScrollView contentContainerStyle={access.scroll} style={access.page} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={SPACE.lg}>
+        <MobileCard style={access.card} testID={testID}>
+          <MobileHeader title={title} subtitle={sub} brand />
           {children}
           <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant="outline" />
           <View style={s.secure}>
@@ -72,7 +74,7 @@ function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
           </View>
         </MobileCard>
       </KeyboardAwareScrollView>
-    </View>
+    </AccessSurface.Provider>
   );
 }
 
@@ -207,7 +209,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
                 </View>
               ))}
             </Pressable>
-            <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
+            <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={10}
               autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
               style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
           </>
@@ -277,8 +279,8 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack} testID="auth-signup-screen">
         <MobileField label={t("nameLabel")} value={name} onChangeText={setName} placeholder={t("namePlaceholder")} testID="auth-signup-name" />
-        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" testID="auth-signup-email" />
-        <MobileField label={t("passwordLabel")} value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} hint={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} secureTextEntry testID="auth-signup-password" />
+        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} autoComplete="email" textContentType="emailAddress" autoCapitalize="none" keyboardType="email-address" testID="auth-signup-email" />
+        <AccessPasswordField label={t("passwordLabel")} value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} hint={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} testID="auth-signup-password" />
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} loading={busy} testID="auth-signup-submit" />
       </AuthCard>
@@ -319,7 +321,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack} testID="auth-forgot-screen">
         <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")}
-          autoCapitalize="none" keyboardType="email-address" testID="auth-forgot-email" />
+          autoComplete="email" textContentType="emailAddress" autoCapitalize="none" keyboardType="email-address" testID="auth-forgot-email" />
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} loading={busy} testID="auth-forgot-submit" />
       </AuthCard>
@@ -358,9 +360,9 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   return (
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")} testID="auth-reset-screen">
-        <MobileField label={t("newPasswordLabel")} value={pw} onChangeText={setPw} placeholder="••••••••" secureTextEntry testID="auth-reset-password" />
+        <AccessPasswordField label={t("newPasswordLabel")} value={pw} onChangeText={setPw} placeholder="••••••••" testID="auth-reset-password" />
         <Text style={[s.hint, { color: strong ? C.actionBg : C.muted }]}>{strong ? t("strongEnough") : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
-        <MobileField label={t("confirmPasswordLabel")} value={confirm} onChangeText={setConfirm} placeholder="••••••••" secureTextEntry testID="auth-reset-confirm" />
+        <AccessPasswordField label={t("confirmPasswordLabel")} value={confirm} onChangeText={setConfirm} placeholder="••••••••" testID="auth-reset-confirm" />
         {confirm.length > 0 && !match ? <Text style={s.hint}>{t("passwordsDontMatch")}</Text> : null}
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} loading={busy} testID="auth-reset-submit" />
@@ -370,21 +372,18 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: C.bg },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: SPACE.lg, paddingBottom: SPACE.xl },
-  card: { maxWidth: 520, width: "100%", alignSelf: "center" },
-  hint: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
-  codeRow: { minHeight: TARGET.min, flexDirection: "row", gap: SPACE.sm, justifyContent: "center", marginBottom: SPACE.sm },
+  hint: { fontFamily: FONT.adult, fontSize: 14, color: C.muted },
+  codeRow: { direction: "ltr", minHeight: TARGET.min, flexDirection: "row", gap: SPACE.sm, justifyContent: "center", marginBottom: SPACE.sm },
   codeCell: { flex: 1, maxWidth: 56, minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   codeCellActive: { borderColor: C.actionBg },
   codeText: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
   recoveryInput: { minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, textAlign: "center", fontFamily: FONT.heading, fontSize: 18, letterSpacing: 2, color: C.ink },
-  mfaError: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.dangerInk },
-  mfaNotice: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.actionBg },
+  mfaError: { fontFamily: FONT.adultBold, fontSize: 14, color: C.dangerInk },
+  mfaNotice: { fontFamily: FONT.adultBold, fontSize: 14, color: C.actionBg },
   linkRow: { minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingVertical: SPACE.sm },
-  linkText: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textAlign: "center" },
-  linkAccent: { fontFamily: FONT.bodyBold, color: C.actionBg },
+  linkText: { fontFamily: FONT.adult, fontSize: 14, color: C.muted, textAlign: "center" },
+  linkAccent: { fontFamily: FONT.adultBold, color: C.actionBg },
   secure: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, paddingTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.border },
-  secureText: { flex: 1, fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted },
+  secureText: { flex: 1, fontFamily: FONT.adult, fontSize: 12, color: C.muted },
 });

@@ -1,3 +1,4 @@
+import { ACCESS } from "@mobile/components/auth/accessStyles";
 /**
  * The reusable native interface-language picker (unified-i18n Wave 7).
  *
@@ -440,7 +441,7 @@ const s = StyleSheet.create({
     paddingStart: 12,
     paddingEnd: 12,
   },
-  triggerIconOnly: { paddingStart: 0, paddingEnd: 0 },
+  triggerIconOnly: { minWidth: ACCESS.learnerTarget, minHeight: ACCESS.learnerTarget, paddingStart: 0, paddingEnd: 0 },
   triggerText: { fontWeight: "800", fontSize: 13.5, color: C.ink, maxWidth: 140 },
   overlay: { position: "absolute", end: 12, zIndex: 40 },
 });

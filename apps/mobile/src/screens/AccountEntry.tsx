@@ -1,3 +1,4 @@
+import { access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { useAuth, useSignIn, useSSO, useSignUp, useUser } from "@clerk/expo";
 import { useHostedAuth } from "@clerk/expo/hosted-auth";
@@ -188,7 +189,7 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
   if (step === "invite-proof") return <ClerkCard title={a("mfa.title")}><AccountStepUp level="second_factor" onVerified={afterProof} onCancel={backToStart} /></ClerkCard>;
   if (step === "exchange") return <ClerkExchange plan={plan ?? undefined} intent={family ? "family_signup" : "sign_in"} onAccepted={invitation && onInviteAccepted ? () => onInviteAccepted(acceptedLearner.current, invitation.role) : undefined} onPasswordRequired={onSetup} onBackToStart={backToStart} />;
   if (step === "mfa" && !signIn.supportedSecondFactors?.some(f => ["email_code", "totp", "backup_code"].includes(f.strategy))) {
-    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text>{t("mfaHelpBody")}</Text><MobileButton label={t("entryHelp")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/signin/recovery"))} /></ClerkCard>;
+    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text style={access.body}>{t("mfaHelpBody")}</Text><MobileButton label={t("entryHelp")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/signin/recovery"))} /></ClerkCard>;
   }
   if (step === "mfa") return <ClerkMfa factors={signIn.supportedSecondFactors?.filter(f => f.strategy !== "phone_code") ?? []}
     onVerify={async (strategy, code) => {
@@ -200,33 +201,33 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
     onPrepareSms={async () => a("code.service")} onBack={backToStart} />;
 
   const button = (label: string, action: () => Promise<void>, disabled = false, secondary = false, testID?: string) =>
-    <MobileButton key={label} label={label} disabled={busy || disabled} variant={secondary ? "outline" : "primary"} testID={testID} onPress={() => void run(action)} />;
+    <MobileButton key={label} label={label} busy={busy} disabled={busy || disabled} variant={secondary ? "outline" : "primary"} testID={testID} onPress={() => void run(action)} />;
   const emailField = <MobileField label={t("email")} value={email} onChangeText={setEmail} editable={!busy}
     autoComplete="username" textContentType="username" keyboardType="email-address" autoCorrect={false} autoCapitalize="none"
     testID="auth-entry-email-input" onSubmitEditing={() => void run(step === "recover" ? () => send(true) : identify)} />;
   const title = step === "invite" || step === "invite-browser" ? t("invited") : step === "email" ? (signupIntent ? t("createFamily") : t("signIn")) : step === "recover" ? t("reset") :
     step === "code" || step === "reset-code" ? a("code.titleEmail") : step === "password" ? t("passwordTitle") : t("setPassword");
   return <MobileThemeProvider tone="adult"><ClerkCard title={title} showFooter={false} onBack={step !== "migration" && step !== "email" && !busy ? backToStart : undefined} testID={"auth-entry-" + step}>
-    {message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text> : null}
-    {step === "invite-browser" && invitation && <><Text>{t("browserInvite")}</Text>
+    {message ? <Text style={access.note} accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text> : null}
+    {step === "invite-browser" && invitation && <><Text style={access.body}>{t("browserInvite")}</Text>
       {button(t("openInvite"), async () => {
         const dest = new URL("/accept-invite", process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com");
         dest.searchParams.set("token", invitation.token);
         await WebBrowser.openBrowserAsync(dest.href);
       })}<MobileButton label={t("back")} variant="outline" onPress={backToStart} /></>}
     {step === "invite" && invitation && <>
-      <Text>{invitation.inviterName || invitation.organizationName || t("inviter")}</Text>
-      <Text>{t("inviteRole", { role: roleName(invitation.role.toLowerCase()) })}</Text>
+      <Text style={access.note}>{invitation.inviterName || invitation.organizationName || t("inviter")}</Text>
+      <Text style={access.body}>{t("inviteRole", { role: roleName(invitation.role.toLowerCase()) })}</Text>
       <MobileField label={t("email")} value={invitation.email} editable={false} />
       {button(t("acceptInvite"), () => send(false))}
       {button(t("setupInvite"), setupRecipient, false, true)}
       {onClose && <MobileButton label={t("back")} onPress={onClose} variant="outline" />}
     </>}
     {step === "email" && (signupIntent ? <>
-      <Text>{t("familyOnly")}</Text>{button(t("createFamily"), startFamily, false, false, "auth-create-family")}
+      <Text style={access.body}>{t("familyOnly")}</Text>{button(t("createFamily"), startFamily, false, false, "auth-create-family")}
       <MobileButton label={t("signIn")} variant="outline" onPress={backToStart} />
     </> : <>{emailField}{button(t("continue"), identify, false, false, "auth-entry-continue")}
-      <Text>{t("or")}</Text>
+      <Text style={access.divider}>{t("or")}</Text>
       {(["google", "apple", "microsoft"] as const).filter(p => methodAvailable(deviceAuthCapabilities(), p)).map(p => button(a("start." + p), () => social(p), false, true))}
       {nativePasskeys() && button(t("usePasskey"), async () => {
         const result = await signIn.passkey({ flow: "discoverable" });
@@ -238,8 +239,8 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       {button(t("privacy"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/legal/privacy")); }, false, true)}</>)}
     {step === "recover" && <>{emailField}{button(t("sendCode"), () => send(true))}</>}
     {(step === "password" || step === "new-password" || step === "migration") && <>
-      {step === "password" ? <Text>{address}</Text> : null}
-      {step === "migration" ? <Text>{t("migration")}</Text> : null}
+      {step === "password" ? <Text style={[access.note, { writingDirection: "ltr" }]}>{address}</Text> : null}
+      {step === "migration" ? <Text style={access.note}>{t("migration")}</Text> : null}
       <MobileField label={step === "password" ? a("password.passwordLabel") : t("newPassword")} value={password} onChangeText={setPassword}
         secureTextEntry={!show} editable={!busy} textContentType={step === "password" ? "password" : "newPassword"}
         autoComplete={step === "password" ? "current-password" : "new-password"} autoCapitalize="none" autoCorrect={false}
@@ -249,9 +250,10 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       {step === "password" && <><MobileButton label={t("forgot")} variant="outline" onPress={() => move("recover")} />
         {button(t("emailCode"), () => send(false), false, true)}</>}
     </>}
-    {(step === "code" || step === "reset-code") && <><Text>{t("neutralCode")}</Text>
+    {(step === "code" || step === "reset-code") && <><Text style={access.body} accessibilityLiveRegion="polite">{t("neutralCode")}</Text>
       <OtpInput value={otp} onChange={setOtp} disabled={busy} accessibilityLabel={a("code.inputLabel")} />
       {button(t("continue"), () => verify(otp), otp.length !== 6)}
+      {cooldown > 0 && <Text style={access.body} accessibilityLiveRegion="polite">{t("resendWait")}</Text>}
       {button(t("resend"), resend, cooldown > 0, true)}</>}
   </ClerkCard></MobileThemeProvider>;
 }

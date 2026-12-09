@@ -1,3 +1,4 @@
+import { access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { useSession } from "@clerk/expo";
 import { MobileButton, MobileField } from "@mobile/components/mobile-foundation";
@@ -43,13 +44,13 @@ export function AccountStepUp({ level, onVerified, onCancel }: {
     finally { lock.current = false; setBusy(false); }
   };
   return <>
-    <Text accessibilityRole="header">{t("verifyAccount")}</Text>
+    <Text accessibilityRole="header" style={access.title}>{t("verifyAccount")}</Text>
     {method && <MobileField label={t(method === "email_code" ? "emailProof" : method === "backup_code" ? "backupProof" : "mfaProof")}
-      value={code} onChangeText={setCode} autoCapitalize="none" keyboardType={method === "backup_code" ? "default" : "number-pad"} textContentType="oneTimeCode" />}
+      value={code} onChangeText={setCode} autoCapitalize="none" keyboardType={method === "backup_code" ? "default" : "number-pad"} autoCorrect={false} autoComplete={method === "backup_code" ? "off" : "one-time-code"} textContentType={method === "backup_code" ? "none" : "oneTimeCode"} />}
     {alternates.filter(next => next !== method).map(next => <MobileButton key={next} variant="outline" disabled={busy}
       label={a(next === "totp" ? "useTotp" : "useBackup")} onPress={() => { setMethod(next); setCode(""); setMessage(""); }} />)}
-    {Boolean(message) && <Text accessibilityRole="alert">{message}</Text>}
-    <MobileButton label={t("continue")} disabled={busy || (!!method && !code)} onPress={() => void submit()} />
+    {Boolean(message) && <Text accessibilityRole="alert" style={access.note} accessibilityLiveRegion="polite">{message}</Text>}
+    <MobileButton label={t("continue")} busy={busy} disabled={busy || (!!method && !code)} onPress={() => void submit()} />
     <MobileButton label={t("back")} variant="outline" disabled={busy} onPress={onCancel} />
   </>;
 }

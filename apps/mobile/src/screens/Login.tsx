@@ -1,3 +1,4 @@
+import { ACCESS, access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { View, Pressable, Image, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
@@ -93,6 +94,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
   const [planHint, setPlanHint] = React.useState<string | null>(null);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   // Keyboard focus chain (§4.2): the email field's "next" hands focus here and
   // the password field's "go" submits, so the flow never needs hideKeyboard.
   const passwordRef = React.useRef<TextInput>(null);
@@ -236,8 +238,8 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
 
   if (view === "pin" && selectedLearner) return withLanguage(
     <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} onAdultHelp={() => { setPendingDeepLink({ segments: ["parent", "settings"], query: { tab: "security", resetPin: selectedLearner.id }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() }); setSelectedLearner(null); setPinError(null); setView("signin"); switchMode("adult"); }} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
-    // Icon-only for the kid surface, below the exit / kid-safe header row.
-    { iconOnly: true, top: 64 },
+    // Reserve the end of the PIN header for the learner-sized language control.
+    { iconOnly: true, top: 14 },
   );
   if (view === "gate" && pendingInviteToken && accountEntryEnabled() && clerkAdult) {
     const close = () => { setPendingInviteToken(null); setView("signin"); };
@@ -337,7 +339,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
           {(["adult", "learner"] as const).map((m) => {
             const active = mode === m;
             return (
-              <Pressable key={m} onPress={() => switchMode(m)} testID={`auth-mode-${m}`} accessibilityRole="tab" accessibilityState={{ selected: active }} style={{ flex: 1 }}>
+              <Pressable key={m} onPress={() => { setShowPassword(false); switchMode(m); }} testID={`auth-mode-${m}`} accessibilityRole="tab" accessibilityState={{ selected: active }} style={{ flex: 1 }}>
                 {active && m === "adult" ? (
                   <View style={[s.segActive, s.adultSelected]}><Text style={s.adultSelectedText}>{t("adult")}</Text></View>
                 ) : active ? (
@@ -360,7 +362,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
                 <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
               </View>
             ) : null}
-            <Text style={s.title}>{t("welcomeBack")}</Text>
+            <Text accessibilityRole="header" style={access.title}>{t("welcomeBack")}</Text>
             <Text style={s.subtitle}>{t("adultSubtitle")}</Text>
             {inviteNotice ? (
               <View style={s.inviteNotice} accessibilityLiveRegion="polite">
@@ -391,15 +393,18 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
             </View>
 
             <Text style={s.fieldLabel}>{t("email")}</Text>
-            <TextInput testID="auth-email-input" defaultValue="" onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
+            <TextInput testID="auth-email-input" autoComplete="username" accessibilityLabel={t("email")} defaultValue="" onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
             <Text style={s.helper}>{t("emailHelper")}</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>
-            <TextInput ref={passwordRef} testID="auth-password-input" defaultValue="" onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
-            <Pressable hitSlop={8} onPress={() => navigateToView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
+            <TextInput ref={passwordRef} testID="auth-password-input" autoComplete="current-password" accessibilityLabel={t("password")} defaultValue="" onChangeText={setPassword} editable={!submitting} secureTextEntry={!showPassword} autoCorrect={false} autoCapitalize="none" textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            <Pressable accessibilityRole="button" style={s.reveal} onPress={() => setShowPassword(value => !value)}>
+              <Text style={s.forgot}>{te(showPassword ? "hide" : "show")}</Text>
+            </Pressable>
+            <Pressable style={s.reveal} accessibilityRole="button" hitSlop={8} onPress={() => navigateToView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
 
             {error ? <Text style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadow(12), submitting && { opacity: 0.7 }]}>
+            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadow(2), submitting && { opacity: 0.7 }]}>
               <View style={[s.ctaGrad, s.adultSelected]}>
                 <Text style={s.ctaText}>{submitting ? t("signingIn") : t("signInAs", { role: label })}</Text>
               </View>
@@ -407,7 +412,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>{t("or")}</Text><View style={s.line} /></View>
             <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" testID="auth-legacy-sso" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
-            <Pressable onPress={() => navigateToView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
+            <Pressable accessibilityRole="button" onPress={() => navigateToView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
               <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
             </Pressable>
             {/* Care-team invites are accepted from the emailed link AFTER signing
@@ -415,7 +420,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
                 verified email to match, so no tokenless entry is offered here. */}
             <Pressable
               onPress={() => setInviteNotice(t("inviteNoticeHowTo"))}
-              style={s.inviteLink}
+              accessibilityRole="button" style={s.inviteLink}
             >
               <Text style={s.newAcctText}>{t("haveInvite")}<Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("howToAccept")}</Text></Text>
             </Pressable>
@@ -424,7 +429,7 @@ export function Login({ initialView = "signin", initialPurpose = "signin", initi
             {focusReleaseEnabled() ? (
               <Pressable
                 onPress={() => navigateToView("focus-setup")}
-                style={s.inviteLink}
+                accessibilityRole="button" style={s.inviteLink}
                 testID="auth-focus-device-setup"
               >
                 <Text style={s.newAcctText}><Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("focusDeviceSetupLink")}</Text></Text>
@@ -484,13 +489,13 @@ function PersistenceClearedNote({ text, onGone }: { text: string; onGone: () => 
 const s = StyleSheet.create({
   persistenceNote: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   persistenceNoteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "700", lineHeight: 18 },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
-  card: { backgroundColor: C.card, borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
+  scroll: access.scroll,
+  card: { ...access.card, gap: 0 },
   logo: { height: 30, width: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
   toggle: { flexDirection: "row", gap: 0, backgroundColor: C.border, borderRadius: 15, padding: 6, marginBottom: 18 },
-  seg: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
-  segActive: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
-  adultSelected: { backgroundColor: C.actionBg },
+  seg: { minHeight: ACCESS.learnerTarget, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  segActive: { minHeight: ACCESS.learnerTarget, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  adultSelected: { backgroundColor: ACCESS.accent },
   adultSelectedText: { fontWeight: "800", fontSize: 15, color: C.actionFg },
   segText: { fontWeight: "800", fontSize: 15, color: C.muted },
   segActiveText: { fontWeight: "800", fontSize: 15, color: C.white },
@@ -498,19 +503,20 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 14.5, color: C.muted, textAlign: "center", marginTop: 4, marginBottom: 18 },
   fieldLabel: { fontWeight: "700", fontSize: 14, color: C.ink2, marginBottom: 8 },
   roleGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 },
-  role: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 13, padding: 12 },
+  role: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, backgroundColor: ACCESS.surface, borderRadius: 13, padding: 12 },
   roleActive: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 13, padding: 12 },
   roleChip: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   roleChipActive: { width: 30, height: 30, borderRadius: 9, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
-  roleLabel: { fontWeight: "800", fontSize: 14, color: C.ink2 },
-  roleLabelActive: { fontWeight: "800", fontSize: 14, color: C.actionFg },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.ink, fontWeight: "600" },
+  roleLabel: { flexShrink: 1, fontWeight: "800", fontSize: 14, color: C.ink2 },
+  roleLabelActive: { flexShrink: 1, fontWeight: "800", fontSize: 14, color: C.actionFg },
+  input: { ...access.field, paddingHorizontal: 14, borderWidth: 1, borderColor: C.strokeStrong },
   helper: { fontSize: 12, color: C.muted, marginTop: 6 },
-  forgot: { color: C.actionBg, fontWeight: "800", fontSize: 14, marginTop: 10 },
+  reveal: { minHeight: ACCESS.adultTarget, justifyContent: "center" },
+  forgot: { color: ACCESS.accent, fontWeight: "800", fontSize: 15 },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
-  ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.actionFg, fontFamily: FONT.headingMd, fontSize: 18 },
+  ctaGrad: { minHeight: 54, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: ACCESS.surface, fontFamily: FONT.adultBold, textAlign: "center", fontSize: 18 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 16 },
   line: { flex: 1, height: 1, backgroundColor: C.border },
   or: { color: C.muted, fontWeight: "700", fontSize: 13 },
@@ -518,11 +524,11 @@ const s = StyleSheet.create({
   ssoText: { color: C.actionBg, fontWeight: "800", fontSize: 14.5 },
   cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
   profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
-  profile: { alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
+  profile: { minWidth: ACCESS.learnerTarget, minHeight: ACCESS.learnerTarget, backgroundColor: ACCESS.tint, alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
   profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.primaryWash3, resizeMode: "cover" },
-  profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
-  newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
-  inviteLink: { alignItems: "center", paddingBottom: 10 },
+  profileName: { textAlign: "center", fontFamily: FONT.bodyBold, fontSize: 18, color: ACCESS.ink },
+  newAcct: { minHeight: ACCESS.adultTarget, alignItems: "center", paddingTop: 14, paddingBottom: 4 },
+  inviteLink: { minHeight: ACCESS.adultTarget, justifyContent: "center", alignItems: "center", paddingBottom: 10 },
   inviteNotice: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   inviteNoticeText: { color: C.ink, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   // Adult-release guard (contract H3 — web /learner/exit parity).

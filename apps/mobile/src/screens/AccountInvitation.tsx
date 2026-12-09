@@ -1,3 +1,4 @@
+import { access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { apiUrl } from "@/lib/api/wire/base";
 import { MobileButton } from "@mobile/components/mobile-foundation";
@@ -31,7 +32,7 @@ export function AccountInvitation({ token, onClose, onMissingContext, onAccepted
     void load(); return () => controller.abort();
   }, [token, attempt, onMissingContext]);
   if (context) return <AccountEntry invitation={context} onClose={onClose} onInviteAccepted={onAccepted} onLearner={onClose} />;
-  return <ClerkCard title={t("invited")} onBack={onClose}><Text accessibilityLiveRegion="polite">{t(state === "loading" ? "loadingInvite" : state === "ended" ? "inviteUnavailable" : "retryInvite")}</Text>
+  return <ClerkCard title={t("invited")} onBack={onClose}><Text accessibilityLiveRegion="polite" style={access.note}>{t(state === "loading" ? "loadingInvite" : state === "ended" ? "inviteUnavailable" : "retryInvite")}</Text>
     {state === "retry" && <MobileButton label={t("retry")} onPress={() => setAttempt(n => n + 1)} />}
   </ClerkCard>;
 }

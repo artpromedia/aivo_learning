@@ -1,3 +1,5 @@
+import { ACCESS, AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as React from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet, Linking } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -80,7 +82,8 @@ export function InviteGate({
 
   return (
     <MobileThemeProvider tone="adult">
-    <View style={s.wrap} testID="auth-invite-gate">
+    <AccessSurface.Provider value>
+    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={24} contentContainerStyle={access.scroll} testID="auth-invite-gate">
       <View style={s.chrome}>
         <Icon name="lock" size={13} color={C.slateMuted} />
         <Text style={s.chromeText}>{t("secure")}</Text>
@@ -103,7 +106,7 @@ export function InviteGate({
           // bridge, kept honest rather than blank.
           <View style={s.center}>
             <ActivityIndicator color={C.primary} />
-            <Text style={s.body}>{t("openingInvitation")}</Text>
+            <Text style={s.body} accessibilityLiveRegion="polite">{t("openingInvitation")}</Text>
           </View>
         ) : state.k === "signin" ? (
           <View testID="auth-invite-gate-signin">
@@ -160,23 +163,23 @@ export function InviteGate({
           </View>
         )}
       </View>
-    </View>
+    </KeyboardAwareScrollView>
+    </AccessSurface.Provider>
     </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: "center", padding: 18 },
   chrome: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12, alignSelf: "flex-end" },
   chromeText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  card: { backgroundColor: C.card, borderRadius: 8, padding: 22 },
+  card: access.card,
   center: { alignItems: "center", paddingVertical: 26, gap: 10 },
   bubble: { width: 56, height: 56, borderRadius: 12, backgroundColor: C.primaryWash3, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 10 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
-  body: { fontSize: 16, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 24, fontFamily: FONT.adultRegular },
+  title: access.title,
+  body: { ...access.body, textAlign: "center", marginTop: 8 },
   detail: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.slateMutedLight, textAlign: "center", marginTop: 8 },
   cta: { marginTop: 20 },
-  ghost: { alignItems: "center", paddingVertical: 13, minHeight: 44, justifyContent: "center" },
+  ghost: { alignItems: "center", paddingVertical: 13, minHeight: ACCESS.adultTarget, justifyContent: "center" },
   ghostText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
   linkText: { fontWeight: "800", fontSize: 14, color: C.primary },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 14, textAlign: "center", marginTop: 10 },

@@ -1,8 +1,11 @@
+import { AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { AccessPasswordField } from "@mobile/components/auth/AccessPasswordField";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as React from "react";
 import { View, Image, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
-import { MobileButton, MobileField, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { MobileButton, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { UnitNotice } from "@mobile/components/mobile-learner-auth-b";
 import { minLengthFor, precheckPassword } from "@aivo/security/password-policy-shared";
 import { useApp } from "@mobile/AppContext";
@@ -56,7 +59,8 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
 
   return (
     <MobileThemeProvider tone="adult">
-    <View style={s.wrap} testID="auth-invite-welcome">
+    <AccessSurface.Provider value>
+    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={24} contentContainerStyle={access.scroll} testID="auth-invite-welcome">
       {/* The card IS the invitation chrome — the gate id stays visible on the
           identity branch (DDR-0001: "identity token → auth-invite-gate +
           auth-invite-welcome"); InviteGate has unmounted by now, so the id
@@ -69,28 +73,28 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
           <View style={s.emailBox}><Text style={s.emailText}>{t("signingInAs")} <Text style={s.emailStrong}>{invite.email}</Text></Text></View>
         ) : null}
 
-        <MobileField label={t("createPassword")} value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("minChars", { min: minLen })} accessibilityLabel={t("createPassword")} />
-        <MobileField label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("reenter")} accessibilityLabel={t("confirmPassword")} />
+        <AccessPasswordField label={t("createPassword")} value={password} onChangeText={setPassword} editable={!busy} placeholder={t("minChars", { min: minLen })} accessibilityLabel={t("createPassword")} />
+        <AccessPasswordField label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} editable={!busy} placeholder={t("reenter")} accessibilityLabel={t("confirmPassword")} />
 
         {error ? <UnitNotice tone="danger">{error}</UnitNotice> : null}
 
         <MobileButton onPress={() => void submit()} disabled={busy} loading={busy} label={busy ? t("settingUp") : t("createAccount")} />
         <MobileButton variant="outline" onPress={onBack} testID="auth-invite-back-to-sign-in" label={t("backToSignIn")} />
       </View>
-    </View>
+    </KeyboardAwareScrollView>
+    </AccessSurface.Provider>
     </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, backgroundColor: C.bg },
-  card: { width: "100%", maxWidth: 480, gap: SPACE.md, padding: SPACE.xl, borderRadius: RADIUS.panel, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
+  card: access.card,
   logo: { width: 112, height: 36 },
   secure: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
-  secureText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
-  title: { fontFamily: FONT.heading, fontSize: 26, color: C.ink },
-  sub: { fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 24, color: C.muted },
+  secureText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.muted },
+  title: access.title,
+  sub: { fontFamily: FONT.adult, fontSize: 16, lineHeight: 24, color: C.muted },
   emailBox: { padding: SPACE.md, borderRadius: RADIUS.card, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.border },
-  emailText: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
-  emailStrong: { fontFamily: FONT.bodyBold, color: C.ink },
+  emailText: { fontFamily: FONT.adult, fontSize: 14, color: C.muted },
+  emailStrong: { fontFamily: FONT.adultBold, color: C.ink },
 });
