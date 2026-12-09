@@ -25,7 +25,9 @@ import { ParentCoLearningSession } from "@mobile/screens/ParentCoLearningSession
 
 const summary = {
   sessionId: "one", demonstrated: [{ stepId: "saved-step" }], neededSupport: [],
-  adultObservations: [{ observation: "partial", stepId: "saved-step" }],
+  adultObservations: ["demonstrated", "partial", "not_yet", "not_observed"].map(
+    (observation, index) => ({ observation, stepId: `step-${index}` }),
+  ),
   nextCheck: { note: "saved-check" },
 };
 
@@ -56,7 +58,7 @@ test("reopens the stored summary only after confirming the learner", async () =>
   await confirm();
   expect(mockDebrief).toHaveBeenCalledWith("one");
   expect(screen.getByText(/saved-check/)).toBeTruthy();
-  expect(screen.getByText(/Needed a prompt/)).toBeTruthy();
+  expect(screen.getByText(/Tried independently, Needed a prompt, Did not try, Something else/)).toBeTruthy();
   expect(mockCoach).not.toHaveBeenCalled();
 });
 

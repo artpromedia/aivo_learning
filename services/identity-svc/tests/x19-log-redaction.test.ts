@@ -46,12 +46,16 @@ function fakeDb(selects: Array<Row[] | Error>) {
     const v = queue.shift() ?? [];
     return v instanceof Error ? Promise.reject(v) : Promise.resolve(v);
   };
-  return {
+  const queries = {
     select: () => chain(next),
     update: () => chain(() => Promise.resolve([])),
     insert: () => chain(() => Promise.resolve([])),
     delete: () => chain(() => Promise.resolve([])),
     execute: () => Promise.resolve([]),
+  };
+  return {
+    ...queries,
+    transaction: <T>(work: (tx: typeof queries) => Promise<T>) => work(queries),
   };
 }
 
@@ -188,16 +192,28 @@ for (const [route, msg, idKey, answer] of [
 
   test(`${route}: a token whose user is gone is logged as user_missing`, async () => {
     const row = tokenRow({});
-    const { app, lines } = await build([[row], []]);
+    const { app, lines, raw } = await build([[row], []]);
     const res = await app.inject({ method: "POST", url: route, payload });
     assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error, answer);
     const line = lines.find((l) => l.msg === msg);
     assert.ok(line);
     assert.equal(line.reason, "user_missing");
+    assert.equal(line[idKey], row.id);
     assert.equal(line.userId, row.userId);
+    assert.equal(raw.join("").includes(TOKEN), false);
+    assertNoAddress(raw);
     await app.close();
   });
 }
+
+test("verify-email does not classify a failed user lookup as a missing user", async (t) => {
+  const { app, lines } = await build([[tokenRow({})], new Error("database unavailable")]);
+  t.after(() => app.close());
+  const res = await app.inject({ method: "POST", url: "/api/auth/verify-email", payload: { token: TOKEN } });
+  assert.equal(res.statusCode, 500);
+  assert.ok(!lines.some((line) => line.reason === "user_missing"));
+});
 
 test("a Drizzle query error is logged by its code, never by its message or params", async () => {
   // drizzle-orm 0.45 DrizzleQueryError: message "Failed query: ...\nparams: ...",

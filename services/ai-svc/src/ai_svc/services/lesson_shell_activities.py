@@ -833,8 +833,9 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
             used.append(tag)
     template_rules: list[str] = []
     for tag in used:
-        for rule in TEMPLATES[tag]["rules"]:
-            if plan.get("accessibleActions") is True and tag == "draw-to-show@1" and "describeInstead" in rule:
+        for template_rule in TEMPLATES[tag]["rules"]:
+            rule = template_rule
+            if plan.get("accessibleActions") is True and tag == "draw-to-show@1" and "describeInstead" in template_rule:
                 rule = '"activity.describeInstead": describe the same model using words or symbols.'
             template_rules.append(f"- {tag}: {rule.format(**fmt)}")
 

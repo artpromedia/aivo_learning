@@ -284,9 +284,10 @@ function SessionContent({ id, featureAvailable }: { id: string; featureAvailable
             <Text>{t("coLearning.debrief.neededSupport")}: {debrief.neededSupport.map((item) => `${item.stepId} (${item.effect})`).join(", ")}</Text>
             {debrief.adultObservations.length > 0 ? (
               <Text>{t("coLearning.observationTitle")}: {debrief.adultObservations.map(({ observation }) => {
-                const label = observation === "demonstrated" ? "tried_independently"
-                  : observation === "partial" ? "needed_prompt" : observation === "not_yet" ? "did_not_try" : "other";
-                return t(`coLearning.observation.${label}`);
+                if (observation === "demonstrated") return t("coLearning.observation.tried_independently");
+                if (observation === "partial") return t("coLearning.observation.needed_prompt");
+                if (observation === "not_yet") return t("coLearning.observation.did_not_try");
+                return t("coLearning.observation.other");
               }).join(", ")}</Text>
             ) : null}
             {debrief.followUp ? <Text>{t("coLearning.debrief.followUp", { text: debrief.followUp.title })}</Text> : null}

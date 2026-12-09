@@ -8,7 +8,6 @@ from pathlib import Path
 from ai_svc.services import lesson_shell_activities as activities
 from ai_svc.services.prompt_builder import build_content_generation_prompt
 
-
 _FIXTURE = Path(__file__).resolve().parents[3] / "packages/lesson-shell/fixtures/generated-activity-contract.json"
 _CASES = json.loads(_FIXTURE.read_text(encoding="utf-8"))["cases"]
 

@@ -2755,7 +2755,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const user = await db.transaction(async (tx: any) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`verify-email:${record.userId}`}))`);
         const [current] = await tx.select().from(users).where(eq(users.id, record.userId)).for("update");
-        if (!current) return null;
+        if (!current) {
+          identityRouteLog.logger.warn(
+            { reason: "user_missing", verificationRecordId: record.id, userId: record.userId },
+            "email verification rejected",
+          );
+          return null;
+        }
         const now = new Date();
         const [redeemed] = await tx.update(emailVerificationTokens).set({ usedAt: now })
           .where(and(
