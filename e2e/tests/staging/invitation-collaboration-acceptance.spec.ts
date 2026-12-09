@@ -1,20 +1,50 @@
 import { expect, type Browser, type Page } from "@playwright/test";
+import { ACCESS_ENTRY_EMAIL_INPUT } from "../../utils/clerk-journey";
+import {
+  COLLABORATION_INVITE_ALIAS,
+  acceptCollaborationAsRecipient,
+  canProveVerifiedAcceptance,
+  collaborationRecipient,
+  type CollaborationRecipient,
+} from "../../utils/collab-recipient";
 import { resolvedId } from "../../utils/fixture-manifest";
 import { test } from "../../utils/invitation-fixtures";
+import { CONTROLLER_TIMEOUT_MS } from "../../utils/invitation-lease";
+import {
+  INVITE_UNAVAILABLE,
+  V2_ACCEPT_CONTROL,
+  V2_SIGN_IN_CONTROL,
+  deadInvitationDisclosureProblems,
+  expectV2InvitationCard,
+  invitationPosture,
+  isSignInRedirect,
+  liveCardDisclosureProblems,
+  type DisclosureFacts,
+  type InvitationPosture,
+} from "../../utils/invitation-posture";
+import { OTP_JOURNEY_TEST_TIMEOUT_MS } from "../../utils/otp-budget";
 
 const BASE = process.env.E2E_BASE_URL;
 const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
 const FIXTURE_AUTH = process.env.FIXTURE_AUTH_TOKEN;
 const PARENT_EMAIL = process.env.E2E_STAGING_PARENT_EMAIL;
 const PARENT_PASSWORD = process.env.E2E_STAGING_PARENT_PASSWORD;
-// Canonical (trimmed, lowercased) — family-svc stores recipientEmail that way
-// and the fixture controller mints the invitation with the same form, so the
-// rows this spec selects by address compare exactly.
-const COLLAB_EMAIL = (process.env.E2E_STAGING_COLLAB_EMAIL ?? (() => {
-  const parent = PARENT_EMAIL ?? "";
-  const at = parent.indexOf("@");
-  return at < 0 ? `${parent}+e2e-collab` : `${parent.slice(0, at)}+e2e-collab@${parent.slice(at + 1)}`;
-})()).trim().toLowerCase();
+/**
+ * The recipient the fixture controller converged, read from the manifest and
+ * never derived here: with the Clerk test recipient (decision D3) the address
+ * is `<parent>+e2e-collab+clerk_test@<domain>`, and a derived address would
+ * look for the wrong invitation. Canonical (trimmed, lowercased) — family-svc
+ * stores recipientEmail that way, so the rows this spec selects by address
+ * compare exactly.
+ */
+function recipient(): CollaborationRecipient {
+  const converged = collaborationRecipient();
+  if (!converged) {
+    throw new Error(`fixture alias "${COLLABORATION_INVITE_ALIAS}" publishes no recipientEmail; this spec does not derive one`);
+  }
+  return { ...converged, email: converged.email.trim().toLowerCase() };
+}
+const collabEmail = () => recipient().email;
 const COLLAB_PASSWORD = process.env.E2E_STAGING_COLLAB_PASSWORD ?? (PARENT_PASSWORD ? `${PARENT_PASSWORD}Cb7!` : undefined);
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 
@@ -35,7 +65,7 @@ async function signIn(page: Page, email: string, password: string) {
 
 // signIn() opens /signin/legacy directly, so the invite's returnTo is not honored; reopen the link.
 async function signInAndReturn(page: Page, url: string) {
-  await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+  await signIn(page, collabEmail(), COLLAB_PASSWORD!);
   await page.goto(url);
 }
 
@@ -47,15 +77,106 @@ async function signInAndReturn(page: Page, url: string) {
  */
 async function expectSignInRedirect(page: Page) {
   await expect
-    .poll(
-      () => {
-        const url = new URL(page.url());
-        return url.pathname === "/signin" && url.searchParams.has("returnTo");
-      },
-      { message: "expected a redirect to /signin with a returnTo (token-bearing URL withheld)" },
-    )
+    .poll(() => isSignInRedirect(page), {
+      message: "expected a redirect to /signin with a returnTo (token-bearing URL withheld)",
+    })
     .toBe(true);
 }
+
+function inviteUrl(token: string): string {
+  return `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(collabEmail())}`;
+}
+
+/**
+ * Which posture served a signed-out visitor, read from the page: v1 gates a
+ * recognised collaboration link behind `/signin?returnTo=…`; account entry
+ * v2 opens the invitation card on /invite/<token> (`v2Marker` names another
+ * v2 surface, such as the dead state).
+ */
+function signedOutPosture(page: Page, v2Marker?: ReturnType<Page["getByTestId"]>): Promise<InvitationPosture> {
+  return invitationPosture(
+    page,
+    isSignInRedirect,
+    "a signed-out collaboration link must open the sign-in gate (v1) or the invitation (v2)",
+    { v2Marker },
+  );
+}
+
+function pendingInvitationFor(state: { invitations: Array<Record<string, unknown>> }, address: string) {
+  return state.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === address);
+}
+
+const acceptControl = (page: Page) => page.getByRole("button", { name: V2_ACCEPT_CONTROL, exact: true });
+const signInControl = (page: Page) => page.getByRole("button", { name: V2_SIGN_IN_CONTROL, exact: true });
+
+/** The live v2 card seen signed out: names the invited address, offers sign-in, no password form, nothing to accept. */
+async function expectSignedOutCard(page: Page, address: string) {
+  await expectV2InvitationCard(page, address);
+  await expect(signInControl(page), "the card offers a signed-out visitor sign-in").toBeVisible();
+  await expect(acceptControl(page), "nothing can be accepted signed out").toHaveCount(0);
+}
+
+async function cardText(page: Page): Promise<string> {
+  return page.locator("main").innerText();
+}
+
+/**
+ * The facts decision D1 is checked against, read through the parent's own
+ * session: the inviter is the parent, the role is the caregiver seat, and
+ * the learner is learner.collaboration as the parent's roster names it.
+ */
+async function disclosureFacts(parent: Page, learnerId: string, address: string): Promise<DisclosureFacts> {
+  const me = (await (await parent.request.get("/api/bff/identity/api/users/me")).json()) as { name?: string };
+  const inviter = String(me.name ?? "").trim();
+  expect(inviter, "the inviting parent must have a display name to check the card against").not.toBe("");
+  const roster = await parent.request.get("/api/parent/learners");
+  expect(roster.ok(), "the parent's learner roster must be readable").toBeTruthy();
+  const rows = ((await roster.json()) as { data?: Array<{ id?: string; firstName?: string; lastName?: string }> }).data ?? [];
+  const learner = rows.find((row) => row.id === learnerId);
+  expect(learner, "learner.collaboration must be on the parent's roster").toBeTruthy();
+  const fullName = [learner!.firstName, learner!.lastName].filter(Boolean).join(" ").trim();
+  const learnerNames = [fullName, String(learner!.lastName ?? "").trim()].filter((name) => name.length >= 3);
+  expect(learnerNames.length, "the learner must have a name to check the card against").toBeGreaterThan(0);
+  return { address, inviter, role: "Caregiver", learnerId, learnerNames };
+}
+
+/**
+ * The v2 acceptance is a Clerk test-mode email-code sign-in plus the
+ * acceptance's exchange (otp-budget.ts). The lease's renew and cleanup keep
+ * their own budget (INVITATION_TEST_TIMEOUT_MS) on top of it.
+ */
+function allowVerifiedSignInBudget() {
+  test.setTimeout(Math.max(test.info().timeout, OTP_JOURNEY_TEST_TIMEOUT_MS + 2 * CONTROLLER_TIMEOUT_MS));
+}
+
+/**
+ * Account entry v2 without a verified Clerk recipient, or without Clerk test
+ * mode in this lane (canProveVerifiedAcceptance false): acceptance cannot be
+ * proven here, so prove the door is closed and that nothing was consumed. The
+ * card already showed no password form and nothing to accept; the acceptance
+ * route refuses a visitor without a Clerk session.
+ */
+async function expectAcceptanceDoorClosed(
+  page: Page,
+  parent: Page,
+  learnerId: string,
+  before: Awaited<ReturnType<typeof accessState>>,
+  invitationId: string,
+  token: string,
+) {
+  const door = await page.request.post("/api/auth/clerk/accept-invite", { data: { token } });
+  expect(door.status(), "account entry v2 accepts an invitation only through a verified Clerk sign-in").toBe(401);
+  const after = await accessState(parent, learnerId);
+  expect(after.invitations.find((row) => row.id === invitationId)?.status, "the refused acceptance consumed nothing").toBe("PENDING");
+  expect(caregiverGrants(after.grants), "the refused acceptance granted nothing").toHaveLength(caregiverGrants(before.grants).length);
+  test.info().annotations.push({
+    type: "unproven",
+    description: "acceptance through a verified sign-in is unproven in this run: no verified Clerk test recipient in the manifest, or no Clerk test mode in the lane",
+  });
+}
+
+const familyAccept = (page: Page, invitationId: string, token: string) =>
+  page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(invitationId)}/accept`, { data: { token } });
 
 function caregiverGrants(rows: Array<Record<string, unknown>>) {
   return rows.filter((row) => row.status === "ACCEPTED" && String(row.relationship).toLowerCase() === "caregiver");
@@ -136,18 +257,48 @@ test.describe("collaboration invitation acceptance", () => {
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");
   requireOrSkip(!PARENT_EMAIL || !PARENT_PASSWORD, "staging parent credentials", "E2E_STAGING_PARENT_EMAIL/_PASSWORD");
-  requireOrSkip(!COLLAB_EMAIL || !COLLAB_PASSWORD, "collaboration recipient credentials", "E2E_STAGING_COLLAB_EMAIL/_PASSWORD");
+  requireOrSkip(!COLLAB_PASSWORD, "collaboration recipient credentials", "E2E_STAGING_COLLAB_PASSWORD");
 
-  test("accepts once, reads the learner grant, and rejects an ID-based replay", async ({ collaborationInvite, redactedPage: page, browser }) => {
+  test("acceptance door closed under account entry v2 without a verified Clerk recipient, without consuming the invite; otherwise accepts once, reads the learner grant, and rejects an ID-based replay", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
     const learnerId = collaborationLearnerId();
     await withParent(browser, async (parent) => {
       const before = await accessState(parent, learnerId);
-      const invitation = before.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
-      expect(invitation?.id).toBeTruthy();
       const token = collaborationInvite.token();
-      const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+      const url = inviteUrl(token);
       await page.goto(url);
+      if ((await signedOutPosture(page)) === "v2") {
+        // Account entry v2: the card, then a verified sign-in as the invited
+        // address through it, then the card's own acceptance.
+        const converged = recipient();
+        const address = converged.email;
+        const invitation = pendingInvitationFor(before, address);
+        expect(invitation?.id).toBeTruthy();
+        await expectSignedOutCard(page, address);
+        expect(
+          liveCardDisclosureProblems(await cardText(page), await disclosureFacts(parent, learnerId, address)),
+          "D1: signed out, the card shows the role, the inviter and the invited address, and no learner information",
+        ).toEqual([]);
+        if (!canProveVerifiedAcceptance(converged)) {
+          await expectAcceptanceDoorClosed(page, parent, learnerId, before, String(invitation!.id), token);
+          return;
+        }
+        allowVerifiedSignInBudget();
+        // Throws a named CollaborationRecipientRefusal when the exchange does
+        // not resolve to the converged account; never caught here.
+        const exchange = await acceptCollaborationAsRecipient(page, converged);
+        expect(exchange.status, "the acceptance's exchange must succeed").toBe(200);
+        await page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 });
+        const after = await accessState(parent, learnerId);
+        const grant = grantOfInvitation(after, String(invitation!.id));
+        const replay = await familyAccept(page, String(invitation!.id), token);
+        expect(replay.status(), "an ID-based replay of a consumed invitation is refused").toBe(409);
+        const final = await accessState(parent, learnerId);
+        expect(caregiverGrants(final.grants).filter((row) => row.userId === grant.userId)).toHaveLength(1);
+        return;
+      }
+      const invitation = before.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === collabEmail());
+      expect(invitation?.id).toBeTruthy();
       await expectSignInRedirect(page);
       await signInAndReturn(page, url);
       await expect(page.getByTestId("invite-preview")).toBeVisible();
@@ -165,18 +316,50 @@ test.describe("collaboration invitation acceptance", () => {
     });
   });
 
-  test("a lost success response resolves to the accepted state", async ({ collaborationInvite, redactedPage: page, browser }) => {
+  test("acceptance door closed under account entry v2 without a verified Clerk recipient, without consuming the invite; otherwise a lost success response resolves to the accepted state", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
     const learnerId = collaborationLearnerId();
     await withParent(browser, async (parent) => {
       const state = await accessState(parent, learnerId);
-      const invitation = state.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
-      expect(invitation?.id).toBeTruthy();
       const token = collaborationInvite.token();
-      const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+      const url = inviteUrl(token);
       await page.goto(url);
+      if ((await signedOutPosture(page)) === "v2") {
+        const converged = recipient();
+        const address = converged.email;
+        const invitation = pendingInvitationFor(state, address);
+        expect(invitation?.id).toBeTruthy();
+        await expectSignedOutCard(page, address);
+        if (!canProveVerifiedAcceptance(converged)) {
+          await expectAcceptanceDoorClosed(page, parent, learnerId, state, String(invitation!.id), token);
+          return;
+        }
+        allowVerifiedSignInBudget();
+        const exchange = await acceptCollaborationAsRecipient(page, converged);
+        expect(exchange.status, "the acceptance's exchange must succeed").toBe(200);
+        await page.waitForURL((u) => !u.pathname.startsWith("/invite"), { timeout: 30_000 });
+        const accepted = grantOfInvitation(await accessState(parent, learnerId), String(invitation!.id));
+        // The success response is "lost": the client retries the same
+        // acceptance with the same verified session. It must resolve to THIS
+        // acceptance, never a second one.
+        const retry = await page.request.post("/api/auth/clerk/accept-invite", { data: { token } });
+        expect(retry.status(), "a retried acceptance resolves to the accepted state").toBe(200);
+        const after = await accessState(parent, learnerId);
+        const grant = grantOfInvitation(after, String(invitation!.id));
+        expect(grant.id, "the retry must resolve to the grant the lost response created").toBe(accepted.id);
+        // Reopened, a used invitation reads as every dead invitation does
+        // (decision D1) and offers nothing to accept.
+        await page.goto(url);
+        await expect(page.getByTestId(INVITE_UNAVAILABLE), "a used invitation shows the unavailable state").toBeVisible();
+        await expect(acceptControl(page)).toHaveCount(0);
+        const replay = await familyAccept(page, String(invitation!.id), token);
+        expect(replay.status()).toBe(409);
+        return;
+      }
+      const invitation = state.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === collabEmail());
+      expect(invitation?.id).toBeTruthy();
       await expectSignInRedirect(page);
-      await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+      await signIn(page, collabEmail(), COLLAB_PASSWORD!);
       const accepted = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
       expect(accepted.status()).toBe(201);
       const acceptedBody = (await accepted.json()) as { grantId?: string; invitationId?: string };
@@ -203,9 +386,21 @@ test.describe("collaboration invitation acceptance", () => {
     const before = await accessState(page, learnerId);
     const parentMe = (await (await page.request.get("/api/bff/identity/api/users/me")).json()) as { id?: string; userId?: string };
     const parentId = parentMe.id ?? parentMe.userId;
-    await page.goto(`/accept-invite?token=${encodeURIComponent(collaborationInvite.token())}&email=${encodeURIComponent(COLLAB_EMAIL!)}`);
-    await expect(page.getByTestId("invite-wrong-account")).toBeVisible();
-    await expect(page.getByTestId("invite-accept-cta")).toBeDisabled();
+    await page.goto(inviteUrl(collaborationInvite.token()));
+    const posture = await invitationPosture(
+      page,
+      page.getByTestId("invite-wrong-account"),
+      "a collaboration link opened by the wrong account must show the wrong-account review (v1) or the invitation (v2)",
+    );
+    if (posture === "v2") {
+      // The card names the invited address, not the parent's, and a legacy
+      // session is not a verified sign-in as it: nothing to accept.
+      await expectV2InvitationCard(page, collabEmail());
+      await expect(acceptControl(page), "the wrong recipient is offered nothing to accept").toHaveCount(0);
+    } else {
+      await expect(page.getByTestId("invite-wrong-account")).toBeVisible();
+      await expect(page.getByTestId("invite-accept-cta")).toBeDisabled();
+    }
     const after = await accessState(page, learnerId);
     expect(after.grants.filter((row) => row.status === "ACCEPTED" && row.userId === parentId)).toHaveLength(
       before.grants.filter((row) => row.status === "ACCEPTED" && row.userId === parentId).length,
@@ -214,10 +409,26 @@ test.describe("collaboration invitation acceptance", () => {
 
   test("interrupted sign-in does not consume the invitation", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const url = `/accept-invite?token=${encodeURIComponent(collaborationInvite.token())}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+    const url = inviteUrl(collaborationInvite.token());
     const interrupted = await browser.newContext();
     const first = await interrupted.newPage();
     await first.goto(url);
+    if ((await signedOutPosture(first)) === "v2") {
+      const address = collabEmail();
+      await expectSignedOutCard(first, address);
+      // Start the sign-in as the invited address, then abandon it.
+      await signInControl(first).click();
+      await expect(first.locator(ACCESS_ENTRY_EMAIL_INPUT), "the sign-in started for the invited address").toHaveValue(address);
+      await interrupted.close();
+      await page.goto(url);
+      expect(await signedOutPosture(page), "the reopened link serves the same posture").toBe("v2");
+      await expectSignedOutCard(page, address);
+      await withParent(browser, async (parent) => {
+        const state = await accessState(parent, collaborationLearnerId());
+        expect(pendingInvitationFor(state, address)?.id, "the interrupted sign-in consumed nothing: the invitation is still PENDING").toBeTruthy();
+      });
+      return;
+    }
     await expectSignInRedirect(first);
     await interrupted.close();
     await page.goto(url);
@@ -231,28 +442,53 @@ test.describe("collaboration invitation acceptance", () => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
     const learnerId = collaborationLearnerId();
     const token = collaborationInvite.token();
-    const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+    const url = inviteUrl(token);
     await withParent(browser, async (parent) => {
       const before = await accessState(parent, learnerId);
-      const invitation = before.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
-      expect(invitation?.id, "the leased invitation must be PENDING before it is revoked").toBeTruthy();
+      const v1Invitation = pendingInvitationFor(before, collabEmail());
+      const lease = collaborationInvite;
 
-      await collaborationInvite.revoke();
+      await lease.revoke();
 
       // Invariant under test: a revoked invitation cannot be accepted and creates
       // no permission. Two deterministic surfaces, asserted separately:
       // (1) signed out, a recognised collaboration link reveals NOTHING about its
       //     state — it is gated behind sign-in exactly like a live one;
       await page.goto(url);
-      await expectSignInRedirect(page);
-      // (2) the authenticated intended recipient sees the specific revoked state
-      //     and no acceptance affordance at all.
-      await signInAndReturn(page, url);
-      await expect(page.getByTestId("invite-unavailable-revoked")).toBeVisible();
-      await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
-      // The real acceptance endpoint refuses it too — the UI is not the only gate.
-      const attempt = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
-      expect(attempt.status()).toBe(409);
+      const posture = await signedOutPosture(page, page.getByTestId(INVITE_UNAVAILABLE));
+      // The posture is only readable once the link is opened, so the PENDING
+      // check reads the `before` snapshot taken ahead of the revocation.
+      const invitation = posture === "v2" ? pendingInvitationFor(before, collabEmail()) : v1Invitation;
+      expect(invitation?.id, "the leased invitation must be PENDING before it is revoked").toBeTruthy();
+      if (posture === "v2") {
+        // Account entry v2: the dead state, identical for revoked, expired
+        // and used invitations (decision D1), shows nothing about the
+        // invitation and offers nothing for it.
+        const address = collabEmail();
+        await expect(page.getByTestId(INVITE_UNAVAILABLE), "a revoked invitation shows the unavailable state").toBeVisible();
+        await expect(acceptControl(page)).toHaveCount(0);
+        await expect(signInControl(page), "a dead invitation offers no sign-in for itself").toHaveCount(0);
+        await expect(page.locator('input[name="password"]')).toHaveCount(0);
+        const { role: _role, ...facts } = await disclosureFacts(parent, learnerId, address);
+        expect(
+          deadInvitationDisclosureProblems(await cardText(page), facts),
+          "D1: a dead invitation names neither the address, the inviter nor the learner",
+        ).toEqual([]);
+        // The real acceptance endpoint refuses it too. Its non-PENDING check
+        // precedes any recipient check, so the parent's session reaches it.
+        const attempt = await familyAccept(parent, String(invitation!.id), token);
+        expect(attempt.status()).toBe(409);
+      } else {
+        await expectSignInRedirect(page);
+        // (2) the authenticated intended recipient sees the specific revoked state
+        //     and no acceptance affordance at all.
+        await signInAndReturn(page, url);
+        await expect(page.getByTestId("invite-unavailable-revoked")).toBeVisible();
+        await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
+        // The real acceptance endpoint refuses it too — the UI is not the only gate.
+        const attempt = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
+        expect(attempt.status()).toBe(409);
+      }
       // No new grant, no unauthorized status side effect.
       const after = await accessState(parent, learnerId);
       const revoked = after.invitations.find((row) => row.id === invitation!.id);

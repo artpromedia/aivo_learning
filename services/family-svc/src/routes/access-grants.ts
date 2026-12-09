@@ -37,6 +37,7 @@ import {
   learnerTeachers,
   learnerTherapists,
   ORGANIZATION_TEAM_LINK_SOURCES,
+  tenants,
   users,
   withTenantContext,
   type AccessInvitation,
@@ -73,6 +74,10 @@ import {
 import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from "./learner-team.js";
 import { familyRouteLog } from "../lib/route-log.js";
 import { provisionSchoolSupportByEmail } from "../lib/school-support.js";
+import {
+  requiresVerifiedInvitation,
+  VERIFIED_INVITATION_REQUIRED_CODE,
+} from "../lib/verified-invitation-door.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -943,6 +948,22 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         });
       });
       return reply.code(410).send({ error: "Invitation expired", code: "policy.denied_status_expired" });
+    }
+    // Verified-invitation door. A tenant whose sign-in door is `clerk` has
+    // retired password sign-in, so a grant on one of its learners needs a
+    // session that came through the verified sign-in. `dual` and `legacy`
+    // tenants are untouched. This sits after the dead-invitation answers
+    // above so a replay or an expired link reads the same to every session.
+    const [inviteTenant] = await db
+      .select({ authProvider: tenants.authProvider })
+      .from(tenants)
+      .where(eq(tenants.id, invite.tenantId))
+      .limit(1);
+    if (requiresVerifiedInvitation(inviteTenant?.authProvider, claims.amr)) {
+      return reply.code(403).send({
+        error: "Sign in with your verified account to accept this invitation.",
+        code: VERIFIED_INVITATION_REQUIRED_CODE,
+      });
     }
     // If the invite was matched to a specific user id at create time, the
     // accepter must be that user regardless of how they authorize.

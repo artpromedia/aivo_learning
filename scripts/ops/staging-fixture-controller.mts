@@ -538,6 +538,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "homework-assignment": "pre-handler-429", // creates a NEW assignment per call
   "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
   "seed-account": "sequential-idempotent", // upsert by email ({created}); unique email
+  "clerk-cohort": "idempotent", // the controller sends only pin_tenant, which sets one tenant's door to a fixed value
   "quiz-fixture": "sequential-idempotent", // converges one quiz (select-then-insert, no unique key)
   "teacher-classroom": "sequential-idempotent", // converges one teacher-owned classroom (+ its school learner by name)
   "iep-case-manager": "sequential-idempotent", // converges one open plan + active case manager ({idempotent})
@@ -682,6 +683,29 @@ export function buildFixturesApi(
         throw new Error(`verified device issuer lookup failed: HTTP ${result.status}`);
       }
       return data.usersByEmail;
+    },
+    async clerkAccountPosture(email) {
+      const url = new URL(routeUrl("identity-svc", "clerk-state"));
+      url.searchParams.set("email", email);
+      const result = await transport.send(url.toString(), {
+        headers: { accept: "application/json", "x-fixture-auth": fixtureAuthToken }, redirect: "manual",
+      });
+      const data = await result.json().catch(() => null) as { usersByEmail?: unknown; tenants?: unknown } | null;
+      if (result.status !== 200 || !Array.isArray(data?.usersByEmail)) {
+        throw new Error(`collab-recipient-posture-unreadable: identity-svc clerk-state answered HTTP ${result.status}`);
+      }
+      const text = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
+      return {
+        users: (data.usersByEmail as Array<Record<string, unknown>>).map((row) => ({
+          userId: String(row.userId ?? ""), tenantId: text(row.tenantId), role: String(row.role ?? ""), deactivated: row.deactivated === true,
+        })),
+        tenants: (Array.isArray(data.tenants) ? data.tenants as Array<Record<string, unknown>> : []).map((row) => ({
+          id: String(row.id ?? ""), authProvider: text(row.authProvider), status: text(row.status),
+        })),
+      };
+    },
+    async pinTenantDoor(email, door) {
+      await testRoute<{ tenantId?: string }>("identity-svc", "clerk-cohort", { kind: "pin_tenant", email, authProvider: door }, [200]);
     },
     async seedAccount(input) {
       const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "seed-account", input, [200, 201]);

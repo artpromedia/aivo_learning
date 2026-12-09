@@ -32,7 +32,12 @@ import { createRoot, type Root } from "react-dom/client";
 import type { ExchangeSessionPayload } from "@/lib/auth/clerk-exchange-client";
 
 vi.mock("next-intl", async () => {
-  const messages = (await import("../../../../messages/en.json")).default as Record<string, unknown>;
+  const base = (await import("../../../../messages/en.json")).default as Record<string, unknown>;
+  const access = (await import("../../../../messages/access/en.json")).default as Record<string, unknown>;
+  const messages: Record<string, unknown> = {
+    ...base,
+    auth: { ...(base.auth as Record<string, unknown>), access },
+  };
   const lookup = (path: string): unknown =>
     path
       .split(".")
@@ -68,8 +73,32 @@ vi.mock("next/link", () => ({
 
 const getToken = vi.fn().mockResolvedValue("tok");
 const signOut = vi.fn().mockResolvedValue(undefined);
+const startVerification = vi.fn();
+const attemptSecondFactorVerification = vi.fn();
+const createTOTP = vi.fn();
+const verifyTOTP = vi.fn();
+const clerkStepUp = {
+  totpEnabled: true,
+  factorVerificationAge: [0, 0] as [number, number] | null,
+};
 vi.mock("@clerk/nextjs", () => ({
   useClerk: () => ({ session: { getToken }, signOut }),
+  useSession: () => ({
+    session: {
+      getToken,
+      startVerification,
+      attemptSecondFactorVerification,
+      factorVerificationAge: clerkStepUp.factorVerificationAge,
+    },
+  }),
+  useUser: () => ({
+    user: {
+      totpEnabled: clerkStepUp.totpEnabled,
+      createTOTP,
+      verifyTOTP,
+    },
+  }),
+  useReverification: (action: unknown) => action,
 }));
 
 const tracked: Array<{ event: string; payload: Record<string, unknown> }> = [];
@@ -147,6 +176,12 @@ beforeEach(() => {
   docReplace.mockReset();
   getToken.mockClear();
   signOut.mockClear();
+  startVerification.mockReset();
+  attemptSecondFactorVerification.mockReset();
+  createTOTP.mockReset();
+  verifyTOTP.mockReset();
+  clerkStepUp.totpEnabled = true;
+  clerkStepUp.factorVerificationAge = [0, 0];
   tracked.length = 0;
 });
 
@@ -585,5 +620,48 @@ describe("loading state a11y (criterion 9 hermetic half)", () => {
     expect(loading?.getAttribute("aria-busy")).toBe("true");
     expect(document.activeElement?.tagName).toBe("H1");
     expect(container.contains(document.activeElement)).toBe(true);
+  });
+});
+
+describe("mfa_required step-up re-entry guard (A-2)", () => {
+  it("shows the error banner with a retry when the exchange answers mfa_required again after onVerified", async () => {
+    respondWith([
+      { status: 403, body: { error: "mfa_required" } },
+      { status: 403, body: { error: "mfa_required" } },
+      { status: 200, body: okBody() },
+    ]);
+    startVerification.mockResolvedValue({
+      status: "complete",
+      session: { factorVerificationAge: [0, 0] },
+    });
+
+    await renderRunner();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(q("auth-error-banner")).toBeNull();
+
+    const firstContinue = buttonByLabel("Continue");
+    expect(firstContinue).toBeTruthy();
+    await act(async () => {
+      firstContinue!.click();
+    });
+
+    // The exchange ran again after onVerified and returned mfa_required a second time:
+    // the screen must surface the error banner instead of a pristine first step.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(docReplace).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+    const banner = q("auth-error-banner");
+    expect(banner).not.toBeNull();
+    expect(banner?.getAttribute("role")).toBe("alert");
+
+    // The user can still retry from the error state and succeed once the exchange accepts the session.
+    const retryContinue = buttonByLabel("Continue");
+    expect(retryContinue).toBeTruthy();
+    expect(retryContinue!.disabled).toBe(false);
+    await act(async () => {
+      retryContinue!.click();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
   });
 });

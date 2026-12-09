@@ -80,6 +80,33 @@ jobs:
   # have been cold again. Those self-tests no longer sit real waits out (4 s
   # for the whole step, measured locally), which should bring a cold leg to
   # about 24 minutes. 45 stays until a cold run on GitHub has shown that.
+  # Deploy — Staging #1282: a deployed flag flipped inside a commit that
+  # described something else, and staging ran a contract its journeys did not
+  # assert. A pull request that changes a deployed flag value must name the key
+  # under "## Flag changes" in its description. Pull requests only: the gate
+  # reads the description, and a push to main has none.
+  flag-change-declared:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge commit and its base parent
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Flag-change gate self-test
+        run: node --test scripts/ci/__tests__/check-flag-change-declared.test.mjs
+
+      - name: Changed flag values are named in the description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/ci/check-flag-change-declared.mjs --base HEAD^1 --head HEAD
+
   verify-static:
     runs-on: ubuntu-latest
     timeout-minutes: 45

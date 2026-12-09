@@ -123,6 +123,11 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
   // C14: the 409 review renders an ENTRY card first; the full review screen
   // mounts only after the explicit "Start the review" step.
   const [reviewEntered, setReviewEntered] = React.useState(false);
+  // Guard against silent step-up loops: if the exchange returns mfa_required
+  // again after PrivilegedVerification reported onVerified, surface the error
+  // banner with a retry instead of remounting a pristine first step.
+  const [mfaRejectedAfterStepUp, setMfaRejectedAfterStepUp] = React.useState(false);
+  const mfaSubmittedRef = React.useRef(false);
   const runningRef = React.useRef(false);
   const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   // Retry-focus rule (C12): a manual retry suppresses the loading h1's focus
@@ -200,6 +205,8 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
       // request, and no stale auth React tree can survive through the client
       // router cache to be restored by Back.
       trackAuthEvent("auth_history_scrubbed", { destination_class: destinationClass(next) });
+      mfaSubmittedRef.current = false;
+      setMfaRejectedAfterStepUp(false);
       documentNavigation.replace(next);
       return;
     }
@@ -207,6 +214,9 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
       // Client mirror of the server-side operator alert (contract 08).
       trackAuthEvent("auth_exchange_fault_alerted", { reason: result.reason });
     }
+    const repeatedMfa = result.kind === "mfa_required" && mfaSubmittedRef.current;
+    mfaSubmittedRef.current = false;
+    setMfaRejectedAfterStepUp(repeatedMfa);
     setPhase({ name: "failed", failure: result });
   }, [clerk, plan, familySignup, invitationDestination, router, stopCountdown]);
 
@@ -219,6 +229,11 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
   /** Manual retry from the failed/fault cards — tracked for the C12 focus rule. */
   const manualRetry = React.useCallback(() => {
     manualRetryRef.current = true;
+    void run();
+  }, [run]);
+
+  const retryAfterMfa = React.useCallback(() => {
+    mfaSubmittedRef.current = true;
     void run();
   }, [run]);
 
@@ -345,7 +360,12 @@ export function ExchangeRunner({ plan, familySignup = false, invitationDestinati
         </div>
       );
     case "mfa_required":
-      return <PrivilegedVerification onVerified={() => void run()} />;
+      return (
+        <PrivilegedVerification
+          onVerified={retryAfterMfa}
+          verificationRejected={mfaRejectedAfterStepUp}
+        />
+      );
     case "deactivated":
       return lifecycle(
         <StatusCard
