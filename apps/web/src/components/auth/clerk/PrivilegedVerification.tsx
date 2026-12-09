@@ -261,19 +261,19 @@ export function PrivilegedVerification({
           ? t("mfa.reverificationRequired")
           : t("access.service");
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <FocusHeading focus={!verificationRejected} className="font-heading text-2xl font-bold">
+    <form onSubmit={submit} aria-busy={busy} className="space-y-4">
+      <FocusHeading focus={!verificationRejected} className="aivo-access-heading text-center font-heading text-2xl font-bold">
         {t("mfa.title")}
       </FocusHeading>
       {step === "enroll" ? (
         <>
-          <p>{t("security.totpSetup")}</p>
-          <p dir="ltr" className="break-all rounded-input bg-surface p-2 font-mono">
+          <p className="aivo-access-lede">{t("security.totpSetup")}</p>
+          <p dir="ltr" className="select-all break-all rounded-input bg-surface p-3 text-center font-mono">
             {secret}
           </p>
         </>
       ) : (
-        <p>{t("mfa.totp")}</p>
+        <p className="aivo-access-lede">{t("mfa.totp")}</p>
       )}
       {step !== "start" && (
         <OtpInput
@@ -292,11 +292,12 @@ export function PrivilegedVerification({
         type="submit"
         fullWidth
         disabled={!session || !user || (step !== "start" && code.length !== 6)}
+        className="aivo-access-primary"
         loading={busy}
       >
         {t("start.continueEmail")}
       </Button>
-      <Button href="/contact?topic=account-access" variant="ghost" fullWidth>
+      <Button href="/contact?topic=account-access" className="aivo-access-back" variant="ghost" fullWidth>
         {t("access.lostDevice")}
       </Button>
     </form>

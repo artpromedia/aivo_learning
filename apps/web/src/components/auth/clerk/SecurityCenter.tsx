@@ -38,6 +38,7 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
 
 export function SecurityCenter({ accessV2 = false, setupPassword = false, privileged = false, guardian = false, needsPairing = false }: { accessV2?: boolean; setupPassword?: boolean; privileged?: boolean; guardian?:boolean; needsPairing?:boolean } = {}) {
   const t = useTranslations("auth.security");
+  const states = useTranslations("common.states");
   const { user, isLoaded } = useUser();
   const [flow, setFlow] = React.useState<AddFlow>({ kind: "none" });
   const [draft, setDraft] = React.useState("");
@@ -46,7 +47,7 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return <p role="status" className="aivo-access-status">{states("loading")}</p>;
   if (!user) return null;
 
   const verifiedEmails = user.emailAddresses.filter((e) => e.verification?.status === "verified");
@@ -172,10 +173,11 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <FocusHeading className="font-heading text-3xl font-bold text-ink">{t("title")}</FocusHeading>
-      <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">{t("subtitle")}</p>
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("title")}</FocusHeading>
+      <p className="aivo-access-lede mt-2 text-center text-base leading-relaxed text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 space-y-3">
+        {pending && <p role="status" className="aivo-access-status">{states("loading")}</p>}
         {notice && <Banner tone="success">{notice}</Banner>}
         {error && <Banner tone="error">{error}</Banner>}
         {phoneOnly && <Banner tone="warn">{t("lastMethodGuard")}</Banner>}
@@ -322,15 +324,15 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
       </div>
 
       {flow.kind === "none" && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button type="button" variant="secondary" shape="rounded" onClick={startAddEmail}>
+        <div className="mt-6 grid gap-3">
+          <Button className="aivo-access-secondary" type="button" variant="secondary" shape="rounded" onClick={startAddEmail}>
             {t("addEmail")}
           </Button>
-          {!accessV2 && <Button type="button" variant="secondary" shape="rounded" onClick={startAddPhone}>
+          {!accessV2 && <Button className="aivo-access-secondary" type="button" variant="secondary" shape="rounded" onClick={startAddPhone}>
             {t("addPhone")}
           </Button>}
           {passkeySupported && (
-            <Button type="button" variant="secondary" shape="rounded" loading={pending} onClick={() => void addPasskey()}>
+            <Button className="aivo-access-secondary" type="button" variant="secondary" shape="rounded" loading={pending} onClick={() => void addPasskey()}>
               {t("addPasskey")}
             </Button>
           )}
@@ -339,16 +341,29 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
 
       {flow.kind === "email-entry" && (
         <form
-          className="mt-6 rounded-input border border-default bg-card p-5"
+          className="mt-6 min-w-0 rounded-input border border-default bg-surface p-3 sm:p-5"
           onSubmit={(e) => {
             e.preventDefault();
             void submitNewEmail();
           }}
         >
           <Label htmlFor="add-email">{t("addEmailLabel")}</Label>
-          <Input id="add-email" type="email" autoFocus required value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <Input
+            id="add-email"
+            name="email"
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            containerClassName="aivo-access-field"
+            autoFocus
+            required
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button type="submit" shape="rounded" loading={pending}>
+            <Button type="submit" className="aivo-access-primary" shape="rounded" loading={pending}>
               {t("sendCode")}
             </Button>
             <Button type="button" variant="ghost" shape="rounded" onClick={() => setFlow({ kind: "none" })}>
@@ -360,16 +375,28 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
 
       {flow.kind === "phone-entry" && (
         <form
-          className="mt-6 rounded-input border border-default bg-card p-5"
+          className="mt-6 min-w-0 rounded-input border border-default bg-surface p-3 sm:p-5"
           onSubmit={(e) => {
             e.preventDefault();
             void submitNewPhone();
           }}
         >
           <Label htmlFor="add-phone">{t("addPhoneLabel")}</Label>
-          <Input id="add-phone" type="tel" autoFocus required placeholder="+15551234567" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <Input
+            id="add-phone"
+            name="tel"
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            containerClassName="aivo-access-field"
+            autoFocus
+            required
+            placeholder="+15551234567"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button type="submit" shape="rounded" loading={pending}>
+            <Button type="submit" className="aivo-access-primary" shape="rounded" loading={pending}>
               {t("sendCode")}
             </Button>
             <Button type="button" variant="ghost" shape="rounded" onClick={() => setFlow({ kind: "none" })}>
@@ -380,8 +407,8 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
       )}
 
       {(flow.kind === "email-verify" || flow.kind === "phone-verify") && (
-        <div className="mt-6 rounded-input border border-default bg-card p-5">
-          <p className="mb-4 text-sm font-bold text-ink">{t("verifySent", { identifier: flow.masked })}</p>
+        <div className="mt-6 min-w-0 rounded-input border border-default bg-surface p-3 sm:p-5">
+          <p role="status" className="mb-4 break-words text-sm font-bold text-ink">{t("verifySent", { identifier: flow.masked })}</p>
           <OtpInput
             value={code}
             onChange={setCode}
@@ -390,7 +417,7 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
             label={t("codeLabel")}
           />
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button type="button" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyAdded(code)}>
+            <Button type="button" className="aivo-access-primary" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyAdded(code)}>
               {t("verify")}
             </Button>
             <Button type="button" variant="ghost" shape="rounded" onClick={() => setFlow({ kind: "none" })}>
@@ -401,9 +428,9 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
       )}
 
       {flow.kind === "totp-setup" && (
-        <div className="mt-6 rounded-input border border-default bg-card p-5">
+        <div className="mt-6 min-w-0 rounded-input border border-default bg-surface p-3 sm:p-5">
           <p className="text-sm font-bold text-ink">{t("totpSetup")}</p>
-          <p className="mt-2 break-all rounded-input bg-surface px-3 py-2 font-mono text-sm text-ink">{flow.secret}</p>
+          <p dir="ltr" className="mt-2 select-all break-all rounded-input bg-card px-3 py-2 font-mono text-sm text-ink">{flow.secret}</p>
           <div className="mt-4">
             <OtpInput
               value={code}
@@ -414,7 +441,7 @@ export function SecurityCenter({ accessV2 = false, setupPassword = false, privil
             />
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button type="button" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyTotp(code)}>
+            <Button type="button" className="aivo-access-primary" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyTotp(code)}>
               {t("verify")}
             </Button>
             <Button type="button" variant="ghost" shape="rounded" onClick={() => setFlow({ kind: "none" })}>

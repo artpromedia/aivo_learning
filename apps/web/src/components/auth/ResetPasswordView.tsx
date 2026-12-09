@@ -14,6 +14,7 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export function ResetPasswordView({ token }: { token: string | null }) {
   const t = useTranslations("auth.reset");
+  const access = useTranslations("auth.access");
   const tPolicy = useTranslations("auth.passwordPolicy");
   const router = useRouter();
   const [pw, setPw] = React.useState("");
@@ -31,9 +32,9 @@ export function ResetPasswordView({ token }: { token: string | null }) {
         <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-amber-50">
           <AlertCircle className="size-7 text-amber-600" aria-hidden />
         </div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("title")}</h1>
         <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("noToken")}</p>
-        <Link href="/forgot-password" className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline">
+        <Link href="/forgot-password" className="aivo-access-back mt-5 inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-primary hover:underline">
           {t("back")}
         </Link>
       </div>
@@ -83,11 +84,11 @@ export function ResetPasswordView({ token }: { token: string | null }) {
         <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-teal-50">
           <Check className="size-7 text-teal-600" strokeWidth={2.4} aria-hidden />
         </div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("successBody")}</p>
+        <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
+        <p role="status" className="aivo-access-lede mx-auto mt-2 max-w-sm">{t("successBody")}</p>
         <Link
           href="/signin"
-          className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="aivo-access-primary mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-input bg-primary px-4 py-3 font-heading text-base font-semibold text-white"
         >
           {t("signinCta")}
         </Link>
@@ -100,29 +101,49 @@ export function ResetPasswordView({ token }: { token: string | null }) {
       <div className="mb-5 flex justify-center">
         <AivoLogo className="h-[46px] w-auto" />
       </div>
-      <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-6 mt-1.5 text-center text-base leading-relaxed text-muted">{t("subtitle")}</p>
-      <form onSubmit={submit}>
+      <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+      <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base leading-relaxed text-muted">{t("subtitle")}</p>
+      <form onSubmit={submit} aria-busy={busy}>
         <Label htmlFor="rp-pw">{t("password")}</Label>
-        <PasswordInput id="rp-pw" name="newPassword" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
-        <p className="mt-1.5 text-sm text-muted">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
+        <PasswordInput
+          id="rp-pw"
+          name="newPassword"
+          autoComplete="new-password"
+          containerClassName="aivo-access-field"
+          showLabel={access("showPassword")}
+          hideLabel={access("hidePassword")}
+          aria-describedby={err ? "rp-hint rp-error" : "rp-hint"}
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+        />
+        <p id="rp-hint" className="mt-1.5 text-sm text-muted">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
         <div className="h-3" />
         <Label htmlFor="rp-confirm">{t("confirm")}</Label>
-        <PasswordInput id="rp-confirm" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+        <PasswordInput
+          id="rp-confirm"
+          name="confirm"
+          autoComplete="new-password"
+          containerClassName="aivo-access-field"
+          showLabel={access("showPassword")}
+          hideLabel={access("hidePassword")}
+          aria-describedby={err ? "rp-error" : undefined}
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+        />
         {err && (
-          <p role="alert" className="mb-3 mt-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{err}</p>
+          <p role="alert" id="rp-error" className="aivo-access-alert my-3">{err}</p>
         )}
         <div className="h-4" />
-        <Button type="submit" size="lg" shape="rounded" fullWidth loading={busy} disabled={busy || !pw || !confirm}>
+        <Button className="aivo-access-primary" type="submit" size="lg" shape="rounded" fullWidth loading={busy} disabled={busy || !pw || !confirm}>
           {t("submit")}
         </Button>
       </form>
       <div className="mt-5 flex justify-center">
         <Link
           href="/signin"
-          className="inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"
+          className="aivo-access-back inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-primary hover:underline"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>
       </div>

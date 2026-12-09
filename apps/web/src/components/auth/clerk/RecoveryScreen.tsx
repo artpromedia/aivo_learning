@@ -39,10 +39,10 @@ export function RecoveryScreen({ capabilities, emailOnly = false }: { capabiliti
 
   return (
     <div data-testid="auth-recovery-menu">
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       <ul className="mt-6 space-y-3">
         {options.map(({ key, href, icon: Icon, method }) => (
@@ -50,7 +50,7 @@ export function RecoveryScreen({ capabilities, emailOnly = false }: { capabiliti
             <Link
               href={emailOnly && key === "email" ? "/signin?adult=1&recovery=1" : href}
               onClick={() => trackAuthEvent("auth_recovery_method_selected", { method })}
-              className="flex min-h-[64px] items-center gap-3.5 rounded-input border-[1.5px] border-default bg-card px-4 py-3 transition-colors hover:border-primary-light hover:bg-primary/5"
+              className="aivo-access-choice flex min-h-[64px] items-center gap-3.5 rounded-input border border-default bg-card px-4 py-3 text-start hover:bg-primary/5"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-input bg-primary/10 text-primary" aria-hidden>
                 <Icon className="size-5" />
@@ -64,28 +64,28 @@ export function RecoveryScreen({ capabilities, emailOnly = false }: { capabiliti
         ))}
       </ul>
 
-      <div className="mt-6 rounded-input border-[1.5px] border-dashed border-default px-4 py-4 text-center">
+      <div className="mt-6 rounded-input bg-surface p-4 text-center">
         <p className="font-heading text-base font-bold text-ink">{t("nothingTitle")}</p>
         <p className="mt-1 text-sm leading-snug text-muted">{t("nothingBody")}</p>
         <Link
           href="/signin/review"
           onClick={() => trackAuthEvent("auth_recovery_method_selected", { method: "identity_review" })}
           data-testid="auth-recovery-start-review"
-          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-full border-[1.5px] border-primary px-4 font-extrabold text-primary transition-colors hover:bg-primary/5"
+          className="aivo-access-secondary mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-input border border-primary px-4 font-extrabold text-primary hover:bg-primary/5"
         >
           {t("startReview")}
         </Link>
       </div>
 
-      <div className="mt-5 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5 text-left">
-        <p className="flex items-start gap-2 text-sm font-bold leading-snug text-teal-800">
+      <div className="aivo-access-status mt-5 text-start">
+        <p className="flex items-start gap-2 text-sm font-bold leading-snug">
           <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
           {tLearner("unaffected")}
         </p>
       </div>
 
       <p className="mt-5 text-center">
-        <Link href="/signin" className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
+        <Link href="/signin" className="aivo-access-back inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
           {t("back")}
         </Link>
       </p>

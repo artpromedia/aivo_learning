@@ -30,6 +30,7 @@ type SecondFactor = {
 
 export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly?: boolean; invitation?: boolean } = {}) {
   const t = useTranslations("auth.mfa");
+  const states = useTranslations("common.states");
   const tCode = useTranslations("auth.code");
   const { signIn, isLoaded, setActive } = useSignIn();
   const [method, setMethod] = React.useState<MfaMethod | null>(null);
@@ -106,7 +107,7 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
 
   if (phase === "exchange" && invitation) {
     return (
-      <Link href="/invite/access" className="inline-flex min-h-[48px] items-center font-bold text-primary">
+      <Link href="/invite/access" className="aivo-access-back inline-flex min-h-[48px] items-center justify-center font-bold text-primary">
         {access("acceptInvite")}
       </Link>
     );
@@ -116,7 +117,7 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
   if (isLoaded && !needsSecond) {
     return (
       <div className="text-center">
-        <FocusHeading className="font-heading text-2xl font-bold text-ink">{tCode("restartTitle")}</FocusHeading>
+        <FocusHeading className="aivo-access-heading font-heading text-2xl font-bold text-ink">{tCode("restartTitle")}</FocusHeading>
         <p className="mx-auto mt-3 max-w-sm text-base text-muted">{tCode("restartBody")}</p>
         <div className="mt-6">
           <Button href="/signin" size="lg" shape="rounded" fullWidth>
@@ -126,7 +127,7 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
       </div>
     );
   }
-  if (!isLoaded) return null;
+  if (!isLoaded) return <p className="aivo-access-status" role="status">{states("loading")}</p>;
 
   const attempt = async (submitted: string) => {
     if (!signIn || !method || pending) return;
@@ -162,10 +163,10 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
 
   return (
     <>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">
         {method === "totp" ? (
           t("totp")
         ) : method === "phone_code" ? (
@@ -199,6 +200,10 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
             <Label htmlFor="backup-code">{t("backupLabel")}</Label>
             <Input
               id="backup-code"
+              autoCapitalize="none"
+              dir="ltr"
+              spellCheck={false}
+              containerClassName="aivo-access-field"
               value={backup}
               onChange={(e) => setBackup(e.target.value)}
               autoComplete="off"
@@ -227,6 +232,7 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
           size="lg"
           shape="rounded"
           fullWidth
+          className="aivo-access-primary"
           loading={pending}
           disabled={method === "backup_code" ? backup.trim().length < 4 : code.length < 6}
           onClick={() => void attempt(method === "backup_code" ? backup.trim() : code)}
@@ -235,29 +241,29 @@ export function MfaScreen({ emailOnly = false, invitation = false }: { emailOnly
         </Button>
       </div>
 
-      <div className="mt-4 flex flex-col items-center gap-1 text-sm">
+      <div className="mt-4 flex flex-col items-stretch gap-2 text-center text-sm">
         {emailOnly && (
-          <Link href="/signin/recovery" className="inline-flex min-h-[48px] items-center font-bold text-primary">
+          <Link href="/signin/recovery" className="aivo-access-back inline-flex min-h-[48px] items-center justify-center font-bold text-primary">
             {access("lostDevice")}
           </Link>
         )}
         {method !== "totp" && has("totp") && (
-          <button type="button" onClick={() => { setMethod("totp"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={() => { setMethod("totp"); setCode(""); setError(null); }} className="aivo-access-secondary min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useTotp")}
           </button>
         )}
         {method !== "phone_code" && has("phone_code") && (
-          <button type="button" onClick={() => { setMethod("phone_code"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={() => { setMethod("phone_code"); setCode(""); setError(null); }} className="aivo-access-secondary min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useSms")}
           </button>
         )}
         {method !== "email_code" && has("email_code") && (
-          <button type="button" onClick={() => { setMethod("email_code"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={() => { setMethod("email_code"); setCode(""); setError(null); }} className="aivo-access-secondary min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useEmail")}
           </button>
         )}
         {method !== "backup_code" && has("backup_code") && (
-          <button type="button" onClick={() => { setMethod("backup_code"); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={() => { setMethod("backup_code"); setError(null); }} className="aivo-access-secondary min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useBackup")}
           </button>
         )}
