@@ -1,4 +1,5 @@
 import type { LearnerHistoryForGeneration } from "@aivo/aivo-intelligence-contracts";
+import { generationTopicFor, usesContractTopic } from "./lesson-generation-topic.js";
 import { learnerHistoryWire } from "./lesson-learner-history.js";
 /**
  * Generated leveled lesson scripts (Phase 2, G1 → ADR 0014 Decision 6) —
@@ -495,6 +496,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           targetGrade: c.curriculum.targetGrade,
           objectiveGradeBand: c.curriculum.objectiveGradeBand,
           targetStatus: c.curriculum.targetStatus,
+          // A script generated with a competing graph topic cannot satisfy
+          // an objective-anchored request, even under the same curriculum pins.
+          ...(usesContractTopic(cell) ? { topicSource: "contract-objective/2" } : {}),
           bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
           // BX06: present only when the target carries a class-objective
           // binding, so pre-BX06 cells keep their exact grounding keys.
@@ -640,7 +644,9 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     gradeTarget: c.curriculum.targetGrade,
     objectiveGradeBand: c.curriculum.objectiveGradeBand,
     targetStatus: c.curriculum.targetStatus,
-    targetSkill: target ? { id: target.id, title: target.title, standardCode: target.standardCode } : null,
+    // The prompt renderer accepts an ID and standard without a display
+    // title. Do not give it a second, competing description of this goal.
+    targetSkill: target ? { id: target.id, ...(usesContractTopic(cell) ? {} : { title: target.title }), standardCode: target.standardCode } : null,
     prerequisiteBridge: c.skills.bridgeSkills.map((b) => ({ skillId: b.id, title: b.title, gradeBand: b.gradeBand, reason: b.reason })),
     accessConstraints: {
       readingDemand: c.access.readingDemand,
@@ -682,8 +688,13 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
  * against its own target skill, never against the class objective it merely
  * builds toward. Ids and standard codes are deliberately absent.
  */
-export function objectiveReferenceFor(cell: LeveledCell): { texts: Array<string | null>; locale: string } {
+export function objectiveReferenceFor(cell: LeveledCell): { boundObjective?: string | null; texts: Array<string | null>; locale: string } {
   const c = cell.instructionContract ?? null;
+  // The alignment gate accepts a match against ANY reference. A competing
+  // graph title could therefore admit a different concept before storage.
+  if (c && usesContractTopic(cell)) {
+    return { boundObjective: c.curriculum.objectiveText, texts: [c.curriculum.objectiveText], locale: cell.locale };
+  }
   return {
     texts: [
       c && c.curriculum.targetStatus === "validated" ? c.curriculum.objectiveText : null,
@@ -1027,7 +1038,7 @@ export async function resolveLeveledTemplate(
     try {
       result = await generate({
         subject: cell.subject,
-        topic: `${cell.topic} (skill ${cell.skillCode})`,
+        topic: generationTopicFor(cell),
         gradeTarget: cell.gradeTarget,
         deliveryLevel: cell.deliveryLevel,
         functioningLevel: cell.functioningLevel,
