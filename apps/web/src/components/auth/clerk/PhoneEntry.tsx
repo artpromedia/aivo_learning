@@ -190,10 +190,10 @@ export function PhoneEntry() {
 
   return (
     <>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("rates")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("rates")}</p>
 
       {error && error !== "not_found" && (
         <Banner tone={bannerTone(error)} className="mt-4">
@@ -227,6 +227,7 @@ export function PhoneEntry() {
             fullWidth
             loading={pending}
             disabled={!ready}
+            className="aivo-access-primary"
             data-testid="auth-clerk-phone-submit"
           >
             {t("cta")}

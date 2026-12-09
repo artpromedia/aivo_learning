@@ -95,11 +95,11 @@ export function WelcomeScreen({
   };
 
   return (
-    <div data-testid="auth-welcome">
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+    <div data-testid="auth-welcome" aria-busy={pending}>
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 space-y-3">
         {plan ? (
@@ -110,8 +110,8 @@ export function WelcomeScreen({
         {maskedEmail ? (
           <div className="flex items-center gap-2.5 rounded-input border border-default bg-surface px-4 py-3">
             <CheckCircle2 className="size-[18px] shrink-0 text-teal-600" aria-hidden />
-            <span className="text-sm font-bold text-ink">
-              <span aria-hidden>{t("verified", { identifier: maskedEmail })}</span>
+            <span className="min-w-0 break-words text-sm font-bold text-ink">
+              <span aria-hidden={srEmailTail ? true : undefined}>{t("verified", { identifier: `\u2066${maskedEmail}\u2069` })}</span>
               {srEmailTail && <span className="sr-only">{t("srVerifiedEmail", { domain: srEmailTail })}</span>}
             </span>
           </div>
@@ -131,7 +131,7 @@ export function WelcomeScreen({
         </Banner>
       )}
 
-      <div className="mt-5 space-y-1">
+      <div className="mt-5 space-y-3">
         <ConsentCheck
           checked={terms}
           onChange={(next) => {
@@ -170,7 +170,7 @@ export function WelcomeScreen({
       </p>
 
       <div className="mt-6">
-        <Button type="button" size="lg" shape="rounded" fullWidth loading={pending} onClick={continueOn}>
+        <Button type="button" className="aivo-access-primary" size="lg" shape="rounded" fullWidth loading={pending} onClick={continueOn}>
           {t("cta")}
         </Button>
       </div>

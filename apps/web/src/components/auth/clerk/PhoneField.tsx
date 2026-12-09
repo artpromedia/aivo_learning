@@ -67,7 +67,7 @@ export function PhoneField({
       />
       <div
         className={cn(
-          "flex min-h-[48px] flex-1 items-center rounded-input border-[1.5px] px-3.5 transition-shadow",
+          "aivo-access-field flex min-h-[48px] min-w-0 flex-1 items-center rounded-input border-[1.5px] px-3.5 transition-shadow",
           error
             ? "border-error bg-error/5 focus-within:ring-4 focus-within:ring-error/15"
             : "border-default bg-card focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15",
@@ -76,14 +76,15 @@ export function PhoneField({
         <input
           id={id}
           type="tel"
-          autoComplete="tel"
+          dir="ltr"
+          autoComplete="tel-national"
           inputMode="tel"
           value={display}
           onChange={(e) => handleNational(e.target.value)}
           disabled={disabled}
           aria-label={label}
           aria-invalid={error || undefined}
-          className="w-full border-none bg-transparent text-base text-ink outline-none placeholder:text-muted"
+          className="w-full min-w-0 border-none bg-transparent text-base text-ink outline-none placeholder:text-muted"
         />
       </div>
     </div>

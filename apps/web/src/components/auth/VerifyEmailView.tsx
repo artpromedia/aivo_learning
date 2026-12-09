@@ -91,13 +91,13 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
           <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-primary/10">
             <Mail className="size-7 text-primary" aria-hidden />
           </div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("checkInboxTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+          <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("checkInboxTitle")}</h1>
+          <p className="aivo-access-lede mx-auto mt-2 max-w-sm break-words text-base leading-relaxed text-muted">
             {email ? t("checkInboxBodyWith", { email }) : t("checkInboxBody")}
           </p>
           {email && (
             <>
-              <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
+              <Button type="button" size="lg" shape="rounded" fullWidth className="aivo-access-primary mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
                 {resent ? t("resent") : t("resend")}
               </Button>
               {resendError}
@@ -107,25 +107,25 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
       )}
 
       {stage === "verifying" && (
-        <div className="text-center">
+        <div className="text-center" role="status">
           <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-primary/10">
-            <Mail className="size-7 animate-pulse text-primary" aria-hidden />
+            <Mail className="size-7 motion-safe:animate-pulse text-primary" aria-hidden />
           </div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("verifyingTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("verifyingBody")}</p>
+          <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("verifyingTitle")}</h1>
+          <p className="aivo-access-lede mx-auto mt-2 max-w-sm break-words text-base leading-relaxed text-muted">{t("verifyingBody")}</p>
         </div>
       )}
 
       {stage === "success" && (
-        <div className="text-center">
+        <div className="text-center" aria-live="polite">
           <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-teal-50">
             <MailCheck className="size-7 text-teal-600" aria-hidden />
           </div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("successBody")}</p>
+          <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
+          <p className="aivo-access-lede mx-auto mt-2 max-w-sm break-words text-base leading-relaxed text-muted">{t("successBody")}</p>
           <Link
             href={returnTo ? `/signin?returnTo=${encodeURIComponent(returnTo)}` : "/signin"}
-            className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="aivo-access-primary mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("signinCta")}
           </Link>
@@ -133,15 +133,15 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
       )}
 
       {stage === "error" && (
-        <div className="text-center">
+        <div className="text-center" aria-live="assertive">
           <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-red-50">
             <AlertCircle className="size-7 text-error" aria-hidden />
           </div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("errorTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{errMsg ?? t("invalid")}</p>
+          <h1 className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("errorTitle")}</h1>
+          <p className="aivo-access-lede mx-auto mt-2 max-w-sm break-words text-base leading-relaxed text-muted">{errMsg ?? t("invalid")}</p>
           {email && (
             <>
-              <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
+              <Button type="button" size="lg" shape="rounded" fullWidth className="aivo-access-primary mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
                 {resent ? t("resent") : t("resend")}
               </Button>
               {resendError}
@@ -153,9 +153,9 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
       <div className="mt-5 flex justify-center">
         <Link
           href={returnTo ? `/signin?returnTo=${encodeURIComponent(returnTo)}` : "/signin"}
-          className="inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"
+          className="aivo-access-back inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-primary hover:underline"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {t("back")}
         </Link>
       </div>

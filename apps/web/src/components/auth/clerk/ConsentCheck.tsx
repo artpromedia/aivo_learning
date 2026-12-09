@@ -27,9 +27,13 @@ export function ConsentCheck({
   return (
     <label
       htmlFor={inputId}
-      className="flex min-h-[44px] cursor-pointer items-start gap-3 py-1.5"
+      className={cn(
+        "flex min-h-[48px] cursor-pointer items-start gap-3 rounded-input border p-3 text-start",
+        "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+        error ? "border-error" : checked ? "border-primary bg-primary/5" : "border-default bg-card",
+      )}
     >
-      <span className="relative mt-0.5 inline-flex">
+      <span className="relative mt-0.5 inline-flex shrink-0">
         <input
           id={inputId}
           type="checkbox"
@@ -45,8 +49,8 @@ export function ConsentCheck({
       </span>
       <span
         className={cn(
-          "text-sm leading-snug",
-          error ? "font-bold text-red-700" : "text-slate-700",
+          "min-w-0 break-words text-base leading-snug",
+          error ? "font-bold text-red-700" : "text-ink",
         )}
       >
         {children}
