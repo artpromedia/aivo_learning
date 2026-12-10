@@ -126,7 +126,7 @@ describe("lifecycle", () => {
     const second = await startBrowserFocusSession(db, learnerActor, startInput({ operationId: "op-browser-000002", sessionRef: "lesson-web-2" }));
     if ("error" in second) throw new Error("unexpected");
     const [old] = await db.select().from(s.browserFocusSessions).where(eq(s.browserFocusSessions.id, first.session.id));
-    expect(old).toMatchObject({ state: "settled", outcome: "released", releaseReason: "session_end" });
+    expect(old).toMatchObject({ state: "settled", outcome: "superseded", releaseReason: "session_end" });
     expect(second.session.state).toBe("active");
   });
 

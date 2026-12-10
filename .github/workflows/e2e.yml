@@ -439,6 +439,13 @@ jobs:
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
               tests/ui/locale-actor-isolation.ui.spec.ts
+          # Pre-merge evidence for the browser Focus lock: seven journeys on the
+          # authored lesson with no model call, so a lock regression is caught
+          # before staging and a refused generated lesson cannot hide it. Alone
+          # on its dev server because it is the only lane with the Focus flag on.
+          - id: focus-strict-lock
+            specs: tests/ui/focus-strict-lock.ui.spec.ts
+            focus: "1"
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both
@@ -515,6 +522,9 @@ jobs:
           LANE_ID: ${{ matrix.id }}
           LANE_SPECS: ${{ matrix.specs }}
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}
+          # On for the focus-strict-lock lane only; empty (off) everywhere else,
+          # so no other lane's screens change.
+          AIVO_FEATURE_FOCUS_SESSIONS: ${{ matrix.focus || '' }}
         run: |
           set -euo pipefail
           [ -n "${LANE_SPECS:-}" ] || { echo "::error::lane ${LANE_ID} lists no spec files"; exit 1; }

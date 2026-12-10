@@ -143,7 +143,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     const activeRow = wire({ id: "bfs-start-1", sessionRef: "lesson-101" });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
 
     const first = renderHook(() =>
@@ -218,7 +218,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     const activeRow = wire({ id: "bfs-wake-1", sessionRef: "lesson-wake" });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
     mockedApi.reconcileBrowserFocusSession.mockResolvedValue({
       status: "success",
@@ -270,7 +270,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
     mockedApi.reconcileBrowserFocusSession.mockResolvedValue({
       status: "success",
@@ -321,7 +321,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
     mockedApi.reconcileBrowserFocusSession.mockResolvedValue({
       status: "success",
@@ -367,7 +367,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
     mockedApi.settleBrowserFocusSession.mockResolvedValue({
       status: "success",
@@ -422,7 +422,7 @@ describe("useBrowserFocusSession lifecycle", () => {
     });
     mockedApi.startBrowserFocusSession.mockResolvedValue({
       status: "success",
-      data: { session: activeRow },
+      data: { session: activeRow, replayed: false },
     });
     mockedApi.reconcileBrowserFocusSession.mockResolvedValue({
       status: "success",
