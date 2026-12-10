@@ -10,7 +10,7 @@ const PATH = "/testimonials";
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Family experiences — Aivo Learning";
   const description =
-    "Illustrative pilot records and accounts from participating parents about how Aivo supports learners at home.";
+    "Accounts from parents who took part in the Aivo pilot, with modeled examples of how progress is reported.";
   return {
     title: { absolute: title },
     description,

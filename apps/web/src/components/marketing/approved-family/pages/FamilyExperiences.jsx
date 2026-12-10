@@ -126,7 +126,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
             <h2>{"Inside the pilot"}</h2>
             <p className={"lead"}>
               {
-                "Explore six cases selected from 47 de-identified Virtual Brain profiles. They span all five learning pathways and three grade bands. The charts use modeled data calibrated to pilot summaries. They illustrate historical cases. Current lessons are in English, and live speech assessment is unavailable."
+                "Explore six modeled example profiles from a set of 47. They span all five learning pathways and three grade bands. The profiles and charts are modeled data, generated to match the averages from the 12-week pilot. They are examples and do not show any individual child. Current lessons are in English, and live speech assessment is unavailable."
               }
             </p>
             <div className={"pilot-browser"}>
@@ -205,7 +205,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −0.56"}
                             </p>
-                            <small>{"1.5 grade levels closed"}</small>
+                            <small>{"Change of 1.5 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -577,7 +577,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −1.51"}
                             </p>
-                            <small>{"1.21 grade levels closed"}</small>
+                            <small>{"Change of 1.21 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -951,7 +951,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −1.49"}
                             </p>
-                            <small>{"0.45 grade levels closed"}</small>
+                            <small>{"Change of 0.45 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -1323,7 +1323,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −0.73"}
                             </p>
-                            <small>{"1.19 grade levels closed"}</small>
+                            <small>{"Change of 1.19 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -1695,7 +1695,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −0.89"}
                             </p>
-                            <small>{"1.17 grade levels closed"}</small>
+                            <small>{"Change of 1.17 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -2069,7 +2069,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                               <span aria-label={"to"}>{"→"}</span>
                               {" −0.59"}
                             </p>
-                            <small>{"1.34 grade levels closed"}</small>
+                            <small>{"Change of 1.34 grade levels"}</small>
                           </div>
                           <div className={"pilot-metric"}>
                             <h4>{"Completion"}</h4>
@@ -2427,7 +2427,7 @@ export default function FamilyExperiences({ languagePicker, mobileAppLinks, foot
                           <span aria-label={"to"}>{"→"}</span>
                           {" −0.78"}
                         </p>
-                        <small>{"1.27 grade levels closed"}</small>
+                        <small>{"Change of 1.27 grade levels"}</small>
                       </div>
                       <div className={"pilot-metric"}>
                         <h4>{"Completion"}</h4>
