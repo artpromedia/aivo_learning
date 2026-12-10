@@ -37,10 +37,69 @@ import type { FocusReleaseRole } from "@aivo/focus-contract";
 const DEADLINE_TOLERANCE_MS = 5 * 60_000;
 export const RELEASE_REQUEST_COOLDOWN_MS = 5 * 60_000;
 
+/** Matches RECONCILE_MS in useBrowserFocusSession.ts (30 s). */
+export const BROWSER_RECONCILE_INTERVAL_MS = 30_000;
+/** Grace period after pagehide so an ordinary reload never alerts a parent. */
+export const BROWSER_LEAVE_GRACE_MS = 60_000;
+/** Missing heartbeats past three reconcile intervals count as left even if a beacon was dropped. */
+export const BROWSER_STALE_LEAVE_MS = 3 * BROWSER_RECONCILE_INTERVAL_MS;
+/** Cooldown between focus_learner_left alerts across return + second leave. */
+export const LEARNER_LEFT_NOTIFY_COOLDOWN_MS = RELEASE_REQUEST_COOLDOWN_MS;
+
 const LEFT_AUDIT_ACTION = "focus_browser_session_left";
 const RETURNED_AUDIT_ACTION = "focus_browser_session_returned";
+export const FOCUS_LEARNER_LEFT_NOTIFICATION_KIND = "focus_learner_left";
 
 export type BrowserFocusOutcome = "completed" | "released" | "expired";
+
+export type BrowserSessionLeaveDecision =
+  | { left: false }
+  | { left: true; reason: "pagehide" | "stale_heartbeat"; sinceAt: string; episodeKey: string };
+
+/**
+ * The ONE decision for "the learner has left a browser Focus session":
+ * active (strict or save-and-exit alike), and either `leftAt` is older than
+ * `BROWSER_LEAVE_GRACE_MS` with no reconcile since, or `lastSeenAt` is older
+ * than three reconcile intervals (`BROWSER_STALE_LEAVE_MS`).
+ */
+export function evaluateBrowserSessionLeft(
+  session: {
+    state: string;
+    lastSeenAt: Date | string;
+    leftAt: string | null;
+  },
+  now: Date = new Date(),
+): BrowserSessionLeaveDecision {
+  if (session.state !== "active") return { left: false };
+  const nowMs = now.getTime();
+  const lastSeenMs = new Date(session.lastSeenAt).getTime();
+  if (session.leftAt) {
+    const leftMs = new Date(session.leftAt).getTime();
+    if (
+      Number.isFinite(leftMs) &&
+      (!Number.isFinite(lastSeenMs) || lastSeenMs <= leftMs) &&
+      nowMs - leftMs >= BROWSER_LEAVE_GRACE_MS
+    ) {
+      const sinceAt = new Date(leftMs).toISOString();
+      return {
+        left: true,
+        reason: "pagehide",
+        sinceAt,
+        episodeKey: `pagehide:${sinceAt}`,
+      };
+    }
+  }
+  if (Number.isFinite(lastSeenMs) && nowMs - lastSeenMs > BROWSER_STALE_LEAVE_MS) {
+    const sinceAt = new Date(lastSeenMs).toISOString();
+    return {
+      left: true,
+      reason: "stale_heartbeat",
+      sinceAt,
+      episodeKey: `stale:${sinceAt}`,
+    };
+  }
+  return { left: false };
+}
 
 export interface BrowserFocusSessionView {
   id: string;
@@ -155,6 +214,85 @@ async function expireIfOverdue(db: Db, row: s.BrowserFocusSessionRow, now = new 
     .where(and(eq(s.browserFocusSessions.id, row.id), eq(s.browserFocusSessions.state, "active")))
     .returning();
   return updated ?? row;
+}
+
+/**
+ * Lazily queue one `focus_learner_left` guardian notification when an active
+ * browser Focus session crosses the leave threshold. At most one per leave
+ * episode (deduped via `iepNotificationOutbox.dedupeKey`) and throttled at
+ * `LEARNER_LEFT_NOTIFY_COOLDOWN_MS` (5 min) across return + second leave.
+ * Copy reports only that the lesson tab was closed or left — never a URL,
+ * title, or app name.
+ */
+async function maybeNotifyGuardiansOfBrowserSessionLeft(
+  db: Db,
+  tenantId: string,
+  row: s.BrowserFocusSessionRow,
+  leftAt: string | null,
+  now: Date,
+): Promise<boolean> {
+  const decision = evaluateBrowserSessionLeft(
+    { state: row.state, lastSeenAt: row.lastSeenAt, leftAt },
+    now,
+  );
+  if (!decision.left) return false;
+
+  const sessionPrefix = `focus-learner-left:${row.id}:`;
+  const episodePrefix = `${sessionPrefix}${decision.episodeKey}:`;
+  const prior = await db
+    .select({
+      dedupeKey: s.iepNotificationOutbox.dedupeKey,
+      createdAt: s.iepNotificationOutbox.createdAt,
+      payload: s.iepNotificationOutbox.payload,
+    })
+    .from(s.iepNotificationOutbox)
+    .where(
+      and(
+        eq(s.iepNotificationOutbox.tenantId, tenantId),
+        eq(s.iepNotificationOutbox.learnerId, row.learnerId),
+        eq(s.iepNotificationOutbox.kind, FOCUS_LEARNER_LEFT_NOTIFICATION_KIND),
+      ),
+    );
+
+  let latestNotifiedMs = -Infinity;
+  for (const existing of prior) {
+    if (!existing.dedupeKey.startsWith(sessionPrefix)) continue;
+    if (existing.dedupeKey.startsWith(episodePrefix)) return false;
+    const payload = existing.payload as { notifiedAt?: unknown } | null;
+    const ts =
+      typeof payload?.notifiedAt === "string"
+        ? Date.parse(payload.notifiedAt)
+        : new Date(existing.createdAt).getTime();
+    if (Number.isFinite(ts) && ts > latestNotifiedMs) latestNotifiedMs = ts;
+  }
+  if (latestNotifiedMs !== -Infinity && now.getTime() - latestNotifiedMs < LEARNER_LEFT_NOTIFY_COOLDOWN_MS) {
+    return false;
+  }
+
+  const [learner] = await db
+    .select({ firstName: s.learners.firstName, guardianIds: s.learners.guardianIds })
+    .from(s.learners)
+    .where(and(eq(s.learners.id, row.learnerId), eq(s.learners.tenantId, tenantId)));
+  const guardianIds = learner?.guardianIds ?? [];
+  if (guardianIds.length === 0) return false;
+
+  const queued = await queueNotifications(db, {
+    tenantId,
+    learnerId: row.learnerId,
+    kind: FOCUS_LEARNER_LEFT_NOTIFICATION_KIND,
+    subject: "Lesson tab closed or left",
+    body: `${learner?.firstName ?? "Your learner"}'s lesson tab was closed or left while Focus was active.`,
+    deepLink: `/parent/focus?learner=${encodeURIComponent(row.learnerId)}`,
+    payload: {
+      browserSessionId: row.id,
+      reason: decision.reason,
+      sinceAt: decision.sinceAt,
+      notifiedAt: now.toISOString(),
+    },
+    recipients: guardianIds.map((personId) => ({ personId, role: "parent" })),
+    dedupePrefix: `${sessionPrefix}${decision.episodeKey}`,
+  });
+  return queued > 0;
 }
 
 /**
@@ -467,6 +605,7 @@ export async function reconcileBrowserFocusSession(
   }
   const leftMap = await loadBrowserSessionLeftAtMap(db, actor.tenantId, args.learnerId, [settled.id]);
   let leftAt = leftMap.get(settled.id) ?? null;
+  await maybeNotifyGuardiansOfBrowserSessionLeft(db, actor.tenantId, settled, leftAt, now);
   const sameContext = args.browserContextId === undefined || args.browserContextId === settled.browserContextId;
   const [seen] = await db
     .update(s.browserFocusSessions)
@@ -737,6 +876,9 @@ export async function listBrowserFocusSessionsForGuardian(
     learnerId,
     activeRows.map((r) => r.id),
   );
+  for (const activeRow of activeRows) {
+    await maybeNotifyGuardiansOfBrowserSessionLeft(db, tenantId, activeRow, leftMap.get(activeRow.id) ?? null, now);
+  }
   const active = activeRows.map((r) => toView(r, { leftAt: leftMap.get(r.id) ?? null }));
   return { active, history };
 }
