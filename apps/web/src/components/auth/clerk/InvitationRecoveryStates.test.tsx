@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { defaultAuthCapabilities } from "@/lib/auth/capabilities";
 import { AccessInvitation } from "./AccessInvitation";
@@ -34,7 +34,8 @@ it("offers a single account switch and masks the signed-in identity after a conf
   render(card("token"));
   fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
   const title = await screen.findByRole("heading", { name: "invite.mismatchTitle" });
-  expect(document.activeElement).toBe(title);
+  // Focus lands in a passive effect, which can run after the heading is in the DOM.
+  await waitFor(() => expect(document.activeElement).toBe(title));
   expect(screen.getByText("access.signedInAccount")).toBeTruthy();
   expect(screen.getByText("access.invitedAccount")).toBeTruthy();
   expect(screen.getByText(invite.email)).toBeTruthy();
