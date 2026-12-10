@@ -47,9 +47,10 @@ skip() {
 # 1. Locate (or install) postgresql-16 server binaries.
 # ---------------------------------------------------------------------------
 is_pg16_server() {
-  local d=$1
-  [ -x "$d/postgres" ] && [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] &&
-    "$d/postgres" --version | grep -Eq ' 16([.]|$)'
+  local d=$1 version
+  [ -x "$d/postgres" ] && [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] || return 1
+  version=$("$d/postgres" --version) || return 1
+  grep -Eq ' 16([.]|$)' <<< "$version"
 }
 
 find_pg_bin() {

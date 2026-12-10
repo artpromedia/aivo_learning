@@ -220,7 +220,15 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     await expect(screen.getByRole("heading", { name: copy.overview.history, exact: true })).toBeVisible();
     const active = linkRows.links.filter(row => row.status === "active").length;
     await expect(screen.getByRole("heading", { name: copy.overview.activeLink, exact: true })).toHaveCount(active);
-    if (!active) await expect(screen.getByText(copy.overview.noLinks, { exact: true })).toBeVisible();
+    const expectEmptyState = async (heading: string, message: string) => {
+      const section = screen.locator("section").filter({
+        has: page.getByRole("heading", { name: heading, exact: true }),
+      });
+      const body = section.getByRole("status").getByRole("paragraph");
+      await expect(body).toBeVisible();
+      await expect(body).toHaveText(message);
+    };
+    if (!active) await expectEmptyState(copy.overview.links, copy.overview.noLinks);
     const first = history.transitions[0]?.transition;
     if (first) {
       const id = encodeURIComponent(first.id);
@@ -232,14 +240,19 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
       await expect(page.getByRole("heading", { name: copy.detail.preview, exact: true })).toBeVisible();
       await page.getByRole("link", { name: copy.actions.backToOverview, exact: true }).click();
     } else {
-      await expect(screen.getByText(copy.overview.noHistory, { exact: true })).toBeVisible();
+      await expectEmptyState(copy.overview.history, copy.overview.noHistory);
     }
     // A live request takes precedence. An empty/settled history permits opening a draft form.
     const ongoing = history.transitions.some(({ transition }) => !["committed", "cancelled", "compensated"].includes(transition.status));
     if (!ongoing) {
       await screen.locator(`a[href="${overview}/new?kind=payer_change"]`).click();
       await expect(page.getByRole("button", { name: copy.actions.createDraft, exact: true })).toBeEnabled();
-      await expect(page.getByText(copy.draft.householdPayer, { exact: true })).toBeVisible();
+      const payment = page.locator("fieldset section").filter({
+        has: page.getByRole("heading", { name: copy.headings.paymentResponsibility, exact: true }),
+      });
+      await expect(payment.getByRole("paragraph")).toHaveText([
+        copy.draft.householdTarget, copy.draft.householdPayer, copy.draft.sponsorUnavailable,
+      ]);
     } else {
       await expect(screen.getByRole("link", { name: copy.actions.openTransition, exact: true })).toBeVisible();
       await expect(screen.locator('a[href*="/new?kind="]')).toHaveCount(0);
