@@ -339,6 +339,9 @@ def _action_slot_problems(slots: list[Any], limits: Any) -> list[str]:
             ))
         ):
             problems.append(f"s{index}: invalid action replacement")
+        if tag is None:
+            # Instruction slots have no template. Missing activity tags were reported above.
+            continue
         # Never ask for fewer items than the template and example require.
         minimum = {
             "put-in-order@1": ("maxOrderItems", 3),
