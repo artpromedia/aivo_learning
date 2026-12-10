@@ -638,7 +638,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     // or a NEW one for a fresh lesson (reloadShell records which). A fresh
     // start in the SAME tab context supersedes its predecessor
     // (browserSessions.ts: one active session per tab; the old row settles as
-    // released/session_end), so a reload never leaves an orphaned strict lock
+    // superseded/session_end), so a reload never leaves an orphaned strict lock
     // behind. Deploy — Staging #934 failed here by expecting the superseded
     // session to stay active.
     const rebound = await reloadShell(learnerPage!, testInfo, "after-terminal-refusal");
@@ -652,7 +652,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       expect(predecessor, "the superseded strict session must remain visible to the parent (history)").toBeTruthy();
       expect(predecessor, "a fresh start in the same tab supersedes its predecessor").toMatchObject({
         state: "settled",
-        outcome: "released",
+        outcome: "superseded",
         releaseReason: "session_end",
       });
       // The journeys below act on the session the shell holds NOW.

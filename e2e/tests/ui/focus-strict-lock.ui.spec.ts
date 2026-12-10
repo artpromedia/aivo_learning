@@ -470,7 +470,7 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
         expect(predecessor).toBeTruthy();
         expect(predecessor).toMatchObject({
           state: "settled",
-          outcome: "released",
+          outcome: "superseded",
           releaseReason: "session_end",
         });
       }
