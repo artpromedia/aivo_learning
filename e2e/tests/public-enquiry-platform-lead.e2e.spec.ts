@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { test, expect, type Page, type Response } from "@playwright/test";
+import { test, expect, type Locator, type Page, type Response } from "@playwright/test";
 import { mintPlaneSession, PLANE_SESSION_COOKIE } from "../utils/plane-session";
 import { mintTenantCookie } from "../utils/session";
 import { startPublicEnquiryStack, type PublicEnquiryStack } from "../utils/public-enquiry-stack";
@@ -40,6 +40,17 @@ async function fillEnquiry(page: Page, kind: Enquiry["kind"], email: string) {
   return form;
 }
 
+// The public pages show the visitor what will be sent before anything leaves
+// the browser: the form's submit opens a review of the draft, and the review's
+// primary action sends it. Nothing is posted until that second action.
+async function sendEnquiry(page: Page, form: Locator) {
+  await form.locator('button[type="submit"]').click();
+  const review = page.locator('[role="region"][aria-labelledby="review-title"]');
+  await expect(review).toBeVisible();
+  await expect(review).toContainText("Synthetic Browser District");
+  await review.locator("button").first().click();
+}
+
 test("public enquiry reaches one canonical platform lead and one signed CRM delivery, including a lost-response retry", async ({ browser, page, request }) => {
   await page.context().setExtraHTTPHeaders({ "x-forwarded-for": "203.0.113.121" });
   const submitted: Array<{ enquiry: Enquiry; receipt: Receipt }> = [];
@@ -59,7 +70,7 @@ test("public enquiry reaches one canonical platform lead and one signed CRM deli
     }
     const sent = page.waitForRequest((r) => r.url() === endpoint && r.method() === "POST");
     const response = kind === "discovery" ? page.waitForResponse(endpoint) : undefined;
-    await form.locator('button[type="submit"]').click();
+    await sendEnquiry(page, form);
     const enquiry = (await sent).postDataJSON() as Enquiry;
     let received: Response;
     if (kind === "partner") {
@@ -176,7 +187,7 @@ test("an intake outage keeps the visitor draft and shows the email fallback, nev
   const email = `outage-${randomUUID()}@example.test`;
   const form = await fillEnquiry(page, "discovery", email);
   const response = page.waitForResponse(`${stack.webUrl}/api/marketing/enquiry`);
-  await form.locator('button[type="submit"]').click();
+  await sendEnquiry(page, form);
   expect((await response).status()).toBe(502);
   await expect(page.getByTestId("intake-banner")).toHaveAttribute("data-state", "unavailable");
   await expect(page.getByTestId("intake-email-fallback")).toBeVisible();
