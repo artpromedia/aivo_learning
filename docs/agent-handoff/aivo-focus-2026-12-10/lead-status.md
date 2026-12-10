@@ -54,6 +54,42 @@ Limits:
 - If the reserve is stocked, the Focus setup claims a reserve row and the five journeys run.
 - If a lesson is still refused for drift, the error line ends `role=bridge`, `role=practice`, `role=target` or `role=n/a`. `target` or `n/a` means my reading of run 1286 is wrong and the open L-1 items are the fix.
 
+## Lane intake (2026-12-10)
+
+Delivery changed from patch files to lane branches. Both were fetched and merged with `--no-ff`; neither conflicted with the lead's commits.
+
+| Branch | Head | Commits | Result |
+|---|---|---|---|
+| `focus/devin` | `ef155222` | D-1 to D-5 and the report | In lane, trailers present, no gate weakened. |
+| `focus/antigravity` | `0842440f` | A-1 to A-6 and the report | In lane, trailers present, no gate weakened. |
+
+Lead fixes on top: one store assertion moved to `superseded` (`focus-browser-sessions.test.ts:129`), and six hook-test mocks given the `replayed` field, which failed the web typecheck.
+
+Checks on the merged branch, all local:
+
+- Devin's seven hermetic journeys in Chromium against the merged code: 7 passed. This is the first run of the two lanes together.
+- Web Focus suites: 21 files, 178 tests passed. Web typecheck: 0 errors. Lint on the Focus directories: clean.
+- `pnpm audit:focus-truth`: 0 findings. Fixture controller suite: 295 passed. Lane-coverage test: 2 passed.
+- Mobile Focus tests: 238 passed, 1 failed (`aivo-focus-contract.test.ts` cannot load `expo/config-plugins` in this container; the file is untouched).
+- No raw NUL byte remains in `FocusSessionStore.kt`.
+
+Not run: anything on staging, the full web and e2e suites, any Kotlin or Swift compile.
+
+## L-3: done
+
+`ui-journeys` in `e2e.yml` has a `focus-strict-lock` lane, alone on its dev server, with `AIVO_FEATURE_FOCUS_SESSIONS` on for that lane only. It runs under the required `api-e2e` check.
+
+## L-4: not done
+
+The control-byte test runs in the blocking mobile job through `npm test`, so the NUL regression is covered. A real Kotlin and Swift compile job is not added: it needs an Android SDK and a macOS runner, and it cannot be proven without a CI run.
+
+## Follow-ups from review
+
+1. `leftAt` lives in the audit log. Every 30 s reconcile and every parent poll reads all of a learner's left and returned audit rows, with no limit, and the alert throttle reads all of that learner's `focus_learner_left` outbox rows. Correct, but it grows without bound. A `left_at` column and a bounded query should replace it before production.
+2. The alert subject and body are English strings in server code.
+3. The nine non-English strict-mode and presence strings are machine translated and unreviewed.
+4. On staging, the Focus spec now skips when `lesson.servable` is not verified, as it already did for `focus.entitlement`. The converge step and the journeys-ran assertion are what keep that red.
+
 ## Open decisions
 
 | ID | Question |
@@ -63,4 +99,4 @@ Limits:
 
 ## Not started
 
-L-3 (wire Devin's pre-merge spec into CI) and L-4 (compile the native modules in CI) wait for Devin's D-1 and D-5 patches. L-5 items are the owner's.
+L-5 items are the owner's.
