@@ -1,5 +1,12 @@
 import { expect, type APIResponse, type Browser, type BrowserContext, type Page, type Response, type TestInfo } from "@playwright/test";
 import { fixtureManifest, resolvedId } from "../../utils/fixture-manifest";
+import {
+  LESSON_SERVABLE_ALIAS,
+  awaitLessonPrepare,
+  formatLessonPrerequisiteError,
+  hasVerifiedServableLesson,
+  resolveServableTutorSlug,
+} from "../../utils/focus-staging-prerequisites";
 import { test } from "../../utils/invitation-fixtures";
 import {
   PREPARE_ANSWER_TIMEOUT_MS,
@@ -20,7 +27,6 @@ const LEARNER_PIN = process.env.MAESTRO_LEARNER_PIN;
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 const FOCUS_ENTITLEMENT_ALIAS = "focus.entitlement";
 const LEARNER_ALIAS = "learner.alpha";
-const TUTOR_SLUG = "nova";
 // How the stage's prepare reaches its outcome (the POST, or a 202 `preparing`
 // followed by reconcile reads) and the two limits for it: utils/prepare-outcome.ts.
 /**
@@ -339,24 +345,36 @@ async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string)
     .then(observeFocusStart, () => null);
   let prepared = nextPrepareOutcome(learnerPage);
   await learnerPage.reload();
-  let observed = await prepared;
-  if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
+  let observed = await awaitLessonPrepare(prepared);
+  if (isSetupDegrade(observed)) {
+    observed = await awaitLessonPrepare(
+      nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS }),
+    );
+  }
   let resumeOffered = false;
   if (observed.envelope?.status === "resume") {
     resumeOffered = true;
     prepared = nextPrepareOutcome(learnerPage);
     await learnerPage.getByTestId("lesson-resume-keep-going").click();
-    observed = await prepared;
-    if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
+    observed = await awaitLessonPrepare(prepared);
+    if (isSetupDegrade(observed)) {
+      observed = await awaitLessonPrepare(
+        nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS }),
+      );
+    }
   }
   expect(
     observed.httpStatus,
-    `after the reload the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `${describeReconcile(observed)}${describeRefusal(observed.envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+    formatLessonPrerequisiteError(
+      `after the reload the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
+        `${describeReconcile(observed)}${describeRefusal(observed.envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+    ),
   ).toBeLessThan(400);
   expect(
     observed.envelope?.status,
-    `after the reload the stage's prepare (${observed.authority}) is not ready: ${describeNotReady(observed)}`,
+    formatLessonPrerequisiteError(
+      `after the reload the stage's prepare (${observed.authority}) is not ready: ${describeNotReady(observed)}`,
+    ),
   ).toBe("ready");
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
   return settleFocusStart(testInfo, label, observed.envelope?.sessionId ?? null, focusStartPromise, {
@@ -384,22 +402,31 @@ async function openFreshLesson(
   learnerPage: Page,
   testInfo: TestInfo,
   label: string,
+  tutorSlug: string,
 ): Promise<{ lessonSessionId: string; browserFocusSessionId: string }> {
   // Armed BEFORE navigation: the start fires as soon as the shell holds a session id.
   const focusStartPromise = learnerPage
     .waitForResponse(isFocusStartResponse, { timeout: FOCUS_START_TIMEOUT_MS })
     .then(observeFocusStart, () => null);
   let prepared = nextPrepareOutcome(learnerPage);
-  await learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`);
-  let observed = await prepared;
-  if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
+  await learnerPage.goto(`/learner/stage/${tutorSlug}`);
+  let observed = await awaitLessonPrepare(prepared);
+  if (isSetupDegrade(observed)) {
+    observed = await awaitLessonPrepare(
+      nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS }),
+    );
+  }
   let resumeOffered = false;
   if (observed.envelope?.status === "resume") {
     resumeOffered = true;
     prepared = nextPrepareOutcome(learnerPage);
     await learnerPage.getByTestId("lesson-resume-start-fresh").click();
-    observed = await prepared;
-    if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
+    observed = await awaitLessonPrepare(prepared);
+    if (isSetupDegrade(observed)) {
+      observed = await awaitLessonPrepare(
+        nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS }),
+      );
+    }
   }
   const envelope = observed.envelope;
   await testInfo.attach(`lesson-shell-prepare-${label}`, {
@@ -407,7 +434,7 @@ async function openFreshLesson(
       {
         label,
         fixtureAlias: LEARNER_ALIAS,
-        tutorSlug: TUTOR_SLUG,
+        tutorSlug,
         authority: observed.authority,
         resumeOffered,
         httpStatus: observed.httpStatus,
@@ -435,19 +462,26 @@ async function openFreshLesson(
   });
   expect(
     observed.httpStatus,
-    `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `${describeReconcile(observed)}${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+    formatLessonPrerequisiteError(
+      `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
+        `${describeReconcile(observed)}${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+    ),
   ).toBeLessThan(400);
   expect(
     envelope?.status,
-    `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} via ${observed.authority} is not ready: ` +
-      `${describeNotReady(observed)}. ` +
-      (envelope?.operationState === "expired"
-        ? "The prepare operation ended without a lesson the stage may open; that is the lesson service's outcome, not a lock defect."
-        : "The fixture controller must converge this prerequisite in the store the stage's prepare authority reads; " +
-          "a shell state other than ready is a fixture gap, not a lock defect."),
+    formatLessonPrerequisiteError(
+      `lesson-shell prepare for ${LEARNER_ALIAS}/${tutorSlug} via ${observed.authority} is not ready: ` +
+        `${describeNotReady(observed)}. ` +
+        (envelope?.operationState === "expired"
+          ? "The prepare operation ended without a lesson the stage may open; that is the lesson service's outcome, not a lock defect."
+          : "The fixture controller must converge this prerequisite in the store the stage's prepare authority reads; " +
+            "a shell state other than ready is a fixture gap, not a lock defect."),
+    ),
   ).toBe("ready");
-  expect(envelope?.sessionId, "a ready prepare must carry a persisted sessionId").toBeTruthy();
+  expect(
+    envelope?.sessionId,
+    formatLessonPrerequisiteError("a ready prepare must carry a persisted sessionId"),
+  ).toBeTruthy();
   const lessonSessionId = envelope!.sessionId!;
   await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
@@ -486,6 +520,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   let browserFocusSessionId: string;
   let originalPolicy: Record<string, unknown> | undefined;
   let learnerName: string;
+  let tutorSlug: string;
   // Browser Focus sessions this run created — released in afterAll so a
   // partial setup never leaves the fixture learner locked for the next lane.
   const ownedFocusSessions = new Set<string>();
@@ -509,10 +544,17 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       !hasVerifiedFocusEntitlement(),
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
+    test.skip(
+      !hasVerifiedServableLesson(),
+      formatLessonPrerequisiteError(
+        `fixture alias "${LESSON_SERVABLE_ALIAS}" is not present and verified; refusing to run without a verified servable lesson`,
+      ),
+    );
     // Inside a beforeAll this sets the hook's limit, not the tests'.
     test.setTimeout(FOCUS_SETUP_TIMEOUT_MS);
     learnerId = resolvedId(LEARNER_ALIAS, "learnerId")!;
     learnerName = resolvedId(LEARNER_ALIAS, "learnerName")!;
+    tutorSlug = resolveServableTutorSlug();
     parentContext = await browser.newContext({ baseURL: BASE });
     parentPage = await parentContext.newPage();
     await signInParent(parentPage);
@@ -540,7 +582,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     learnerPage = await learnerContext.newPage();
     await signInLearner(learnerPage, learnerName, LEARNER_PIN!);
 
-    const opened = await openFreshLesson(learnerPage, testInfo, "strict");
+    const opened = await openFreshLesson(learnerPage, testInfo, "strict", tutorSlug);
     lessonSessionId = opened.lessonSessionId;
     // Owned from the moment the start was accepted, so afterAll releases it
     // even if the parent-side binding check below fails.
@@ -768,7 +810,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
 
     // A NEW ordinary-mode session, bound to its own browser Focus session —
     // never the strict session released above.
-    const ordinary = await openFreshLesson(learnerPage!, testInfo, "save-and-exit");
+    const ordinary = await openFreshLesson(learnerPage!, testInfo, "save-and-exit", tutorSlug);
     const ordinarySessionId = ordinary.lessonSessionId;
     expect(ordinarySessionId).not.toBe(lessonSessionId);
     ownedFocusSessions.add(ordinary.browserFocusSessionId);
