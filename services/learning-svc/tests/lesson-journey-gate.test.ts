@@ -34,7 +34,7 @@ import {
   scheduleMeasuredShellGate,
   servedObjectiveContextOf,
 } from "../src/services/served-lesson-gate.js";
-import { classifyServedGateFailure } from "../src/services/lesson-gate-refusal.js";
+import { buildLessonGateRefusal, classifyServedGateFailure } from "../src/services/lesson-gate-refusal.js";
 
 process.env.AIVO_REDTEAM_VERDICT_SECRET ??= "lesson-journey-gate-test-secret";
 
@@ -249,6 +249,19 @@ test("V1: a generated lesson whose objective names another concept is refused as
   assert.equal(drifted.telemetry?.objectiveDrift, true);
   const refusal = classifyServedGateFailure({ failedGates: !drifted.ok ? drifted.failedGates : [], telemetry: drifted.telemetry ?? null });
   assert.equal(refusal.contentRejected, true, "a drifted script is content-rejected, so it is retired");
+  // Deploy runs 48209544550 and 48446152035: the 503 said objective_drift and
+  // nothing else. The families the check read now ride with it, keys only.
+  assert.deepEqual(drifted.telemetry?.objectiveDriftFamilies, { contractFamilies: ["ratios"], lessonFamilies: ["fractions"] });
+  const body = buildLessonGateRefusal({
+    failedGates: !drifted.ok ? drifted.failedGates : [],
+    telemetry: drifted.telemetry ?? null,
+    requestId: "req-drift",
+    contentSource: "generated",
+    scriptRetired: true,
+    fallbacksTried: [],
+  });
+  assert.deepEqual(body.objectiveDrift, { contractFamilies: ["ratios"], lessonFamilies: ["fractions"] });
+  assert.ok(!JSON.stringify(body).includes("unit rate"), "the refusal carries family keys, never the objective text");
 
   // The same generated lesson, on objective, carries no drift check failure.
   const onObjective = await gateServedShellLesson(fakeDb(), {
@@ -260,6 +273,7 @@ test("V1: a generated lesson whose objective names another concept is refused as
     objectiveContext,
   });
   assert.equal(onObjective.telemetry?.objectiveDrift, false);
+  assert.equal(onObjective.telemetry?.objectiveDriftFamilies, null, "no finding, no families");
   assert.ok(onObjective.ok || !onObjective.failedGates.includes(OBJECTIVE_DRIFT_REASON));
 });
 

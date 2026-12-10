@@ -172,7 +172,18 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   const source = safeCode(envelope?.verdictSource);
   if (outcome || source) parts.push(`verdict=${outcome ?? "none"}(${source ?? "unknown"})`);
   if (reasons.length > 0) parts.push(`reasons=${reasons.join(",")}`);
+  // Deploy runs 48209544550 and 48446152035 refused on objective_drift with
+  // a passing review; the concept families say what the check read.
+  const drift = driftFamiliesOf(envelope);
+  if (drift) parts.push(`driftFamilies=contract:${drift.contractFamilies.join("+") || "none"}/lesson:${drift.lessonFamilies.join("+") || "none"}`);
   return parts.join(" ");
+}
+
+/** The objective-drift concept families a refusal names, as family keys; null when it names none. */
+function driftFamiliesOf(envelope: PrepareEnvelope | null): { contractFamilies: string[]; lessonFamilies: string[] } | null {
+  const drift = envelope?.objectiveDrift;
+  if (!drift || typeof drift !== "object") return null;
+  return { contractFamilies: safeCodes(drift.contractFamilies), lessonFamilies: safeCodes(drift.lessonFamilies) };
 }
 
 /** What came before a prepare outcome the stage had to read: a POST answered 504, `preparing` answers, or both. */
@@ -411,6 +422,7 @@ async function openFreshLesson(
         reviewFailureReasons: safeCodes(envelope?.reviewFailureReasons),
         verdictOutcome: safeCode(envelope?.verdictOutcome),
         verdictSource: safeCode(envelope?.verdictSource),
+        objectiveDrift: driftFamiliesOf(envelope),
         stateContextReason: safeCode(envelope?.stateContext?.reason),
         stateContextPlanId: safeCode(envelope?.stateContext?.planId),
         hasSessionId: Boolean(envelope?.sessionId),

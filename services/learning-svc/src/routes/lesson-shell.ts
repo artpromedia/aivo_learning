@@ -6810,6 +6810,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stageTimingsMs: gateTelemetry?.stageTimingsMs ?? null,
             safeReasonCodes: gate.failedGates,
             reviewFailureReasons: gateFailure.reviewFailureReasons,
+            objectiveDriftFamilies: gateTelemetry?.objectiveDriftFamilies ?? null,
             scriptRetired,
             committed: false,
             operationState: tryingAnotherCandidate ? "gate_recovery" : fallingBackToAuthored ? "gate_fallback" : "refused",
