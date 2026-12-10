@@ -924,3 +924,26 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - With the branch: both pass.
 - **Commands (local Postgres 16; `LESSON_CHOICE_SHUFFLE=off`):** `lesson-reserve.integration` 33/33, `lesson-shell-prepare-recovery.integration` 11/11, `gate-fallback-to-authored.integration` 7/7, `cc6-teacher-material` 6/6, `cc9-reserve-curriculum-check` 10/10, `cc9-reserve-curriculum-events` 10/10, `d2-summaries-month` 4/4, `mastery-signal-emitter` 10/10, `ws6-reserve-rls-offline` 11/11. learning-svc `tsc --noEmit`: clean. `node scripts/check-persistence-stubs.mjs`: 0 findings.
 - **Main CI after #569.** The "Mobile" workflow on `968c6514` failed because GitHub Actions reported an internal error in the Metro bundle step after every audit had passed; not a code failure, and I did not re-run it. No staging deploy has run on `968c6514` yet ("Build & Publish Artifacts" was queued at 00:10 UTC).
+
+### Claude Code, 2026-12-10 02:45 UTC, objective_drift survives #572 on staging; the refusal now names the concept families
+
+- **Deploy 48209544550 (`968c6514`, #569).** Lanes: core 15/15, contract 5/5, Clerk 21/21 (J10 fixed), fixture 13/20 (3 failed, 4 not run), clerk-exchange partial (18 not run). learner.alpha + nova: the fixture converge prepare was `ready` (generated, 83.7 s, 24 polls). Both tries of focus-browser-strict-lock got 503 `lesson_gate_failed failedGates=objective_drift verdict=passed(fresh_review)`, so the other four Focus journeys did not run. The other two fixture failures were the collaboration-invitation journeys (below).
+- **#572 (owner, merged 2026-12-09 23:36 UTC as `56e1bd38`).** It moves `objectiveDriftOf` into `objective-alignment-gate.ts`. It also makes the served check prefer a validated target over a bridge alias. When a validated target's objective text differs from the skill title, generation now uses that objective as its topic and the drift check runs before storage (`usesContractTopic`).
+- **Deploy 48446152035 (`56e1bd38`, #572).** Same lane counts as above. Both tries of focus-browser-strict-lock again got 503 `objective_drift` with a passing fresh review, after 34 and 35 `preparing` answers (correlations `6fe0aaa3ae977f5484a6303986aec11a`, `be569fd7064a2c8a0ecc4b75e80eabfd`). The tutors read in the trace gives nova's next lesson for alpha as "Break a fraction into smaller sums".
+- **What the code says about it.**
+  - `usesContractTopic` is false when the target's objective text is the skill title itself. That is the case with no class curriculum, as for alpha.
+  - The pre-storage check from #572 then does not run. The served check still compares the lesson's stated objective with that title.
+  - Composition does not rewrite `lesson.objective`. So the generated objective named a concept family that the title's words do not.
+  - From the codes alone I cannot tell whether the model taught another concept or the word lists misread the wording. The 503 carried only `objective_drift`.
+- **This change (branch `ccr-586d77dd-r9ib4p`, #568).**
+  - The served gate's telemetry carries `objectiveDriftFamilies`, the family keys `conceptFamiliesIn` read on each side, when drift is found.
+  - The 503 body carries them as `objectiveDrift: { contractFamilies, lessonFamilies }`, only with `objective_drift` among `failedGates`, bounded by the same safe-code filter.
+  - The prepare trace log line carries them.
+  - The strict-lock journey prints them as `driftFamilies=contract:…/lesson:…` and adds them to its attachment.
+  - Keys only, never objective text (the test asserts that). No behaviour changes.
+- **Tests (local Postgres 16; `LESSON_CHOICE_SHUFFLE=off`).**
+  - New: `lesson-gate-refusal` adds a drift-families case. `lesson-journey-gate` V1 asserts the telemetry and refusal families.
+  - Results: `lesson-gate-refusal` + `lesson-journey-gate` 25/25, `served-lesson-gate` 18/18, `served-lesson-gate-ws9-fit` 17/17, `served-lesson-gate-authored-band` 8/8, `lesson-preparation-objective` 7/7, `lesson-shell-prepare-recovery.integration` 11/11, `gate-fallback-to-authored.integration` 7/7, `lesson-reserve.integration` 33/33, `s8-studio-reserve-verified.integration` 8/8, `ls3-studio-work.integration` 11/11.
+  - learning-svc `tsc --noEmit` clean, after rebuilding lesson-shell. `check-persistence-stubs` 0 findings.
+- **Next.** The first deploy with this change names both families. If the lesson side is empty of the contract family because of wording (e.g. `whole_number_operations` from "whole number" in a fraction lesson), the fix is in the word lists (Codex's `objective-alignment-gate.ts`). If it names a different concept, the fix is in generation: hold an objective that is the skill title to the same pre-storage check.
+- **For their owners (not this board).** Collaboration invitations failed in both deploys: "clerk-sign-in-refused … HTTP 422 form_identifier_not_found" and "D1: signed out, the card shows the role, the inviter and the invited address, and no learner information". This is the account-entry v2 work (#569/#571 session).

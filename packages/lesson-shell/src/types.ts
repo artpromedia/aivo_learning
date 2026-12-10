@@ -1433,6 +1433,13 @@ export interface LessonGateRefusal {
   fallbacksTried?: string[];
   /** Subjects the learner can start now (max 3). */
   readyTutors?: ReadyTutorOffer[];
+  /**
+   * With `objective_drift` among `failedGates`: the concept families the
+   * lexical check read on each side, as family keys only (e.g. `fractions`,
+   * `whole_number_operations`). They tell a lesson that taught another
+   * concept from a check that misread the wording.
+   */
+  objectiveDrift?: { contractFamilies: string[]; lessonFamilies: string[] } | null;
   /** Present on a refusal stored for, or replayed from, a durable prepare operation. */
   operationState?: "refused";
   operationKey?: string;
