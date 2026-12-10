@@ -31,8 +31,10 @@ import {
   entryCheckSessions,
   learnerProfiles,
   learners,
+  lessonReserveItems,
   lessonSessions,
 } from "@aivo/db";
+import { withReserveTenantContext } from "../services/lesson-reserve.js";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
@@ -344,6 +346,51 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
         learningRouteLog.logger.error({ err }, "brain-state fixture failed");
         return reply.status(500).send({ error: "fixture seed failed" });
       }
+    },
+  );
+
+  // READ ONLY. How many reviewed lesson-shell lessons this learner's reserve
+  // holds for one tutor, ready to be claimed by the next lesson start. The
+  // fixture controller's lesson.servable alias waits on it so a journey that
+  // opens a lesson does not start before one is stocked (staging runs 1269 to
+  // 1286 lost the Focus journeys to a refused lesson while the fixture lane
+  // reported ready). It writes nothing and returns counts only: a row gets
+  // here only by passing the served-lesson gate at fill time, and the serve
+  // gate still judges it when a learner opens it.
+  app.post<{ Body: { learnerId?: string; tutorSlug?: string } }>(
+    "/api/__test__/lesson-reserve-depth",
+    async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+      const { learnerId, tutorSlug } = request.body ?? {};
+      if (!learnerId || typeof learnerId !== "string") {
+        return reply.status(400).send({ error: "learnerId required" });
+      }
+      if (!tutorSlug || typeof tutorSlug !== "string" || !/^[a-z0-9-]{1,40}$/.test(tutorSlug)) {
+        return reply.status(400).send({ error: "tutorSlug required" });
+      }
+      const [learnerRow] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learnerRow) {
+        return reply.status(422).send({ error: "unknown learner", detail: "learnerId must reference an existing learners row." });
+      }
+      const rows = await withReserveTenantContext<Array<{ id: string }>>(db, learnerRow.tenantId, (tx) =>
+        tx
+          .select({ id: lessonReserveItems.id })
+          .from(lessonReserveItems)
+          .where(
+            and(
+              eq(lessonReserveItems.tenantId, learnerRow.tenantId),
+              eq(lessonReserveItems.learnerId, learnerId),
+              eq(lessonReserveItems.tutorSlug, tutorSlug),
+              eq(lessonReserveItems.format, "lesson_shell"),
+              eq(lessonReserveItems.state, "ready"),
+            ),
+          ),
+      );
+      return reply.status(200).send({ readyLessons: rows.length });
     },
   );
 
