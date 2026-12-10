@@ -73,7 +73,8 @@
 .paper [role="region"] button:first-of-type:hover {
   background: #502784;
 }
-.page .button:disabled {
+.page .button:disabled,
+.page .button[aria-disabled="true"] {
   opacity: 0.58;
   cursor: default;
 }

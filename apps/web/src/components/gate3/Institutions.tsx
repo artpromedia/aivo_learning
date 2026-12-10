@@ -237,15 +237,19 @@ function SpecialEducation() {
             <p className={s.count} aria-live="polite">
               {ids.length} of {support.length} selected
             </p>
-            {ids.length ? (
-              <Link className={s.button} href={`${discovery}?questions=${ids.join(",")}#intake`}>
-                Use selected questions
-              </Link>
-            ) : (
-              <button disabled type="button" className={s.button}>
-                Use selected questions
-              </button>
-            )}
+            {/* One control in both states: with nothing selected it stays in
+                place, announced as unavailable, and does not navigate. */}
+            <Link
+              className={s.button}
+              href={`${discovery}?questions=${ids.join(",")}#intake`}
+              aria-disabled={ids.length ? undefined : true}
+              tabIndex={ids.length ? undefined : -1}
+              onClick={(event) => {
+                if (!ids.length) event.preventDefault();
+              }}
+            >
+              Use selected questions
+            </Link>
           </div>
           <fieldset aria-label="Questions for a school enquiry">
             {support.map(({ id, label, question }) => (

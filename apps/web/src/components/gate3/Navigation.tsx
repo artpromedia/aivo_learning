@@ -112,7 +112,9 @@ export default function Navigation({ language, signin }: { language: ReactNode; 
         id="public-nav"
         className={s.links}
         data-expanded={expanded}
-        onClick={(e) => {
+        // Not a control: the links inside are. This only closes the open menu
+        // once one of them is followed.
+        onClickCapture={(e) => {
           if (e.target instanceof Element && e.target.closest("a")) reset();
         }}
       >

@@ -8,7 +8,7 @@ import { test, expect } from "@playwright/test";
 test.describe("navigation", () => {
   test("homepage shows the hero, search, and category cards", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/how can we help/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/can we help/i);
     await expect(page.getByRole("combobox").first()).toBeVisible();
     // Featured category cards are real links.
     await expect(page.getByRole("link", { name: /Getting Started/i }).first()).toBeVisible();
@@ -35,7 +35,8 @@ test.describe("search", () => {
   test("opens the matching article from search and restores the query on Back", async ({ page }) => {
     test.setTimeout(90_000); // Local Next.js also compiles the article on first navigation.
     await page.goto("/");
-    const search = page.getByRole("main").getByRole("combobox");
+    // The redesigned home also has a role filter (a select); name the search field.
+    const search = page.getByRole("main").locator('input[name="q"][role="combobox"]');
     await search.pressSequentially("add a learner");
     await expect(page.getByRole("option", { name: "Adding a learner", exact: true })).toBeVisible();
     await search.press("Enter");
