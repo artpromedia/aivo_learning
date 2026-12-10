@@ -158,3 +158,14 @@ test("ready subjects ride along, capped at three", () => {
   assert.equal(body.readyTutors!.length, 3);
   assert.equal("readyTutors" in refusal(["redteam-review"], telemetry()), false);
 });
+
+test("a drift refusal names the concept families only when objective_drift failed", () => {
+  const families = { contractFamilies: ["fractions"], lessonFamilies: ["whole_number_operations"] };
+  const t = { ...telemetry({ verdictOutcome: "passed" }), objectiveDriftFamilies: families };
+  assert.deepEqual(refusal(["objective_drift"], t).objectiveDrift, families);
+  // Families left over without the failed gate are not reported.
+  assert.equal(refusal(["redteam-review"], t).objectiveDrift, undefined);
+  // A key that is not a safe code is dropped, like every other code here.
+  const odd = { ...t, objectiveDriftFamilies: { contractFamilies: ["fractions", "a b"], lessonFamilies: [] } };
+  assert.deepEqual(refusal(["objective_drift"], odd).objectiveDrift, { contractFamilies: ["fractions"], lessonFamilies: [] });
+});

@@ -46,7 +46,7 @@ import {
   type RedteamReviewerModelClient,
   type ReviewerCurriculumContext,
 } from "./redteam-review-agent.js";
-import { objectiveDriftOf } from "./objective-alignment-gate.js";
+import { conceptFamiliesIn, objectiveDriftOf } from "./objective-alignment-gate.js";
 export { objectiveDriftOf } from "./objective-alignment-gate.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
@@ -548,6 +548,11 @@ export interface ServedLessonGateTelemetry {
    * recognised concept on either side). Optional: older readers ignore it.
    */
   objectiveDrift?: boolean | null;
+  /**
+   * With `objectiveDrift: true`: the concept families read on each side, as
+   * family keys only. Null otherwise. Optional: older readers ignore it.
+   */
+  objectiveDriftFamilies?: { contractFamilies: string[]; lessonFamilies: string[] } | null;
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -903,6 +908,15 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   // objective is the author's, and the conformance check owns its skill.
   const objectiveDrift: boolean | null =
     input.objectiveContext && input.contentModel ? objectiveDriftOf(input.lesson.objective, input.objectiveContext.objectiveText) : null;
+  // The families behind a drift finding, so a refusal says which concepts the
+  // check read on each side. Family keys only, never the objective text.
+  const objectiveDriftFamilies =
+    objectiveDrift === true && input.objectiveContext
+      ? {
+          contractFamilies: conceptFamiliesIn(input.objectiveContext.objectiveText),
+          lessonFamilies: conceptFamiliesIn(input.lesson.objective),
+        }
+      : null;
   const buildTelemetry = (): ServedLessonGateTelemetry => ({
     lessonDigest,
     verdictSource,
@@ -911,6 +925,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictId,
     reviewErrorCode,
     objectiveDrift,
+    objectiveDriftFamilies,
     durationMs: Date.now() - startedAt,
     stageTimingsMs,
   });

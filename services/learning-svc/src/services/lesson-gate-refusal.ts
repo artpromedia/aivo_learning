@@ -11,6 +11,7 @@
  * Pure: no database, no network. Codes in, codes out: nothing here carries
  * lesson text, reviewer quotes or learner data.
  */
+import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import type { LessonGateRefusal, ReadyTutorOffer } from "@aivo/lesson-shell";
 import type { ServedLessonGateTelemetry } from "./served-lesson-gate.js";
 
@@ -36,7 +37,7 @@ export interface ServedGateFailureInput {
   failedGates: readonly string[];
   telemetry:
     | (Pick<ServedLessonGateTelemetry, "verdictOutcome" | "verdictSource" | "verdictFailureReasons" | "verdictId" | "lessonDigest"> &
-        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode">>)
+        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode" | "objectiveDriftFamilies">>)
     | null;
 }
 
@@ -123,6 +124,7 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
   const failure = classifyServedGateFailure(input);
   const digest = input.telemetry?.lessonDigest ?? null;
   const outcome = input.telemetry?.verdictOutcome ?? null;
+  const drift = objectiveDriftOfRefusal(input);
   return {
     error: "lesson_gate_failed",
     code: "lesson_gate_failed",
@@ -138,5 +140,13 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
     scriptRetired: input.scriptRetired,
     fallbacksTried: [...input.fallbacksTried],
     ...(input.readyTutors?.length ? { readyTutors: input.readyTutors.slice(0, 3) } : {}),
+    ...(drift ? { objectiveDrift: drift } : {}),
   };
+}
+
+/** The drift finding's family keys, bounded like every other code here; null without a finding. */
+function objectiveDriftOfRefusal(input: LessonGateRefusalInput): LessonGateRefusal["objectiveDrift"] {
+  const families = input.telemetry?.objectiveDriftFamilies;
+  if (!families || !input.failedGates.includes(OBJECTIVE_DRIFT_REASON)) return null;
+  return { contractFamilies: safeCodes(families.contractFamilies), lessonFamilies: safeCodes(families.lessonFamilies) };
 }

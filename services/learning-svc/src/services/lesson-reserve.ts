@@ -1074,6 +1074,8 @@ export interface FillResult {
    */
   totalDepth?: number;
   skipped?: "not_llm_required" | "paused" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
+  /** With `skipped: "busy"`: the request was kept and runs once the running fill of this learner and tutor ends. */
+  queued?: boolean;
 }
 
 /**
@@ -1213,6 +1215,52 @@ async function defaultMaterializeAuthoredSlot(
 
 const inflight = new Set<string>();
 
+/**
+ * A fill asked for while another fill of the same learner and tutor runs.
+ * Fills of one learner and tutor stay serialized (each picks school days no
+ * ready row holds), but a request that arrives meanwhile is kept, one per
+ * cell, and run once the running fill ends. It used to be answered "busy" and
+ * dropped: a completed lesson moves the plan to the next objective, and that
+ * objective's fill was lost while the previous objective's fill was still
+ * generating (staging deploy 48121475955). Now that a fill reviews each draft
+ * and asks for another after a refusal, it runs longer, and more requests
+ * arrive while it runs.
+ */
+interface PendingFill {
+  db: any;
+  input: ShellFillInput;
+  deps: ShellFillDeps;
+}
+/** Distinct cells kept per learner and tutor while a fill runs (the current and the next objective, with room for a plan change). */
+const PENDING_CELLS_CAP = 4;
+// Ephemeral and in-process, like `inflight`: it debounces fill REQUESTS, not
+// lessons. The store in Postgres stays the only state (a fill re-reads it),
+// and a restart loses only requests the next trigger or nightly pass repeats.
+const pendingFills = new Map<string, Map<string, PendingFill>>();
+
+function pendingCellKey(input: ShellFillInput): string {
+  const m = shellReserveMatch(input);
+  return [m.objectiveId, m.groundingKey, m.learnerContextDigest ?? "", input.curriculumPin?.effectiveOn ?? ""].join("|");
+}
+
+function keepPendingFill(key: string, pending: PendingFill): boolean {
+  if (!backgroundRefillEnabled()) return false;
+  const cells = pendingFills.get(key) ?? new Map<string, PendingFill>();
+  const cell = pendingCellKey(pending.input);
+  if (!cells.has(cell) && cells.size >= PENDING_CELLS_CAP) return false;
+  // The latest request for a cell wins: it carries the newest trigger and pin.
+  cells.set(cell, pending);
+  pendingFills.set(key, cells);
+  return true;
+}
+
+function runPendingFills(key: string): void {
+  const cells = pendingFills.get(key);
+  if (!cells) return;
+  pendingFills.delete(key);
+  for (const { db, input, deps } of cells.values()) enqueueReserveWork(() => fillShellReserve(db, input, deps));
+}
+
 type ShellReserveReviewReceipt = { lessonDigest: string; verdictId: string; source: "certified" | "signed_review" };
 
 /** A direct fill has only the template and cell; the prepare route supplies its full composition. */
@@ -1296,6 +1344,8 @@ function recordShellReserveRefusal(
  * New rows take school days no ready row of this learner and tutor holds,
  * whatever its objective. The depth alert judges the whole store.
  * All DB reads/writes run inside `withTenantContext`.
+ * A request that arrives while a fill of the same learner and tutor runs is
+ * kept and runs after it (`queued: true`), not dropped.
  */
 export async function fillShellReserve(db: any, input: ShellFillInput, deps: ShellFillDeps = {}): Promise<FillResult> {
   const target = clampTarget(input.targetLessons);
@@ -1303,7 +1353,10 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
   if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
 
   const key = `${input.tenantId}:${input.learnerId}:${input.tutorSlug}`;
-  if (inflight.has(key)) return { filled: 0, refused: 0, depth: 0, skipped: "busy" };
+  if (inflight.has(key)) {
+    const queued = keepPendingFill(key, { db, input, deps });
+    return { filled: 0, refused: 0, depth: 0, skipped: "busy", queued };
+  }
   inflight.add(key);
   try {
     const plan = await withReserveTenantContext(db, input.tenantId, async (tx) => {
@@ -1551,6 +1604,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
     return { filled, refused, depth, totalDepth };
   } finally {
     inflight.delete(key);
+    runPendingFills(key);
   }
 }
 

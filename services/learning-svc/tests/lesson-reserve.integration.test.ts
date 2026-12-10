@@ -45,6 +45,14 @@ let failNext = 0;
 /** Refuse this many drafts at the generation quality gate, then answer ok. */
 let gateFailNext = 0;
 let generationHold: Promise<void> | undefined;
+/**
+ * The filler's own generations (brain_context.cost_attribution
+ * "lesson_reserve"): while set, the first `reservePass` of them answer and the
+ * rest wait here. A fresh start's generation still follows `generationHold`.
+ */
+let reserveHold: Promise<void> | undefined;
+let reservePass = 0;
+const isReserveGeneration = (body: any) => body?.brain_context?.cost_attribution === "lesson_reserve";
 let beforeGenerationReply: ((call: number) => Promise<void> | void) | undefined;
 const reviewFixtures = new Map<string, RawStubLesson>();
 const reviewCalls: Array<{ stage: string; title: string }> = [];
@@ -181,7 +189,10 @@ before(async () => {
         if (failNext > 0) failNext -= 1;
         return new Response(JSON.stringify({ error: "stub generation refused" }), { status: 503 });
       }
-      if (generationHold) await generationHold;
+      if (isReserveGeneration(body) && reserveHold) {
+        if (reservePass > 0) reservePass -= 1;
+        else await reserveHold;
+      } else if (generationHold) await generationHold;
       const gatePassed = gateFailNext <= 0;
       if (!gatePassed) gateFailNext -= 1;
       const lesson = stubLessonForWireBody(body);
@@ -219,6 +230,8 @@ beforeEach(async () => {
   configure("llm_required");
   aiBehavior = "ok";
   failNext = 0;
+  reserveHold = undefined;
+  reservePass = 0;
   gateFailNext = 0;
   beforeGenerationReply = undefined;
   aiRequests.length = 0;
@@ -253,6 +266,15 @@ async function fill(fam: Family, tutorSlug = TUTOR) {
   const r = await runner.driveShellReserveFill(h.app, h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug, trigger: "nightly" });
   await clearSuiteCache();
   return r;
+}
+
+/** Wait (bounded) for a condition the background filler reaches. */
+async function until(cond: () => boolean | Promise<boolean>, what: string, ms = 15_000) {
+  const deadline = Date.now() + ms;
+  while (!(await cond())) {
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+    await new Promise((r) => setTimeout(r, 20));
+  }
 }
 
 const start = (fam: Family, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
@@ -684,6 +706,73 @@ test("[stub generation] a provider refusal with nothing stored queues a refill f
   assert.ok(ready.some((x) => x.id === served.body.servingReceipt.reserveItemId), "served one of the rows the refusal stored");
   await reserve.reserveIdle();
   await clearSuiteCache();
+});
+
+test("[stub generation] a lesson the filler has stored can be claimed while the fill is still generating the next one", { skip: SKIP, timeout: 60_000 }, async (t) => {
+  // Staging deploy 48121475955: the Focus start came three seconds after the
+  // fixture's own start had queued a fill, and its retry 35 s later. A fill
+  // made all its lessons inside one transaction, so with real generation
+  // (10-25 s a lesson) no stored lesson could be claimed until the last one
+  // was made, and both starts were refused.
+  const fam = await seedLearner();
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  let releaseReserve!: () => void;
+  reserveHold = new Promise<void>((resolve) => { releaseReserve = resolve; });
+  reservePass = 1;
+  t.after(async () => {
+    releaseReserve();
+    reserveHold = undefined;
+    await reserve.reserveIdle();
+    await clearSuiteCache();
+  });
+  // The start's own generation fails with nothing stored: it is refused and queues a fill.
+  failNext = 1;
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 500));
+  // The fill asks for its second lesson only after the first was stored.
+  await until(() => aiRequests.filter(isReserveGeneration).length >= 2, "the fill's second generation");
+  aiBehavior = "fail";
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.equal(served.body.serveState, "reserve", "served the lesson the running fill had already stored");
+  releaseReserve();
+  reserveHold = undefined;
+  await reserve.reserveIdle();
+});
+
+test("[stub generation] a fill asked for while another fill of the same learner and subject runs is kept, not dropped: the nightly pass stocks the current and the next objective once the running fill ends", { skip: SKIP, timeout: 60_000 }, async (t) => {
+  // A fill of one learner and subject ran alone and answered any other
+  // request "busy", which was never run: the nightly pass (or the internal
+  // fill route) arriving during a refusal's fill stocked neither objective,
+  // and the runner did not even ask for the next one.
+  const fam = await seedLearner();
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  let releaseReserve!: () => void;
+  reserveHold = new Promise<void>((resolve) => { releaseReserve = resolve; });
+  t.after(async () => {
+    releaseReserve();
+    reserveHold = undefined;
+    await reserve.reserveIdle();
+    await clearSuiteCache();
+  });
+  failNext = 1;
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 500));
+  await until(() => aiRequests.some(isReserveGeneration), "the refusal's fill to start generating");
+  const nightly = await runner.driveShellReserveFill(h.app, h.db, { tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: TUTOR, trigger: "nightly" });
+  assert.equal(nightly.skipped, "busy", "the refusal's fill still holds the pair");
+  assert.ok(nightly.nextObjectiveId, "the runner still asked for the next objective");
+  releaseReserve();
+  reserveHold = undefined;
+  await reserve.reserveIdle();
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  const byObjective = new Map<string, number>();
+  for (const row of ready) byObjective.set(row.objective_id, (byObjective.get(row.objective_id) ?? 0) + 1);
+  assert.deepEqual(
+    [byObjective.get(nightly.objectiveId!), byObjective.get(nightly.nextObjectiveId!)],
+    [reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, reserve.RESERVE_NEXT_OBJECTIVE_LESSONS],
+    `the current and the next objective are both stocked: ${JSON.stringify([...byObjective])}`,
+  );
 });
 
 test("pause → lesson_generation_paused; nothing is claimed and the filler fills nothing", { skip: SKIP }, async () => {

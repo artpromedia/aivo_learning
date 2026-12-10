@@ -64,6 +64,8 @@ interface PrepareFillAnswer {
   status: string | null;
   filled: number;
   skipped: string | null;
+  /** With `skipped: "busy"`: the request was kept and runs once the running fill ends. */
+  queued: boolean;
   objectiveId: string | null;
   /** CC9: the class unit the cell was planned for, when prepare recorded one. */
   curriculumPin: ReserveCurriculumPin | null;
@@ -107,12 +109,19 @@ async function prepareFill(
     status: typeof body.status === "string" ? body.status : typeof body.code === "string" ? body.code : null,
     filled: typeof body.filled === "number" ? body.filled : 0,
     skipped: typeof body.skipped === "string" ? body.skipped : null,
+    queued: body.queued === true,
     objectiveId: typeof body.objectiveId === "string" && body.objectiveId ? body.objectiveId : null,
     curriculumPin: reserveCurriculumPinOf({ reserveCurriculumPin: body.curriculumPin }),
   };
 }
 
-/** A current-objective answer after which nothing is planned ahead (no generated reserve here, or another fill holds the pair). */
+/**
+ * A current-objective answer after which nothing is planned ahead (no
+ * generated reserve here, or another fill holds the pair and this request was
+ * not kept). A busy answer that was kept (`queued`) still plans ahead: the
+ * running fill is for whatever cell it was asked for, often the objective the
+ * plan has just left, and the next objective's request is kept the same way.
+ */
 const NO_LOOKAHEAD_AFTER = new Set(["not_llm_required", "certified_serves", "paused", "discovery_hold", "busy", "no_generated_path"]);
 
 /**
@@ -160,7 +169,8 @@ export async function driveShellReserveFill(
     nextUnitFilled: 0,
   };
   const s0 = current.objectiveId;
-  if (current.statusCode !== 200 || current.status !== "reserve_fill" || !s0 || (current.skipped && NO_LOOKAHEAD_AFTER.has(current.skipped))) {
+  const stops = current.skipped !== null && NO_LOOKAHEAD_AFTER.has(current.skipped) && !(current.skipped === "busy" && current.queued);
+  if (current.statusCode !== 200 || current.status !== "reserve_fill" || !s0 || stops) {
     return result;
   }
   await fillNextObjective(app, db, input, s0, result);
