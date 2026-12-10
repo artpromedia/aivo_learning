@@ -33,7 +33,7 @@
  * for services that need learner-scoped read/decide authority
  * (recommendation-svc, learning-svc, reports-svc, brain reads).
  */
-import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, notExists, or, sql } from "drizzle-orm";
 import type { Database } from "./index.js";
 import {
   caseloadAssignments,
@@ -301,6 +301,16 @@ export async function resolveLearnerAccess(
           eq(learnerCaregivers.learnerId, learnerId),
           eq(learnerCaregivers.caregiverUserId, actorId),
           eq(learnerCaregivers.status, "ACCEPTED"),
+          // Only a legacy-only relationship may rely on the invitation.
+          // Never let it bypass a canonical coverage window or termination.
+          notExists(
+            db.select({ id: learnerAccessGrants.id }).from(learnerAccessGrants).where(and(
+              eq(learnerAccessGrants.userId, actorId),
+              eq(learnerAccessGrants.learnerId, learnerId),
+              eq(learnerAccessGrants.relationship, "caregiver"),
+              inArray(learnerAccessGrants.status, ["ACCEPTED", "SUSPENDED", "REVOKED", "EXPIRED"]),
+            )),
+          ),
         ),
       )
       .limit(1);

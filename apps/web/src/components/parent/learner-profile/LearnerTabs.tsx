@@ -19,6 +19,7 @@ const TABS = [
   { key: "brain", seg: "brain-profile" },
   { key: "team", seg: "team" },
   { key: "readiness", seg: "readiness" },
+  { key: "continuity", seg: "continuity" },
 ];
 
 export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: string; showHoliday?: boolean }) {
@@ -26,6 +27,7 @@ export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: str
   // The Curriculum tab's label lives in the parent.curriculum namespace
   // (parent.learnerProfile.tabs has no curriculum key) — next-intl throws on
   // missing keys, so it is special-cased instead of guessed.
+  const tContinuity = useTranslations("continuity");
   const tCurriculum = useTranslations("parent.curriculum");
   // Holiday tab (syllabus-sync S4): rendered only when the server layout
   // resolved the holidayPlans flag on — flag off, the surface is absent.
@@ -36,7 +38,7 @@ export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: str
 
   const tabs = showHoliday ? [...TABS, { key: "holiday", seg: "holiday" }] : TABS;
   const labelFor = (key: string) =>
-    key === "curriculum" ? tCurriculum("title") : key === "holiday" ? tHoliday("tabLabel") : t(key);
+    key === "continuity" ? tContinuity("overview.title") : key === "curriculum" ? tCurriculum("title") : key === "holiday" ? tHoliday("tabLabel") : t(key);
 
   const activeEntry =
     tabs.find(({ seg }) => {
@@ -50,11 +52,11 @@ export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: str
       {/* Narrow screens: labeled section menu instead of a cramped horizontal strip */}
       <div className="md:hidden">
         <label htmlFor={`learner-section-menu-${learnerId}`} className="block text-xs font-bold text-muted">
-          Section
+          {tContinuity("sectionsLabel")}
         </label>
         <select
           id={`learner-section-menu-${learnerId}`}
-          aria-label="Learner sections"
+          aria-label={tContinuity("sectionsLabel")}
           data-testid="learner-detail-section-menu"
           value={activeHref}
           onChange={(e) => router.push(e.target.value)}
@@ -72,7 +74,7 @@ export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: str
       </div>
 
       {/* Medium and wider screens: wrapping/scrollable tablist */}
-      <div className="hidden flex-wrap gap-1.5 pb-1 md:flex" role="tablist" aria-label="Learner sections">
+      <div className="hidden flex-wrap gap-1.5 pb-1 md:flex" role="tablist" aria-label={tContinuity("sectionsLabel")}>
         {tabs.map(({ key, seg }) => {
           const href = seg ? `${base}/${seg}` : base;
           const active = seg ? pathname === href || pathname.startsWith(href + "/") : pathname === base;

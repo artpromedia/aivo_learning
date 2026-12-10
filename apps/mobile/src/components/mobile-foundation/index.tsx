@@ -1,3 +1,4 @@
+import { ACCESS, AccessSurface, access } from "../auth/accessStyles";
 import * as React from "react";
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { Text, TextInput } from "../ApprovedType";
@@ -70,13 +71,14 @@ export function MobileHeader({ title, subtitle, onBack, trailing, brand = false 
   title: string; subtitle?: string; onBack?: () => void; trailing?: React.ReactNode; brand?: boolean;
 }) {
   const t = useTranslations("mobileFoundation");
+  const account = React.useContext(AccessSurface);
   return (
-    <View style={s.header}>
+    <View style={[s.header, account && access.header]}>
       {onBack ? <MobileButton label={t("back")} icon="chevronLeft" variant="outline" onPress={onBack} /> : null}
       <View style={s.grow}>
-        {brand ? <Image source={require("../../../assets/aivo-logo-purple.png")} accessibilityLabel={t("brand")} resizeMode="contain" style={s.logo} /> : null}
-        <Text accessibilityRole="header" style={s.heading}>{title}</Text>
-        {subtitle ? <Text style={s.body}>{subtitle}</Text> : null}
+        {brand ? <Image source={require("../../../assets/aivo-logo-purple.png")} accessibilityLabel={t("brand")} resizeMode="contain" style={[s.logo, account && access.brand]} /> : null}
+        <Text accessibilityRole="header" style={[s.heading, account && access.title]}>{title}</Text>
+        {subtitle ? <Text style={[s.body, account && access.body]}>{subtitle}</Text> : null}
       </View>
       {trailing}
     </View>
@@ -96,17 +98,19 @@ export function MobileButton({ label, onPress, variant = "primary", disabled = f
   busy?: boolean;
   icon?: string; testID?: string;
 }) {
-  const action = useAction();
+  const account = React.useContext(AccessSurface);
+  const defaultAction = useAction();
+  const action = account ? ACCESS.accent : defaultAction;
   const [focused, setFocused] = React.useState(false);
   const blocked = disabled || loading || busy;
   const fg = variant === "primary" ? C.actionFg : action;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: blocked, busy: loading || busy }}
       disabled={blocked} onPress={onPress} testID={testID} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      style={({ pressed }) => [s.button, { borderColor: action, backgroundColor: variant === "primary" ? action : C.card },
-        pressed && s.pressed, blocked && s.disabled, focused && [s.focus, { borderColor: action, outlineColor: action }]]}>
+      style={({ pressed }) => [s.button, account && access.button, { borderColor: action, backgroundColor: variant === "primary" ? action : account ? ACCESS.surface : C.card },
+        pressed && s.pressed, blocked && s.disabled, focused && [s.focus, { borderColor: action, outlineColor: account ? ACCESS.focus : action }]]}>
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} color={fg} strokeWidth={1.75} /> : null}
-      <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+      <Text style={[s.buttonText, account && access.buttonText, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -148,15 +152,16 @@ export function MobileState({ kind, title, reason, onRetry, testID, titleRef }: 
 export const MobileField = React.forwardRef<TextInput, TextInputProps & { label: string; hint?: string; error?: string }>(
   function MobileField({ label, hint, error, style, onFocus, onBlur, ...props }, ref) {
     const action = useAction();
+    const account = React.useContext(AccessSurface);
     const [focused, setFocused] = React.useState(false);
     return (
       <View style={s.field}>
-        <Text style={s.strong}>{label}</Text>
-        {hint ? <Text style={s.body}>{hint}</Text> : null}
+        <Text style={[s.strong, account && access.label]}>{label}</Text>
+        {hint ? <Text style={[s.body, account && access.body]}>{hint}</Text> : null}
         <TextInput {...props} ref={ref} accessibilityLabel={props.accessibilityLabel ?? label}
           accessibilityHint={error ?? hint ?? props.accessibilityHint} placeholderTextColor={C.muted}
           onFocus={(event) => { setFocused(true); onFocus?.(event); }} onBlur={(event) => { setFocused(false); onBlur?.(event); }}
-          style={[s.input, props.multiline && s.multiline, error && { borderColor: C.dangerInk }, focused && [s.focus, { borderColor: action, outlineColor: action }], style]} />
+          style={[s.input, account && access.field, props.multiline && s.multiline, error && { borderColor: C.dangerInk }, focused && [s.focus, { borderColor: action, outlineColor: account ? ACCESS.focus : action }], style]} />
         {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[s.body, { color: C.dangerInk }]}>{error}</Text> : null}
       </View>
     );

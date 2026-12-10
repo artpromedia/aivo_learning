@@ -130,8 +130,16 @@ export function useResult<T>(
   const { identity, enabled = true, timeoutMs } = options;
   const key = identityKey(identity);
 
-  const [state, setState] = useState<Result<T>>({ status: "loading" });
-  const [isFetching, setIsFetching] = useState<boolean>(enabled);
+  // A dependency change renders before the effect below can clear the old
+  // result. Bind data to its request scope so even that first frame is safe.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scope = useMemo(() => ({}), [...deps, key, enabled, timeoutMs]);
+  const [snapshot, setSnapshot] = useState<{
+    scope: object;
+    result: Result<T>;
+    isFetching: boolean;
+  }>({ scope, result: { status: "loading" }, isFetching: enabled });
+  const activeScope = useRef<object | null>(scope);
 
   /**
    * The generation a settle must still belong to in order to be written.
@@ -154,6 +162,8 @@ export function useResult<T>(
    */
   const load = useCallback(
     (mode: "reset" | "refresh" = "reset") => {
+      // A delayed callback from a previous screen must not abort the new read.
+      if (mode === "refresh" && activeScope.current !== scope) return;
       // Anything in flight belongs to an older generation from here on, and
       // its HTTP request is aborted if the fetcher honoured the signal.
       const mine = ++generation.current;
@@ -162,18 +172,20 @@ export function useResult<T>(
       controller.current?.abort();
       if (!enabled) {
         controller.current = null;
-        setState({ status: "loading" });
-        setIsFetching(false);
+        setSnapshot({ scope, result: { status: "loading" }, isFetching: false });
         return;
       }
       const ac = typeof AbortController === "function" ? new AbortController() : null;
       controller.current = ac;
       // A refresh only keeps state that actually holds data; an error state
       // has nothing worth preserving, so that falls back to loading.
-      setState((prev) =>
-        mode === "refresh" && prev.status === "success" ? prev : { status: "loading" },
-      );
-      setIsFetching(true);
+      setSnapshot((prev) => ({
+        scope,
+        result: mode === "refresh" && prev.scope === scope && prev.result.status === "success"
+          ? prev.result
+          : { status: "loading" },
+        isFetching: true,
+      }));
 
       let settled = false;
       const settle = (result: Result<T>) => {
@@ -182,8 +194,7 @@ export function useResult<T>(
         settled = true;
         if (deadline.current) clearTimeout(deadline.current);
         deadline.current = null;
-        setState(result);
-        setIsFetching(false);
+        setSnapshot({ scope, result, isFetching: false });
       };
       const fail = (err: unknown) => {
         if (settled) return;
@@ -191,8 +202,7 @@ export function useResult<T>(
         settled = true;
         if (deadline.current) clearTimeout(deadline.current);
         deadline.current = null;
-        setState(normalizeRejection(err) as Result<T>);
-        setIsFetching(false);
+        setSnapshot({ scope, result: normalizeRejection(err) as Result<T>, isFetching: false });
       };
 
       // Called SYNCHRONOUSLY, so a fetcher that resolves immediately settles
@@ -215,29 +225,32 @@ export function useResult<T>(
       } catch (err) {
         fail(err);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [...deps, key, enabled, timeoutMs],
+    [scope, enabled, timeoutMs],
   );
 
   useEffect(() => {
+    activeScope.current = scope;
     load("reset");
     // Unmount (or a re-run) invalidates the generation, so a response that
     // arrives afterwards is dropped instead of being written for a stale
     // identity — and its request is aborted.
     return () => {
+      activeScope.current = null;
       generation.current += 1;
       if (deadline.current) clearTimeout(deadline.current);
       deadline.current = null;
       controller.current?.abort();
       controller.current = null;
     };
-  }, [load]);
+  }, [load, scope]);
 
   const reload = useCallback(() => load("refresh"), [load]);
 
-  return useMemo(
-    () => ({ ...state, reload, isFetching, isEnabled: enabled }),
-    [state, reload, isFetching, enabled],
-  );
+  return useMemo<UseResultState<T>>(() => {
+    if (snapshot.scope !== scope) {
+      return { status: "loading", reload, isFetching: enabled, isEnabled: enabled };
+    }
+    return { ...snapshot.result, reload, isFetching: snapshot.isFetching, isEnabled: enabled };
+  }, [snapshot, scope, reload, enabled]);
 }

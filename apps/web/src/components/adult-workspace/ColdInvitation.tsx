@@ -72,11 +72,12 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
 
   const destination = resolution?.token === token && resolution.principal === principal && resolution.revision === revision
     ? resolution.destination : null;
-  if (!destination) return <section role="status" className="mx-auto max-w-md p-6">{t('probing')}</section>;
-  if (destination.kind === 'retry') return <section className="mx-auto max-w-md p-6">
-    <h1>{t('serverErrorTitle')}</h1><p role="alert">{t('serverErrorBody')}</p>
-    <button type="button" className="min-h-11 px-4 underline" onClick={() => { setResolution(null); setAttempt(n => n + 1); }}>{actions('tryAgain')}</button>
-    <a className="inline-flex min-h-11 items-center px-4 underline" href={homeHref}>{actions('backToDashboard')}</a></section>;
+  if (!destination) return <section role="status" className="aivo-access aivo-access-card mx-auto mt-8 text-center">{t('probing')}</section>;
+  if (destination.kind === 'retry') return <section className="aivo-access aivo-access-card mx-auto mt-8 space-y-4 text-center">
+    <h1 className="aivo-access-heading text-center">{t('serverErrorTitle')}</h1>
+    <p className="aivo-access-alert" role="alert">{t('serverErrorBody')}</p>
+    <button type="button" className="aivo-access-primary inline-flex w-full items-center justify-center gap-2 px-4 py-3" onClick={() => { setResolution(null); setAttempt(n => n + 1); }}>{actions('tryAgain')}</button>
+    <a className="aivo-access-back inline-flex min-h-11 items-center px-4 underline" href={homeHref}>{actions('backToDashboard')}</a></section>;
   if (destination.kind === 'workspace') return <AdultWorkspace key={destination.id}
     initial={{ screen: 'INV5', recordId: destination.id, ...(destination.revision ? { revision: destination.revision } : {}) }}
     session={destination.verifiedRecipient ? { ...session, emailVerified: true } : session}

@@ -75,7 +75,7 @@ type Phase = "addLearner" | "plan" | "assessment" | "contributors" | "officialRe
  * the step completes only on server-visible plan state), threads the learner
  * through the SHARED assessment, invites baseline contributors (invite+require
  * saga, skippable), shows the optional official-record station (server-truth
- * status; upload + claim review live on the web — see OfficialRecordStep),
+ * status, optional document upload and claim review — see OfficialRecordStep),
  * runs the adaptive baseline, shows the derived Brain profile for consent
  * (records approveBrainClone), and persists the stage PIN.
  *

@@ -1,3 +1,5 @@
+import { AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { AccessPasswordField } from "@mobile/components/auth/AccessPasswordField";
 import * as React from "react";
 import { View, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -8,7 +10,7 @@ import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { isDenied } from "@/lib/errors/presentation";
-import { MobileButton, MobileCard, MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { MobileButton, MobileCard, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 
 /** In-app change password (reached from Settings). */
@@ -52,6 +54,7 @@ export function ChangePassword(_props: { tablet?: boolean }) {
 
   return (
     <MobileThemeProvider tone="adult">
+      <AccessSurface.Provider value>
       <View style={s.root}>
         <MobileHeader
           title={tAuthA("title")}
@@ -68,29 +71,27 @@ export function ChangePassword(_props: { tablet?: boolean }) {
         ) : null}
 
         <MobileCard style={s.formCard}>
-          <MobileField
+          <AccessPasswordField
             label={t("current")}
             value={cur}
             onChangeText={setCur}
             placeholder="••••••••"
-            secureTextEntry
+            purpose="current"
             testID="change-password-current"
           />
-          <MobileField
+          <AccessPasswordField
             label={t("new")}
             value={pw}
             onChangeText={setPw}
             placeholder="••••••••"
-            secureTextEntry
             hint={strong ? t("strong") : t("minChars", { min: PASSWORD_MIN_LENGTH })}
             testID="change-password-new"
           />
-          <MobileField
+          <AccessPasswordField
             label={t("confirm")}
             value={confirm}
             onChangeText={setConfirm}
             placeholder="••••••••"
-            secureTextEntry
             error={confirm.length > 0 && !match ? t("noMatch") : undefined}
             testID="change-password-confirm"
           />
@@ -104,18 +105,19 @@ export function ChangePassword(_props: { tablet?: boolean }) {
           testID="change-password-submit"
         />
       </View>
+      </AccessSurface.Provider>
     </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  root: { gap: SPACE.md },
+  root: { alignSelf: "center", maxWidth: 540, width: "100%", gap: SPACE.md },
   title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
   sub: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, marginTop: SPACE.xs },
   message: { borderWidth: 1, borderRadius: RADIUS.card, padding: SPACE.md },
-  messageText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.successInk },
+  messageText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.successInk },
   successMessage: { backgroundColor: C.successWash, borderColor: C.successBorder },
   errorMessage: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
   errorText: { color: C.dangerInk },
-  formCard: { gap: SPACE.md },
+  formCard: access.section,
 });

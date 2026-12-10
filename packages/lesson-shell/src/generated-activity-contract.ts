@@ -377,5 +377,20 @@ export const studioTaskV1Schema = z
   .strict();
 export type StudioTaskV1 = z.infer<typeof studioTaskV1Schema>;
 
+/** V1 stays immutable for saved lessons, content hashes and legacy clients.
+ * V2 has no placement metadata. The task identity still names the same work. */
+const studioTaskV2Schema = studioTaskV1Schema
+  .omit({ gradeLabel: true })
+  .extend({ contract: z.literal("aivo.studio-task.v2") })
+  .strict();
+export type StudioTaskV2 = z.infer<typeof studioTaskV2Schema>;
+export type ClientStudioTask = StudioTaskV1 | StudioTaskV2;
+
+export function learnerStudioTask(task: ClientStudioTask): StudioTaskV2 {
+  if (task.contract === "aivo.studio-task.v2") return studioTaskV2Schema.parse(task);
+  const { gradeLabel: _grade, ...work } = studioTaskV1Schema.parse(task);
+  return studioTaskV2Schema.parse({ ...work, contract: "aivo.studio-task.v2" });
+}
+
 /** Field names that must never appear anywhere inside a studio task. */
 export const STUDIO_TASK_FORBIDDEN_KEYS = ["correct", "answer", "answers", "key", "rubric", "criteria", "lookFor", "content", "masteryDelta", "reduced", "misconception", "threshold", "score", "category", "accepts", "capacity", "role", "members"] as const;

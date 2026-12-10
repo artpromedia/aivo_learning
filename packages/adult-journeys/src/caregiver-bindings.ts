@@ -43,11 +43,12 @@ export function caregiverOriginalDestination(route:Route, context:JourneyContext
 function handoff(t:Translate,reason:string):NonNullable<WorkspaceData['original']>{
   return {label:t('bindings.caregiver.openWorkspace'),reason,replaces:['caregiver.respond','caregiver.observe']};
 }
-interface RequestRead {available:CareRequest[];unscoped:boolean}
+interface RequestRead {available:CareRequest[];unscoped:boolean;replayable:Set<string>}
 async function received(request:WorkspaceRequest, t:Translate, route:Route, c:JourneyContext, signal?:AbortSignal):Promise<Outcome<RequestRead>>{
   const raw=await request(requestsPath,{method:'GET',signal});
   if(!record(raw)||!Array.isArray(raw.requests))return unavailable(t('bindings.caregiver.noRequestList'));
   const available:CareRequest[]=[];let unscoped=false;
+  const replayable=new Set<string>();
   for(const row of raw.requests){
     if(!record(row)||!identifier(row.learnerId)||!identifier(row.recipientUserId)||!nonempty(row.kind))return unavailable(t('bindings.caregiver.incompleteTaskRecord'));
     if(row.kind!=='observation_requested'||row.learnerId!==c.learnerId||row.recipientUserId!==c.principalId)continue;
@@ -68,9 +69,10 @@ async function received(request:WorkspaceRequest, t:Translate, route:Route, c:Jo
     if(nonempty(row.dueAt))result.dueLabel=row.dueAt;
     if(hasEvidence)result.evidenceId=String(row.completionEvidenceId);
     if(row.status==='COMPLETED')result.receipt=row.id;
+    if(row.supportsObservationReplay===true)replayable.add(row.id);
     available.push(result);
   }
-  return {ok:true,value:{available,unscoped}};
+  return {ok:true,value:{available,unscoped,replayable}};
 }
 function errorOutcome(t:Translate,e:unknown):Outcome<never> {
   const status=record(e)?e.status:undefined;
@@ -123,7 +125,7 @@ export async function readCaregiverRecords(request:WorkspaceRequest,t:Translate,
   const kinds=(Object.keys(resourceScopes) as ResourceKind[]).filter(k=>can(context,...resourceScopes[k])&&(!route.subview||route.subview===k));
   const observations=can(context,'Daily observation')&&(!route.subview||route.subview==='request');
   if(route.subview&&!observations&&!kinds.length)return denied(t);
-  const result:Partial<WorkspaceData>={};let unknownSource=false;
+  const result:Partial<WorkspaceData>={};let unknownSource=false;let canRespond=false;
   try{
     if(observations){
       const response=await received(request,t,route,context,signal);
@@ -132,6 +134,7 @@ export async function readCaregiverRecords(request:WorkspaceRequest,t:Translate,
       if(route.subview==='request'&&!available.length&&!unscoped)return denied(t);
       if(available.length||!unscoped)result.requests=available;
       unknownSource=unscoped;
+      canRespond=route.subview==='request'&&!!route.recordId&&response.value.replayable.has(route.recordId);
     }
     const shared=await Promise.all(kinds.map(kind=>readResource(request,t,kind,route,context,signal)));
     for(const res of shared){
@@ -139,14 +142,14 @@ export async function readCaregiverRecords(request:WorkspaceRequest,t:Translate,
       Object.assign(result,res.value.data);unknownSource=unknownSource||res.value.unknownSource;
     }
     if(unknownSource)result.notice=t('bindings.caregiver.unknownSourceNotice');
-    if((observations||unknownSource)&&caregiverOriginalDestination(route,context)){
+    if(!canRespond&&(observations||unknownSource)&&caregiverOriginalDestination(route,context)){
       result.original=handoff(t,t('bindings.caregiver.workspaceHandoffReason'));
     }
     return {ok:true,value:result};
   }catch(e){return errorOutcome(t,e);}
 }
 
-export async function executeCaregiverCommand(request:WorkspaceRequest,t:Translate,route:Route,context:JourneyContext,action:Commands,_values:Values,signal?:AbortSignal):Promise<Outcome<Result>>{
+export async function executeCaregiverCommand(request:WorkspaceRequest,t:Translate,route:Route,context:JourneyContext,action:Commands,values:Values,signal?:AbortSignal):Promise<Outcome<Result>>{
   const p=action.params||{};
   if(!current(route,context)||!can(context,'Daily observation')||p.learnerId!==context.learnerId||p.source!==context.source)return denied(t);
   if(action.name==='caregiver.observe'&&!route.subview&&!route.recordId)return unavailable(t('bindings.caregiver.openWorkspaceToObserve'));
@@ -155,14 +158,27 @@ export async function executeCaregiverCommand(request:WorkspaceRequest,t:Transla
   try{
     const result=await received(request,t,route,context,signal);
     if(!result.ok)return result;
-    const stored=result.value.available.find(r=>r.id===route.recordId);
+    let stored=result.value.available.find(r=>r.id===route.recordId);
     if(!stored)return result.value.unscoped?unavailable(t('bindings.caregiver.verifySourceInOriginal')):denied(t);
-    // POST /observations has no client idempotency key and no transactional
-    // association to the request. A lost first-write response cannot establish
-    // which observation belongs to the retry. Defer this first leg to the
-    // existing responder instead of issuing a potentially duplicate write.
-    if(action.name==='caregiver.respond')return unavailable(t('bindings.caregiver.useOriginalRequest'));
-    if(!identifier(p.evidenceId)||p.evidenceId!==stored.evidenceId)return denied(t);
+    if(action.name==='caregiver.respond'){
+      // Only a source-proven projection advertising atomic reservation can
+      // write here. Legacy requests still have their original responder.
+      if(!result.value.replayable.has(stored.id))return unavailable(t('bindings.caregiver.useOriginalRequest'));
+      if(stored.state==='pending'){
+        const notes=values.observation?.trim();
+        if(!notes)return {ok:false,reason:'invalid',message:t('workspace.validation.describeObservationRequest')};
+        if(signal?.aborted)return unavailable(t('bindings.caregiver.confirmationInterrupted'));
+        const saved=await request('/api/bff/family/api/family/observations',{
+          method:'POST',signal,body:{taskRequestId:stored.id,learnerId:stored.learnerId,notes},
+        });
+        if(!record(saved)||!identifier(saved.id)||saved.learnerId!==stored.learnerId||saved.submittedBy!==context.principalId)
+          return unavailable(t('bindings.caregiver.receiptNotVerified'));
+        const check=await received(request,t,route,context,signal);
+        if(!check.ok)return check;
+        stored=check.value.available.find(r=>r.id===route.recordId);
+        if(!stored||stored.evidenceId!==saved.id)return unavailable(t('bindings.caregiver.receiptNotVerified'));
+      }
+    }else if(!identifier(p.evidenceId)||p.evidenceId!==stored.evidenceId)return denied(t);
     if(stored.state==='complete')return {ok:true,value:{message:t('bindings.caregiver.alreadyHasReceipt')}};
     if(stored.state!=='evidence-saved')return unavailable(t('bindings.caregiver.savedObservationRequired'));
     if(signal?.aborted)return unavailable(t('bindings.caregiver.confirmationInterrupted'));

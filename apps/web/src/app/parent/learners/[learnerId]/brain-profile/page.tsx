@@ -159,15 +159,23 @@ export default function BrainProfileTab() {
   /* ── Parent corrections (design: "1 correction under review") ──────────────
      Corrections are review requests: they render on their field, sourced and
      pending, and never replace the value lessons actually use. */
-  const correctionRows = corrections.data?.corrections ?? [];
+  const correctionRead = corrections.data?.learnerId === learnerId ? corrections.data : null;
+  const correctionAnchor = correctionRead?.profile;
+  const correctionRows = correctionRead?.corrections ?? [];
   const pendingCorrections = correctionsUnderReview(correctionRows);
   // The write path is offered only when the read was actually served.
-  const correctionsServed = corrections.status === "success";
-  const approvedAt = corrections.data?.approval?.approvedAt ?? "";
-  const stateRevision = corrections.data?.profile?.revision ?? cloneState.data?.version;
+  const correctionsServed = corrections.status === "success" && !!correctionAnchor?.brainProfileId &&
+    Number.isInteger(correctionAnchor.revision) && correctionAnchor.revision > 0;
+  const approvedAt = correctionRead?.approval?.approvedAt ?? "";
+  const stateRevision = correctionRead?.profile?.revision ?? cloneState.data?.version;
 
   const submitCorrection = async (input: CorrectionSubmission) => {
-    const res = await submitBrainProfileCorrection(learnerId, input);
+    if (!correctionsServed || !correctionAnchor) return false;
+    const res = await submitBrainProfileCorrection(learnerId, {
+      ...input,
+      brainProfileId: correctionAnchor.brainProfileId,
+      profileRevision: correctionAnchor.revision,
+    });
     if (res.status === "success") {
       toast(t("correction.sent"), { tone: "success" });
       corrections.reload();
@@ -200,6 +208,7 @@ export default function BrainProfileTab() {
     opts: { inference?: boolean; valueContent?: React.ReactNode; valueClassName?: string } = {},
   ) => (
     <BrainCorrectableField
+      key={JSON.stringify([learnerId, correctionAnchor?.brainProfileId, correctionAnchor?.revision, fieldPath])}
       fieldPath={fieldPath}
       label={fieldLabel}
       value={value}
@@ -241,10 +250,10 @@ export default function BrainProfileTab() {
         status={cloneStatus}
         revision={stateRevision}
         approval={
-          corrections.data?.approval
+          correctionRead?.approval
             ? {
-                approvedByYou: corrections.data.approval.approvedByYou,
-                approvedAt: corrections.data.approval.approvedAt,
+                approvedByYou: correctionRead.approval.approvedByYou,
+                approvedAt: correctionRead.approval.approvedAt,
               }
             : null
         }

@@ -55,6 +55,7 @@ export function CodeVerifyScreen({
   notice?: string | null;
 }) {
   const t = useTranslations("auth.code");
+  const tAccess = useTranslations("auth.access");
   const tSms = useTranslations("auth.sms");
   const tCommon = useTranslations("auth.common");
   const router = useRouter();
@@ -180,7 +181,7 @@ export function CodeVerifyScreen({
     // Refresh/deep-link without an in-flight attempt: restart cleanly.
     return (
       <div className="text-center">
-        <FocusHeading className="font-heading text-2xl font-bold text-ink">{t("restartTitle")}</FocusHeading>
+        <FocusHeading className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("restartTitle")}</FocusHeading>
         <p className="mx-auto mt-3 max-w-sm text-base text-muted">{t("restartBody")}</p>
         <div className="mt-6">
           <Button href={changeHref} size="lg" shape="rounded" fullWidth>
@@ -193,11 +194,11 @@ export function CodeVerifyScreen({
 
   return (
     <div data-testid={channel === "email" ? "auth-clerk-code-screen" : "auth-clerk-sms-screen"}>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {channel === "email" ? t("titleEmail") : t("titleSms")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">
-        <span aria-hidden>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">
+        <span aria-hidden={srIdentifier ? true : undefined} className="break-words">
           {channel === "email"
             ? t("sentEmail", { maskedEmail: masked })
             : t("sentSms", { maskedPhone: masked })}
@@ -260,6 +261,7 @@ export function CodeVerifyScreen({
           loading={pending}
           disabled={code.length < 6 || error === "abuse_paused" || error === "incomplete"}
           onClick={() => verify(code)}
+          className="aivo-access-primary"
           data-testid="auth-clerk-code-submit"
         >
           {t("cta")}
@@ -280,15 +282,17 @@ export function CodeVerifyScreen({
               setError("service");
             }
           }}
-          renderCountdown={(remaining) =>
-            t("resendIn", { time: `0:${String(remaining).padStart(2, "0")}` })
+          renderCountdown={(seconds) =>
+            tAccess.has?.("resendWait")
+              ? tAccess("resendWait", { seconds })
+              : t("resendIn", { time: `0:${String(seconds).padStart(2, "0")}` })
           }
           readyLabel={t("resend")}
           readyAnnouncement={t("resendReady")}
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-5 text-sm">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center text-sm">
         <Link href={changeHref} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {channel === "email" ? t("changeEmail") : t("changePhone")}
         </Link>

@@ -20,6 +20,7 @@ import {
   declineCoLearningOffer as declineCoLearningOfferRequest,
   endCoLearning as endCoLearningRequest,
   getCoLearningCoach as getCoLearningCoachRequest,
+  getCoLearningDebrief as getCoLearningDebriefRequest,
   getCoLearningSession as getCoLearningSessionRequest,
   heartbeatCoLearning as heartbeatCoLearningRequest,
   joinCoLearning as joinCoLearningRequest,
@@ -811,6 +812,10 @@ export function getCoLearningSession(sessionId: string): Promise<LxResult<CoLear
   return getCoLearningSessionRequest(sessionId).then(fromVoiceResult);
 }
 
+export function getCoLearningDebrief(sessionId: string): Promise<LxResult<Debrief>> {
+  return getCoLearningDebriefRequest(sessionId).then(fromVoiceResult);
+}
+
 export function getCoLearningCoach(sessionId: string): Promise<LxResult<CoachView>> {
   return getCoLearningCoachRequest(sessionId).then(fromVoiceResult);
 }
@@ -819,7 +824,7 @@ export function recordCoLearningObservation(sessionId: string, input: { kind: st
   const observations: Record<string, "demonstrated" | "partial" | "not_yet" | "not_observed"> = {
     tried_independently: "demonstrated", needed_prompt: "partial", needed_demo: "partial", did_not_try: "not_yet", other: "not_observed",
   };
-  const key = `co-learning-observation:${sessionId}:${input.kind}:${input.answerExposed}`;
+  const key = JSON.stringify(["co-learning-observation", sessionId, input.stepId, input.kind, input.answerExposed]);
   return recordCoLearningObservationRequest(sessionId, {
     ...(input.stepId ? { stepId: input.stepId } : {}),
     observation: observations[input.kind] ?? "not_observed",

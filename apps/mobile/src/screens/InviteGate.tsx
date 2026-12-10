@@ -1,3 +1,5 @@
+import { ACCESS, AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as React from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet, Linking } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -41,12 +43,22 @@ export function InviteGate({
   const [state, setState] = React.useState<GateState>({ k: "probing" });
   const [requested, setRequested] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
+  // A second link can arrive while the first one is still being checked.
+  // Invalidate previous responses before they can clear the new secure hold
+  // or advance the new token with the old recipient's identity.
+  const currentProbe = React.useRef<symbol | null>(null);
+  const identityHandler = React.useRef(onIdentityInvite);
+  React.useLayoutEffect(() => { identityHandler.current = onIdentityInvite; }, [onIdentityInvite]);
+
   const probe = React.useCallback(async () => {
+    const attempt = Symbol();
+    currentProbe.current = attempt;
     setState({ k: "probing" });
     const r = await previewInvite(token);
+    if (attempt !== currentProbe.current) return;
     if (r.ok) {
       setState({ k: "identity", invite: r.invite });
-      onIdentityInvite(r.invite);
+      identityHandler.current(r.invite);
       return;
     }
     // A terminal token (malformed/expired/consumed/revoked) must not
@@ -64,23 +76,30 @@ export function InviteGate({
     }
     if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
     setState({ k: "unavailable", reason: r.reason, retryAfterSec: r.retryAfterSec });
-  }, [token, onIdentityInvite]);
+  }, [token]);
 
-  React.useEffect(() => { void probe(); }, [probe]);
+  React.useLayoutEffect(() => {
+    setRequested("idle");
+    void probe();
+    return () => { currentProbe.current = null; };
+  }, [probe]);
 
   // Request-new is a real server mutation: it notifies the inviter and rotates
   // the token server-side. A failure says so — it never pretends to have sent
   // anything.
   const requestNew = async () => {
     if (requested === "sending") return;
+    const attempt = currentProbe.current;
     setRequested("sending");
     const ok = await requestNewInvite(token);
+    if (attempt !== currentProbe.current) return;
     setRequested(ok ? "sent" : "failed");
   };
 
   return (
     <MobileThemeProvider tone="adult">
-    <View style={s.wrap} testID="auth-invite-gate">
+    <AccessSurface.Provider value>
+    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={24} contentContainerStyle={access.scroll} testID="auth-invite-gate">
       <View style={s.chrome}>
         <Icon name="lock" size={13} color={C.slateMuted} />
         <Text style={s.chromeText}>{t("secure")}</Text>
@@ -103,7 +122,7 @@ export function InviteGate({
           // bridge, kept honest rather than blank.
           <View style={s.center}>
             <ActivityIndicator color={C.primary} />
-            <Text style={s.body}>{t("openingInvitation")}</Text>
+            <Text style={s.body} accessibilityLiveRegion="polite">{t("openingInvitation")}</Text>
           </View>
         ) : state.k === "signin" ? (
           <View testID="auth-invite-gate-signin">
@@ -160,23 +179,23 @@ export function InviteGate({
           </View>
         )}
       </View>
-    </View>
+    </KeyboardAwareScrollView>
+    </AccessSurface.Provider>
     </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: "center", padding: 18 },
   chrome: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12, alignSelf: "flex-end" },
   chromeText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  card: { backgroundColor: C.card, borderRadius: 8, padding: 22 },
+  card: access.card,
   center: { alignItems: "center", paddingVertical: 26, gap: 10 },
   bubble: { width: 56, height: 56, borderRadius: 12, backgroundColor: C.primaryWash3, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 10 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
-  body: { fontSize: 16, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 24, fontFamily: FONT.adultRegular },
+  title: access.title,
+  body: { ...access.body, textAlign: "center", marginTop: 8 },
   detail: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.slateMutedLight, textAlign: "center", marginTop: 8 },
   cta: { marginTop: 20 },
-  ghost: { alignItems: "center", paddingVertical: 13, minHeight: 44, justifyContent: "center" },
+  ghost: { alignItems: "center", paddingVertical: 13, minHeight: ACCESS.adultTarget, justifyContent: "center" },
   ghostText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
   linkText: { fontWeight: "800", fontSize: 14, color: C.primary },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 14, textAlign: "center", marginTop: 10 },

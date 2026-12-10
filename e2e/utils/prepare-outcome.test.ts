@@ -21,9 +21,11 @@ function fakeResponse({
   status = 200,
   body,
   headers = {},
+  requestKey = "op-1",
   bodyHeld,
 }: {
   method?: string;
+  requestKey?: string;
   url?: string;
   status?: number;
   /** The parsed JSON body; `undefined` makes `json()` reject, as it does for a body that is not JSON. */
@@ -36,7 +38,7 @@ function fakeResponse({
     url: () => url,
     status: () => status,
     headers: () => headers,
-    request: () => ({ method: () => method }),
+    request: () => ({ method: () => method, headers: () => ({ "idempotency-key": requestKey }) }),
     async json() {
       if (bodyHeld) await bodyHeld;
       if (body === undefined) throw new Error("response.json: not JSON");
@@ -201,6 +203,40 @@ describe("nextPrepareOutcome", () => {
     assert.equal(observed.envelope?.operationState, "refused");
     assert.equal(observed.reconciled, true);
     assert.equal(observed.pendingAnswers, 1);
+  });
+
+  const expiry = {
+    status: "expired", operationState: "expired", code: "prepare_operation_expired",
+    operationKey: "op-1", retryable: true,
+  };
+  it("follows the stage's same-key restart after a confirmed expiry", async () => {
+    const { page, emit } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ status: 202, body: preparing }));
+    emit("response", fakeResponse({ method: "GET", body: expiry }));
+    emit("response", fakeResponse({ status: 202, body: preparing }));
+    emit("response", fakeResponse({ method: "GET", body: ready("replacement") }));
+    const observed = await outcome;
+    assert.equal(observed.envelope?.sessionId, "replacement");
+    assert.equal(observed.pendingAnswers, 2);
+  });
+
+  it("never credits a different operation after expiry", async () => {
+    const { page, emit } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ method: "GET", body: expiry }));
+    emit("response", fakeResponse({ requestKey: "op-2", body: ready("other") }));
+    await assert.rejects(outcome, /changed operation/);
+  });
+
+  it("reports a second expiry even if a later request succeeds", async () => {
+    const { page, emit } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ method: "GET", body: expiry }));
+    emit("response", fakeResponse({ status: 202, body: preparing }));
+    emit("response", fakeResponse({ method: "GET", body: expiry }));
+    emit("response", fakeResponse({ body: ready("late") }));
+    assert.equal((await outcome).envelope?.operationState, "expired");
   });
 
   it("reports an expired operation as the outcome", async () => {

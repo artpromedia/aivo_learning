@@ -9,6 +9,7 @@ import enMessages from "../../../messages/en.json";
 const mocks = vi.hoisted(() => ({
   useResult: vi.fn(),
   decide: vi.fn(),
+  route: { transitionId: "transition-1" },
 }));
 
 vi.mock("@/lib/api/useResult", () => ({ useResult: mocks.useResult }));
@@ -16,7 +17,7 @@ vi.mock("@/lib/api/continuity-admin", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/continuity-admin")>("@/lib/api/continuity-admin");
   return { ...actual, decideContinuityTransition: mocks.decide };
 });
-vi.mock("next/navigation", () => ({ useParams: () => ({ transitionId: "transition-1" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => mocks.route }));
 vi.mock("next/link", async () => {
   const { createElement } = await vi.importActual<typeof import("react")>("react");
   return {
@@ -40,6 +41,9 @@ const transitionRead = {
     createdAt: "2026-01-01T00:00:00.000Z",
     requiredDecisions: [{ party: "destination_admin" }],
     preview: {
+      evidence: { compatible: [], incompatible: [], stale: [] },
+      reassessmentRouted: false,
+      irreversibleExternal: [],
       willLink: [
         "profile_basics",
         "progress_summary",
@@ -93,6 +97,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   reload = vi.fn();
+  mocks.route.transitionId = "transition-1";
   mocks.useResult.mockReset();
   mocks.decide.mockReset();
 });
@@ -152,6 +157,7 @@ describe("continuity admin inbox and decision detail", () => {
       isEnabled: true,
     });
     await act(async () => root.render(ui(<ContinuityInbox />)));
+    expect(container.textContent).not.toContain("1 total");
     expect(container.textContent).toContain("Learner ID");
     expect(container.textContent).toContain("learner-1");
     expect(container.textContent).toContain("Request type: School change");
@@ -336,5 +342,114 @@ describe("continuity admin inbox and decision detail", () => {
     expect(container.textContent).toContain("Status: Authorized · version 9");
     expect(container.textContent).not.toContain("Status: Awaiting decisions · version 8");
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("receiving school review", () => {
+  const read = (data: unknown) => mocks.useResult.mockReturnValue({
+    status: "success", data, reload, isFetching: false, isEnabled: true,
+  });
+  const button = (name: string) => [...container.querySelectorAll("button")].find(el => el.textContent === name);
+  const saved = {
+    transition: { ...transitionRead.transition, status: "authorized", version: 9 },
+    decisions: [{ id: "d1", transitionId: "transition-1", party: "destination_admin",
+      decision: "approve", actorId: "reviewer-1", previewVersion: 3 }], receipts: [],
+  };
+
+  it("offers a school-exit decision only while the service's alternative party is outstanding", async () => {
+    const exit = { ...transitionRead.transition, kind: "school_programme_exit",
+      requiredDecisions: [{ party: "source_guardian", alternatives: ["destination_admin"] }] };
+    read({ ...transitionRead, transition: exit });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(button("Approve")).toBeDefined();
+    const prior = { id: "parent-approval", transitionId: exit.id, party: "source_guardian",
+      decision: "approve", previewVersion: exit.previewVersion };
+    read({ ...transitionRead, transition: exit, decisions: [prior] });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(button("Approve")).toBeUndefined();
+    expect(mocks.decide).not.toHaveBeenCalled();
+  });
+
+  it("keeps empty history separate from the pending queue", async () => {
+    read([]);
+    await act(async () => root.render(ui(<ContinuityInbox />)));
+    await clickButton("Committed");
+    expect(container.textContent).toContain("Nothing to show yet");
+    expect(container.textContent).not.toContain("No requests are waiting for your school.");
+  });
+
+  it("keeps decisions closed if the preview is incomplete and labels a known empty section", async () => {
+    read({ ...transitionRead, transition: { ...transitionRead.transition, preview: {} } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(button("Approve")).toBeUndefined();
+    expect(button("Retry")).toBeDefined();
+    read({ ...transitionRead, transition: { ...transitionRead.transition, preview: {
+      ...transitionRead.transition.preview, staysPrivate: [], irreversibleExternal: ["external_school"],
+    } } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(container.textContent).toContain("Kept privateNone");
+    expect(container.textContent).toContain("may not be reversible (1)");
+    expect(button("Approve")).toBeDefined();
+  });
+
+  it("preserves the current decision receipt on a fresh read without recovering the verifier reference", async () => {
+    read({ ...saved, transition: { ...saved.transition, kind: "account_manager_recovery" } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(container.querySelector('section[aria-label="Decision receipt"]')).not.toBeNull();
+    expect(container.querySelector("input")).toBeNull();
+    expect(button("Approve")).toBeUndefined();
+  });
+
+  it("does not carry a receipt or verification form to another school request", async () => {
+    read(transitionRead);
+    mocks.decide.mockResolvedValue({ status: "success", data: saved });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    await clickButton("Approve");
+    expect(container.textContent).toContain("Decision receipt");
+    mocks.route.transitionId = "transition-2";
+    // Even a retained read for the previous request must not render.
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(container.textContent).not.toContain("learner-1");
+    expect(container.textContent).not.toContain("Decision receipt");
+    read({ ...transitionRead, transition: { ...transitionRead.transition, id: "transition-2", learnerId: "learner-2" } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    expect(container.textContent).toContain("learner-2");
+    expect(button("Approve")).toBeDefined();
+  });
+
+  it("withholds a receipt for another reviewer and requires an explicit fresh read", async () => {
+    read(transitionRead);
+    mocks.decide.mockResolvedValue({ status: "success", data: saved });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail actorId="reviewer-2" />)));
+    await clickButton("Approve");
+    expect(container.textContent).not.toContain("Decision receipt");
+    await clickButton("Reload latest");
+    expect(button("Approve")).toBeUndefined();
+    read({ ...transitionRead, transition: { ...transitionRead.transition, version: 9 } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail actorId="reviewer-2" />)));
+    expect(button("Approve")).toBeDefined();
+    expect(mocks.decide).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no receipt and holds further decisions after an unconfirmed server response", async () => {
+    read(transitionRead);
+    mocks.decide.mockResolvedValue({ status: "error", error: { code: "SVC_503" } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    await clickButton("Approve");
+    expect(container.textContent).not.toContain("Decision receipt");
+    expect(button("Approve")).toBeUndefined();
+    expect(button("Reload latest")).toBeDefined();
+    expect(reload).not.toHaveBeenCalled();
+    expect(mocks.decide).toHaveBeenCalledTimes(1);
+  });
+
+  it("withdraws the record and its controls when authority is lost during review", async () => {
+    read(transitionRead);
+    mocks.decide.mockResolvedValue({ status: "error", error: { code: "SVC_403", details: { error: { code: "AUTHORITY_REVOKED" } } } });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+    await clickButton("Approve");
+    expect(container.textContent).toContain("You do not have permission");
+    expect(container.textContent).not.toContain("learner-1");
+    expect(button("Approve")).toBeUndefined();
   });
 });

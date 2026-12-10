@@ -66,19 +66,19 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   React.useEffect(() => {
     let live = true;
     const sync = () => {
-      if (live) setPending(pendingAdultNotifies().length);
+      if (live) setPending(pendingAdultNotifies(learnerId).length);
     };
     sync();
-    void flushAdultNotifyQueue().then(sync).catch(sync);
+    void flushAdultNotifyQueue(learnerId).then(sync).catch(sync);
     const onOnline = () => {
-      void flushAdultNotifyQueue().then(sync).catch(sync);
+      void flushAdultNotifyQueue(learnerId).then(sync).catch(sync);
     };
     window.addEventListener("online", onOnline);
     return () => {
       live = false;
       window.removeEventListener("online", onOnline);
     };
-  }, []);
+  }, [learnerId]);
 
   const send = React.useCallback(async () => {
     if (state === "sending") return;

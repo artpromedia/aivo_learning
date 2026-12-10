@@ -26,6 +26,8 @@ export function booleanFromEnv(name: string, defaultValue: boolean): boolean {
 }
 
 export const ENTERPRISE_FLAG_ENV_VARS = {
+  learnerExperienceV2: "AIVO_FEATURE_LEARNER_EXPERIENCE_V2",
+  adultExperienceV2: "AIVO_FEATURE_ADULT_EXPERIENCE_V2",
   learnerStageV1: "AIVO_FEATURE_LEARNER_STAGE_V1",
   problemSessionLedger: "AIVO_FEATURE_PROBLEM_SESSION_LEDGER",
   tutorSurfaceProtocol: "AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL",
@@ -239,6 +241,8 @@ export function resolveEnterpriseFlags(
     : {},
 ): EnterpriseFeatureFlags {
   return applyKillSwitches(source, {
+    learnerExperienceV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerExperienceV2, false),
+    adultExperienceV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.adultExperienceV2, false),
     learnerStageV1: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerStageV1, false),
     problemSessionLedger: readBooleanFromSource(
       source,
@@ -631,7 +635,27 @@ export interface FlagMeta {
   defaultValue: boolean;
 }
 
+const adultExperience = "adultExperienceV2" as const;
+
 export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
+  learnerExperienceV2: {
+    key: "learnerExperienceV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.learnerExperienceV2,
+    label: "Learner experience v2",
+    description: "Use the age-respectful learner experience and grade-free Studio task projection.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  adultExperienceV2: {
+    key: adultExperience,
+    envVar: ENTERPRISE_FLAG_ENV_VARS[adultExperience],
+    label: "Adult experience v2",
+    description: "Use the shared adult experience with the existing server access rules.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
   learnerStageV1: {
     key: "learnerStageV1",
     envVar: ENTERPRISE_FLAG_ENV_VARS.learnerStageV1,

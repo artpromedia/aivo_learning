@@ -10,9 +10,11 @@ import {
   getContinuityInbox,
   getContinuityTransition,
   type ContinuityDecision,
-  type ContinuityTransition,
 } from "@/lib/api/continuity-admin";
 import type { ContinuityTransitionRead } from "@/lib/api/continuity-admin";
+import { completePreview } from "@/lib/api/continuity-response";
+import { AdminButton } from "@/components/admin/ui/AdminButton";
+import { Eye, FileCheck2, LockKeyhole, ListChecks, CircleOff } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
 import { AdminPermissionDeniedPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
@@ -58,6 +60,7 @@ const PREVIEW_ITEM_LABELS: Record<string, string> = {
   accommodations_active: "scopes.accommodations_active",
   assessment_history: "scopes.assessment_history",
   iep_documents: "scopes.iep_documents",
+  conversations: "scopes.conversations",
   affiliation: "previewItems.affiliation",
   external_school: "previewItems.affiliation",
   school_affiliation: "previewItems.affiliation",
@@ -97,9 +100,9 @@ function DecisionReceipt({ receipt, title }: { receipt: ContinuityDecision; titl
   const format = useFormatter();
   const recordedAt = formattedTimestamp(receipt.createdAt, format);
   return (
-    <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
-      <h2 className="font-bold text-emerald-900">{title}</h2>
-      <dl className="mt-2 grid gap-2 text-sm text-emerald-950 sm:grid-cols-2">
+    <section aria-label={title} className="rounded-panel border border-ws-border bg-ws-panel p-4">
+      <h2 className="flex items-center gap-2 font-heading font-bold text-ink"><FileCheck2 aria-hidden className="size-5 text-primary" />{title}</h2>
+      <dl className="mt-2 grid gap-2 text-sm text-ink-2 sm:grid-cols-2">
         <div><dt className="font-semibold">{labels("decision")}</dt><dd>{translatedLabel(receipt.decision, DECISION_LABELS, labels)}</dd></div>
         <div><dt className="font-semibold">{labels("party")}</dt><dd>{translatedLabel(receipt.party, PARTY_LABELS, labels)}</dd></div>
         <div><dt className="font-semibold">{labels("previewVersion")}</dt><dd>{receipt.previewVersion}</dd></div>
@@ -120,6 +123,7 @@ function DecisionReceipt({ receipt, title }: { receipt: ContinuityDecision; titl
 }
 
 export function ContinuityInbox() {
+  const continuity = useTranslations("continuity");
   const t = useTranslations("continuityAdmin");
   const ts = useTranslations("admin.schoolConsole");
   const labels = useTranslations("productSuccessLabels");
@@ -129,17 +133,17 @@ export function ContinuityInbox() {
     () => getContinuityInbox(filter === "pending" ? undefined : filter),
     [filter],
   );
-  const rows = result.status === "success" ? result.data ?? [] : [];
+  const rows = result.status === "success" && Array.isArray(result.data) ? result.data : [];
 
   type InboxRow = (typeof rows)[number] & { id: string };
   const gridRows: InboxRow[] = rows.map((row) => ({ ...row, id: row.transition.id }));
-  const forbidden = result.status === "error" && result.error?.code === "SVC_403";
+  const forbidden = result.status === "error" && ["SVC_401", "SVC_403"].includes(result.error?.code ?? "");
   const gridState: AdminGridState<InboxRow> =
     result.status === "loading"
       ? { status: "loading" }
-      : result.status === "error"
+      : result.status !== "success" || !Array.isArray(result.data)
         ? { status: "error", reference: result.error?.ref }
-        : { status: "ready", rows: gridRows, total: gridRows.length };
+        : { status: "ready", rows: gridRows };
   const columns: AdminGridColumn<InboxRow>[] = [
     {
       key: "kind",
@@ -174,7 +178,7 @@ export function ContinuityInbox() {
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader title={t("inboxTitle")} lede={ts("continuity.lede")} className="mb-0" />
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("filterLabel")}>
+      <div className="flex w-fit max-w-full flex-wrap gap-2 rounded-panel border border-ws-border bg-ws-panel p-2" role="group" aria-label={t("filterLabel")}>
         {(["pending", "authorized", "committed", "cancelled"] as const).map((value) => (
           <button
             key={value}
@@ -198,15 +202,19 @@ export function ContinuityInbox() {
           onRetry={result.reload}
           rowName={({ transition }) => t("kind", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}
           rowHref={({ transition }) => `/admin/continuity/${encodeURIComponent(transition.id)}`}
-          emptyTitle={t("empty")}
+          emptyTitle={filter === "pending" ? t("empty") : continuity("states.empty")}
         />
       )}
     </div>
   );
 }
 
-export function ContinuityDecisionDetail() {
+export function ContinuityDecisionDetail({ actorId }: { actorId?: string }) {
   const { transitionId } = useParams<{ transitionId: string }>();
+  return <ScopedDecisionDetail key={transitionId} transitionId={transitionId} actorId={actorId} />;
+}
+
+function ScopedDecisionDetail({ transitionId, actorId }: { transitionId: string; actorId?: string }) {
   const t = useTranslations("continuityAdmin");
   const ts = useTranslations("admin.schoolConsole");
   const continuity = useTranslations("continuity");
@@ -215,8 +223,9 @@ export function ContinuityDecisionDetail() {
   const result = useResult(() => getContinuityTransition(transitionId), [transitionId]);
   const [busy, setBusy] = React.useState(false);
   const [rejectConfirm, setRejectConfirm] = React.useState(false);
-  const [stale, setStale] = React.useState(false);
-  const [receipt, setReceipt] = React.useState<ContinuityDecision | null>(null);
+  const [stale, setStale] = React.useState<"changed" | "unconfirmed" | null>(null);
+  const reloadFrom = React.useRef<ContinuityTransitionRead | null>(null);
+  const [denied, setDenied] = React.useState(false);
   const [errorCode, setErrorCode] = React.useState<string | null>(null);
   // The decide response carries the fresh envelope — apply it immediately so
   // the header/status reflect the recorded decision without waiting for a
@@ -225,6 +234,14 @@ export function ContinuityDecisionDetail() {
   const [verificationMethod, setVerificationMethod] = React.useState<RecoveryVerificationMethod | "">("");
   const [verificationRef, setVerificationRef] = React.useState("");
   const inFlight = React.useRef(false);
+  React.useEffect(() => {
+    if (reloadFrom.current && result.status === "success" && result.data &&
+        result.data !== reloadFrom.current && !result.isFetching) {
+      reloadFrom.current = null;
+      setStale(null);
+      setErrorCode(null);
+    }
+  }, [result.data, result.status, result.isFetching]);
 
   const crumbs = [{ label: t("inboxTitle"), href: "/admin/continuity" }, { label: ts("continuity.detailCrumb") }];
   if (result.status === "loading")
@@ -234,11 +251,11 @@ export function ContinuityDecisionDetail() {
         <p role="status" className="text-sm text-ink-2">{t("loading")}</p>
       </div>
     );
-  if (result.status !== "success" || !result.data) {
+  if (denied || result.status !== "success" || !result.data || result.data.transition?.id !== transitionId) {
     return (
       <div className="flex flex-col gap-4">
         <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={ts("continuity.detailCrumb")} className="mb-0" />
-        {result.status === "error" && result.error?.code === "SVC_403"
+        {denied || (result.status === "error" && ["SVC_401", "SVC_403"].includes(result.error?.code ?? ""))
           ? <AdminPermissionDeniedPanel body={t("forbidden")} backHref="/admin/continuity" backLabel={t("back")} />
           : <AdminUnavailablePanel reference={result.status === "error" ? result.error?.ref : undefined} onRetry={result.reload} />}
       </div>
@@ -246,13 +263,22 @@ export function ContinuityDecisionDetail() {
   }
 
   const { transition, decisions } = override ?? result.data;
-  const preview = transition.preview ?? {};
+  const preview = transition.preview;
+  const readyPreview = completePreview(preview);
+  const receipt = decisions.find(item => item.party === "destination_admin" &&
+    item.transitionId === transition.id && item.previewVersion === transition.previewVersion);
+
   const requiresVerification = transition.kind === "account_manager_recovery";
   const verificationReady =
     !requiresVerification || (verificationMethod !== "" && verificationRef.trim().length > 0);
   const needsDecision =
     ["previewed", "awaiting_decisions"].includes(transition.status) &&
-    transition.requiredDecisions?.some((item) => item.party === "destination_admin") === true &&
+    readyPreview && transition.previewVersion > 0 &&
+    transition.requiredDecisions.some(({ party, alternatives, satisfiedBy }) => {
+      const candidates = [party, ...(alternatives ?? [])];
+      return candidates.includes("destination_admin") && !satisfiedBy &&
+        !decisions.some(d => d.previewVersion === transition.previewVersion && d.decision === "approve" && candidates.includes(d.party));
+    }) &&
     !(decisions ?? []).some((item) => item.party === "destination_admin" && item.previewVersion === transition.previewVersion);
 
   const submit = async (decision: "approve" | "reject") => {
@@ -260,45 +286,66 @@ export function ContinuityDecisionDetail() {
       setErrorCode("VERIFICATION_REQUIRED");
       return;
     }
-    if (inFlight.current) return;
+    if (inFlight.current || stale || result.isFetching || !needsDecision) return;
     inFlight.current = true;
     setBusy(true);
     setErrorCode(null);
-    const response = await decideContinuityTransition(transition.id, {
-      party: "destination_admin",
-      decision,
-      expectedVersion: transition.version,
-      previewVersion: transition.previewVersion,
-      ...(requiresVerification
-        ? {
-            verification: {
-              method: verificationMethod as RecoveryVerificationMethod,
-              ref: verificationRef.trim(),
-            },
-          }
-        : {}),
-    });
-    if (response.status === "success" && response.data) {
-      setOverride(response.data);
-      const latest = response.data.decisions.find((item) =>
-        item.party === "destination_admin" && item.previewVersion === transition.previewVersion,
-      );
-      if (latest) setReceipt(latest);
-      setRejectConfirm(false);
-    } else {
-      const code = continuityDecisionErrorCode(response);
-      const knownCodes = [
-        "TRANSITION_IN_FLIGHT", "STALE_PREVIEW", "STALE_VERSION", "ILLEGAL_TRANSITION",
-        "PARTY_NOT_REQUIRED", "DECISION_ALREADY_RECORDED", "VERIFICATION_REQUIRED",
-        "SCOPE_NOT_ALLOWED", "CROSS_TENANT_DENIED", "NOT_COMPENSABLE", "AUTHORITY_REVOKED",
-        "IDEMPOTENCY_KEY_REUSED", "VALIDATION_FAILED", "NOT_FOUND", "FORBIDDEN",
-        "VERSION_CONFLICT", "SVC_403", "SVC_409",
-      ];
-      setErrorCode(knownCodes.includes(code) ? code : "unknown");
-      if (["STALE_VERSION", "STALE_PREVIEW", "VERSION_CONFLICT", "SVC_409"].includes(code)) setStale(true);
+    try {
+      const response = await decideContinuityTransition(transition.id, {
+        party: "destination_admin",
+        decision,
+        expectedVersion: transition.version,
+        previewVersion: transition.previewVersion,
+        ...(requiresVerification
+          ? {
+              verification: {
+                method: verificationMethod as RecoveryVerificationMethod,
+                ref: verificationRef.trim(),
+              },
+            }
+          : {}),
+      });
+      if (response.status === "success" && response.data) {
+        const saved = response.data.decisions?.find(item => item.transitionId === transition.id &&
+          item.party === "destination_admin" && item.decision === decision && item.previewVersion === transition.previewVersion &&
+          (!actorId || item.actorId === actorId));
+        if (response.data.transition.id !== transition.id || response.data.transition.learnerId !== transition.learnerId || !saved) {
+          setErrorCode("unknown");
+          setStale("unconfirmed");
+          return;
+        }
+        setOverride(response.data);
+        setVerificationRef("");
+        setVerificationMethod("");
+        setRejectConfirm(false);
+      } else {
+        const code = continuityDecisionErrorCode(response);
+        const knownCodes = [
+          "TRANSITION_IN_FLIGHT", "STALE_PREVIEW", "STALE_VERSION", "ILLEGAL_TRANSITION",
+          "PARTY_NOT_REQUIRED", "DECISION_ALREADY_RECORDED", "VERIFICATION_REQUIRED",
+          "SCOPE_NOT_ALLOWED", "CROSS_TENANT_DENIED", "NOT_COMPENSABLE", "AUTHORITY_REVOKED",
+          "IDEMPOTENCY_KEY_REUSED", "VALIDATION_FAILED", "NOT_FOUND", "FORBIDDEN",
+          "VERSION_CONFLICT", "SVC_403", "SVC_409",
+        ];
+        if (["FORBIDDEN", "SVC_403", "SVC_401", "CROSS_TENANT_DENIED", "SCOPE_NOT_ALLOWED", "AUTHORITY_REVOKED"].includes(code)) {
+          setDenied(true);
+          return;
+        }
+        setErrorCode(knownCodes.includes(code) ? code : "unknown");
+        if (["STALE_VERSION", "STALE_PREVIEW", "VERSION_CONFLICT", "SVC_409", "DECISION_ALREADY_RECORDED", "ILLEGAL_TRANSITION", "PARTY_NOT_REQUIRED"].includes(code)) {
+          setStale("changed");
+        } else if (!["VERIFICATION_REQUIRED", "VALIDATION_FAILED"].includes(code)) {
+          // An unconfirmed write may have reached the service. Check before offering another decision.
+          setStale("unconfirmed");
+        }
+      }
+    } catch {
+      setErrorCode("unknown");
+      setStale("unconfirmed");
+    } finally {
+      setBusy(false);
+      inFlight.current = false;
     }
-    setBusy(false);
-    inFlight.current = false;
   };
 
   return (
@@ -314,27 +361,37 @@ export function ContinuityDecisionDetail() {
         className="mb-0"
       />
       {stale && (
-        <div role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">
-          <span>{t("stale")}</span>
-          <button type="button" className="ml-3 font-bold underline" onClick={() => { setStale(false); setErrorCode(null); setOverride(null); result.reload(); }}>
-            {t("reloadLatest")}
-          </button>
+        <div role="alert" className="rounded-panel border border-warning bg-ws-panel p-4 text-sm">
+          <span>{stale === "changed" ? t("stale") : continuity("states.readUnavailable")}</span>
+          <AdminButton className="ms-3" disabled={result.isFetching} onClick={() => {
+            reloadFrom.current = result.data ?? null;
+            setOverride(null); setErrorCode(null); setRejectConfirm(false);
+            setVerificationMethod(""); setVerificationRef(""); result.reload();
+          }}>{t("reloadLatest")}</AdminButton>
         </div>
       )}
-      {errorCode && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm">{t(`errors.${errorCode}` as never)}</p>}
-      <div className="grid gap-4 md:grid-cols-2">
-        <PreviewSection title={t("shared")} values={[...(preview.willLink ?? []), ...(preview.willTransfer ?? [])]} continuity={continuity} labels={labels} />
-        <PreviewSection title={t("private")} values={preview.staysPrivate ?? []} continuity={continuity} labels={labels} />
-        <PreviewSection title={t("review")} values={preview.requiresReview ?? []} continuity={continuity} labels={labels} />
-        <PreviewSection title={t("unavailable")} values={preview.unavailable ?? []} continuity={continuity} labels={labels} />
+      {!stale && errorCode && <p role="alert" className="rounded-panel border border-error bg-ws-panel p-4 text-sm">{t(`errors.${errorCode}` as never)}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-panel border border-ws-border bg-ws-panel px-4 py-3 text-sm text-ink">
+        <span className="min-w-0 break-all">{t("learnerId", { id: transition.learnerId })}</span>
+        <span className="rounded-full bg-surface-hover px-3 py-1 font-semibold">{labels("previewVersion")} {transition.previewVersion}</span>
       </div>
-      {requiresVerification && (
+      {readyPreview ? <div className="grid gap-3 sm:grid-cols-2">
+        <PreviewSection icon={Eye} title={t("shared")} values={[...(preview.willLink ?? []), ...(preview.willTransfer ?? [])]} continuity={continuity} labels={labels} />
+        <PreviewSection icon={LockKeyhole} title={t("private")} values={preview.staysPrivate ?? []} continuity={continuity} labels={labels} />
+        <PreviewSection icon={ListChecks} title={t("review")} values={preview.requiresReview ?? []} continuity={continuity} labels={labels} />
+        <PreviewSection icon={CircleOff} title={t("unavailable")} values={preview.unavailable ?? []} continuity={continuity} labels={labels} />
+        {preview.irreversibleExternal.length > 0 && <p className="rounded-panel border border-default bg-card p-4 text-sm text-ink sm:col-span-2">
+          {continuity("detail.irreversibleWarning", { count: preview.irreversibleExternal.length })}
+        </p>}
+      </div> : <AdminUnavailablePanel reason={continuity("states.partialBody")} onRetry={result.reload} />}
+      {requiresVerification && needsDecision && !stale && (
         <section className="space-y-3 rounded-xl border border-default bg-card p-4">
           <h2 className="font-bold text-ink">{t("verification.title")}</h2>
           <p className="text-sm text-ink-2">{t("verification.required")}</p>
           <label className="block space-y-1 text-sm font-bold">
             <span>{t("verification.methodLabel")}</span>
             <select
+              disabled={busy || result.isFetching}
               value={verificationMethod}
               onChange={(event) => {
                 setVerificationMethod(event.target.value as RecoveryVerificationMethod | "");
@@ -351,6 +408,7 @@ export function ContinuityDecisionDetail() {
             <span>{t("verification.referenceLabel")}</span>
             <input
               aria-label={t("verification.referenceLabel")}
+              disabled={busy || result.isFetching}
               value={verificationRef}
               maxLength={256}
               onChange={(event) => {
@@ -364,16 +422,16 @@ export function ContinuityDecisionDetail() {
       )}
       {receipt && <DecisionReceipt receipt={receipt} title={t("receiptTitle")} />}
       {!receipt && needsDecision && !stale && (
-        <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={busy || !verificationReady} onClick={() => void submit("approve")} className="min-h-11 rounded-xl bg-primary px-5 font-bold text-white disabled:opacity-50">{busy ? t("saving") : t("approve")}</button>
+        <div aria-busy={busy} className="flex flex-wrap gap-3 rounded-panel border border-ws-border bg-ws-panel p-4">
+          <AdminButton variant="primary" disabled={busy || result.isFetching || !verificationReady} onClick={() => void submit("approve")}>{busy ? t("saving") : t("approve")}</AdminButton>
           {rejectConfirm ? (
             <div className="flex items-center gap-2" role="group" aria-label={t("rejectConfirmTitle")}>
               <span className="text-sm">{t("rejectConfirmTitle")}</span>
-              <button type="button" disabled={busy || !verificationReady} onClick={() => void submit("reject")} className="min-h-11 rounded-xl border border-red-400 px-4 font-bold disabled:opacity-50">{t("confirmReject")}</button>
-              <button type="button" onClick={() => setRejectConfirm(false)} className="min-h-11 px-4 underline">{t("cancel")}</button>
+              <AdminButton variant="danger" disabled={busy || result.isFetching || !verificationReady} onClick={() => void submit("reject")}>{t("confirmReject")}</AdminButton>
+              <AdminButton variant="ghost" disabled={busy} onClick={() => setRejectConfirm(false)}>{t("cancel")}</AdminButton>
             </div>
           ) : (
-            <button type="button" disabled={busy} onClick={() => setRejectConfirm(true)} className="min-h-11 rounded-xl border border-default px-5 font-bold disabled:opacity-50">{t("reject")}</button>
+            <AdminButton disabled={busy || result.isFetching} onClick={() => setRejectConfirm(true)}>{t("reject")}</AdminButton>
           )}
         </div>
       )}
@@ -382,22 +440,22 @@ export function ContinuityDecisionDetail() {
 }
 
 function PreviewSection({
-  title,
+  icon: Icon, title,
   values,
   continuity,
   labels,
 }: {
-  title: string;
+  icon: typeof Eye; title: string;
   values: string[];
   continuity: ReturnType<typeof useTranslations>;
   labels: ReturnType<typeof useTranslations>;
 }) {
   return (
-    <section className="rounded-xl border border-default bg-card p-4">
-      <h2 className="font-bold text-ink">{title}</h2>
+    <section className="min-w-0 rounded-panel border border-ws-border bg-ws-panel p-4">
+      <h2 className="flex items-center gap-2 font-heading font-bold text-ink"><Icon className="size-4 shrink-0 text-primary" aria-hidden />{title}</h2>
       {values.length > 0 ? (
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{values.map((value, index) => <li key={`${value}-${index}`}>{translatedPreviewItem(value, continuity, labels)}</li>)}</ul>
-      ) : <p className="mt-2 text-sm text-ink-2">-</p>}
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">{values.map((value, index) => <li key={`${value}-${index}`}>{translatedPreviewItem(value, continuity, labels)}</li>)}</ul>
+      ) : <p className="mt-2 text-sm text-ink-2">{continuity("detail.none")}</p>}
     </section>
   );
 }

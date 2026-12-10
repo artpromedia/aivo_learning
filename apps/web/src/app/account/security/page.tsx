@@ -1,5 +1,7 @@
 import { accessEntryEnabled } from "@/lib/auth/access-entry";
-import styles from "@/components/auth/InnerAuthShell.module.css";
+import { AivoLogo } from "@/components/brand/AivoLogo";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { AuthCard } from "@/components/auth/clerk/AuthCard";
 import { readCookieIds, readPreviousPairingCandidates } from "@/server/auth/device-learner-profiles";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
@@ -32,19 +34,25 @@ export default async function AccountSecurityPage({
     (await readCookieIds()).length === 0 &&
     (await readPreviousPairingCandidates()).length > 0;
   return (
-    <main className={`${styles.surface} auth-stage min-h-screen px-4 py-10 sm:py-16`}>
-      <div className="mx-auto w-full max-w-3xl rounded-panel border border-default bg-card p-6 sm:p-9">
-        {setupPassword ? (
-          <AccessSecurity setupPassword />
-        ) : (
-          <SecurityCenter
-            accessV2={v2}
-            needsPairing={needsPairing}
-            privileged={isAdminRole(session.role)}
-            guardian={session.role === "parent"}
-          />
-        )}
-      </div>
-    </main>
+    <div className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto min-w-0" />
+        <LanguageSwitcher variant="light" compact="belowSm" />
+      </header>
+      <main id="main-content" className="aivo-access-content">
+        <AuthCard>
+          {setupPassword ? (
+            <AccessSecurity setupPassword />
+          ) : (
+            <SecurityCenter
+              accessV2={v2}
+              needsPairing={needsPairing}
+              privileged={isAdminRole(session.role)}
+              guardian={session.role === "parent"}
+            />
+          )}
+        </AuthCard>
+      </main>
+    </div>
   );
 }

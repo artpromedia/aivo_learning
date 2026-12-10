@@ -208,14 +208,17 @@ describe("Harmony body-clues lesson: personal disclosure and a pass get no corre
     expect(applied.state.confidenceStart).toBeNull();
   });
 
-  it("the keyed character items keep an ordinary verdict, so the two kinds of step are not confused", () => {
+  it("keyed character items credit correct answers and record a gentle miss as tried", () => {
     const check = stepOf("hb6");
     const right = scoreAnswer({ step: check, shell, answer: correctAnswerFor(check)!, priorAttempts: 0, hintsUsed: 0 });
     expect(right.result).toBe("correct");
     expect(right.masteryDelta).toBe(12);
     const wrongIndex = check.choices!.findIndex((c) => !c.correct);
     const wrong = scoreAnswer({ step: check, shell, answer: { choiceIndex: wrongIndex }, priorAttempts: 0, hintsUsed: 0 });
-    expect(wrong.result).toBe("incorrect");
-    expect(wrong.revealHint).toBe(check.hints[0]);
+    expect(wrong).toMatchObject({
+      result: "accepted", advance: true, masteryDelta: 0, starsDelta: 0,
+      revealHint: null, revealAnotherWay: null,
+      responseInterpretation: { version: "gentle-attempt/v1", status: "unscored", reason: "tried" },
+    });
   });
 });

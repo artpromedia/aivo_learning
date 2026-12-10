@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
+import { GraduationCap, LockKeyhole, Mail, MailOpen, UserRoundPlus, UsersRound } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { PasswordInput } from "@/components/auth/PasswordInput";
@@ -305,18 +306,29 @@ export function AccessEntry({
         : step === "reset"
           ? t("access.reset")
           : t("access.codeTitle");
+  const StepIcon =
+    step === "identifier"
+      ? registering ? UsersRound : Mail
+      : step === "code" ? MailOpen : LockKeyhole;
   const passwordInvalid =
     Boolean(error) && (error === t("access.noMatch") || error === t("access.passwordError"));
   const errorDescription = error ? "aivo-entry-error" : undefined;
   return (
     <section data-testid="auth-entry-v2" aria-busy={busy} className="space-y-5">
-      <FocusHeading key={step} className="text-start font-heading text-3xl font-bold text-ink">
-        {invitedEmail && registering && step === "identifier" ? t("invite.title") : title}
-      </FocusHeading>
-      {family && step === "identifier" && <p className="text-muted">{t("access.familyHint")}</p>}
+      <div className="space-y-3 text-center">
+        <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+          <StepIcon className="size-8" />
+        </span>
+        <FocusHeading key={step} className="aivo-access-heading font-heading text-3xl font-bold text-ink">
+          {invitedEmail && registering && step === "identifier" ? t("invite.title") : title}
+        </FocusHeading>
+        {family && step === "identifier" && (
+          <p className="aivo-access-lede text-muted">{t("access.familyHint")}</p>
+        )}
+      </div>
       {step !== "identifier" && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <bdi className="break-all text-ink" dir="ltr">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-input bg-surface px-3 py-1">
+          <bdi className="min-w-0 break-all text-ink" dir="ltr">
             {email.trim()}
           </bdi>
           {!invitedEmail && (
@@ -338,7 +350,11 @@ export function AccessEntry({
             <Label htmlFor="aivo-entry-email">{t("start.emailLabel")}</Label>
             <Input
               className="min-h-[48px] min-w-0"
-              containerClassName="border-muted/75"
+              containerClassName="aivo-access-field border-muted/75"
+              leftIcon={<Mail className="size-5" aria-hidden />}
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               aria-describedby={errorDescription}
               id="aivo-entry-email"
               name="username"
@@ -360,7 +376,7 @@ export function AccessEntry({
             </Label>
             <PasswordInput
               className="min-h-[48px] min-w-0"
-              containerClassName={passwordInvalid ? undefined : "border-muted/75"}
+              containerClassName={passwordInvalid ? "aivo-access-field" : "aivo-access-field border-muted/75"}
               state={passwordInvalid ? "error" : "default"}
               aria-describedby={errorDescription}
               showLabel={t("access.showPassword")}
@@ -376,7 +392,7 @@ export function AccessEntry({
         )}
         {step === "code" && (
           <>
-            <p className="text-muted">
+            <p className="aivo-access-lede text-center text-muted">
               {t(
                 purpose === "signup"
                   ? "access.familyInbox"
@@ -399,7 +415,7 @@ export function AccessEntry({
           type="submit"
           size="lg"
           shape="rounded"
-          className="!min-h-12"
+          className="aivo-access-primary !min-h-12"
           fullWidth
           loading={busy}
           disabled={!ready || (step === "code" && code.length !== 6)}
@@ -421,20 +437,22 @@ export function AccessEntry({
             {t("signin.forgot")}
           </button>
           <button
-            className={actionClass}
+            className={`aivo-access-secondary gap-2 ${actionClass}`}
             disabled={busy}
             onClick={() => void run(() => requestCode("signin"), t("access.service"))}
           >
+            <Mail className="size-5 shrink-0" aria-hidden />
             {t("password.emailCodeInstead")}
           </button>
         </div>
       )}
       {step === "code" && (
         <ResendButton
+          className="w-full"
           seconds={30}
           disabled={busy}
           onResend={() => run(() => requestCode(purpose, true), t("access.service"))}
-          renderCountdown={(s) => t("code.resendIn", { time: `0:${String(s).padStart(2, "0")}` })}
+          renderCountdown={(seconds) => t("access.resendWait", { seconds })}
           readyLabel={t("access.resend")}
           readyAnnouncement={t("code.resendReady")}
         />
@@ -459,11 +477,16 @@ export function AccessEntry({
                 ))}
             </div>
           )}
-          <div className="grid text-center">
-            <Link className={actionClass} href={family ? "/signin?adult=1&intent=signin" : "/signup"}>
+          <div className="grid gap-1 border-t border-default pt-4 text-center">
+            <Link
+              className={family ? actionClass : `aivo-access-secondary gap-2 ${actionClass}`}
+              href={family ? "/signin?adult=1&intent=signin" : "/signup"}
+            >
+              {!family && <UserRoundPlus className="size-5 shrink-0" aria-hidden />}
               {family ? t("start.haveAccount") : t("access.family")}
             </Link>
-            <Link className={actionClass} href="/signin/learner">
+            <Link className={`gap-2 ${actionClass}`} href="/signin/learner">
+              <GraduationCap className="size-5 shrink-0" aria-hidden />
               {t("access.learner")}
             </Link>
             <Link className={actionClass} href="/signin/recovery">

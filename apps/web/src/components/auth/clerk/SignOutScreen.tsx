@@ -18,6 +18,7 @@ import { purgeLessonShellClientStores } from "@/lib/lesson-shell/clientStoreScop
 
 export function SignOutScreen({ signInHref = "/signin" }: { signInHref?: string }) {
   const t = useTranslations("auth.signout");
+  const access = useTranslations("auth.access");
   const clerk = useClerk();
   const startedRef = React.useRef(false);
   const [failure, setFailure] = React.useState<"account" | "storage" | null>(null);
@@ -48,19 +49,21 @@ export function SignOutScreen({ signInHref = "/signin" }: { signInHref?: string 
   }, [finishSignOut]);
 
   if (failure) return (
-    <section>
-      <h1>Signing out</h1>
-      <p role="alert">{failure === "storage"
-        ? "Your account is signed out. Device storage could not be cleared."
-        : "The account service could not finish signing you out."}</p>
-      <button type="button" onClick={() => void finishSignOut()}>Retry sign-out</button>
+    <section className="space-y-4 text-center">
+      <FocusHeading className="aivo-access-heading">{access("signOutTitle")}</FocusHeading>
+      <p role="alert" className="aivo-access-alert">
+        {failure === "storage" ? access("signOutStorageFailure") : access("signOutAccountFailure")}
+      </p>
+      <button type="button" className="aivo-access-primary w-full" onClick={() => void finishSignOut()}>
+        {access("signOutRetry")}
+      </button>
     </section>
   );
   return (
     <div className="text-center" aria-live="polite">
       <Loader2 className="mx-auto mb-5 size-10 animate-spin text-primary motion-reduce:hidden" aria-hidden />
-      <FocusHeading className="font-heading text-2xl font-bold text-ink">{t("title")}</FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-base text-muted">{t("body")}</p>
+      <FocusHeading className="aivo-access-heading font-heading text-2xl font-bold text-ink">{t("title")}</FocusHeading>
+      <p className="aivo-access-lede mx-auto mt-3 max-w-sm text-base text-muted">{t("body")}</p>
     </div>
   );
 }

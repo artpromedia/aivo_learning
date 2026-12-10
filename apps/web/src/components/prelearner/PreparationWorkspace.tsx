@@ -17,6 +17,7 @@ import {
 import { browserDraftStorage } from "@/lib/prelearner/draftStorage";
 import { useScreenHistory } from "./useScreenHistory";
 import { Coordinator } from "./Coordinator";
+import { ReviewOwnerBoundary } from "@/components/iep/OfficialReviewOwner";
 import { Respondent } from "./Respondent";
 import { RequestAccess, Learner } from "./AccessAndLearner";
 import { Button, Card, Heading, Recovery, Shell } from "./UI";
@@ -243,7 +244,9 @@ function Connected({
           retry={f.actions.reload}
         />
       ) : f.screen.startsWith("CO") ? (
-        <Coordinator flow={f} homeHref={principal.homeHref} />
+        <ReviewOwnerBoundary owner={principal}>
+          <Coordinator flow={f} homeHref={principal.homeHref} />
+        </ReviewOwnerBoundary>
       ) : f.screen.startsWith("LW") && entry.kind === "learner" ? (
         <Learner flow={f} scope={entry.scope} homeHref={principal.homeHref} />
       ) : entry.kind === "link" && ["R0", "R1"].includes(f.screen) ? (

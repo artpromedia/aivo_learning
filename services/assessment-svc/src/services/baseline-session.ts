@@ -20,6 +20,7 @@
  *
  * Pure: no DB, no Fastify. The route serializes/hydrates and persists.
  */
+import { planFirstActivities, type FirstActivityByDomain } from "./discovery-first-activity.js";
 import {
   startRun,
   respondToItem,
@@ -107,6 +108,7 @@ function renderSafe(
 }
 
 export interface StartServerInput {
+  firstActivityByDomain?: FirstActivityByDomain;
   snapshot: BankSnapshot;
   priorTheta?: number;
   readingDifficulty?: boolean;
@@ -121,9 +123,10 @@ export interface StartServerResult {
 }
 
 export function startServerSession(input: StartServerInput): StartServerResult {
-  const bank = bankBaselineItems(input.snapshot);
+  const bank = bankBaselineItems(input.snapshot, !!input.firstActivityByDomain);
   const { session, nextItem, stop } = startRun({
     bank,
+    firstActivities: planFirstActivities(input.firstActivityByDomain),
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
     exposureSeed: input.exposureSeed,
@@ -264,7 +267,7 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     session: input.session.run,
     itemId: input.servedActivityId,
     correct,
-    bank: bankBaselineItems(input.snapshot),
+    bank: bankBaselineItems(input.snapshot, !!input.session.run.firstActivities),
     responseTimeMs: input.responseTimeMs,
     affect: input.affect,
     consumedModality: input.consumedModality,

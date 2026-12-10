@@ -10,8 +10,8 @@
  * 0009 Rule A pin — two learners identical except for heavy access answers
  * start with IDENTICAL θ seeds and identical item pools. Access context
  * changes presentation and pacing only; it never feeds theta, item
- * difficulty or scoring. The teacher-reported grade is a STARTING-POINT
- * hypothesis used only when the enrolled grade is absent (BD-2 item 5).
+ * difficulty or scoring. A teacher report cannot supply missing
+ * enrollment or set the initial ability estimate.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -90,7 +90,7 @@ test("pure: precedence merge records the highest-precedence declarer per field",
   assert.equal(merged.fieldSources.extendedTime, "caregiver");
 });
 
-// ── DB-backed: Rule A pin + teacher-grade hypothesis ────────────────────────
+// ── DB-backed: Rule A pin + enrollment boundary ────────────────────────
 
 let app: FastifyInstance;
 let db: any;
@@ -226,7 +226,7 @@ test("db: heavy access answers shape PRESENTATION only — θ seed identical, po
   assert.equal(plainCtx.extendedTime, false);
 });
 
-test("db: teacher-reported grade seeds the start only when the enrolled grade is absent", { skip: SKIP }, async () => {
+test("db: a teacher grade cannot substitute for verified enrollment", { skip: SKIP }, async () => {
   const { teacherAssessments } = await import("@aivo/db");
   const fam = await seedFamily({ gradeLevel: null });
   await db.insert(teacherAssessments).values({
@@ -243,10 +243,15 @@ test("db: teacher-reported grade seeds the start only when the enrolled grade is
     updatedAt: new Date(),
   } as any);
   const started = await startAndReadState(fam);
-  // The seed follows the ladder b ≈ (grade-4)·0.55 → (2-4)·0.55 = -1.1 —
-  // a STARTING HYPOTHESIS only; the responses alone determine the placement.
+  // Without prior measurement or enrollment, the estimate stays neutral.
+  assert.equal(started.state.run.theta, 0);
+  assert.equal(started.state.bankParams.gradeBand, null);
+
+  // The same grade from enrollment still supplies the starting hypothesis.
+  const enrolled = await startAndReadState(await seedFamily({ gradeLevel: "2" }));
+  assert.equal(enrolled.state.bankParams.gradeBand, "2");
   assert.ok(
-    Math.abs(started.state.run.theta - -1.1) < 1e-9,
-    `θ seed from the teacher-reported grade, got ${started.state.run.theta}`,
+    Math.abs(enrolled.state.run.theta - -1.1) < 1e-9,
+    `θ seed from verified enrollment, got ${enrolled.state.run.theta}`,
   );
 });

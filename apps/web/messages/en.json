@@ -1390,10 +1390,10 @@
     },
     "verify": {
       "checkInboxTitle": "Check your inbox",
-      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
-      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "checkInboxBody": "Check your inbox for a verification link. If you already have an account, sign in.",
+      "checkInboxBodyWith": "Check {email} for a verification link. If you already have an account, sign in.",
       "resend": "Resend the email",
-      "resent": "Email sent — check your inbox",
+      "resent": "Request received. Check your inbox.",
       "resendFailed": "We couldn’t send the email. Please try again in a moment.",
       "verifyingTitle": "Verifying…",
       "verifyingBody": "Hang on — we're confirming your email.",
@@ -24971,7 +24971,7 @@
         "resend": "Resend",
         "signupError": "We couldn't create your account. Please try again.",
         "checkEmailTitle": "Check your email",
-        "signupSentSub": "We sent a verification link to {email}. Verify your email, then sign in here to set up your learner.",
+        "signupSentSub": "Check {email} for a verification link. If you already have an account, sign in.",
         "createAccountTitle": "Create your account",
         "createAccountSub": "One account for your whole family — you'll add your learner next.",
         "nameLabel": "Your name",
@@ -33438,6 +33438,15 @@
     "skillUpdated": "Updated"
   },
   "continuity": {
+    "sectionsLabel": "Learner sections",
+    "receiptOutcomes": {
+      "applied": "Applied",
+      "skipped_already_applied": "Already applied",
+      "compensated": "Reversed",
+      "not_compensable": "Cannot be reversed",
+      "failed": "Failed"
+    },
+    "externalUnavailable": "Service unavailable",
     "overview": {
       "title": "Learner continuity",
       "entryLink": "School and payment continuity",

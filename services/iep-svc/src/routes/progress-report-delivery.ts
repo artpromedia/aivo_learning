@@ -53,6 +53,24 @@ export async function loadReportDelivery(db: any, report: Pick<ReportRow, "id" |
   return notice ?? null;
 }
 
+type ReportTx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+// Match the channel delivery route's lock order. Recheck the released copy
+// after waiting, before recording a view, acknowledgement or outbox event.
+async function lockReleasedCopy(tx: ReportTx, report: ReportRow) {
+  const [notice] = await tx.select().from(spedNotices).where(and(
+    eq(spedNotices.tenantId, report.tenantId), eq(spedNotices.learnerId, report.learnerId),
+    eq(spedNotices.noticeType, REPORT_DELIVERY_NOTICE_TYPE), eq(spedNotices.documentId, report.id),
+  )).orderBy(desc(spedNotices.createdAt)).limit(1).for("update");
+  const [current] = await tx.select().from(spedProgressReports).where(and(
+    eq(spedProgressReports.id, report.id), eq(spedProgressReports.tenantId, report.tenantId),
+    eq(spedProgressReports.learnerId, report.learnerId), eq(spedProgressReports.planId, report.planId),
+    eq(spedProgressReports.versionId, report.versionId), isNotNull(spedProgressReports.releasedAt),
+  )).for("update");
+  if (!current) return null;
+  return { report: current, notice: notice ?? null };
+}
+
 function deliveryView(report: ReportRow, notice: NoticeRow | null) {
   return {
     noticeId: notice?.id ?? null,
@@ -71,7 +89,11 @@ function deliveryView(report: ReportRow, notice: NoticeRow | null) {
 async function familyCopy(db: Database, report: ReportRow, notice: NoticeRow | null) {
   const entries = (report.goals as { goalId: string; status: string; narrative: string; evidence?: unknown[] }[]) ?? [];
   const goalIds = entries.map((e) => e.goalId);
-  const goals = goalIds.length ? await db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(inArray(spedGoals.id, goalIds)) : [];
+  const goals = goalIds.length ? await db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(and(
+    inArray(spedGoals.id, goalIds), eq(spedGoals.tenantId, report.tenantId),
+    eq(spedGoals.learnerId, report.learnerId), eq(spedGoals.planId, report.planId),
+    eq(spedGoals.versionId, report.versionId),
+  )) : [];
   const byId = new Map(goals.map((g) => [g.id, g]));
   return {
     id: report.id,
@@ -232,24 +254,25 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
       // arrived. Recorded forward-only on the delivery record; a re-read
       // changes nothing.
       const viewed = await db.transaction(async (tx) => {
-        const notice = await loadReportDelivery(tx, report);
-        if (!notice) return { notice: null, changed: false };
-        const [held] = await tx.select().from(spedNotices).where(eq(spedNotices.id, notice.id)).for("update");
-        const verdict = validateDeliveryReport(held!.deliveryState, "viewed");
-        if (!verdict.ok || !verdict.changes) return { notice: held!, changed: false };
+        const copy = await lockReleasedCopy(tx, report);
+        if (!copy || copy.report.contentHash !== report.contentHash) return null;
+        const { notice } = copy;
+        if (!notice) return { ...copy, changed: false };
+        const verdict = validateDeliveryReport(notice.deliveryState, "viewed");
+        if (!verdict.ok || !verdict.changes) return { ...copy, changed: false };
         const now = new Date();
         const [updated] = await tx
           .update(spedNotices)
-          .set({ deliveryState: "viewed", viewedAt: now, deliveredAt: held!.deliveredAt ?? now, deliveryMethod: held!.deliveryMethod ?? "in_app", updatedBy: claims.sub, updatedAt: now })
+          .set({ deliveryState: "viewed", viewedAt: now, deliveredAt: notice.deliveredAt ?? now, deliveryMethod: notice.deliveryMethod ?? "in_app", updatedBy: claims.sub, updatedAt: now })
           .where(eq(spedNotices.id, notice.id))
           .returning();
         await tx.update(spedProgressReports).set({ deliveredAt: now }).where(and(eq(spedProgressReports.id, id), isNull(spedProgressReports.deliveredAt)));
         await enqueueOutboxEvent(tx, { eventType: "iep.progress_report.viewed", tenantId: report.tenantId, learnerId: report.learnerId, correlationId: req.id, payload: { progressReportId: id, planId: report.planId, noticeId: notice.id, contentHash: report.contentHash, viewedBy: claims.sub } });
-        return { notice: updated!, changed: true };
+        return { report: { ...copy.report, deliveredAt: copy.report.deliveredAt ?? now }, notice: updated!, changed: true };
       });
-      const [fresh] = await db.select().from(spedProgressReports).where(eq(spedProgressReports.id, id));
+      if (!viewed) return reply.status(404).send({ error: "Not found" });
       await emitIepAudit({ db, request: req, eventType: "IEP_PROGRESS_REPORT_FAMILY_READ", tenantId: report.tenantId, learnerId: report.learnerId, resourceId: id, resourceType: "sped_progress_report", details: { contentHash: report.contentHash, firstView: viewed.changed } });
-      return reply.send(await familyCopy(db, fresh!, viewed.notice));
+      return reply.send(await familyCopy(db, viewed.report, viewed.notice));
     },
   );
 
@@ -293,22 +316,22 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
       }
 
       const outcome = await db.transaction(async (tx) => {
-        const [held] = await tx.select().from(spedProgressReports).where(eq(spedProgressReports.id, id)).for("update");
-        if (held!.acknowledgedAt) return { report: held!, changed: false };
+        const copy = await lockReleasedCopy(tx, report);
+        if (!copy) return null;
+        const { report: held, notice } = copy;
+        if (held.contentHash !== contentHash || held.acknowledgedAt) return { report: held, changed: false };
         const now = new Date();
         const [updated] = await tx
           .update(spedProgressReports)
-          .set({ acknowledgedBy: claims.sub, acknowledgedAt: now, deliveredAt: held!.deliveredAt ?? now })
+          .set({ acknowledgedBy: claims.sub, acknowledgedAt: now, deliveredAt: held.deliveredAt ?? now })
           .where(eq(spedProgressReports.id, id))
           .returning();
-        const notice = await loadReportDelivery(tx, report);
         if (notice) {
-          const [heldNotice] = await tx.select().from(spedNotices).where(eq(spedNotices.id, notice.id)).for("update");
-          const verdict = validateDeliveryReport(heldNotice!.deliveryState, "acknowledged");
+          const verdict = validateDeliveryReport(notice.deliveryState, "acknowledged");
           if (verdict.ok && verdict.changes) {
             await tx
               .update(spedNotices)
-              .set({ deliveryState: "acknowledged", deliveredAt: heldNotice!.deliveredAt ?? now, viewedAt: heldNotice!.viewedAt ?? now, deliveryMethod: heldNotice!.deliveryMethod ?? "in_app", updatedBy: claims.sub, updatedAt: now })
+              .set({ deliveryState: "acknowledged", deliveredAt: notice.deliveredAt ?? now, viewedAt: notice.viewedAt ?? now, deliveryMethod: notice.deliveryMethod ?? "in_app", updatedBy: claims.sub, updatedAt: now })
               .where(eq(spedNotices.id, notice.id));
           }
         }
@@ -316,6 +339,10 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
         return { report: updated!, changed: true };
       });
 
+      if (!outcome) return reply.status(404).send({ error: "Not found" });
+      if (outcome.report.contentHash !== contentHash) {
+        return reply.status(409).send({ error: "Reload the released copy before acknowledging it.", code: "content_hash_mismatch", contentHash: outcome.report.contentHash });
+      }
       if (outcome.changed) {
         await emitIepAudit({ db, request: req, eventType: "IEP_PROGRESS_REPORT_ACKNOWLEDGED", tenantId: report.tenantId, learnerId: report.learnerId, resourceId: id, resourceType: "sped_progress_report", details: { contentHash: report.contentHash } });
       }

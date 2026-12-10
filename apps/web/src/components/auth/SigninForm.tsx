@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Heart, Users, GraduationCap, Brain, Mail, Building2 } from "lucide-react";
+import { Heart, Users, GraduationCap, Brain, Mail, Building2, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { signInWithRole } from "@/lib/auth/actions";
 // SSO initiation: posts email to identity-svc /api/auth/discover and follows
@@ -71,11 +71,11 @@ export function SigninForm({
 
   return (
     <>
-      <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("signin.title")}</h1>
-      <p className="mt-1.5 text-center text-base text-muted">{t("signin.subtitle")}</p>
+      <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("signin.title")}</h1>
+      <p className="aivo-access-lede mt-1.5 text-center text-base text-muted">{t("signin.subtitle")}</p>
 
       {errorCode && (
-        <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700">
+        <p id="signin-error" role="alert" className="aivo-access-alert mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700">
           {errorCode === "missing_credentials"
             ? t("signin.errors.missing_credentials")
             : errorCode === "identity_unconfigured"
@@ -89,8 +89,8 @@ export function SigninForm({
         {door ? <input type="hidden" name="door" value={door} /> : null}
         {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
 
-        <Label>{t("signin.roleLabel")}</Label>
-        <div className="mb-5 grid grid-cols-2 gap-2">
+        <p id="signin-role-label" className="mb-2 text-sm font-bold text-ink">{t("signin.roleLabel")}</p>
+        <div role="group" aria-labelledby="signin-role-label" className="mb-5 grid gap-2 sm:grid-cols-2">
           {ROLES.map(({ id, icon: Icon }) => {
             const on = role === id;
             return (
@@ -100,22 +100,23 @@ export function SigninForm({
                 aria-pressed={on}
                 onClick={() => setRole(id)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2.5 text-left text-sm font-extrabold transition-all",
+                  "flex min-h-[52px] min-w-0 items-center gap-2 rounded-input border-[1.5px] px-3 py-2.5 text-start text-sm font-extrabold motion-safe:transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   on
-                    ? "border-primary bg-gradient-primary text-white"
+                    ? "border-primary bg-primary/10 text-primary"
                     : "border-default bg-card text-slate-700 hover:border-primary-light",
                 )}
               >
                 <span
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-lg",
-                    on ? "bg-white/20 text-white" : "bg-primary/10 text-primary",
+                    on ? "bg-primary text-white" : "bg-primary/10 text-primary",
                   )}
                 >
                   <Icon className="size-4" aria-hidden />
                 </span>
-                {t(`roles.${id}`)}
+                <span className="min-w-0 break-words">{t(`roles.${id}`)}</span>
+                {on && <Check className="ms-auto size-4 shrink-0" aria-hidden />}
               </button>
             );
           })}
@@ -124,22 +125,28 @@ export function SigninForm({
         <Label htmlFor="signin-email">{t("signin.email")}</Label>
         <Input
           id="signin-email"
+          aria-describedby={errorCode ? "signin-help signin-error" : "signin-help"}
           name="email"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="email"
+          containerClassName="aivo-access-field"
           placeholder={t("email.placeholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-sm text-muted">{t("signin.emailHelp")}</p>
+        <p id="signin-help" className="mb-4 mt-1.5 text-sm text-muted">{t("signin.emailHelp")}</p>
 
         <Label htmlFor="signin-password">{t("signin.password")}</Label>
-        <PasswordInput id="signin-password" name="password" autoComplete="current-password" />
+        <PasswordInput containerClassName="aivo-access-field" showLabel={t("access.showPassword")} hideLabel={t("access.hidePassword")} id="signin-password" aria-describedby={errorCode ? "signin-error" : undefined} name="password" autoComplete="current-password" />
         <div className="mb-5 mt-2">
           <Link
             href="/forgot-password"
-            className="text-sm font-extrabold text-primary hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline"
           >
             {t("signin.forgot")}
           </Link>
@@ -148,9 +155,9 @@ export function SigninForm({
         <AuthSubmitButton>{t("signin.cta", { role: t(`roles.${role}`) })}</AuthSubmitButton>
       </form>
 
-      <div className="my-4 flex items-center gap-3.5">
+      <div className="my-4 flex items-center gap-3.5" aria-hidden>
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-sm font-bold text-muted">or</span>
+        <span className="text-sm font-bold text-muted">{t("start.or")}</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
@@ -158,7 +165,7 @@ export function SigninForm({
         type="button"
         onClick={onSso}
         disabled={!email.trim()}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="aivo-access-secondary flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Building2 className="size-[19px]" aria-hidden />
         {t("signin.sso")}
@@ -169,12 +176,12 @@ export function SigninForm({
 
       <p className="mt-6 text-center text-sm text-muted">
         {t("signin.noAccount")}{" "}
-        <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"} className="font-extrabold text-primary hover:underline">
+        <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("signin.signup")}
         </Link>
       </p>
       <p className="mt-2 text-center text-sm text-muted">
-        <Link href="/signin/district" className="font-extrabold text-primary hover:underline">
+        <Link href="/signin/district" className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("signin.districtLink")}
         </Link>
       </p>

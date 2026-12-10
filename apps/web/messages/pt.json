@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "Verifique sua caixa de entrada",
-      "checkInboxBody": "Enviamos um link de verificação para o seu e-mail. Clique nele para concluir a configuração da sua conta.",
-      "checkInboxBodyWith": "Enviamos um link de verificação para {email}. Clique nele para concluir a configuração da sua conta.",
+      "checkInboxBody": "Procure um link de verificação na sua caixa de entrada. Se já tiver uma conta, entre.",
+      "checkInboxBodyWith": "Procure um link de verificação na caixa de entrada de {email}. Se já tiver uma conta, entre.",
       "resend": "Reenviar o e-mail",
-      "resent": "E-mail enviado — verifique sua caixa de entrada",
+      "resent": "Solicitação recebida. Confira sua caixa de entrada.",
       "resendFailed": "Não foi possível enviar o e-mail. Tente novamente em instantes.",
       "verifyingTitle": "Verificando…",
       "verifyingBody": "Aguarde — estamos confirmando seu e-mail.",
@@ -23722,7 +23722,7 @@
         "resend": "Reenviar",
         "signupError": "Não foi possível criar sua conta. Tente novamente.",
         "checkEmailTitle": "Verifique seu e-mail",
-        "signupSentSub": "Enviamos um link de verificação para {email}. Verifique seu e-mail e depois entre aqui para configurar seu aluno.",
+        "signupSentSub": "Procure um link de verificação na caixa de entrada de {email}. Se já tiver uma conta, entre.",
         "createAccountTitle": "Crie sua conta",
         "createAccountSub": "Uma conta para toda a família — você adicionará seu aluno em seguida.",
         "nameLabel": "Seu nome",
@@ -33386,6 +33386,15 @@
     "skillUpdated": "Atualizado"
   },
   "continuity": {
+    "sectionsLabel": "Seções do aluno",
+    "receiptOutcomes": {
+      "applied": "Aplicado",
+      "skipped_already_applied": "Já aplicado",
+      "compensated": "Revertido",
+      "not_compensable": "Não pode ser revertido",
+      "failed": "Falhou"
+    },
+    "externalUnavailable": "Serviço indisponível",
     "overview": {
       "title": "Continuidade do aluno",
       "entryLink": "Continuidade escolar e de pagamentos",

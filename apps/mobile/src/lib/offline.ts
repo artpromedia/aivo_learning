@@ -26,13 +26,14 @@
  * startOutboxAutoFlush() really is armed before the promise is shown.
  */
 import { AppState } from "react-native";
+import { flushAdultNotifyQueue, setAdultNotifyStore } from "@/lib/api/learner-notify";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import * as api from "@/lib/api";
 import { secureKeyValueStore } from "./secureStorage";
 import { purgeEngagementOutbox } from "@/lib/lesson-shell/redteamD03/engagementLifecycle";
-import { chunkedSecureKeyValueStore } from "./chunkedSecureKeyValueStore";
+import { chunkedSecureKeyValueStore, createChunkedKeyValueStore } from "./chunkedSecureKeyValueStore";
 import { nativeDraftStorage } from "./prelearner/draftStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
@@ -70,6 +71,9 @@ import {
  * send only that account's entries (none while signed out).
  */
 let durableAccount: string | null = null;
+// Twenty small alert records fit in four 1.8 KB chunks. Bound secure-store
+// cleanup work on a help press independently of larger lesson payloads.
+const alertStore = createChunkedKeyValueStore(secureKeyValueStore, { maxChunks: 4 });
 
 export function setDurableAccount(accountId: string | null): void {
   const previousAccountId = durableAccount;
@@ -89,6 +93,7 @@ export function setDurableAccount(accountId: string | null): void {
       dataStore: chunkedSecureKeyValueStore,
     }).catch(() => undefined);
   }
+  setAdultNotifyStore(alertStore, accountId);
   durableAccount = accountId;
   setTeachingStudioAccount(accountId);
   setRecognitionAccount(accountId);
@@ -505,6 +510,9 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
 export async function flushAccountDurableQueues(): Promise<void> {
   await Promise.all([
     flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections(),
+    // A PIN session uses its learner row id as the durable account. Other
+    // accounts cannot drain a learner's queue.
+    durableAccount ? flushAdultNotifyQueue(durableAccount) : undefined,
     flushLearningProfileAcks(), flushLearningExperienceOfflineOperations(durableAccount),
     flushMobileReserveResponses(durableAccount),
   ]);
@@ -527,6 +535,7 @@ export function startOutboxAutoFlush(): void {
   void flushMobileReserveResponses(durableAccount);
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
+      if (durableAccount) void flushAdultNotifyQueue(durableAccount);
       void flushOutbox();
       void flushAssessmentSubmits();
       void flushBrainCorrections();

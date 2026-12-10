@@ -30,18 +30,22 @@ type Phase =
   | { kind: "saving" }
   | { kind: "completing"; observationId: string }
   | { kind: "saved_not_completed"; observationId: string }
-  | { kind: "withdrawn" }
   | { kind: "failed" }
   | { kind: "done"; deduped: boolean };
 
 const draftKey = (requestId: string) => `aivo.task-request-draft.${requestId}`;
 
 export function RequestRespondClient({ requestId }: { requestId: string }) {
+  return <ResponseForm key={requestId} requestId={requestId} />;
+}
+
+function ResponseForm({ requestId }: { requestId: string }) {
   const t = useTranslations("careTeam.respond");
   const format = useFormatter();
   const requests = useResult(() => api.listTaskRequests("received"), []);
   const [notes, setNotes] = React.useState("");
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" });
+  const inFlight = React.useRef(false);
 
   // Draft keyed to THIS request — restored on mount, cleared on completion.
   React.useEffect(() => {
@@ -69,8 +73,8 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
 
   // B12 safe denial: not listed for this viewer (revoked access, withdrawn
   // by the requester, or never theirs) — one calm state, no child data.
-  if (!request || request.status === "WITHDRAWN") {
-    const withdrawn = request?.status === "WITHDRAWN" || phase.kind === "withdrawn";
+  if (!request || request.kind !== "observation_requested" || request.status === "WITHDRAWN") {
+    const withdrawn = request?.status === "WITHDRAWN";
     return (
       <div className="mx-auto max-w-xl py-8">
         <EmptyState
@@ -118,37 +122,47 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
       setPhase({ kind: "done", deduped: completed.data?.deduped === true });
       return;
     }
-    // 409 on a WITHDRAWN request: the note stays a private draft.
-    if (completed.status === "error" && completed.error?.code === "SVC_409") {
-      setPhase({ kind: "withdrawn" });
-      return;
+    // A conflict can mean withdrawal or a different reserved response.
+    // Re-read server authority instead of announcing an unverified withdrawal.
+    if (completed.status === "error" && ["SVC_409", "SVC_403", "SVC_404"].includes(completed.error?.code ?? "")) {
+      requests.reload();
     }
     // The observation IS saved — only completion is unfinished. Retry
     // re-attempts ONLY this step; it can never duplicate the observation.
     setPhase({ kind: "saved_not_completed", observationId });
   }
 
-  async function submit() {
-    if (phase.kind === "saving" || phase.kind === "completing") return;
-    if (phase.kind === "saved_not_completed") {
-      await completeWith(phase.observationId);
-      return;
-    }
-    if (!notes.trim()) return;
-    setPhase({ kind: "saving" });
-    const saved = await api.createObservation({
-      learnerId: request!.learnerId,
-      notes: notes.trim(),
-    });
-    if (saved.status !== "success" || !saved.data?.id) {
-      setPhase({ kind: "failed" });
-      return;
-    }
-    await completeWith(String(saved.data.id));
-  }
+  const reserved = request.completionEvidenceKind === "observation" ? request.completionEvidenceId : undefined;
+  const retryId = phase.kind === "saved_not_completed" ? phase.observationId : reserved;
+  const busy = phase.kind === "saving" || phase.kind === "completing" || requests.isFetching;
+  const retrying = Boolean(retryId);
 
-  const busy = phase.kind === "saving" || phase.kind === "completing";
-  const retrying = phase.kind === "saved_not_completed";
+  async function submit() {
+    if (inFlight.current || busy || (!retryId && !notes.trim())) return;
+    inFlight.current = true;
+    let evidence = retryId;
+    try {
+      if (!evidence) {
+        setPhase({ kind: "saving" });
+        const saved = await api.createObservation({
+          learnerId: request!.learnerId,
+          notes: notes.trim(),
+          ...(request!.supportsObservationReplay ? { taskRequestId: requestId } : {}),
+        });
+        if (saved.status !== "success" || !saved.data?.id) {
+          setPhase({ kind: "failed" });
+          if (request!.supportsObservationReplay) requests.reload();
+          return;
+        }
+        evidence = String(saved.data.id);
+      }
+      await completeWith(evidence);
+    } catch {
+      setPhase(evidence ? { kind: "saved_not_completed", observationId: evidence } : { kind: "failed" });
+    } finally {
+      inFlight.current = false;
+    }
+  }
 
   return (
       <CarePage width="narrow">
@@ -180,13 +194,13 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
             onChange={(event) => setNotes(event.target.value)}
             rows={5}
             placeholder={t("placeholder")}
-            disabled={retrying}
+            disabled={busy || retrying}
             className="mt-1 w-full rounded-input border border-default bg-card px-3 py-2 text-sm leading-5 text-ink disabled:bg-slate-50"
           />
           <span className="mt-0.5 block text-xs text-muted-faint">{t("draftNote")}</span>
         </label>
 
-        {phase.kind === "failed" && (
+        {phase.kind === "failed" && !retrying && (
           <p role="alert" className="mt-2 text-xs font-bold text-rose-700">
             {t("saveFailed")}
           </p>

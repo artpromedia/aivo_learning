@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { assertCheckEmail } from "./helpers/public-registration.js";
 import crypto from "node:crypto";
 
 const SKIP = !process.env.DATABASE_URL;
@@ -19,6 +20,13 @@ async function buildSetup() {
   await app.ready();
   return { app, db };
 }
+
+test.after(async () => {
+  if (!cached) return;
+  const { closeDb } = await import("@aivo/db");
+  await cached.app.close();
+  await closeDb(cached.db);
+});
 
 async function setup() {
   if (!cached) cached = await buildSetup();
@@ -41,10 +49,9 @@ test("register creates an unverified account and mints a verification token", as
     url: "/api/auth/register",
     payload: { email, password: "Sup3r-Str0ng-Pass!", name: "Verify Parent", role: "PARENT" },
   });
-  assert.equal(res.statusCode, 200, res.body);
-  const userId = res.json().user.id;
-
-  const [row] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  assertCheckEmail(res);
+  const [row] = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);
+  const userId = row.id;
   assert.equal(row.emailVerified, false, "new account must start unverified");
 
   const tokens = await db
@@ -79,7 +86,7 @@ test("a valid token verifies the email once and cannot be replayed", async (t) =
     } as any)
     .returning();
 
-  // Seed a token the way issueAndSendEmailVerification would: store only the
+  // Seed a token the way queueEmailVerification would: store only the
   // sha256, hand the raw value to the "email".
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
@@ -158,4 +165,28 @@ test("send-verification-email always answers generically (no account enumeration
   });
   assert.equal(unknown.statusCode, 200, unknown.body);
   assert.equal(unknown.json().ok, true);
+});
+
+test("a registration link stays on the configured site and only one redemption wins", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { emailOutbox } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { canonicalWebOrigin } = await import("../src/lib/auth-abuse.js");
+  const email = uniqueEmail();
+  const res = await app.inject({
+    method: "POST", url: "/api/auth/register", headers: { origin: "https://unrelated.example.invalid" },
+    payload: { name: "Test Parent", email, password: "S3cure-Signup-Pass!9", role: "PARENT" },
+  });
+  assertCheckEmail(res);
+  const [row] = await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email));
+  assert.ok(row);
+  const link = new URL((row.templateModel as { verifyUrl: string }).verifyUrl);
+  assert.equal(link.origin, canonicalWebOrigin());
+  const token = link.searchParams.get("token");
+  assert.ok(token);
+  const redeem = () => app.inject({ method: "POST", url: "/api/auth/verify-email", payload: { token } });
+  const answers = await Promise.all([redeem(), redeem(), redeem()]);
+  assert.deepEqual(answers.map((a) => a.statusCode).sort(), [200, 400, 400]);
+  for (const answer of answers) assert.equal(answer.headers["set-cookie"], undefined);
 });

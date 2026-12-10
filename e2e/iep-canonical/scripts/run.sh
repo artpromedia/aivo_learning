@@ -3,17 +3,12 @@
 # e2e:iep-canonical — real-infrastructure canonical IEP legal-record lifecycle
 # suite entrypoint.
 #
-# This sandbox has no Docker daemon, so unlike docker-compose.e2e.yml (which
-# the rest of e2e/ leans on when it's available), this lane boots REAL
-# PostgreSQL 16 the way a colleague previously did in this environment: from
-# the OS package (postgresql-16), initdb'd into a SCRATCH data directory and
-# started on a free, non-default port — never touching whatever system
-# cluster the sandbox already runs on 5432. The script:
+# This lane starts its own PostgreSQL 16 cluster under a temporary directory.
+# All clients use its loopback TCP port. E2E_IEP_PG_BIN can select an installed
+# server distribution and E2E_IEP_PSQL can select a separate psql executable.
 #
-#   1. locates (or best-effort installs) the postgresql-16 server binaries;
-#      cleanly SKIPS (exit 0, loud reason) if that's not possible here — the
-#      suite must never hard-fail a CI job just because Postgres isn't
-#      installable in a given sandbox.
+#   1. locates PostgreSQL 16, or attempts package installation as root;
+#      missing prerequisites fail in CI unless its explicit skip option is set.
 #   2. initdb + pg_ctl start a throwaway cluster in a mktemp directory.
 #   3. creates the suite's database and runs the REAL Drizzle migrations
 #      (`pnpm --filter @aivo/db run db:migrate`) against it — the same
@@ -51,29 +46,43 @@ skip() {
 # ---------------------------------------------------------------------------
 # 1. Locate (or install) postgresql-16 server binaries.
 # ---------------------------------------------------------------------------
+is_pg16_server() {
+  local d=$1 version
+  [ -x "$d/postgres" ] && [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] || return 1
+  version=$("$d/postgres" --version) || return 1
+  grep -Eq ' 16([.]|$)' <<< "$version"
+}
+
 find_pg_bin() {
   for d in /usr/lib/postgresql/16/bin /usr/lib/postgresql/*/bin /usr/pgsql-16/bin; do
-    if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ] && [ -x "$d/pg_isready" ]; then
-      echo "$d"
-      return 0
-    fi
+    if is_pg16_server "$d"; then echo "$d"; return 0; fi
   done
   return 1
 }
 
-PG_BIN="$(find_pg_bin || true)"
-if [ -z "$PG_BIN" ]; then
-  log "postgresql-16 server binaries not found — attempting install (apt-get install -y postgresql-16)"
-  if [ "$(id -u)" = "0" ] && command -v apt-get >/dev/null 2>&1; then
+if [ -n "${E2E_IEP_PG_BIN:-}" ]; then
+  PG_BIN="$E2E_IEP_PG_BIN"
+  is_pg16_server "$PG_BIN" || { log "E2E_IEP_PG_BIN must contain PostgreSQL 16 server tools"; exit 1; }
+else
+  PG_BIN="$(find_pg_bin || true)"
+  if [ -z "$PG_BIN" ] && [ "$(id -u)" = "0" ] && command -v apt-get >/dev/null 2>&1; then
+    log "PostgreSQL 16 server tools not found; attempting installation"
     if apt-get update -qq >/tmp/iep-canonical-apt.log 2>&1 && apt-get install -y -qq postgresql-16 >>/tmp/iep-canonical-apt.log 2>&1; then
       PG_BIN="$(find_pg_bin || true)"
     fi
   fi
 fi
-if [ -z "$PG_BIN" ]; then
-  skip "postgresql-16 server binaries (initdb/pg_ctl/psql/pg_isready) are not present under /usr/lib/postgresql/16/bin and could not be installed (apt-get unavailable, this process is not root, or the install failed — see /tmp/iep-canonical-apt.log). Real-infrastructure Postgres is a hard requirement of this suite by design (RULES: real Postgres, no mocked persistence) — it does not fall back to anything else."
+[ -n "$PG_BIN" ] || skip "PostgreSQL 16 server tools are unavailable. An existing installation can be selected with E2E_IEP_PG_BIN."
+if [ -n "${E2E_IEP_PSQL:-}" ]; then
+  PSQL="$E2E_IEP_PSQL"
+  [ -x "$PSQL" ] || { log "E2E_IEP_PSQL must name an executable psql client"; exit 1; }
+elif [ -x "$PG_BIN/psql" ]; then
+  PSQL="$PG_BIN/psql"
+else
+  PSQL="$(command -v psql || true)"
 fi
-log "using postgresql-16 binaries at $PG_BIN"
+[ -n "$PSQL" ] || skip "A PostgreSQL psql client is required, either on PATH or via E2E_IEP_PSQL."
+log "using PostgreSQL 16 server tools at $PG_BIN"
 
 # ---------------------------------------------------------------------------
 # 2. initdb + start a scratch cluster (never the sandbox's own system cluster).
@@ -117,7 +126,7 @@ if ! "${PG_RUN[@]}" "$PG_BIN/initdb" -D "$SCRATCH/data" -U "$PG_SUPERUSER" -A tr
 fi
 
 log "starting postgres on 127.0.0.1:$PGPORT..."
-if ! "${PG_RUN[@]}" "$PG_BIN/pg_ctl" -D "$SCRATCH/data" -o "-p $PGPORT -h 127.0.0.1 -k $SCRATCH" -l "$SCRATCH/server.log" -w start >"$SCRATCH/pg_ctl_start.log" 2>&1; then
+if ! "${PG_RUN[@]}" "$PG_BIN/pg_ctl" -D "$SCRATCH/data" -o "-p $PGPORT -h 127.0.0.1 -c unix_socket_directories=''" -l "$SCRATCH/server.log" -w start >"$SCRATCH/pg_ctl_start.log" 2>&1; then
   cat "$SCRATCH/server.log" 2>/dev/null
   cat "$SCRATCH/pg_ctl_start.log"
   skip "pg_ctl start failed — see logs above ($SCRATCH/server.log)."
@@ -135,7 +144,7 @@ trap cleanup EXIT INT TERM
 
 READY=0
 for _ in $(seq 1 60); do
-  if "${PG_RUN[@]}" "$PG_BIN/pg_isready" -h 127.0.0.1 -p "$PGPORT" -U "$PG_SUPERUSER" >/dev/null 2>&1; then
+  if [ "$("${PG_RUN[@]}" "$PSQL" -X -At -h 127.0.0.1 -p "$PGPORT" -U "$PG_SUPERUSER" -d postgres -c "SELECT current_setting('server_version_num')::integer / 10000" 2>/dev/null)" = "16" ]; then
     READY=1
     break
   fi
@@ -147,7 +156,7 @@ if [ "$READY" != "1" ]; then
 fi
 log "postgres is ready"
 
-"${PG_RUN[@]}" "$PG_BIN/psql" -h 127.0.0.1 -p "$PGPORT" -U "$PG_SUPERUSER" -d postgres -v ON_ERROR_STOP=1 \
+"${PG_RUN[@]}" "$PSQL" -X -h 127.0.0.1 -p "$PGPORT" -U "$PG_SUPERUSER" -d postgres -v ON_ERROR_STOP=1 \
   -c "CREATE DATABASE ${SUITE_DB};" >"$SCRATCH/createdb.log" 2>&1
 if [ $? -ne 0 ]; then
   cat "$SCRATCH/createdb.log"
@@ -165,7 +174,7 @@ export E2E_IEP_PG_RUN_AS_ROOT="$RUN_AS_ROOT"
 # ---------------------------------------------------------------------------
 # 3. Real Drizzle migrations against the scratch database.
 # ---------------------------------------------------------------------------
-log "running packages/db migrations against $DATABASE_URL ..."
+log "running packages/db migrations against the isolated suite database"
 if ! (cd "$REPO_ROOT" && DATABASE_URL="$DATABASE_URL" pnpm --filter @aivo/db run db:migrate); then
   log "FATAL: db:migrate failed."
   exit 1

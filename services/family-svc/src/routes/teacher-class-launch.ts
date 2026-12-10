@@ -5,9 +5,10 @@
  *     PATCH /api/family/teacher/classes/:classId/setup-preferences
  *     POST  /api/family/teacher/classes/:classId/roster-discrepancies
  */
+import { activeClassEnrollment } from "../lib/active-class-enrollment.js";
 import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   classrooms,
   classroomEnrollments,
@@ -17,7 +18,7 @@ import {
   districtLaunchPolicies,
   districtRosterDiscrepancies,
   learners,
-  learnerTeachers,
+  classroomCoTeachers,
   users,
 } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
@@ -64,19 +65,16 @@ async function resolveAssignedClassroom(
   if (!cls) return { ok: false, status: 404, error: "classroom_not_found" };
 
   if (role === "TEACHER" && cls.teacherId !== actor.sub) {
-    // Also permit accepted learner_teachers assigned to an active enrollment in this classroom.
-    const coTeacher = await db.execute(sql`
-      SELECT 1
-      FROM classroom_enrollments ce
-      JOIN learner_teachers lt ON lt.learner_id = ce.learner_id
-      WHERE ce.classroom_id = ${classId}::uuid
-        AND ce.removed_at IS NULL
-        AND lt.teacher_user_id = ${actor.sub}::uuid
-        AND lt.status = 'ACCEPTED'
-      LIMIT 1
-    `);
-    const coRows = Array.isArray(coTeacher) ? coTeacher : ((coTeacher as any)?.rows ?? []);
-    if (coRows.length === 0) {
+    // A parent-invited teacher has individual learner authority only. Class
+    // access follows the same active school grant used by classroom-live.
+    const [coTeacher] = await db.select({ id: classroomCoTeachers.id }).from(classroomCoTeachers)
+      .where(and(
+        eq(classroomCoTeachers.tenantId, actor.tenantId),
+        eq(classroomCoTeachers.classroomId, classId),
+        eq(classroomCoTeachers.userId, actor.sub),
+        eq(classroomCoTeachers.status, "active"),
+      )).limit(1);
+    if (!coTeacher) {
       return { ok: false, status: 403, error: "teacher_not_assigned_to_classroom" };
     }
   }
@@ -191,11 +189,12 @@ export async function registerTeacherClassLaunchRoutes(app: FastifyInstance): Pr
           })
           .from(classroomEnrollments)
           .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+          .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
           .where(
             and(
               eq(classroomEnrollments.classroomId, classId),
               eq(learners.tenantId, tenantId),
-              isNull(classroomEnrollments.removedAt),
+              activeClassEnrollment(),
             ),
           ),
       ]);

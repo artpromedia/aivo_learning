@@ -17,7 +17,7 @@
  *
  *   B. The `~recheck` of a narrated CHECK is guided on the web-local runtime.
  *      An Echo template (premium plan) narrates its check ("The answer: …");
- *      two misses → solve-together → reteach branch → the recheck's hint-free
+ *      current attempts advance without credit. For saved reteach sessions, the hint-free
  *      pass is stamped `practice: "guided"`, the reteach ledger entry carries
  *      `practice: "guided"`, and the summary counts nothing on that item as
  *      solo.
@@ -278,7 +278,7 @@ describe("C03 probe (web-local): scene copy never precedes the answer and scene 
 });
 
 describe("C03 probe (web-local): the ~recheck of a narrated CHECK is guided practice", () => {
-  it("Echo's served explainer narrates the check; after two misses the reteach branch's recheck pass is stamped guided and the ledger says so", async () => {
+  it.each(["current", "saved reteach"])("Echo keeps narrated work out of solo mastery: %s", async (scenario) => {
     const { getDb } = await import("../db/client");
     const { prepareShellSession } = await import("../services/lesson-shell/store");
     const db = await getDb();
@@ -320,19 +320,54 @@ describe("C03 probe (web-local): the ~recheck of a narrated CHECK is guided prac
     await walkTo(sessionId, check.id, "c03v1-rc");
     const wrongIndex = check.choices!.findIndex((c) => !c.correct);
     expect(wrongIndex).toBeGreaterThanOrEqual(0);
-    const miss1 = (await json(await postAnswer(sessionId, { stepId: check.id, response: { choiceIndex: wrongIndex }, hintsUsed: 0, inputMode: "tap", clientEventId: "c03v1-rc-m1" }))).data!;
-    expect(miss1.result).toBe("incorrect");
-    const miss2 = (await json(await postAnswer(sessionId, { stepId: check.id, response: { choiceIndex: wrongIndex }, hintsUsed: 1, inputMode: "tap", clientEventId: "c03v1-rc-m2" }))).data!;
-    expect(miss2.result).toBe("support");
+    const response = { choiceIndex: wrongIndex };
+    if (scenario === "current") {
+      const attempt = await json(await postAnswer(sessionId, {
+        stepId: check.id, response, hintsUsed: 0, inputMode: "tap", clientEventId: "c03v1-rc-m1",
+      }));
+      expect(attempt.data).toMatchObject({
+        result: "accepted", practice: "guided", advance: true, masteryDelta: 0, starsDelta: 0,
+        validity: "unscored", reasonCode: "tried", countsTowardMastery: false,
+        reveal: null, revealHint: null, revealAnotherWay: null, replacementSteps: null,
+      });
+      const { state } = await storedShell(sessionId);
+      expect(state.outcomes.find(o => o.stepId === check.id)).toMatchObject({
+        result: "accepted", practice: "guided", masteryDelta: 0, starsDelta: 0,
+        responseInterpretation: { status: "unscored", reason: "tried" },
+      });
+      expect(state.reteach?.entries ?? []).toHaveLength(0);
+      await abandon(sessionId);
+      return;
+    }
+
+    // Reproduce an older saved branch. New gentle attempts no longer enter
+    // this branch, but resuming one must keep the narrated answer guided.
+    const { applyAnswer, planContinuation } = await import("@aivo/lesson-shell/server");
+    const { getShellSession, shellOf, saveShell } = await import("../services/lesson-shell/store");
+    const saved = shellOf((await getShellSession(db, sessionId))!)!;
+    const now = new Date();
+    const applied = applyAnswer({
+      state: { ...saved.state, attempts: 1, hintLevel: 1, hintsUsed: saved.state.hintsUsed + 1 },
+      lesson, step: check, response, skillCode: lesson.skillCode, now,
+      clientEventId: "saved-support", hintsUsedThisStep: 1,
+      practice: { mode: "guided", reason: "worked_example_narrated" },
+      outcome: { result: "support", advance: true, masteryDelta: 0, starsDelta: 0 },
+    });
+    const plan = planContinuation({ lesson, step: check, result: "support", state: applied.state, now });
+    expect(plan?.kind).toBe("reteach");
     const recheckId = `${check.id}~recheck`;
-    expect(Array.isArray(miss2.replacementSteps) && miss2.replacementSteps.some((s: Step) => s.id === recheckId), "the branch re-asks the narrated check").toBe(true);
-    for (const s of miss2.replacementSteps as ClientStep[]) expect(copyLeaks(s), `replacement ${s.id}`).toEqual([]);
+    const steps = [...lesson.steps.slice(0, applied.state.stepIndex), ...plan!.steps];
+    await saveShell(db, sessionId, { ...saved, lesson: { ...lesson, steps }, state: plan!.state });
+    const { projectAnswerReplacements } = await import("../services/lesson-shell/answerPersistence");
+    const replacements = projectAnswerReplacements(plan!.steps, saved.renderProfile);
+    expect(replacements.some(s => s.id === recheckId)).toBe(true);
+    for (const s of replacements) expect(copyLeaks(s), `replacement ${s.id}`).toEqual([]);
 
     // The reteach sequence: re-model, guided rep, then the recheck — hint-free, correct.
     const { lesson: branched } = await storedShell(sessionId);
     const recheck = branched.steps.find((st) => st.id === recheckId)!;
     expect(recheck.choices, "the recheck is the same keyed item").toEqual(check.choices);
-    for (const step of branched.steps.slice(branched.steps.indexOf(check) + 1)) {
+    for (const step of branched.steps.slice(applied.state.stepIndex)) {
       const r = (await json(await postAnswer(sessionId, { stepId: step.id, response: correctAnswerFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: `c03v1-rc-${step.id}` }))).data!;
       expect(r.advance, `${step.id} advances`).toBe(true);
       if (step.id === recheckId) break;

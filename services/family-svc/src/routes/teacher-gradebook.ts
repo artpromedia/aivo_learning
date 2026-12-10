@@ -1,5 +1,7 @@
+import { activeClassEnrollment } from "../lib/active-class-enrollment.js";
+import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { eq, and, inArray, isNull, desc } from "drizzle-orm";
+import { eq, and, inArray, desc, gte, lt } from "drizzle-orm";
 import {
   gradeCategories,
   gradeAssignments,
@@ -33,6 +35,23 @@ function letterGrade(pct: number): string {
   return "F";
 }
 
+// Keep the assignment editor's version independent of score entry. The sheet
+// token covers the exact eligible rows, including feedback edited on mobile.
+function scoreVersion(
+  assignment: typeof gradeAssignments.$inferSelect,
+  roster: { id: string }[],
+  scores: (typeof gradeScores.$inferSelect)[],
+): string {
+  const byLearner = new Map(scores.map((score) => [score.learnerId, score]));
+  const rows = roster.map((learner) => learner.id).sort().map((id) => {
+    const score = byLearner.get(id);
+    return [id, score?.id, score?.gradedAt, score?.pointsEarned, score?.notes];
+  });
+  return createHash("sha256").update(JSON.stringify([
+    assignment.id, assignment.updatedAt, assignment.status, assignment.maxPoints, rows,
+  ])).digest("hex");
+}
+
 /**
  * Points/letter-grade gradebook (distinct from the mastery gradebook). Teacher-scoped:
  * weighted grade categories + point-based assignments + per-learner scores, with weighted
@@ -48,17 +67,25 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
    * composite roster and the per-learner reads (`listTeacherLearnerIds`), not
    * "an ACCEPTED learner_teachers row exists".
    */
-  async function rosterLearners(teacher: { sub: string; tenantId: string }): Promise<{ id: string; name: string }[]> {
+  async function rosterLearners(
+    teacher: { sub: string; tenantId: string },
+    reader: Pick<typeof db, "select"> = db,
+    invited?: string[],
+  ): Promise<{ id: string; name: string }[]> {
     const teacherSub = teacher.sub;
-    const invited = await listTeacherLearnerIds(db, teacher);
-    const enrolled = await db
+    const linked = invited ?? await listTeacherLearnerIds(db, teacher);
+    const enrolled = await reader
       .select({ learnerId: classroomEnrollments.learnerId })
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-      .where(and(eq(classrooms.teacherId, teacherSub), isNull(classroomEnrollments.removedAt)));
-    const ids = Array.from(new Set([...invited, ...enrolled.map((r) => r.learnerId)]));
+      .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+      .where(and(
+        eq(classrooms.teacherId, teacherSub), eq(classrooms.tenantId, teacher.tenantId),
+        activeClassEnrollment(),
+      ));
+    const ids = Array.from(new Set([...linked, ...enrolled.map((r) => r.learnerId)]));
     if (!ids.length) return [];
-    const rows = await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, ids));
+    const rows = await reader.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, ids));
     const cleaned = (n: string) => (n ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
     return rows.map((r) => ({ id: r.id, name: cleaned(r.name) }));
   }
@@ -67,14 +94,27 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     return ["TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(claims.role);
   }
 
+  type Teacher = { sub: string; tenantId: string };
+  const owns = (table: typeof gradeAssignments | typeof gradeCategories, teacher: Teacher) =>
+    and(eq(table.teacherUserId, teacher.sub), eq(table.tenantId, teacher.tenantId));
+
+  async function validCategory(id: unknown, teacher: Teacher) {
+    if (id == null) return true;
+    if (!isUuid(id)) return false;
+    const [category] = await db.select({ id: gradeCategories.id }).from(gradeCategories)
+      .where(and(eq(gradeCategories.id, id), owns(gradeCategories, teacher))).limit(1);
+    return !!category;
+  }
+
   // ── Categories ───────────────────────────────────────────────
   app.get("/api/family/teacher/grade-categories", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const rows = await db
       .select()
       .from(gradeCategories)
-      .where(eq(gradeCategories.teacherUserId, claims.sub))
+      .where(owns(gradeCategories, claims))
       .orderBy(gradeCategories.sortOrder);
     return { categories: rows };
   });
@@ -123,7 +163,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const [current] = await db
       .select()
       .from(gradeCategories)
-      .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
+      .where(and(eq(gradeCategories.id, id), owns(gradeCategories, claims)))
       .limit(1);
     if (!current) return reply.code(404).send({ error: "Category not found" });
     const presented = ifMatchToken(request as any);
@@ -135,15 +175,29 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       });
     }
     const body = (request.body || {}) as { name?: string; weight?: number; sortOrder?: number };
-    const patch: Record<string, unknown> = { updatedAt: new Date() };
+    const patch: Record<string, unknown> = { updatedAt: new Date(Math.max(Date.now(), current.updatedAt.getTime() + 1)) };
     if (typeof body.name === "string") patch.name = body.name.trim();
     if (typeof body.weight === "number" && Number.isFinite(body.weight) && body.weight > 0) patch.weight = body.weight;
     if (typeof body.sortOrder === "number") patch.sortOrder = body.sortOrder;
     const [row] = await db
       .update(gradeCategories)
       .set(patch)
-      .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
+      .where(and(
+        eq(gradeCategories.id, id), owns(gradeCategories, claims),
+        // The wire token has millisecond precision. PostgreSQL defaults can have microseconds.
+        presented === null ? undefined : and(
+          gte(gradeCategories.updatedAt, current.updatedAt),
+          lt(gradeCategories.updatedAt, new Date(current.updatedAt.getTime() + 1)),
+        ),
+      ))
       .returning();
+    if (!row && presented !== null) {
+      const [latest] = await db.select().from(gradeCategories)
+        .where(and(eq(gradeCategories.id, id), owns(gradeCategories, claims))).limit(1);
+      if (latest) return reply.code(412).send({
+        error: "version_conflict", serverRecord: { category: latest }, serverUpdatedAt: versionOf(latest.updatedAt),
+      });
+    }
     if (!row) return reply.code(404).send({ error: "Category not found" });
     await emitFamilyAudit({
       db,
@@ -166,7 +220,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const [current] = await db
       .select()
       .from(gradeCategories)
-      .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
+      .where(and(eq(gradeCategories.id, id), owns(gradeCategories, claims)))
       .limit(1);
     // Idempotent (existing contract): a repeat delete stays a quiet success —
     // there is nothing to detach and nothing to audit.
@@ -175,12 +229,12 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const detached = await db
       .select({ id: gradeAssignments.id })
       .from(gradeAssignments)
-      .where(and(eq(gradeAssignments.categoryId, id), eq(gradeAssignments.teacherUserId, claims.sub)));
+      .where(and(eq(gradeAssignments.categoryId, id), owns(gradeAssignments, claims)));
     await db
       .update(gradeAssignments)
       .set({ categoryId: null } as any)
-      .where(and(eq(gradeAssignments.categoryId, id), eq(gradeAssignments.teacherUserId, claims.sub)));
-    await db.delete(gradeCategories).where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)));
+      .where(and(eq(gradeAssignments.categoryId, id), owns(gradeAssignments, claims)));
+    await db.delete(gradeCategories).where(and(eq(gradeCategories.id, id), owns(gradeCategories, claims)));
     await emitFamilyAudit({
       db,
       request,
@@ -200,10 +254,11 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/grade-assignments", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const rows = await db
       .select()
       .from(gradeAssignments)
-      .where(eq(gradeAssignments.teacherUserId, claims.sub))
+      .where(owns(gradeAssignments, claims))
       .orderBy(desc(gradeAssignments.createdAt));
     // attach a scored count per assignment
     const ids = rows.map((r) => r.id);
@@ -225,12 +280,15 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!isUuid(claims.tenantId)) return reply.code(400).send({ error: "tenant-scoped teacher required" });
     const body = (request.body || {}) as { title?: string; categoryId?: string; maxPoints?: number; dueDate?: string };
     if (!body.title?.trim()) return reply.code(400).send({ error: "title is required" });
+    if (!await validCategory(body.categoryId, claims)) {
+      return reply.code(400).send({ error: "Invalid grade category" });
+    }
     const [row] = await db
       .insert(gradeAssignments)
       .values({
         tenantId: claims.tenantId,
         teacherUserId: claims.sub,
-        categoryId: body.categoryId && isUuid(body.categoryId) ? body.categoryId : null,
+        categoryId: body.categoryId ?? null,
         title: body.title.trim(),
         maxPoints: typeof body.maxPoints === "number" && body.maxPoints > 0 ? body.maxPoints : 100,
         dueDate: body.dueDate ? new Date(body.dueDate) : null,
@@ -254,7 +312,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const [current] = await db
       .select()
       .from(gradeAssignments)
-      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
+      .where(and(eq(gradeAssignments.id, id), owns(gradeAssignments, claims)))
       .limit(1);
     if (!current) return reply.code(404).send({ error: "Assignment not found" });
     const presented = ifMatchToken(request as any);
@@ -277,13 +335,16 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (body.categoryId !== undefined && body.categoryId !== null && !isUuid(body.categoryId)) {
       return reply.code(400).send({ error: "categoryId must be a uuid or null" });
     }
+    if (!await validCategory(body.categoryId, claims)) {
+      return reply.code(400).send({ error: "Invalid grade category" });
+    }
     if (body.dueDate !== undefined && body.dueDate !== null && (typeof body.dueDate !== "string" || Number.isNaN(new Date(body.dueDate).getTime()))) {
       return reply.code(400).send({ error: "dueDate must be a valid date string or null" });
     }
     if (body.status !== undefined && !["published", "closed"].includes(String(body.status))) {
       return reply.code(400).send({ error: "status must be published | closed" });
     }
-    const patch: Record<string, unknown> = { updatedAt: new Date() };
+    const patch: Record<string, unknown> = { updatedAt: new Date(Math.max(Date.now(), current.updatedAt.getTime() + 1)) };
     if (typeof body.title === "string") patch.title = body.title.trim();
     if (body.categoryId !== undefined) patch.categoryId = body.categoryId ?? null;
     if (typeof body.maxPoints === "number") patch.maxPoints = body.maxPoints;
@@ -292,8 +353,22 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const [row] = await db
       .update(gradeAssignments)
       .set(patch)
-      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
+      .where(and(
+        eq(gradeAssignments.id, id), owns(gradeAssignments, claims),
+        // The wire token has millisecond precision. PostgreSQL defaults can have microseconds.
+        presented === null ? undefined : and(
+          gte(gradeAssignments.updatedAt, current.updatedAt),
+          lt(gradeAssignments.updatedAt, new Date(current.updatedAt.getTime() + 1)),
+        ),
+      ))
       .returning();
+    if (!row && presented !== null) {
+      const [latest] = await db.select().from(gradeAssignments)
+        .where(and(eq(gradeAssignments.id, id), owns(gradeAssignments, claims))).limit(1);
+      if (latest) return reply.code(412).send({
+        error: "version_conflict", serverRecord: { assignment: latest }, serverUpdatedAt: versionOf(latest.updatedAt),
+      });
+    }
     if (!row) return reply.code(404).send({ error: "Assignment not found" });
     await emitFamilyAudit({
       db,
@@ -322,7 +397,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     const [owned] = await db
       .select({ id: gradeAssignments.id })
       .from(gradeAssignments)
-      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
+      .where(and(eq(gradeAssignments.id, id), owns(gradeAssignments, claims)))
       .limit(1);
     if (!owned) return reply.code(404).send({ error: "Assignment not found" });
     await db.delete(gradeScores).where(eq(gradeScores.assignmentId, id));
@@ -334,18 +409,22 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/grade-assignments/:id/scores", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
     const [assignment] = await db
       .select()
       .from(gradeAssignments)
-      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
+      .where(and(eq(gradeAssignments.id, id), owns(gradeAssignments, claims)))
       .limit(1);
     if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
     const roster = await rosterLearners(claims);
     const scores = await db.select().from(gradeScores).where(eq(gradeScores.assignmentId, id));
     const byLearner = new Map(scores.map((s) => [s.learnerId, s]));
     return {
-      assignment: { id: assignment.id, title: assignment.title, maxPoints: assignment.maxPoints },
+      assignment: {
+        id: assignment.id, title: assignment.title, maxPoints: assignment.maxPoints,
+        scoreVersion: scoreVersion(assignment, roster, scores),
+      },
       scores: roster.map((l) => ({
         learnerId: l.id,
         name: l.name,
@@ -361,51 +440,53 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     if (!isUuid(claims.tenantId)) return reply.code(400).send({ error: "tenant-scoped teacher required" });
     const { id } = request.params as { id: string };
-    const [assignment] = await db
-      .select({ id: gradeAssignments.id, status: gradeAssignments.status })
-      .from(gradeAssignments)
-      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
-      .limit(1);
-    if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-    // A closed assignment accepts no further scores — reopen it to grade.
-    if (assignment.status === "closed") {
-      return reply.code(403).send({ error: "assignment_closed" });
-    }
-    const body = (request.body || {}) as { scores?: { learnerId: string; pointsEarned: number | null; notes?: string }[] };
-    const rosterIds = new Set((await rosterLearners(claims)).map((l) => l.id));
-    let saved = 0;
-    for (const s of body.scores ?? []) {
-      if (!isUuid(s.learnerId) || !rosterIds.has(s.learnerId)) continue; // only roster learners
-      const [existing] = await db
-        .select({ id: gradeScores.id })
-        .from(gradeScores)
-        .where(and(eq(gradeScores.assignmentId, id), eq(gradeScores.learnerId, s.learnerId)))
-        .limit(1);
-      const points = s.pointsEarned == null ? null : Number(s.pointsEarned);
-      if (existing) {
-        await db
-          .update(gradeScores)
-          .set({ pointsEarned: points, notes: s.notes ?? null, gradedAt: new Date() } as any)
-          .where(eq(gradeScores.id, existing.id));
-      } else {
-        await db
-          .insert(gradeScores)
-          .values({ tenantId: claims.tenantId, assignmentId: id, learnerId: s.learnerId, pointsEarned: points, notes: s.notes ?? null } as any);
+    type Score = { learnerId: string; pointsEarned: number | null; notes?: string | null };
+    const { scores } = (request.body ?? {}) as { scores?: Score[] };
+    if (!Array.isArray(scores)) return reply.code(400).send({ error: "scores must be an array" });
+    const presented = ifMatchToken(request);
+    // The policy helper acquires its own tenant context. Resolve it before
+    // taking a pooled connection and holding the assignment row lock.
+    const invited = await listTeacherLearnerIds(db, claims);
+    const result = await db.transaction(async (tx) => {
+      const [assignment] = await tx.select().from(gradeAssignments)
+        .where(and(eq(gradeAssignments.id, id), owns(gradeAssignments, claims))).for("update");
+      if (!assignment) return { status: 404, body: { error: "Assignment not found" } };
+      if (assignment.status === "closed") return { status: 403, body: { error: "assignment_closed" } };
+
+      const roster = await rosterLearners(claims, tx, invited);
+      const rosterIds = new Set(roster.map((learner) => learner.id));
+      if (presented !== null) {
+        const existing = await tx.select().from(gradeScores).where(eq(gradeScores.assignmentId, id));
+        const serverVersion = scoreVersion(assignment, roster, existing);
+        if (presented !== serverVersion) return { status: 412, body: { error: "version_conflict", serverVersion } };
       }
-      // FERPA: audit each child's grade change individually.
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "GRADE_RECORDED",
-        tenantId: claims.tenantId,
-        learnerId: s.learnerId,
-        resourceId: id,
-        details: { assignmentId: id, pointsEarned: points },
-        actor: { userId: claims.sub, role: claims.role },
-      });
-      saved += 1;
-    }
-    return { saved };
+
+      const changes = new Map<string, Score>();
+      for (const score of scores) {
+        if (!score || !isUuid(score.learnerId) || !rosterIds.has(score.learnerId)) continue;
+        const { learnerId, pointsEarned, notes } = score;
+        if (changes.has(learnerId) || (notes != null && typeof notes !== "string") ||
+            (pointsEarned !== null && (!Number.isFinite(pointsEarned) || pointsEarned < 0 || pointsEarned > assignment.maxPoints))) {
+          return { status: 400, body: { error: "Invalid or duplicate score" } };
+        }
+        changes.set(learnerId, score);
+      }
+      for (const { learnerId, pointsEarned, notes } of changes.values()) {
+        await tx.insert(gradeScores).values({
+          tenantId: claims.tenantId, assignmentId: id, learnerId, pointsEarned, notes: notes ?? null,
+        }).onConflictDoUpdate({
+          target: [gradeScores.assignmentId, gradeScores.learnerId],
+          set: { pointsEarned, gradedAt: new Date(), ...(notes === undefined ? {} : { notes }) },
+        });
+        await emitFamilyAudit({
+          db: tx, strict: true, request, eventType: "GRADE_RECORDED", tenantId: claims.tenantId,
+          learnerId, resourceId: id, details: { assignmentId: id, pointsEarned },
+          actor: { userId: claims.sub, role: claims.role },
+        });
+      }
+      return { status: 200, body: { saved: changes.size } };
+    });
+    return reply.code(result.status).send(result.body);
   });
 
   // ── Learner-scoped gradebook (guardian view — ADR 0021 / P-16) ──
@@ -437,7 +518,8 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       .select({ teacherId: classrooms.teacherId })
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
+      .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), activeClassEnrollment()));
     const teacherIds = Array.from(
       new Set([...links.map((l) => l.teacherUserId), ...enrolled.map((e) => e.teacherId)].filter((id): id is string => typeof id === "string" && id.length > 0)),
     );
@@ -541,16 +623,17 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/grades", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const roster = await rosterLearners(claims);
     const cats = await db
       .select()
       .from(gradeCategories)
-      .where(eq(gradeCategories.teacherUserId, claims.sub))
+      .where(owns(gradeCategories, claims))
       .orderBy(gradeCategories.sortOrder);
     const assignments = await db
       .select({ id: gradeAssignments.id, categoryId: gradeAssignments.categoryId, maxPoints: gradeAssignments.maxPoints })
       .from(gradeAssignments)
-      .where(eq(gradeAssignments.teacherUserId, claims.sub));
+      .where(owns(gradeAssignments, claims));
     const assignmentIds = assignments.map((a) => a.id);
     const scores = assignmentIds.length
       ? await db.select().from(gradeScores).where(inArray(gradeScores.assignmentId, assignmentIds))

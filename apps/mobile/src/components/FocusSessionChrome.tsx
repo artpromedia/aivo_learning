@@ -588,14 +588,14 @@ export function EmergencyAssistNative({
   React.useEffect(() => {
     let live = true;
     const sync = () => {
-      if (live) setPending(pendingAdultNotifies().length);
+      if (live) setPending(pendingAdultNotifies(learnerId).length);
     };
     sync();
-    void flushAdultNotifyQueue().then(sync).catch(sync);
+    void flushAdultNotifyQueue(learnerId).then(sync).catch(sync);
     return () => {
       live = false;
     };
-  }, []);
+  }, [learnerId]);
 
   const press = React.useCallback(() => {
     // The record of the ask is made FIRST and unconditionally, through the

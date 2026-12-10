@@ -14,6 +14,7 @@
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { allocatePorts } from "../utils/ports";
@@ -78,7 +79,7 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
   ]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-iep-jwt-"));
 
-  const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
+  const tsxLoader = createRequire(path.join(repoRoot, "packages/db/package.json")).resolve("tsx");
   const launcher = path.join(__dirname, "launcher.ts");
 
   const env: NodeJS.ProcessEnv = {
@@ -94,7 +95,7 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
   }
 
   const logs: string[] = [];
-  const child: ChildProcess = spawn(tsxBin, [launcher], {
+  const child: ChildProcess = spawn(process.execPath, ["--import", tsxLoader, launcher], {
     env,
     cwd: repoRoot,
     stdio: ["ignore", "pipe", "pipe"],

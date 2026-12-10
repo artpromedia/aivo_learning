@@ -11,7 +11,6 @@ import { AuthAside } from "@/components/auth/AuthShell";
 import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { LearnerProfileForm, type LearnerProfileSummary } from "@/components/auth/LearnerProfileForm";
-import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +28,12 @@ export default async function LearnerSigninPage() {
   if (user && accessEntryEnabled()) {
     const t = await getTranslations("auth");
     return <AuthShell learner><div className="space-y-4">
-      <h1 className="font-heading text-3xl font-bold">{t("access.deviceSignoutTitle")}</h1>
-      <p>{t("access.deviceSignoutHint")}</p>
+      <h1 className="aivo-access-heading font-heading text-3xl font-bold">{t("access.deviceSignoutTitle")}</h1>
+      <p className="aivo-access-lede">{t("access.deviceSignoutHint")}</p>
       <form action={signOutAction}><input type="hidden" name="learnerHandoff" value="1"/>
-        <Button type="submit" size="lg" fullWidth>{t("exchange.signOut")}</Button>
+        <Button type="submit" className="aivo-access-primary min-h-16" size="lg" fullWidth>{t("exchange.signOut")}</Button>
       </form>
-      <Button href={roleHome(user.role)} fullWidth variant="secondary">{t("access.stay")}</Button>
+      <Button className="aivo-access-secondary min-h-16" href={roleHome(user.role)} fullWidth variant="secondary">{t("access.stay")}</Button>
     </div></AuthShell>;
   }
 
@@ -52,9 +51,6 @@ export default async function LearnerSigninPage() {
 
   return (
     <AuthShell learner aside={<AuthAside heading={t("encourage")} body={t("encourageBody")} />}>
-      <div className="mb-5 flex justify-center">
-        <AivoLogo className="h-[46px] w-auto" />
-      </div>
       {!accessEntryEnabled() && <AuthAdultLearnerToggle active="learner" />}
       <LearnerProfileForm profiles={profiles} accessV2={accessEntryEnabled()} />
     </AuthShell>

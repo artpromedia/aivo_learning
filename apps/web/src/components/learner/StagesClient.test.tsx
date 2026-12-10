@@ -810,3 +810,37 @@ describe("the whole team and the routes", () => {
     }
   });
 });
+
+describe("interest ownership", () => {
+  it("hides a different learner's interest even when the profile is known", async () => {
+    getLearnerInterests.mockResolvedValue({ status: "success", data: interests({ learnerId: "learner-2" }) });
+    await mount();
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(q("interest-overflow")).toBeNull();
+    expect(host.textContent).not.toContain("Trains");
+  });
+
+  it("does not apply or announce an action answered for a different learner", async () => {
+    actOnLearnerInterest.mockResolvedValue({ status: "success", data: { ...STOPPED, learnerId: "learner-2" } });
+    await mount();
+    await click(all("interest-overflow")[0]);
+    await click(q("interest-action-stop"));
+    expect(q("interest-theme-chip")).not.toBeNull();
+    expect(q("interest-action-notice")?.textContent).toBe("");
+    expect(q("interest-sheet-status")?.textContent).toContain("did not save");
+  });
+
+  it("drops an open interest sheet when the current session switches learners", async () => {
+    await mount();
+    await click(all("interest-overflow")[0]);
+    expect(q("interest-control-sheet")).not.toBeNull();
+    getLearner.mockResolvedValue({ status: "success", data: { ...learner(1), id: "learner-2" } });
+    getLearnerInterests.mockResolvedValue({ status: "success", data: { ...STOPPED, learnerId: "learner-2" } });
+    listLessonRuns.mockResolvedValue({ status: "success", data: [] });
+    await act(async () => root!.render(
+      <React.StrictMode><StagesClient learnerId="learner-2" sessionUserId="actor-2" /></React.StrictMode>
+    ));
+    expect(q("interest-control-sheet")).toBeNull();
+    expect(document.body.textContent).not.toContain("Trains");
+  });
+});

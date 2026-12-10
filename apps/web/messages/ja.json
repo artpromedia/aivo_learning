@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "受信トレイをご確認ください",
-      "checkInboxBody": "確認リンクをメールで送信しました。クリックしてアカウントの設定を完了してください。",
-      "checkInboxBodyWith": "{email}に確認リンクを送信しました。クリックしてアカウントの設定を完了してください。",
+      "checkInboxBody": "受信トレイで確認用のリンクを探してください。すでにアカウントをお持ちの場合はログインしてください。",
+      "checkInboxBodyWith": "{email} の受信トレイで確認用のリンクを探してください。すでにアカウントをお持ちの場合はログインしてください。",
       "resend": "メールを再送信",
-      "resent": "メールを送信しました — 受信トレイをご確認ください",
+      "resent": "リクエストを受け付けました。受信トレイをご確認ください。",
       "resendFailed": "メールを送信できませんでした。しばらくしてからもう一度お試しください。",
       "verifyingTitle": "確認中…",
       "verifyingBody": "少々お待ちください — メールアドレスを確認しています。",
@@ -23722,7 +23722,7 @@
         "resend": "再送信",
         "signupError": "アカウントを作成できませんでした。もう一度お試しください。",
         "checkEmailTitle": "メールをご確認ください",
-        "signupSentSub": "{email} に確認リンクを送信しました。メールを確認し、こちらでサインインして学習者を設定してください。",
+        "signupSentSub": "{email} の受信トレイで確認用のリンクを探してください。すでにアカウントをお持ちの場合はログインしてください。",
         "createAccountTitle": "アカウントを作成",
         "createAccountSub": "家族全員でひとつのアカウント。次に学習者を追加します。",
         "nameLabel": "お名前",
@@ -33386,6 +33386,15 @@
     "skillUpdated": "更新しました"
   },
   "continuity": {
+    "sectionsLabel": "学習者のセクション",
+    "receiptOutcomes": {
+      "applied": "適用済み",
+      "skipped_already_applied": "すでに適用済み",
+      "compensated": "取り消し済み",
+      "not_compensable": "取り消し不可",
+      "failed": "失敗"
+    },
+    "externalUnavailable": "サービスを利用できません",
     "overview": {
       "title": "学習者の継続性",
       "entryLink": "学校と支払いの継続性",

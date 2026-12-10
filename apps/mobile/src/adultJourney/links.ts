@@ -4,6 +4,8 @@ import type { Route, ScreenId } from '@aivo/adult-journeys';
 import { readWorkspaceRoute, workspaceHref } from '@/components/adult-workspace/route';
 
 const origin = 'https://app.aivolearning.com';
+// The shared adult-journey transport binds real recipient records by UUID.
+const invitationRecordId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const home: Record<string, ScreenId> = {
   parent: 'P1',
   second: 'P2',
@@ -56,10 +58,15 @@ export function incomingInvitation(raw: string | null): IncomingInvitation | nul
     return null;
   }
   if (parts.length > 2 || (path === 'accept-invite' && parts.length !== 1)) return null;
-  // A path-bound credential keeps its meaning even when a redirect appends
-  // query parameters. A row ID must never be replaced by an unrelated token.
-  const pathRecord = path === 'invite' && !custom && !!segment;
-  const pathToken = segment && (path === 'welcome' || (path === 'invite' && custom));
+  // /invite/[token] is the same private credential on app links and push
+  // paths as on aivo://invite. Preserve legacy UUID record links and never
+  // treat the browser's /invite/access placeholder as a bearer credential.
+  const invitePath = path === 'invite' && !!segment;
+  const webToken = (raw.startsWith('/') || /^https:\/\//i.test(raw)) &&
+    /^[a-z0-9._~-]+$/i.test(segment) && !invitationRecordId.test(segment) && segment !== 'access';
+  const pathRecord = invitePath && !custom && !webToken;
+  // The path always wins over an unrelated token or record in the query.
+  const pathToken = !!segment && (path === 'welcome' || (invitePath && !pathRecord));
   const token = pathRecord ? '' : pathToken ? segment : url.searchParams.get('token') || '';
   const record = pathRecord ? segment : url.searchParams.get('invite') || '';
   const revision = url.searchParams.get('revision') || undefined;

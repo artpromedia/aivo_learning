@@ -27,7 +27,7 @@ import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/conten
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
 import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type LessonShellState, type Step } from "./types.js";
 import { teachingWireOf, type TeachingWire } from "./teaching-runtime.js";
-import { GROUPED_BOARD_TEMPLATES, groupedBoardWireOrder, groupedPlacementsToWire, maskGroupedBoardScene, projectActivityForClient } from "./generated-activity-contract.js";
+import { learnerStudioTask, GROUPED_BOARD_TEMPLATES, groupedBoardWireOrder, groupedPlacementsToWire, maskGroupedBoardScene, projectActivityForClient } from "./generated-activity-contract.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -267,6 +267,23 @@ export function correctAnswerFor(step: Step): RawAnswer {
  * is known — prepare, resume, GET, the session list, `replacementSteps`.
  */
 export type ClientProjectionOptions = SceneProjectionOptions;
+
+/** Use one projection policy for prepare, resume, session reads and replacement
+ * steps. Rollback leaves existing V1 cache and draft identities untouched. */
+export function learnerProjectors(v2: boolean) {
+  function step(stored: Step, opts?: ClientProjectionOptions): ClientStep {
+    const projected = projectStepForClient(stored, opts);
+    if (v2 && projected.studioTask) projected.studioTask = learnerStudioTask(projected.studioTask);
+    return projected;
+  }
+  function steps(stored: Step[], opts?: ClientProjectionOptions): ClientStep[] {
+    return stored.map((item) => step(item, opts));
+  }
+  function lesson(stored: Lesson, opts?: ClientProjectionOptions): ClientLesson {
+    return { ...stored, steps: steps(stored.steps, opts) };
+  }
+  return { lesson, step, steps };
+}
 
 // COPY RULE: a scene's `skill` is adult-facing ("never shown raw to
 // learners" — content-pack scene-spec.ts) and the seeds name the grade the

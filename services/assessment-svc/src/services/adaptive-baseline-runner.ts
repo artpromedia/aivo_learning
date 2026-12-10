@@ -38,6 +38,7 @@ import {
   type SupportedRetestSummary,
   type SupportPromptType,
 } from "@aivo/adaptive-baseline";
+import { firstActivityPool, type FirstActivityPlan } from "./discovery-first-activity.js";
 import { canonicalSubjectKey, DELIVERY_THETA_BOUNDARIES } from "@aivo/scoring";
 
 /**
@@ -132,6 +133,7 @@ export type RunPhase = "independent" | "supported_retest" | "done";
 
 /** Session = engine state + the id of the item we last handed the client. */
 export interface RunSession {
+  firstActivities?: FirstActivityPlan;
   state: BaselineState;
   lastServedItemId: string | null;
   /** Dynamic-assessment phase. Legacy rows hydrate as "independent". */
@@ -160,6 +162,7 @@ export interface RunSession {
 
 /** jsonb-friendly shape persisted in `adaptive_baseline_sessions.state`. */
 export interface SerializedRunSession {
+  firstActivities?: FirstActivityPlan;
   theta: number;
   infoSum: number;
   administered: ItemResponse[];
@@ -189,6 +192,7 @@ export function serializeSession(s: RunSession): SerializedRunSession {
     retestQueue: s.retestQueue,
     supportedRetest: s.supportedRetest,
     earlyDone: s.earlyDone === true,
+    ...(s.firstActivities ? { firstActivities: s.firstActivities } : {}),
     ...(s.exposureSeed ? { exposureSeed: s.exposureSeed } : {}),
   };
 }
@@ -207,6 +211,7 @@ export function hydrateSession(s: SerializedRunSession): RunSession {
     retestQueue: s.retestQueue ?? [],
     supportedRetest: s.supportedRetest ?? [],
     earlyDone: s.earlyDone === true,
+    ...(s.firstActivities ? { firstActivities: s.firstActivities } : {}),
     ...(s.exposureSeed ? { exposureSeed: s.exposureSeed } : {}),
   };
 }
@@ -235,6 +240,7 @@ export interface RunOverrides {
 }
 
 export interface StartInput {
+  firstActivities?: FirstActivityPlan;
   bank: BaselineItem[];
   priorTheta?: number;
   /** Per-session exposure seed (GL-A5-2); omit for pure argmin selection. */
@@ -266,6 +272,7 @@ function runOptions(
   bank: readonly BaselineItem[],
   exposureSeed?: string,
   overrides?: RunOverrides,
+  firstActivities?: FirstActivityPlan,
 ) {
   const subjectBalance = overrides?.subjectBalance ?? subjectBalanceForBank(bank);
   const pick = {
@@ -275,7 +282,11 @@ function runOptions(
     // run replays identically while different sessions spread exposure.
     ...(exposureSeed ? { exposureControl: { seed: exposureSeed } } : {}),
   } as const;
-  const candidate = pickNextItem(state, bank, pick);
+  let candidate = pickNextItem(state, bank, pick);
+  if (candidate && firstActivities && ACADEMIC_PLACEMENT_KEYS.has(canonicalSubjectKey(candidate.subjectId) ?? "")) {
+    const pool = firstActivityPool(state, bank, candidate, firstActivities);
+    if (pool) candidate = pickNextItem(state, pool, pick) ?? candidate;
+  }
   return {
     pick,
     candidate,
@@ -303,7 +314,7 @@ export function startRun(input: StartInput): StartResult {
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
   });
-  const opts = runOptions(state, input.bank, input.exposureSeed, input.overrides);
+  const opts = runOptions(state, input.bank, input.exposureSeed, input.overrides, input.firstActivities);
   const stop = shouldStop(state, opts.stop);
   const nextItem = !stop.stop ? opts.candidate : null;
   return {
@@ -313,6 +324,7 @@ export function startRun(input: StartInput): StartResult {
       phase: nextItem ? "independent" : "done",
       retestQueue: [],
       supportedRetest: [],
+      ...(input.firstActivities ? { firstActivities: input.firstActivities } : {}),
       ...(input.exposureSeed ? { exposureSeed: input.exposureSeed } : {}),
       earlyDone: false,
     },
@@ -433,7 +445,7 @@ export function respondToItem(input: RespondInput): RespondResult {
     };
     state = recordResponse({ state: session.state, item, response });
   }
-  const opts = runOptions(state, bank, session.exposureSeed, input.overrides);
+  const opts = runOptions(state, bank, session.exposureSeed, input.overrides, session.firstActivities);
   const stop = shouldStop(state, opts.stop);
   // "That's plenty — thank you!" — the run ended on the learner's own two
   // consecutive skips, not on a measurement or fatigue bound. Pinned on the
@@ -448,6 +460,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       ok: true,
       session: {
         state,
+        ...(session.firstActivities ? { firstActivities: session.firstActivities } : {}),
         ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
         lastServedItemId: nextItem?.id ?? null,
         phase: "independent",
@@ -479,6 +492,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       ok: true,
       session: {
         state,
+        ...(session.firstActivities ? { firstActivities: session.firstActivities } : {}),
         ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
         lastServedItemId: null,
         phase: "done",
@@ -495,6 +509,7 @@ export function respondToItem(input: RespondInput): RespondResult {
     ok: true,
     session: {
       state,
+      ...(session.firstActivities ? { firstActivities: session.firstActivities } : {}),
       ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
       lastServedItemId: retest[0]!.id,
       phase: "supported_retest",
@@ -583,6 +598,7 @@ export function respondToRetest(input: RetestRespondInput): RetestRespondResult 
       // The independent run's ending is a property of THAT run — the retest
       // tail neither creates nor clears it, it just carries it forward.
       earlyDone: session.earlyDone === true,
+      ...(session.firstActivities ? { firstActivities: session.firstActivities } : {}),
       ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
     },
     nextItemId,

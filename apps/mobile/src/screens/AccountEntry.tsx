@@ -1,4 +1,6 @@
+import { access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
+import { ActivityIndicator } from "react-native";
 import { useAuth, useSignIn, useSSO, useSignUp, useUser } from "@clerk/expo";
 import { useHostedAuth } from "@clerk/expo/hosted-auth";
 import * as WebBrowser from "expo-web-browser";
@@ -14,7 +16,7 @@ import { deviceAuthCapabilities, methodAvailable } from "@mobile/authCapabilitie
 import { AccountStepUp } from "./AccountStepUp";
 import { ClerkCard, ClerkExchange, ClerkMfa } from "./ClerkAuth";
 
-type Step = "invite-proof" | "invite-browser" | "invite" | "email" | "password" | "code" | "recover" | "reset-code" | "new-password" | "mfa" | "exchange" | "migration";
+type Step = "invite-accepting" | "invite-ended" | "invite-proof" | "invite-browser" | "invite" | "email" | "password" | "code" | "recover" | "reset-code" | "new-password" | "mfa" | "exchange" | "migration";
 type Provider = "google" | "apple" | "microsoft" | "school";
 
 export function AccountEntry({ plan, onLearner, initialSignup = false, invitation, onInviteAccepted, onClose }: {
@@ -24,6 +26,8 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
 }) {
   const t = useTranslations("mobile.accountEntry");
   const a = useTranslations("auth");
+  const gate = useTranslations("mobile.pages.inviteGate");
+  const scope = useTranslations("mobile.pages.accessScope");
   const roleName = useTranslations("mobile.roleName");
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
@@ -43,6 +47,15 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
   const [family, setFamily] = React.useState(false);
   const [cooldown, setCooldown] = React.useState(0);
   const [signupIntent, setSignupIntent] = React.useState(initialSignup);
+  const acceptance = React.useRef<AbortController | null>(null);
+  React.useEffect(() => () => acceptance.current?.abort(), [invitation?.token]);
+  const [delayed, setDelayed] = React.useState(false);
+  React.useEffect(() => {
+    if (step !== "invite-accepting") { setDelayed(false); return; }
+    // A slow proof or grant request must still have an exit. Never auto-submit a second time.
+    const timeout = setTimeout(() => setDelayed(true), 12_000);
+    return () => clearTimeout(timeout);
+  }, [step]);
   const readyCode = React.useRef(false);
   const locked = React.useRef(false);
 
@@ -69,17 +82,35 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
   };
   const afterProof = async () => {
     if (invitation) {
-      const proof = await getToken({ skipCache: true });
-      if (!proof) { setMessage(a("code.service")); return; }
-      const accepted = await fetch(apiUrl("/api/mobile/invitations/accept"), {
-        method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + proof, "x-aivo-client": "native" },
-        body: JSON.stringify({ token: invitation.token }),
-      });
+      const request = new AbortController();
+      acceptance.current = request;
+      move("invite-accepting");
+      let accepted: Response;
+      try {
+        const proof = await getToken({ skipCache: true });
+        if (request.signal.aborted) return;
+        if (!proof) { move("invite"); setMessage(a("code.service")); return; }
+        accepted = await fetch(apiUrl("/api/mobile/invitations/accept"), {
+          method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + proof, "x-aivo-client": "native" },
+          signal: request.signal, body: JSON.stringify({ token: invitation.token }),
+        });
+      } catch {
+        if (request.signal.aborted) return;
+        move("invite"); setMessage(t("retryInvite")); return;
+      }
       const receipt = await accepted.json().catch(() => null);
+      if (request.signal.aborted) return;
       if (accepted.status === 403 && receipt?.error === "mfa_required") { move("invite-proof"); return; }
       if (!accepted.ok || (!receipt?.ok && !receipt?.user?.id)) {
-        await signOut();
-        move("invite"); setMessage(accepted.status === 403 ? t("wrongInvite") : t("inviteUnavailable")); return;
+        try { await signOut(); } catch { move("invite-ended"); return; }
+        const mismatch = accepted.status === 403 && ["invite_email_mismatch", "identity_mismatch"].includes(receipt?.error);
+        if (mismatch || accepted.status === 429 || accepted.status >= 500) {
+          move("invite"); setMessage(mismatch ? t("wrongInvite") : t("retryInvite"));
+        } else {
+          // A closed link must not show stale recipient details or another acceptance action.
+          move("invite-ended");
+        }
+        return;
       }
       if (typeof receipt.learnerId === "string") acceptedLearner.current = receipt.learnerId;
       setFamily(false);
@@ -185,10 +216,21 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
     if (response.error) return setMessage(step === "password" ? a("password.noMatch") : t("passwordRejected"));
     await finalize();
   };
-  if (step === "invite-proof") return <ClerkCard title={a("mfa.title")}><AccountStepUp level="second_factor" onVerified={afterProof} onCancel={backToStart} /></ClerkCard>;
+  if (step === "invite-accepting") return <ClerkCard title={scope("accepting")} testID="auth-invite-accepting"
+    onBack={delayed ? onClose : undefined} backLabel={gate("returnToSignIn")}>
+    <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel={scope("accepting")} accessibilityState={{ busy: true }} />
+  </ClerkCard>;
+  if (step === "invite-ended") return <ClerkCard title={gate("unavailableTitle")} testID="auth-invite-closed"
+    onBack={onClose ?? onLearner} backLabel={gate("returnToSignIn")}>
+    <Text style={access.note} accessibilityLiveRegion="polite">{t("inviteUnavailable")}</Text>
+  </ClerkCard>;
+  if (step === "invite-proof") return <ClerkCard title={a("mfa.title")}>
+    <AccountStepUp level="second_factor" onVerified={afterProof} onCancel={backToStart}
+      onBrowserSetup={() => move("invite-browser")} />
+  </ClerkCard>;
   if (step === "exchange") return <ClerkExchange plan={plan ?? undefined} intent={family ? "family_signup" : "sign_in"} onAccepted={invitation && onInviteAccepted ? () => onInviteAccepted(acceptedLearner.current, invitation.role) : undefined} onPasswordRequired={onSetup} onBackToStart={backToStart} />;
   if (step === "mfa" && !signIn.supportedSecondFactors?.some(f => ["email_code", "totp", "backup_code"].includes(f.strategy))) {
-    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text>{t("mfaHelpBody")}</Text><MobileButton label={t("entryHelp")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/signin/recovery"))} /></ClerkCard>;
+    return <ClerkCard title={t("mfaHelp")} onBack={backToStart}><Text style={access.body}>{t("mfaHelpBody")}</Text><MobileButton label={t("entryHelp")} onPress={() => void WebBrowser.openBrowserAsync(apiUrl("/signin/recovery"))} /></ClerkCard>;
   }
   if (step === "mfa") return <ClerkMfa factors={signIn.supportedSecondFactors?.filter(f => f.strategy !== "phone_code") ?? []}
     onVerify={async (strategy, code) => {
@@ -200,33 +242,33 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
     onPrepareSms={async () => a("code.service")} onBack={backToStart} />;
 
   const button = (label: string, action: () => Promise<void>, disabled = false, secondary = false, testID?: string) =>
-    <MobileButton key={label} label={label} disabled={busy || disabled} variant={secondary ? "outline" : "primary"} testID={testID} onPress={() => void run(action)} />;
+    <MobileButton key={label} label={label} busy={busy} disabled={busy || disabled} variant={secondary ? "outline" : "primary"} testID={testID} onPress={() => void run(action)} />;
   const emailField = <MobileField label={t("email")} value={email} onChangeText={setEmail} editable={!busy}
     autoComplete="username" textContentType="username" keyboardType="email-address" autoCorrect={false} autoCapitalize="none"
     testID="auth-entry-email-input" onSubmitEditing={() => void run(step === "recover" ? () => send(true) : identify)} />;
   const title = step === "invite" || step === "invite-browser" ? t("invited") : step === "email" ? (signupIntent ? t("createFamily") : t("signIn")) : step === "recover" ? t("reset") :
     step === "code" || step === "reset-code" ? a("code.titleEmail") : step === "password" ? t("passwordTitle") : t("setPassword");
-  return <MobileThemeProvider tone="adult"><ClerkCard title={title} showFooter={false} onBack={step !== "migration" && step !== "email" && !busy ? backToStart : undefined} testID={"auth-entry-" + step}>
-    {message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text> : null}
-    {step === "invite-browser" && invitation && <><Text>{t("browserInvite")}</Text>
+  return <MobileThemeProvider tone="adult"><ClerkCard title={title} showFooter={false} onBack={step !== "migration" && step !== "email" && step !== "invite" && step !== "invite-browser" && !busy ? backToStart : undefined} testID={"auth-entry-" + step}>
+    {message ? <Text style={access.note} accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text> : null}
+    {step === "invite-browser" && invitation && <><Text style={access.body}>{t("browserInvite")}</Text>
       {button(t("openInvite"), async () => {
         const dest = new URL("/accept-invite", process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com");
         dest.searchParams.set("token", invitation.token);
         await WebBrowser.openBrowserAsync(dest.href);
-      })}<MobileButton label={t("back")} variant="outline" onPress={backToStart} /></>}
+      })}<MobileButton label={t("back")} variant="outline" disabled={busy} onPress={backToStart} /></>}
     {step === "invite" && invitation && <>
-      <Text>{invitation.inviterName || invitation.organizationName || t("inviter")}</Text>
-      <Text>{t("inviteRole", { role: roleName(invitation.role.toLowerCase()) })}</Text>
+      <Text style={access.note}>{invitation.inviterName || invitation.organizationName || t("inviter")}</Text>
+      <Text style={access.body}>{t("inviteRole", { role: roleName(invitation.role.toLowerCase()) })}</Text>
       <MobileField label={t("email")} value={invitation.email} editable={false} />
       {button(t("acceptInvite"), () => send(false))}
       {button(t("setupInvite"), setupRecipient, false, true)}
-      {onClose && <MobileButton label={t("back")} onPress={onClose} variant="outline" />}
+      {onClose && <MobileButton label={t("back")} onPress={onClose} disabled={busy} variant="outline" />}
     </>}
     {step === "email" && (signupIntent ? <>
-      <Text>{t("familyOnly")}</Text>{button(t("createFamily"), startFamily, false, false, "auth-create-family")}
+      <Text style={access.body}>{t("familyOnly")}</Text>{button(t("createFamily"), startFamily, false, false, "auth-create-family")}
       <MobileButton label={t("signIn")} variant="outline" onPress={backToStart} />
     </> : <>{emailField}{button(t("continue"), identify, false, false, "auth-entry-continue")}
-      <Text>{t("or")}</Text>
+      <Text style={access.divider}>{t("or")}</Text>
       {(["google", "apple", "microsoft"] as const).filter(p => methodAvailable(deviceAuthCapabilities(), p)).map(p => button(a("start." + p), () => social(p), false, true))}
       {nativePasskeys() && button(t("usePasskey"), async () => {
         const result = await signIn.passkey({ flow: "discoverable" });
@@ -238,8 +280,8 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       {button(t("privacy"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/legal/privacy")); }, false, true)}</>)}
     {step === "recover" && <>{emailField}{button(t("sendCode"), () => send(true))}</>}
     {(step === "password" || step === "new-password" || step === "migration") && <>
-      {step === "password" ? <Text>{address}</Text> : null}
-      {step === "migration" ? <Text>{t("migration")}</Text> : null}
+      {step === "password" ? <Text style={[access.note, { writingDirection: "ltr" }]}>{address}</Text> : null}
+      {step === "migration" ? <Text style={access.note}>{t("migration")}</Text> : null}
       <MobileField label={step === "password" ? a("password.passwordLabel") : t("newPassword")} value={password} onChangeText={setPassword}
         secureTextEntry={!show} editable={!busy} textContentType={step === "password" ? "password" : "newPassword"}
         autoComplete={step === "password" ? "current-password" : "new-password"} autoCapitalize="none" autoCorrect={false}
@@ -249,9 +291,12 @@ export function AccountEntry({ plan, onLearner, initialSignup = false, invitatio
       {step === "password" && <><MobileButton label={t("forgot")} variant="outline" onPress={() => move("recover")} />
         {button(t("emailCode"), () => send(false), false, true)}</>}
     </>}
-    {(step === "code" || step === "reset-code") && <><Text>{t("neutralCode")}</Text>
+    {(step === "code" || step === "reset-code") && <><Text style={access.body} accessibilityLiveRegion="polite">
+      {invitation ? t("verifyInvite", { email: "\u2066" + invitation.email + "\u2069" }) : t("neutralCode")}
+    </Text>
       <OtpInput value={otp} onChange={setOtp} disabled={busy} accessibilityLabel={a("code.inputLabel")} />
       {button(t("continue"), () => verify(otp), otp.length !== 6)}
+      {cooldown > 0 && <Text style={access.body} accessibilityLiveRegion="polite">{t("resendWait")}</Text>}
       {button(t("resend"), resend, cooldown > 0, true)}</>}
   </ClerkCard></MobileThemeProvider>;
 }

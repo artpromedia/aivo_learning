@@ -7,7 +7,7 @@
  * learner has no rows yet, the core set for their locale is seeded so the very
  * first sync is meaningful rather than empty.
  */
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { aacVocabulary } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
@@ -108,7 +108,8 @@ export async function buildSymbolBoard(
   const words = await db
     .select()
     .from(aacVocabulary)
-    .where(and(eq(aacVocabulary.learnerId, learnerId), eq(aacVocabulary.locale, locale)));
+    .where(and(eq(aacVocabulary.learnerId, learnerId), eq(aacVocabulary.locale, locale)))
+    .orderBy(asc(aacVocabulary.gridRow), asc(aacVocabulary.gridCol), asc(aacVocabulary.symbolKey));
 
   if (!words.length) {
     throw new Error(`No AAC vocabulary for learner ${learnerId} (locale ${locale})`);

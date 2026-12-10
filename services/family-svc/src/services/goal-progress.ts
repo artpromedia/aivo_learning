@@ -143,25 +143,33 @@ export function computeGoalProgressStates(
 
   const byGoal = new Map<string, MeasurementRow[]>();
   for (const row of valid) {
-    const list = byGoal.get(row.goalId) ?? [];
+    const key = JSON.stringify([row.tenantId, row.learnerId, row.goalId]);
+    const list = byGoal.get(key) ?? [];
     list.push(row);
-    byGoal.set(row.goalId, list);
+    byGoal.set(key, list);
   }
 
-  for (const [goalId, goalRows] of byGoal) {
+  for (const goalRows of byGoal.values()) {
     goalRows.sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
-    // Baseline/target apply to the GOAL (either channel may record them).
-    const baselineRow = goalRows.find((r) => r.isBaseline);
-    const targetRow = goalRows.find((r) => r.isTarget);
     for (const channel of GOAL_EVIDENCE_CHANNELS) {
       const observations = goalRows.filter(
         (r) => r.evidenceChannel === channel && !r.isBaseline && !r.isTarget,
       );
       if (observations.length === 0) continue;
       const latest = observations[observations.length - 1]!;
+      // A goal can change units or direction. Never claim improvement by
+      // comparing, for example, counts per session to counts per day.
+      const comparable = (r: MeasurementRow) =>
+        r.domain === latest.domain && r.measureKind === latest.measureKind &&
+        r.unit === latest.unit && r.direction === latest.direction;
+      // Goal-wide reference rows can come from either channel, but must
+      // describe this scale and exist at the time of this observation.
+      const references = goalRows.filter((r) => comparable(r) && r.occurredAt <= latest.occurredAt);
+      const baselineRow = references.find((r) => r.isBaseline);
+      const targetRow = references.find((r) => r.isTarget);
       const direction = latest.direction as GoalDirection;
       const status = deriveStatus({
-        series: observations.map((r) => r.value),
+        series: observations.filter(comparable).map((r) => r.value),
         direction,
         baseline: baselineRow?.value,
         target: targetRow?.value,
@@ -169,7 +177,7 @@ export function computeGoalProgressStates(
       states.push({
         tenantId: latest.tenantId,
         learnerId: latest.learnerId,
-        goalId,
+        goalId: latest.goalId,
         domain: latest.domain as GoalDomain,
         current: {
           kind: latest.measureKind as GoalMeasureKind,

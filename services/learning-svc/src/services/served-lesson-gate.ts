@@ -18,6 +18,7 @@
  * (>= 40% production steps) is stamped with the rest.
  */
 import { and, eq } from "drizzle-orm";
+import { servedReviewAgeBand } from "./learner-audience.js";
 import type { Lesson } from "@aivo/lesson-shell";
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type LessonInstructionContract } from "@aivo/pedagogy";
@@ -506,14 +507,6 @@ export function shellLessonForRedteamReview(lesson: Lesson): {
   };
 }
 
-function ageBandFor(grade: string): string {
-  const n = /^k/i.test(grade.trim()) ? 0 : Number.parseInt(grade, 10);
-  if (!Number.isFinite(n) || n <= 2) return "5-8";
-  if (n <= 5) return "8-11";
-  if (n <= 8) return "11-14";
-  return "14-18";
-}
-
 export interface ServedLessonReviewInput {
   tenantId: string;
   /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
@@ -573,6 +566,7 @@ interface VerdictRequest {
   studioInput: StudioReviewInput;
   expected?: RedteamAnswerKeyExpectation;
   targetObjective: string;
+  studioAudience?: string;
   targetGrade: string;
   deliveryLevel: string;
   locale: string;
@@ -607,7 +601,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       tenantId: input.tenantId,
       ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     });
-  const ageBand = ageBandFor(input.targetGrade);
+  const ageBand = servedReviewAgeBand(input.targetGrade, input.studioAudience);
   const reviewBasis = computeRedteamReviewBasis({
     reviewerModelId: reviewerClient.modelId,
     reviewerRevision: reviewerClient.revision,
@@ -939,6 +933,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     stageTimingsMs,
   });
 
+  // A reviewed pass cannot overrule a deterministic objective mismatch.
+  // Leave the remaining prepare budget for a replacement candidate, which
+  // must still pass the entire gate before a session can be published.
+  if (objectiveDrift === true) {
+    return { ok: false, envelope: null, failedGates: [OBJECTIVE_DRIFT_REASON], telemetry: buildTelemetry() };
+  }
+
   const generatorModelFamily = input.contentModel
     ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown")
     : HUMAN_AUTHORED_GENERATOR_FAMILY;
@@ -1021,12 +1022,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
-      extraChecks: [
-        participation,
-        ...(objectiveDrift === true
-          ? [{ gateId: OBJECTIVE_DRIFT_REASON, status: "failed" as const, note: "generated objective names a different concept than the contract objective" }]
-          : []),
-      ],
+      extraChecks: [participation],
       // Hand-authored template, no model in the loop. Certified variants
       // (authored_variant) come from the leveling pipeline and keep the
       // generated rules.
@@ -1050,6 +1046,7 @@ export interface ServedStudioGateInput {
   deliveries: readonly ServedLessonDelivery[];
   studioInput: StudioReviewInput;
   targetObjective: string;
+  studioAudience?: string;
   targetGrade: string;
   deliveryLevel: string;
   locale: string;
@@ -1085,6 +1082,7 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
         ...(input.learnerId ? { learnerId: input.learnerId } : {}),
         studioInput: input.studioInput,
         targetObjective: input.targetObjective,
+        studioAudience: input.studioAudience,
         targetGrade: input.targetGrade,
         deliveryLevel: input.deliveryLevel,
         locale: input.locale,

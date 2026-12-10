@@ -17,7 +17,8 @@
  *    `creditBasis: "shown"`, whatever the hint count. Tapping an answer that
  *    was already worked on this item is supported practice, never
  *    independent credit (BX07).
- *  - Wrong #1 → reveal hints[0], learner retries (no advance).
+ *  - Gentle shells accept a valid miss as tried, with no credit or reveal.
+ *  - Graded shells: wrong #1 → reveal hints[0], learner retries (no advance).
  *  - Wrong #2 → "solve together" support mode: correct answer highlighted,
  *    anotherWay opens, ¼ credit, advance enabled.
  *  - Unqualified speech is recorded without correctness or mastery credit.
@@ -33,6 +34,9 @@
  */
 import {
   evaluateSceneAnswer,
+  deriveBandValues,
+  expandedSources,
+  expandedZones,
   interpretNumeric,
   type NumericInterpretation,
   type NumeralLocaleContext,
@@ -88,6 +92,8 @@ export interface ScoreInput {
 
 export type ResponseInterpretation =
   | NumericInterpretation
+  | { version: "gentle-attempt/v1"; status: "unscored"; reason: "tried" }
+  | { version: "gentle-attempt/v1"; status: "needs_clarification"; reason: "incomplete_response" }
   | {
       version: "speech-interpretation/v1";
       raw: string | null;
@@ -366,6 +372,89 @@ export function effectiveScaffolds(
   };
 }
 
+/** Only a response to the offered task is a try. A missing selection, partial
+ * ordering or an out-of-range zone is not evidence of an attempt. */
+function completeGentleResponse(step: Step, answer: RawAnswer): boolean {
+  const scene = step.scene;
+  const response = answer.sceneResponse;
+  if (scene && response) {
+    const rule = scene.answer;
+    switch (rule.kind) {
+      case "choice":
+        return response.value !== undefined && rule.options.some((option) => String(option) === String(response.value));
+      case "count":
+      case "range":
+        // Invalid or ambiguous numerals have already returned for clarification.
+        return response.value !== undefined;
+      case "placement": {
+        const sources = expandedSources(scene);
+        const zones = expandedZones(scene);
+        const placements = response.placements;
+        const required = sources.filter((source) => source.category !== "x").length;
+        return !!placements && required > 0 && placements.length === sources.length &&
+          placements.every((z) => Number.isInteger(z) && z >= -1 && z < zones.length) &&
+          placements.filter((z) => z >= 0).length >= required;
+      }
+      case "echo":
+        return !!response.echoed && response.echoed.length === rule.pattern.length &&
+          response.echoed.every((pad) => Number.isInteger(pad) && pad >= 0 && pad < (scene.pads?.length ?? 0));
+      case "sequence":
+        return rule.accept.some((order) => sameItems(order, response.sequence));
+      case "values": {
+        // Forge simulations are submitted as the raw board configuration. A
+        // client-supplied result alone cannot stand in for a submitted model.
+        const activity = scene.bandActivity;
+        const values = activity && deriveBandValues(activity, response.bandConfig);
+        return !!values && (activity?.kind !== "linkdiagram" || (values.count ?? 0) > 0);
+      }
+      case "assignments": {
+        const activity = scene.bandActivity;
+        const picks = response.assignments;
+        if (activity?.kind !== "converse" || !picks) return false;
+        return Object.keys(picks).length === activity.turns.length &&
+          activity.turns.every((turn) => turn.options.some((option) => option.id === picks[turn.id]));
+      }
+      default:
+        return false;
+    }
+  }
+  if (step.kind === "order" || step.kind === "pads" || (step.kind === "game" && answer.choiceIndex === undefined)) {
+    return sameItems(step.answer, answer.order);
+  }
+  const index = answer.choiceIndex;
+  return (step.kind === "mcq" || step.kind === "guided" || step.kind === "exit" || step.kind === "game") &&
+    typeof index === "number" && Number.isInteger(index) && !!step.choices?.[index] && correctChoiceIndexes(step.choices).length > 0;
+}
+
+function sameItems<T extends string | number>(expected: readonly T[] | undefined, actual: readonly T[] | undefined): boolean {
+  if (!expected?.length || actual?.length !== expected.length) return false;
+  const remaining = [...expected];
+  for (const item of actual) {
+    const i = remaining.indexOf(item);
+    if (i < 0) return false;
+    remaining.splice(i, 1);
+  }
+  return true;
+}
+
+function gentleAttempt(complete: boolean): ScoreOutcome {
+  return {
+    result: "accepted", advance: complete, masteryDelta: 0, starsDelta: 0,
+    revealHint: null, revealAnotherWay: null,
+    feedback: complete ? "Thanks for trying." : "Choose a response to continue.",
+    responseInterpretation: complete
+      ? { version: "gentle-attempt/v1", status: "unscored", reason: "tried" }
+      : { version: "gentle-attempt/v1", status: "needs_clarification", reason: "incomplete_response" },
+  };
+}
+
+/** Both answer servers persist these fields in the verdict they replay. */
+export function gentleAttemptValidity(interpretation: ResponseInterpretation | undefined) {
+  return interpretation?.version === "gentle-attempt/v1"
+    ? { validity: "unscored" as const, reasonCode: interpretation.reason, countsTowardMastery: false }
+    : {};
+}
+
 function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   const { shell, answer, priorAttempts, hintsUsed } = input;
   // The server's scaffold copy: the step's own lines, else its scene's.
@@ -378,7 +467,9 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   // the first fix, one hint). A wrong answer can be revised; a revision that
   // gets there is credited (half, like any helped answer).
   const constructed = answer.text ?? answer.transcript;
-  if (step.subjectCheck && typeof constructed === "string" && constructed.trim()) {
+  // A stored checker cannot turn participation into graded work. Preserve
+  // the normal movement and speech records in the branches below.
+  if (step.subjectCheck && isGradedStep(step, shell) && typeof constructed === "string" && constructed.trim()) {
     const checked = checkSubjectResponse(step.subjectCheck, constructed);
     const said = [checked.feedback.right, checked.feedback.fix].filter(Boolean).join(" ");
     const subjectCheck: SubjectCheckReceipt = {
@@ -407,6 +498,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       // Unreadable to the checker: a supportive retry, never a verdict.
       return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: checked.feedback.hint, revealAnotherWay: null, advance: false, feedback: said || pick(TRY_AGAIN, step.id), subjectCheck };
     }
+    if (shell.scoringMode === "gentle") return gentleAttempt(true);
     return {
       result: "incorrect",
       masteryDelta: 0,
@@ -515,10 +607,12 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   }
   const correct = isAnswerCorrect(step, answer, input.numeralLocale);
 
-  // Gentle tutors (Echo, Vigor, Harmony): a scene-scored speak submission
-  // always lands as accepted — half-weight mastery, a star, and never a
-  // correctness verdict in either direction (design §3 credit ladder:
-  // "submissions accepted, half-weight mastery, no wrong states, no timers").
+  // Keep the server's held key and correct-credit ladder. A valid miss closes
+  // the step as participation, including a retry from an older saved session.
+  if (!correct && shell.scoringMode === "gentle") return gentleAttempt(completeGentleResponse(step, answer));
+
+  // A correct gentle scene-scored speech submission keeps the existing
+  // half-weight credit and star, without a correctness label.
   // Movement no longer reaches this branch: a `move` step returned above as
   // participation with no mastery and no star (C7).
   if (shell.scoringMode === "gentle" && step.kind === "speak") {
@@ -529,9 +623,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       revealHint: null,
       revealAnotherWay: null,
       advance: true,
-      feedback: correct
-        ? (step.feedbackRight ?? pick(ENCOURAGE, step.id))
-        : "I heard a great try — let's say it together once more. 💗",
+      feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
     };
   }
 
@@ -725,6 +817,6 @@ export function scoreAnswer(input: ScoreInput): ScoreOutcome {
   return {
     ...outcome,
     scoringVersion: "response-validity/v1",
-    ...(numeric ? { responseInterpretation: numeric } : {}),
+    ...(numeric && outcome.responseInterpretation?.version !== "gentle-attempt/v1" ? { responseInterpretation: numeric } : {}),
   };
 }

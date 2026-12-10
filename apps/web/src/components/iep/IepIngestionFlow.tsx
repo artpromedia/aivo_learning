@@ -14,6 +14,9 @@
  * messages, surfaced in the existing toast + banner slots.
  */
 import * as React from "react";
+import { browserReviewStore, OfficialReviewOwner } from "./OfficialReviewOwner";
+import { usePendingOfficialReview } from "@/lib/onboarding/use-pending-official-review";
+import { finishOfficialReview, matchesOfficialReview, readyForOfficialEvidence } from "@/lib/onboarding/official-record-review";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -82,10 +85,16 @@ export function IepIngestionFlow({
 }) {
   const t = useTranslations("iep.ingestion");
   const errorText = useErrorText();
+  const submission = useTranslations("d1Routes.submission");
   const { toast } = useToast();
   const [phase, setPhase] = React.useState<Phase>("upload");
   const [ing, setIng] = React.useState<IepIngestion | null>(null);
   const [sourceText, setSourceText] = React.useState("");
+  const official = finalizeVia === "officialRecord";
+  const owner = React.useContext(OfficialReviewOwner);
+  const pending = usePendingOfficialReview(api, browserReviewStore, learnerId, official ? owner : null);
+  const actions = useTranslations("parent.journey.checklist.actions");
+  const common = useTranslations("common.states");
   const privateFamily = finalizeVia === "privateFamily";
   const [savedDraftId, setSavedDraftId] = React.useState<string | null>(null);
   const [shared, setShared] = React.useState(false);
@@ -95,12 +104,37 @@ export function IepIngestionFlow({
   // rendered inline on the upload phase so the honest state outlives a toast.
   const [issue, setIssue] = React.useState<UploadIssue | null>(null);
 
+  async function resume() {
+    setIssue(null);
+    setPhase("extracting");
+    const current = await pending.restore();
+    if (!current) {
+      setIssue({ kind: "error", serverMessage: common("errorBody") });
+      setPhase("upload");
+      return;
+    }
+    setIng(current);
+    setSourceText(current.sourceText);
+    setPhase("review");
+  }
+
   async function submit(source: api.IepUploadSource, fileName: string) {
     if (!source.file && !source.text?.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
     setIssue(null);
     setPhase("extracting");
     const r = await api.createIepIngestion(learnerId, fileName, source, { privateFamily });
     if (r.status === "success" && r.data?.ingestion) {
+      if (official && r.data.document?.scanStatus !== "clean") {
+        setIssue({ kind: "error", serverMessage: t("errors.save") });
+        setPhase("upload");
+        return;
+      }
+      if (official && !matchesOfficialReview(r.data.ingestion, learnerId)) {
+        setIssue({ kind: "error", serverMessage: null });
+        setPhase("upload");
+        return;
+      }
+      if (official) await pending.remember(r.data.ingestion.id);
       setIng(r.data.ingestion);
       setSourceText(r.data.ingestion.sourceText);
       setPhase("review");
@@ -116,15 +150,40 @@ export function IepIngestionFlow({
   }
 
   async function decide(itemId: string, decision: IepIngestionItem["decision"], editedText?: string) {
-    if (!ing) return;
+    if (!ing || busy) return;
+    setBusy(true);
     const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
-    if (r.status === "success" && r.data) setIng(r.data);
+    if (official && ["FORBIDDEN", "UNAUTHENTICATED", "NOT_FOUND"].includes(r.error?.code ?? "")) {
+      setDenied(true);
+      await pending.clear(ing.id);
+      setBusy(false);
+      return;
+    }
+    setBusy(false);
+    if (r.status === "success" && r.data && (!official || matchesOfficialReview(r.data, learnerId, ing.id))) setIng(r.data);
     else toast(errorText(r.error, t("errors.save")), { tone: "error" });
   }
 
   async function finish(schedule: ReviewedImportSchedule) {
-    if (!ing) return;
+    if (!ing || busy) return;
     setBusy(true);
+    if (official) {
+      const result = await finishOfficialReview(api, ing, learnerId);
+      if (result.kind === "recorded" || result.kind === "denied") await pending.clear(ing.id);
+      setBusy(false);
+      if (result.kind === "recorded") {
+        onFinalized?.(ing, result.evidence);
+        setPhase("done");
+      } else if (result.kind === "denied") {
+        setDenied(true);
+      } else {
+        if (result.kind === "changed") {
+          setIng(result.latest);
+        }
+        toast(result.kind === "changed" ? submission("refreshRequired") : t("errors.save"), { tone: "error" });
+      }
+      return;
+    }
     if (privateFamily) {
       const result = await importPrivateFamilyDraft(learnerId, ing.id);
       setBusy(false);
@@ -135,17 +194,10 @@ export function IepIngestionFlow({
       } else toast(errorText(result.error, t("errors.save")), { tone: "error" });
       return;
     }
-    const r =
-      finalizeVia === "officialRecord"
-        ? await api.finalizeIepIngestionOfficialRecord(ing.id)
-        : await api.finalizeIepIngestion(ing.id, schedule);
+    const r = await api.finalizeIepIngestion(ing.id, schedule);
     setBusy(false);
     if (r.status === "success") {
-      const evidence =
-        finalizeVia === "officialRecord" && r.data && "officialEvidence" in r.data
-          ? (r.data as { officialEvidence: IepOfficialEvidenceResult }).officialEvidence
-          : null;
-      if (onFinalized) onFinalized(ing, evidence);
+      if (onFinalized) onFinalized(ing, null);
       else setPhase("done");
       return;
     }
@@ -167,10 +219,15 @@ export function IepIngestionFlow({
 
   const body = (
     <>
+      {phase === "upload" && pending.available && (
+        <button type="button" className="rounded-md bg-action px-5 py-3 font-bold text-action-fg" onClick={() => void resume()}>
+          {actions("resume")} · {t("step.review")}
+        </button>
+      )}
       {phase === "upload" && <UploadPhase onSubmit={submit} issue={issue} />}
       {phase === "extracting" && <ExtractingPhase />}
       {phase === "review" && ing && (
-        <ReviewPhase key={ing.id} privateFamily={privateFamily} requireSchedule={finalizeVia === "draft"} ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
+        <ReviewPhase key={ing.id} official={official} privateFamily={privateFamily} requireSchedule={finalizeVia === "draft"} ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
       )}
       {phase === "done" && savedDraftId && (
         <section className="grid gap-3 rounded-lg border border-default bg-card p-6" aria-live="polite">
@@ -180,14 +237,14 @@ export function IepIngestionFlow({
           <Link href={backHref}>{t("back")}</Link>
         </section>
       )}
-      {phase === "done" && !privateFamily && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
+      {phase === "done" && !official && !privateFamily && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
     </>
   );
 
   if (variant === "embedded") {
     return (
       <div>
-        {phase !== "done" && (
+        {phase !== "done" && !official && (
           <div className="mb-4 flex justify-end">
             <Steps idx={stepIdx} labels={[t("step.upload"), t("step.review"), t("step.created")]} />
           </div>
@@ -345,12 +402,12 @@ function ExtractingPhase() {
 // can compose this exact review step over an ingestion loaded by id —
 // same per-item decision + finalize semantics, no fork.
 export function ReviewPhase({
-  ing, sourceText, busy, onDecide, onFinish, requireSchedule = false, privateFamily = false,
+  ing, sourceText, busy, onDecide, onFinish, requireSchedule = false, privateFamily = false, official = false,
 }: {
   ing: IepIngestion; sourceText: string; busy: boolean;
   onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => void;
   onFinish: (schedule: ReviewedImportSchedule) => void;
-  requireSchedule?: boolean; privateFamily?: boolean;
+  requireSchedule?: boolean; privateFamily?: boolean; official?: boolean;
 }) {
   const t = useTranslations("iep.ingestion");
   const [reviewDate, setReviewDate] = React.useState(() => suggestedReviewDate(sourceText));
@@ -362,7 +419,8 @@ export function ReviewPhase({
   const scheduleReady = !requireSchedule || (reviewedDate(reviewDate) !== null && unresolved.every(({ id }) =>
     Number.isInteger(weeklyMinutes[id]) && weeklyMinutes[id] > 0 && weeklyMinutes[id] <= 10_080,
   ));
-  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0 && scheduleReady;
+  const record = useTranslations("onboarding.officialRecord");
+  const canFinish = official ? readyForOfficialEvidence(ing, ing.learnerId) : ing.counts.accepted > 0 && ing.counts.pending === 0 && scheduleReady;
   // Station 3 pin 4 allows EXACTLY one disabled control in the journey — this
   // Finalize — and only "with the reason in text beside it". Without the
   // sentence below it is just a dead button, which is the pattern the whole
@@ -404,7 +462,7 @@ export function ReviewPhase({
           <button type="button" onClick={() => onFinish({ reviewDate, weeklyMinutes })} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
             aria-describedby={blockedReason ? "iep-finish-reason" : undefined}
             className={cn("inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-action text-action-fg " : "cursor-not-allowed bg-default text-muted-faint")}>
-            {t(privateFamily ? "review.savePrivate" : "review.create")} <ArrowRight className="size-4" aria-hidden />
+            {official ? record("title") : t(privateFamily ? "review.savePrivate" : "review.create")} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
       </div>

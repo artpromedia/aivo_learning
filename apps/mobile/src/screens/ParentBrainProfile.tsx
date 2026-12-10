@@ -204,7 +204,8 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
 
   // Device-queued corrections (durable outbox) for THIS learner. The armed
   // foreground auto-flush is what makes the "will sync" promise true.
-  const [queuedRows, setQueuedRows] = React.useState<QueuedBrainCorrection[]>([]);
+  const [allQueuedRows, setQueuedRows] = React.useState<QueuedBrainCorrection[]>([]);
+  const queuedRows = allQueuedRows.filter((row) => row.learnerId === learnerId);
   const [rejectedRows, setRejectedRows] = React.useState<BrainCorrectionDeadLetter[]>([]);
   const refreshQueued = React.useCallback(() => {
     if (!learnerId) return;
@@ -229,7 +230,11 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   // Correction sheet state (bottom-sheet Modal, same pattern as the app's
   // other sheets). A submission is a review request — see the invariant above.
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const [sheetField, setSheetField] = React.useState<FieldRowModel | null>(null);
+  const [sheetField, setSheetField] = React.useState<(FieldRowModel & {
+    learnerId: string;
+    brainProfileId: string;
+    profileRevision: number;
+  }) | null>(null);
   const [corrected, setCorrected] = React.useState("");
   const [note, setNote] = React.useState("");
   const [saving, setSaving] = React.useState(false);
@@ -263,21 +268,26 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
     return id ? (decisions.find((d) => d.id === id) ?? null) : null;
   };
 
-  const correctionRows = corrections.data?.corrections ?? [];
+  const correctionRead = corrections.data?.learnerId === learnerId ? corrections.data : null;
+  const correctionAnchor = correctionRead?.profile;
+  const correctionRows = correctionRead?.corrections ?? [];
   const pendingCorrections = correctionsUnderReview(correctionRows);
   // The write path is offered only when the corrections read was actually served.
-  const correctionsServed = corrections.status === "success" && corrections.data !== null;
-  const approvedAt = corrections.data?.approval?.approvedAt ?? "";
-  const stateRevision = corrections.data?.profile?.revision ?? cloneState.data?.version;
+  const correctionsServed = corrections.status === "success" && !!correctionAnchor?.brainProfileId &&
+    Number.isInteger(correctionAnchor.revision) && correctionAnchor.revision > 0;
+  const approvedAt = correctionRead?.approval?.approvedAt ?? "";
+  const stateRevision = correctionRead
+    ? corrections.data?.profile?.revision ?? cloneState.data?.version
+    : cloneState.data?.version;
 
   const stateLine = stateLineSegments(
     {
       status: cloneStatus,
       revision: stateRevision,
-      approval: corrections.data?.approval
+      approval: correctionRead?.approval
         ? {
-            approvedByYou: corrections.data.approval.approvedByYou,
-            approvedAt: corrections.data.approval.approvedAt,
+            approvedByYou: correctionRead.approval.approvedByYou,
+            approvedAt: correctionRead.approval.approvedAt,
           }
         : null,
       correctionsUnderReview: pendingCorrections.length,
@@ -317,8 +327,17 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
     value: fieldValue(path),
   });
 
+  const currentSheet = correctionsServed && !!sheetField && sheetField.learnerId === learnerId &&
+    sheetField.brainProfileId === correctionAnchor?.brainProfileId &&
+    sheetField.profileRevision === correctionAnchor?.revision;
   const openSheetFor = (row: FieldRowModel) => {
-    setSheetField(row);
+    if (!correctionsServed || !correctionAnchor) return;
+    setSheetField({
+      ...row,
+      learnerId,
+      brainProfileId: correctionAnchor.brainProfileId,
+      profileRevision: correctionAnchor.revision,
+    });
     setCorrected("");
     setNote("");
     setProblem(null);
@@ -329,7 +348,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   };
 
   const sendCorrection = async () => {
-    if (!sheetField || saving) return;
+    if (!currentSheet || !sheetField || saving) return;
     const value = corrected.trim();
     if (!value) {
       setProblem("required");
@@ -337,12 +356,15 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
     }
     setSaving(true);
     setProblem(null);
-    const res = await submitBrainProfileCorrection(learnerId, {
+    const draft = {
+      brainProfileId: sheetField.brainProfileId,
+      profileRevision: sheetField.profileRevision,
       fieldPath: sheetField.path,
       correctedValue: value,
       originalValue: sheetField.value,
       ...(note.trim() ? { note: note.trim() } : {}),
-    });
+    };
+    const res = await submitBrainProfileCorrection(learnerId, { ...draft });
     const outcome = classifyCorrectionSubmit(res);
     setSaving(false);
     if (outcome.kind === "recorded") {
@@ -354,13 +376,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
     if (outcome.kind === "offline") {
       // The write never reached the server: queue durably and show the entry
       // as device-pending ("will sync") — the armed auto-flush replays it.
-      await brainCorrectionOutbox.enqueue({
-        learnerId,
-        fieldPath: sheetField.path,
-        correctedValue: value,
-        originalValue: sheetField.value,
-        ...(note.trim() ? { note: note.trim() } : {}),
-      });
+      await brainCorrectionOutbox.enqueue({ learnerId, ...draft });
       setSheetOpen(false);
       refreshQueued();
       return;
@@ -449,8 +465,9 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
           key={`${d.learnerId}-${d.fieldPath}-${d.queuedAt}-${i}`}
           learnerName={name}
           date={new Date(d.queuedAt).toLocaleDateString()}
-          onKeep={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
-          onDiscard={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
+          failureMessage={d.error === "reauthorization_failed" ? undefined : t("correction.error")}
+          onKeep={() => setRejectedRows((rows) => rows.filter((row) => row !== d))}
+          onDiscard={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId, d.queuedAt).then(refreshQueued).catch(() => {})}
         />
       ))}
 
@@ -580,7 +597,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       {/* Correction sheet — a REVIEW REQUEST, never an edit. */}
-      <Modal visible={sheetOpen} transparent animationType="slide" onRequestClose={closeSheet}>
+      <Modal visible={sheetOpen && currentSheet} transparent animationType="slide" onRequestClose={closeSheet}>
         <View style={st.backdrop}>
           <View style={st.sheet}>
             {sheetField ? (

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { Platform, View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
@@ -8,23 +8,9 @@ import { useResult } from "@mobile/shared";
 import { GradientButton } from "@mobile/components/ui";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import { stationStateFromProjection } from "@/lib/onboarding/official-record-station";
+import { OfficialRecordPanel } from "./OfficialRecordPanel";
 
-/**
- * Official-record onboarding station (web /onboarding/official-record parity,
- * canonical stage id `official_record`) — the HONEST mobile variant.
- *
- * No native IEP upload surface exists in this app, so the station never
- * fakes one: it renders the server-truth status from the canonical
- * onboarding projection (record on file with its reviewed-evidence count /
- * an upload awaiting claim review / nothing provided) and directs the
- * guardian to the web app to upload and review — never a dead button.
- *
- * Product rules stated on screen, enforced server-side:
- *   - the official record (IEP/504) is OPTIONAL and skipping carries no
- *     penalty — continue and skip are the same system minimum;
- *   - an uploaded document NEVER changes placement automatically: a guardian
- *     reviews every extracted claim before anything becomes evidence.
- */
+/** Optional IEP/504 review between the contributor and Discovery steps. */
 export function OfficialRecordStep({
   learnerId,
   who,
@@ -36,6 +22,7 @@ export function OfficialRecordStep({
 }) {
   const t = useTranslations("mobile.pages.onboarding.officialRecord");
 
+  const [recordedFor, setRecordedFor] = React.useState<string | null>(null);
   const projection = useResult(() => getAdaptiveOnboardingProjection(learnerId), [learnerId]);
   const state =
     projection.status === "success" ? stationStateFromProjection(projection.data) : null;
@@ -58,7 +45,7 @@ export function OfficialRecordStep({
       </View>
 
       {/* Server-truth status from the canonical projection. */}
-      {projection.status === "loading" ? (
+      {recordedFor === learnerId ? null : projection.status === "loading" ? (
         <View style={s.statusRow} accessibilityLiveRegion="polite">
           <ActivityIndicator color={C.primary} />
           <Text style={s.statusMuted}>{t("checking")}</Text>
@@ -86,8 +73,14 @@ export function OfficialRecordStep({
         </View>
       )}
 
-      {/* Honest hand-off: upload + claim review live on the web app. */}
-      <Text style={s.webHint}>{t("webHint")}</Text>
+      {Platform.OS === "web" ? (
+        <Text style={s.webHint}>{t("webHint")}</Text>
+      ) : (
+        <OfficialRecordPanel key={learnerId} learnerId={learnerId} onRecorded={() => {
+          setRecordedFor(learnerId);
+          projection.reload();
+        }} />
+      )}
 
       <View style={{ marginTop: 16 }}>
         <GradientButton label={t("continue")} onPress={onContinue} />

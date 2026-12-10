@@ -66,6 +66,8 @@ export interface BrainCorrectionsRead {
 }
 
 export interface SubmitCorrectionInput {
+  brainProfileId?: string;
+  profileRevision?: number;
   fieldPath: string;
   correctedValue: string;
   /** The value the parent saw, so review keeps the before→after pair. */
@@ -129,38 +131,40 @@ export function getBrainProfileCorrections(learnerId: ID): Promise<Result<BrainC
  * "under_review"). The governed profile is untouched — the server appends to
  * brain_profile_parent_corrections and writes nothing else.
  */
-export function submitBrainProfileCorrection(
+export async function submitBrainProfileCorrection(
   learnerId: ID,
   input: SubmitCorrectionInput,
 ): Promise<Result<BrainProfileCorrection>> {
-  return viaServiceWrite<{ correction?: unknown }, BrainProfileCorrection>(
+  const result = await viaServiceWrite<{ correction?: unknown }, BrainProfileCorrection | null>(
     SVC,
     `/api/family/learners/${encodeURIComponent(learnerId)}/brain/corrections`,
     {
       method: "POST",
       body: {
+        brainProfileId: input.brainProfileId,
+        profileRevision: input.profileRevision,
         fieldPath: input.fieldPath,
         correctedValue: input.correctedValue,
         ...(input.originalValue ? { originalValue: input.originalValue } : {}),
         ...(input.note ? { note: input.note } : {}),
       },
     },
-    (w) =>
-      adaptCorrection(w?.correction) ?? {
-        id: "",
-        learnerId: String(learnerId),
-        fieldPath: input.fieldPath,
-        originalValue: input.originalValue ?? null,
-        correctedValue: input.correctedValue,
-        note: input.note ?? null,
-        status: "under_review",
-        profileRevision: 0,
-        submittedByYou: true,
-        createdAt: "",
-      },
-    // A write must never fabricate success: the fixture path fails honestly.
-    () => unavailable<BrainProfileCorrection>(),
+    (w) => adaptCorrection(w?.correction),
+    () => unavailable<BrainProfileCorrection | null>(),
   );
+  if (result.status !== "success") return { status: result.status, error: result.error };
+  const row = result.data;
+  if (
+    !row?.id.trim() || row.learnerId !== String(learnerId) || row.fieldPath !== input.fieldPath ||
+    !Number.isInteger(row.profileRevision) || row.profileRevision < 1 ||
+    (input.profileRevision !== undefined && row.profileRevision !== input.profileRevision)
+  ) {
+    return {
+      status: "error",
+      error: { code: "SVC_PARSE", message: "The correction receipt could not be verified.", ref: "AIVO-SVC-PARSE" },
+    };
+  }
+  return { status: "success", data: row };
 }
 
 /** Corrections still waiting on review — the "N correction(s) under review" count. */

@@ -19,6 +19,7 @@ export type InviteReason =
   | "offline"
   | "server_error"
   | "verification_required"
+  | "sign_in_required"
   | "wrong_account"
   | "seat_limit";
 
@@ -41,6 +42,8 @@ const CODE_REASON: Record<string, InviteReason> = {
  * collaboration flow rather than a terminal state.
  */
 export function inviteReasonFromPreview(status: number, code?: string | null): InviteReason {
+  // The invitation is still pending. The current sign-in method cannot accept it.
+  if (status === 403 && code === "verified_invitation_required") return "sign_in_required";
   if (code && CODE_REASON[code]) return CODE_REASON[code];
   if (status === 404 && code === "NOT_IDENTITY_INVITE") return "collaboration";
   if (status === 404) return "unknown";

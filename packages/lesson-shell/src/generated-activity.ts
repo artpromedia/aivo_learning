@@ -4,9 +4,9 @@
  * Four pure pieces, shared by the generator, the serving gates and the
  * cache-read path so the three can never disagree:
  *
- *   1. ACTIVITY_CARRIER_CAPABILITIES: which step kinds BOTH learner clients
- *      render today, what each needs on the step, and which response modes
- *      reach it. A generated lesson may only use these carriers.
+ *   1. ACTIVITY_CARRIER_CAPABILITIES: the original shared v1 renderer
+ *      capabilities. capabilityFor adds negotiated response modes without
+ *      changing existing lessons or adding a carrier.
  *   2. ACTIVITY_TEMPLATES: the versioned templates. Each names its carrier,
  *      the evidence it collects, the bands it is written for, whether the
  *      server scores it, and its objective-preserving alternate.
@@ -178,7 +178,7 @@ export const ACTIVITY_TEMPLATES: readonly ActivityTemplate[] = [
     keyedCriterion: "Places every item in the group it belongs to.",
   },
   {
-    id: "put-in-order", version: 1, title: "Put in order", bands: ALL_BANDS, roles: ["practice", "independent_check"],
+    id: "put-in-order", version: 1, title: "Put in order", bands: ALL_BANDS, roles: ["guided", "practice", "independent_check"],
     evidenceType: "sequence", demand: "manipulation", carrier: "order", scoring: "keyed", equivalent: "choose_per_item", partKinds: ["placement"],
     keyedCriterion: "Places every item in the keyed order.",
   },
@@ -272,6 +272,8 @@ export interface ActivitySlot {
 }
 
 export interface LessonActivityPlan {
+  /** Both renderers implement scanned, non-pointer equivalents. Absent on original v1 plans. */
+  accessibleActions?: true;
   version: typeof GENERATED_ACTIVITY_PLAN_VERSION;
   contractVersion: typeof GENERATED_ACTIVITY_CONTRACT_VERSION;
   band: ActivityBand;
@@ -304,6 +306,8 @@ export interface LessonActivityPlan {
 }
 
 export interface LessonActivityPlanInput {
+  /** Explicitly negotiated at preparation, never inferred from a learner's access needs. */
+  accessibleActions?: boolean;
   tutorSlug: string;
   gradeTarget: string;
   deliveryLevel: string;
@@ -409,6 +413,24 @@ export function inferObjectiveEvidence(objectiveTexts: readonly (string | null |
   return OBJECTIVE_EVIDENCE_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([evidence]) => evidence);
 }
 
+/** A reference to ordering in a citation, explanation or prohibition does not
+ * make sequencing the learner's task. Accept a direct instruction or a
+ * learner capability statement. Unrecognized wording keeps the guided task. */
+function asksLearnerToOrder(objective: string): boolean {
+  const task = objective.trim().replace(/\s+/g, " ")
+    .replace(/^(?:i|we|(?:the )?(?:learners?|students?)) (?:can|will(?: be able to)?) /i, "");
+  const action = /^(sequence|put|place|arrange|order) (?:the |these )?(?:steps|events|stages)\b(.*)$/i.exec(task);
+  if (!action) return false;
+  const tail = action[2]!.replace(/[.!]$/, "").trim();
+  const direction = /(?:^| )(?:in sequence|in (?:the )?(?:(?:correct|right|chronological) )?order|from first to last|chronologically)$/i.exec(tail);
+  if (!direction && action[1]!.toLowerCase() !== "sequence") return false;
+  const context = (direction ? tail.slice(0, direction.index) : tail).trim();
+  // The ordering direction must apply to those steps, events or stages.
+  // Do not let a second clause or object supply it.
+  return !context || (/^(?:of|for|in) [\p{L}\p{N}'’ -]+$/iu.test(context) &&
+    !/\b(?:and|but|or|then|not|instead|rather|without)\b/i.test(context));
+}
+
 function templateForEvidence(evidence: ActivityEvidenceType): ActivityTemplate {
   return latest(evidence === "reflect" ? "look-back" : EVIDENCE_TEMPLATE[evidence]);
 }
@@ -426,12 +448,25 @@ function clampInt(value: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, Math.trunc(value)));
 }
 
+/** Preserve original v1 bindings on cache reads and on older renderers.
+ * The scanned controls submit the same ordering, placements or unscored
+ * description. They never grant a new method of earning credit. */
+function capabilityFor(carrier: ActivityCarrier, accessibleActions?: boolean): ActivityCarrierCapability {
+  const original = ACTIVITY_CARRIER_CAPABILITIES[carrier];
+  if (accessibleActions !== true || original.scanReachable) return original;
+  if (carrier === "order" || carrier === "manipulate") {
+    return { ...original, modes: CHOICE_MODES, scanReachable: true };
+  }
+  if (carrier === "ink" || carrier === "speak") {
+    const modes = new Set<LearnerWorkResponseMode>([...original.modes, "type", "aac", "switch", "partner", "look"]);
+    return { ...original, modes: [...modes], keyboardOperable: true, scanReachable: true };
+  }
+  return original;
+}
+
 /** Whether a carrier's work surface is there for this access class and tutor. */
-export function carrierAvailable(carrier: ActivityCarrier, accessClass: ActivityAccessClass, tutorSlug: string): ActivityAlternateReason | null {
-  const capability = ACTIVITY_CARRIER_CAPABILITIES[carrier];
-  // Switch, AAC, eye-gaze and partner-assisted access reach scan targets
-  // only. A canvas, a placement stage, an order list and a microphone are
-  // not a work surface for that learner.
+export function carrierAvailable(carrier: ActivityCarrier, accessClass: ActivityAccessClass, tutorSlug: string, accessibleActions?: boolean): ActivityAlternateReason | null {
+  const capability = capabilityFor(carrier, accessibleActions);
   if (accessClass === "aac_first" && !capability.scanReachable) return "access_surface_unavailable";
   if (capability.requires === "scene" && !(SCENE_TUTORS as readonly string[]).includes(tutorSlug)) return "carrier_unavailable";
   return null;
@@ -497,7 +532,7 @@ export function planLessonActivities(input: LessonActivityPlanInput): LessonActi
 
   const chooseAnswer = latest("choose-answer");
   const slotFor = (template: ActivityTemplate, forced?: ActivitySlot["alternateOf"]): Pick<ActivitySlot, "kind" | "template" | "alternateOf"> => {
-    const unavailable = carrierAvailable(template.carrier, input.accessClass, input.tutorSlug);
+    const unavailable = carrierAvailable(template.carrier, input.accessClass, input.tutorSlug, input.accessibleActions);
     if (unavailable) return { kind: chooseAnswer.carrier, template: refOf(chooseAnswer), alternateOf: { template: refOf(template), reason: unavailable } };
     return { kind: template.carrier, template: refOf(template), ...(forced ? { alternateOf: forced } : {}) };
   };
@@ -531,7 +566,23 @@ export function planLessonActivities(input: LessonActivityPlanInput): LessonActi
     { id: "s8", stage: "reflect", role: "reflection", ...slotFor(latest("look-back")) },
   ];
 
+  // Count the actual final carriers, including fallback selection tasks.
+  // A worked sequence is appropriate only when the governing objective
+  // explicitly asks for ordered steps. Do not convert a prediction, a
+  // citation, a guided example for another construct, or a keyed check.
+  const objective = input.objectiveTexts.find((value) => value?.trim());
+  const guidedOrder = input.accessibleActions === true && selectionSlotCount({ slots }) > 2 &&
+    !!objective && asksLearnerToOrder(objective);
+  if (guidedOrder) {
+    slots[3] = { id: "s4", stage: "guided", role: "guided", ...slotFor(latest("put-in-order")) };
+  }
+  const accessibleActions = input.accessibleActions === true &&
+    (guidedOrder || (input.accessClass === "aac_first" &&
+      slots.some(slot => slot.kind === "order" || slot.kind === "manipulate" || slot.kind === "speak" || slot.kind === "ink" ||
+        slot.alternateOf?.reason === "carrier_unavailable")));
+
   return {
+    ...(accessibleActions ? { accessibleActions: true as const } : {}),
     version: GENERATED_ACTIVITY_PLAN_VERSION,
     contractVersion: GENERATED_ACTIVITY_CONTRACT_VERSION,
     band,
@@ -557,6 +608,11 @@ export function planLessonActivities(input: LessonActivityPlanInput): LessonActi
     seed,
     slots,
   };
+}
+
+/** Count the realized response forms, not just distinct demands or requested evidence. */
+function selectionSlotCount(plan: Pick<LessonActivityPlan, "slots">): number {
+  return plan.slots.filter(slot => getActivityTemplate(slot.template)?.demand === "selection").length;
 }
 
 /** The response forms a plan's steps actually ask of the learner (an access alternate counts as what it is: a selection). */
@@ -701,7 +757,10 @@ function maxPartsFor(template: ActivityTemplate, step: Raw, content: ActivityCon
 export function deriveStepActivity(step: Raw, slot: ActivitySlot, content: ActivityContent, plan: LessonActivityPlan): StepActivity | null {
   const template = getActivityTemplate(slot.template);
   if (!template || !slot.role) return null;
-  const capability = ACTIVITY_CARRIER_CAPABILITIES[template.carrier];
+  const capability = capabilityFor(template.carrier, plan.accessibleActions);
+  const equivalents = plan.accessibleActions && (template.equivalent === "describe" || template.equivalent === "complete_frame")
+    ? [...new Set<LearnerWorkResponseMode>([...EQUIVALENT_MODES[template.equivalent], "switch", "look"])]
+    : EQUIVALENT_MODES[template.equivalent];
   const id = text(step.id);
   const hints = hintsOf(step);
   const alternate = slot.alternateOf ? getActivityTemplate(slot.alternateOf.template) : null;
@@ -743,8 +802,8 @@ export function deriveStepActivity(step: Raw, slot: ActivitySlot, content: Activ
     starter: { contractVersion: LEARNER_WORK_CONTRACT_VERSION, parts: starterFor(template, step, content) },
     accessibleEquivalent: {
       form: template.equivalent,
-      modes: [...EQUIVALENT_MODES[template.equivalent]],
-      preferredMode: mode && !capability.modes.includes(mode) && EQUIVALENT_MODES[template.equivalent].includes(mode) ? mode : null,
+      modes: [...equivalents],
+      preferredMode: mode && !capability.modes.includes(mode) && equivalents.includes(mode) ? mode : null,
       prompt: template.id === "draw-to-show" ? (content.describeInstead ?? null) : null,
     },
     responseBinding: {
@@ -779,6 +838,20 @@ export function isRealizedLesson(raw: unknown): boolean {
   return raw.steps.some((step) => isRecord(step) && isRecord(step.activity) && step.activity.contractVersion === GENERATED_ACTIVITY_CONTRACT_VERSION);
 }
 
+/** Practice and transfer must point to one keyed check, including on cache reads. */
+function independentCheckProblem(plan: LessonActivityPlan): string | null {
+  const checks = plan.slots.filter((slot) => slot.role === "independent_check");
+  const check = checks[0];
+  const template = getActivityTemplate(check?.template);
+  if (
+    checks.length !== 1 || !check || typeof plan.checkSlotId !== "string" || !plan.checkSlotId.trim() ||
+    check.id !== plan.checkSlotId || plan.slots.filter((slot) => slot.id === check.id).length !== 1 ||
+    check.stage !== "show" || template?.scoring !== "keyed" || !template.roles.includes("independent_check") ||
+    check.kind !== template.carrier
+  ) return "checkSlotId must name the only keyed independent check in the show stage";
+  return null;
+}
+
 /**
  * Compile a model's lesson into carrier steps. On each activity slot the
  * model writes `"activity": {"template": "<id>@<version>", ...content}`; the
@@ -787,6 +860,8 @@ export function isRealizedLesson(raw: unknown): boolean {
  * missing or malformed is a problem, and the lesson is not realized.
  */
 export function realizeGeneratedLesson(raw: unknown, plan: LessonActivityPlan, ctx: ActivityRealizeContext): RealizedLesson {
+  const problem = independentCheckProblem(plan);
+  if (problem) return { lesson: null, problems: [problem] };
   const problems: string[] = [];
   if (!isRecord(raw) || !Array.isArray(raw.steps)) return { lesson: null, problems: ["lesson has no steps array"] };
   const rawSteps = raw.steps as unknown[];
@@ -1163,6 +1238,14 @@ function templateProblems(step: Step, slot: ActivitySlot, template: ActivityTemp
       const answer = step.answer ?? [];
       if (items.length < 3 || items.length > plan.limits.maxOrderItems) at(`${items.length} items to order; 3 to ${plan.limits.maxOrderItems} are allowed`);
       if (!distinct(items.map((i) => i.t))) at("order items repeat or are empty");
+      if (slot.role === "guided") {
+        if (!plan.accessibleActions || slot.stage !== "guided" || slot.id !== "s4" || slot.alternateOf) at("unplanned guided ordering");
+        if (step.hints.length < 2 || !distinct(step.hints) || !step.anotherWay?.trim()) at("guided ordering needs two distinct hints and anotherWay");
+        if (choices.length || answer.length !== items.length || new Set(answer).size !== items.length ||
+            answer.some(index => !Number.isInteger(index) || index < 0 || index >= items.length)) {
+          at("guided ordering needs one complete answer permutation and no choices");
+        }
+      }
       if (answer.length === items.length && answer.every((v, i) => v === i)) at("the items are listed in the answer order (nothing to order)");
       break;
     }
@@ -1224,6 +1307,8 @@ function templateProblems(step: Step, slot: ActivitySlot, template: ActivityTemp
  * plan's templates, realized exactly as this build derives them.
  */
 export function checkGeneratedActivities(lesson: Pick<Lesson, "steps" | "title" | "byEnd">, plan: LessonActivityPlan, ctx: ActivityRealizeContext): string[] {
+  const problem = independentCheckProblem(plan);
+  if (problem) return [problem];
   const problems: string[] = [];
   // A stored step of a template whose projection came later, stored with no
   // studio task, is read as it was stored: it derives no task and leads no
@@ -1266,7 +1351,7 @@ export function checkGeneratedActivities(lesson: Pick<Lesson, "steps" | "title" 
       at(`template "${activityTemplateTag(stored.template)}" is not the planned "${activityTemplateTag(refOf(template))}"`);
       return;
     }
-    const unavailable = carrierAvailable(template.carrier, plan.accessClass, ctx.tutorSlug);
+    const unavailable = carrierAvailable(template.carrier, plan.accessClass, ctx.tutorSlug, plan.accessibleActions);
     if (unavailable) at(`carrier "${template.carrier}" has no work surface for this access class (${unavailable})`);
     if (!template.bands.includes(plan.band)) at(`template "${template.id}" is not written for the ${plan.band} band`);
 

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { test as playwrightTest } from "@playwright/test";
-import { aliasFailure, fixtureManifest } from "./fixture-manifest.ts";
+import { aliasFailure, fixtureManifest, type FixtureManifestEntry } from "./fixture-manifest.ts";
 
 export type InvitationKind = "identity" | "collaboration";
 export type InvitationAlias =
@@ -423,7 +423,7 @@ export async function leaseInvitation(
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const secretFile = path.join(directory, `${alias.replaceAll(".", "-")}-${Date.now()}-${process.pid}.env`);
   const manifestFile = path.join(directory, `${alias.replaceAll(".", "-")}-${Date.now()}-${process.pid}.json`);
-  const controllerEnv = { ...process.env, E2E_BASE_URL: base };
+  const controllerEnv: NodeJS.ProcessEnv = { ...process.env, E2E_BASE_URL: base };
   const report = async (name: string, body: string) => {
     if (body.trim()) await opts.diagnostics?.(name, body);
   };
@@ -465,7 +465,10 @@ export async function leaseInvitation(
   };
   // The bounded lease wait is extra time this test may spend before its journey.
   extendCurrentTestTimeout(leaseWaitSeconds * 1000);
-  let leasedManifest: { lease?: { expiresAt?: string }; entries?: Array<{ alias: string; resolvedIds?: Record<string, string> }> } = {};
+  let leasedManifest: {
+    lease?: { expiresAt?: string; namespace?: string; platform?: string };
+    entries?: FixtureManifestEntry[];
+  } = {};
   try {
     try {
       let renewLog = "";
@@ -527,6 +530,23 @@ export async function leaseInvitation(
   const expiresAt = leasedManifest.lease?.expiresAt ?? String(entry?.expectedState?.expiresAt ?? "");
   try {
     validateInvitationExpiry(expiresAt);
+    // The UI signs in as the converged recipient. Renew rotates the token
+    // and invitation ID, never the learner or account. Refuse a mixed lease
+    // before the browser or Clerk API sees it, then release our own lane.
+    const original = entry?.resolvedIds;
+    const renewed = leasedEntry?.resolvedIds;
+    if (kind === "collaboration" && (controllerEnv.E2E_STAGING_COLLAB_CLERK_TEST === "1" ||
+        original?.recipientClerkTestAddress === "true" || renewed?.recipientClerkTestAddress === "true")) {
+      const stable = ["recipientEmail", "recipientUserId", "learnerId", "recipientTenantDoor"];
+      if (entry?.verification.status !== "verified" || leasedEntry?.verification?.status !== "verified" ||
+          original?.recipientClerkTestAddress !== "true" || renewed?.recipientClerkTestAddress !== "true" ||
+          !["dual", "clerk"].includes(renewed.recipientTenantDoor) ||
+          stable.some((key) => !original[key] || original[key] !== renewed[key]) ||
+          leasedManifest.lease?.namespace !== namespace || leasedManifest.lease.platform !== "web" ||
+          !token || leasedEntry.fingerprints?.[envName] !== `sha256:${tokenFingerprint(token).slice(0, 12)}`) {
+        throw new Error("collab-lease-mismatch: the renewed invitation does not match the verified web fixture");
+      }
+    }
   } catch (err) {
     return releaseAfterFailedSetup(err);
   }

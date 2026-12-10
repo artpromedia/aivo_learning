@@ -12,13 +12,14 @@ import {
 } from "./contract";
 import { CompactEmptyState, ForwardArrow, PartialDataState } from "./HomeBits";
 import type { RoleTaskCoverage } from "@aivo/role-tasks";
+import { exactInboxCount } from "./inbox-count";
 import type { SourceState } from "./contract";
 
 export function PriorityInbox({
   role,
   tasks,
   promotedTaskId,
-  allTasksHref,
+  allTasksLink,
   degraded,
   sourceStatus,
   coverage,
@@ -27,7 +28,7 @@ export function PriorityInbox({
   role: string;
   tasks: HomeTask[];
   promotedTaskId?: string;
-  allTasksHref?: string;
+  allTasksLink?: { href: string; label: string };
   /**
    * Set when one or more task-source reads FAILED: the inbox must never
    * claim "nothing needs your attention" over unknown state (doc 13). Renders
@@ -39,20 +40,27 @@ export function PriorityInbox({
   className?: string;
 }) {
   const t = useTranslations("home.common");
+  const freshness = useTranslations("home.freshness");
   const [expanded, setExpanded] = React.useState(false);
   const [filter, setFilter] = React.useState("");
   const [page, setPage] = React.useState(0);
   const previewTasks = tasks.filter((task) => task.id !== promotedTaskId);
   const { visible } = aboveFoldTasks(previewTasks);
   const kinds = Array.from(new Set(tasks.map((task) => task.taskKind).filter(Boolean))) as string[];
-  const filteredTasks = filter ? tasks.filter((task) => task.taskKind === filter) : tasks;
+  const activeFilter = expanded ? filter : "";
+  const filteredTasks = activeFilter ? tasks.filter((task) => task.taskKind === activeFilter) : tasks;
+  const unreadable = sourceStatus === "failed" || sourceStatus === "denied";
+  const exact = !degraded && !unreadable && sourceStatus !== "pending"
+    ? exactInboxCount(filteredTasks, coverage, activeFilter) : undefined;
   const pageCount = Math.max(1, Math.ceil(filteredTasks.length / 10));
   const pageTasks = filteredTasks.slice(page * 10, page * 10 + 10);
   const totalCount = tasks.length;
+  const confirmedEmpty = totalCount === 0 && !degraded && !unreadable && sourceStatus !== "pending" &&
+    (coverage === undefined || exact === 0);
 
   React.useEffect(() => {
     if (totalCount === 0) {
-      trackHomeEvent({ event: "home.inbox.emptyShown", role, consolidated: true });
+      if (confirmedEmpty) trackHomeEvent({ event: "home.inbox.emptyShown", role, consolidated: true });
     } else {
       trackHomeEvent({
         event: "home.inbox.shown",
@@ -63,7 +71,7 @@ export function PriorityInbox({
     }
     // Fire on first paint of a given inbox composition only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, totalCount]);
+  }, [role, totalCount, confirmedEmpty]);
 
   return (
     <section
@@ -85,26 +93,25 @@ export function PriorityInbox({
             {!expanded && <ForwardArrow />}
           </button>
         )}
-        {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-ink">View all</Link>}
+        {allTasksLink && <Link href={allTasksLink.href} className="text-xs font-bold text-ink">{allTasksLink.label}</Link>}
       </div>
-      {totalCount > 0 && (
+      {(totalCount > 0 || (exact !== undefined && exact > 0)) && (
         <p className="mb-2 px-1 text-xs text-muted">
-          {(() => {
-            const relevant = filter ? coverage?.filter((item) => item.kind === filter) ?? [] : coverage ?? [];
-            const exact = relevant.length > 0 && relevant.every((item) => item.complete && item.totalCount != null);
-            const count = exact ? relevant.reduce((sum, item) => sum + (item.totalCount ?? 0), 0) : totalCount;
-            return exact ? `${count} tasks` : `${count} shown · more may exist`;
-          })()}
+          {exact === undefined
+            ? t("shownCountMoreMayExist", { count: filteredTasks.length })
+            : t("totalTasksCount", { count: exact })}
         </p>
       )}
-      {visible.length === 0 ? (
+      {visible.length === 0 && !(expanded && pageTasks.length > 0) ? (
         sourceStatus === "pending" ? null : degraded ? (
           <PartialDataState
             message={degraded.message}
             onRetry={degraded.onRetry}
             retrying={degraded.retrying}
           />
-        ) : (
+        ) : unreadable || (totalCount === 0 && !confirmedEmpty) ? (
+          <PartialDataState message={freshness("unavailable")} />
+        ) : totalCount > 0 || (exact !== undefined && exact > 0) ? null : (
           <CompactEmptyState
             message={t("nothingNeedsAttention")}
             icon={<Sun className="size-4" aria-hidden />}

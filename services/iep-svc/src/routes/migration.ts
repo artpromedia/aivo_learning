@@ -25,6 +25,7 @@ import {
   spedMigrationReceipts,
   spedMigrationRuns,
   migrationOwnershipDigest,
+  legacyIepSourceDigest,
   type Database,
 } from "@aivo/db";
 import { requireDistrictScope } from "../lib/authz.js";
@@ -485,7 +486,7 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
         const sourceMoved = !sameInventory(snapshotInventory(source.snapshot), locked.sourceFiles);
         const clean = findings.length === 0 && !sourceMoved;
         const at = new Date();
-        const digest = clean ? `|ownership-v1=${await migrationOwnershipDigest(tx, run.tenantId, id)}` : "";
+        const digest = clean ? `|ownership-v1=${await migrationOwnershipDigest(tx, run.tenantId, id)}|source-v1=${await legacyIepSourceDigest(tx, run.tenantId, at)}` : "";
         const ref = `parity:${clean ? "clean" : "drift"}:${findings.length}:${at.toISOString()}${digest}`;
         await tx.update(spedMigrationRuns).set({ reconciliationReportRef: ref, updatedBy: claims.sub, updatedAt: at }).where(eq(spedMigrationRuns.id, id));
         return { ok: true as const, clean, compared, sourceMoved, learners, findings: findings.slice(0, 500), findingCount: findings.length, at };

@@ -1,50 +1,26 @@
 import type { Result } from "@/lib/contracts/types";
 import { viaService, viaServiceWrite } from "./wire/transport";
 
-export interface ContinuityTransition {
-  id: string;
-  kind: string;
-  status: string;
-  learnerId: string;
-  version: number;
-  previewVersion: number;
-  createdAt: string;
-  requiredDecisions?: Array<{ party: string }>;
-  preview?: {
-    willLink?: string[];
-    willTransfer?: string[];
-    staysPrivate?: string[];
-    requiresReview?: string[];
-    unavailable?: string[];
-  } | null;
-}
+import { checkedContinuity, matchesTransition } from "./continuity-response";
+import type { ContinuityDecision, ContinuityEnvelope, ContinuityReceipt } from "../contracts/continuity";
+import { CONTINUITY_DECISION_PARTIES } from "../contracts/continuity";
+export type { ContinuityDecision } from "../contracts/continuity";
 
-export interface ContinuityDecision {
-  id: string;
-  transitionId?: string;
-  party: string;
-  decision: string;
-  actorId?: string;
-  actorRole?: string;
-  actorTenantId?: string | null;
-  verificationMethod?: string;
-  previewVersion: number;
-  note?: string | null;
-  createdAt?: string;
-}
+export type ContinuityTransitionRead = ContinuityEnvelope & { decisions: ContinuityDecision[] };
 
-export interface ContinuityInboxRow {
-  transition: ContinuityTransition;
-  decisions: ContinuityDecision[];
-  receipts: Array<Record<string, unknown>>;
+export type ContinuityInboxRow = ContinuityTransitionRead & {
+  receipts: ContinuityReceipt[];
   pendingDecision: { party: string; role: string } | null;
   requestedAt: string;
-}
+};
 
-export interface ContinuityTransitionRead {
-  transition: ContinuityTransition;
-  decisions: ContinuityDecision[];
-  receipts: Array<Record<string, unknown>>;
+function validRead(value: ContinuityTransitionRead, transitionId?: string) {
+  return matchesTransition(value, { transitionId }) && Array.isArray(value.decisions) &&
+    value.decisions.every(d => Number.isSafeInteger(d.previewVersion) && d.previewVersion > 0) &&
+    Array.isArray(value.transition.requiredDecisions) &&
+    value.transition.requiredDecisions.every(r => r && CONTINUITY_DECISION_PARTIES.includes(r.party) &&
+      (r.alternatives == null || (Array.isArray(r.alternatives) && r.alternatives.every(p => CONTINUITY_DECISION_PARTIES.includes(p)))) &&
+      (r.satisfiedBy == null || CONTINUITY_DECISION_PARTIES.includes(r.satisfiedBy)));
 }
 
 const unavailable = <T>(): Promise<Result<T>> =>
@@ -54,20 +30,25 @@ const unavailable = <T>(): Promise<Result<T>> =>
   });
 
 export const getContinuityInbox = (status?: "authorized" | "committed" | "cancelled") =>
-  viaService<{ transitions?: ContinuityInboxRow[] }, ContinuityInboxRow[]>(
+  checkedContinuity(viaService<{ transitions: ContinuityInboxRow[] }, ContinuityInboxRow[]>(
     "family",
     `/api/family/continuity/inbox${status ? `?status=${encodeURIComponent(status)}` : ""}`,
-    (wire) => wire.transitions ?? [],
+    (wire) => wire?.transitions,
     unavailable,
-  );
+  ), rows => Array.isArray(rows) && new Set(rows.map(r => r?.transition?.id)).size === rows.length &&
+    rows.every(row => validRead(row) && Array.isArray(row.receipts) &&
+      typeof row.requestedAt === "string" && Number.isFinite(Date.parse(row.requestedAt)) &&
+      (status ? row.transition.status === status && row.pendingDecision === null :
+        ["previewed", "awaiting_decisions"].includes(row.transition.status) &&
+        row.pendingDecision?.party === "destination_admin")));
 
 export const getContinuityTransition = (transitionId: string) =>
-  viaService<ContinuityTransitionRead, ContinuityTransitionRead>(
+  checkedContinuity(viaService<ContinuityTransitionRead, ContinuityTransitionRead>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}`,
     (wire) => wire,
     unavailable,
-  );
+  ), value => validRead(value, transitionId) && Array.isArray(value.receipts));
 
 export const decideContinuityTransition = (
   transitionId: string,
@@ -79,13 +60,17 @@ export const decideContinuityTransition = (
     verification?: { method: "guardian_verification" | "admin_review"; ref: string };
   },
 ) =>
-  viaServiceWrite<ContinuityTransitionRead, ContinuityTransitionRead>(
+  checkedContinuity(viaServiceWrite<ContinuityTransitionRead, ContinuityTransitionRead>(
     "family",
     `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions`,
     { method: "POST", body },
     (wire) => wire,
     unavailable,
-  );
+  ), value => validRead(value, transitionId) &&
+    value.transition.version > body.expectedVersion &&
+    value.transition.previewVersion === body.previewVersion &&
+    value.decisions.some(d => d.party === body.party && d.decision === body.decision &&
+      d.previewVersion === body.previewVersion && d.transitionId === transitionId));
 
 export const continuityDecisionErrorCode = (result: Result<unknown>): string => {
   if (result.status !== "error") return "";

@@ -154,6 +154,7 @@ const coach = (overrides: Record<string, unknown> = {}) => ({
 });
 const debrief = () => ({
   contract: "co-learning-debrief/v1",
+  sessionId: "co-1",
   demonstrated: [{ stepId: "s1", independent: true }],
   neededSupport: [{ stepId: "s2", helpGiven: ["gave_hint"] }],
   adultObservations: [],

@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from '../components/ApprovedType';
+import { ACCESS, AccessSurface, access } from '../components/auth/accessStyles';
+import { MobileButton } from '../components/mobile-foundation';
 import { C, FONT, radiusCard } from '../theme';
 import { useTranslations } from '../i18n';
 import type { Action, Control, Item, ScreenModel, Values } from '@aivo/adult-journeys';
@@ -20,6 +22,11 @@ function ActionButton({
 }: Pick<JourneyViewProps, 'busy' | 'run'> & { control: Control }) {
   const { label, action, tone } = control;
   const disabled = busy || !!control.disabled;
+  const invitation = React.useContext(AccessSurface);
+  if (invitation && action.kind === 'command' &&
+      (action.name === 'invitations.accept' || action.name === 'invitations.decline')) {
+    return <MobileButton label={label} disabled={disabled} onPress={() => run(action)} />;
+  }
   return (
     <Pressable
       accessibilityRole={tone === 'link' ? 'link' : 'button'}
@@ -155,15 +162,24 @@ function Field({ item, values, busy, setValue, run }: Omit<JourneyViewProps, 'mo
 export function NativeJourneyView(props: JourneyViewProps) {
   const { model, busy } = props;
   const { width, fontScale } = useWindowDimensions();
-  const wide = width >= 920 && fontScale <= 1.35;
+  const invitation = model.id === 'INV5' || model.id === 'INV6';
+  const wide = !invitation && width >= 920 && fontScale <= 1.35;
+  const scope = useTranslations('mobile.pages.accessScope');
+  const [accepting, setAccepting] = React.useState(false);
+  React.useEffect(() => { if (!busy) setAccepting(false); }, [busy]);
+  const run = (action: Action) => {
+    setAccepting(action.kind === 'command' && action.name === 'invitations.accept');
+    props.run(action);
+  };
   const t = useTranslations('mobileAdultJourney');
   return (
-    <View style={s.page} testID={`adult-journey-${model.id}`} accessibilityState={{ busy }}>
+    <AccessSurface.Provider value={invitation}>
+    <View style={[s.page, invitation && s.invitation]} testID={`adult-journey-${model.id}`} accessibilityState={{ busy }}>
       <View style={s.heading}>
-        <Text accessibilityRole="header" style={s.title}>
+        <Text accessibilityRole="header" style={invitation ? access.title : s.title}>
           {model.title}
         </Text>
-        {model.description && <Text style={s.intro}>{model.description}</Text>}
+        {model.description && <Text style={invitation ? access.body : s.intro}>{model.description}</Text>}
       </View>
       {model.notice && (
         <Text accessibilityLiveRegion="polite" style={s.notice}>
@@ -172,17 +188,18 @@ export function NativeJourneyView(props: JourneyViewProps) {
       )}
       {busy && (
         <ActivityIndicator
-          color={C.primary}
+          color={invitation ? ACCESS.accent : C.primary}
           accessibilityRole="progressbar"
-          accessibilityLabel={t('updatingWorkspace')}
+          accessibilityLabel={invitation && accepting ? scope('accepting') : t('updatingWorkspace')}
         />
       )}
+      {busy && invitation && accepting && <Text accessibilityLiveRegion="polite" style={access.note}>{scope('accepting')}</Text>}
       <View style={[s.panels, wide && s.columns]}>
         {model.panels.map((panel, i) => (
           <View
             key={panel.title + '-' + i}
             style={[
-              s.panel,
+              invitation ? access.card : s.panel,
               wide && s.half,
               panel.variant === 'hero' && s.hero,
               wide && panel.variant === 'hero' && s.full,
@@ -198,17 +215,19 @@ export function NativeJourneyView(props: JourneyViewProps) {
                 values={props.values}
                 busy={busy}
                 setValue={props.setValue}
-                run={props.run}
+                run={invitation ? run : props.run}
               />
             ))}
           </View>
         ))}
       </View>
     </View>
+    </AccessSurface.Provider>
   );
 }
 
 const s = StyleSheet.create({
+  invitation: { alignSelf: 'center', maxWidth: 482, width: '100%' },
   page: { gap: 16, paddingBottom: 16 },
   heading: { gap: 6 },
   title: { fontSize: 30, color: C.slateInk, fontFamily: FONT.heading, fontWeight: '700' },

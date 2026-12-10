@@ -83,7 +83,9 @@ function makeDb(opts: { approvalStatus: string | null; existingPath?: boolean })
                 : [{ approvalStatus: opts.approvalStatus }],
             );
           }
-          return Promise.resolve([]);
+          // Successful empty revision and consent reads use Drizzle's
+          // orderBy(...).limit(1). A missing method represents an outage.
+          return Object.assign(Promise.resolve([]), { limit: async (_n: number) => [] });
         },
         // `learners` (requireLearnerAccess) and `learning_paths` (existence
         // check) are awaited directly off `.where(...)` — make the chain

@@ -236,17 +236,21 @@ test("V1: the reviewer judges the contract objective, not the lesson's own wordi
 
 test("V1: a generated lesson whose objective names another concept is refused as objective_drift and retired", async () => {
   const objectiveContext = { objectiveText: "Compute a unit rate from a total cost", curriculumContext: null };
+  const client = reviewer();
   const drifted = await gateServedShellLesson(fakeDb(), {
     ...base,
     lesson: lesson("Add fractions with like denominators"),
     contentModel: "aivo-tutor",
     contentSource: "generated",
-    reviewerClient: reviewer(),
+    reviewerClient: client,
     objectiveContext,
   });
   assert.equal(drifted.ok, false);
   assert.ok(!drifted.ok && drifted.failedGates.includes(OBJECTIVE_DRIFT_REASON), JSON.stringify(!drifted.ok && drifted.failedGates));
   assert.equal(drifted.telemetry?.objectiveDrift, true);
+  assert.equal(drifted.telemetry?.verdictSource, "not_invoked");
+  assert.equal(client.calls.solve, 0);
+  assert.equal(client.calls.payloads.length, 0);
   const refusal = classifyServedGateFailure({ failedGates: !drifted.ok ? drifted.failedGates : [], telemetry: drifted.telemetry ?? null });
   assert.equal(refusal.contentRejected, true, "a drifted script is content-rejected, so it is retired");
   // Deploy runs 48209544550 and 48446152035: the 503 said objective_drift and
@@ -290,12 +294,13 @@ test("V1: a generated lesson whose objective names another concept is refused as
     lesson: lesson("Find the unit rate for one shirt"),
     contentModel: "aivo-tutor",
     contentSource: "generated",
-    reviewerClient: reviewer(),
+    reviewerClient: client,
     objectiveContext,
   });
   assert.equal(onObjective.telemetry?.objectiveDrift, false);
+  assert.ok(client.calls.solve > 0, "the replacement must still be reviewed");
+  assert.ok(onObjective.ok, JSON.stringify(!onObjective.ok && onObjective.failedGates));
   assert.equal(onObjective.telemetry?.objectiveDriftFamilies, null, "no finding, no families");
-  assert.ok(onObjective.ok || !onObjective.failedGates.includes(OBJECTIVE_DRIFT_REASON));
 });
 
 test("V1: an authored template is never drift-checked, whatever its wording", async () => {

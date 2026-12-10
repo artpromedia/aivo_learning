@@ -38,7 +38,8 @@ export function AccessSecurity({
   needsPairing?: boolean;
 }) {
   const t = useTranslations("auth");
-  const { user } = useUser();
+  const states = useTranslations("common.states");
+  const { user, isLoaded } = useUser();
   const { sessionId } = useAuth();
   const [current, setCurrent] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -130,12 +131,13 @@ export function AccessSecurity({
       setBusy(false);
     }
   };
-  if (!user) return null;
+  if (!user) return isLoaded ? null : <p role="status" className="aivo-access-status">{states("loading")}</p>;
   if (reconcilePassword) return <ExchangeRunner />;
   return (
-    <section className="mt-8 space-y-8 border-t border-default pt-6">
+    <section className={setupPassword ? "space-y-4" : "mt-8 space-y-8 border-t border-default pt-6"}>
       <form
-        className="space-y-3"
+        className="space-y-4"
+        aria-labelledby="password-heading"
         onSubmit={(e) => {
           e.preventDefault();
           void perform(async () => {
@@ -155,11 +157,11 @@ export function AccessSecurity({
         }}
       >
         {setupPassword ? (
-          <FocusHeading className="font-heading text-3xl font-bold">{t("access.reset")}</FocusHeading>
+          <FocusHeading id="password-heading" className="aivo-access-heading text-center font-heading text-3xl font-bold">{t("access.reset")}</FocusHeading>
         ) : (
-          <h2 className="font-heading text-xl font-bold">{t("access.reset")}</h2>
+          <h2 id="password-heading" className="font-heading text-xl font-bold">{t("access.reset")}</h2>
         )}
-        {setupPassword && <p>{t("access.migrated")}</p>}
+        {setupPassword && <p className="aivo-access-lede">{t("access.migrated")}</p>}
         {setupPassword && user.passwordEnabled && (
           <Button type="button" variant="secondary" onClick={() => setReconcilePassword(true)}>
             {t("exchange.retry")}
@@ -172,6 +174,8 @@ export function AccessSecurity({
               showLabel={t("access.showPassword")}
               hideLabel={t("access.hidePassword")}
               id="current-secret"
+              name="current-password"
+              containerClassName="aivo-access-field"
               required
               autoComplete="current-password"
               value={current}
@@ -185,21 +189,24 @@ export function AccessSecurity({
             showLabel={t("access.showPassword")}
             hideLabel={t("access.hidePassword")}
             id="updated-secret"
+            name="new-password"
+            containerClassName="aivo-access-field"
             required
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" className="aivo-access-primary" fullWidth disabled={busy}>
           {t("access.savePassword")}
         </Button>
       </form>
       {!setupPassword && (
         <>
-          <section className="space-y-3">
-            <h2 className="font-heading text-xl font-bold">{t("access.recoveryPhone")}</h2>
-            <p className="text-muted">{t("access.recoveryHint")}</p>
+          <section className="space-y-3 border-t border-default pt-6" aria-labelledby="recovery-heading">
+            <h2 id="recovery-heading" className="font-heading text-xl font-bold">{t("access.recoveryPhone")}</h2>
+            {!contact && !error && <p className="text-muted" role="status">{states("loading")}</p>}
+            <p id="recovery-hint" className="text-muted">{t("access.recoveryHint")}</p>
             {contact?.phone && <p dir="ltr">•••• {contact.phone.ending}</p>}
             {contact?.available && (
               <form
@@ -223,7 +230,7 @@ export function AccessSecurity({
                 }}
               >
                 {challenge ? (
-                  <OtpInput label={t("security.codeLabel")} value={code} onChange={setCode} />
+                  <OtpInput id="recovery-code" label={t("security.codeLabel")} value={code} onChange={setCode} />
                 ) : (
                   <div>
                     <CountrySelect
@@ -247,6 +254,9 @@ export function AccessSecurity({
                     <Label htmlFor="recovery-phone">{t("access.phoneNumber")}</Label>
                     <Input
                       id="recovery-phone"
+                      name="tel"
+                      aria-describedby="recovery-hint"
+                      containerClassName="aivo-access-field"
                       required
                       type="tel"
                       dir="ltr"
@@ -256,7 +266,7 @@ export function AccessSecurity({
                     />
                   </div>
                 )}
-                <Button type="submit" disabled={busy || (challenge !== null && code.length !== 6)}>
+                <Button type="submit" className="aivo-access-primary" fullWidth disabled={busy || (challenge !== null && code.length !== 6)}>
                   {t(challenge ? "access.verify" : "access.sendVerification")}
                 </Button>
               </form>
@@ -285,15 +295,21 @@ export function AccessSecurity({
                 {t(confirmRemove === "phone" ? "access.confirmRemoval" : "access.removePhone")}
               </Button>
             )}
+            {contact?.phone && confirmRemove === "phone" && (
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => setConfirmRemove(null)}>
+                {t("security.cancel")}
+              </Button>
+            )}
           </section>
-          <section className="space-y-3">
-            <h2 className="font-heading text-xl font-bold">{t("access.sessions")}</h2>
+          <section className="space-y-3 border-t border-default pt-6" aria-labelledby="sessions-heading">
+            <h2 id="sessions-heading" className="font-heading text-xl font-bold">{t("access.sessions")}</h2>
+            {!devices && !error && <p className="text-muted" role="status">{states("loading")}</p>}
             {devices?.map((device) => (
               <div
                 key={device.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-default p-3"
               >
-                <span>
+                <span className="min-w-0 break-words">
                   {device.id === sessionId
                     ? t("access.thisDevice")
                     : device.latestActivity.browserName ||
@@ -313,8 +329,8 @@ export function AccessSecurity({
                 </span>
                 {device.id === sessionId ? (
                   confirmRemove === device.id ? (
-                    <form action={signOutAction} className="space-y-2">
-                      <p>{t("access.deviceSignoutHint")}</p>
+                    <form action={signOutAction} className="flex flex-wrap gap-2">
+                      <p className="w-full">{t("access.deviceSignoutHint")}</p>
                       <Button variant="secondary" type="submit">
                         {t("exchange.signOut")}
                       </Button>
@@ -345,6 +361,11 @@ export function AccessSecurity({
                     }}
                   >
                     {t(confirmRemove === device.id ? "access.confirmRemoval" : "access.signOutDevice")}
+                  </Button>
+                )}
+                {device.id !== sessionId && confirmRemove === device.id && (
+                  <Button type="button" variant="ghost" disabled={busy} onClick={() => setConfirmRemove(null)}>
+                    {t("security.cancel")}
                   </Button>
                 )}
               </div>
@@ -397,6 +418,7 @@ export function AccessSecurity({
           )}
         </>
       )}
+      {busy && <p role="status" className="aivo-access-status">{states("loading")}</p>}
       {notice && <Banner tone="success">{notice}</Banner>}
       {error && (
         <>

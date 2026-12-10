@@ -273,7 +273,9 @@ export function StepActivity(rawProps: StepActivityProps) {
     return <GeneratedStudioWorkspaceNative step={step} {...props.generatedTask} freshTransfer={freshTransfer} responseMethod={props.responseMethod} hostVerdict={props.hostVerdict ? { verdict: props.hostVerdict.verdict } : null} onStuck={props.onStuck} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
   }
   if (props.generatedTask && step.activity) {
-    return <GeneratedActivityWorkspaceNative step={step} {...props.generatedTask} responseMethod={props.responseMethod} onAnswer={props.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
+    // The generated editor already records its method on the draft. Keep an explicit
+    // local choice (including Tap) identical when the acknowledged answer is sent.
+    return <GeneratedActivityWorkspaceNative step={step} {...props.generatedTask} responseMethod={props.responseMethod} onAnswer={rawProps.onAnswer} awaitingNext={props.awaitingNext} onExit={props.onExit} />;
   }
   if (step.evidenceForm && props.evidenceFormTask) {
     return (

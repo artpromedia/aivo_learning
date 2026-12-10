@@ -6,7 +6,7 @@
  * test/iep-documents.test.ts. Pins:
  *   · finalize materializes accepted/amended/rejected reviewed items with the
  *     correct verificationStatus and full provenance pins (documentSha256,
- *     ingestionItemId, reviewerId); pending items are skipped
+ *     ingestionItemId, reviewerId). All extracted claims require a decision
  *   · a retried finalize inserts ZERO duplicates (materialization keys
  *     replay) and reuses the bundle snapshot
  *   · a changed review decision appends a NEW superseding row — the old row
@@ -206,6 +206,9 @@ async function uploadAndReview(app: any, fx: Fixture, amendedText: string) {
   await decide(accommodation.id, "accepted");
   await decide(goal.id, "amended", amendedText);
   await decide(service.id, "rejected");
+  for (const item of body.ingestion.items) {
+    if (![goal.id, accommodation.id, service.id].includes(item.id)) await decide(item.id, "rejected");
+  }
 
   return { document: body.document, ingestion: body.ingestion, accommodation, goal, service };
 }
@@ -235,7 +238,7 @@ test("finalize materializes reviewed items with pins + verificationStatus; retry
     const out = fin.json().officialEvidence;
     assert.deepEqual(
       { inserted: out.inserted, replayed: out.replayed, superseded: out.superseded, rejected: out.rejected },
-      { inserted: 3, replayed: 0, superseded: 0, rejected: 1 },
+      { inserted: ingestion.items.length, replayed: 0, superseded: 0, rejected: ingestion.items.length - 2 },
     );
     assert.ok(out.bundleSnapshotId, "bundle snapshot pinned");
 
@@ -243,7 +246,7 @@ test("finalize materializes reviewed items with pins + verificationStatus; retry
       .select()
       .from(assessmentEvidence)
       .where(eq(assessmentEvidence.learnerId, fx.learnerId));
-    assert.equal(rows.length, 3, "one row per REVIEWED item (pending items skipped)");
+    assert.equal(rows.length, ingestion.items.length, "one reviewed row per extracted claim");
     const byItem = new Map(rows.map((r: any) => [r.ingestionItemId, r]));
     const acc: any = byItem.get(accommodation.id);
     const goalRow: any = byItem.get(goal.id);
@@ -289,14 +292,14 @@ test("finalize materializes reviewed items with pins + verificationStatus; retry
     const out2 = fin2.json().officialEvidence;
     assert.deepEqual(
       { inserted: out2.inserted, replayed: out2.replayed, superseded: out2.superseded, rejected: out2.rejected },
-      { inserted: 0, replayed: 3, superseded: 0, rejected: 1 },
+      { inserted: 0, replayed: ingestion.items.length, superseded: 0, rejected: ingestion.items.length - 2 },
     );
     assert.equal(out2.bundleSnapshotId, out.bundleSnapshotId, "snapshot reused on replay");
     const rowsAfter = await db
       .select()
       .from(assessmentEvidence)
       .where(eq(assessmentEvidence.learnerId, fx.learnerId));
-    assert.equal(rowsAfter.length, 3, "no duplicate rows on retried finalize");
+    assert.equal(rowsAfter.length, ingestion.items.length, "no duplicate rows on retried finalize");
 
     // The concurrent-race arm: a duplicate INSERT with the same
     // materializationKey must no-op via the PARTIAL unique index (the
@@ -362,7 +365,7 @@ test("re-review with a changed decision appends a superseding row; bundle loader
     assert.equal(fin2.statusCode, 200, fin2.body);
     const out = fin2.json().officialEvidence;
     assert.equal(out.inserted, 1, "changed decision appends ONE new row");
-    assert.equal(out.replayed, 2, "unchanged goal + rejected service replay");
+    assert.equal(out.replayed, ingestion.items.length - 1, "all unchanged decisions replay");
     assert.equal(out.superseded, 1, "the old head is superseded");
     assert.notEqual(out.bundleSnapshotId, fin1.json().officialEvidence.bundleSnapshotId);
 

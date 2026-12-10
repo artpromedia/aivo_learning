@@ -8678,7 +8678,7 @@ test("learner.iep_canonical: a chooser that does not offer the learner fails pre
 });
 
 // ── D3 (Deploy — Staging #1282): the web lane's Clerk test recipient ────────
-const CLERK_COLLAB_EMAIL = derive(PARENT_EMAIL, "e2e-collab+clerk_test");
+const CLERK_COLLAB_EMAIL = "e2e-clerk-collab-8fecbfa1c523e401+clerk_test@aivolearning.com";
 const CLERK_COLLAB_ONLY = ["parent.primary", "learner.collaboration", "invite.collaboration_existing_account"];
 const clerkCollabEnv = (extra = {}) => plantedEnv({ E2E_STAGING_COLLAB_CLERK_TEST: "1", ...extra });
 /** A fake clerk-state read: the seeded account in one tenant whose door is `door`. */
@@ -8893,4 +8893,76 @@ test("lesson.servable: a read-only verb and a mutating verb without the progress
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /verb=verify does not request a refill/);
   assert.equal(calls.lessonShellPrepare.length, before, "verify writes nothing");
+});
+
+test("D3: the leased web recipient is eligible for the existing Clerk fixture import, and accepts only once", async (t) => {
+  const { ensureClerkFixtureUser } = await import("../../e2e/utils/clerk-fixture-users.ts");
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true, enforceCaregiverSeats: true } });
+  api.fixtures.clerkAccountPosture = async (email) => {
+    const { userId, tenantId } = state.accounts.get(email);
+    return { users: [{ userId, tenantId, deactivated: false }], tenants: [{ id: tenantId, authProvider: "dual" }] };
+  };
+  const env = clerkCollabEnv({ E2E_CLERK_TEST_EMAIL_DOMAIN: "example.test" });
+  const origin = await runController(...opts("converge", api, { env, only: CLERK_COLLAB_ONLY }));
+  const renewed = await runController(...opts("renew", api, { env, only: ["invite.collaboration_existing_account"] }));
+  const alias = "invite.collaboration_existing_account";
+  const ids = entryOf(renewed.manifest, alias).resolvedIds;
+  assert.equal(ids.recipientEmail, entryOf(origin.manifest, alias).resolvedIds.recipientEmail);
+  assert.equal(ids.recipientUserId, entryOf(origin.manifest, alias).resolvedIds.recipientUserId);
+  assert.notEqual(ids.invitationId, entryOf(origin.manifest, alias).resolvedIds.invitationId);
+
+  // The controller seeds the Aivo account. The Clerk development instance
+  // may still have no such identifier. Exercise the real import guard offline.
+  const methods = [];
+  const previous = process.env.CLERK_SECRET_KEY;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    methods.push(init.method ?? "GET");
+    assert.equal(url.pathname, "/v1/users");
+    if (!init.method) {
+      assert.equal(url.searchParams.get("email_address"), ids.recipientEmail);
+      return Response.json([]);
+    }
+    assert.deepEqual(JSON.parse(init.body).email_address, [ids.recipientEmail]);
+    return Response.json({}, { status: 201 });
+  });
+  try {
+    process.env.CLERK_SECRET_KEY = "sk_test_offline_unit_only";
+    assert.equal(await ensureClerkFixtureUser(ids.recipientEmail, env.E2E_CLERK_TEST_EMAIL_DOMAIN), "created");
+    assert.deepEqual(methods, ["GET", "POST"]);
+    assert.equal(await ensureClerkFixtureUser(derive(PARENT_EMAIL, "e2e-collab+clerk_test"), "example.com"), "not-a-fixture-address");
+    assert.equal(await ensureClerkFixtureUser("e2e-clerk-boot-run+clerk_test@example.test", "example.test"), "not-a-fixture-address");
+    assert.equal(methods.length, 2);
+  } finally {
+    if (previous === undefined) delete process.env.CLERK_SECRET_KEY;
+    else process.env.CLERK_SECRET_KEY = previous;
+  }
+
+  const invitation = state.invites.find((row) => row.id === ids.invitationId);
+  const token = renewed.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN;
+  const accept = (userId) => api.family.acceptAccessInvitation({ userId }, ids.invitationId, token);
+  await assert.rejects(accept("other-account"), /HTTP 403/);
+  assert.equal(invitation.status, "PENDING");
+  assert.equal(invitation.recipientUserId, ids.recipientUserId);
+  await accept(ids.recipientUserId);
+  await assert.rejects(accept(ids.recipientUserId), /HTTP 409/);
+  assert.equal(state.grants.filter((row) => row.id === invitation.grantId).length, 1);
+});
+
+test("D3: rotating the former derived Clerk fixture never takes another recipient's grant or invitation", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "dual");
+  const env = clerkCollabEnv();
+  const first = await runController(...opts("converge", api, { env, only: CLERK_COLLAB_ONLY }));
+  const learnerId = entryOf(first.manifest, "learner.collaboration").resolvedIds.learnerId;
+  const former = staleLease("prior-clerk", derive(PARENT_EMAIL, "e2e-collab+clerk_test"));
+  const other = staleLease("another", "someone+e2e-collab+clerk_test@example.test");
+  for (const { invite, grant } of [former, other]) {
+    state.invites.push({ ...invite, learnerId }, { ...invite, id: invite.id + "-pending", learnerId, status: "PENDING", grantId: null });
+    state.grants.push({ ...grant, learnerId });
+  }
+  const result = await runController(...opts("renew", api, { env, only: ["invite.collaboration_existing_account"] }));
+  assert.equal(entryOf(result.manifest, "invite.collaboration_existing_account").verification.status, "verified");
+  assert.deepEqual(calls.revokeGrant, [former.grant.id]);
+  assert.ok(calls.removeInvite.includes(former.invite.id + "-pending"));
+  assert.ok(!calls.removeInvite.includes(other.invite.id + "-pending"));
 });

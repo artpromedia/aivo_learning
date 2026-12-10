@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Trash2, Clock } from "lucide-react";
 import * as api from "@/lib/api";
+import { canCancelAccountDeletion } from "@/lib/api/account-deletion";
 import { useResult } from "@/lib/api/useResult";
 import { formatDate } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
@@ -25,6 +26,7 @@ import { ErrorState } from "@/components/states/ErrorState";
  */
 export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubscription?: () => void }) {
   const t = useTranslations("common.accountDeletion");
+  const lifecycle = useTranslations("parent.privacy.childDeletion");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -83,25 +85,32 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
 
   const open = request.data;
   if (open) {
-    const processing = open.status === "processing";
+    const cancellable = canCancelAccountDeletion(open);
     return (
       <div className="rounded-lg border-[1.5px] border-amber-200 bg-card p-[22px] shadow-card">
         <div className="mb-1.5 flex items-center gap-2.5">
           <span className="grid size-[38px] place-items-center rounded-md bg-amber-50">
             <Clock className="size-5 text-amber-600" aria-hidden />
           </span>
-          <div className="font-heading text-lg font-bold text-ink">{t("pendingTitle")}</div>
+          <div className="font-heading text-lg font-bold text-ink">{t(open.status === "pending" ? "pendingTitle" : "title")}</div>
         </div>
         <p className="mb-3.5 text-sm leading-relaxed text-muted">
-          {t("pendingBody", { date: formatDate(open.requestedAt) })}
+          {open.status === "pending"
+            ? open.eligibleAt
+              ? lifecycle("eligible", { date: formatDate(open.eligibleAt) })
+              : t("pendingBody", { date: formatDate(open.requestedAt) })
+            : lifecycle(open.status)}
         </p>
-        {processing && (
+        {open.status === "completed" && open.receipt && (
+          <p className="break-all text-sm text-muted">{lifecycle("receipt", { id: open.receipt })}</p>
+        )}
+        {open.status === "processing" && (
           // The cancel control is gone once processing starts — say why.
           <p className="mb-3.5 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs leading-relaxed text-amber-800">
             {t("processingNote")}
           </p>
         )}
-        {!processing && (
+        {cancellable && (
           <button
             type="button"
             disabled={cancelling}

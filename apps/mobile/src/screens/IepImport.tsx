@@ -1,7 +1,14 @@
 import * as React from "react";
+import { digestStringAsync, CryptoDigestAlgorithm } from "expo-crypto";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { usePendingOfficialReview } from "@/lib/onboarding/use-pending-official-review";
+import { finishOfficialReview, matchesOfficialReview, readyForOfficialEvidence } from "@/lib/onboarding/official-record-review";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
+import * as Files from "expo-file-system/legacy";
+import { classifyUploadOutcome } from "@/lib/onboarding/official-record-station";
 import { C, FONT } from "@mobile/theme";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
@@ -15,6 +22,11 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 import { importPrivateFamilyDraft, shareFamilyDraft } from "@mobile/lib/api/iepCanonical";
 import { documentedWeeklyMinutes, reviewedDate, suggestedReviewDate, type ReviewedImportSchedule } from "@/lib/iep/import-schedule";
 import { importReviewToCanonical } from "@mobile/lib/iepCanonicalAuthoring";
+
+const nativeReviewStore = {
+  ...secureKeyValueStore,
+  digest: (input: string) => digestStringAsync(CryptoDigestAlgorithm.SHA256, input),
+};
 
 type Phase = "upload" | "extracting" | "review" | "done";
 
@@ -38,14 +50,21 @@ const CONF_TONE: Record<IepIngestionItem["confidence"], "ok" | "warn" | undefine
  * into a DRAFT profile — nothing auto-finalizes and nothing goes active from
  * this flow.
  */
-export function IepImport() {
+export function IepImport({ officialRecord }: {
+  officialRecord?: { learnerId: string; onRecorded: (receipt: api.IepOfficialEvidenceResult) => void };
+} = {}) {
+  const submission = useTranslations("d1Routes.submission");
   const t = useTranslations("iep.ingestion");
   const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
-  const { role, detail, setScreen } = useApp();
-  const privateFamily = role === "parent";
-  const learnerId = detail?.kind === "learner" ? detail.id : null;
+  const { role, detail, setScreen, currentUser } = useApp();
+  const actions = useTranslations("parent.journey.checklist.actions");
+  const common = useTranslations("common.states");
+  const privateFamily = !officialRecord && role === "parent";
+  const learnerId = officialRecord?.learnerId ?? (detail?.kind === "learner" ? detail.id : null);
 
+  const pending = usePendingOfficialReview(api, nativeReviewStore, learnerId,
+    officialRecord && currentUser ? { ...currentUser, role } : null);
   const [phase, setPhase] = React.useState<Phase>("upload");
   const [ing, setIng] = React.useState<IepIngestion | null>(null);
   const [text, setText] = React.useState("");
@@ -68,13 +87,36 @@ export function IepImport() {
     );
   }
 
+  const resume = async () => {
+    setBanner(null);
+    setPhase("extracting");
+    const current = await pending.restore();
+    if (!current) {
+      setBanner(common("errorBody"));
+      setPhase("upload");
+      return;
+    }
+    setIng(current);
+    setPhase("review");
+  };
+
   const submit = async (fileName: string, source: api.IepUploadSource) => {
     if (!source.file && !source.text?.trim()) { setBanner(t("errors.empty")); return; }
     setBanner(null);
     setPhase("extracting");
     const r = await api.createIepIngestion(learnerId, fileName, source, { privateFamily });
     if (r.status === "success" && r.data) {
-      if (r.data.ingestion) { setIng(r.data.ingestion); setPhase("review"); return; }
+      if (officialRecord && r.data.document?.scanStatus !== "clean") {
+        setBanner(t("errors.save"));
+        setPhase("upload");
+        return;
+      }
+      if (r.data.ingestion && (!officialRecord || matchesOfficialReview(r.data.ingestion, learnerId))) {
+        if (officialRecord) await pending.remember(r.data.ingestion.id);
+        setIng(r.data.ingestion);
+        setPhase("review");
+        return;
+      }
       // Stored + scanned, but not reviewable yet (OCR unavailable / no
       // readable text) — show the server's honest state verbatim.
       setBanner(r.data.extractionMessage ?? t("errors.extract"));
@@ -82,8 +124,33 @@ export function IepImport() {
       return;
     }
     if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
-    setBanner(errorText(r.error, t("errors.extract")));
+    const issue = classifyUploadOutcome(r);
+    setBanner(issue?.kind === "rejected" && issue.copyKey
+      ? t(`reject.${issue.copyKey}`)
+      : errorText(r.error, t("errors.extract")));
     setPhase("upload");
+  };
+
+  const pickDocument = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: ["application/pdf", "text/plain", "image/*"],
+        copyToCacheDirectory: true,
+      });
+      const file = picked.canceled ? undefined : picked.assets[0];
+      if (!file) return;
+      try {
+        await submit(file.name, { file: { uri: file.uri, name: file.name, type: file.mimeType } });
+      } finally {
+        // Delete only the picker's temporary copy, never the selected original.
+        if (Files.cacheDirectory && file.uri.startsWith(Files.cacheDirectory)) {
+          await Files.deleteAsync(file.uri, { idempotent: true }).catch(() => {});
+        }
+      }
+    } catch {
+      setBanner(t("errors.extract"));
+      setPhase("upload");
+    }
   };
 
   // Photo/scan import (existing expo-image-picker dep — same pattern as the
@@ -105,15 +172,39 @@ export function IepImport() {
   };
 
   const decide = async (itemId: string, decision: IepIngestionItem["decision"], editedText?: string) => {
-    if (!ing) return;
+    if (!ing || busy) return;
+    setBusy(true);
     const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
-    if (r.status === "success" && r.data) { setBanner(null); setIng(r.data); }
+    if (officialRecord && ["FORBIDDEN", "UNAUTHENTICATED", "NOT_FOUND"].includes(r.error?.code ?? "")) {
+      setDenied(true);
+      await pending.clear(ing.id);
+      setBusy(false);
+      return;
+    }
+    setBusy(false);
+    if (r.status === "success" && r.data && (!officialRecord || matchesOfficialReview(r.data, learnerId, ing.id))) {
+      setBanner(null);
+      // Decision responses omit the upload text. Keep it in this review only.
+      setIng(officialRecord ? { ...r.data, sourceText: ing.sourceText } : r.data);
+    }
     else setBanner(errorText(r.error, t("errors.save")));
   };
 
   const finish = async (schedule: ReviewedImportSchedule) => {
     if (!ing || busy) return;
     setBusy(true);
+    if (officialRecord) {
+      const result = await finishOfficialReview(api, ing, learnerId);
+      if (result.kind === "recorded" || result.kind === "denied") await pending.clear(ing.id);
+      setBusy(false);
+      if (result.kind === "recorded") officialRecord.onRecorded(result.evidence);
+      else if (result.kind === "denied") setDenied(true);
+      else if (result.kind === "changed") {
+        setIng({ ...result.latest, sourceText: ing.sourceText });
+        setBanner(submission("refreshRequired"));
+      } else setBanner(t("errors.save"));
+      return;
+    }
     if (privateFamily) {
       const result = await importPrivateFamilyDraft(learnerId, ing.id);
       setBusy(false);
@@ -168,6 +259,7 @@ export function IepImport() {
   return (
     <MobileThemeProvider tone="adult">
     <View testID="iep-import-root">
+      {!officialRecord && <>
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -188,16 +280,21 @@ export function IepImport() {
         })}
       </View>
 
+      </>}
       {banner ? (
         <View style={s.errBanner} accessibilityLiveRegion="polite">
           <Text style={s.errBannerText}>{banner}</Text>
         </View>
       ) : null}
 
+      {phase === "upload" && pending.available && (
+        <OutlineButton label={`${actions("resume")} · ${t("step.review")}`} onPress={() => void resume()} />
+      )}
       {phase === "upload" ? (
         <View style={{ gap: 12 }}>
           <Card>
             <Text style={s.cardHead}>{t("upload.drop")}</Text>
+            {officialRecord && <OutlineButton label={t("upload.choose")} onPress={() => void pickDocument()} />}
             <Text style={s.mutedNote}>{t("upload.pasteToggle")}</Text>
             <TextInput
               value={text}
@@ -235,7 +332,7 @@ export function IepImport() {
       ) : null}
 
       {phase === "review" && ing ? (
-        <ReviewPhase ing={ing} requireSchedule={requireSchedule} privateFamily={privateFamily} busy={busy} onDecide={decide} onFinish={finish} />
+        <ReviewPhase ing={ing} official={!!officialRecord} requireSchedule={requireSchedule} privateFamily={privateFamily} busy={busy} onDecide={decide} onFinish={finish} />
       ) : null}
 
       {phase === "done" && draftId ? (
@@ -270,9 +367,10 @@ export function IepImport() {
   );
 }
 
-function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFinish }: {
+function ReviewPhase({ ing, official, busy, requireSchedule, privateFamily, onDecide, onFinish }: {
   requireSchedule: boolean;
   privateFamily: boolean;
+  official: boolean;
   ing: IepIngestion;
   busy: boolean;
   onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => Promise<void>;
@@ -285,7 +383,8 @@ function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFi
     (item.decision === "accepted" || item.decision === "amended") && documentedWeeklyMinutes(item.text) === null);
   const validSchedule = !requireSchedule || (reviewedDate(reviewDate) !== null && unresolved.every(({ id }) =>
     Number.isInteger(weeklyMinutes[id]) && weeklyMinutes[id] > 0 && weeklyMinutes[id] <= 10_080));
-  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0 && validSchedule;
+  const record = useTranslations("onboarding.officialRecord");
+  const canFinish = official ? readyForOfficialEvidence(ing, ing.learnerId) : ing.counts.accepted > 0 && ing.counts.pending === 0 && validSchedule;
   return (
     <View style={{ gap: 12 }}>
       <View style={s.countRow}>
@@ -298,7 +397,7 @@ function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFi
           <Icon name="notes" size={15} color={C.muted} />
           <Text style={s.fileName} numberOfLines={1}>{ing.fileName}</Text>
         </View>
-        <Text style={s.sourceText} numberOfLines={10}>{ing.sourceText}</Text>
+        <Text style={s.sourceText} numberOfLines={official ? undefined : 10}>{ing.sourceText.trim() ? ing.sourceText : t("source.unavailable")}</Text>
       </Card>
       {ing.items.map((it) => <ReviewItem key={it.id} it={it} onDecide={onDecide} />)}
       {requireSchedule && <Card>
@@ -311,10 +410,11 @@ function ReviewPhase({ ing, busy, requireSchedule, privateFamily, onDecide, onFi
         </View>)}
       </Card>}
       <GradientButton
-        label={busy ? "…" : t(privateFamily ? "review.savePrivate" : "review.create")}
+        label={busy ? "…" : official ? record("title") : t(privateFamily ? "review.savePrivate" : "review.create")}
         onPress={() => { if (canFinish && !busy) onFinish({ reviewDate, weeklyMinutes }); }}
         style={!canFinish ? { opacity: 0.55 } : undefined}
       />
+      {official && ing.counts.pending === 0 && ing.counts.accepted === 0 && <FieldError>{t("review.finishNoAccepted")}</FieldError>}
       {!canFinish && ing.counts.pending > 0 ? <FieldError>{t("review.pending", { count: ing.counts.pending })}</FieldError> : null}
     </View>
   );

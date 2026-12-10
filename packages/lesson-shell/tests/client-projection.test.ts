@@ -282,7 +282,7 @@ describe("projectLessonForClient strips every server-held key, including inside 
     }
   });
 
-  it("a projected scene cannot be self-graded: the wire-derived guess scores incorrect for every keyed kind", () => {
+  it("a projected scene cannot be self-graded: a wire-derived guess cannot earn credit for a keyed answer", () => {
     const keyedKinds = new Set<string>();
     for (const scene of ALL_SCENES) {
       const wire = projectStepForClient(sceneToStep(scene)).scene!;
@@ -314,6 +314,18 @@ describe("projectLessonForClient strips every server-held key, including inside 
         expect(outcome.masteryDelta).toBe(
           scoreAnswer({ step, shell, answer: { sceneResponse: {} }, priorAttempts: 0, hintsUsed: 0 }).masteryDelta,
         );
+      } else if (shell.scoringMode === "gentle") {
+        // The evaluator rejected the guess above. A gentle receipt cannot
+        // award credit or expose a key, even for a complete guess.
+        expect(outcome, scene.sceneId).toMatchObject({
+          result: "accepted", masteryDelta: 0, starsDelta: 0,
+          revealHint: null, revealAnotherWay: null,
+        });
+        if (outcome.advance) {
+          expect(outcome.responseInterpretation).toMatchObject({ status: "unscored", reason: "tried" });
+        } else {
+          expect(outcome.responseInterpretation?.status).toBe("needs_clarification");
+        }
       } else {
         expect(outcome.result, scene.sceneId).toBe("incorrect");
         expect(outcome.masteryDelta).toBe(0);

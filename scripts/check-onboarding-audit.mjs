@@ -47,6 +47,7 @@
  * Exit: 1 if any P0 or P1 finding, else 0.
  */
 import fs from "node:fs";
+import { registrationQueuesVerification } from "./registration-verification-audit.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -307,25 +308,17 @@ function auditSignup() {
         "expected: app.post(\"/api/auth/register\", …)",
       );
     }
-    // 1f. The register route must trigger comms-svc verify-email path.
-    // We accept either a direct fetch to comms OR a helper like
-    // issueAndSendEmailVerification / sendVerificationEmail (which in turn
-    // hits comms-svc — we check the helper body separately below).
-    if (/"\/api\/auth\/register"/.test(identityAuth)) {
-      const blockMatch = identityAuth.match(/"\/api\/auth\/register"[\s\S]{0,8000}?(?=app\.post|app\.get|app\.delete|app\.put|export\b|\}\);?\s*\n\s*app\.)/);
-      const block = blockMatch ? blockMatch[0] : "";
-      const triggers = /comms.*verify-email|\/api\/comms\/internal\/verify-email|sendVerificationEmail|issueAndSendEmailVerification|emailVerificationTokens/;
-      if (block && !triggers.test(block)) {
-        const blockStart = identityAuth.indexOf("\"/api/auth/register\"");
-        const lineNo = (identityAuth.slice(0, blockStart).match(/\n/g) || []).length + 1;
-        pushFinding(
-          "P1",
-          "services/identity-svc/src/routes/auth.ts",
-          lineNo,
-          "identity-svc /api/auth/register does not invoke comms-svc verify-email — new users get no verification email",
-          "missing fetch to /api/comms/internal/verify-email or sendVerificationEmail helper inside the register handler",
-        );
-      }
+    // 1f. Check the endpoint and its delivery helpers together.
+    const registration = /["']\/api\/auth\/register["']/.exec(identityAuth);
+    if (registration && !registrationQueuesVerification(identityAuth)) {
+      const lineNo = identityAuth.slice(0, registration.index).split("\n").length;
+      pushFinding(
+        "P1",
+        "services/identity-svc/src/routes/auth.ts",
+        lineNo,
+        "Cannot trace registration to verification email delivery",
+        "expected a verification dispatch or a transactional verify_email outbox write followed by dispatch",
+      );
     }
   }
 

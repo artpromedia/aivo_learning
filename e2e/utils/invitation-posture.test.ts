@@ -114,3 +114,24 @@ describe("D1 disclosure on the signed-out card", () => {
     assert.deepEqual(deadInvitationDisclosureProblems(live, dead), ["the invited address is shown", "the inviter is shown"]);
   });
 });
+
+describe("D1 when the canonical fixture surname also appears in the required recipient email", () => {
+  const roster = { ...facts, learnerNames: ["Collab E2E", "E2E"] };
+  const visible = ["You're invited", facts.role, facts.inviter, facts.address, "Sign in"].join("\n");
+
+  it("recognizes exactly one complete, case-insensitive line for the invited address", () => {
+    assert.deepEqual(liveCardDisclosureProblems(visible, roster), []);
+    assert.deepEqual(liveCardDisclosureProblems(visible.replace(facts.address, facts.address.toUpperCase()), roster), []);
+  });
+
+  it("still reports any other appearance, including partial, duplicate and embedded addresses", () => {
+    for (const leak of ["Collab E2E", "E2E", facts.address, "another-e2e@example.test"]) {
+      assert.ok(liveCardDisclosureProblems(visible + "\n" + leak, roster).includes("the learner name is shown before sign-in"));
+    }
+    assert.ok(liveCardDisclosureProblems(visible.replace(facts.address, "prefix-" + facts.address), roster)
+      .includes("the invited address is not shown"));
+    assert.ok(liveCardDisclosureProblems(visible + "\n" + facts.learnerId, roster)
+      .includes("the learner id is shown before sign-in"));
+    assert.ok(deadInvitationDisclosureProblems(visible, roster).includes("the learner name is shown"));
+  });
+});

@@ -28,6 +28,7 @@ import {
   LEARNER_LANGUAGE_SCOPES,
   LEARNER_SCOPE_FIELD,
   isLearnerLanguageScope,
+  normalizeLegacyLocale,
   normalizeToSupported,
   readinessByLocale,
   readinessForLocale,
@@ -53,11 +54,14 @@ import { familyRouteLog } from "../lib/route-log.js";
 /** The AAC board locale: the learner's communication axis, inheriting the instruction language. */
 export function aacBoardLocale(
   profile: { communication?: string | null; preferred?: string | null; primary?: string | null } | undefined,
+  familyDefault: string | null = null,
 ): string {
   const resolved = new EffectiveLanguageResolver({
+    // Mirror the preference review. A clinical primary language is not a saved preference.
+    familyDefault,
     learner: {
-      communicationLocale: (profile?.communication ?? null) as never,
-      instructionalLocale: (profile?.preferred || profile?.primary || null) as never,
+      communicationLocale: normalizeLegacyLocale(profile?.communication),
+      instructionalLocale: normalizeLegacyLocale(profile?.preferred),
       assessmentLocale: null,
       curriculumLocale: null,
     },
@@ -772,21 +776,13 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         return reply.status(500).send({ error: "Failed to decrypt CoughDrop API key" });
       }
 
-      // Build the real symbol board from the learner's AAC vocabulary
-      // (anchored by curated core words). Locale follows the learner's
-      // language profile; defaults to English when none is set.
-      const [profile] = await db
-        .select({
-          communication: languageProfiles.communicationLanguage,
-          preferred: languageProfiles.preferredInstructionLanguage,
-          primary: languageProfiles.primaryLanguage,
-        })
-        .from(languageProfiles)
-        .where(eq(languageProfiles.learnerId, learnerId))
-        .limit(1);
-      // The board follows the child's communication language, not the
-      // instruction language (SL5).
-      const locale = aacBoardLocale(profile);
+      // Use the same stored axes and guardian default as the language review.
+      const repo = new FamilyLearnerLanguageRepository({ db, tenantId: claims.tenantId });
+      const profile = await repo.get(learnerId);
+      const locale = aacBoardLocale({
+        communication: profile?.communicationLocale,
+        preferred: profile?.instructionalLocale,
+      }, await readFamilyDefaultLocale(db, learnerId));
 
       let board: LearnerSymbolBoard;
       try {

@@ -106,7 +106,7 @@ describe("@aivo/lesson-shell/client", () => {
       "getTemplatesForTutor", "getAllTemplates", "getTemplateById", "HOMEWORK_TEMPLATE",
       "EXPLANATION_EXTENSIONS", "explanationExtensionFor",
       "selectLesson", "templateBindsSkill", "boundSkillIdFor", "allowedGradeRange", "SELECTOR_MODEL",
-      "correctAnswerFor", "correctSceneResponse", "revealFor", "projectLessonForClient", "projectStepsForClient",
+      "correctAnswerFor", "correctSceneResponse", "revealFor", "projectLessonForClient", "projectStepsForClient", "learnerProjectors",
     ]) {
       expect(client, name).not.toHaveProperty(name);
     }
@@ -235,6 +235,7 @@ describe("@aivo/lesson-shell/client", () => {
       "isTeachingTutor",
       "keyPositionProblems",
       "lateScoredAnswers",
+      "learnerProjectors",
       "learnerSceneSkill",
       "listedLetters",
       "neutralRealization",

@@ -36,7 +36,7 @@ export function ContextOption({
       type="button"
       onClick={onPress}
       className={cn(
-        "flex min-h-[72px] w-full items-center gap-3.5 rounded-input border-[1.5px] px-4 py-3 text-left transition-colors",
+        "aivo-access-choice flex min-h-[72px] w-full items-center gap-3.5 rounded-input border-[1.5px] px-4 py-3 text-start motion-safe:transition-colors",
         styles.row,
       )}
     >
@@ -50,10 +50,10 @@ export function ContextOption({
         {initial.slice(0, 1).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-heading text-lg font-bold text-ink">{name}</span>
-        {sub && <span className="block truncate text-sm text-muted">{sub}</span>}
+        <span className="block break-words font-heading text-lg font-bold text-ink">{name}</span>
+        {sub && <span className="block break-words text-sm text-muted">{sub}</span>}
       </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-faint" aria-hidden />
+      <ChevronRight className="size-5 shrink-0 text-muted rtl:rotate-180" aria-hidden />
     </button>
   );
 }

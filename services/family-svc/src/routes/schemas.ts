@@ -784,7 +784,7 @@ export const observationsSchema = {
   operationId: "observations",
   summary: "POST /api/family/observations",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const updateObservationSchema = {

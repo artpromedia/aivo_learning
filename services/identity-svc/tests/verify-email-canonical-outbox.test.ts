@@ -14,6 +14,7 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { assertCheckEmail } from "./helpers/public-registration.js";
 import http from "node:http";
 import crypto from "node:crypto";
 
@@ -88,6 +89,8 @@ after(async () => {
   if (!cached) return;
   await cached.app.close();
   await cached.comms.close();
+  const { closeDb } = await import("@aivo/db");
+  await closeDb(cached.db);
   await new Promise((r) => cached!.front.close(r));
 });
 
@@ -101,8 +104,11 @@ async function register(email: string) {
     url: "/api/auth/register",
     payload: { email, password: PASSWORD, name: "Outbox Parent", role: "PARENT" },
   });
-  assert.equal(res.statusCode, 200, res.body);
-  return res.json().user.id as string;
+  assertCheckEmail(res);
+  const { users } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await (app as any).db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);
+  return row.id as string;
 }
 
 async function resend(email: string) {

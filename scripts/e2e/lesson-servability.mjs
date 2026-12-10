@@ -265,8 +265,11 @@ export async function probeLessonServability({
   };
 
   const maxAttempts = 1 + Math.max(0, gateRetries);
+  let reclaimKey = null;
+  let reclaimed = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const key = newKey();
+    const key = reclaimKey ?? newKey();
+    reclaimKey = null;
     const requestId = newRequestId();
     const ids = { attempt, requestId };
     const post = await call(`${origin}${PREPARE_PATH}`, {
@@ -281,8 +284,9 @@ export async function probeLessonServability({
     const ambiguous = Boolean(post.err) || status === 504;
 
     // 202 `preparing` or an ambiguous POST: reconcile through the authorized
-    // GET with the same key, exactly as the app does; never replay the POST.
-    if (ambiguous || pending(status, body)) {
+    // GET with the same key, exactly as the app does; never retry an uncertain write.
+    const reconciling = ambiguous || pending(status, body);
+    if (reconciling) {
       const query = `learnerId=${encodeURIComponent(learnerId)}&tutorSlug=${encodeURIComponent(tutorSlug)}`;
       const reconcileStart = now();
       let wait = ambiguous ? 0 : Math.min(5_000, Math.max(500, Number(body?.retryAfterMs) || pollMs));
@@ -309,6 +313,23 @@ export async function probeLessonServability({
       if (!settled) {
         return trace({ outcome: "error", servable: false, httpStatus: status, code: "prepare_reconcile_timeout", failedGates: [], refusal: null, hint: null, ...ids });
       }
+    }
+
+    if (status === 200 && (body?.operationState === "expired" || body?.status === "expired")) {
+      // Match the shared stage client. A terminal GET may reclaim this key
+      // once within the existing attempt limit. A timeout alone never can.
+      if (reconciling &&
+          !reclaimed && attempt < maxAttempts && body.operationKey === key &&
+          body.code === "prepare_operation_expired" && body.retryable === true &&
+          body.operationState === "expired" && body.status === "expired" && !body.sessionId) {
+        reclaimed = true;
+        reclaimKey = key;
+        continue;
+      }
+      return trace({
+        outcome: "error", servable: false, httpStatus: status, code: "prepare_operation_expired",
+        failedGates: [], refusal: null, hint: "the server reported an expired lesson preparation", ...ids,
+      });
     }
 
     if (status === 200 && typeof body?.sessionId === "string" && body.sessionId) {

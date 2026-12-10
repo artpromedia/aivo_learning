@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ intakeI
       intakeId,
       objective: parsed.data.objective ?? null,
     });
-    if (!confirmed) return fail("NOT_FOUND", "Homework intake not found", 404);
+    if (!confirmed) return fail("intake_not_pending", "This homework choice has already been made.", 409);
     return ok({
       intakeId: confirmed.intakeId,
       status: confirmed.status,

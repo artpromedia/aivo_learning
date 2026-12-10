@@ -646,10 +646,7 @@ async function enforceLegacyReadinessGate(
   phase: "start" | "finalize",
 ): Promise<boolean> {
   const ctx = await loadBaselineReadiness(db, { learnerId: learner.id });
-  const blocked =
-    phase === "start"
-      ? ctx.set.startGate === "strict" && !ctx.readiness.canStart
-      : !ctx.readiness.canFinalize; // finalize is ALWAYS strict
+  const blocked = phase === "start" ? !ctx.readiness.canStart : !ctx.readiness.canFinalize;
   if (!blocked) return false;
 
   for (const b of ctx.readiness.blockers) {
@@ -958,7 +955,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       }
 
       // ADR 0014: the discovery entry consults the SAME readiness resolver
-      // as the adaptive baseline — a strict unmet policy answers the same
+      // as the adaptive baseline — a blocked start answers the same
       // typed 409 here, so no chapter is generated for a blocked learner.
       if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
 
@@ -1527,7 +1524,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       }
 
       // ADR 0014: the legacy generation route consults the SAME readiness
-      // resolver as the adaptive baseline. A strict unmet policy answers the
+      // resolver as the adaptive baseline. A blocked start answers the
       // typed 409 (never the ungoverned "default questions" path).
       if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
 

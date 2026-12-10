@@ -1977,6 +1977,8 @@ export interface IepIngestionItem {
   sourceEnd: number;
 }
 export interface IepIngestion {
+  /** Opaque digest of the reviewed decisions and claim text. */
+  reviewToken?: string;
   id: ID;
   learnerId: ID;
   learnerName: string;

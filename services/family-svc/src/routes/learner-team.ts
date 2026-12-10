@@ -48,6 +48,7 @@ import {
   collaborationLimitForOffer,
   resolveAcquisitionOfferVersion,
   normalizeRelationshipStatus,
+  normalizeRelationshipSource,
   toCollaborationLimitError,
   relationshipUpgradeReason,
   type CollaborationRole,
@@ -663,12 +664,23 @@ async function reissueTeamInvitation(
   const unchangedSinceRead = and(eq((table as any).id, inviteId), eq((table as any).status, member.status));
 
   if (member.canonicalStatus === "PENDING") {
-    const written = await runScoped(db, claims, (tx) =>
-      tx
+    // A lapsed link can still say PENDING after another invite has taken
+    // its seat. Serialize rotation with both invitation APIs and exclude the
+    // invitee's own reservation so an ordinary live resend still fits.
+    const written = await withSeatReservation(
+      db, tenantId, learnerId, member.role,
+      ({ tx }) => tx
         .update(table as any)
         .set({ ...link(), ...(args.reopenLapsed ? { invitedAt: new Date() } : {}) } as any)
         .where(unchangedSinceRead)
         .returning({ id: (table as any).id }),
+      {
+        source: normalizeRelationshipSource(member.source),
+        action: "invite",
+        userId: claims.sub,
+        excludeId: inviteId,
+        excludeIdentity: { userId: member.userId, email: member.email },
+      },
     );
     return written.length > 0 ? { code: 200, member, rawToken } : { code: 409, member };
   }
@@ -729,8 +741,7 @@ export type TeamInvitationResend =
  * said, or "failed" with the reason. A failed send never undoes the reissue;
  * the parent can resend again.
  *
- * Throws SeatLimitError when `reopenLapsed` would reopen past the seat limit
- * (see reissueTeamInvitation).
+ * Throws SeatLimitError when renewing a link would exceed the seat limit.
  */
 export async function resendTeamInvitation(
   db: ReturnType<typeof import("@aivo/db").createDb>,
@@ -1323,13 +1334,26 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await resendTeamInvitation(db, app, request, claims, {
-        tenantId: lctx.tenantId,
-        learnerId,
-        inviteId,
-        learnerName: lctx.name ?? "their learner",
-        inviterName: claims.name ?? "A parent",
-      });
+      let outcome: TeamInvitationResend;
+      try {
+        outcome = await resendTeamInvitation(db, app, request, claims, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          inviteId,
+          learnerName: lctx.name ?? "their learner",
+          inviterName: claims.name ?? "A parent",
+        });
+      } catch (e) {
+        if (!(e instanceof SeatLimitError)) throw e;
+        return handleSeatDenial(reply, db, app, request, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          requestedBy: claims.sub,
+          parentId: lctx.parentId,
+          role: e.entitlement.role,
+          entitlement: e.entitlement,
+        });
+      }
       if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });
       if (outcome.code === 409)
         return reply.code(409).send({ error: "Only pending invitations can be resent" });

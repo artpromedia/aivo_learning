@@ -214,10 +214,10 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
       {/* The web IS the sign-up surface — native's web-signup hand-off lands
           here, so the signup framing carries the cross-platform id. */}
       {signupIntent && <span data-testid="auth-web-signup-open" hidden />}
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {signupIntent ? t("titleSignup") : t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base leading-relaxed text-muted">
+      <p className="aivo-access-lede mt-2 text-center text-base leading-relaxed text-muted">
         {signupIntent ? t("subtitleSignup") : t("subtitle")}
       </p>
 
@@ -236,11 +236,15 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
         <label htmlFor="auth-start-email" className="block text-sm font-extrabold text-ink">
           {t("emailLabel")}
         </label>
-        <div className="flex min-h-[52px] items-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 focus-within:border-primary">
+        <div className="aivo-access-field flex min-h-[52px] items-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 focus-within:border-primary">
           <Mail className="size-5 shrink-0 text-primary" aria-hidden />
           <input
             id="auth-start-email"
             type="email"
+            inputMode="email"
+            dir="ltr"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="email"
             required
             value={email}
@@ -252,7 +256,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
         <button
           type="submit"
           data-testid="auth-clerk-email-method"
-          className="action-primary inline-flex min-h-[52px] w-full items-center justify-center rounded-input px-4 text-base font-extrabold text-white"
+          className="aivo-access-primary action-primary inline-flex min-h-[52px] w-full items-center justify-center rounded-input px-4 text-base font-extrabold text-white"
         >
           {t("continueEmail")}
         </button>
@@ -260,7 +264,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
 
       {visibleProviders.length > 0 && (
         <>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 grid gap-2">
             {visibleProviders.map((provider) => (
               <ProviderButton
                 key={provider}
@@ -269,7 +273,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
                 disabled={pendingProvider !== null && pendingProvider !== provider}
                 onPress={() => void startSocial(provider)}
                 data-testid={`auth-clerk-${provider}`}
-                className="min-w-0 flex-1 gap-1 px-2 text-center text-xs"
+                className="w-full min-w-0 gap-2 px-3 text-center text-base"
               >
                 {t(provider)}
               </ProviderButton>
@@ -289,12 +293,12 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           type="button"
           aria-expanded={otherWaysOpen}
           onClick={() => setOtherWaysOpen((open) => !open)}
-          className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
+          className="aivo-access-secondary inline-flex min-h-[48px] w-full items-center justify-center font-extrabold text-primary hover:underline"
         >
           {t("otherWays")}
         </button>
         {otherWaysOpen ? (
-          <div className="flex flex-col items-center gap-2.5 text-sm">
+          <div className="mt-2 grid gap-1 rounded-input bg-surface p-2 text-base">
             {phoneVisible && (
               <Link
                 replace
@@ -359,7 +363,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           href={toggleHref}
           onClick={methodLink(signupIntent ? "have_account" : "create_account")}
           data-testid="auth-clerk-intent-toggle"
-          className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
+          className="aivo-access-secondary inline-flex min-h-[48px] w-full items-center justify-center font-extrabold text-primary hover:underline"
         >
           {signupIntent ? t("haveAccount") : t("createAccount")}
         </Link>

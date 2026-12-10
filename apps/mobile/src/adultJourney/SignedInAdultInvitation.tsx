@@ -9,7 +9,7 @@ import { classifyResolvedInvitation } from '../inviteResolution';
 import { AivoWordmark } from '../components/AivoWordmark';
 import { MobileButton } from '../components/mobile-foundation';
 import { Text } from '../components/ApprovedType';
-import { C, FONT } from '../theme';
+import { ACCESS, AccessSurface, access } from '../components/auth/accessStyles';
 import { useTranslations } from '../i18n';
 import { AdultJourneyWorkspace } from './AdultJourneyWorkspace';
 import type { IncomingInvitation } from './links';
@@ -36,6 +36,7 @@ export function SignedInAdultInvitation({
   const { currentUser, logout, setPendingInviteToken } = useApp();
   const principalId = currentUser?.userId;
   const t = useTranslations('mobileAdultJourney.invitation');
+  const terminal = useTranslations('adultJourneys.invitation.terminal');
   const tActions = useTranslations('common.actions');
   const tInvite = useTranslations('mobile.pages.acceptInvite');
   const [state, setState] = React.useState<Decision>({ kind: 'checking' }),
@@ -66,6 +67,8 @@ export function SignedInAdultInvitation({
       if (authority) return authority;
       const family = await resolveInvitationByToken(token);
       if (family?.invitation?.id) {
+        if (family.invitation.status === 'CANCELLED') return { kind: 'unavailable', reason: 'withdrawn' };
+        if (family.invitation.status === 'DECLINED') return { kind: 'unavailable', reason: 'declined' };
         const state = classifyResolvedInvitation(family);
         if (state === 'consumed' || state === 'expired') return { kind: 'unavailable', reason: state };
         return {
@@ -118,8 +121,15 @@ export function SignedInAdultInvitation({
     () => (state.kind === 'workspace' ? { recordId: state.id, token } : undefined),
     [state, token],
   );
+  // Only an explicit closed result can name the reason. An unresolved
+  // recipient is indistinguishable from an unknown link.
+  const reason = state.kind === 'unavailable' ? state.reason : null;
+  const closed = reason === 'revoked' ? 'withdrawn' : reason === 'superseded' ? 'replaced'
+    : reason === 'expired' || reason === 'consumed' || reason === 'withdrawn' || reason === 'declined' ? reason : null;
   return (
+    <AccessSurface.Provider value={state.kind !== 'workspace'}>
     <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      <View style={state.kind === 'workspace' ? s.content : access.card}>
       <AivoWordmark />
       {state.kind === 'workspace' && secret ? (
         <AdultJourneyWorkspace
@@ -131,7 +141,7 @@ export function SignedInAdultInvitation({
         />
       ) : (
         <View
-          style={s.card}
+          style={s.content}
           // The stable ids the invitation journey keeps after the legacy
           // AcceptInvite screen's retirement (ci/ui-contract-ids.json,
           // inviteAuth): the addressed-to-another-account state is the
@@ -145,58 +155,58 @@ export function SignedInAdultInvitation({
                 : `auth-invite-signed-in-${state.kind}`
           }
         >
-          <Text accessibilityRole="header" style={s.title}>
+          <Text accessibilityRole="header" style={access.title}>
             {state.kind === 'checking'
               ? t('checkingTitle')
               : state.kind === 'identity'
                 ? t('identityTitle')
                 : state.kind === 'retry'
                   ? t('retryTitle')
-                  : t('unavailableTitle')}
+                  : closed ? terminal(closed + '.title') : t('unavailableTitle')}
           </Text>
           {state.kind === 'checking' ? (
             <ActivityIndicator
-              color={C.primary}
+              color={ACCESS.accent}
               accessibilityRole="progressbar"
               accessibilityLabel={t('checkingTitle')}
             />
           ) : (
-            <Text style={s.copy}>
+            <Text style={access.body}>
               {state.kind === 'identity'
                 ? t('identityBody')
                 : state.kind === 'retry'
                   ? t('retryBody')
-                  : t('unavailableBody')}
+                  : closed ? terminal(closed + '.body') : t('unavailableBody')}
             </Text>
           )}
           {state.kind === 'retry' && (
             <MobileButton label={tActions('tryAgain')} onPress={() => setReload((n) => n + 1)} />
           )}
-          {state.kind === 'identity' || state.kind === 'retry' || state.kind === 'unavailable' ? (
+          {state.kind === 'identity' || (state.kind === 'unavailable' && !closed) ? (
             <MobileButton label={tInvite('switchAccount')} onPress={switchAccount} />
           ) : null}
         </View>
       )}
-      <MobileButton
+      {!closed && <MobileButton
         label={t('continueInBrowser')}
         variant="outline"
         onPress={() => {
           setBrowserFailed(false);
           void openExternal(webHref).catch(() => setBrowserFailed(true));
         }}
-      />
-      {browserFailed && (
-        <Text accessibilityRole="alert" style={s.copy}>
+      />}
+      {!closed && browserFailed && (
+        <Text accessibilityRole="alert" style={access.body}>
           {t('browserFailed')}
         </Text>
       )}
       <MobileButton label={t('backToWorkspace')} variant="outline" onPress={onClose} />
+      </View>
     </ScrollView>
+    </AccessSurface.Provider>
   );
 }
 const s = StyleSheet.create({
-  page: { flexGrow: 1, gap: 18, padding: 20, backgroundColor: C.slateSurface },
-  card: { gap: 14, padding: 18, backgroundColor: C.card, borderRadius: 12 },
-  title: { fontSize: 24, fontFamily: FONT.heading, color: C.slateInk },
-  copy: { fontSize: 16, fontFamily: FONT.adultRegular, color: C.slateMuted },
+  page: { flexGrow: 1, padding: 20, justifyContent: 'center', backgroundColor: ACCESS.page },
+  content: { gap: 14 },
 });

@@ -5,6 +5,7 @@ import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { C, TARGET } from "@mobile/theme";
 import type { Learner } from "@mobile/shared";
 import { useLocale, useTranslations } from "@mobile/i18n";
+import { canWithdrawLearnerRequest } from "@/lib/api/learner-deletion";
 import { useLearnerDeletion } from "@/lib/api/useLearnerDeletion";
 
 function Action({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
@@ -54,7 +55,7 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
         {reason && <Text>{t(reason)}</Text>}
         {r.status === "pending" && <>
           <Text>{t("eligible", { date: new Date(r.eligibleAt).toLocaleDateString(locale) })}</Text>
-          <Action label={t("withdraw")} disabled={busy} onPress={() => void submit(r.learnerId)} />
+          <Action label={t("withdraw")} disabled={busy || !canWithdrawLearnerRequest(r)} onPress={() => void submit(r.learnerId)} />
         </>}
         {r.receipt ? <Text>{t("receipt", { id: r.receipt })}</Text> : null}
       </View>; })}

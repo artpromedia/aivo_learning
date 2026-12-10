@@ -10,9 +10,11 @@
  * retired, and what rollback removes — and refuses to remove.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   districtSettings,
+  hasLegacyIepDrift,
+  legacyIepSourceDigest,
   iepGoals,
   iepPresentLevels,
   iepProfiles,
@@ -98,6 +100,40 @@ const setCutoverFlag = async (s: TestStack, tenantId: string, on: boolean) => {
 };
 
 describe("cohort cutover rehearsal", () => {
+  it("compares UTC legacy edit times to the parity receipt independently of the reader's SQL time zone", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const identity = await seedIdentity(s.db, { bootstrap: false });
+    const at = new Date("2026-07-01T12:00:00.000Z");
+    const [record] = await s.db.insert(iepRecords).values({
+      learnerId: identity.learnerId, status: "active", startDate: "2026-06-01", reviewDate: "2027-06-01",
+      createdAt: new Date(at.getTime() - 2000), updatedAt: at,
+    }).returning({ id: iepRecords.id });
+    const inventory = { sourceSystem: "aivo_platform_legacy_iep", sourceFiles: [] };
+    const digest = await legacyIepSourceDigest(s.db, identity.tenantId, at);
+    const other = await seedIdentity(s.db, { bootstrap: false });
+    await s.db.insert(iepRecords).values({ learnerId: other.learnerId, status: "active", startDate: "2026-06-01", reviewDate: "2027-06-01" });
+    expect(await legacyIepSourceDigest(s.db, identity.tenantId, at)).toBe(digest);
+    for (const zone of ["UTC", "America/Chicago", "Asia/Tokyo"]) {
+      await s.db.transaction(async tx => {
+        await tx.execute(sql`SELECT set_config('TimeZone', ${zone}, true)`);
+        for (const offset of [-1, 0, 1]) {
+          await tx.update(iepRecords).set({ updatedAt: new Date(at.getTime() + offset) }).where(eq(iepRecords.id, record!.id));
+          expect(await hasLegacyIepDrift(tx, identity.tenantId, at, inventory, digest), zone + "/" + offset).toBe(offset > 0);
+        }
+      });
+    }
+    // A timestamp-only receipt can still block a genuinely later edit.
+    expect(await hasLegacyIepDrift(s.db, identity.tenantId, at, inventory)).toBe(true);
+    // A real content edit remains visible even if a writer saves an old local
+    // wall clock. The receipt also covers a deletion with no remaining timestamp.
+    await s.db.update(iepRecords).set({ status: "archived", updatedAt: new Date(at.getTime() - 86400000) })
+      .where(eq(iepRecords.id, record!.id));
+    expect(await hasLegacyIepDrift(s.db, identity.tenantId, at, inventory, digest)).toBe(true);
+    await s.db.delete(iepRecords).where(eq(iepRecords.id, record!.id));
+    expect(await hasLegacyIepDrift(s.db, identity.tenantId, at, inventory, digest)).toBe(true);
+  });
+
   it("migrates a district with conflicts, adopts on the migrated record, detects drift, and refuses a rollback that would remove human work", async (ctx) => {
     if (!stack) return ctx.skip(skipReason);
     const s = stack;

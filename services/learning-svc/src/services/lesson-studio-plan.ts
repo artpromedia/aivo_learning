@@ -23,10 +23,9 @@
  * Pins. `learnerKey` and `profileRevision` are opaque scopes minted here:
  * SHA-256 digests that name no record. Neither is the learner UUID or the
  * `profileRevisionId`, and neither can be turned back into one. The profile
- * pin covers the approved revision AND the access plan derived from it, so a
- * change to either (a new approved revision, a changed accommodation, a
- * changed preference) is a new pin: work saved under the old pin stays with
- * it and the client is told `profile_revision_changed`.
+ * pin covers the approved revision, access plan and presentation audience.
+ * A change to the register or the learner's supports creates a new pin.
+ * Old work stays with its pin and the client is told `profile_revision_changed`.
  *
  * Every generation scope carries `learnerKey`, so a studio generation is
  * never shared between learners: the CR-E rule that a learner with an IEP in
@@ -88,6 +87,7 @@ import {
 import { learningRouteLog } from "../lib/route-log.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
 import { readStoredSupportProfile, supportProfileOrNull } from "./learner-support-profile.js";
+import { learnerRegisterForBirthDate, studioAudienceBand } from "./learner-audience.js";
 import { lessonSupportContextFor, studioContentExclusionSupport, supportContextDigest, supportContextForCell } from "./support-context.js";
 import { supportProfileAccommodations } from "@aivo/lesson-shell";
 
@@ -147,6 +147,7 @@ export interface StudioPlanRecord {
   maxChoices?: number;
   /** The instruction language, by name ("English", "Spanish"). Absent = English, the only language this service teaches in today. */
   language?: string;
+  /** Host-approved audience for legacy rosters with no usable birth date. */
   audienceBand?: string;
   /** A de-identified prior-evidence summary the host approved. Never derived here from learner records. */
   priorEvidence?: string;
@@ -401,15 +402,6 @@ function gradeOf(value: string | null | undefined): Grade | null {
   if (n && Number(n[1]) >= 1 && Number(n[1]) <= 12) return String(Number(n[1])) as Grade;
   return null;
 }
-
-const audienceFor = (grade: Grade): string =>
-  grade === "Pre-K" || grade === "K" || grade === "1" || grade === "2"
-    ? "Early elementary"
-    : ["3", "4", "5"].includes(grade)
-      ? "Upper elementary"
-      : ["6", "7", "8"].includes(grade)
-        ? "Middle school"
-        : "High school";
 
 const gradePhrase = (grade: string): string => (grade === "K" ? "Kindergarten" : grade === "Pre-K" ? "Pre-K" : `Grade ${grade}`);
 
@@ -746,7 +738,9 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   if (!learnerRow) return { ok: false, code: "generation_not_found", reason: "learner_inactive" };
 
   // Consent: the same teach gate as lesson-shell prepare (an approved or amended brain state).
-  const [brainRow] = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId)).orderBy(desc(brainStates.version)).limit(1);
+  const [brainRow] = await db.select().from(brainStates)
+    .where(and(eq(brainStates.tenantId, tenantId), eq(brainStates.learnerId, learnerId)))
+    .orderBy(desc(brainStates.version)).limit(1);
   if (!brainRow) return { ok: false, code: "lesson_generation_unavailable", reason: "no_brain_state" };
   if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
     return { ok: false, code: "lesson_generation_unavailable", reason: "pending_parent_approval" };
@@ -904,6 +898,13 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     accommodations: governed.plannerInputs.activeAccommodations,
   });
 
+  // Use the same instant for the presentation register and support age band.
+  const asOf = new Date();
+  const audienceBand = studioAudienceBand(
+    learnerRegisterForBirthDate(learnerRow.dateOfBirth, asOf),
+    planRecord.audienceBand,
+  );
+
   // CC7: the learner's closed support codes, sent with every turn, with the
   // choice load no higher than the plan's.
   const supportContext = supportContextForCell(
@@ -912,6 +913,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       supportProfile: supportProfileOrNull(storedSupportProfile),
       adultAccommodations: governed.plannerInputs.activeAccommodations,
       dateOfBirth: learnerRow.dateOfBirth,
+      asOf,
     }),
     access.choiceCount,
   );
@@ -942,7 +944,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
         `${gradePhrase(targetGrade)} objective`,
       ].join(", ");
 
-  const profileRevision = studioProfileRevisionPin({
+  const profileScope = {
     tenantId,
     learnerId,
     revision: governed.plannerInputs.profileRevision,
@@ -956,7 +958,14 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       // CC7: present only with a support context, so other pins are unchanged.
       ...(supportContext ? { supportContext: supportContextDigest(supportContext) } : {}),
     },
-  });
+  };
+  // Existing accepted work is immutable. Only its exact pre-audience pin
+  // may reopen it. Every new generation and reserve binds the register,
+  // even if no support profile exists or the support age band is unchanged.
+  const profileRevision =
+    assignment.authorizedGenerationId && assignment.profileRevisionPin === studioProfileRevisionPin(profileScope)
+      ? assignment.profileRevisionPin
+      : studioProfileRevisionPin({ ...profileScope, access: { ...profileScope.access, audienceBand } });
   const effectiveStepCount = Math.min(planRecord.stepCount, executiveFunction.maxStepCount);
   const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, effectiveStepCount);
 
@@ -1009,7 +1018,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     instructionalLevel,
     language: planRecord.language ?? "English",
     supports,
-    audienceBand: planRecord.audienceBand ?? audienceFor(targetGrade),
+    audienceBand,
     ...(priorEvidence ? { priorEvidence } : {}),
     ...(planRecord.sourceMaterials?.length ? { sourceMaterials: planRecord.sourceMaterials.map((m) => ({ label: m.label, text: m.text })) } : {}),
   };

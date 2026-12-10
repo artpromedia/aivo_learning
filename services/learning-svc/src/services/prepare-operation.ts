@@ -19,7 +19,7 @@
  *     refusal and an intent mismatch are terminal for the key.
  */
 import { createHash } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { idempotencyKeys } from "@aivo/db";
 import { stableStringify } from "@aivo/lesson-shell";
 import type { PrepareOperationState } from "@aivo/lesson-shell";
@@ -331,12 +331,20 @@ export async function reclaimPrepareOperation(
     intentHash: string;
     requestId: string;
     observed: StoredIdempotencyRow;
+    unreplayableSessionId?: string;
     leaseMs?: number;
     ttlMs?: number;
     now?: Date;
   },
 ): Promise<PrepareOperationRecord | null> {
   const now = params.now ?? new Date();
+  // A route can re-read the key after waiting or checking a session.
+  // The new snapshot may already belong to another live attempt.
+  const current = classifyPrepareOperationRow(params.observed, {
+    expectedIntentHash: params.intentHash, nowMs: now.getTime(),
+  });
+  const staleSession = current.state === "ready" && current.sessionId === params.unreplayableSessionId;
+  if (!staleSession && !isReclaimablePrepareOperation(current)) return null;
   const leaseMs = params.leaseMs ?? preparePendingLeaseMs();
   const ttlMs = params.ttlMs ?? DEFAULT_OPERATION_TTL_MS;
   const record: PrepareOperationRecord = {
@@ -444,20 +452,45 @@ export async function reservePrepareOperation(
   throw new Error("prepare_operation_reservation_failed");
 }
 
+// A request can finish after another replica has reclaimed its key. Match
+// the original pending record atomically with the write, including the
+// database clock so even an unreclaimed expired lease cannot publish.
+type PrepareOwner = {
+  tenantId: string;
+  route: string;
+  idempotencyKey: string;
+  intentHash: string;
+  requestId: string;
+  startedAt: string;
+  leaseExpiresAt: string;
+};
+
+function livePendingOwner(owner: PrepareOwner) {
+  return and(
+    eq(idempotencyKeys.tenantId, owner.tenantId),
+    eq(idempotencyKeys.route, owner.route),
+    eq(idempotencyKeys.idempotencyKey, owner.idempotencyKey),
+    eq(idempotencyKeys.responseStatus, 202),
+    eq(idempotencyKeys.responseBody, {
+      version: 2, state: "pending", operationKey: owner.idempotencyKey,
+      intentHash: owner.intentHash, requestId: owner.requestId,
+      startedAt: owner.startedAt, leaseExpiresAt: owner.leaseExpiresAt,
+    }),
+    sql`${owner.leaseExpiresAt}::timestamptz > clock_timestamp()`,
+  );
+}
+
+export class PrepareLeaseLostError extends Error {
+  constructor() { super("prepare_operation_expired"); }
+}
+
 /**
  * Publish a gate-approved ready session inside the session-create transaction.
  * Atomically transitions the operation record from `pending` → `ready`.
  */
 export async function publishPrepareReady(
   tx: any,
-  params: {
-    tenantId: string;
-    route: string;
-    idempotencyKey: string;
-    intentHash: string;
-    requestId: string;
-    startedAt: string;
-    leaseExpiresAt: string;
+  params: PrepareOwner & {
     sessionId: string;
     servedStatus: string;
     envelopeGatePassed: boolean;
@@ -478,24 +511,17 @@ export async function publishPrepareReady(
     servedStatus: params.servedStatus,
     envelopeGatePassed: params.envelopeGatePassed,
   };
-  await tx
-    .insert(idempotencyKeys)
-    .values({
-      tenantId: params.tenantId,
-      route: params.route,
-      idempotencyKey: params.idempotencyKey,
+  const [published] = await tx
+    .update(idempotencyKeys)
+    .set({
       responseBody: record,
       responseStatus: 200,
       expiresAt: new Date(now.getTime() + (params.ttlMs ?? DEFAULT_OPERATION_TTL_MS)),
     })
-    .onConflictDoUpdate({
-      target: [idempotencyKeys.tenantId, idempotencyKeys.route, idempotencyKeys.idempotencyKey],
-      set: {
-        responseBody: record,
-        responseStatus: 200,
-        expiresAt: new Date(now.getTime() + (params.ttlMs ?? DEFAULT_OPERATION_TTL_MS)),
-      },
-    });
+    .where(livePendingOwner(params))
+    .returning({ key: idempotencyKeys.idempotencyKey });
+  // Roll back session creation and its outbox records together.
+  if (!published) throw new PrepareLeaseLostError();
 }
 
 /**
@@ -505,23 +531,12 @@ export async function publishPrepareReady(
  */
 export async function publishPrepareRefused(
   db: any,
-  params: {
-    tenantId: string;
-    route: string;
-    idempotencyKey: string;
-    intentHash: string;
-    requestId: string;
-    startedAt: string;
-    leaseExpiresAt: string;
+  params: PrepareOwner & {
     statusCode: number;
     body: Record<string, unknown>;
     ttlMs?: number;
   },
 ): Promise<void> {
-  const existing = await readPrepareOperationRow(db, params);
-  if (existing && isV2Record(existing.responseBody) && existing.responseBody.state === "ready") {
-    return;
-  }
   const now = new Date();
   const record: PrepareOperationRecord = {
     version: 2,
@@ -544,13 +559,7 @@ export async function publishPrepareRefused(
       responseStatus: params.statusCode,
       expiresAt: new Date(now.getTime() + (params.ttlMs ?? DEFAULT_OPERATION_TTL_MS)),
     })
-    .where(
-      and(
-        eq(idempotencyKeys.tenantId, params.tenantId),
-        eq(idempotencyKeys.route, params.route),
-        eq(idempotencyKeys.idempotencyKey, params.idempotencyKey),
-      ),
-    );
+    .where(livePendingOwner(params));
 }
 
 /**
@@ -560,18 +569,11 @@ export async function publishPrepareRefused(
  */
 export async function releasePendingPrepareOperation(
   db: any,
-  params: { tenantId: string; route: string; idempotencyKey: string },
+  params: PrepareOwner,
 ): Promise<void> {
   await db
     .delete(idempotencyKeys)
-    .where(
-      and(
-        eq(idempotencyKeys.tenantId, params.tenantId),
-        eq(idempotencyKeys.route, params.route),
-        eq(idempotencyKeys.idempotencyKey, params.idempotencyKey),
-        eq(idempotencyKeys.responseStatus, 202),
-      ),
-    );
+    .where(livePendingOwner(params));
 }
 
 /**

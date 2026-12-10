@@ -18,11 +18,13 @@ const positions = Array.from(
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 function Mark({ studio, work, onChange }: SurfaceProps) {
+  const { Choice = 'input' } = React.useContext(StudioCommunicationContext);
   return (
     <div className="aivo-options">
       {studio.options.map((option) => (
         <label className="aivo-choice" key={option.id}>
-          <input
+          <Choice
+            aria-label={option.label}
             type="checkbox"
             checked={work.selected.includes(option.id)}
             onChange={(event) => {
@@ -40,6 +42,7 @@ function Mark({ studio, work, onChange }: SurfaceProps) {
 }
 
 function Order({ studio, work, onChange }: SurfaceProps) {
+  const { Button = 'button' } = React.useContext(StudioCommunicationContext);
   const [notice, setNotice] = React.useState('');
   const bankButton = React.useRef(new Map<string, HTMLButtonElement>());
   const rowLabel = React.useRef(new Map<string, HTMLSpanElement>());
@@ -69,7 +72,7 @@ function Order({ studio, work, onChange }: SurfaceProps) {
       <p className="aivo-help">Choose a piece to add it to your sequence.</p>
       <div className="aivo-controls">
         {studio.options.map((option) => (
-          <button
+          <Button
             type="button"
             key={option.id}
             ref={(el) => {
@@ -86,7 +89,7 @@ function Order({ studio, work, onChange }: SurfaceProps) {
             }}
           >
             {option.label}
-          </button>
+          </Button>
         ))}
       </div>
       {work.ordered.length ? (
@@ -106,23 +109,23 @@ function Order({ studio, work, onChange }: SurfaceProps) {
                   {label}
                 </span>
                 <div className="aivo-controls">
-                  <button
+                  <Button
                     type="button"
                     disabled={index === 0}
                     aria-label={`Move ${label} earlier`}
                     onClick={() => move(index, -1)}
                   >
                     Earlier
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     disabled={index === work.ordered.length - 1}
                     aria-label={`Move ${label} later`}
                     onClick={() => move(index, 1)}
                   >
                     Later
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     aria-label={`Remove ${label}`}
                     onClick={() => {
@@ -135,7 +138,7 @@ function Order({ studio, work, onChange }: SurfaceProps) {
                     }}
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               </li>
             );

@@ -121,7 +121,15 @@ function relativeDay(iso?: string): string {
   }
 }
 
-export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; sessionUserId?: string | null; language?: string }) {
+type StagesClientProps = { learnerId: string; sessionUserId?: string | null; language?: string };
+
+export function StagesClient(props: StagesClientProps) {
+  // On a shared device, dispose of the previous learner's open sheet, notices
+  // and pending callbacks before the next learner's first render.
+  return <LearnerStages key={JSON.stringify([props.sessionUserId, props.learnerId])} {...props} />;
+}
+
+function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
   const ta = useTranslations("tutorAvailability");
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
@@ -210,8 +218,9 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
     if (!personalizationAllowed) setInterestsAfterAction(null);
   }, [personalizationAllowed]);
 
-  const interests =
+  const interestPayload =
     interestsAfterAction ?? (interestsRead.status === "success" ? interestsRead.data : undefined);
+  const interests = interestPayload?.learnerId === learnerId ? interestPayload : undefined;
   // Gate 2: the render. Both gates are checked, so a stale payload left over
   // from a "known" frame can never theme a safe_unknown one.
   const theme: LearnerInterestTheme | null = personalizationAllowed
@@ -237,9 +246,9 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
   const runInterestAction = React.useCallback(
     async (action: LearnerInterestAction): Promise<InterestActionOutcome> => {
       const subject = sheetSubject;
-      if (!subject) return { ok: false };
+      if (!subject || !personalizationAllowed) return { ok: false };
       const res = await actOnLearnerInterest(subject.slug, action);
-      if (res.status !== "success" || !res.data) return { ok: false };
+      if (res.status !== "success" || res.data?.learnerId !== learnerId) return { ok: false };
       const payload = res.data;
       setInterestsAfterAction(payload);
       const entry = interestEntryFor(payload, subject.slug);
@@ -260,7 +269,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
       );
       return { ok: true, stillOff };
     },
-    [sheetSubject, td],
+    [sheetSubject, td, learnerId, personalizationAllowed],
   );
 
   const closeInterestSheet = React.useCallback(() => setSheetSubject(null), []);
@@ -380,13 +389,13 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
           <Link
             href="/learner"
             aria-label={t("backAria")}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
+            className="grid size-[64px] shrink-0 place-items-center rounded-full bg-white text-lg"
             style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
           >
             <span aria-hidden>←</span>
           </Link>
           <h1
-            className="flex-1 font-heading font-semibold"
+            className="min-w-0 flex-1 font-heading font-semibold"
             style={{ fontSize: p.vars.h2, color: "var(--learner-warm-ink)" }}
           >
             {discTitle}
@@ -401,7 +410,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 /* silence stays silent */
               }
             }}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
+            className="grid size-[64px] shrink-0 place-items-center rounded-full bg-white text-lg"
             style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
           >
                 <LearnerUiIcon name="volume" className="size-4" />
@@ -586,7 +595,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                   className="mb-2 min-h-[1.1rem] text-xs font-bold"
                   style={{ color: "var(--learner-warm-ink-soft)" }}
                 >
-                  {actionNotice}
+                  {personalizationAllowed && actionNotice}
                 </p>
                 <div className="grid gap-3" style={{ gridTemplateColumns: madeForYou.length > 1 ? recCols : "1fr" }}>
                   {madeForYou.map((run) => (
@@ -734,7 +743,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
 
       {/* One sheet for the one interest the row is themed with. Escape, the
           close button and the backdrop all leave that interest untouched. */}
-      {sheetSubject && (
+      {personalizationAllowed && sheetSubject && (
         <InterestControlSheet
           open
           interest={sheetSubject}

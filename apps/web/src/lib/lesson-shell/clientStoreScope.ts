@@ -1,3 +1,4 @@
+import { clearAdultNotifyQueue } from "@/lib/api/learner-notify";
 import { SHELL_OUTBOX_KEY } from "@/lib/api/lesson-shell";
 import { PENDING_ATTEMPT_STORAGE_KEY } from "./pendingAttemptStore";
 import {
@@ -97,6 +98,8 @@ export async function purgeLessonShellClientStores(
   accountId?: string,
   storage: StorageLike | null = browserStorage(),
 ): Promise<void> {
+  // Cancel any in-flight alert before another account can inherit this tab.
+  if (storage === browserStorage()) clearAdultNotifyQueue();
   const stagePurge = purgeBrowserStageJournals(accountId).catch(() => undefined);
   const reservePurge = purgeLearnerReserveInWorker(accountId).catch(() => undefined);
   if (!storage) {

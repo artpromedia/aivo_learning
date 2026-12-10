@@ -15,6 +15,8 @@ import type { AccessInvitationSummary } from "@/lib/contracts/learner-permission
 import type { Invite } from "@/lib/contracts/types";
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
+import { FocusHeading } from "@/components/auth/clerk/FocusHeading";
+import { InviteSignInButton } from "./InviteUnavailable";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Phase =
@@ -76,7 +78,7 @@ function reasonFromResultError(err?: { code: string; ref?: string; contractCode?
   }
   const status = statusFromResultError(err);
   const contract = inviteReasonFromPreview(status ?? 0, denialCodeFromResultError(err));
-  if (["verification_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
+  if (["verification_required", "sign_in_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
   // No decodable status = the service never answered coherently → server_error.
   return status == null ? "server_error" : inviteReasonFromPreview(status);
 }
@@ -105,6 +107,7 @@ const ERROR_TITLE_KEY: Record<InviteReason, string> = {
   offline: "offlineTitle",
   server_error: "serverErrorTitle",
   verification_required: "verificationTitle",
+  sign_in_required: "signInTitle",
   wrong_account: "wrongAccountTitle",
   seat_limit: "seatLimitTitle",
 };
@@ -120,6 +123,7 @@ const ERROR_BODY_KEY: Record<InviteReason, string> = {
   offline: "offlineBody",
   server_error: "serverErrorBody",
   verification_required: "verificationBody",
+  sign_in_required: "signInBody",
   wrong_account: "wrongAccountBody",
   seat_limit: "seatLimitBody",
 };
@@ -148,6 +152,7 @@ export function AcceptInviteClient({
   const ta = useTranslations("mobile.pages.acceptInvite");
   const tc = useTranslations("common");
   const teamAccept = useTranslations("team.accept");
+  const sender = useTranslations("caregiver.access");
   const [phase, setPhase] = React.useState<Phase>("confirm");
   const [busy, setBusy] = React.useState(false);
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
@@ -519,22 +524,27 @@ export function AcceptInviteClient({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
-      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
-        <AivoLogo className="h-[30px] w-auto" />
+    <div className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {teamAccept("secure")}
         </span>
       </header>
 
-      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center">
+      <main className="aivo-access-content">
+        <div data-testid="invite-preview" className="aivo-access-card w-full text-center [overflow-wrap:anywhere]">
           {phase === "confirm" && (
             <>
-              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("confirmTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("confirmTitle")}</FocusHeading>
+              {inviterName && !resolving && !wrongAccount && (
+                <p className="mt-3 rounded-input bg-primary/5 px-4 py-3 text-start">
+                  {sender("invitedBy")} <bdi className="font-bold">{inviterName}</bdi>
+                </p>
+              )}
               {/* Guardian invitations state their scope BEFORE any child details. */}
               {pendingGuardian && (
-                <div data-testid="invite-guardian-scope" className="mt-3 rounded-lg bg-primary/5 px-4 py-3 text-left">
+                <div data-testid="invite-guardian-scope" className="mt-3 rounded-lg bg-primary/5 px-4 py-3 text-start">
                   <div className="text-sm font-extrabold text-primary-dark">{ta("roleParent")}</div>
                   <p className="mt-1 text-sm leading-relaxed text-ink-2">{ta("guardianScope")}</p>
                 </div>
@@ -542,49 +552,51 @@ export function AcceptInviteClient({
               <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                 {teamAccept.rich("confirmBody", {
                   email: currentEmail,
-                  b: (chunks) => <span className="font-extrabold text-ink">{chunks}</span>,
+                  b: (chunks) => <span dir="ltr" className="font-extrabold text-ink [unicode-bidi:isolate]">{chunks}</span>,
                 })}
               </p>
 
               {wrongAccount && (
                 <div
                   data-testid="invite-wrong-account"
-                  className="mt-4 flex items-start gap-2.5 rounded-lg bg-amber-50 px-3.5 py-3 text-left"
+                  className="aivo-access-alert mt-4 flex items-start gap-2.5 text-start"
                 >
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
                   <p className="text-sm leading-relaxed text-amber-800">
                     {teamAccept.rich("confirmWrongAccount", {
                       invited: inviteEmail ?? "",
                       current: currentEmail,
-                      b: (chunks) => <span className="font-extrabold">{chunks}</span>,
+                      b: (chunks) => <span dir="ltr" className="font-extrabold [unicode-bidi:isolate]">{chunks}</span>,
                     })}{" "}
-                    <Link href="/signin?returnTo=/accept-invite" className="font-extrabold text-amber-900 underline">
+                    <Link href="/signin?returnTo=/accept-invite" className="inline-flex min-h-11 items-center font-extrabold text-amber-900 underline">
                       {teamAccept("wrongAccountCta")}
                     </Link>
                   </p>
                 </div>
               )}
 
-              <button
-                data-testid="invite-accept-cta"
-                aria-busy={busy || resolving || undefined}
-                type="button"
-                onClick={onAccept}
-                disabled={busy || wrongAccount || resolving}
-                className="mt-5 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                {busy ? teamAccept("working") : resolving ? t("probing") : teamAccept("accept")}
-              </button>
-              <button
-                data-testid="invite-decline"
-                type="button"
-                onClick={() => setPhase("decline-confirm")}
-                disabled={busy || resolving}
-                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {teamAccept("declineShort")}
-              </button>
-              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-faint">
+              <div className="mt-5 grid gap-3 min-[376px]:grid-cols-2">
+                <button
+                  data-testid="invite-accept-cta"
+                  aria-busy={busy || resolving || undefined}
+                  type="button"
+                  onClick={onAccept}
+                  disabled={busy || wrongAccount || resolving}
+                  className="aivo-access-primary min-w-0 px-2 py-3 disabled:opacity-60"
+                >
+                  {busy ? teamAccept("working") : resolving ? t("probing") : teamAccept("accept")}
+                </button>
+                <button
+                  data-testid="invite-decline"
+                  type="button"
+                  onClick={() => setPhase("decline-confirm")}
+                  disabled={busy || resolving}
+                  className="aivo-access-primary min-w-0 px-2 py-3 disabled:opacity-60"
+                >
+                  {teamAccept("declineShort")}
+                </button>
+              </div>
+              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted">
                 <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                 {teamAccept("singleUseNote")}
               </p>
@@ -593,7 +605,7 @@ export function AcceptInviteClient({
 
           {phase === "decline-confirm" && (
             <>
-              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("declineTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("declineTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                 {teamAccept("declineBody", { inviter: inviterName || tc("theParent") })}
               </p>
@@ -602,7 +614,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={onDecline}
                 disabled={busy}
-                className="mt-5 h-[54px] w-full rounded-lg bg-red-600 font-heading text-lg font-semibold text-white disabled:opacity-60"
+                className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
               >
                 {busy ? ta("declining") : teamAccept("decline")}
               </button>
@@ -610,7 +622,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={() => setPhase("confirm")}
                 disabled={busy}
-                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted"
+                className="aivo-access-back mt-2 flex min-h-11 w-full items-center justify-center font-bold text-primary"
               >
                 {teamAccept("goBack")}
               </button>
@@ -618,11 +630,11 @@ export function AcceptInviteClient({
           )}
 
           {phase === "accepted" && (
-            <div data-testid="invite-accepted">
+            <div data-testid="invite-accepted" aria-live="polite">
               <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
                 <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
               </div>
-              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("joinedTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("joinedTitle")}</FocusHeading>
               {guardianLearnerId ? (
                 <>
                   {/* Guardian seat: the next step is the PARENT instrument, not the dashboard. */}
@@ -631,11 +643,11 @@ export function AcceptInviteClient({
                   <Link
                     href={`/assessment/${encodeURIComponent(guardianLearnerId)}`}
                     data-testid="invite-guardian-assessment-cta"
-                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
                   >
-                    {ta("guardianStartAssessment")} <ArrowRight className="size-[18px]" aria-hidden />
+                    {ta("guardianStartAssessment")} <ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden />
                   </Link>
-                  <Link href={homeHref} className="mt-3 inline-block text-sm font-extrabold text-primary">
+                  <Link href={homeHref} className="aivo-access-back mt-3 inline-flex min-h-11 items-center font-bold text-primary">
                     {teamAccept("goToDashboard")}
                   </Link>
                 </>
@@ -652,14 +664,14 @@ export function AcceptInviteClient({
                         data-task-state={acceptedTask.taskState}
                         data-access={acceptedTask.access}
                         data-sync-state={acceptedTask.syncState ?? ""}
-                        className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg border-2 border-primary font-heading text-lg font-semibold text-primary"
+                        className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
                       >
                         {acceptedTask.taskState === "submitted"
                           ? tj("actions.view")
                           : acceptedTask.taskState === "draft"
                             ? tj("actions.resume")
                             : teamAccept("provideAssessmentCta")}
-                        <ArrowRight className="size-[18px]" aria-hidden />
+                        <ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden />
                       </Link>
                       {acceptedTask.taskState === "submitted" && acceptedTask.syncState ? (
                         <p className="mx-auto mt-2 max-w-sm text-sm text-muted" data-testid="invite-task-sync">
@@ -670,9 +682,9 @@ export function AcceptInviteClient({
                   ) : null}
                   <Link
                     href={homeHref}
-                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className={acceptedTask ? "aivo-access-back mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-primary" : "aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3"}
                   >
-                    {teamAccept("goToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
+                    {teamAccept("goToDashboard")} <ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden />
                   </Link>
                 </>
               )}
@@ -684,10 +696,13 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <X className="size-[30px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("declinedTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("declinedTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("declinedNotice")}
               </p>
+              <Link href={homeHref} className="aivo-access-back mt-3 inline-flex min-h-11 items-center font-bold text-primary">
+                {teamAccept("goToDashboard")}
+              </Link>
             </>
           )}
 
@@ -696,10 +711,13 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("revokedTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("revokedTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("revokedBody")}
               </p>
+              <Link href={homeHref} className="aivo-access-back mt-3 inline-flex min-h-11 items-center font-bold text-primary">
+                {teamAccept("goToDashboard")}
+              </Link>
             </div>
           )}
 
@@ -713,7 +731,7 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-amber-50">
                 <AlertTriangle className="size-[38px] text-amber-600" strokeWidth={2.2} aria-hidden />
               </div>
-              <h1 className="font-heading text-2xl font-bold text-ink">{ta("mismatchTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{ta("mismatchTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                 {ta("invitedAs", {
                   role:
@@ -731,9 +749,9 @@ export function AcceptInviteClient({
                   token ? `/accept-invite?token=${encodeURIComponent(token)}` : "/accept-invite",
                 )}`}
                 data-testid="invite-role-mismatch-switch"
-                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white"
+                className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
               >
-                {ta("switchAccount")} <ArrowRight className="size-[18px]" aria-hidden />
+                {ta("switchAccount")} <ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden />
               </Link>
             </div>
           )}
@@ -743,13 +761,13 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("wrongAccountTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("sentToOtherAccount")}
               </p>
               <a
                 href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?invite=${encodeURIComponent(inviteId ?? "")}`)}`}
-                className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 font-extrabold text-white"
+                className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3"
               >
                 {teamAccept("wrongAccountCta")}
               </a>
@@ -761,11 +779,11 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("noneTitle")}</h1>
+              <FocusHeading className="aivo-access-heading text-center">{teamAccept("noneTitle")}</FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("noneBody")}
               </p>
-              <Link href={homeHref} className="mt-5 inline-block text-sm font-extrabold text-primary">
+              <Link href={homeHref} className="aivo-access-back mt-5 inline-flex min-h-11 items-center font-bold text-primary">
                 {teamAccept("goToDashboard")}
               </Link>
             </div>
@@ -776,31 +794,35 @@ export function AcceptInviteClient({
               data-testid={errReason ? `invite-unavailable-${errReason}` : "invite-error"}
               aria-live="polite"
             >
-              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
-                <X className="size-[30px] text-journey-status-failure-fg" aria-hidden />
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
+                <AlertTriangle className="size-[30px] text-amber-700" aria-hidden />
               </div>
-              <h1 className="font-heading text-xl font-bold text-ink">
+              <FocusHeading className="aivo-access-heading text-center">
                 {errReason ? t(ERROR_TITLE_KEY[errReason]) : tc("states.errorTitle")}
-              </h1>
+              </FocusHeading>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {errReason ? t(ERROR_BODY_KEY[errReason]) : (errMsg ?? teamAccept("errorBody"))}
               </p>
-              <button
-                type="button"
-                data-testid="invite-try-again"
-                onClick={() => {
-                  // Back to the confirm step AND re-run the exact resolution:
-                  // a failure here may have been the resolver's own, and the
-                  // accept action waits for a fresh answer either way.
-                  setErrMsg(null);
-                  setErrReason(null);
-                  setPhase("confirm");
-                  setResolveAttempt((attempt) => attempt + 1);
-                }}
-                className="mt-5 h-[50px] w-full rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                {t("tryAgain")}
-              </button>
+              {errReason === "sign_in_required" ? (
+                <InviteSignInButton token={token} inviteId={inviteId} />
+              ) : (
+                <button
+                  type="button"
+                  data-testid="invite-try-again"
+                  onClick={() => {
+                    // Back to the confirm step AND re-run the exact resolution:
+                    // a failure here may have been the resolver's own, and the
+                    // accept action waits for a fresh answer either way.
+                    setErrMsg(null);
+                    setErrReason(null);
+                    setPhase("confirm");
+                    setResolveAttempt((attempt) => attempt + 1);
+                  }}
+                  className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
+                >
+                  {t("tryAgain")}
+                </button>
+              )}
             </div>
           )}
         </div>

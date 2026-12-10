@@ -58,8 +58,8 @@ const s = StyleSheet.create({
   mark: { width: 128, height: 128 },
   title: { fontSize: 24, fontWeight: "700", textAlign: "center", color: C.launchText },
   detail: { fontSize: 17, textAlign: "center", color: C.launchText },
-  retry: { minHeight: 48, justifyContent: "center", marginTop: 12, paddingHorizontal: 24, borderRadius: 16, backgroundColor: C.actionBg },
+  retry: { minHeight: NATIVE_TOKENS.access.adultTarget, justifyContent: "center", marginTop: 12, paddingHorizontal: 24, borderRadius: NATIVE_TOKENS.access.buttonRadius, backgroundColor: NATIVE_TOKENS.access.accent },
   retryText: { color: C.actionFg, fontSize: 17, fontWeight: "700", textAlign: "center" },
-  secondary: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center" },
+  secondary: { minHeight: NATIVE_TOKENS.access.adultTarget, paddingHorizontal: 16, justifyContent: "center" },
   secondaryText: { fontSize: 17, color: C.launchSecondaryActionText, textAlign: "center", fontWeight: "600" },
 });

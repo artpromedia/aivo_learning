@@ -135,10 +135,10 @@ export function ContextChooser({
 
   return (
     <>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("multiTitle")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("multiSubtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("multiSubtitle")}</p>
 
       {switchError && (
         <Banner tone="error" className="mt-4">
@@ -146,7 +146,7 @@ export function ContextChooser({
         </Banner>
       )}
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 space-y-3" aria-busy={switching !== null}>
         {workspaces.map((ws) => (
           <ContextOption
             key={`${ws.tenantId}:${ws.role}`}

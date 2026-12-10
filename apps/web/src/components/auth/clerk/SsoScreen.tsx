@@ -62,10 +62,10 @@ export function SsoScreen() {
           <Building2 className="size-7" />
         </span>
       </div>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       {error && (
         <Banner tone="error" className="mt-4">
@@ -78,16 +78,22 @@ export function SsoScreen() {
         <Input
           id="sso-email"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="email"
           autoFocus
+          containerClassName="aivo-access-field"
+          aria-describedby="sso-email-help"
           required
           placeholder={t("placeholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
-        <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending}>
+        <p id="sso-email-help" className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
+        <Button type="submit" className="aivo-access-primary" size="lg" shape="rounded" fullWidth loading={pending}>
           {t("cta")}
         </Button>
       </form>

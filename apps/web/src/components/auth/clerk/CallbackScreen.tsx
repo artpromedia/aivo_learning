@@ -102,10 +102,10 @@ export function CallbackScreen({ provider }: { provider: string }) {
     return (
       <div className="text-center" aria-live="polite">
         <Loader2 className="mx-auto mb-5 size-10 animate-spin text-primary motion-reduce:hidden" aria-hidden />
-        <FocusHeading className="font-heading text-2xl font-bold text-ink">
+        <FocusHeading className="aivo-access-heading font-heading text-2xl font-bold text-ink">
           {providerName ? t("connecting", { provider: providerName }) : t("connectingTitle")}
         </FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-base text-muted">
+        <p className="aivo-access-lede mx-auto mt-3 max-w-sm text-base text-muted">
           {providerName ? t("privacy", { provider: providerName }) : t("connectingBody")}
         </p>
         {/* The OAuth sign-up transfer runs while this state shows; Clerk

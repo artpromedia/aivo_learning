@@ -14,7 +14,7 @@ import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
 import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
 import { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron, type SafeCronHandle } from "@aivo/scheduling";
-import { bootEnvContract } from "./boot-env.js";
+import { bootEnvContract, resolveListenHost } from "./boot-env.js";
 import { registerFamilyIepErasure } from "./routes/governance.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlansRoutes } from "./routes/plans.js";
@@ -201,7 +201,7 @@ async function start() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 
-  await app.listen({ port: PORT, host: "0.0.0.0" });
+  await app.listen({ port: PORT, host: resolveListenHost(process.env.IEP_SVC_HOST) });
   logger.info(`AIVO IEP Service listening on port ${PORT}`);
 }
 

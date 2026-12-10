@@ -57,12 +57,12 @@ export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
     <>
       <div className="mb-5 flex flex-col items-center gap-1">
         <AivoLogo className="h-9 w-auto" />
-        <span className="font-body text-xs font-extrabold uppercase tracking-[0.32em] text-cyan-700">
+        <span className="font-body text-xs font-extrabold uppercase tracking-wide text-primary">
           {t("district.badge")}
         </span>
       </div>
-      <h1 className="text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
-      <p className="mb-6 mt-1.5 text-center text-base text-muted">{t("district.subtitle")}</p>
+      <h1 className="aivo-access-heading text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
+      <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base text-muted">{t("district.subtitle")}</p>
 
       <form action={signInAction}>
         <input type="hidden" name="role" value="district_admin" />
@@ -72,26 +72,31 @@ export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
           id="district-email"
           name="email"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="email"
-          placeholder="you@district.k12.us"
+          containerClassName="aivo-access-field"
+          placeholder={t("email.placeholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
         <div className="h-4" />
         <Label htmlFor="district-password">{t("signin.password")}</Label>
-        <PasswordInput id="district-password" name="password" autoComplete="current-password" />
+        <PasswordInput containerClassName="aivo-access-field" showLabel={t("access.showPassword")} hideLabel={t("access.hidePassword")} id="district-password" name="password" autoComplete="current-password" />
         <div className="mb-5 mt-2">
-          <Link href="/forgot-password" className="text-sm font-extrabold text-primary hover:underline">
+          <Link href="/forgot-password" className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
             {t("signin.forgot")}
           </Link>
         </div>
         <AuthSubmitButton>{t("district.signin")}</AuthSubmitButton>
       </form>
 
-      <div className="my-4 flex items-center gap-3.5">
+      <div className="my-4 flex items-center gap-3.5" aria-hidden>
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-sm font-bold text-muted">or</span>
+        <span className="text-sm font-bold text-muted">{t("start.or")}</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
@@ -99,7 +104,7 @@ export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
         type="button"
         onClick={onSso}
         disabled={!email.trim()}
-        className="mb-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="aivo-access-secondary mb-2 flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-input border-[1.5px] border-primary-light/60 bg-card px-4 font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Building2 className="size-[18px]" aria-hidden />
         {t("district.orgSso")}
@@ -118,7 +123,7 @@ export function DistrictSigninForm({ returnTo }: { returnTo?: string } = {}) {
       </div>
 
       <p className="mt-6 text-center text-sm text-muted">
-        <Link href="/signin" className="font-extrabold text-primary hover:underline">
+        <Link href="/signin" className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("district.backToFamilies")}
         </Link>
       </p>

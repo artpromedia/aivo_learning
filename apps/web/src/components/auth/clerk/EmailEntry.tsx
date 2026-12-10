@@ -199,10 +199,10 @@ export function EmailEntry() {
 
   return (
     <>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       {error && (
         <Banner
@@ -228,8 +228,14 @@ export function EmailEntry() {
         <Input
           id="email-entry"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="email webauthn"
           autoFocus
+          containerClassName="aivo-access-field"
+          aria-describedby="email-entry-help"
           required
           placeholder={t("placeholder")}
           value={email}
@@ -237,13 +243,13 @@ export function EmailEntry() {
           state={error === "invalid" ? "error" : "default"}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
+        <p id="email-entry-help" className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
         {/* Clerk mounts its smart CAPTCHA here during signUp.create when the
             instance has bot protection on; stays empty unless challenged.
             Without this element clerk-js falls back to an invisible widget
             that can hard-block suspicious sign-ups with no recourse. */}
         <div id="clerk-captcha" data-testid="clerk-captcha" className="empty:hidden mb-3" />
-        <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!ready}>
+        <Button type="submit" className="aivo-access-primary" size="lg" shape="rounded" fullWidth loading={pending} disabled={!ready}>
           {t("cta")}
         </Button>
       </form>

@@ -303,7 +303,7 @@ export function DeepLinkPickerClient({
           <CheckCircle2 className="size-6 shrink-0" aria-hidden="true" />
           <h1 className="text-xl font-extrabold">Returning selected activities to your LMS</h1>
         </div>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-muted">
           Your AIVO assignment links have been created and signed (`LtiDeepLinkingResponse`). If your browser does
           not redirect automatically, select the button below to complete setup in your LMS.
         </p>
@@ -319,7 +319,7 @@ export function DeepLinkPickerClient({
           <button
             type="submit"
             data-testid="lti-deep-link-fallback-submit"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Continue to LMS
             <ExternalLink className="size-4" aria-hidden="true" />
@@ -337,20 +337,20 @@ export function DeepLinkPickerClient({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6" data-testid="lti-deep-link-picker">
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <header className="rounded-2xl border border-default bg-card p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
               LTI 1.3 Deep Linking
             </p>
-            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
+            <h1 className="mt-1 text-2xl font-extrabold text-ink">
               Select AIVO Learning Activities
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-muted">
               Choose one or more AIVO activities to embed in your LMS course with automatic gradebook passback.
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-600">
+          <div className="rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-semibold text-muted">
             <div>Course context: {contextId ?? "Unresolved"}</div>
             <div>Deployment: {deploymentId ?? "Default"}</div>
             <div>Classroom: {classroomId ? "Linked" : "Unmapped"}</div>
@@ -394,34 +394,34 @@ export function DeepLinkPickerClient({
 
       <section
         aria-label="Filter activities"
-        className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3"
+        className="grid gap-3 rounded-2xl border border-default bg-card p-4 shadow-sm sm:grid-cols-3"
       >
         <div>
-          <label htmlFor="lti-dl-search" className="block text-xs font-extrabold text-slate-700">
+          <label htmlFor="lti-dl-search" className="block text-xs font-extrabold text-ink">
             Search catalog
           </label>
           <div className="relative mt-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute start-3 top-2.5 size-4 text-slate-400" aria-hidden="true" />
             <input
               id="lti-dl-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Fractions, reading, ecosystems…"
-              className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-default bg-card ps-9 pe-3 text-sm text-ink focus:border-primary focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="lti-dl-subject" className="block text-xs font-extrabold text-slate-700">
+          <label htmlFor="lti-dl-subject" className="block text-xs font-extrabold text-ink">
             Subject
           </label>
           <select
             id="lti-dl-subject"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-default bg-card px-3 text-sm text-ink focus:border-primary focus:outline-none"
           >
             <option value="">All subjects</option>
             <option value="math">Math</option>
@@ -433,14 +433,14 @@ export function DeepLinkPickerClient({
         </div>
 
         <div>
-          <label htmlFor="lti-dl-type" className="block text-xs font-extrabold text-slate-700">
+          <label htmlFor="lti-dl-type" className="block text-xs font-extrabold text-ink">
             Activity type
           </label>
           <select
             id="lti-dl-type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-default bg-card px-3 text-sm text-ink focus:border-primary focus:outline-none"
           >
             <option value="">All types</option>
             <option value="tutor_unit">Tutor Unit</option>
@@ -453,12 +453,12 @@ export function DeepLinkPickerClient({
       <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-3 lg:col-span-2" aria-live="polite">
           {loading ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-sm font-semibold text-slate-600">
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <div className="flex items-center gap-2 rounded-2xl border border-default bg-card p-6 text-sm font-semibold text-muted">
+              <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
               Loading assignable AIVO activities…
             </div>
           ) : activities.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+            <div className="rounded-2xl border border-default bg-card p-6 text-sm text-muted">
               No matching assignable activities found. Try clearing your search or filters.
             </div>
           ) : (
@@ -470,7 +470,7 @@ export function DeepLinkPickerClient({
                 <div
                   key={key}
                   data-testid={`lti-catalog-item-${activity.activityType}-${activity.activityId}`}
-                  className={`rounded-2xl border bg-white p-4 transition ${
+                  className={`rounded-input border bg-card p-4 motion-safe:transition-colors ${
                     isChecked ? "border-indigo-600 ring-1 ring-indigo-600" : "border-slate-200"
                   }`}
                 >
@@ -481,17 +481,17 @@ export function DeepLinkPickerClient({
                       checked={isChecked}
                       disabled={!assignable || (!isChecked && selectedEntries.length >= MAX_SELECTIONS)}
                       onChange={() => toggleActivity(activity)}
-                      className="mt-1 size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                      className="mt-1 size-4 rounded border-slate-300 text-primary focus:ring-primary"
                     />
-                    <label htmlFor={checkboxId} className="min-w-0 flex-1 cursor-pointer">
+                    <label htmlFor={checkboxId} className="min-h-[48px] min-w-0 flex-1 cursor-pointer break-words">
                       <span className="flex flex-wrap items-center gap-2">
-                        <BookOpen className="size-4 text-indigo-600" aria-hidden="true" />
-                        <span className="text-sm font-extrabold text-slate-900">{activity.title}</span>
+                        <BookOpen className="size-4 text-primary" aria-hidden="true" />
+                        <span className="text-sm font-extrabold text-ink">{activity.title}</span>
                       </span>
-                      <span className="mt-1 flex flex-wrap gap-2 text-xs font-semibold text-slate-500">
+                      <span className="mt-1 flex flex-wrap gap-2 text-xs font-semibold text-muted">
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5">{activity.activityType}</span>
                         {activity.subject ? (
-                          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700">
+                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-primary">
                             {activity.subject}
                           </span>
                         ) : null}
@@ -502,7 +502,7 @@ export function DeepLinkPickerClient({
                         ) : null}
                       </span>
                       {activity.description ? (
-                        <span className="mt-1.5 block text-xs text-slate-600">{activity.description}</span>
+                        <span className="mt-1.5 block text-xs text-muted">{activity.description}</span>
                       ) : null}
                     </label>
                   </div>
@@ -514,17 +514,17 @@ export function DeepLinkPickerClient({
 
         <aside
           aria-label="Selected activities summary"
-          className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="h-fit space-y-4 rounded-2xl border border-default bg-card p-5 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-slate-900">Selected items</h2>
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700">
+            <h2 className="text-base font-extrabold text-ink">Selected items</h2>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary">
               {selectedEntries.length} / {MAX_SELECTIONS}
             </span>
           </div>
 
           {selectedEntries.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Select at least one activity from the catalog to send back to your LMS course.
             </p>
           ) : (
@@ -533,32 +533,32 @@ export function DeepLinkPickerClient({
                 const key = selectionKey(entry.activity);
                 return (
                   <div key={key} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-xs font-bold text-slate-700">
+                    <label className="block text-xs font-bold text-ink">
                       Assignment title
                       <input
                         type="text"
                         maxLength={500}
                         value={entry.title}
                         onChange={(e) => updateSelected(key, { title: e.target.value })}
-                        className="mt-1 min-h-[36px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                        className="mt-1 min-h-[48px] min-w-0 w-full rounded-lg border border-default bg-card px-2.5 text-base text-ink"
                       />
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="block text-xs font-bold text-slate-700">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="block text-xs font-bold text-ink">
                         Grading
                         <select
                           value={entry.gradingMode}
                           onChange={(e) =>
                             updateSelected(key, { gradingMode: e.target.value as GradingMode })
                           }
-                          className="mt-1 min-h-[36px] w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900"
+                          className="mt-1 min-h-[48px] min-w-0 w-full rounded-lg border border-default bg-card px-2 text-base text-ink"
                         >
                           <option value="graded">Graded</option>
                           <option value="completion">Completion</option>
                           <option value="ungraded">Ungraded</option>
                         </select>
                       </label>
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label className="block text-xs font-bold text-ink">
                         Max points
                         <input
                           type="number"
@@ -570,7 +570,7 @@ export function DeepLinkPickerClient({
                               scoreMaximum: Math.max(1, Math.min(1000, Number(e.target.value) || 100)),
                             })
                           }
-                          className="mt-1 min-h-[36px] w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                          className="mt-1 min-h-[48px] min-w-0 w-full rounded-lg border border-default bg-card px-2.5 text-base text-ink"
                         />
                       </label>
                     </div>
@@ -584,11 +584,11 @@ export function DeepLinkPickerClient({
             type="submit"
             data-testid="lti-deep-link-submit"
             disabled={!assignable || selectedEntries.length === 0 || submitting || Boolean(loadError)}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
                 Signing LMS links…
               </>
             ) : (
