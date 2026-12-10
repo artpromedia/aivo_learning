@@ -5493,7 +5493,7 @@
         "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 Aivo 应用里结束专注模式。",
         "saveExit": "保存并退出",
         "strictTitle": "完成此活动",
-        "strictBody": "此课程会一直在此标签页中打开，直到你完成课程或由成人解锁。学习内容会随时保存。",
+        "strictBody": "从课程中退出需要成人解锁。无法阻止你关闭标签页或离开浏览器，如果你离开，系统会通知成人。学习内容会随时保存。",
         "askUnlock": "请求成人解锁",
         "unlockRequested": "我们已通知你的家长。等待期间请继续学习。",
         "unlockFailed": "无法联系到你的家长。请重试，或使用紧急帮助。"
@@ -9347,7 +9347,7 @@
         "browserLock": {
           "label": "浏览器内的应用课程锁定",
           "saveExit": "普通：随时保存并退出",
-          "strict": "严格：完成课程，或由成人解锁"
+          "strict": "严格 — 从课程中退出需要成人解锁；无法阻止关闭标签页，离开时会通知您"
         }
       },
       "history": {
@@ -9359,7 +9359,8 @@
           "released": "由成人解除",
           "overridden": "由成人解除",
           "expired": "时间已满",
-          "recovery": "需要成人完成解锁"
+          "recovery": "需要成人完成解锁",
+          "superseded": "已被新课程取代"
         }
       },
       "privacy": {
@@ -9454,7 +9455,16 @@
         },
         "unlock": "立即解锁",
         "loading": "正在加载浏览器 Focus 会话…",
-        "none": "没有浏览器课程会话。"
+        "none": "没有浏览器课程会话。",
+        "presence": {
+          "inLesson": "当前正在上课",
+          "lastSeen": "上次在线：{minutes, plural, one {# 分钟} other {# 分钟}}前",
+          "left": "{minutes, plural, one {# 分钟} other {# 分钟}}前离开了课程"
+        },
+        "historyTitle": "最近的浏览器会话",
+        "historyOutcome": {
+          "exited": "已结束"
+        }
       },
       "reason": {
         "rollout": "你的学校暂时还无法使用 Focus。",

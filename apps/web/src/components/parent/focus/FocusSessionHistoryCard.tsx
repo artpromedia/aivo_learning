@@ -20,6 +20,7 @@ const OUTCOME_TONE: Record<string, string> = {
   released: "bg-sky-50 text-sky-700",
   overridden: "bg-sky-50 text-sky-700",
   expired: "bg-surface text-muted-strong",
+  superseded: "bg-surface text-muted-strong",
   // A settled row whose release was never device-verified is not an ended
   // session: the pill says an adult is still needed, in the warn tone.
   recovery: "bg-amber-50 text-amber-800",

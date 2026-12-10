@@ -85,9 +85,26 @@ export function FocusActiveSessionPanel({
   );
 }
 
+const BROWSER_REFRESH_MS = 30_000;
+
+const PRESENCE_TONE: Record<import("@/lib/api/wire/focus").BrowserFocusPresenceState, string> = {
+  in_lesson: "bg-emerald-50 text-emerald-700",
+  last_seen: "bg-surface text-muted-strong",
+  left: "bg-amber-50 text-amber-800",
+};
+
+const BROWSER_HISTORY_TONE: Record<string, string> = {
+  completed: "bg-emerald-50 text-emerald-700",
+  released: "bg-sky-50 text-sky-700",
+  exited: "bg-surface text-muted-strong",
+  expired: "bg-surface text-muted-strong",
+  superseded: "bg-surface text-muted-strong",
+};
+
 function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.focus.browser");
   const tr = useTranslations("parent.focus.release");
+  const tHistory = useTranslations("parent.focus.history");
   const errorText = useErrorText();
   const [data, setData] = React.useState<{ active: import("@/lib/api/wire/focus").BrowserFocusSessionViewWire[]; history: import("@/lib/api/wire/focus").BrowserFocusSessionViewWire[] } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -102,7 +119,18 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
       setError(null);
     } else setError(errorText(res.error, t("unavailableTitle")));
   }, [learnerId, errorText, t]);
-  React.useEffect(() => { void load(); }, [load]);
+  React.useEffect(() => {
+    void load();
+    const tick = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    const interval = setInterval(tick, BROWSER_REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [load]);
   const release = async () => {
     if (!confirm) return;
     setBusy(true);
@@ -118,6 +146,7 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
     else setReleaseError(errorText(res.error, tr("failed")));
   };
   const rows = data?.active ?? [];
+  const historyRows = data?.history ?? [];
   return (
     <>
       <Card padding="lg">
@@ -129,9 +158,28 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
           {rows.map((row) => {
             const minutes = Math.max(0, Math.ceil((new Date(row.localDeadline).getTime() - Date.now()) / 60_000));
             const asked = row.releaseRequestedAt ? Math.max(0, Math.floor((Date.now() - new Date(row.releaseRequestedAt).getTime()) / 60_000)) : 0;
+            const presence = row.presence ?? null;
+            const presenceMinutes = presence
+              ? Math.max(1, Math.floor((Date.now() - new Date(presence.sinceAt).getTime()) / 60_000))
+              : 1;
             return (
               <div key={row.id} data-testid="focus-browser-session-row" data-session-id={row.id} data-mode={row.lockMode} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default p-3">
-                <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                <div className="min-w-0 flex flex-col gap-1">
+                  <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                  {presence ? (
+                    <span
+                      data-testid="focus-browser-session-presence"
+                      data-presence={presence.state}
+                      className={`inline-flex w-fit items-center rounded-pill px-2.5 py-0.5 text-xs font-extrabold ${PRESENCE_TONE[presence.state]}`}
+                    >
+                      {presence.state === "in_lesson"
+                        ? t("presence.inLesson")
+                        : presence.state === "last_seen"
+                          ? t("presence.lastSeen", { minutes: presenceMinutes })
+                          : t("presence.left", { minutes: presenceMinutes })}
+                    </span>
+                  ) : null}
+                </div>
                 <Button data-testid="focus-release-browser" variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setConfirm(row)}>{t("unlock")}</Button>
               </div>
             );
@@ -139,6 +187,44 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
         </div>
         {releaseError ? <p role="alert" className="mt-2 text-sm font-semibold text-error">{releaseError}</p> : null}
         {releaseDone ? <p role="status" data-testid="focus-release-done" className="mt-2 text-sm font-semibold text-success">{tr("done", { time: new Date().toLocaleTimeString() })}</p> : null}
+        {historyRows.length > 0 ? (
+          <div className="mt-4 border-t border-default pt-3">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("historyTitle")}</h3>
+            <ul className="mt-2 grid gap-2">
+              {historyRows.map((row) => {
+                const outcome = row.outcome ?? "expired";
+                const isAdultRelease = outcome === "released" && row.releaseReason === "adult_release";
+                const toneKey = outcome === "released" && !isAdultRelease ? "exited" : outcome;
+                const label =
+                  outcome === "superseded"
+                    ? tHistory("outcome.superseded")
+                    : outcome === "completed"
+                      ? tHistory("outcome.completed")
+                      : outcome === "expired"
+                        ? tHistory("outcome.expired")
+                        : isAdultRelease
+                          ? tHistory("outcome.released")
+                          : t("historyOutcome.exited");
+                return (
+                  <li
+                    key={row.id}
+                    data-testid="focus-browser-history-row"
+                    data-session-id={row.id}
+                    data-outcome={outcome}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default px-3 py-2"
+                  >
+                    <span className="text-xs font-semibold text-muted">
+                      {t(`mode.${row.lockMode}`)} · {formatTime(row.startedAt)}
+                    </span>
+                    <span className={`rounded-pill px-2.5 py-0.5 text-xs font-extrabold ${BROWSER_HISTORY_TONE[toneKey] ?? BROWSER_HISTORY_TONE.expired}`}>
+                      {label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </Card>
       <ConfirmDialog
         open={confirm !== null}

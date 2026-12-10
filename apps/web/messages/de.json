@@ -5493,7 +5493,7 @@
         "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen Aivo-App beenden.",
         "saveExit": "Speichern und verlassen",
         "strictTitle": "Schließen wir diese Aktivität ab",
-        "strictBody": "Diese Lektion bleibt in diesem Tab geöffnet, bis du sie abschließt oder ein Erwachsener sie entsperrt. Deine Arbeit wird unterwegs gespeichert.",
+        "strictBody": "Zum Verlassen über diese Lektion muss ein Erwachsener sie entsperren. Es kann weder das Schließen des Tabs noch das Verlassen des Browsers verhindern, und dein Erwachsener wird benachrichtigt, wenn du gehst. Deine Arbeit wird unterwegs gespeichert.",
         "askUnlock": "Einen Erwachsenen um Entsperren bitten",
         "unlockRequested": "Dein Erwachsener wurde informiert. Arbeite weiter, während du wartest.",
         "unlockFailed": "Dein Erwachsener konnte nicht erreicht werden. Versuch es noch einmal oder nutze die Nothilfe."
@@ -9347,7 +9347,7 @@
         "browserLock": {
           "label": "In-App-Lektionssperre im Browser",
           "saveExit": "Normal: jederzeit speichern und verlassen",
-          "strict": "Streng: abschließen oder von einem Erwachsenen entsperren lassen"
+          "strict": "Streng — Verlassen über die Lektion erfordert einen Erwachsenen; kann das Schließen des Tabs nicht verhindern und benachrichtigt Sie beim Verlassen"
         }
       },
       "history": {
@@ -9359,7 +9359,8 @@
           "released": "Von einem Erwachsenen freigegeben",
           "overridden": "Von einem Erwachsenen freigegeben",
           "expired": "Zeit erreicht",
-          "recovery": "Ein Erwachsener muss die Freigabe abschließen"
+          "recovery": "Ein Erwachsener muss die Freigabe abschließen",
+          "superseded": "Durch eine neuere Lektion ersetzt"
         }
       },
       "privacy": {
@@ -9454,7 +9455,16 @@
         },
         "unlock": "Jetzt entsperren",
         "loading": "Browser-Focus-Sitzungen werden geladen …",
-        "none": "Keine Browser-Lektionssitzungen."
+        "none": "Keine Browser-Lektionssitzungen.",
+        "presence": {
+          "inLesson": "Gerade in der Lektion",
+          "lastSeen": "Zuletzt gesehen vor {minutes, plural, one {# Minute} other {# Minuten}}",
+          "left": "Lektion verlassen vor {minutes, plural, one {# Minute} other {# Minuten}}"
+        },
+        "historyTitle": "Letzte Browser-Sitzungen",
+        "historyOutcome": {
+          "exited": "Beendet"
+        }
       },
       "reason": {
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",

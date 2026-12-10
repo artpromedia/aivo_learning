@@ -5493,7 +5493,7 @@
         "askAdultHint": "Un adulte à proximité peut t'aider à finir, ou arrêter Focus depuis sa propre app Aivo.",
         "saveExit": "Enregistrer et quitter",
         "strictTitle": "Finissons cette activité",
-        "strictBody": "Cette leçon reste ouverte dans cet onglet jusqu’à ce que vous la terminiez ou qu’un adulte la déverrouille. Votre travail est enregistré au fil de votre progression.",
+        "strictBody": "Quitter cette leçon depuis l’écran nécessite qu’un adulte la déverrouille. Il ne peut pas empêcher la fermeture de l’onglet ou la sortie du navigateur, et votre adulte est prévenu si vous quittez. Votre travail est enregistré au fil de votre progression.",
         "askUnlock": "Demander à un adulte de déverrouiller",
         "unlockRequested": "La personne qui vous accompagne a été informée. Continuez pendant que vous attendez.",
         "unlockFailed": "Nous n’avons pas réussi à joindre votre accompagnant. Réessayez ou utilisez l’aide d’urgence."
@@ -9347,7 +9347,7 @@
         "browserLock": {
           "label": "Verrouillage de leçon intégré au navigateur",
           "saveExit": "Ordinaire : enregistrer et quitter quand vous voulez",
-          "strict": "Strict : terminez ou un adulte déverrouille"
+          "strict": "Strict : quitter depuis la leçon nécessite un adulte ; ne peut pas empêcher la fermeture de l’onglet et vous avertit en cas de départ"
         }
       },
       "history": {
@@ -9359,7 +9359,8 @@
           "released": "Déverrouillée par un adulte",
           "overridden": "Déverrouillée par un adulte",
           "expired": "Durée atteinte",
-          "recovery": "Un adulte doit finaliser le déverrouillage"
+          "recovery": "Un adulte doit finaliser le déverrouillage",
+          "superseded": "Remplacée par une leçon plus récente"
         }
       },
       "privacy": {
@@ -9454,7 +9455,16 @@
         },
         "unlock": "Déverrouiller maintenant",
         "loading": "Chargement des sessions Focus du navigateur…",
-        "none": "Aucune session de leçon dans le navigateur."
+        "none": "Aucune session de leçon dans le navigateur.",
+        "presence": {
+          "inLesson": "Dans la leçon maintenant",
+          "lastSeen": "Vu pour la dernière fois il y a {minutes, plural, one {# minute} other {# minutes}}",
+          "left": "A quitté la leçon il y a {minutes, plural, one {# minute} other {# minutes}}"
+        },
+        "historyTitle": "Sessions de navigateur récentes",
+        "historyOutcome": {
+          "exited": "Terminée"
+        }
       },
       "reason": {
         "rollout": "Focus n’est pas encore disponible pour votre établissement.",

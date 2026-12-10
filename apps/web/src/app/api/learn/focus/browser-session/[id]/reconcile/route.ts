@@ -9,7 +9,10 @@ import { reconcileBrowserFocusSession } from "@/server/services/focus/browserSes
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const Body = z.object({ learnerId: z.string().min(1) });
+const Body = z.object({
+  learnerId: z.string().min(1),
+  browserContextId: z.string().min(8).max(64).optional(),
+});
 
 /**
  * POST /api/learn/focus/browser-session/:id/reconcile — heartbeat + truth
@@ -28,7 +31,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!(await assertCanReadLearner(db, auth.actor, parsed.data.learnerId))) {
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
-    const session = await reconcileBrowserFocusSession(db, auth.actor, { learnerId: parsed.data.learnerId, id });
+    const session = await reconcileBrowserFocusSession(db, auth.actor, {
+      learnerId: parsed.data.learnerId,
+      id,
+      browserContextId: parsed.data.browserContextId,
+    });
     if (!session) return fail("NOT_FOUND", "Browser focus session not found", 404);
     return ok({ session });
   });
