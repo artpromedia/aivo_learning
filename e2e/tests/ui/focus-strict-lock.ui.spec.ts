@@ -81,6 +81,27 @@ async function observeFocusStart(response: Response): Promise<FocusStartObservat
   };
 }
 
+/**
+ * Records the first matching response on a page from the moment of the call,
+ * and lets the caller bound the wait from a later point: `within(ms)` waits at
+ * most `ms` from when it is called, and returns at once if the response has
+ * already arrived.
+ */
+function firstResponse(page: Page, matches: (response: Response) => boolean) {
+  let hit: Response | undefined;
+  const onResponse = (response: Response) => {
+    if (!hit && matches(response)) hit = response;
+  };
+  page.on("response", onResponse);
+  return {
+    async within(ms: number, message: string): Promise<Response> {
+      await expect.poll(() => hit !== undefined, { timeout: ms, message }).toBe(true);
+      page.off("response", onResponse);
+      return hit!;
+    },
+  };
+}
+
 async function authedContext(browser: Browser, baseURL: string, role: Role, userId: string): Promise<BrowserContext> {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const [name, value] = mintCookie(role, userId).split("=");
@@ -536,19 +557,22 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
         await expect(olderTab.getByTestId("lesson-step-counter")).toHaveCount(1, { timeout: 60_000 });
       }
 
-      const olderStandDown = olderTab.waitForResponse(
+      // Listen from before the newer tab exists so the stand-down cannot be
+      // missed, but start its 30 s clock only once the newer tab has claimed
+      // the session. The clock used to start here, before the newer tab had
+      // even navigated, so a slow dev server spent the whole window on page
+      // load and the journey failed before the claim was sent (run 48603095886).
+      const olderStandDown = firstResponse(
+        olderTab,
         (res) =>
           res.request().method() === "POST" &&
           pathnameOf(res.url()) === `${BROWSER_FOCUS_START_PATH}/${first.browserFocusSessionId}/terminal`,
-        { timeout: 30_000 },
       );
 
       // Same BrowserContext shares BroadcastChannel("aivo-focus") on the same
       // origin while giving the new tab its own sessionStorage (new browserContextId).
       const newerTab = await learnerCtx.newPage();
-      const newerFocusStartPromise = newerTab
-        .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
-        .then(observeFocusStart, () => null);
+      const newerFocusStart = firstResponse(newerTab, isFocusStartResponse);
       let observed = await awaitPrepareReady(newerTab, () => newerTab.goto(`/learner/stage/${TUTOR_SLUG}`));
       if (observed.envelope?.status === "resume") {
         observed = await awaitPrepareReady(newerTab, () =>
@@ -561,15 +585,20 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
         first.lessonSessionId,
       );
 
-      const newerStart = await newerFocusStartPromise;
-      expect(newerStart).toBeTruthy();
+      // The lesson is ready in the newer tab; its Focus start follows within the minute.
+      const newerStart = await observeFocusStart(
+        await newerFocusStart.within(60_000, "newer tab never started a browser Focus session"),
+      );
       expect(newerStart!.httpStatus).toBeLessThan(400);
       expect(newerStart!.browserFocusSessionId).toBeTruthy();
       expect(newerStart!.browserFocusSessionId).not.toBe(first.browserFocusSessionId);
       owned.add(newerStart!.browserFocusSessionId!);
 
       // Older tab must receive the BroadcastChannel claim and settle its session.
-      const standDownRes = await olderStandDown;
+      const standDownRes = await olderStandDown.within(
+        30_000,
+        "older tab never settled its session after the newer tab claimed the lesson",
+      );
       expect(standDownRes.status()).toBe(200);
       owned.delete(first.browserFocusSessionId);
 
