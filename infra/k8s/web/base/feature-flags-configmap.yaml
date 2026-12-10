@@ -111,8 +111,10 @@ data:
   AIVO_FEATURE_WHY_LESSON_PANEL: "false"
   AIVO_FEATURE_HOLIDAY_PLANS: "false"
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
-  # District and school administration workspace. Tenant opt-in only.
-  AIVO_FEATURE_ORG_ADMIN_V2: "false"
+  # District and school administration workspace. On for every verified
+  # district and school; it replaces the previous console (owner decision,
+  # PR 573). AIVO_KILL_ORG_ADMIN_V2 turns it off without a deploy.
+  AIVO_FEATURE_ORG_ADMIN_V2: "true"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision
