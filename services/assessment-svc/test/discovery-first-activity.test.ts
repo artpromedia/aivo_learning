@@ -136,6 +136,19 @@ test("studio keeps the same measured responses with AAC and never exposes report
   assert.deepEqual(await run(["aac"]), await run([]));
 });
 
+test("a missing enrolled grade uses the nearest available math grade regardless of reports", async () => {
+  const { snapshot: source } = await fixture();
+  const snapshot = makeSnapshot({ ...source, items: source.items.filter(item =>
+    item.section === "math" && ["5", "6"].includes(item.baseline.gradeBand ?? "")) });
+  for (const reports of [[], [5], [8]]) {
+    const run = startDiscoveryBundle({
+      snapshot, bp, exposureSeed: learnerId, firstActivityByDomain: { math: { enrolledLevel: 7, reports } },
+    });
+    assert.ok(run.item);
+    assert.equal(level(snapshot, run.item.servedActivityId), 6);
+  }
+});
+
 test("an absent adjacent level never widens the frozen bank or moves a subject two grades", async () => {
   const { snapshot: source } = await fixture();
   const snapshot = makeSnapshot({ ...source, items: source.items.filter(item =>

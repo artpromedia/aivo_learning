@@ -20,7 +20,9 @@ const url = dbSuiteDatabaseUrl();
 const now = Date.parse("2026-10-01T00:00:00Z");
 const fresh = new Date(now - 60_000).toISOString();
 const old = new Date(now - BASELINE_EVIDENCE_MAX_AGE_DAYS * 86_400_000).toISOString();
-const child = { id: randomUUID(), tenantId: randomUUID(), parentId: randomUUID(), name: "Fixture", userId: null, gradeLevel: "7" };
+// The learner ID seeds the frozen bank rotation. This fixture needs both
+// grades 7 and 6 to distinguish the enrolled opener from the reported one.
+const child = { id: "00000000-0000-4000-8000-000000000007", tenantId: randomUUID(), parentId: randomUUID(), name: "Fixture", userId: null, gradeLevel: "7" };
 const coParent = randomUUID();
 const a = randomUUID(), b = randomUUID();
 const access = { sources: { canonicalAssessmentIds: [a, b] } };
@@ -63,6 +65,10 @@ scenario("a current report changes only the first reviewed math activity in both
     { v2id: bankRowsFromJson(readBankJson()) });
   const snapshot = await buildBaselineSnapshotFromDb(db, { learnerId: child.id, gradeBand: "7", selectionVersion: "discovery-v1" });
   assert.ok(snapshot);
+  const mathGrades = new Set(snapshot.items
+    .filter(item => item.section === "math" && !item.uncalibrated)
+    .map(item => item.baseline.gradeBand));
+  assert.ok(mathGrades.has("7") && mathGrades.has("6"), "the report fixture requires reviewed grade 7 and 6 math items");
   const placementLanguage = decidePlacementLanguage({ snapshot, requested: { locale: "en", source: null } });
   for (const grade of [7, 6]) {
     if (grade === 6) await submit(tx, a, child.parentId, low);
