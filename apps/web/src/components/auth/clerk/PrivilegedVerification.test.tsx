@@ -221,7 +221,9 @@ describe("verified administrator step-up", () => {
     proceed();
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("mfa.enrollmentUnavailable");
-    expect(document.activeElement?.contains(alert)).toBe(true);
+    // The banner takes focus in an effect that runs after the alert is in the
+    // document, so finding the alert does not guarantee the effect has run yet.
+    await waitFor(() => expect(document.activeElement?.contains(alert)).toBe(true));
     expect(fixture.done).not.toHaveBeenCalled();
   });
   it("shows enrollment-unavailable copy when createTOTP returns no setup secret", async () => {
