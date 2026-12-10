@@ -5549,7 +5549,7 @@
         "browserLock": {
           "label": "In-app lesson lock in the browser",
           "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "strict": "Strict — leaving through the lesson needs a grown-up; can't stop the tab from closing, and alerts you if they leave"
         }
       },
       "history": {
@@ -9599,7 +9599,7 @@
         "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own Aivo app.",
         "saveExit": "Save and exit",
         "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "strictBody": "Leaving through this lesson needs a grown-up to unlock it. It can't stop the tab from closing or the browser from being left, and your grown-up is told if you leave. Your work saves as you go.",
         "askUnlock": "Ask a grown-up to unlock",
         "unlockRequested": "We let your grown-up know. Keep going while you wait.",
         "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."

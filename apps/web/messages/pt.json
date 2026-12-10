@@ -5493,7 +5493,7 @@
         "askAdultHint": "Um adulto por perto pode ajudar você a terminar, ou encerrar o Focus no app Aivo dele.",
         "saveExit": "Salvar e sair",
         "strictTitle": "Vamos concluir esta atividade",
-        "strictBody": "Esta aula permanece aberta nesta aba até você concluí-la ou um adulto desbloqueá-la. Seu trabalho é salvo enquanto você avança.",
+        "strictBody": "Sair por esta aula exige que um adulto desbloqueie. Ele não impede que você feche a aba ou saia do navegador, e o adulto será avisado se você sair. Seu trabalho é salvo enquanto você avança.",
         "askUnlock": "Pedir a um adulto para desbloquear",
         "unlockRequested": "Seu adulto foi avisado. Continue enquanto espera.",
         "unlockFailed": "Não conseguimos falar com seu adulto. Tente novamente ou use a ajuda de emergência."
@@ -9347,7 +9347,7 @@
         "browserLock": {
           "label": "Bloqueio de aula no navegador dentro do app",
           "saveExit": "Normal: salve e saia quando quiser",
-          "strict": "Rigoroso: termine ou peça a um adulto para desbloquear"
+          "strict": "Rigoroso — sair pela aula exige um adulto; não impede o fechamento da aba e avisa você se o aluno sair"
         }
       },
       "history": {

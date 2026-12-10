@@ -120,4 +120,28 @@ describe("GuardInterceptCard", () => {
     expect(heading.textContent).toBe(guardCopy.title);
     expect(heading.getAttribute("tabindex")).toBe("-1");
   });
+
+  it("strict mode copy matches tab-level enforcement and never claims the lesson stays open (A-5)", () => {
+    render(
+      <GuardInterceptCard
+        open
+        mode="strict"
+        onKeepGoing={() => {}}
+        onAskUnlock={async () => ({ notified: true, throttled: false })}
+      />,
+    );
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const text = (dialog.textContent ?? "").toLowerCase();
+    expect(text).not.toContain("stays open");
+    expect(text).toContain("can't stop the tab from closing");
+    expect(text).toContain("grown-up");
+    expect(text).toContain("told");
+
+    const policyStrict = (
+      enMessages as { parent: { focus: { policy: { browserLock: { strict: string } } } } }
+    ).parent.focus.policy.browserLock.strict.toLowerCase();
+    expect(policyStrict).not.toContain("stays open");
+    expect(policyStrict).toContain("can't stop the tab from closing");
+    expect(policyStrict).toContain("grown-up");
+  });
 });
