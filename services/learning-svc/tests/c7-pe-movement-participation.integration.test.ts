@@ -30,6 +30,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { ALL_TUTORS_SCENES } from "@aivo/content-pack";
 import {
+  applyAnswer,
   correctAnswerFor,
   ENCOURAGE,
   getTemplateById,
@@ -328,33 +329,74 @@ test("C7: the alternate participation path — partner-entered, rest, a zero cou
   assert.equal(summaryRow.summary.governedCompletion.targetIndependentAttempted, 3);
 });
 
-test("C7: a knowledge question in the same lesson still scores — right, wrong, and right after a miss", { skip: SKIP }, async () => {
+async function startAtKnowledgeCheck() {
   const { fam, sessionId } = await startMarch();
   await runCorrect(h, fam, sessionId, "vm5");
   await answer(fam, sessionId, "vm5", { count: 1 });
   await answer(fam, sessionId, "vm6", { choiceIndex: 1 });
   await answer(fam, sessionId, "vm7", { acknowledged: true });
-  const before = (await stateOf(sessionId)).state;
-  // The served step: choice-shuffle/v1 may have moved the keyed choice.
-  const check = (await storedShell(h, sessionId)).lesson.steps.find((s: any) => s.id === "vm8") as ReturnType<typeof authored>;
+  const { lesson, state: before } = await stateOf(sessionId);
+  const check = lesson.steps[before.stepIndex]!;
+  assert.equal(check.id, "vm8");
+  return { fam, sessionId, before, lesson, check };
+}
 
-  const miss = await answer(fam, sessionId, "vm8", { choiceIndex: check.choices!.findIndex((c) => !c.correct) });
+test("C7: a valid knowledge miss advances without credit and a late correct answer cannot rescore it", { skip: SKIP }, async () => {
+  const { fam, sessionId, before, check } = await startAtKnowledgeCheck();
+  const choiceIndex = check.choices!.findIndex((c) => !c.correct);
+  assert.ok(choiceIndex >= 0);
+  const miss = await answer(fam, sessionId, check.id, { choiceIndex });
   assert.equal(miss.status, 200, miss.raw.slice(0, 300));
-  assert.equal(miss.body.result, "incorrect", "a wrong decision is still a miss");
-  assert.equal(miss.body.advance, false);
+  assert.equal(miss.body.result, "accepted");
+  assert.equal(miss.body.advance, true);
   assert.equal(miss.body.masteryDelta, 0);
   assert.equal(miss.body.starsDelta, 0);
-  assert.equal(miss.body.revealHint, check.hints[0]);
-  assert.equal(miss.body.validity, undefined, "a knowledge verdict carries no participation label");
+  assert.equal(miss.body.revealHint, null);
+  assert.equal(miss.body.revealAnotherWay, null);
+  assert.equal(miss.body.validity, "unscored");
+  assert.equal(miss.body.reasonCode, "tried");
+  assert.equal(miss.body.countsTowardMastery, false);
+  assert.deepEqual(miss.body.responseInterpretation, { version: "gentle-attempt/v1", status: "unscored", reason: "tried" });
 
-  const right = await answer(fam, sessionId, "vm8", correctAnswerFor(check));
-  assert.equal(right.status, 200, right.raw.slice(0, 300));
-  assert.equal(right.body.result, "correct");
-  assert.equal(right.body.masteryDelta, 7, "half of 14 after the miss — the ladder is unchanged");
-  assert.equal(right.body.starsDelta, 1);
-  assert.equal(right.body.stars, before.stars + 1);
-  assert.ok(right.body.masteryEst > before.masteryEst, "knowledge moves the estimate");
-  assert.equal(right.body.evidenceClassification, undefined);
+  const late = await answer(fam, sessionId, check.id, correctAnswerFor(check));
+  assert.equal(late.status, 200, late.raw.slice(0, 300));
+  assert.equal(late.body.replayed, true);
+  assert.deepEqual(late.body.receipt, miss.body.receipt);
+  assert.equal(late.body.countsTowardMastery, false);
+  const { state } = await stateOf(sessionId);
+  assert.equal(state.stepIndex, before.stepIndex + 1);
+  assert.equal(state.stars, before.stars);
+  assert.equal(state.masteryEst, before.masteryEst);
+  assert.equal(state.hintsUsed, before.hintsUsed);
+  assert.deepEqual(state.outcomes.filter((o) => o.stepId === check.id).map((o) => [o.result, o.masteryDelta, o.starsDelta]), [["accepted", 0, 0]]);
+});
+
+test("C7: the first hint is free but a resumed knowledge retry earns half credit", { skip: SKIP }, async () => {
+  for (const retry of [false, true]) {
+    const { fam, sessionId, before, lesson, check } = await startAtKnowledgeCheck();
+    assert.equal(check.noHintPenalty, true);
+    if (retry) {
+      // Before gentle progression a first miss left the learner on vm8.
+      const { state } = applyAnswer({
+        state: before, lesson, step: check, clientEventId: "legacy-vm8", now: new Date(),
+        response: { choiceIndex: check.choices!.findIndex((c) => !c.correct) },
+        hintsUsedThisStep: 0, skillCode: lesson.skillCode,
+        outcome: { result: "incorrect", advance: false, masteryDelta: 0, starsDelta: 0 },
+      });
+      const data = (await sessionRow(h, sessionId)).sessionData as any;
+      await h.db.update(h.dbm.lessonSessions).set({
+        sessionData: { ...data, lessonShell: { ...data.lessonShell, state } },
+      }).where(h.orm.eq(h.dbm.lessonSessions.id, sessionId));
+    }
+    const right = await answer(fam, sessionId, check.id, correctAnswerFor(check), { hintsUsed: 1 });
+    assert.equal(right.status, 200, right.raw.slice(0, 300));
+    assert.equal(right.body.result, "correct");
+    assert.equal(right.body.masteryDelta, retry ? 7 : 14);
+    assert.equal(right.body.starsDelta, 1);
+    assert.equal(right.body.stars, before.stars + 1);
+    assert.ok(right.body.masteryEst > before.masteryEst, "knowledge moves the estimate");
+    assert.equal(right.body.evidenceClassification, undefined);
+  }
 });
 
 test("C7: a session resumed from before the rule keeps its receipt; later movement earns nothing and the old delta stays out of durable mastery", { skip: SKIP }, async () => {

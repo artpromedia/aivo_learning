@@ -1508,7 +1508,7 @@
         {
           "file": "tests/c7-pe-movement-participation.integration.test.ts",
           "shard": 2,
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "tests/c8-derivative-forms.integration.test.ts",
@@ -1898,7 +1898,7 @@
         {
           "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
           "shard": 2,
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts",
