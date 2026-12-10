@@ -4,12 +4,12 @@ import { orgSections, workspaceHref } from "@/components/admin/v2/sections";
 import { resolveCustomerAdmin } from "@/lib/admin-dashboard/scope";
 
 const f = vi.hoisted(() => ({
-  session: vi.fn(), flag: vi.fn(), read: vi.fn(), district: vi.fn(),
+  session: vi.fn(), flags: vi.fn(), read: vi.fn(), district: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ getSession: f.session }));
 vi.mock("@/lib/admin-dashboard/sources/server", () => ({ readService: f.read }));
-vi.mock("@/server/services/tenant-flags", () => ({ isWebTenantFlagEnabled: f.flag }));
+vi.mock("@/server/services/tenant-flags", () => ({ resolveWebTenantFlags: f.flags }));
 vi.mock("@aivo/feature-flags", () => ({ districtEnterpriseModeEnabled: f.district }));
 vi.mock("react", async (load) => ({ ...await load<object>(), cache: (fn: unknown) => fn }));
 
@@ -19,7 +19,7 @@ const reply = (...workspaces: unknown[]) => ({kind:"ok",body:{workspaces}});
 beforeEach(() => {
   vi.resetAllMocks();
   f.session.mockResolvedValue(session);
-  f.flag.mockResolvedValue(true);
+  f.flags.mockResolvedValue({ orgAdminV2: true });
   f.district.mockReturnValue(true);
   f.read.mockResolvedValue(reply(membership));
 });
@@ -32,10 +32,15 @@ describe("organization workspace server admission", () => {
     expect(f.read).not.toHaveBeenCalled();
   });
   it("respects both tenant rollout and the district deployment gate before a read", async () => {
-    f.flag.mockResolvedValueOnce(false);
+    f.flags.mockResolvedValueOnce({ orgAdminV2: false });
     expect(await orgAdminContext()).toBeNull();
-    expect(f.flag).toHaveBeenCalledWith("district","orgAdminV2");
+    expect(f.flags).toHaveBeenCalledWith("district");
     f.district.mockReturnValue(false);
+    expect(await orgAdminContext()).toBeNull();
+    expect(f.read).not.toHaveBeenCalled();
+  });
+  it.each([{}, { orgAdminV2: "true" }, { orgAdminV2: null }])("requires explicit tenant enablement %j", async flags => {
+    f.flags.mockResolvedValue(flags);
     expect(await orgAdminContext()).toBeNull();
     expect(f.read).not.toHaveBeenCalled();
   });

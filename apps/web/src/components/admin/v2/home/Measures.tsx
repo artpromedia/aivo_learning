@@ -48,7 +48,7 @@ function LearningMeasures({ vm, labels }: Props) {
               {labels[measure]}
               {reason === "levelGap" && <small> · {labels["By subject"]}</small>}
             </span>
-            <span>{labels["Not available yet"]}</span>
+            <span>{labels.Unavailable}</span>
           </summary>
           <p>{labels[reason]}</p>
           <Link href={href} className={styles.link}>
@@ -144,7 +144,7 @@ function Rollout({ vm, labels }: Props) {
                 <ArrowUpRight size={16} aria-hidden />
               </Link>
             ) : (
-              <small>{labels["Not available yet"]}</small>
+              <small>{labels.Unavailable}</small>
             )}
           </li>
         ))}
@@ -265,7 +265,7 @@ export async function Briefing({ vm, labels }: Props) {
         <section className={styles.card}>
           <h3>{labels["Learners not measured yet"]}</h3>
           <p>
-            {labels["Not available yet"]} · {labels.measurementGap}
+            {labels.Unavailable} · {labels.measurementGap}
           </p>
           <Link href="/admin/district/analytics" className={styles.link}>
             {labels["View source"]}

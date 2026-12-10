@@ -92,8 +92,8 @@ export function Workspace({ current, role, school, locale, organization, childre
         </Link>
       </li>)}</ol>
     </details>}
-    {pending.length > 0 && <aside className={styles.limits}>
-      <h2>{t("Not available yet")}</h2>
+    {pending.length > 0 && <aside className={styles.limits} aria-labelledby="workspace-limits">
+      <h2 id="workspace-limits">{t("Unavailable")}</h2>
       <ul>{pending.map(key => <li key={key}>{t(key)}</li>)}</ul>
     </aside>}
   </div>;

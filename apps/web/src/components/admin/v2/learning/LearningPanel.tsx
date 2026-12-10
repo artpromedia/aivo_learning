@@ -46,7 +46,7 @@ export async function LearningPanel({ role, locale, school }: Props) {
       <div className={styles.aside}>
         <section className={styles.card}>
           <h2>{copy.progress}</h2>
-          <strong>{copy.missing}</strong>
+          <strong>{copy.unavailable}</strong>
           <p>{copy.limits}</p>
         </section>
         <section className={styles.card}>

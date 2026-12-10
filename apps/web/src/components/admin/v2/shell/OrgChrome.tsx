@@ -146,7 +146,7 @@ export function OrgChrome({
           <b>{orgName}</b>
           <p>{roleLabel}</p>
           <AdminScopeSwitcher />
-          <p>{words.year} · {words.missing}</p>
+          <p>{words.year} · {words.unavailable}</p>
           {schoolRole ? (
             <>
               <p>{words.school} · {campusName}</p>

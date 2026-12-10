@@ -18,7 +18,6 @@ const labels = {
     progress: "Learning over time",
     limits:
       "New skills, retention, return after a gap and working level by subject require dated evidence. Grade and subject averages combine types of support.",
-    missing: "Not available yet",
     lesson: "Lesson quality",
     quality:
       "The Aivo Educore Model generates lessons. A correction can cover several deliveries of the same lesson. A count of distinct lessons corrected is unavailable.",
@@ -48,7 +47,6 @@ const labels = {
     progress: "Aprendizaje a lo largo del tiempo",
     limits:
       "Las nuevas habilidades, la retención, el regreso tras una pausa y el nivel por materia requieren evidencia con fecha. Los promedios por grado y materia combinan tipos de apoyo.",
-    missing: "Aún no disponible",
     lesson: "Calidad de las lecciones",
     quality:
       "El modelo Aivo Educore genera lecciones. Una corrección puede cubrir varias entregas de una lección. No hay un recuento de lecciones distintas corregidas.",
@@ -78,7 +76,6 @@ const labels = {
     progress: "Évolution des apprentissages",
     limits:
       "Les acquis, la rétention, la reprise après une pause et le niveau par matière exigent des observations datées. Les moyennes par classe et matière regroupent les types d’aide.",
-    missing: "Pas encore disponible",
     lesson: "Qualité des leçons",
     quality:
       "Le modèle Aivo Educore génère les leçons. Une correction peut couvrir plusieurs diffusions de la même leçon. Le nombre de leçons distinctes corrigées est indisponible.",
@@ -108,7 +105,6 @@ const labels = {
     progress: "Lernverlauf",
     limits:
       "Neue Kompetenzen, Behalten, Wiedereinstieg und Lernstand je Fach erfordern datierte Nachweise. Die Mittelwerte je Klasse und Fach vermischen Unterstützungsarten.",
-    missing: "Noch nicht verfügbar",
     lesson: "Unterrichtsqualität",
     quality:
       "Das Aivo Educore Modell erstellt Lektionen. Eine Korrektur kann mehrere Ausgaben derselben Lektion betreffen. Die Zahl der einzelnen korrigierten Lektionen ist nicht verfügbar.",
@@ -138,7 +134,6 @@ const labels = {
     progress: "Aprendizagem ao longo do tempo",
     limits:
       "Novas habilidades, retenção, retorno após uma pausa e nível por disciplina exigem registros datados. As médias por série e disciplina combinam tipos de apoio.",
-    missing: "Ainda não disponível",
     lesson: "Qualidade das aulas",
     quality:
       "O modelo Aivo Educore gera aulas. Uma correção pode abranger várias apresentações da mesma aula. O número de aulas distintas corrigidas está indisponível.",
@@ -168,7 +163,6 @@ const labels = {
     progress: "تطور التعلم",
     limits:
       "تتطلب المهارات الجديدة والاحتفاظ بها والعودة بعد انقطاع والمستوى في كل مادة أدلة مؤرخة. تجمع متوسطات الصفوف والمواد أنواع الدعم المختلفة.",
-    missing: "غير متاح بعد",
     lesson: "جودة الدروس",
     quality:
       "ينشئ نموذج Aivo Educore الدروس. قد يشمل التصحيح عدة عروض للدرس نفسه. لا يتوفر عدد الدروس المختلفة التي صُححت.",
@@ -198,7 +192,6 @@ const labels = {
     progress: "समय के साथ सीखना",
     limits:
       "नए कौशल, याद रखने, अंतराल के बाद वापसी और विषयवार स्तर के लिए दिनांक वाले प्रमाण चाहिए। कक्षा और विषय के औसत में विभिन्न प्रकार की सहायता शामिल है।",
-    missing: "अभी उपलब्ध नहीं है",
     lesson: "पाठ की गुणवत्ता",
     quality:
       "Aivo Educore मॉडल पाठ बनाता है। एक ही पाठ को कई बार प्रस्तुत करने पर एक सुधार लागू हो सकता है। सुधारे गए अलग-अलग पाठों की संख्या उपलब्ध नहीं है।",
@@ -227,7 +220,6 @@ const labels = {
     progress: "学习进展",
     limits:
       "新学技能、技能保持、中断后恢复学习和各科实际水平都需要带日期的证据。各年级和学科的平均值混合了不同支持方式。",
-    missing: "暂不可用",
     lesson: "课程质量",
     quality:
       "Aivo Educore 模型生成课程。一次更正可能涵盖同一课程的多次授课。目前无法统计已更正的不同课程数。",
@@ -257,7 +249,6 @@ const labels = {
     progress: "学習の推移",
     limits:
       "新たな習得、定着、中断後の再開、教科別の到達水準には日付のある記録が必要です。学年別・教科別の平均には異なる支援形態が含まれます。",
-    missing: "現在利用できません",
     lesson: "授業の質",
     quality:
       "Aivo Educore モデルが授業を生成します。1件の修正が同じ授業の複数の配信に適用されることがあります。修正した授業の重複を除いた件数は不明です。",
@@ -287,7 +278,6 @@ const labels = {
     progress: "학습 추이",
     limits:
       "새 기술 습득, 유지, 중단 후 복귀 및 과목별 수준에는 날짜가 있는 증거가 필요합니다. 학년별 및 과목별 평균은 여러 지원 방식을 합산합니다.",
-    missing: "아직 제공되지 않음",
     lesson: "수업 품질",
     quality:
       "Aivo Educore 모델이 수업을 생성합니다. 한 번의 수정이 같은 수업의 여러 제공 건에 적용될 수 있습니다. 중복을 제외한 수정 수업 수는 제공되지 않습니다.",

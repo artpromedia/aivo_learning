@@ -3,7 +3,7 @@ import { cache } from "react";
 import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { getSession } from "@/lib/auth/session";
 import { readService } from "@/lib/admin-dashboard/sources/server";
-import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
+import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
 import { isCustomerAdminRole } from "./access";
 
 type Membership = {
@@ -22,7 +22,8 @@ export const orgAdminContext = cache(async () => {
   if (!session?.tenantId || !isCustomerAdminRole(session.role)) return null;
   if (session.role === "district_admin" &&
       !districtEnterpriseModeEnabled(process.env as Record<string, string | undefined>)) return null;
-  if (!(await isWebTenantFlagEnabled(session.tenantId, "orgAdminV2"))) return null;
+  const flags = await resolveWebTenantFlags(session.tenantId);
+  if (flags.orgAdminV2 !== true) return null;
   const result = await readService<{ workspaces?: Membership[] }>(
     "identity", "/api/auth/memberships", session,
   );

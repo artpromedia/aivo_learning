@@ -318,8 +318,11 @@ if (districtState && schoolState) {
             expect(await link.evaluate(el => new URL((el as HTMLAnchorElement).href).searchParams.has("school"))).toBe(true);
           }
           if (limitation) {
-            const limits = main.locator("aside").filter({ hasText: "Not available yet" });
-            await expect(limits.getByText(limitation, { exact: true })).toBeVisible();
+            const limits = main.getByRole("complementary", { name: "Unavailable", exact: true });
+            await expect(limits).toBeVisible();
+            const entries = limits.getByRole("listitem");
+            await expect(entries).toContainText([limitation]);
+            expect(await entries.allInnerTexts()).toContain(limitation);
           }
           if (id === "J1") {
             const launch = main.locator("details").filter({ has: page.locator("summary", { hasText: "Guided launch" }) });
