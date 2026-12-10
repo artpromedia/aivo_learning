@@ -51,7 +51,6 @@ object FocusSessionStore {
   // Policy snapshot (device-owner engages only)
   private const val KEY_POLICY_SNAPSHOT = "policySnapshotTaken"
   private const val KEY_WE_ALLOWLISTED = "weAllowlisted"
-  private const val KEY_PRIOR_PACKAGES = "priorLockTaskPackages"
   private const val KEY_PRIOR_FEATURES = "priorLockTaskFeatures"
   private const val KEY_OUR_FEATURES = "ourLockTaskFeatures"
 
@@ -209,7 +208,6 @@ object FocusSessionStore {
     p.edit()
       .putBoolean(KEY_POLICY_SNAPSHOT, true)
       .putBoolean(KEY_WE_ALLOWLISTED, !prior.contains(context.packageName))
-      .putString(KEY_PRIOR_PACKAGES, prior.joinToString(" "))
       .putLong(KEY_PRIOR_FEATURES, priorFeatures)
       .putLong(KEY_OUR_FEATURES, ourFeatures.toLong())
       .apply()
@@ -283,7 +281,6 @@ object FocusSessionStore {
     prefs(context).edit()
       .remove(KEY_POLICY_SNAPSHOT)
       .remove(KEY_WE_ALLOWLISTED)
-      .remove(KEY_PRIOR_PACKAGES)
       .remove(KEY_PRIOR_FEATURES)
       .remove(KEY_OUR_FEATURES)
       .apply()
