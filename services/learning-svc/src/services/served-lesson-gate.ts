@@ -909,6 +909,13 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     stageTimingsMs,
   });
 
+  // A reviewed pass cannot overrule a deterministic objective mismatch.
+  // Leave the remaining prepare budget for a replacement candidate, which
+  // must still pass the entire gate before a session can be published.
+  if (objectiveDrift === true) {
+    return { ok: false, envelope: null, failedGates: [OBJECTIVE_DRIFT_REASON], telemetry: buildTelemetry() };
+  }
+
   const generatorModelFamily = input.contentModel
     ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown")
     : HUMAN_AUTHORED_GENERATOR_FAMILY;
@@ -991,12 +998,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
-      extraChecks: [
-        participation,
-        ...(objectiveDrift === true
-          ? [{ gateId: OBJECTIVE_DRIFT_REASON, status: "failed" as const, note: "generated objective names a different concept than the contract objective" }]
-          : []),
-      ],
+      extraChecks: [participation],
       // Hand-authored template, no model in the loop. Certified variants
       // (authored_variant) come from the leveling pipeline and keep the
       // generated rules.

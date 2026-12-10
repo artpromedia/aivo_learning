@@ -738,6 +738,45 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(recoveredGet.body.sessionId, recovered.body.sessionId);
 });
 
+test("a worker whose lease expired cannot publish, refuse or delete the replacement operation", { skip: SKIP }, async () => {
+  const ops = await import("../src/services/prepare-operation.js");
+  const fam = await seedFamily();
+  const key = {
+    tenantId: fam.tenantId, route: `lesson-shell-prepare:${fam.learnerId}:nova`,
+    idempotencyKey: randomUUID(), intentHash: "same-intent",
+  };
+  const stale = await ops.reservePrepareOperation(db, {
+    ...key, requestId: "first", now: new Date(Date.now() - 60_000), leaseMs: 1_000,
+  });
+  assert.equal(stale.kind, "acquired");
+  const oldOwner = { ...key, ...stale.record };
+  const ready = { servedStatus: "ready", envelopeGatePassed: true, sessionId: randomUUID() };
+  await assert.rejects(ops.publishPrepareReady(db, { ...oldOwner, ...ready }), ops.PrepareLeaseLostError);
+
+  const next = await ops.reservePrepareOperation(db, { ...key, requestId: "second" });
+  assert.equal(next.kind, "acquired");
+  const observed = await ops.readPrepareOperationRow(db, key);
+  assert.ok(observed);
+  assert.equal(await ops.reclaimPrepareOperation(db, { ...key, observed, requestId: "third" }), null);
+  const lateFailure = { ...oldOwner, statusCode: 503, body: { code: "prepare_failed" } };
+  await ops.publishPrepareRefused(db, lateFailure);
+  await ops.releasePendingPrepareOperation(db, oldOwner);
+  await assert.rejects(ops.publishPrepareReady(db, { ...oldOwner, ...ready }), ops.PrepareLeaseLostError);
+  assert.deepEqual((await ops.readPrepareOperationRow(db, key))?.responseBody, next.record);
+
+  await ops.publishPrepareReady(db, { ...key, ...next.record, ...ready });
+  await ops.publishPrepareRefused(db, lateFailure);
+  const result = ops.classifyPrepareOperationRow(await ops.readPrepareOperationRow(db, key));
+  assert.equal(result.state, "ready");
+  assert.equal(result.sessionId, ready.sessionId);
+  assert.equal(result.record?.requestId, "second");
+  const completed = await ops.readPrepareOperationRow(db, key);
+  assert.ok(completed);
+  assert.equal(await ops.reclaimPrepareOperation(db, {
+    ...key, observed: completed, requestId: "third", unreplayableSessionId: randomUUID(),
+  }), null);
+});
+
 test("an ABANDONED session row and an expired pending operation NEVER replay as ready", { skip: SKIP }, async () => {
   process.env.AIVO_UNIFIED_ENVELOPE_GATES = "false";
   try {

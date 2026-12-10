@@ -160,6 +160,36 @@ describe("prepareLessonShell cold-path 202 and lost-response reconciliation", ()
     expect(res.status === "error" && res.error?.code).toBe("prepare_operation_expired");
   });
 
+  it("reclaims an explicitly expired prepare once on the same key and reconciles the next result", async () => {
+    const key = "op-reclaim";
+    responder = async (call, index) => {
+      if (call.method === "POST") return jsonRes({ status: "preparing", retryAfterMs: 50 }, 202);
+      return index === 1
+        ? jsonRes({ status: "expired", operationState: "expired", operationKey: key, code: "prepare_operation_expired", retryable: true })
+        : jsonRes({ status: "ready", sessionId: "recovered" });
+    };
+    const result = await prepareLessonShell(
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true }, key, { acceptPreparing: true },
+    );
+    expect(result).toMatchObject({ status: "success", data: { sessionId: "recovered" } });
+    expect(calls.map(c => c.method)).toEqual(["POST", "GET", "POST", "GET"]);
+    expect(calls.every(c => c.headers["idempotency-key"] === key)).toBe(true);
+    expect(calls[2].body).toEqual(calls[0].body);
+  });
+
+  it.each([
+    ["op-expired", true, 2], ["different-key", true, 1], ["op-expired", false, 1],
+  ] as const)("bounds expiry recovery for key %s with retryable %s", async (operationKey, retryable, posts) => {
+    responder = async (call) => call.method === "POST"
+      ? jsonRes({ status: "preparing", retryAfterMs: 50 }, 202)
+      : jsonRes({ status: "expired", operationState: "expired", operationKey, code: "prepare_operation_expired", retryable });
+    const result = await prepareLessonShell(
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true }, "op-expired", { acceptPreparing: true },
+    );
+    expect(result).toMatchObject({ status: "error", error: { code: "prepare_operation_expired" } });
+    expect(calls.filter(c => c.method === "POST")).toHaveLength(posts);
+  });
+
   it("stops polling immediately when AbortSignal cancels reconciliation", async () => {
     const ctrl = new AbortController();
     responder = async (call) => {

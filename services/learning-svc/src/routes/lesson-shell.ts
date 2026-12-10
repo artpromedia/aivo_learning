@@ -43,6 +43,7 @@ import { buildLessonGateRefusal, classifyServedGateFailure } from "../services/l
 import {
   classifyPrepareOperationRow,
   computePrepareIntentHash,
+  PrepareLeaseLostError,
   prepareHardDeadlineMs,
   prepareIdempotencyRoute,
   prepareInteractiveBudgetMs,
@@ -2706,14 +2707,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A dead operation under a reused key (the Today-plan client keys every
         // Retry of a task by the same activation command id) is taken over by
         // this attempt instead of answering its stale outcome for the TTL.
-        const reclaimOrExpired = async (observed: StoredIdempotencyRow) => {
-          const reclaimed = await reclaimPrepareOperation(db, {
+        const reclaimOrExpired = async (observed: StoredIdempotencyRow | null, unreplayableSessionId?: string) => {
+          const reclaimed = observed && await reclaimPrepareOperation(db, {
             tenantId,
             route: prepareIdemRoute,
             idempotencyKey: prepareIdempotencyKey,
             intentHash: prepareIntentHash,
             requestId: prepareRequestId,
             observed,
+            unreplayableSessionId,
           });
           if (reclaimed) {
             activeReservation = reclaimed;
@@ -2761,7 +2763,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             route: prepareIdemRoute,
             idempotencyKey: prepareIdempotencyKey,
           });
-          const refused = observed ? await reclaimOrExpired(observed) : null;
+          const refused = await reclaimOrExpired(observed, classified.sessionId);
           if (refused) return refused;
         } else if (classified.state === "refused") {
           // Only a NON-retryable refusal reaches here (reservePrepareOperation
@@ -7594,10 +7596,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // Not asserted here; replayStoredSession already refused any
               // row whose envelope gate recorded a failure.
               envelopeGatePassed: false,
-            }).catch(() => undefined);
+            });
             publishedOperationTerminal = true;
           } else {
             await releasePendingPrepareOperation(db, {
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+              startedAt: activeReservation.startedAt,
+              leaseExpiresAt: activeReservation.leaseExpiresAt,
               tenantId,
               route: prepareIdemRoute,
               idempotencyKey: prepareIdempotencyKey,
@@ -7606,6 +7612,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         return result;
       } catch (err) {
+        if (err instanceof PrepareLeaseLostError) {
+          return {
+            statusCode: 409,
+            payload: {
+              code: "prepare_operation_expired", error: "prepare_operation_expired",
+              operationState: "expired", operationKey: prepareIdempotencyKey,
+              retryable: true, requestId: prepareRequestId,
+            },
+          };
+        }
         if (activeReservation && prepareIdempotencyKey && prepareIntentHash && !publishedOperationTerminal) {
           await publishPrepareRefused(db, {
             tenantId,

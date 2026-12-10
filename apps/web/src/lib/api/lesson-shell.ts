@@ -482,6 +482,8 @@ export interface PrepareLessonShellOptions {
   onPreparing?: () => void;
   /** Opt into HTTP 202 `preparing` by appending `"preparing"` to outgoing `acceptsStatuses`. */
   acceptPreparing?: boolean;
+  /** Reclaim at most once after the server confirms this exact key expired. */
+  retryExpired?: boolean;
   writeTimeoutMs?: number;
   reconcileBudgetMs?: number;
   pollIntervalMs?: number;
@@ -762,6 +764,13 @@ export async function prepareLessonShell(input: {
         continue;
       }
       if (pd.operationState === "expired" || pd.status === "expired") {
+        // Only a terminal, scoped GET can authorize another attempt. Reuse
+        // the key so a concurrent completion is replayed instead of duplicated.
+        if (opts?.acceptPreparing && opts.retryExpired !== false && !opts.signal?.aborted &&
+            pd.operationKey === idempotencyKey && pd.code === "prepare_operation_expired" &&
+            pd.retryable === true && pd.operationState === "expired" && pd.status === "expired" && !pd.sessionId) {
+          return prepareLessonShell(input, idempotencyKey, { ...opts, retryExpired: false });
+        }
         return {
           status: "error",
           error: {

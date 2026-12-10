@@ -275,6 +275,37 @@ test("an ambiguous POST (dropped connection or timeout) is reconciled, not repla
   assert.equal(t2.servable, false);
 });
 
+const expired = (overrides = {}) => json(200, {
+  status: "expired", operationState: "expired", code: "prepare_operation_expired",
+  retryable: true, operationKey: "lesson-prep-probe-key-1", ...overrides,
+});
+
+test("a confirmed expiry can reclaim the original key once and still requires a generated session", async () => {
+  const { impl, calls } = scriptedFetch([
+    json(202, { status: "preparing" }), expired(), json(202, { status: "preparing" }),
+    json(200, { status: "ready", sessionId: "recovered", contentSource: "generated" }), json(200, {}),
+  ]);
+  const result = await probeLessonServability(fixedDeps(impl).deps);
+  assert.equal(result.servable, true);
+  assert.equal(result.attempt, 2);
+  assert.deepEqual(calls.map(c => c.method), ["POST", "GET", "POST", "GET", "POST"]);
+  assert.ok(calls.slice(0, 4).every(c => c.headers["idempotency-key"] === "lesson-prep-probe-key-1"));
+  assert.deepEqual(calls[2].body, calls[0].body);
+  assert.match(calls[4].url, /recovered\/abandon$/);
+});
+
+test("repeated, unscoped, non-retryable or contradictory expiry never certifies a lesson", async () => {
+  for (const fields of [{}, { operationKey: "wrong" }, { retryable: false }, { sessionId: "old", contentSource: "generated" }]) {
+    const { impl, calls } = scriptedFetch([
+      json(202, { status: "preparing" }), expired(fields), json(202, { status: "preparing" }), expired(),
+    ]);
+    const result = await probeLessonServability(fixedDeps(impl).deps);
+    assert.equal(result.servable, false);
+    assert.equal(result.code, "prepare_operation_expired");
+    assert.equal(calls.length, Object.keys(fields).length ? 2 : 4);
+  }
+});
+
 test("any other answer is a failure with a safe code, never a pass", async () => {
   const resume = await probeLessonServability(fixedDeps(scriptedFetch([json(200, { status: "resume" })]).impl).deps);
   assert.equal(resume.servable, false);
