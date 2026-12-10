@@ -9454,7 +9454,12 @@
         },
         "unlock": "立即解锁",
         "loading": "正在加载浏览器 Focus 会话…",
-        "none": "没有浏览器课程会话。"
+        "none": "没有浏览器课程会话。",
+        "presence": {
+          "inLesson": "当前正在上课",
+          "lastSeen": "上次在线：{minutes, plural, one {# 分钟} other {# 分钟}}前",
+          "left": "{minutes, plural, one {# 分钟} other {# 分钟}}前离开了课程"
+        }
       },
       "reason": {
         "rollout": "你的学校暂时还无法使用 Focus。",

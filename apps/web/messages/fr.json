@@ -9454,7 +9454,12 @@
         },
         "unlock": "Déverrouiller maintenant",
         "loading": "Chargement des sessions Focus du navigateur…",
-        "none": "Aucune session de leçon dans le navigateur."
+        "none": "Aucune session de leçon dans le navigateur.",
+        "presence": {
+          "inLesson": "Dans la leçon maintenant",
+          "lastSeen": "Vu pour la dernière fois il y a {minutes, plural, one {# minute} other {# minutes}}",
+          "left": "A quitté la leçon il y a {minutes, plural, one {# minute} other {# minutes}}"
+        }
       },
       "reason": {
         "rollout": "Focus n’est pas encore disponible pour votre établissement.",

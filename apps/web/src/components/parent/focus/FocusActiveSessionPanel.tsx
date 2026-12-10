@@ -85,6 +85,14 @@ export function FocusActiveSessionPanel({
   );
 }
 
+const BROWSER_REFRESH_MS = 30_000;
+
+const PRESENCE_TONE: Record<import("@/lib/api/wire/focus").BrowserFocusPresenceState, string> = {
+  in_lesson: "bg-emerald-50 text-emerald-700",
+  last_seen: "bg-surface text-muted-strong",
+  left: "bg-amber-50 text-amber-800",
+};
+
 function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.focus.browser");
   const tr = useTranslations("parent.focus.release");
@@ -102,7 +110,18 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
       setError(null);
     } else setError(errorText(res.error, t("unavailableTitle")));
   }, [learnerId, errorText, t]);
-  React.useEffect(() => { void load(); }, [load]);
+  React.useEffect(() => {
+    void load();
+    const tick = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    const interval = setInterval(tick, BROWSER_REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [load]);
   const release = async () => {
     if (!confirm) return;
     setBusy(true);
@@ -129,9 +148,28 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
           {rows.map((row) => {
             const minutes = Math.max(0, Math.ceil((new Date(row.localDeadline).getTime() - Date.now()) / 60_000));
             const asked = row.releaseRequestedAt ? Math.max(0, Math.floor((Date.now() - new Date(row.releaseRequestedAt).getTime()) / 60_000)) : 0;
+            const presence = row.presence ?? null;
+            const presenceMinutes = presence
+              ? Math.max(1, Math.floor((Date.now() - new Date(presence.sinceAt).getTime()) / 60_000))
+              : 1;
             return (
               <div key={row.id} data-testid="focus-browser-session-row" data-session-id={row.id} data-mode={row.lockMode} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default p-3">
-                <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                <div className="min-w-0 flex flex-col gap-1">
+                  <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                  {presence ? (
+                    <span
+                      data-testid="focus-browser-session-presence"
+                      data-presence={presence.state}
+                      className={`inline-flex w-fit items-center rounded-pill px-2.5 py-0.5 text-xs font-extrabold ${PRESENCE_TONE[presence.state]}`}
+                    >
+                      {presence.state === "in_lesson"
+                        ? t("presence.inLesson")
+                        : presence.state === "last_seen"
+                          ? t("presence.lastSeen", { minutes: presenceMinutes })
+                          : t("presence.left", { minutes: presenceMinutes })}
+                    </span>
+                  ) : null}
+                </div>
                 <Button data-testid="focus-release-browser" variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setConfirm(row)}>{t("unlock")}</Button>
               </div>
             );

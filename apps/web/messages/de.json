@@ -9454,7 +9454,12 @@
         },
         "unlock": "Jetzt entsperren",
         "loading": "Browser-Focus-Sitzungen werden geladen …",
-        "none": "Keine Browser-Lektionssitzungen."
+        "none": "Keine Browser-Lektionssitzungen.",
+        "presence": {
+          "inLesson": "Gerade in der Lektion",
+          "lastSeen": "Zuletzt gesehen vor {minutes, plural, one {# Minute} other {# Minuten}}",
+          "left": "Lektion verlassen vor {minutes, plural, one {# Minute} other {# Minuten}}"
+        }
       },
       "reason": {
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",

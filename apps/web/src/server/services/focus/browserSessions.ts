@@ -43,6 +43,8 @@ export const BROWSER_RECONCILE_INTERVAL_MS = 30_000;
 export const BROWSER_LEAVE_GRACE_MS = 60_000;
 /** Missing heartbeats past three reconcile intervals count as left even if a beacon was dropped. */
 export const BROWSER_STALE_LEAVE_MS = 3 * BROWSER_RECONCILE_INTERVAL_MS;
+/** Threshold before an active session shifts from "In the lesson now" to "Last seen N minutes ago". */
+export const BROWSER_LAST_SEEN_THRESHOLD_MS = 60_000;
 /** Cooldown between focus_learner_left alerts across return + second leave. */
 export const LEARNER_LEFT_NOTIFY_COOLDOWN_MS = RELEASE_REQUEST_COOLDOWN_MS;
 
@@ -51,6 +53,12 @@ const RETURNED_AUDIT_ACTION = "focus_browser_session_returned";
 export const FOCUS_LEARNER_LEFT_NOTIFICATION_KIND = "focus_learner_left";
 
 export type BrowserFocusOutcome = "completed" | "released" | "expired";
+export type BrowserFocusPresenceState = "in_lesson" | "last_seen" | "left";
+
+export interface BrowserFocusPresence {
+  state: BrowserFocusPresenceState;
+  sinceAt: string;
+}
 
 export type BrowserSessionLeaveDecision =
   | { left: false }
@@ -101,6 +109,32 @@ export function evaluateBrowserSessionLeft(
   return { left: false };
 }
 
+/**
+ * Derive the parent-visible presence state for an active browser Focus session
+ * from the ONE leave rule (`evaluateBrowserSessionLeft`) plus `lastSeenAt`.
+ * UI components render this directly and never recompute "left".
+ */
+export function deriveBrowserSessionPresence(
+  session: {
+    state: string;
+    lastSeenAt: Date | string;
+    leftAt: string | null;
+  },
+  now: Date = new Date(),
+): BrowserFocusPresence | null {
+  if (session.state !== "active") return null;
+  const decision = evaluateBrowserSessionLeft(session, now);
+  if (decision.left) {
+    return { state: "left", sinceAt: decision.sinceAt };
+  }
+  const lastSeenIso = new Date(session.lastSeenAt).toISOString();
+  const ageMs = now.getTime() - new Date(session.lastSeenAt).getTime();
+  if (Number.isFinite(ageMs) && ageMs >= BROWSER_LAST_SEEN_THRESHOLD_MS) {
+    return { state: "last_seen", sinceAt: lastSeenIso };
+  }
+  return { state: "in_lesson", sinceAt: lastSeenIso };
+}
+
 export interface BrowserFocusSessionView {
   id: string;
   learnerId: string;
@@ -121,6 +155,8 @@ export interface BrowserFocusSessionView {
   lastSeenAt: string;
   /** Set when the tab fires pagehide; cleared on the next same-context reconcile. */
   leftAt: string | null;
+  /** Server-derived presence state for active sessions; null when settled. */
+  presence: BrowserFocusPresence | null;
   settledAt: string | null;
 }
 
@@ -181,7 +217,11 @@ async function loadBrowserSessionLeftAtMap(
   return result;
 }
 
-function toView(row: s.BrowserFocusSessionRow, opts: { leftAt?: string | null } = {}): BrowserFocusSessionView {
+function toView(
+  row: s.BrowserFocusSessionRow,
+  opts: { leftAt?: string | null; now?: Date } = {},
+): BrowserFocusSessionView {
+  const leftAt = row.state === "active" ? (opts.leftAt ?? null) : null;
   return {
     id: row.id,
     learnerId: row.learnerId,
@@ -199,7 +239,11 @@ function toView(row: s.BrowserFocusSessionRow, opts: { leftAt?: string | null } 
     startedAt: new Date(row.startedAt).toISOString(),
     localDeadline: new Date(row.localDeadline).toISOString(),
     lastSeenAt: new Date(row.lastSeenAt).toISOString(),
-    leftAt: row.state === "active" ? (opts.leftAt ?? null) : null,
+    leftAt,
+    presence: deriveBrowserSessionPresence(
+      { state: row.state, lastSeenAt: row.lastSeenAt, leftAt },
+      opts.now ?? new Date(),
+    ),
     settledAt: row.settledAt ? new Date(row.settledAt).toISOString() : null,
   };
 }
@@ -879,7 +923,7 @@ export async function listBrowserFocusSessionsForGuardian(
   for (const activeRow of activeRows) {
     await maybeNotifyGuardiansOfBrowserSessionLeft(db, tenantId, activeRow, leftMap.get(activeRow.id) ?? null, now);
   }
-  const active = activeRows.map((r) => toView(r, { leftAt: leftMap.get(r.id) ?? null }));
+  const active = activeRows.map((r) => toView(r, { leftAt: leftMap.get(r.id) ?? null, now }));
   return { active, history };
 }
 

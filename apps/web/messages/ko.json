@@ -9454,7 +9454,12 @@
         },
         "unlock": "지금 잠금 해제",
         "loading": "브라우저 Focus 세션을 불러오는 중…",
-        "none": "브라우저 수업 세션이 없습니다."
+        "none": "브라우저 수업 세션이 없습니다.",
+        "presence": {
+          "inLesson": "지금 수업 중",
+          "lastSeen": "{minutes, plural, one {#분} other {#분}} 전에 마지막 확인",
+          "left": "{minutes, plural, one {#분} other {#분}} 전에 수업을 나감"
+        }
       },
       "reason": {
         "rollout": "Focus는 아직 회원님의 학교에서 사용할 수 없습니다.",

@@ -5656,7 +5656,12 @@
         },
         "unlock": "Unlock now",
         "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "none": "No browser lesson sessions.",
+        "presence": {
+          "inLesson": "In the lesson now",
+          "lastSeen": "Last seen {minutes, plural, one {# minute} other {# minutes}} ago",
+          "left": "Left the lesson {minutes, plural, one {# minute} other {# minutes}} ago"
+        }
       },
       "reason": {
         "rollout": "Focus isn't available for your school yet.",

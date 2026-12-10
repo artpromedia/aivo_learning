@@ -9454,7 +9454,12 @@
         },
         "unlock": "Desbloquear agora",
         "loading": "Carregando sessões do Focus no navegador…",
-        "none": "Não há sessões de aula no navegador."
+        "none": "Não há sessões de aula no navegador.",
+        "presence": {
+          "inLesson": "Na aula agora",
+          "lastSeen": "Visto pela última vez há {minutes, plural, one {# minuto} other {# minutos}}",
+          "left": "Saiu da aula há {minutes, plural, one {# minuto} other {# minutos}}"
+        }
       },
       "reason": {
         "rollout": "O Focus ainda não está disponível para sua escola.",

@@ -9454,7 +9454,12 @@
         },
         "unlock": "今すぐ解除",
         "loading": "ブラウザの Focus セッションを読み込んでいます…",
-        "none": "ブラウザのレッスンセッションはありません。"
+        "none": "ブラウザのレッスンセッションはありません。",
+        "presence": {
+          "inLesson": "現在レッスン中",
+          "lastSeen": "最終確認: {minutes, plural, one {# 分} other {# 分}}前",
+          "left": "{minutes, plural, one {# 分} other {# 分}}前にレッスンを離れました"
+        }
       },
       "reason": {
         "rollout": "Focus はまだあなたの学校では利用できません。",
