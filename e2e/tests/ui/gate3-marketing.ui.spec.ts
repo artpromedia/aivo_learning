@@ -4,6 +4,17 @@ import { expect, test, type Page } from "@playwright/test";
 // accounts. Allow only read requests to the local app.
 test.use({ locale: "en-GB", serviceWorkers: "block" });
 
+// Compile the pages these journeys navigate to before any journey starts. On a
+// cold CI dev server the first compile of /trust/evidence outlasted the
+// navigation wait (run 48588596951). Only "the server answered" is asserted.
+test.beforeAll(async ({ request }) => {
+  test.setTimeout(600_000);
+  for (const route of ["/", "/family-experiences", "/trust/evidence", "/trust/ai-governance", "/trust/subprocessors"]) {
+    const res = await request.get(route, { timeout: 180_000 });
+    expect(res.status(), `compile warm-up ${route}`).toBeLessThan(500);
+  }
+});
+
 test.beforeEach(async ({ page, baseURL }) => {
   if (!baseURL || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(baseURL).hostname)) {
     throw new Error("The Gate 3 smoke suite requires a loopback E2E_BASE_URL.");
