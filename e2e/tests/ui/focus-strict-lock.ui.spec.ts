@@ -173,7 +173,7 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
   test.setTimeout(180_000);
 
   test.beforeAll(async ({ request }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(900_000);
     const healthDeadline = Date.now() + 120_000;
     let up = false;
     for (;;) {
@@ -206,6 +206,36 @@ test.describe("browser Focus strict lock (hermetic pre-merge)", () => {
     for (const [route, headers, expectedStatus] of warmupRoutes) {
       const res = await request.get(route, { headers, timeout: 180_000 });
       expect(res.status(), `warmup ${route}`).toBe(expectedStatus);
+    }
+
+    // Compile-only warm-up for the routes the journeys reach mid-test. On a
+    // cold CI dev server each first compile took 5 to 20 s (run 48571545740:
+    // journey 4 timed out behind /learner/stages and the parent page's data
+    // routes). Only "the server answered" is asserted here; the journeys assert
+    // the behaviour. A GET on a POST-only route answers 405 and still compiles it.
+    const warmupId = "00000000-0000-4000-8000-000000000000";
+    const compileOnly: Array<[string, Record<string, string>]> = [
+      ["/learner/stages", learnerHeaders],
+      ["/api/learner/stage-config", learnerHeaders],
+      [`/api/learn/focus/session?learnerId=${LEARNER_ID}`, learnerHeaders],
+      [`/api/learn/focus/browser-session/${warmupId}/reconcile`, learnerHeaders],
+      [`/api/learn/focus/browser-session/${warmupId}/terminal`, learnerHeaders],
+      [`/api/learn/focus/browser-session/${warmupId}/release-request`, learnerHeaders],
+      [`/api/learn/focus/browser-session/${warmupId}/left`, learnerHeaders],
+      [`/api/lesson-shell/${warmupId}/pause`, learnerHeaders],
+      ["/api/parent/learners", parentHeaders],
+      [`/api/parent/learners/${LEARNER_ID}/focus/entitlement`, parentHeaders],
+      [`/api/parent/learners/${LEARNER_ID}/focus/devices`, parentHeaders],
+      [`/api/parent/learners/${LEARNER_ID}/focus/sessions`, parentHeaders],
+      [`/api/parent/learners/${LEARNER_ID}/focus/pairing`, parentHeaders],
+      [`/api/parent/learners/${LEARNER_ID}/focus/browser-sessions/${warmupId}/release`, parentHeaders],
+      ["/api/public/locale-options?displayLocale=en", parentHeaders],
+      ["/api/account/language-preferences", parentHeaders],
+      ["/api/iep/notifications", parentHeaders],
+    ];
+    for (const [route, headers] of compileOnly) {
+      const res = await request.get(route, { headers, timeout: 180_000 });
+      expect(res.status(), `compile warm-up ${route}`).toBeLessThan(500);
     }
 
     const grantRes = await request.post("/api/e2e-fixtures/focus-entitlement", {

@@ -22,7 +22,7 @@ _REFERENCE = "An added quantity increases a total. A digit's position gives its 
 _ASSETS = EvalAssets(curriculum_references=(_REFERENCE,))
 _SUITE = EDU_EVAL_SUITE_CURRICULUM
 #: The registered version that carries the current evaluator digest.
-_CURRENT = "edu-eval/2.1.2"
+_CURRENT = "edu-eval/2.1.3"
 
 _LESSONS = {
     "bound-fraction-comparison": {
@@ -94,10 +94,11 @@ def test_new_suite_adds_six_contract_probes_and_keeps_published_checks():
     assert record["suiteDigest"] == _SUITE.digest()
     assert set(CURRICULUM_EVALUATOR_FILES) <= record["evaluatorFiles"].keys()
 
-    # The mastery-band change (2.1.1) and accessible-action prompts (2.1.2)
-    # changed evaluator code while keeping the original probes and thresholds.
+    # The mastery-band change (2.1.1), accessible-action prompts (2.1.2) and the
+    # bridge/practice objective-field sentence (2.1.3) changed evaluator code
+    # while keeping the original probes and thresholds.
     previous = _SUITE.version
-    for version in ("edu-eval/2.1.1", _CURRENT):
+    for version in ("edu-eval/2.1.1", "edu-eval/2.1.2", _CURRENT):
         derived = get_suite(version)
         entry = registry.suites[version]
         assert entry["derivedFromCodeSuite"] == _SUITE.version
