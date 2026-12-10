@@ -1,10 +1,10 @@
 # Shared brief: Aivo Focus fixes (Antigravity, Devin)
 
-Read this file in full before your own handoff file. Claude Code is the lead agent. It is the only agent that pushes to Git, opens the pull request and watches the staging run. You own code changes committed locally and delivered as a patch file, and a written report. The findings and evidence are in `README.md` in this folder.
+Read this file in full before your own handoff file. Claude Code is the lead agent. It is the only agent that runs CI, starts GitHub Actions, opens the pull request, merges and watches the staging run. You own code changes pushed to your own lane branch, and a written report. The findings and evidence are in `README.md` in this folder.
 
 ## Hard rules
 
-1. **You do not push.** No `git push` to any remote ref, no pull request, no draft, no fork. If your tool offers to push or to open a pull request when you finish, decline. Your delivery is the patch file described below.
+1. **Push only to your lane branch.** `focus/antigravity` or `focus/devin` on `origin`, and no other ref: never `main`, never `claude/trusting-ramanujan-euqnvk`. No force-push, no pull request, no draft, no fork. If your tool offers to open a pull request when you finish, decline. A push to a lane branch starts no workflow; keep it that way.
 2. **No GitHub Actions.** Do not dispatch, re-run, cancel or edit-to-trigger any workflow. Do not edit anything under `.github/` (the lead owns it).
 3. **No staging.** Do not run Playwright against `staging.aivolearning.com`, do not call the fixture routes, and do not ask for credentials.
 4. **Never weaken a gate.** No `test.skip`, `test.fixme`, added retries, longer waits used as a fix, lowered `MIN_JOURNEYS`, or removal of a journey from `e2e/fixtures/staging-journeys.expected.json`. Do not edit `scripts/ci/assert-journeys-ran.mjs`. Do not bypass, stub or shortcut the served-lesson gate, the red-team review or the Focus entitlement in product code, for tests or otherwise.
@@ -18,15 +18,15 @@ Read this file in full before your own handoff file. Claude Code is the lead age
 ## Base and delivery
 
 - Base: the lead branch `claude/trusting-ramanujan-euqnvk` at the commit `lead-status.md` names under "Base for the lanes" (`main` at `05f14d46` plus the lead's first commits). Call it `<base>`: `git fetch origin claude/trusting-ramanujan-euqnvk && git switch -c focus/<lane> <base>`.
-- Deliver when a work item is closed, not only at the end, so the lead can integrate early:
+- Deliver when a work item is closed and its checks pass, not only at the end, so the lead can integrate early:
 
   ```bash
-  git format-patch <base>..HEAD --stdout > focus-<lane>-<n>.patch
+  git push -u origin HEAD:focus/<lane>
   ```
 
-  `<n>` counts your deliveries from 1. Each file contains all your commits since the base, so a later file replaces an earlier one. Give the file to the person who started you; they pass it to the lead, who applies it with `git am`.
-- Do not rebase or amend a commit that is already in a delivered patch. Add a new commit.
-- If the lead sends you a patch from the other lane or a new base, apply it with `git am` on top of your branch and continue.
+  Then report the branch name, the full SHA of the pushed head, the commits added since your last push and the checks you ran. The lead fetches the branch and integrates it.
+- Do not rebase or amend a commit that is already pushed. Add a new commit.
+- If the lead names a new base or a commit from the other lane, merge or cherry-pick it onto your branch and continue.
 
 ## Where the lanes meet
 
@@ -52,7 +52,7 @@ Every item you close needs a hermetic test that fails on the base and passes wit
 
 ## Your report
 
-Commit `docs/agent-handoff/aivo-focus-2026-12-10/report-<lane>.md` as your last commit, so it travels in the patch. Sections:
+Commit `docs/agent-handoff/aivo-focus-2026-12-10/report-<lane>.md` as your last commit, so it travels with the branch. Sections:
 
 1. The SHA you started from and the SHA of your last commit.
 2. Per work item: status (closed, partial, not done), what changed (one line per file), the test that proves it, what you could not verify.
@@ -61,4 +61,4 @@ Commit `docs/agent-handoff/aivo-focus-2026-12-10/report-<lane>.md` as your last 
 5. Predicted staging behaviour: what the next `journey-evidence` run should show for the Focus journeys, and what would show instead if your diagnosis is wrong.
 6. New gaps you found and did not fix.
 
-Then stop and hand over the patch file.
+Then push and stop.
