@@ -20,6 +20,10 @@ vi.mock("@/lib/services/auth", () => ({
 
 import { readService, failedSource } from "../server";
 import { readDistrictSources } from "../district";
+import { readSchoolSources } from "../school";
+import { canonicalDistrictSummary } from "../overview-validation";
+import { buildSchoolViewModel } from "../../school-builders";
+import { reviewWindows } from "../../review-windows";
 import type { SessionData } from "@/lib/auth/session";
 
 /** Unexpired unsigned JWT — the transport only reads `exp` before sending. */
@@ -402,6 +406,99 @@ describe("readDistrictSources — response contract validation (consumer)", () =
       expect(bag[key]!.state).toBe("unavailable");
       expect(bag[key]!.reasonCode).toBe("feature_disabled");
       expect(bag[key]!.retryable).toBe(false);
+    }
+  });
+});
+
+describe("overview scope and independent source validation", () => {
+  const campus = { ...session, tenantId: "d1", schoolId: "a", availableSchoolIds: ["a", "b"] };
+  const readAt = "2026-12-10T10:00:00.000Z";
+  const ok = { state: "ok", readAt };
+  const school = {
+    schoolId: "b",
+    sources: { staff: ok, learners: ok, classes: ok },
+    counts: { learners: 9, teachers: 3, classes: 2 },
+    newLearners30d: 1,
+    supportBreakdown: [],
+    newClasses30d: 0,
+  };
+  const respond = (value: unknown) => vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(value)));
+
+  it("rejects an otherwise valid district response for another tenant", async () => {
+    respond(VALID_OVERVIEW);
+    const bag = await readDistrictSources(session, "d2", ["schools"]);
+    expect(bag.schools).toMatchObject({ state: "unavailable", reasonCode: "contract_mismatch", data: null });
+  });
+
+  it("makes no request for an unassigned campus", async () => {
+    const send = vi.fn();
+    vi.stubGlobal("fetch", send);
+    expect(await readSchoolSources(campus, "outside", ["staff"], "school")).toEqual({});
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([null, {}, school])("rejects incomplete and cross-campus overview responses", async (value) => {
+    respond(value);
+    const bag = await readSchoolSources(campus, "a", ["staff"], "school");
+    expect(bag.staff).toMatchObject({ state: "unavailable", reasonCode: "contract_mismatch", data: null });
+    expect(bag.staff?.supportReference).toMatch(/^AIVO-[0-9A-F]{8}$/);
+    expect(bag.learners).toBeUndefined();
+  });
+
+  it("accepts service-resolved legacy campus aliases only when the session has no campus claim", async () => {
+    respond(school);
+    const bag = await readSchoolSources({ ...session, tenantId: "d1" }, "d1", ["staff"], "school");
+    expect(bag.staff?.data?.total).toBe(3);
+  });
+
+  it("isolates malformed counts, keeps a genuine zero and discards permission-limited data", async () => {
+    respond({
+      ...school,
+      counts: { learners: "0", teachers: 0, classes: 21 },
+      sources: { learners: ok, staff: { state: "empty", readAt }, classes: { state: "permission_limited", readAt } },
+    });
+    const bag = await readSchoolSources(campus, "b", ["learners", "staff", "classes"], "school");
+    expect(bag.learners).toMatchObject({ state: "unavailable", data: null });
+    expect(bag.staff).toMatchObject({ state: "empty", data: { total: 0 } });
+    expect(bag.classes).toMatchObject({ state: "permission_limited", data: null });
+  });
+
+  it("keeps a verified snapshot timestamp and rejects stale values without one", async () => {
+    const snapshotAt = "2026-12-09T10:00:00.000Z";
+    respond({ ...school, sources: { staff: { ...ok, state: "stale", snapshotAt }, learners: { ...ok, state: "stale" } } });
+    const bag = await readSchoolSources(campus, "b", ["staff", "learners"], "school");
+    expect(bag.staff).toMatchObject({ state: "stale", snapshotAt, data: { total: 3 } });
+    expect(bag.learners).toMatchObject({ state: "unavailable", data: null });
+  });
+
+  it("passes through authorized review windows and withholds them under suppression", async () => {
+    const review = {
+      ...school,
+      sources: { schoolIep: ok },
+      activeIepGoals: 0,
+      upcomingIepReviews: [],
+      iepWindows: { activeIeps: 4, reviewsOverdue: 1, reviewsDue7: 0, reviewsDue30: 2, reviewsDue120: 2, windowDays: 120 },
+    };
+    respond(review);
+    const bag = await readSchoolSources(campus, "b", ["schoolIep"], "school");
+    const view = buildSchoolViewModel(bag, {
+      tenantId: "d1", schoolId: "b", orgKind: "district", kind: "school", displayName: null,
+    });
+    expect(view.kpis.find((k) => k.id === "iep-reviews")?.reviewWindows).toEqual({
+      overdue: 1, due30: 2, reviewMethod: "schoolIep",
+    });
+    expect(reviewWindows(null, 12, "districtIep.canonical")).toEqual({});
+    expect(reviewWindows(0, -1, "districtIep")).toEqual({});
+  });
+
+  it("validates the canonical suppression contract without inventing a count for a missing window", () => {
+    const response = {
+      districtId: "d1", byLifecycle: {}, overdueAnnualReviews: { count: null },
+      reviewsDueIn30Days: { count: 15 }, unsignedActiveVersions: { count: 0 },
+    };
+    expect(canonicalDistrictSummary.safeParse(response).success).toBe(true);
+    for (const overdueAnnualReviews of [undefined, { count: 1 }, { count: -1 }]) {
+      expect(canonicalDistrictSummary.safeParse({ ...response, overdueAnnualReviews }).success).toBe(false);
     }
   });
 });

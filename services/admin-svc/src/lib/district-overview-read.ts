@@ -32,6 +32,7 @@
  *     `programsTotal` carrying the true count.
  */
 import { sql } from "drizzle-orm";
+import { aggregateRow, previewRows, requiredBoolean, requiredCount } from "./overview-read-guards.js";
 import { createCounter, type Logger } from "@aivo/observability";
 import {
   SPED_ACTIVE_CASELOAD_STATUS,
@@ -256,19 +257,19 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
                    (org.name IS NOT NULL OR org.type IS NOT NULL) AS tenant_exists
             FROM sch LEFT JOIN org ON true
           `);
-          const row = (res.rows ?? res)[0] ?? {};
+          const row = aggregateRow(res);
           return {
-            name: row.name ?? null,
-            type: row.type ?? null,
+            name: typeof row.name === "string" ? row.name : null,
+            type: typeof row.type === "string" ? row.type : null,
             seatLimit:
               typeof row.seat_limit === "number" && row.seat_limit > 0
                 ? row.seat_limit
                 : row.seat_limit != null && Number(row.seat_limit) > 0
                   ? Number(row.seat_limit)
                   : null,
-            tenantExists: Boolean(row.tenant_exists),
-            schoolsTotal: Number(row.schools_total ?? 0),
-            schoolsDelta30: Number(row.schools_delta30 ?? 0),
+            tenantExists: requiredBoolean(row.tenant_exists),
+            schoolsTotal: requiredCount(row.schools_total),
+            schoolsDelta30: requiredCount(row.schools_delta30),
           };
         }),
 
@@ -305,17 +306,16 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
               (SELECT count(*)::int FROM ranked WHERE rn > 5)                              AS other_schools,
               (SELECT coalesce(sum(learners), 0)::int FROM ranked WHERE rn > 5)            AS other_learners
           `);
-          const row = (res.rows ?? res)[0] ?? {};
-          const topSlices = (
-            (typeof row.top_slices === "string" ? JSON.parse(row.top_slices) : row.top_slices) ?? []
-          ) as Array<{ schoolId: string; name: string | null; learners: number }>;
+          const row = aggregateRow(res);
+          const topSlices = previewRows(row.top_slices) as LearnersSection["topSlices"];
+          for (const slice of topSlices) requiredCount(slice.learners);
           return {
-            total: Number(row.total ?? 0),
-            delta30: Number(row.delta30 ?? 0),
-            assignedTotal: Number(row.assigned_total ?? 0),
+            total: requiredCount(row.total),
+            delta30: requiredCount(row.delta30),
+            assignedTotal: requiredCount(row.assigned_total),
             topSlices,
-            otherSchools: Number(row.other_schools ?? 0),
-            otherLearners: Number(row.other_learners ?? 0),
+            otherSchools: requiredCount(row.other_schools),
+            otherLearners: requiredCount(row.other_learners),
           };
         }),
 
@@ -358,14 +358,16 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
                         ORDER BY status_rank ASC, learners DESC, id ASC), '[]'::jsonb)
                  FROM preview)                                                      AS list
           `);
-          const row = (res.rows ?? res)[0] ?? {};
-          const list = (
-            (typeof row.list === "string" ? JSON.parse(row.list) : row.list) ?? []
-          ) as PilotsSection["list"];
+          const row = aggregateRow(res);
+          const list = previewRows(row.list) as PilotsSection["list"];
+          for (const pilot of list) {
+            requiredCount(pilot.learners);
+            requiredCount(pilot.extraSchools);
+          }
           return {
-            activeTotal: Number(row.active_total ?? 0),
-            delta30: Number(row.delta30 ?? 0),
-            programsTotal: Number(row.programs_total ?? 0),
+            activeTotal: requiredCount(row.active_total),
+            delta30: requiredCount(row.delta30),
+            programsTotal: requiredCount(row.programs_total),
             list,
           };
         }),
@@ -382,10 +384,10 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
           `);
           return ((res.rows ?? res) as any[]).map((r) => ({
             day: String(r.day).slice(0, 10),
-            mastery: Number(r.mastery),
-            onTrack: Number(r.on_track),
-            atRisk: Number(r.at_risk),
-            needsSupport: Number(r.needs_support),
+            mastery: requiredCount(r.mastery),
+            onTrack: requiredCount(r.on_track),
+            atRisk: requiredCount(r.at_risk),
+            needsSupport: requiredCount(r.needs_support),
           }));
         }),
 
@@ -427,13 +429,13 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
             FROM sis CROSS JOIN invites
             LEFT JOIN branding ON true
           `);
-          const row = (res.rows ?? res)[0] ?? {};
+          const row = aggregateRow(res);
           return {
-            sisConnections: Number(row.connections ?? 0),
-            rosteredSchools: Number(row.rostered_schools ?? 0),
-            activeInvites: Number(row.active_invites ?? 0),
-            settingsPresent: Boolean(row.settings_present),
-            brandingDone: Boolean(row.branding_done),
+            sisConnections: requiredCount(row.connections),
+            rosteredSchools: requiredCount(row.rostered_schools),
+            activeInvites: requiredCount(row.active_invites),
+            settingsPresent: requiredBoolean(row.settings_present),
+            brandingDone: requiredBoolean(row.branding_done),
           };
         }),
 

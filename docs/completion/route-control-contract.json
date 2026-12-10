@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 405,
+        "routes": 406,
         "apis": 309,
         "controls": 794
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 506,
+      "routes": 507,
       "apis": 339,
       "screens": 119,
       "controls": 1873
@@ -1546,6 +1546,12 @@
         {
           "route": "/admin/sponsor/facilitators",
           "file": "apps/web/src/app/admin/sponsor/facilitators/page.tsx",
+          "persona": "org_admin",
+          "controls": []
+        },
+        {
+          "route": "/admin/workspace/[section]",
+          "file": "apps/web/src/app/admin/workspace/[section]/page.tsx",
           "persona": "org_admin",
           "controls": []
         },

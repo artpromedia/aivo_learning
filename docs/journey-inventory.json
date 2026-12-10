@@ -2,14 +2,14 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 405,
+    "routes": 406,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
       "district_admin": 43,
       "internal": 5,
       "learner": 33,
-      "org_admin": 12,
+      "org_admin": 13,
       "parent": 84,
       "public": 100,
       "school_admin": 19,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 33,
     "perApp": {
       "web": {
-        "routes": 405,
+        "routes": 406,
         "apis": 309,
         "controls": 794
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 506,
+      "routes": 507,
       "apis": 339,
       "screens": 119,
       "controls": 1873
@@ -1564,6 +1564,12 @@
     {
       "route": "/admin/sponsor/facilitators",
       "file": "apps/web/src/app/admin/sponsor/facilitators/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/workspace/[section]",
+      "file": "apps/web/src/app/admin/workspace/[section]/page.tsx",
       "persona": "org_admin",
       "controls": []
     },

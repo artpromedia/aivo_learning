@@ -95,7 +95,18 @@ function pushRecent(entry: { href: string; key: string }) {
   }
 }
 
-export function AdminJumpPalette({ role, schoolId = null }: { role: Role; schoolId?: string | null }) {
+interface WorkspaceNavigation {
+  destinations: readonly { href: string; label: string }[];
+  searchLabel: string;
+  /** Resolve the campus at navigation time. Never put it in recents. */
+  hrefFor: (href: string) => string;
+}
+
+export function AdminJumpPalette({ role, schoolId = null, workspace }: {
+  role: Role;
+  schoolId?: string | null;
+  workspace?: WorkspaceNavigation;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -115,13 +126,27 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
   // The repo's own focus trap — restores focus to the opener on close.
   const panelRef = useFocusTrap<HTMLDivElement>({ active: open, onClose: close });
 
-  const items = React.useMemo(() => navItemsForRole("admin", role), [role]);
-  const labelled = items.map((item) => ({ item, label: t(item.key) }));
+  const labelled = React.useMemo(() => workspace
+    ? workspace.destinations.map(({ href, label }) => ({
+        item: { href, key: href, icon: Search }, label,
+      }))
+    : navItemsForRole("admin", role).map((item) => ({ item, label: t(item.key) })),
+    [workspace, role, t],
+  );
   const q = query.trim().toLowerCase();
   const navMatches = q ? labelled.filter(({ label }) => label.toLowerCase().includes(q)) : labelled;
 
-  const canSearchLearners = role === "district_admin" || role === "school_admin" || role === "sped_lead";
-  const canSearchStaff = role === "district_admin" || role === "school_admin";
+  // V2 offers only directories actually present in the server-selected
+  // workspace. Do not fall back to the primary campus on an invalid override.
+  const hasCampus = !workspace || role === "district_admin" || !!schoolId;
+  const hasDirectory = (path: string) =>
+    hasCampus && (!workspace || labelled.some(({ item }) => item.href === path));
+  const canSearchLearners = role === "district_admin"
+    ? hasDirectory("/admin/district/learners")
+    : (role === "school_admin" || role === "sped_lead") && hasDirectory("/admin/school/learners");
+  const canSearchStaff = role === "district_admin"
+    ? hasDirectory("/admin/district/staff")
+    : role === "school_admin" && hasDirectory("/admin/school/staff");
   const searching = q.length >= SEARCH_MIN_CHARS;
 
   // Role-scoped directory search, debounced; stale responses are dropped.
@@ -131,17 +156,18 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
       setStaffSection({ kind: "idle" });
       return;
     }
+    if (!canSearchLearners && !canSearchStaff) return;
     const seq = ++searchSeq.current;
     if (canSearchLearners) setLearnerSection({ kind: "loading" });
     if (canSearchStaff) setStaffSection({ kind: "loading" });
     const handle = setTimeout(async () => {
       if (role === "district_admin") {
         const [learners, staff] = await Promise.all([
-          api.listDistrictLearners({ search: query.trim(), pageSize: SEARCH_LIMIT }),
-          api.listDistrictStaff({ search: query.trim(), pageSize: SEARCH_LIMIT }),
+          canSearchLearners ? api.listDistrictLearners({ search: query.trim(), pageSize: SEARCH_LIMIT }) : null,
+          canSearchStaff ? api.listDistrictStaff({ search: query.trim(), pageSize: SEARCH_LIMIT }) : null,
         ]);
         if (seq !== searchSeq.current) return;
-        setLearnerSection(
+        if (learners) setLearnerSection(
           learners.status === "success"
             ? {
                 kind: "ready",
@@ -155,7 +181,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
               }
             : { kind: "unavailable" },
         );
-        setStaffSection(
+        if (staff) setStaffSection(
           staff.status === "success"
             ? {
                 kind: "ready",
@@ -226,17 +252,19 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
         );
       }
     }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, query, role, schoolId]);
+    return () => {
+      clearTimeout(handle);
+      ++searchSeq.current;
+    };
+  }, [open, query, role, schoolId, canSearchStaff, canSearchLearners, searching]);
 
   // One flat, ordered entry list drives keyboard navigation.
   const recentEntries: PaletteEntry[] =
     !searching && recents.length > 0
       ? recents
           .map((r) => {
-            const item = items.find((i) => i.href === r.href);
-            return item ? { type: "recent" as const, href: r.href, label: t(item.key) } : null;
+            const match = labelled.find(({ item }) => item.href === r.href);
+            return match ? { type: "recent" as const, href: r.href, label: match.label } : null;
           })
           .filter((e): e is { type: "recent"; href: string; label: string } => e !== null)
       : [];
@@ -251,13 +279,14 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (workspace && document.querySelector('[aria-modal="true"]')) return;
         event.preventDefault();
         setOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [workspace]);
 
   React.useEffect(() => {
     if (open) {
@@ -268,15 +297,19 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
     }
   }, [open]);
 
+  React.useEffect(() => {
+    if (open && workspace) document.getElementById(`admin-jump-${cursor}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [open, cursor, workspace]);
+
   const go = (entry: PaletteEntry) => {
     close();
     if (entry.type === "nav") {
       pushRecent({ href: entry.item.href, key: entry.item.key });
-      router.push(entry.item.href);
+      router.push(workspace ? workspace.hrefFor(entry.item.href) : entry.item.href);
       return;
     }
     if (entry.type === "recent") {
-      router.push(entry.href);
+      router.push(workspace ? workspace.hrefFor(entry.href) : entry.href);
       return;
     }
     // Entity hits are deliberately NOT recorded: recents must not cache a
@@ -328,11 +361,12 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t("admin.jump.triggerLabel")}
+        aria-label={workspace?.searchLabel ?? t("admin.jump.triggerLabel")}
+        aria-keyshortcuts="Control+K Meta+K"
         className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-default bg-card text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action md:size-auto md:shrink md:px-3 md:py-2"
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden md:inline">{t("admin.jump.trigger")}</span>
+        <span className="hidden md:inline">{workspace?.searchLabel ?? t("admin.jump.trigger")}</span>
         <kbd aria-hidden data-hint="⌘K" className="hidden rounded border border-default bg-surface px-1 text-xs font-semibold text-muted before:content-[attr(data-hint)] md:inline" />
       </button>
       {open ? (
@@ -345,7 +379,8 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
             aria-label={t("admin.jump.dialogLabel")}
             className="absolute inset-x-4 top-[15vh] mx-auto max-w-lg rounded-card border border-default bg-card p-3 shadow-card"
             onKeyDown={(event) => {
-              if (event.key === "ArrowDown") {
+              if (event.nativeEvent.isComposing || (event.key === "Enter" && event.target !== inputRef.current)) return;
+              if (event.key === "ArrowDown" && entries.length) {
                 event.preventDefault();
                 setCursor((c) => Math.min(c + 1, entries.length - 1));
               }
@@ -376,7 +411,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
               className="w-full rounded-input border border-default bg-surface px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <ul id="admin-jump-listbox" role="listbox" className="mt-2 max-h-[44vh] overflow-y-auto">
-              {entries.length === 0 && !searching ? (
+              {entries.length === 0 && (!searching || (!canSearchStaff && !canSearchLearners)) ? (
                 <li className="px-3 py-4 text-center text-sm text-muted">{t("admin.jump.noMatches")}</li>
               ) : null}
 

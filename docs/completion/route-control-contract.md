@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 405 | 309 | 794 |
+| apps/web | 406 | 309 | 794 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **506 + 119 screens** | **339** | **1873** |
+| **Repo** | **507 + 119 screens** | **339** | **1873** |
 
 ## apps/web
 
@@ -98,6 +98,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
 | `/admin/sponsor` | org_admin | — |
 | `/admin/sponsor/facilitators` | org_admin | — |
+| `/admin/workspace/[section]` | org_admin | — |
 | `/adult-workspace` | any_authenticated | — |
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |

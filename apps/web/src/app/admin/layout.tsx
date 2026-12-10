@@ -1,3 +1,5 @@
+import { orgAdminContext } from "@/lib/admin/org-admin-v2";
+import { OrgShell } from "@/components/admin/v2/shell/OrgShell";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/auth/session";
 import { AdminConsoleShell } from "@/components/admin/shell/AdminConsoleShell";
@@ -16,6 +18,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // SPED leads see a distinct workspace label so the shell never mis-labels them
   // as a principal — section 2.4 of the admin-review plan.
   const areaLabel = user.role === "sped_lead" ? t("spedBadge") : t("badge");
+  const context = await orgAdminContext();
+  if (context && context.session.role === user.role) {
+    return (
+      <OrgShell user={user} areaLabel={areaLabel} orgName={context.identity.name}>
+        <ImpersonationBanner />
+        {children}
+      </OrgShell>
+    );
+  }
   return (
     <AdminConsoleShell user={user} areaLabel={areaLabel}>
       <ImpersonationBanner />

@@ -102,6 +102,7 @@ describe("resolveEnterpriseFlags", () => {
       holidayLearningAssistant: false,
       // ADR 0024 dual-model routing: dark until the pool ladders are signed.
       dualModelRouting: false,
+      orgAdminV2: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       teacherTeachingPreview: true,

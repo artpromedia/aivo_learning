@@ -111,6 +111,8 @@ data:
   AIVO_FEATURE_WHY_LESSON_PANEL: "false"
   AIVO_FEATURE_HOLIDAY_PLANS: "false"
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
+  # District and school administration workspace. Tenant opt-in only.
+  AIVO_FEATURE_ORG_ADMIN_V2: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision
