@@ -947,3 +947,22 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - learning-svc `tsc --noEmit` clean, after rebuilding lesson-shell. `check-persistence-stubs` 0 findings.
 - **Next.** The first deploy with this change names both families. If the lesson side is empty of the contract family because of wording (e.g. `whole_number_operations` from "whole number" in a fraction lesson), the fix is in the word lists (Codex's `objective-alignment-gate.ts`). If it names a different concept, the fix is in generation: hold an objective that is the skill title to the same pre-storage check.
 - **For their owners (not this board).** Collaboration invitations failed in both deploys: "clerk-sign-in-refused … HTTP 422 form_identifier_not_found" and "D1: signed out, the card shows the role, the inviter and the invited address, and no learner information". This is the account-entry v2 work (#569/#571 session).
+
+### Claude Code, 2026-12-10 13:29 UTC, deploy 48542185869: objective_drift is the word lists reading "hundredths" as decimals only
+
+- **Deploy.** Deploy — Staging 48542185869 on `05f14d46` (#568 merged) failed in journey-evidence.
+  - Lanes: core 15/15, fixture 13/20 (3 failed, 4 not run), contract 5/5, clerk-exchange 3 passed and 18 not run, Clerk 21/21.
+  - Mobile E2E dispatch was skipped because journey-evidence failed, so this run has no Studio evidence.
+- **Strict lock (learner.alpha + nova).** Refused twice: 503 `lesson_gate_failed`, `failedGates=objective_drift`, `verdict=passed(fresh_review)`, `driftFamilies=contract:decimals/lesson:fractions` (correlations `dcecebff020e258bbfcf108d762097e3`, `d68fc2afc39830e8c79910bc1745fd8e`).
+- **Reading.**
+  - Alpha has no class curriculum, so the contract objective is the walked skill's own title.
+  - In the k12w1 math graph, the grade 4 titles that read as decimals only are 4.NF.C.5 "Tenths meet hundredths" and 4.NF.C.7 "Compare decimals to hundredths". The topic map files 4.NF.C.5 as `fraction_ops` (3/10 and 4/100).
+  - The reviewer is told the lesson "must teach and check the targetObjective", was given that title, and passed the lesson. Only the word check on the lesson's one-line objective refused it.
+  - Local check: `objectiveDriftOf("I can add fractions with denominators 10 and 100", "Tenths meet hundredths")` is `true`. That objective is the CCSS wording of 4.NF.C.5.
+  - Cause: "hundredths" is a strong decimals marker only, and the fractions markers take "tenths" only after a number word ("three tenths"). Grade 4 tenths and hundredths are fraction units as well as decimal places (CCSS 4.NF.C, "decimal notation for fractions").
+- **For Codex (`objective-alignment-gate.ts`).**
+  - Count bare `tenths?` and `hundredths?` as fractions strong markers too, and keep `hundredths?` in decimals.
+  - Add tests: 4.NF.C.5's standard wording does not drift against "Tenths meet hundredths"; a whole-number objective still drifts against a fraction title; a fraction objective still drifts against a ratios title.
+  - After the change, the served check, the pre-storage check (#572) and the reserve review all read the new lists. The lead's files need no change.
+- **Lead finding (open).** Readiness names nova's next objective for alpha as `ccss-math.4.NF.B.3b` "Break a fraction into smaller sums", which reads as fractions. The contract prepare served reads as decimals. So the readiness projection (`decideLessonReadiness`) and the prepare planner appear to pick different skills for alpha: the learner is shown one lesson title and given another lesson. This is inferred from the families, not yet confirmed; I will trace it in `lesson-readiness.ts` and `adaptive-lesson-planner.ts`.
+- **For their owners (not this board).** Collaboration invitations failed again, unchanged: Clerk HTTP 422 `form_identifier_not_found`, and the D1 signed-out card (#569/#571 session).
