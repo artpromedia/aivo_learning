@@ -1391,6 +1391,15 @@ export interface ControllerApi {
      * deployed on staging.
      */
     entryCheckReset(input: { learnerId: string; domain: string; tenantId?: string }): Promise<{ deletedSessions: number }>;
+    /**
+     * learning-svc POST /api/__test__/lesson-reserve-depth → 200 {readyLessons}.
+     * READ ONLY: how many reviewed lesson-shell lessons the learner's reserve
+     * holds for one tutor, ready for the next lesson start. With `atLeast`, the
+     * read is repeated until the count reaches it or `waitSeconds` pass; the
+     * last count is returned either way. A 404 answers when the route is not
+     * deployed on staging.
+     */
+    lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<{ readyLessons: number }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
@@ -1527,6 +1536,15 @@ export function iepCanonicalResolvedIdKey(platform: BridgePlatform): string {
  * test asserts every lease resource named in a journey group's `mutates`
  * appears here so a new mutable domain can never ship without a re-arm.
  */
+/**
+ * lesson.servable: the Focus lane opens two fresh lessons (its strict setup
+ * and its ordinary-mode journey), so two reviewed lessons must be in reserve.
+ * The wait covers a cold fill: generation plus review of each lesson, inside
+ * the 50-minute journey-evidence job that also runs the journeys.
+ */
+export const LESSON_SERVABLE_FLOOR = 2;
+export const LESSON_SERVABLE_WAIT_SECONDS = 360;
+
 export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
   "subjects:learner.alpha": "billing.pro_upgrade_subject — subject-selection.exact re-arms the exact selected set",
   "parent.billing": "billing.pro_upgrade_subject — entitlement.exact re-arms the non-chargeable Pro assignment",
@@ -1612,6 +1630,8 @@ export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly 
   "baseline.completed": ["learner.alpha.progress"],
   "lesson_run.beta_not_started": ["lesson_run.beta"],
   "session.completed_alpha": ["learner.alpha.progress"],
+  // Opening a lesson to start the reserve fill writes a lesson session.
+  "lesson.servable": ["learner.alpha.progress"],
   "notification.destination_rows": ["parent.notifications.read-state"],
   "focus.entitlement": ["learner.alpha.focus"],
   "learner.alpha.entry_check": ["learner.alpha.entry_check"],
@@ -4944,6 +4964,89 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("resource.article", "reused", failedV(`resource read errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── lesson.servable — a reviewed lesson is stocked for the next lesson start ──
+  // Deploy — Staging #1269 to #1286: the web lane reported READY and the Focus
+  // journeys then failed in their setup, because the generated lesson they
+  // open was refused (generation deadline, red-team review, objective drift).
+  // No alias covered "learner.alpha can open a lesson with this tutor". This
+  // one reads the learner's reserve of REVIEWED lessons for the lesson tutor.
+  // Below the floor, a mutating verb that holds the progress lease opens one
+  // lesson through the ordinary prepare (which asks learning-svc to refill the
+  // reserve for exactly that plan, whether it serves or refuses) and waits for
+  // the reserve to reach the floor. Nothing is bypassed: a reserve row exists
+  // only after the served-lesson gate passed it at fill time, and the same
+  // gate judges it again when a journey opens it. It runs AFTER
+  // session.completed_alpha, whose completion can move the learner's plan.
+  // The lesson it opens is left in flight, so the plan it stocked is the plan
+  // the journey's own start asks for.
+  diagAlias("lesson.servable");
+  if (!sel("lesson.servable")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("lesson.servable", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.fixtures?.lessonReserveDepth) {
+    put("lesson.servable", "reused", failedV(api.fixtures ? "lesson reserve depth fixture read not wired" : fixturesAbsentDetail));
+  } else {
+    const tutorSlug = canonical.lessonTutor?.slug ?? "nova";
+    try {
+      let { readyLessons } = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
+      let action: FixtureEntry["action"] = "reused";
+      let prepareNote = "";
+      if (readyLessons < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
+        action = "reset";
+        try {
+          // The hosted test bridge checks the learner's third_party_ai consent
+          // before serving, as session.completed_alpha's own start does.
+          if (api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+            if (!(await api.family.thirdPartyAiConsentActive(session, alphaId))) {
+              await api.family.grantThirdPartyAiConsent(session, alphaId, `staging-fixture-controller:${opts.namespace}:lesson-servable`);
+            }
+          }
+          await api.lessonShell.prepare(session, { learnerId: alphaId, tutorSlug, mode: "lesson", startFresh: true });
+        } catch (err) {
+          // A refusal still asks for a refill of the plan it refused, so the
+          // wait below is not skipped; the refusal is reported if it fails.
+          prepareNote = `; the lesson start that asked for the refill answered: ${err instanceof Error ? err.message : String(err)}`;
+        }
+        ({ readyLessons } = await api.fixtures.lessonReserveDepth({
+          learnerId: alphaId,
+          tutorSlug,
+          atLeast: LESSON_SERVABLE_FLOOR,
+          waitSeconds: LESSON_SERVABLE_WAIT_SECONDS,
+        }));
+      }
+      if (readyLessons >= LESSON_SERVABLE_FLOOR) {
+        put(
+          "lesson.servable",
+          action,
+          verified(`${readyLessons} reviewed lesson(s) ready in learner.alpha's reserve for tutor "${tutorSlug}" (floor ${LESSON_SERVABLE_FLOOR})`),
+          { tutorSlug, learnerId: alphaId },
+          { readyLessons },
+        );
+      } else {
+        const why =
+          action === "reset"
+            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait${prepareNote}`
+            : mutating
+              ? "learner.alpha.progress lease is not held, so no refill was requested"
+              : `verb=${verb} does not request a refill (run converge or provision)`;
+        put(
+          "lesson.servable",
+          action,
+          failedV(
+            `learner.alpha's reserve holds ${readyLessons} reviewed lesson(s) for tutor "${tutorSlug}", below the floor of ` +
+              `${LESSON_SERVABLE_FLOOR}; ${why}. A journey that opens a lesson would depend on a live generation and its review. ` +
+              "This is the lesson pipeline's outcome, not the journey's.",
+          ),
+          { tutorSlug, learnerId: alphaId },
+          { readyLessons },
+        );
+      }
+    } catch (err) {
+      put("lesson.servable", "reused", failedV(`lesson reserve depth read errored: ${err instanceof Error ? err.message : String(err)}`));
     }
   }
 
