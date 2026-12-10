@@ -85,6 +85,12 @@ export interface CustomerAdminScope {
 // ---------------------------------------------------------------------------
 
 export interface KpiView {
+  /** Existing review windows, never derived from the combined display value. */
+  reviewWindows?: {
+    overdue: number;
+    due30: number;
+    reviewMethod: "districtIep.canonical" | "districtIep" | "schoolIep";
+  };
   id: string;
   label: IntlText;
   /**

@@ -3,6 +3,7 @@
  */
 import { METRIC_FORMATS, isCountable, type AdminSourceResult } from "@aivo/admin-contracts";
 import { recordPath } from "./navigation";
+import { reviewWindows } from "./review-windows";
 import type { SchoolSourceBag } from "./sources/school";
 import type { PersonalizationConsentRead, TutorReadinessRead } from "./sources/serve-provenance";
 import { CUSTOMER_THRESHOLDS, daysUntil } from "./thresholds";
@@ -146,6 +147,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
   if (bag.schoolIep) {
     iepKpi = {
       id: "iep-reviews",
+      ...reviewWindows(windows?.reviewsOverdue, windows?.reviewsDue30, "schoolIep"),
       label: { key: "admin.dashboard.kpi.iepReviewsDue" },
       value: windows ? (windows.reviewsOverdue + windows.reviewsDue30).toLocaleString("en-US") : null,
       ...(windows ? { metric: metricOf(windows.reviewsOverdue + windows.reviewsDue30) } : {}),

@@ -68,6 +68,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   curriculumTargetV2: "AIVO_FEATURE_CURRICULUM_TARGET_V2",
   whyLessonPanel: "AIVO_FEATURE_WHY_LESSON_PANEL",
   holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
+  orgAdminV2: "AIVO_FEATURE_ORG_ADMIN_V2",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
   teacherTeachingPreview: "AIVO_FEATURE_TEACHER_TEACHING_PREVIEW",
@@ -399,6 +400,7 @@ export function resolveEnterpriseFlags(
     ),
     whyLessonPanel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel, false),
     holidayPlans: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.holidayPlans, false),
+    orgAdminV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.orgAdminV2, false),
     districtReadinessCenter: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
@@ -954,6 +956,15 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "Parent-approved break-learning plans: hub eligibility card, creation wizard, active daily plan, replan, and the learner's holiday launch card. OFF → the surfaces are absent (never dead buttons); server-side drafts persist untouched and active plans keep serving until their effective end per rollout notes.",
     surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  orgAdminV2: {
+    key: "orgAdminV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.orgAdminV2,
+    label: "District and school administration workspace",
+    description: "Use the new customer administration shell, Home and section pages for verified districts and schools. Leave disabled to retain the existing console.",
+    surface: "enterprise",
     riskBand: "medium",
     defaultValue: false,
   },

@@ -46,8 +46,11 @@ export function AdminDataStatusIsland({
   sectionsCountable,
   showIepCurrentNote,
   scopeKind = "organization",
+  showCoverage = false,
 }: {
   incidents: IncidentBannerView[];
+  /** Additional Home panels resolve outside the incident registry. */
+  showCoverage?: boolean;
   pageHealth: AdminPageHealth;
   /** Drawer-only section census (sections, not internal sources). */
   sectionsReporting: number;
@@ -262,6 +265,7 @@ export function AdminDataStatusIsland({
           key={incident.signature}
           scopeKind={scopeKind}
           incident={incident}
+          showCoverage={showCoverage}
           pageHealth={pageHealth}
           phase={phase}
           pending={pending}
@@ -279,6 +283,7 @@ export function AdminDataStatusIsland({
 
 function IncidentBanner({
   incident,
+  showCoverage,
   scopeKind,
   phase,
   pending,
@@ -290,6 +295,7 @@ function IncidentBanner({
   fmtTime,
 }: {
   incident: IncidentBannerView;
+  showCoverage: boolean;
   scopeKind: "organization" | "school" | "caseload";
   pageHealth: AdminPageHealth;
   phase: Phase;
@@ -328,7 +334,12 @@ function IncidentBanner({
     title = t("admin.dashboard.status.oneSourceTitle", {
       category: t(singleArea.category.key),
     });
-    body = t("admin.dashboard.status.oneSourceBody");
+    body = showCoverage
+      ? t("admin.dashboard.status.sectionsReporting", {
+          reporting: sectionsReporting,
+          countable: sectionsCountable,
+        })
+      : t("admin.dashboard.status.oneSourceBody");
   } else if (allStale && incident.lastSuccessfulAt) {
     title = t("admin.dashboard.status.delayedTitle");
     body = t("admin.dashboard.status.delayedBody", {
