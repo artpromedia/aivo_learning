@@ -9413,7 +9413,8 @@
           "released": "Liberada por un adulto",
           "overridden": "Liberada por un adulto",
           "expired": "Tiempo completado",
-          "recovery": "Se necesita un adulto para terminar de desbloquear"
+          "recovery": "Se necesita un adulto para terminar de desbloquear",
+          "superseded": "Reemplazada por una lección más reciente"
         }
       },
       "privacy": {
@@ -9513,6 +9514,10 @@
           "inLesson": "En la lección ahora",
           "lastSeen": "Visto por última vez hace {minutes, plural, one {# minuto} other {# minutos}}",
           "left": "Salió de la lección hace {minutes, plural, one {# minuto} other {# minutos}}"
+        },
+        "historyTitle": "Sesiones recientes del navegador",
+        "historyOutcome": {
+          "exited": "Finalizada"
         }
       },
       "reason": {

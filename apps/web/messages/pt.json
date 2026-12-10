@@ -9359,7 +9359,8 @@
           "released": "Liberada por um adulto",
           "overridden": "Liberada por um adulto",
           "expired": "Tempo concluído",
-          "recovery": "Um adulto precisa concluir o desbloqueio"
+          "recovery": "Um adulto precisa concluir o desbloqueio",
+          "superseded": "Substituída por uma aula mais recente"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "Na aula agora",
           "lastSeen": "Visto pela última vez há {minutes, plural, one {# minuto} other {# minutos}}",
           "left": "Saiu da aula há {minutes, plural, one {# minuto} other {# minutos}}"
+        },
+        "historyTitle": "Sessões recentes do navegador",
+        "historyOutcome": {
+          "exited": "Encerrada"
         }
       },
       "reason": {

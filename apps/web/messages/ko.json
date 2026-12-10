@@ -9359,7 +9359,8 @@
           "released": "어른이 해제함",
           "overridden": "어른이 해제함",
           "expired": "시간 완료",
-          "recovery": "잠금 해제를 완료하려면 성인이 필요합니다"
+          "recovery": "잠금 해제를 완료하려면 성인이 필요합니다",
+          "superseded": "새 수업으로 대체됨"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "지금 수업 중",
           "lastSeen": "{minutes, plural, one {#분} other {#분}} 전에 마지막 확인",
           "left": "{minutes, plural, one {#분} other {#분}} 전에 수업을 나감"
+        },
+        "historyTitle": "최근 브라우저 세션",
+        "historyOutcome": {
+          "exited": "종료됨"
         }
       },
       "reason": {

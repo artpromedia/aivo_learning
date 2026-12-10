@@ -213,7 +213,7 @@ export interface BrowserFocusSessionViewWire {
   sessionRef: string;
   scope: "tab";
   state: "active" | "settled";
-  outcome: "completed" | "released" | "expired" | null;
+  outcome: "completed" | "released" | "expired" | "superseded" | null;
   releaseReason: string | null;
   lockMode: "save_and_exit" | "strict";
   releaseRequestedAt: string | null;

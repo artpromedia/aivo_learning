@@ -9359,7 +9359,8 @@
           "released": "Déverrouillée par un adulte",
           "overridden": "Déverrouillée par un adulte",
           "expired": "Durée atteinte",
-          "recovery": "Un adulte doit finaliser le déverrouillage"
+          "recovery": "Un adulte doit finaliser le déverrouillage",
+          "superseded": "Remplacée par une leçon plus récente"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "Dans la leçon maintenant",
           "lastSeen": "Vu pour la dernière fois il y a {minutes, plural, one {# minute} other {# minutes}}",
           "left": "A quitté la leçon il y a {minutes, plural, one {# minute} other {# minutes}}"
+        },
+        "historyTitle": "Sessions de navigateur récentes",
+        "historyOutcome": {
+          "exited": "Terminée"
         }
       },
       "reason": {

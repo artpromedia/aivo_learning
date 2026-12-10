@@ -9359,7 +9359,8 @@
           "released": "فكّها شخص بالغ",
           "overridden": "فكّها شخص بالغ",
           "expired": "اكتمل الوقت",
-          "recovery": "يلزم وجود شخص بالغ لإكمال إلغاء القفل"
+          "recovery": "يلزم وجود شخص بالغ لإكمال إلغاء القفل",
+          "superseded": "تم استبداله بدرس أحدث"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "في الدرس الآن",
           "lastSeen": "آخر ظهور قبل {minutes, plural, one {دقيقة واحدة} other {# دقيقة}}",
           "left": "غادر الدرس قبل {minutes, plural, one {دقيقة واحدة} other {# دقيقة}}"
+        },
+        "historyTitle": "جلسات المتصفح الأخيرة",
+        "historyOutcome": {
+          "exited": "انتهت"
         }
       },
       "reason": {

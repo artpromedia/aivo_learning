@@ -5561,7 +5561,8 @@
           "released": "Released by an adult",
           "overridden": "Released by an adult",
           "expired": "Time completed",
-          "recovery": "Adult needed to finish unlocking"
+          "recovery": "Adult needed to finish unlocking",
+          "superseded": "Replaced by a newer lesson"
         }
       },
       "privacy": {
@@ -5661,6 +5662,10 @@
           "inLesson": "In the lesson now",
           "lastSeen": "Last seen {minutes, plural, one {# minute} other {# minutes}} ago",
           "left": "Left the lesson {minutes, plural, one {# minute} other {# minutes}} ago"
+        },
+        "historyTitle": "Recent browser sessions",
+        "historyOutcome": {
+          "exited": "Ended"
         }
       },
       "reason": {

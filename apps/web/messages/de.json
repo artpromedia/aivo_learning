@@ -9359,7 +9359,8 @@
           "released": "Von einem Erwachsenen freigegeben",
           "overridden": "Von einem Erwachsenen freigegeben",
           "expired": "Zeit erreicht",
-          "recovery": "Ein Erwachsener muss die Freigabe abschließen"
+          "recovery": "Ein Erwachsener muss die Freigabe abschließen",
+          "superseded": "Durch eine neuere Lektion ersetzt"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "Gerade in der Lektion",
           "lastSeen": "Zuletzt gesehen vor {minutes, plural, one {# Minute} other {# Minuten}}",
           "left": "Lektion verlassen vor {minutes, plural, one {# Minute} other {# Minuten}}"
+        },
+        "historyTitle": "Letzte Browser-Sitzungen",
+        "historyOutcome": {
+          "exited": "Beendet"
         }
       },
       "reason": {

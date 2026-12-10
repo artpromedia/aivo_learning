@@ -9359,7 +9359,8 @@
           "released": "大人が解除",
           "overridden": "大人が解除",
           "expired": "時間満了",
-          "recovery": "ロック解除の完了には大人が必要です"
+          "recovery": "ロック解除の完了には大人が必要です",
+          "superseded": "新しいレッスンに置き換えられました"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "現在レッスン中",
           "lastSeen": "最終確認: {minutes, plural, one {# 分} other {# 分}}前",
           "left": "{minutes, plural, one {# 分} other {# 分}}前にレッスンを離れました"
+        },
+        "historyTitle": "最近のブラウザセッション",
+        "historyOutcome": {
+          "exited": "終了"
         }
       },
       "reason": {

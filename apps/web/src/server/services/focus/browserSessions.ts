@@ -52,7 +52,7 @@ const LEFT_AUDIT_ACTION = "focus_browser_session_left";
 const RETURNED_AUDIT_ACTION = "focus_browser_session_returned";
 export const FOCUS_LEARNER_LEFT_NOTIFICATION_KIND = "focus_learner_left";
 
-export type BrowserFocusOutcome = "completed" | "released" | "expired";
+export type BrowserFocusOutcome = "completed" | "released" | "expired" | "superseded";
 export type BrowserFocusPresenceState = "in_lesson" | "last_seen" | "left";
 
 export interface BrowserFocusPresence {
@@ -494,7 +494,7 @@ export async function startBrowserFocusSession(
   for (const stale of open) {
     await db
       .update(s.browserFocusSessions)
-      .set({ state: "settled", outcome: "released", releaseReason: "session_end", settledAt: now })
+      .set({ state: "settled", outcome: "superseded", releaseReason: "session_end", settledAt: now })
       .where(and(eq(s.browserFocusSessions.id, stale.id), eq(s.browserFocusSessions.state, "active")));
   }
 

@@ -9359,7 +9359,8 @@
           "released": "由成人解除",
           "overridden": "由成人解除",
           "expired": "时间已满",
-          "recovery": "需要成人完成解锁"
+          "recovery": "需要成人完成解锁",
+          "superseded": "已被新课程取代"
         }
       },
       "privacy": {
@@ -9459,6 +9460,10 @@
           "inLesson": "当前正在上课",
           "lastSeen": "上次在线：{minutes, plural, one {# 分钟} other {# 分钟}}前",
           "left": "{minutes, plural, one {# 分钟} other {# 分钟}}前离开了课程"
+        },
+        "historyTitle": "最近的浏览器会话",
+        "historyOutcome": {
+          "exited": "已结束"
         }
       },
       "reason": {

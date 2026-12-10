@@ -160,4 +160,56 @@ describe("FocusActiveSessionPanel browser session presence (A-3)", () => {
       byId.get("bfs-left")?.querySelector('[data-testid="focus-browser-session-presence"]')?.getAttribute("data-presence"),
     ).toBe("left");
   });
+
+  it("renders superseded browser history rows as replaced by a newer lesson, never as adult-released", async () => {
+    const now = Date.now();
+    apiMock.listBrowserFocusSessions.mockResolvedValue({
+      status: "success",
+      data: {
+        active: [],
+        history: [
+          browserRow({
+            id: "bfs-superseded-1",
+            state: "settled",
+            outcome: "superseded",
+            releaseReason: "session_end",
+            settledAt: new Date(now - 60_000).toISOString(),
+            presence: null,
+          }),
+          browserRow({
+            id: "bfs-adult-released-1",
+            state: "settled",
+            outcome: "released",
+            releaseReason: "adult_release",
+            releasedBy: { actorId: "ppl-sarah", role: "parent" },
+            settledAt: new Date(now - 120_000).toISOString(),
+            presence: null,
+          }),
+        ],
+      },
+    });
+
+    render(
+      <FocusActiveSessionPanel
+        learnerId="liam"
+        learnerName="Liam"
+        sessions={[]}
+        devices={[]}
+        onChanged={() => {}}
+      />,
+    );
+    await act(async () => {});
+
+    const historyRows = [...document.querySelectorAll('[data-testid="focus-browser-history-row"]')];
+    expect(historyRows).toHaveLength(2);
+    const byId = new Map(historyRows.map((el) => [el.getAttribute("data-session-id"), el]));
+
+    const supText = byId.get("bfs-superseded-1")?.textContent ?? "";
+    expect(supText).toContain("Replaced by a newer lesson");
+    expect(supText).not.toContain("Released by an adult");
+    expect(supText.toLowerCase()).not.toContain("unlock");
+
+    const adultText = byId.get("bfs-adult-released-1")?.textContent ?? "";
+    expect(adultText).toContain("Released by an adult");
+  });
 });
