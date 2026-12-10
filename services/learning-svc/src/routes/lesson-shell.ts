@@ -79,6 +79,7 @@ import {
 import {
   decideLessonReadiness,
   loadEvidenceByTutorSku,
+  recentSkillIdsOf,
   loadPreparationRequests,
   markPreparationsReady,
   preparationFor,
@@ -1440,6 +1441,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const sku = TUTOR_KEY_TO_SKU[slug];
         const evidence = evidenceBySku.get(sku) ?? {
           masteredSkillIds: new Set<string>(),
+          recentSkillIds: new Set<string>(),
           hasEvidence: false,
           fingerprint: null,
         };
@@ -1493,6 +1495,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             curriculumAlignment: alignmentWithGovernedPlacements(alignment, governedPlacementsNow) as Record<string, unknown>,
           },
           masteredSkillIds: evidence.masteredSkillIds,
+          // The rotation /prepare's planner applies to the same sessions.
+          recentSkillIds: evidence.recentSkillIds,
           hasEvidence: evidence.hasEvidence,
           evidenceFingerprint: evidence.fingerprint,
           scriptMode: scriptModeNow,
@@ -1644,6 +1648,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const now = new Date();
     const evidence = (await loadEvidenceByTutorSku(db, learnerId, now)).get(TUTOR_KEY_TO_SKU[tutorSlug]) ?? {
       masteredSkillIds: new Set<string>(),
+      recentSkillIds: new Set<string>(),
       hasEvidence: false,
       fingerprint: null,
     };
@@ -1661,6 +1666,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         curriculumAlignment: (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>,
       },
       masteredSkillIds: evidence.masteredSkillIds,
+      recentSkillIds: evidence.recentSkillIds,
       hasEvidence: evidence.hasEvidence,
       evidenceFingerprint: evidence.fingerprint,
       scriptMode: preparationScriptMode,
@@ -1727,6 +1733,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               curriculumAlignment: (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>,
             },
             masteredSkillIds: evidence.masteredSkillIds,
+            recentSkillIds: evidence.recentSkillIds,
             hasEvidence: evidence.hasEvidence,
             evidenceFingerprint: evidence.fingerprint,
             scriptMode: preparationScriptMode,
@@ -3957,17 +3964,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       for (const skillId of reserveAssumeMastered) skillEvidence.set(skillId, assumedMasteredEvidence(skillId, now));
       const masteredSkillIds = masteredSkillIdsFrom(skillEvidence);
       servedSkillEvidence = skillEvidence;
-      const recentSkillIds = new Set(
-        (recent as Array<{ sessionData: unknown }>)
-          .slice(0, 3)
-          .flatMap((r) => {
-            const sh = shellOf(r as never);
-            // BX01: the sequencer walks graph ids, so rotation must see the
-            // graph skills recent sessions actually taught, not only the
-            // display skillCode.
-            return [sh?.lesson.skillCode, ...(sh?.graphSkillIds ?? [])];
-          })
-          .filter((s): s is string => typeof s === "string"),
+      // BX01: the sequencer walks graph ids, so rotation must see the graph
+      // skills recent sessions actually taught, not only the display
+      // skillCode. The readiness projection rotates with the same helper.
+      const recentSkillIds = recentSkillIdsOf(
+        (recent as Array<{ sessionData: unknown }>).map((r) => {
+          const sh = shellOf(r as never);
+          return sh ? { skillCode: sh.lesson.skillCode, graphSkillIds: sh.graphSkillIds } : null;
+        }),
       );
 
       // Phase 4 / AIVO-P1-11 → A07: the governed profile revision is an
@@ -4924,6 +4928,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             subject: identity.subject,
             learner: { gradeLevel: learnerRow.gradeLevel ?? null, curriculumAlignment: alignment },
             masteredSkillIds,
+            recentSkillIds,
             hasEvidence: recent.length > 0,
             evidenceFingerprint: null,
             scriptMode,
