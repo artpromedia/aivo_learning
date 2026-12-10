@@ -168,6 +168,19 @@ export function conceptFamiliesIn(text: string): string[] {
   return ENGLISH_LEXICONS.flatMap((families) => familiesMatching(families, text, "strong"));
 }
 
+/**
+ * Audit V1: the generated lesson names an objective in a different concept
+ * family from the contract objective. Lexical and deliberately narrow (the
+ * objective-alignment gate's strong markers): true only when both sides name
+ * a recognised family and they share none. Anything it cannot read is not
+ * drift.
+ */
+export function objectiveDriftOf(lessonObjective: string, contractObjective: string): boolean {
+  const wanted = conceptFamiliesIn(contractObjective);
+  const named = conceptFamiliesIn(lessonObjective);
+  return wanted.length > 0 && named.length > 0 && !named.some((family) => wanted.includes(family));
+}
+
 function stepText(step: Record<string, unknown>): string {
   const parts: string[] = [];
   for (const key of ["prompt", "simplePrompt"] as const) {
@@ -191,7 +204,9 @@ function isScored(step: Record<string, unknown>): boolean {
 }
 
 export interface ObjectiveAlignmentInput {
-  lesson: Pick<Lesson, "steps">;
+  lesson: Pick<Lesson, "steps"> & Partial<Pick<Lesson, "objective">>;
+  /** The validated target used for final review, when it overrides a competing topic. */
+  boundObjective?: string | null;
   /**
    * The words the request asked the lesson to teach: the objective text
    * when the lesson teaches the class objective, the target/bridge skill's
@@ -219,6 +234,11 @@ export function runObjectiveAlignmentGate(input: ObjectiveAlignmentInput): Valid
   }
   const reference = input.referenceTexts.filter((t): t is string => typeof t === "string" && t.trim().length > 0);
   if (reference.length === 0) return unverified("the request carried no objective or skill text to compare against");
+  // Exercises and the stated objective must independently agree with the
+  // contract. A matching objective alone can never make the exercises pass.
+  if (input.boundObjective && input.lesson.objective && objectiveDriftOf(input.lesson.objective, input.boundObjective)) {
+    return { ...base, verdict: "fail", note: "objective_drift: the stated lesson objective names a different concept" };
+  }
   const subjectLexicon = input.subject == null ? null : lexiconForSubject(input.subject);
   if (subjectLexicon === undefined) return unverified("the requested subject has no concept lexicon");
   // The request must NAME a concept; notation alone is not a requested concept.
