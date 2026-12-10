@@ -552,7 +552,12 @@ export interface ServedLessonGateTelemetry {
    * With `objectiveDrift: true`: the concept families read on each side, as
    * family keys only. Null otherwise. Optional: older readers ignore it.
    */
-  objectiveDriftFamilies?: { contractFamilies: string[]; lessonFamilies: string[] } | null;
+  objectiveDriftFamilies?: {
+    contractFamilies: string[];
+    lessonFamilies: string[];
+    /** The lesson's role toward the class objective; null when no class or home source is in play. */
+    lessonRole?: "target" | "bridge" | "practice" | null;
+  } | null;
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -915,6 +920,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       ? {
           contractFamilies: conceptFamiliesIn(input.objectiveContext.objectiveText),
           lessonFamilies: conceptFamiliesIn(input.lesson.objective),
+          // Staging run 1286 (contract decimals, lesson fractions): the role
+          // says whether the lesson was judged as the class objective or as
+          // a bridge or practice lesson that also quotes one.
+          lessonRole: input.objectiveContext.curriculumContext?.lessonRole ?? null,
         }
       : null;
   const buildTelemetry = (): ServedLessonGateTelemetry => ({

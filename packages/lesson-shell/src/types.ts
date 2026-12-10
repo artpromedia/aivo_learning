@@ -1438,7 +1438,7 @@ export interface LessonGateRefusal {
    * `whole_number_operations`). They tell a lesson that taught another
    * concept from a check that misread the wording.
    */
-  objectiveDrift?: { contractFamilies: string[]; lessonFamilies: string[] } | null;
+  objectiveDrift?: { contractFamilies: string[]; lessonFamilies: string[]; lessonRole?: "target" | "bridge" | "practice" } | null;
   /** Present on a refusal stored for, or replayed from, a durable prepare operation. */
   operationState?: "refused";
   operationKey?: string;

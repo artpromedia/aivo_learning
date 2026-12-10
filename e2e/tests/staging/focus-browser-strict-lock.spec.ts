@@ -175,15 +175,21 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   // Deploy runs 48209544550 and 48446152035 refused on objective_drift with
   // a passing review; the concept families say what the check read.
   const drift = driftFamiliesOf(envelope);
-  if (drift) parts.push(`driftFamilies=contract:${drift.contractFamilies.join("+") || "none"}/lesson:${drift.lessonFamilies.join("+") || "none"}`);
+  if (drift) parts.push(`driftFamilies=contract:${drift.contractFamilies.join("+") || "none"}/lesson:${drift.lessonFamilies.join("+") || "none"} role=${drift.lessonRole ?? "n/a"}`);
   return parts.join(" ");
 }
 
 /** The objective-drift concept families a refusal names, as family keys; null when it names none. */
-function driftFamiliesOf(envelope: PrepareEnvelope | null): { contractFamilies: string[]; lessonFamilies: string[] } | null {
+function driftFamiliesOf(
+  envelope: PrepareEnvelope | null,
+): { contractFamilies: string[]; lessonFamilies: string[]; lessonRole: string | null } | null {
   const drift = envelope?.objectiveDrift;
   if (!drift || typeof drift !== "object") return null;
-  return { contractFamilies: safeCodes(drift.contractFamilies), lessonFamilies: safeCodes(drift.lessonFamilies) };
+  return {
+    contractFamilies: safeCodes(drift.contractFamilies),
+    lessonFamilies: safeCodes(drift.lessonFamilies),
+    lessonRole: safeCode(drift.lessonRole),
+  };
 }
 
 /** What came before a prepare outcome the stage had to read: a POST answered 504, `preparing` answers, or both. */

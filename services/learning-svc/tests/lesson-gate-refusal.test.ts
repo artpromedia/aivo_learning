@@ -169,3 +169,12 @@ test("a drift refusal names the concept families only when objective_drift faile
   const odd = { ...t, objectiveDriftFamilies: { contractFamilies: ["fractions", "a b"], lessonFamilies: [] } };
   assert.deepEqual(refusal(["objective_drift"], odd).objectiveDrift, { contractFamilies: ["fractions"], lessonFamilies: [] });
 });
+
+test("a drift refusal names the lesson role when the gate recorded one (staging 1286)", () => {
+  const families = { contractFamilies: ["decimals"], lessonFamilies: ["fractions"], lessonRole: "bridge" as const };
+  const t = { ...telemetry({ verdictOutcome: "passed" }), objectiveDriftFamilies: families };
+  assert.deepEqual(refusal(["objective_drift"], t).objectiveDrift, families);
+  // A role the wire does not know is dropped, never echoed.
+  const odd = { ...t, objectiveDriftFamilies: { ...families, lessonRole: "something else" as never } };
+  assert.deepEqual(refusal(["objective_drift"], odd).objectiveDrift, { contractFamilies: ["decimals"], lessonFamilies: ["fractions"] });
+});

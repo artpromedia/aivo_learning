@@ -1161,14 +1161,19 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
             "practice item and check must teach and assess the bridge skill, not the "
             "class objective. Name the class objective only as where this step is "
             "heading, and end by pointing back to it — never state or imply that the "
-            "class objective itself was taught, practised or mastered. Reference only "
+            "class objective itself was taught, practised or mastered. The lesson's "
+            "`objective` field must name the BRIDGE skill this lesson teaches; it may add "
+            "where the step is heading, but a class-objective-only `objective` is wrong. "
+            "Reference only "
             "the standard codes listed here — NEVER invent, guess, or substitute standards."
         )
     elif role == "unbound":
         lines.append(
             "Teach the practice skill above: every explanation, example, and practice "
             "item must serve it directly. Do not describe this lesson as the class "
-            "objective. Reference only the standard codes listed here — NEVER invent, "
+            "objective. The lesson's `objective` field must name the PRACTICE skill this "
+            "lesson teaches, never the class objective. Reference only the standard "
+            "codes listed here — NEVER invent, "
             "guess, or substitute standards."
         )
     else:

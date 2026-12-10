@@ -63,7 +63,7 @@ export interface PrepareEnvelope {
   verdictOutcome?: unknown;
   verdictSource?: unknown;
   /** With `objective_drift`: the concept family keys the check read on each side. */
-  objectiveDrift?: { contractFamilies?: unknown; lessonFamilies?: unknown } | null;
+  objectiveDrift?: { contractFamilies?: unknown; lessonFamilies?: unknown; lessonRole?: unknown } | null;
 }
 
 /**
