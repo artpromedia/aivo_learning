@@ -1,6 +1,6 @@
 # AIVO control plane · Gate P1
 
-**Owner review · 10 December 2026**  
+**Owner review · Revision 2 · 10 December 2026**  
 Design basis: `artpromedia/aivo_learning` at `05f14d466326d62e0383aab9560ea9437d6628f5`. This review covers the internal operator app. No production URL, identity, learner record or live metric was used.
 
 ## Decisions requested
@@ -18,7 +18,7 @@ Approve the foundation as a direction for Phase 2, or amend the numbered decisio
 | 7. How far should record composition go? | Use B2 for exact tenant reads, B4 for verified case metadata and the existing B5 workforce reads for operator information. Leave unverified health, tenant flag overrides, identified evidence and unscoped privacy history out. Preserve existing URLs and use validated record parameters where necessary. |
 | 8. Which preferences should persist? | Use shareable, non-sensitive URLs and local density first. Propose private B3 storage, with recent records off by default and a 30-day expiry when enabled. Defer team sharing pending an explicit membership source and separate authority. |
 | 9. Which optional signals justify a new read? | Prioritise B7 for stage summaries, then B8 for scoped badges. No B9 assignment or snoozing. The existing console owns resolution. No new service or registry entry. |
-| 10. Which visual changes should proceed? | Adopt the compact light design, 44 and 52 px rows, and persistent risk indicators. Put new semantic values in the shared token package. Deliver the ten catalogues together with the slice. Retain the shell behind a new server-only, default-off flag. |
+| 10. Which visual changes should proceed? | Use a black rail with the white Aivo Learning logo, a white workspace and one black card for the highest-priority issue. Keep 44 and 52 px rows and persistent risk indicators. Put new semantic values in the shared token package. Deliver the ten catalogues together with the slice. Retain the shell behind a new server-only, default-off flag. |
 | 11. How should gaps in read-only coverage be shown? | Use a narrowed read grant only where server policy actually supports it. When no read-only family exists, document the denial and the closest permitted read, without inventing a role. Use the same rule for Intelligence. |
 | 12. Who approves a wider rollout? | Keep the owner as the release decision maker. Require separate approval for the session mapping, each new backend item, any non-additive security remediation and any registry expansion. Confirm the available staging test personas before implementation. |
 
@@ -91,14 +91,18 @@ Keep severity in critical, high, medium, info order. Each numeric attention row 
 
 ## Tokens and interaction patterns
 
-| Proposed token family | Light design value and use |
+The Super Admin, Finance and Support dashboards share the same visual hierarchy. The page title identifies the workspace. The first attention card gives the most urgent issue a black background, a large count and one action. Its severity label and symbol tell the operator how serious the issue is. The other cards have white backgrounds. Put the metrics in one divided row on wide screens and let them wrap into a grid on smaller screens. Keep the source and read time next to each value.
+
+Use the official white Aivo Learning logo on black. Preserve its aspect ratio and orientation in every locale. The offline review embeds the 640 × 258 PNG from `apps/web/public/assets/aivo-logo-white-sm.png` at the design revision above. For the slice, supply the same asset through the platform app’s own public assets or a shared brand package. Do not import from `apps/web` or request an asset from the customer site. Keep the logo at the top of the rail and move it into the black header when the rail becomes a drawer. It remains visible when the drawer is closed.
+
+| Proposed token family | Monochrome design value and use |
 |---|---|
-| Canvas and surfaces | Plane canvas `#F4F7F9`, white surfaces, divider `#DBE2E8`. Use stronger `#748794` boundaries where needed to identify a control. |
-| Text and action | Ink `#182635`, secondary `#536477`, action `#175A50`. Underline text links or pair actions with a visible direction cue. |
-| State | Critical `#A7232B` with a severity label, warning `#8C470B` with text, selected `#E8F3EF` with visible position. Use distinct line patterns, shapes and table labels in charts. |
-| Focus | Three-pixel `#215CB7` ring with offset on light surfaces. Use white on dark surfaces. Clear sticky elements when focusing controls. |
-| Type | System sans with locale coverage, 14 px body, 13 px grid, 12 px provenance, 16 px section headers, 24–30 px page titles. Use tabular numerals and isolated bidirectional IDs. |
-| Layout | Four-pixel spacing scale. Six-pixel controls and ten-pixel panels. Preserve the existing 264 px sidebar and 76 px rail. Use 44 px compact and 52 px comfortable minimum rows. |
+| Canvas and surfaces | White workspace, `#0B0B0B` rail, `#101010` priority card and `#D9D9D9` separators. The internal-use banner sits above the toolbar. |
+| Text and action | `#101010` primary text, `#595959` secondary text and white on black. The active destination has a white background, black label and direction arrow. |
+| State | Pair severity words with symbols. Pair the production label with a warning triangle. Distinguish chart series with patterns, line styles and labels. Keep the equivalent data tables. |
+| Focus | Use a white inner ring and black outer ring. Keep the focused element clear of sticky controls. |
+| Type | DM Sans with locale fallbacks, DM Mono for times and sources. Use 14 px body text, 19–21 px desktop section headings and 39–61 px desktop page titles. Use tabular numerals and isolate bidirectional IDs. |
+| Layout | Use a 252 px rail on wide screens, 228 px on smaller desktops and 76 px for icons. Use 44 px compact and 52 px comfortable minimum rows. |
 
 Propose scoped aliases in `packages/design-tokens/tokens.json` under the internal admin namespace. The current dense token is 36 px. Do not change the customer row token or the existing console while the flag is off. No dark theme is proposed. Keep a full rail at 1024 px and above, icons and labelled flyouts at 834–1023 px, a modal drawer below 834 px, and labelled list cards below 768 px. Keep critical context visible as content wraps. Respect reduced motion.
 
