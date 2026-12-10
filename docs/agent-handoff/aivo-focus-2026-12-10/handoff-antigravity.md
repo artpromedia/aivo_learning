@@ -2,7 +2,7 @@
 
 You are one of two implementation agents. Claude Code is the lead and the only agent that pushes. Read `SHARED-BRIEF.md` first; its rules override anything here. Evidence is in `README.md`, section F-4.
 
-- **Local branch:** `focus/antigravity` from `05f14d466326d62e0383aab9560ea9437d6628f5`
+- **Local branch:** `focus/antigravity` from the lead branch `claude/trusting-ramanujan-euqnvk` at the commit named in `lead-status.md` ("Base for the lanes"). No lead commit touches your lane.
 - **Commit trailer:** `Lane: antigravity`
 - **Delivery:** `focus-antigravity-<n>.patch` (see `SHARED-BRIEF.md`)
 - **Do not:** push, open a pull request, start any workflow, run anything against staging.

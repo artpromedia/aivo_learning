@@ -11,17 +11,17 @@ Read this file in full before your own handoff file. Claude Code is the lead age
 5. **Tests never create their own prerequisites on staging.** Fixtures come from the staging fixture controller. A hermetic test may seed its own local database.
 6. **Tell the truth about protection.** No copy, test title or comment may say the browser keeps a child in a lesson. It guards the lesson's Exit and reports. `pnpm audit:focus-truth` must stay green.
 7. **Stay in your file lane.** Your handoff lists the files you own. If a fix needs a file outside it, stop, describe the exact change under "Requests for the lead" in your report, and move on.
-8. **Verify before you change.** Every finding cites `file:line` at base `05f14d466326d62e0383aab9560ea9437d6628f5`. Re-read the code first. If it differs, follow the code and say so in your report.
+8. **Verify before you change.** Every finding cites `file:line` at `main` `05f14d466326d62e0383aab9560ea9437d6628f5`. Re-read the code first. If it differs, follow the code and say so in your report.
 9. **No new dependencies.** No schema migration unless your handoff says so.
 10. **Commits.** Conventional Commits, enforced by commitlint: `type(scope): subject`, lower-case subject, header under 100 characters. One commit per work item. End each commit body with `Lane: antigravity` or `Lane: devin`. No AI model name or identifier in commits, code or docs.
 
 ## Base and delivery
 
-- Base: `main` at `05f14d466326d62e0383aab9560ea9437d6628f5`. Create a local branch from exactly that commit: `git fetch origin main && git switch -c focus/<lane> 05f14d466326d62e0383aab9560ea9437d6628f5`.
+- Base: the lead branch `claude/trusting-ramanujan-euqnvk` at the commit `lead-status.md` names under "Base for the lanes" (`main` at `05f14d46` plus the lead's first commits). Call it `<base>`: `git fetch origin claude/trusting-ramanujan-euqnvk && git switch -c focus/<lane> <base>`.
 - Deliver when a work item is closed, not only at the end, so the lead can integrate early:
 
   ```bash
-  git format-patch 05f14d466326d62e0383aab9560ea9437d6628f5..HEAD --stdout > focus-<lane>-<n>.patch
+  git format-patch <base>..HEAD --stdout > focus-<lane>-<n>.patch
   ```
 
   `<n>` counts your deliveries from 1. Each file contains all your commits since the base, so a later file replaces an earlier one. Give the file to the person who started you; they pass it to the lead, who applies it with `git am`.

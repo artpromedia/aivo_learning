@@ -21,7 +21,7 @@ Scope: the Focus journeys in the `journey-evidence` job of `Deploy — Staging`,
 | 1282 | 12-08 | `748307f1` | failed in setup | `fresh_deadline_exceeded`, then `lesson_gate_failed` (`redteam-review`) |
 | 1284 | 12-09 | `968c6514` | failed in setup | 503 `lesson_gate_failed failedGates=objective_drift verdict=passed(fresh_review)` after 26 and 29 `preparing` answers |
 | 1285 | 12-10 | `56e1bd38` | failed in setup | the same, after 34 and 35 `preparing` answers |
-| 1286 | 12-10 | `05f14d46` | in progress when this was written | |
+| 1286 | 12-10 | `05f14d46` | failed in setup | the same, now with `driftFamilies=contract:decimals/lesson:fractions`, after 39 and 21 `preparing` answers |
 
 Source: the job logs of each run, read through the GitHub API. The cause moved four times in a week (generation deadline, prepare error, red-team review, objective drift). Each fix removed one refusal and exposed the next, because the next refusal can only be seen after a merge and a full deploy.
 
@@ -37,7 +37,9 @@ Source: the job logs of each run, read through the GitHub API. The cause moved f
 - A correct lesson whose objective is reworded with a word from another family (for example "place value" in a fractions objective) is refused.
 - After a refusal one more candidate is generated from the same cell with no feedback about the refusal (`routes/lesson-shell.ts:3061-3089`, `MAX_GENERATED_GATE_ATTEMPTS = 2`). Reserve filling runs the same gate, so a drifting objective also keeps the reserve empty.
 
-**Not verified.** Which objective staging binds for `learner.alpha`, and which families each side named. PR #568 put the family names in the refusal body, and run 1286 is the first run that will print them (`driftFamilies=contract:…/lesson:…` in the spec's error line). The lead reads that line before finalising the F-1 fix (L-0).
+**Run 1286 (added by the lead, see `lead-status.md`).** Both attempts read `contract:decimals / lesson:fractions`. The fixture teacher's syllabus is grade 3 fractions, so the lesson's objective line named the class objective while the gate judged the lesson against a decimals skill. That is the shape of a bridge or practice lesson, where the prompt quotes the class objective next to the skill to teach.
+
+**Not verified.** The lesson role on staging. The refusal now carries it (`role=` in the spec's error line), so the next failing run says.
 
 **Class.** Product defect. A real learner on a generated-only tenant gets the same 503.
 

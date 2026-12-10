@@ -2,7 +2,7 @@
 
 You are one of two implementation agents. Claude Code is the lead and the only agent that pushes. Read `SHARED-BRIEF.md` first; its rules override anything here. Evidence is in `README.md`, sections F-2, F-3 and F-5.
 
-- **Local branch:** `focus/devin` from `05f14d466326d62e0383aab9560ea9437d6628f5`
+- **Local branch:** `focus/devin` from the lead branch `claude/trusting-ramanujan-euqnvk` at the commit named in `lead-status.md` ("Base for the lanes"). It is `main` at `05f14d46` plus the lead's first commits, which touch this spec.
 - **Commit trailer:** `Lane: devin`
 - **Delivery:** `focus-devin-<n>.patch` (see `SHARED-BRIEF.md`). Deliver after D-1; the lead needs it first.
 - **Do not:** push, open a pull request, start any workflow, run anything against staging.
@@ -51,7 +51,7 @@ Proof: show at least one journey failing when the corresponding server rule is b
 
 In `e2e/tests/staging/focus-browser-strict-lock.spec.ts`:
 
-- Replace the hardcoded `TUTOR_SLUG = "nova"` (line 23) with the tutor the fixture manifest resolves. The lead adds a `lesson.servable` alias for the web lane that carries `tutorSlug` in its resolved ids, and selects it in the workflow. Read it with `resolvedId`, as lines 514-515 do for the learner. Refuse to run when the alias is not verified, the same way `hasVerifiedFocusEntitlement` (lines 81-87) refuses for the entitlement: the journeys then fail by name on the missing prerequisite. Until the lead's alias name is confirmed, write the read behind one constant.
+- Replace the hardcoded `TUTOR_SLUG = "nova"` (line 23) with the tutor the fixture manifest resolves. The lead adds a `lesson.servable` alias for the web lane that carries `tutorSlug` in its resolved ids, and selects it in the workflow. Read it with `resolvedId`, as lines 514-515 do for the learner. Refuse to run when the alias is not verified, the same way `hasVerifiedFocusEntitlement` (lines 81-87) refuses for the entitlement: the journeys then fail by name on the missing prerequisite. The alias is built and is named exactly `lesson.servable` (`e2e/fixtures/schema.ts`, `scripts/ops/staging-fixture-controller-core.mts`); its `resolvedIds` carry `tutorSlug` and `learnerId`. The lead's commits also added `role=` to `describeRefusal` and `lessonRole` to `driftFamiliesOf` in this spec; keep both.
 - A setup failure caused by the lesson prepare currently reports under the first journey's title, "strict mode shows an unlock request…". Keep the title, and prefix the error message of every prepare failure in `openFreshLesson` and `reloadShell` with `lesson prerequisite, not the Focus lock:`. The assert step prints the first line of the error, so the run summary will say which system failed.
 - Do not change a timeout, add a retry, or split the serial block. The journeys act on one session by design.
 
