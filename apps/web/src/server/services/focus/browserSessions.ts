@@ -20,7 +20,7 @@
  * DEVICE-scoped and deliberately does not transfer to a browser), and the
  * parent Focus policy must protect the session type.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { isProtectedSessionType, type ProtectedSessionType } from "@aivo/focus-contract";
 import { isFocusGloballyKilled } from "@aivo/feature-flags";
 import type { Db } from "../../db/client";
@@ -36,6 +36,9 @@ import type { FocusReleaseRole } from "@aivo/focus-contract";
 /** Same grace past maxSessionMinutes as the device engine (sessions.ts). */
 const DEADLINE_TOLERANCE_MS = 5 * 60_000;
 export const RELEASE_REQUEST_COOLDOWN_MS = 5 * 60_000;
+
+const LEFT_AUDIT_ACTION = "focus_browser_session_left";
+const RETURNED_AUDIT_ACTION = "focus_browser_session_returned";
 
 export type BrowserFocusOutcome = "completed" | "released" | "expired";
 
@@ -57,10 +60,69 @@ export interface BrowserFocusSessionView {
   startedAt: string;
   localDeadline: string;
   lastSeenAt: string;
+  /** Set when the tab fires pagehide; cleared on the next same-context reconcile. */
+  leftAt: string | null;
   settledAt: string | null;
 }
 
-function toView(row: s.BrowserFocusSessionRow): BrowserFocusSessionView {
+function browserSessionResource(learnerId: string, sessionId: string): string {
+  return `learner/${learnerId}/browser-focus/${sessionId}`;
+}
+
+/**
+ * Resolve the current un-cleared `leftAt` timestamp for one or more browser
+ * Focus sessions from the append-only audit log (`browser_focus_sessions` has
+ * no spare column or JSON field). Ordered by monotonic per-tenant `seq`, so
+ * a same-context reconcile appending `focus_browser_session_returned` clears
+ * the prior `focus_browser_session_left` deterministically even within one ms.
+ */
+async function loadBrowserSessionLeftAtMap(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  sessionIds: readonly string[],
+): Promise<Map<string, string | null>> {
+  const result = new Map<string, string | null>();
+  if (sessionIds.length === 0) return result;
+  const resourceToId = new Map<string, string>();
+  for (const id of sessionIds) {
+    resourceToId.set(browserSessionResource(learnerId, id), id);
+    result.set(id, null);
+  }
+  const events = await db
+    .select({
+      action: s.auditEvents.action,
+      resource: s.auditEvents.resource,
+      occurredAt: s.auditEvents.occurredAt,
+      details: s.auditEvents.details,
+    })
+    .from(s.auditEvents)
+    .where(
+      and(
+        eq(s.auditEvents.tenantId, tenantId),
+        eq(s.auditEvents.subjectId, learnerId),
+        inArray(s.auditEvents.action, [LEFT_AUDIT_ACTION, RETURNED_AUDIT_ACTION]),
+      ),
+    )
+    .orderBy(desc(s.auditEvents.seq));
+
+  const seen = new Set<string>();
+  for (const ev of events) {
+    const id = resourceToId.get(ev.resource);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    if (ev.action === LEFT_AUDIT_ACTION) {
+      const details = ev.details as { leftAt?: unknown } | null;
+      const iso = typeof details?.leftAt === "string" ? details.leftAt : new Date(ev.occurredAt).toISOString();
+      result.set(id, iso);
+    } else {
+      result.set(id, null);
+    }
+  }
+  return result;
+}
+
+function toView(row: s.BrowserFocusSessionRow, opts: { leftAt?: string | null } = {}): BrowserFocusSessionView {
   return {
     id: row.id,
     learnerId: row.learnerId,
@@ -78,15 +140,15 @@ function toView(row: s.BrowserFocusSessionRow): BrowserFocusSessionView {
     startedAt: new Date(row.startedAt).toISOString(),
     localDeadline: new Date(row.localDeadline).toISOString(),
     lastSeenAt: new Date(row.lastSeenAt).toISOString(),
+    leftAt: row.state === "active" ? (opts.leftAt ?? null) : null,
     settledAt: row.settledAt ? new Date(row.settledAt).toISOString() : null,
   };
 }
 
 /** Lazy expiry: past the absolute deadline the session settles on ANY read. */
-async function expireIfOverdue(db: Db, row: s.BrowserFocusSessionRow): Promise<s.BrowserFocusSessionRow> {
+async function expireIfOverdue(db: Db, row: s.BrowserFocusSessionRow, now = new Date()): Promise<s.BrowserFocusSessionRow> {
   if (row.state !== "active") return row;
-  if (new Date(row.localDeadline).getTime() > Date.now()) return row;
-  const now = new Date();
+  if (new Date(row.localDeadline).getTime() > now.getTime()) return row;
   const [updated] = await db
     .update(s.browserFocusSessions)
     .set({ state: "settled", outcome: "expired", releaseReason: "max_duration", settledAt: now })
@@ -155,8 +217,32 @@ export async function startBrowserFocusSession(
     .from(s.browserFocusSessions)
     .where(and(eq(s.browserFocusSessions.learnerId, input.learnerId), eq(s.browserFocusSessions.operationId, input.operationId)));
   if (existing) {
-    const settled = await expireIfOverdue(db, existing);
-    return { session: toView(settled), replayed: true };
+    const now = new Date();
+    const settled = await expireIfOverdue(db, existing, now);
+    if (settled.state === "active") {
+      const leftMap = await loadBrowserSessionLeftAtMap(db, actor.tenantId, input.learnerId, [settled.id]);
+      let leftAt = leftMap.get(settled.id) ?? null;
+      if (leftAt !== null && settled.browserContextId === input.browserContextId) {
+        const [seen] = await db
+          .update(s.browserFocusSessions)
+          .set({ lastSeenAt: now })
+          .where(and(eq(s.browserFocusSessions.id, settled.id), eq(s.browserFocusSessions.state, "active")))
+          .returning();
+        await appendAudit(db, {
+          tenantId: actor.tenantId,
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: RETURNED_AUDIT_ACTION,
+          resource: browserSessionResource(input.learnerId, settled.id),
+          subjectId: input.learnerId,
+          details: { returnedAt: now.toISOString(), browserContextId: settled.browserContextId },
+        });
+        leftAt = null;
+        return { session: toView(seen ?? settled, { leftAt }), replayed: true };
+      }
+      return { session: toView(settled, { leftAt }), replayed: true };
+    }
+    return { session: toView(settled, { leftAt: null }), replayed: true };
   }
 
   // Global kill + tenant rollout gate NEW browser starts exactly like new
@@ -271,15 +357,66 @@ export async function startBrowserFocusSession(
 }
 
 /**
+ * Record that the browser tab fired `pagehide` for this session.
+ * Never settles the session and never rejects on an already-settled session
+ * or a mismatched browserContextId (returns recorded: false, no write).
+ */
+export async function recordBrowserFocusSessionLeft(
+  db: Db,
+  actor: Actor,
+  args: { learnerId: string; id: string; browserContextId: string; now?: Date },
+): Promise<{ session: BrowserFocusSessionView; recorded: boolean } | null> {
+  const now = args.now ?? new Date();
+  const [row] = await db
+    .select()
+    .from(s.browserFocusSessions)
+    .where(
+      and(
+        eq(s.browserFocusSessions.tenantId, actor.tenantId),
+        eq(s.browserFocusSessions.learnerId, args.learnerId),
+        eq(s.browserFocusSessions.id, args.id),
+      ),
+    );
+  if (!row) return null;
+  const current = await expireIfOverdue(db, row, now);
+  if (current.state !== "active") {
+    return { session: toView(current, { leftAt: null }), recorded: false };
+  }
+  const leftMap = await loadBrowserSessionLeftAtMap(db, actor.tenantId, args.learnerId, [current.id]);
+  const existingLeftAt = leftMap.get(current.id) ?? null;
+  if (current.browserContextId !== args.browserContextId) {
+    return { session: toView(current, { leftAt: existingLeftAt }), recorded: false };
+  }
+  if (existingLeftAt !== null) {
+    // Already recorded as left without an intervening return — keep the
+    // original leftAt so duplicate beacons never stretch the grace period.
+    return { session: toView(current, { leftAt: existingLeftAt }), recorded: false };
+  }
+  const leftAt = now.toISOString();
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: LEFT_AUDIT_ACTION,
+    resource: browserSessionResource(args.learnerId, current.id),
+    subjectId: args.learnerId,
+    details: { leftAt, browserContextId: args.browserContextId },
+  });
+  return { session: toView(current, { leftAt }), recorded: true };
+}
+
+/**
  * Heartbeat + lazy expiry. Bumps lastSeenAt on a LIVE session only; the
  * absolute deadline is never extended (a suspended tab wakes into whatever
- * is true, which may be "this expired while you slept").
+ * is true, which may be "this expired while you slept"). A successful
+ * reconcile from the same browser context clears any prior `leftAt`.
  */
 export async function reconcileBrowserFocusSession(
   db: Db,
   actor: Actor,
-  args: { learnerId: string; id: string },
+  args: { learnerId: string; id: string; browserContextId?: string; now?: Date },
 ): Promise<BrowserFocusSessionView | null> {
+  const now = args.now ?? new Date();
   const [row] = await db
     .select()
     .from(s.browserFocusSessions)
@@ -291,8 +428,8 @@ export async function reconcileBrowserFocusSession(
       ),
     );
   if (!row) return null;
-  const settled = await expireIfOverdue(db, row);
-  if (settled.state !== "active") return toView(settled);
+  const settled = await expireIfOverdue(db, row, now);
+  if (settled.state !== "active") return toView(settled, { leftAt: null });
   if (settled.lessonLocal) {
     const [lesson] = await db
       .select({ status: s.webLessonShellSessions.status })
@@ -307,7 +444,6 @@ export async function reconcileBrowserFocusSession(
     if (!lesson || lesson.status === "completed") {
       const outcome = lesson ? "completed" : "released";
       const releaseReason = lesson ? "completed" : "lesson_unavailable";
-      const now = new Date();
       const [updated] = await db
         .update(s.browserFocusSessions)
         .set({ state: "settled", outcome, releaseReason, settledAt: now, lastSeenAt: now })
@@ -319,22 +455,37 @@ export async function reconcileBrowserFocusSession(
           actorId: actor.id,
           actorRole: actor.role,
           action: "focus_browser_session_settle",
-          resource: `learner/${args.learnerId}/browser-focus/${args.id}`,
+          resource: browserSessionResource(args.learnerId, args.id),
           subjectId: args.learnerId,
           details: { outcome, source: "lesson_shell_reconcile", releaseReason },
         });
-        return toView(updated);
+        return toView(updated, { leftAt: null });
       }
       const [raced] = await db.select().from(s.browserFocusSessions).where(eq(s.browserFocusSessions.id, settled.id));
-      return raced ? toView(raced) : null;
+      return raced ? toView(raced, { leftAt: null }) : null;
     }
   }
+  const leftMap = await loadBrowserSessionLeftAtMap(db, actor.tenantId, args.learnerId, [settled.id]);
+  let leftAt = leftMap.get(settled.id) ?? null;
+  const sameContext = args.browserContextId === undefined || args.browserContextId === settled.browserContextId;
   const [seen] = await db
     .update(s.browserFocusSessions)
-    .set({ lastSeenAt: new Date() })
+    .set({ lastSeenAt: now })
     .where(and(eq(s.browserFocusSessions.id, settled.id), eq(s.browserFocusSessions.state, "active")))
     .returning();
-  return toView(seen ?? settled);
+  if (seen && leftAt !== null && sameContext) {
+    await appendAudit(db, {
+      tenantId: actor.tenantId,
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: RETURNED_AUDIT_ACTION,
+      resource: browserSessionResource(args.learnerId, settled.id),
+      subjectId: args.learnerId,
+      details: { returnedAt: now.toISOString(), browserContextId: settled.browserContextId },
+    });
+    leftAt = null;
+  }
+  return toView(seen ?? settled, { leftAt });
 }
 
 /** Learner terminal (released only). Idempotent: a settled row replays itself. */
@@ -565,19 +716,28 @@ export async function listBrowserFocusSessionsForGuardian(
   db: Db,
   tenantId: string,
   learnerId: string,
+  opts: { now?: Date } = {},
 ): Promise<{ active: BrowserFocusSessionView[]; history: BrowserFocusSessionView[] }> {
+  const now = opts.now ?? new Date();
   const rows = await db
     .select()
     .from(s.browserFocusSessions)
     .where(and(eq(s.browserFocusSessions.tenantId, tenantId), eq(s.browserFocusSessions.learnerId, learnerId)))
     .orderBy(desc(s.browserFocusSessions.startedAt));
-  const active: BrowserFocusSessionView[] = [];
+  const activeRows: s.BrowserFocusSessionRow[] = [];
   const history: BrowserFocusSessionView[] = [];
   for (const row of rows) {
-    const current = await expireIfOverdue(db, row);
-    if (current.state === "active") active.push(toView(current));
-    else if (history.length < 10) history.push(toView(current));
+    const current = await expireIfOverdue(db, row, now);
+    if (current.state === "active") activeRows.push(current);
+    else if (history.length < 10) history.push(toView(current, { leftAt: null }));
   }
+  const leftMap = await loadBrowserSessionLeftAtMap(
+    db,
+    tenantId,
+    learnerId,
+    activeRows.map((r) => r.id),
+  );
+  const active = activeRows.map((r) => toView(r, { leftAt: leftMap.get(r.id) ?? null }));
   return { active, history };
 }
 
@@ -605,7 +765,10 @@ export async function latestBrowserFocusSession(
     .orderBy(desc(s.browserFocusSessions.startedAt));
   for (const row of active) {
     const settled = await expireIfOverdue(db, row);
-    if (settled.state === "active") return toView(settled);
+    if (settled.state === "active") {
+      const leftMap = await loadBrowserSessionLeftAtMap(db, tenantId, learnerId, [settled.id]);
+      return toView(settled, { leftAt: leftMap.get(settled.id) ?? null });
+    }
   }
   const [latestSettled] = await db
     .select()
@@ -619,5 +782,5 @@ export async function latestBrowserFocusSession(
     )
     .orderBy(desc(s.browserFocusSessions.settledAt))
     .limit(1);
-  return latestSettled ? toView(latestSettled) : null;
+  return latestSettled ? toView(latestSettled, { leftAt: null }) : null;
 }

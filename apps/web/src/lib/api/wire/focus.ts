@@ -212,5 +212,7 @@ export interface BrowserFocusSessionViewWire {
   startedAt: string;
   localDeadline: string;
   lastSeenAt: string;
+  /** When the tab reported leaving via pagehide; cleared on the next same-context reconcile. */
+  leftAt?: string | null;
   settledAt: string | null;
 }
