@@ -1,7 +1,7 @@
 # Platform Admin backend build list
 
-**Gate P1 · First draft · 10 December 2026**  
-Review base: `artpromedia/aivo_learning@05f14d466326d62e0383aab9560ea9437d6628f5`. The proposals below have no implementation approval. They are a design dependency list for the internal app. There are no new endpoints, registered schemas, permissions or migrations in this change. See `docs/admin/platform-admin-design-foundation.md` for owner decisions.
+**Gate P2 · Final design proposals · 10 December 2026**  
+Review base: `artpromedia/aivo_learning@05f14d466326d62e0383aab9560ea9437d6628f5`. The proposals below have no implementation approval. They are a design dependency list for the internal app. There are no new endpoints, registered schemas, permissions or migrations in this change. P1 approved the design direction only. Each row below is pending its own decision. Approval of a design does not activate a permission, authorize a migration or start Phase 4.
 
 ## Recommended order
 
@@ -9,21 +9,29 @@ P0 blocks a journey or a safe release of its entry point. P1 improves a journey.
 
 | Rank | ID and size | Owner | What waits | Recommendation for P2 |
 |---|---|---|---|---|
-| P0 | B10a · M | admin-svc and Security | J1, notifications, bell | Add a scoped feed. Review the existing exposure independently. |
-| P0 | B2 · L | admin-svc | J2, J4, J5, J16 tenant context | Add exact ID projections only for the gaps. |
-| P0 | B4 · L | identity-svc | J6, J16 learner context | Require a case-bound subject check. Block until the trusted link exists. |
-| P0 | B1 · L | admin-svc and entity owners | J16, global record search | Expose a kind only when its owner, target and access checks are verified. |
-| P1 | B3 · M | admin-svc | J16 saved views and preferences | Start with private storage. Team distribution is a separate L decision. |
-| P1 | B7 · L | admin-svc, identity and model-serving | J11, Intelligence header | Full stage aggregates only, with independent failure states. |
-| P1 | B8 · M | admin-svc | Rail, bell and palette | Share one bounded read. Use B10a predicates. |
-| P2 | B6 · L | admin-svc and alerts-proxy | Service targets on home or health | Omit pending a verified measurement source. |
-| Reuse | B5 | identity and audit | J14, operator record | Keep the existing three reads and mandates. No new endpoint. |
+| P0 | B10a · M | admin-svc, Security | Scoped notifications. J1 and the bell must withhold unscoped content. Security must separately review the existing endpoint. | Approve a source-filtered feed. |
+| P0 | B2 · L | admin-svc | Tenant 360. Without exact projections, J2, J4, J5 and J16 use only existing individually scoped reads. | Approve exact tenant projections. |
+| P0 | B4 · L | identity-svc | Learner case context. J6 and J16 cannot disclose a learner record without an assigned case and a live mandate. | Approve only with a verified case and subject binding. |
+| P0 | B1 · L | admin-svc, entity owners | Record search. J16 otherwise retains console navigation only. Each kind waits for an eligible record destination. | Approve explicit submission and authorized record links. |
+| P0 | B10d · L | billing-svc | Pilot conversion and end. J3 otherwise stops after provisioning and verified monitoring. | Approve only for verified pilot subscriptions. |
+| P0 | B10e · L | billing-svc | Account recovery notice. J5 otherwise has no customer notice or delivery evidence. Recovery replay stays separate. | Approve a governed draft and send flow. |
+| P0 | B10f · L | admin-svc | Staged flag rollout. J8 remains inventory only where the runtime cannot enforce rollout or rollback. | Condition approval on owner readback and independent review. |
+| P0 | B10g · L | identity-svc | Support session receipts. J6 otherwise lacks a verified start, projection and case-linked receipt in the new shell. | Approve only with a durable case mandate and existing consent rules. |
+| P0 | B10h · L | data-governance-svc | Privacy case evidence. J12 retains only authorized reads and separately valid scoped jobs. Full fulfillment stays blocked. | Defer execution until a valid mapping and scope-specific proofs exist. |
+| P1 | B3 · M | admin-svc | Private workspace storage. J16 can use safe URLs and local density without storage. No team sharing or inherited grant. | Approve private saved views, preferences and opt-in history only. |
+| P1 | B10b · M | admin-svc, policy owners | Policy status. J11 and B7 otherwise have no live policy count. Keep the guardrail specification. | Approve only if both policy owners can attest deployment. |
+| P1 | B10i · M | admin-svc, model-serving | Evaluation registry. J11 can still use candidate outcomes. Suite and holdout evidence needs the owner projection. | Approve redacted evidence only. |
+| P1 | B7 · L | admin-svc, identity, model-serving | Intelligence pipeline. J11 otherwise retains stage navigation without aggregate totals. The policy stage depends on B10b. | Approve independent summaries per authorized stage. |
+| P1 | B8 · M | admin-svc | Workspace counts. Omit rail, palette and bell totals when counts cannot match authorized lists. | Approve one bounded read with B10a filters. |
+| P2 | B6 · L | admin-svc, alerts-proxy | Service objectives. Home and System health show database checks only. No new registry entry. | Omit pending period-specific measurement. |
+| P2 | B10c · L | admin-svc, telemetry owner | Plan and retention health. Adaptive health omits live counts. No cross-app access. | Defer pending an approved, privacy-safe aggregate. |
+| Reuse | B5 · Existing | identity-svc, audit-svc | Operator record. J14 requires authorization on each panel. No backend change or new mandate. | Reuse the three existing reads only. |
 
 ### Decision boundary
 
-The shell intentionally routes attention back to each source console. It introduces no assign, snooze or resolve action on an attention item. The full screen and contract inventory may identify additional B10 work at P2. Do not treat a reserved route, an ORM table or a client adapter as evidence of a usable service. Withhold denied features entirely. Where the operator holds the surface but a source is missing, render `not_configured` with a purpose statement. An actual refusal is `permission_limited`.
+The shell intentionally routes attention back to each source console. It introduces no assign, snooze or resolve action on an attention item. B10a through B10i are separately reviewable. Exclude a rejected item from the slice. Keep authorized but unbuilt panels in `not_configured` only after that item is approved. B5 is a reuse decision and requires no backend PR. Do not treat a reserved route, an ORM table or a client adapter as evidence of a usable service. Withhold denied features entirely. Where the operator holds the surface but a source is missing, render `not_configured` with a purpose statement. An actual refusal is `permission_limited`.
 
-Two session paths coexist. Read `apps/platform-admin/src/app/platform/layout.tsx:20–40`, `lib/auth/session.ts:64–81` and `lib/auth/workforce-session.ts:20–52` under that app. A workforce session cannot acquire a legacy permission by rendering its shell. No role comparison or new route in this draft changes that rule. New admin-svc handlers require platform isolation, `requirePlatformPermissionPolicy`, a named permission and owner-route registration. If the current guard cannot validate the caller's credential family without widening it, the design must remain unconfigured pending an approved, independently verifiable owner solution. Other services must retain their own equally strict gates. Keep both BFF registries closed outside the exact approved operation.
+Two session paths coexist. Read `apps/platform-admin/src/app/platform/layout.tsx:20–40`, `lib/auth/session.ts:64–81` and `lib/auth/workforce-session.ts:20–52` under that app. A workforce session cannot acquire a legacy permission by rendering its shell. No role comparison or new route in this design changes that rule. New admin-svc handlers require platform isolation, `requirePlatformPermissionPolicy`, a named permission and owner-route registration. If the current guard cannot validate the caller's credential family without widening it, the design must remain unconfigured pending an approved, independently verifiable owner solution. Other services must retain their own equally strict gates. Keep both BFF registries closed outside the exact approved operation.
 
 ### Proposed common contract
 
@@ -90,7 +98,6 @@ const Feed = z.object({
 **Evidence, data and limits.** Read `security_incidents` from `packages/db/src/schema/security.ts:62–86`, `admin_audit_log` and `platform_operator_notification_reads` from `packages/db/src/schema/admin.ts:20–56,111–132`. Reuse the actor/notification key and time indexes. Review plans for a time plus ID index before proposing a migration. Exclude inaccessible events before fetching rows. Derive localised copy from safe keys. No titles, actor email, customer text, learner data or raw payloads. Bind the signed cursor to grants, environment, filters and snapshot. Return at most the requested limit across groups in total, newest event first with stable ID tiebreaker. Proposed p95 250 ms, deadline 800 ms, 20 reads per minute per actor. No shared cache.
 
 Read-only. No change permission, operation key, step-up or mutation receipt. Do not expose mark-read or dismissal actions from this design. Audit `platform.notifications.read` without generating new feed entries from that event. Test the common matrix plus per-source exclusion, revocation between pages, stable ties, one unavailable source, title and email suppression, counts matching B8 and self-only read state. Security should separately review the existing path. Adding this read does not remediate legacy access.
-
 
 ## B2 · P0 · L · Tenant detail and missing tenant filters
 
@@ -205,7 +212,7 @@ Propose **POST `/api/staff/v1/search`** as a read with a JSON body and no URL qu
 | Job | Super, DevOps, Engineering | `JobsRead` and owner-approved operational scope for the environment and service |
 | Operation ID or audit event | Super, DevOps, Engineering, Security | `AuditRead` and `auditEvents.view` for an allowed audit projection |
 
-These **upper bounds** still require effective grants. See `apps/platform-admin/src/lib/rbac/roles.ts:75–185,343–415`, `lib/auth/console.ts:71–76`, `packages/security/src/permissions.ts:246–367,420–462` and `packages/security/src/staff-policy-catalog.ts:14,39–45,56–58,65,85,97`. In particular, `sys` alone cannot read learners and a role holding `UserRead` without Access cannot search operators. Evaluate current assignments before querying and each candidate before serialization. The proposed initial learner flow requires both the verified case and the B4 mandate, which leaves only potentially eligible Support and Care assignments. Do not activate privacy lookup by analogy. Use a supplied tenant only to narrow server-derived scope. Deny customer, impersonated and support-session bearers. Omit unauthorized groups, counts and links. An inaccessible exact ID and a nonexistent ID must be indistinguishable. No change permission, mutation, mutation receipt or new step-up scope. Preserve `staff-policy.ts:152,172–193` including the five-minute MFA boundary for learner reads.
+These **upper bounds** still require effective grants. See `apps/platform-admin/src/lib/rbac/roles.ts:75–185,343–415`, `lib/auth/console.ts:71–76`, `packages/security/src/permissions.ts:246–367,420–462` and `packages/security/src/staff-policy-catalog.ts:14,39–45,56–58,65,85,97`. In particular, `sys` alone cannot read learners and a role holding `UserRead` without Access cannot search operators. Evaluate current assignments before querying and each candidate before serialization. The proposed initial learner flow requires both the verified case and the B4 mandate, which leaves only potentially eligible Support and Care assignments. Do not activate privacy lookup by analogy. Use a supplied tenant only to narrow server-derived scope. Deny customer, impersonated and support-session bearers. Omit unauthorized groups, counts and links. A learner query must use an exact opaque UUID, never a name. An inaccessible exact ID and a nonexistent ID must be indistinguishable. No change permission, mutation, mutation receipt or new step-up scope. Preserve `staff-policy.ts:152,172–193` including the five-minute MFA boundary for learner reads.
 
 Proposed Zod in `packages/admin-contracts/src/platform-search.ts`. Each authorized group carries an independent source envelope. Import `isSafeRecordId` and `safeReturnPath` from `record-links.ts:31–73`.
 
@@ -219,8 +226,8 @@ const SearchBody = z.object({
   tenantId: z.string().uuid().optional(),
   caseRef: Ref.optional(), reasonRef: Ref.optional(),
   cursor: Cursor.optional(), limit: z.number().int().min(1).max(25).default(15)
-}).strict().refine(v => !v.kinds.includes("learner") ||
-  (v.kinds.length === 1 && isSafeRecordId(v.q) && !!v.caseRef && !!v.reasonRef))
+}).strict().refine(v => new Set(v.kinds).size === v.kinds.length).refine(v => !v.kinds.includes("learner") ||
+  (v.kinds.length === 1 && z.string().uuid().safeParse(v.q).success && !!v.caseRef && !!v.reasonRef))
 const Hit = z.object({
   ref: Ref, label: z.string().min(1).max(120),
   href: z.string().refine(p => safeReturnPath(p, ["/platform"]) === p)
@@ -239,7 +246,180 @@ Only the owner may derive a link from the exact kind-to-console allowlist, after
 
 **Acceptance and dependencies.** Test all nine families × nine kinds with full, empty, narrowed, expired and revoked assignments. Include district denial, wildcard escaping, cross-tenant attempts, changed grants between pages, cursor tampering, no repeated hits, rate limits and no PII in URLs or logs. Validate both sides of the Zod contract, all eight states per group, timeout with null data beside a good group, and failed-audit nondisclosure. Require authority approval and verified destinations including B2, B4 and B5. The current learner list, detail and profile aliases explicitly return a governed-workflow denial (`services/admin-svc/src/routes/platform.ts:1029,1066,1080`, `lib/legacy-staff-boundary.ts:9–10`).
 
-## B3 · Operator preferences and saved views | P1 · M private, L with sharing · To build
+## Shared requirements for B10d through B10h
+
+Each decision below covers a separate owner workflow. Keep the proposed schemas in separate `packages/admin-contracts/src/platform-*.ts` modules named for the workflow, with these shared types in `platform-operation.ts`. Import the common source envelope. These proposed reads and writes do not confer a grant.
+
+```ts
+const Uid = z.string().uuid()
+const Justification = z.string().trim().min(8).max(500)
+const Revision = z.string().regex(/^[A-Za-z0-9_.:-]{1,128}$/)
+const ProofHeaders = z.object({
+  idempotencyKey:z.string().regex(/^[a-zA-Z0-9_.:-]{16,128}$/),
+  expectedVersion:Revision
+}).strict()
+const OperatorRef = z.object({ id:Revision, displayName:z.string().max(100).nullable() }).strict()
+const OperationEvidence = z.object({
+  operationId:Revision, actionKey:Revision, actor:OperatorRef,
+  impersonator:OperatorRef.nullable(), at:instant,
+  result:z.enum(["ok","partial","blocked","error"]),
+  auditStatus:z.enum(["pending","confirmed","delayed","failed"]),
+  deliveryStatus:z.enum(["none","queued","delivering","delivered","partial","failed"])
+}).strict()
+const MutationOutcome = z.object({
+  resourceRef:Revision, version:Revision, receipt:OperationEvidence
+}).strict()
+const NoQuery = z.object({}).strict()
+```
+
+- All listed singleton reads use `NoQuery`, no body and no pagination unless specified. Writes use `NoQuery`, the specified body and the normalized `Idempotency-Key` and `If-Match` headers above. Use a verified source revision for initial creation. Bind any proof to operation, environment, actor, session, target and body digest. Use only the verified credential family and existing single-use verification mechanism. Do not accept a client assertion of role, tenant ownership, recipient, identity verification or approval.
+- Return `MutationOutcome` for each accepted command including its immutable receipt, with `impersonator` carrying the applicable acting identity under the existing wire convention (`apps/platform-admin/src/lib/platform-api/mutation-receipt.ts:4–16`). Project the operator and acting-for identity explicitly. Carry the target separately. Refusals before a permitted target is known return a neutral status without a resource reference. Audit every attempt by operation key with the common fields. Save the operation record and audit intent atomically, avoid duplicate side effects on replay, and fail closed when required audit cannot commit. A failed audit triggers a persistent attention block. Show queued delivery separately from completion.
+- Before activating a proposed high-risk key, register it additively in `packages/security/src/platform.ts` under `HIGH_RISK_OPERATIONS` with its named primary permission and scope below. Always enforce the other permissions, owner mandate, reason, confirmation and fresh proof in the owner service. Keep workforce approval, action hash and step-up handle independent of the legacy exchange. No exchange between token families. Where current authority cannot express the required binding, withhold the action pending separate approval. Never widen an existing scope or turn a disabled rollout check into proof.
+- Proposed defaults per item are 16 KiB body maximum, 30 reads and five commands per operator per minute, read p95 400 ms and 1.5 s deadline, command acknowledgement p95 800 ms and 3 s deadline. External effects continue in owner-managed jobs. On timeout reconcile by operation ID before retry. No retries with a new key until reconciled. Disable entry and drain accepted operations on rollback. Keep forward-only schema and audit history.
+- Apply the common nine-family suite to each method. Exercise every operation key, payload variant, grant and tenant boundary, stale revision, invalid proof, duplicate request, audit refusal, withheld links, malformed receipt, owner timeout and independent failed reads with null payloads. Tests must show no mutation in read-only markup. Use the effective permission names in `packages/security/src/permissions.ts:13–41,60–84,246–368`, family ceilings in `apps/platform-admin/src/lib/rbac/roles.ts:74–185,343–416` and workforce assignments in `packages/security/src/staff-policy-catalog.ts:56–73,90–93,109–113`. Deny all families outside each named ceiling.
+
+## B10d · Pilot conversion and end | P0 · L · To build
+
+**J3 and Tenant 360.** Provisioning exists in `services/identity-svc/src/routes/pilots.ts:63–93`. `services/billing-svc/src/routes/pilot-provisioning.ts:61–62,126–159` marks the entitlement as a pilot. The list in `pilot-status.ts:163–181` also accepts enterprise and district plans, while detail takes an active subscription without checking its origin. Neither is sufficient authority to end or convert it. The BFF exposes creation and reads in `apps/platform-admin/src/lib/platform-api/bff-allowlist.ts:181–182,235`. No terminal decision is wired.
+
+Propose billing-svc GET and POST `/api/billing/admin/tenants/:tenantId/pilot-lifecycle`. Use the specified path and an exact verified pilot subscription. GET returns `PilotState`. POST accepts `PilotDecision` and returns `MutationOutcome`.
+
+```ts
+const PilotParams = z.object({tenantId:Uid}).strict()
+const PilotState = envelope(z.object({
+  subscriptionId:Uid, version:Revision, expiresAt:instant.nullable(),
+  state:z.enum(["active","expired","converted","ended"])
+}).strict())
+const PilotDecision = z.discriminatedUnion("action",[
+  z.object({action:z.literal("convert"), subscriptionId:Uid, orderId:Uid, reason:Justification}).strict(),
+  z.object({action:z.literal("end"), subscriptionId:Uid, reason:Justification}).strict()
+])
+```
+
+- Super only under current Pilots visibility. Read with `TenantRead` and any required audited support reason. Change requires `TenantWrite` and `BillingManage`. Proposed high-risk `pilot.convert` and `pilot.end` use primary `BillingManage`, scope `config:update`, with independent fresh approval of the exact consequence. Never reuse a creation grant. Conversion requires a previously authorized order for that same tenant. Never create an order, collect payment or cancel a customer subscription through this decision.
+- Match the pilot origin and entitlement in `packages/db/src/schema/billing.ts:18–29,147–148,238–255,409–449` and the sales owner's order evidence in `sales.ts:191–225`. Add a forward-only transition ledger unique on tenant and pilot subscription for the terminal decision, with a unique operation ID. Reject ambiguous active subscriptions, stale order evidence and double conversion. Audit `pilot.lifecycle.read` plus both operation keys. No learner or contact details. Test ordinary enterprise subscriptions, competing end/convert requests, expired entitlements, partial provisioning, and unchanged paid access. Without B10d, keep creation and verified monitoring only.
+
+## B10e · Account recovery notice | P0 · L · To build
+
+**J5, Billing → Recovery.** `services/billing-svc/src/routes/admin-subscriptions.ts:142–170` reads a subscription or revokes access. `routes/ops-recovery.ts:4–16,168–175` replays provider events. Neither prepares a customer reminder. Keep provider replay and revocation separate from this flow.
+
+Propose billing-svc GET and POST `/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/recovery-notice`. GET returns `RecoveryState`. POST accepts `RecoveryCommand` and returns `MutationOutcome`. The returned resource reference identifies the draft or send operation. Only a confirmed provider outcome may be called delivered.
+
+```ts
+const RecoveryParams = z.object({tenantId:Uid, subscriptionId:Uid}).strict()
+const RecoveryState = envelope(z.object({
+  version:Revision, draftId:Uid.nullable(), template:Revision.nullable(),
+  state:z.enum(["eligible","draft","queued","sent","delivered","failed","ineligible"]),
+  deliveryAt:instant.nullable()
+}).strict())
+const RecoveryCommand = z.discriminatedUnion("action",[
+  z.object({action:z.literal("draft"), template:Revision, reason:Justification}).strict(),
+  z.object({action:z.literal("send"), draftId:Uid, reason:Justification}).strict()
+])
+```
+
+- The billing console ceiling is Super, Finance and Sales with `BillingRead` and the exact account scope. The existing recovery handler restricts the upstream read to Super (`services/billing-svc/src/routes/admin-subscriptions.ts:85–86,142–149`). Preserve that stricter gate for this workflow. Only Super with `BillingManage` can draft or send against this source. Finance and Sales retain authorized account facts only. No new right to recovery details. Keep workforce Finance scope where required. Operation `billing.recovery.draft` stores an approved template reference with no external effect and no additional step-up. Proposed high-risk `billing.recovery.send` requires `BillingManage`, `config:update`, refreshed arrears evidence and the verified billing contact. Recheck contact preferences and outstanding balance immediately before dispatch. No arbitrary recipients, free-text messages or charge attempts.
+- Use subscriptions and canonical invoices in `packages/db/src/schema/billing.ts:18–29,147–148,192–224`. Add forward-only `billing_recovery_notices` keyed by tenant, subscription and draft ID, with unique send operation and a pending-delivery index. Require an approved billing-owned template, transactional outbox and reconciled delivery provider. No direct access to an unregistered communications service. Audit `billing.recovery.read` and the operation keys. No learner data, email addresses, payment instruments or message bodies cross the boundary. Test paid-between-draft-and-send, stale recipient, missing delivery integration, rate limits and duplicate provider callbacks. Without this item, omit customer messaging.
+
+## B10f · Governed flag rollout | P0 · L · To build
+
+**J8, Feature flags.** The current inventory resolves static keys and emergency overrides. The legacy PATCH is retired (`services/admin-svc/src/routes/feature-flags.ts:61–96`). API064 handles bounded configuration domains under `settings.edit`, with an approval digest and version check (`services/admin-svc/src/routes/workforce-config-change.ts:10–18,95–150,271–315`). That route cannot establish percentage rollout or a flag-specific grant.
+
+Propose admin-svc GET and POST `/api/staff/v1/operations/flags/:key/rollout`. GET returns `FlagState`. POST accepts `FlagIntent` and returns `MutationOutcome`. Resolve the static key and environment before creating a proposal. Return at most the last 20 stages and label the history as partial when truncated. Derive the cohort inside the owner. Do not accept a tenant selector, create action, new flag name or emergency override.
+
+```ts
+const FlagParams = z.object({key:z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,95}$/)}).strict()
+const Percent = z.number().int().min(0).max(100)
+const FlagState = envelope(z.object({
+  version:Revision, enabled:z.boolean(), share:Percent,
+  observedShare:Percent.nullable(), verifiedAt:instant.nullable(),
+  state:z.enum(["pending","applying","verified","blocked","rolled_back"]),
+  history:z.array(z.object({version:Revision, share:Percent,
+    appliedAt:instant, verifiedAt:instant.nullable()}).strict()).max(20),
+  truncated:z.boolean()
+}).strict())
+const FlagIntent = z.discriminatedUnion("action",[
+  z.object({action:z.literal("propose"), enabled:z.boolean(), percent:Percent,
+    changeRef:Revision, reason:Justification}).strict(),
+  z.object({action:z.literal("advance"), approvalId:Uid, digest:Revision, reason:Justification}).strict(),
+  z.object({action:z.literal("rollback"), approvalId:Uid, restoreVersion:Revision,
+    digest:Revision, reason:Justification}).strict()
+])
+```
+
+- Read requires `FeatureFlagsRead`, flag console and `featureFlags.view` for Super, Engineering and DevOps. The family write ceiling is Super and DevOps with `FeatureFlagsWrite`. The workforce check further requires a verified sys assignment with `featureFlags.edit`, plus another sys reviewer with `featureFlags.approve`. An ops assignment cannot edit. No write by family alone. A proposal freezes the exact forward or recovery diff without changing runtime. API022 is an existing owner operation. The new route never receives a self-asserted approval. For recovery, propose the prior version's values and record that version in the approval digest. Use existing API022 only where its owner can enforce the flag-specific decision. Otherwise hold execution.
+- Audit `feature_flags.rollout.read`, `feature_flags.propose` (no runtime effect or extra elevation), high-risk `feature_flags.advance` and `feature_flags.rollback` with primary `FeatureFlagsWrite`, existing `config:update` scope and independent digest-bound review per stage. No use of the retired PATCH. Store forward-only rollout revisions and verification records keyed by environment, key and version with a unique approval digest. Keep `packages/db/src/schema/admin.ts:60–94` history intact. Depend on an opt-in consumer capable of deterministic cohort evaluation and readback. Without that producer, defer writes. No learner or tenant lists leave the evaluator. Test unknown keys, forced kill priority, self-approval rejection, stale digest, unverifiable rollout and rollback recovery.
+
+## B10g · Case-bound support session and receipt | P0 · L · To build
+
+**J6, Support → case.** The identity owner already checks durable sessions, capability, workforce bearer, consent and read-only mode (`services/identity-svc/src/routes/impersonation.ts:203–241,277–344`). `lib/durable-impersonation.ts:116–130,168–177,212` in that service requires an assigned open or in-progress case for the exact subject and tenant and stores a justification ticket ID. History filters by actor and cursor, without a case selector (`routes/impersonation.ts:484–526`). Consent requests exist in `routes/workforce-support.ts:198–310`. The declared API038, API039 and API080 paths in `packages/admin-contracts/src/staff-route-manifest.ts:69–70,111` are absent from `apps/platform-admin/src/lib/platform-api/staff-gateway.ts:4–11`. A consent request is not a live view session.
+
+Propose identity-svc bindings under `/api/staff/v1/support`. All operations must preserve the identity owner's current durable checks. A projection may summarize session status only. Do not create a new way to read subject data.
+
+| Method and suffix | Inputs → response | Authority and operation |
+|---|---|---|
+| POST `/cases/:caseId/view-sessions` | CasePath, StartView → MutationOutcome | API038, `viewAs.create`, high-risk `impersonation.start`, `ImpersonationStart` and `user:impersonate`. Bind consent, purpose and actor, never return a bearer in a receipt. |
+| GET `/view-sessions/:sessionId/projection` | SessionPath → ViewProjection | API080 status only under `viewAs.view`, live session and matching case. Audit `support.view.status.read`. |
+| DELETE `/view-sessions/:sessionId` | SessionPath, no body → MutationOutcome | API039, `viewAs.delete` for the actor's own session. No extra elevation for stop. Keep the existing bearer stop path available even after authority narrows. |
+| GET `/cases/:caseId/view-receipts` | CasePath, ReceiptPage query → CaseReceipts | `supportCases.view` and `viewAs.view`. Audit `support.case.view_receipts.read` before disclosure. |
+
+```ts
+const CasePath = z.object({caseId:Uid}).strict()
+const SessionPath = z.object({sessionId:Uid}).strict()
+const StartView = z.object({consentRequestId:Uid, reason:Justification}).strict()
+const ViewProjection = envelope(z.object({
+  caseRef:Uid, expiresAt:instant, mode:z.literal("read_only"),
+  state:z.enum(["active","ended","expired","revoked"])
+}).strict())
+const ReceiptPage = z.object({
+  limit:z.coerce.number().int().min(1).max(25).default(10),
+  cursor:z.string().min(1).max(512).optional()
+}).strict()
+const CaseReceipts = envelope(z.object({
+  items:z.array(OperationEvidence).max(25),
+  nextCursor:z.string().min(1).max(512).nullable()
+}).strict())
+```
+
+- Support only with verified `SupportRead`, `ImpersonationStart`, active non-emergency support assignment and exact case mandate. Recheck on every call. Super and Security permissions alone do not satisfy the workforce gate. Customer Care receives no traces of this flow, including labels and receipts. All other roles denied. Do not transfer any support bearer to a new URL. API080 stays unconfigured unless its owner can verify both session and case without expanding `packages/security/src/support-read.ts:6–40`. Do not change duration or cookie rules. Keep remote termination separate under `impersonation.remote_end` and `user:impersonate`.
+- Resolve the subject only from the verified case. No client-supplied learner ID, account data, consent contents or reason text in returned evidence. Use `packages/db/src/schema/support.ts:11–34`, `impersonation.ts:15–41,56–86` and `operation-receipts.ts:23–28`. Add a forward-only relation between verified ticket, session and receipt, unique per operation, indexed on tenant, ticket, event time and operation ID. Never reconstruct history from free-text reasons. Page using a signed case-bound cursor, newest first. Test closed and reassigned cases, same-tenant wrong subject, revoked guardian consent, persistent band through navigation, replayed starts, immediate stop, remote-end proof and Care denial. Without this item withhold control-plane start and case receipts where checks cannot be proven.
+
+## B10h · Privacy case verification and execution evidence | P0 · L · Conditional
+
+**J12, Privacy requests and Privacy jobs.** Legacy intake, verification, approval and fulfillment already exist at `services/data-governance-svc/src/routes/dsar/index.ts:138–178,315–335,350–369,392–424`. Legacy fulfillment explicitly checks fresh erasure proof in that branch. Do not infer equivalent export authorization. The platform allowlist at `apps/platform-admin/src/lib/platform-api/bff-allowlist.ts:211–231` exposes GET for the DSAR pair. Separately, the scoped execution owner requires `data:erase` for job writes (`services/data-governance-svc/src/routes/privacy-execution.ts:36–55`). A scoped job cannot certify a complete DSAR. Both existing contracts stay unchanged.
+
+The workforce queue exists at `services/data-governance-svc/src/routes/workforce-privacy.ts:17–85`. API070–072, API078 and API079 are declared in `packages/admin-contracts/src/staff-route-manifest.ts:101–103,109–110` without bindings in `apps/platform-admin/src/lib/platform-api/staff-gateway.ts:4–11`. Propose data-governance-svc owner bindings under `/api/staff/v1/privacy/cases`. All case-specific paths take `CasePath`. The owner resolves tenant, case, subject and scope from the mandate. No direct subject selector.
+
+| Method and suffix | Input → response | Additional authority, operation and proof |
+|---|---|---|
+| POST collection | Intake → MutationOutcome | `privacyCases.create`, `privacy.intake`. Reference an authenticated, verified intake channel. No execution authority. |
+| PATCH `/:caseId` | Verification → MutationOutcome | `privacyCases.edit`, `privacy.verify`. Validate the evidence at the owner. A checkbox cannot assert identity. |
+| POST `/:caseId/preview` | Empty JSON object → PrivacyPreview | Read only, `privacyCases.view`, audit `privacy.preview.read`. No mutation headers. |
+| POST `/:caseId/execute` | Execute → MutationOutcome | `privacyCases.approve`, separate approved action and fresh proof. Use `dsar.erase` with `data:erase` or `compliance.export` with `data:export` for the actual operation. |
+| GET `/:caseId/receipt` | No body → PrivacyEvidence | `privacyCases.view`, audit `privacy.receipt.read`. Only verified scope and evidence. |
+
+```ts
+const PreviewInput = z.object({}).strict()
+const Intake = z.object({intakeRef:Uid, purpose:Justification}).strict()
+const Verification = z.object({evidenceRef:Uid, reason:Justification}).strict()
+const PrivacyPreview = envelope(z.object({
+  digest:Revision, action:z.enum(["erase","export"]), hold:z.boolean(),
+  scope:z.enum(["scoped","full"]), verified:z.boolean()
+}).strict())
+const Execute = z.object({
+  action:z.enum(["erase","export"]), approvalId:Uid, digest:Revision, reason:Justification
+}).strict()
+const PrivacyEvidence = envelope(z.object({
+  scope:z.enum(["scoped","full"]), state:z.enum(["pending","blocked","partial","complete"]),
+  receipt:OperationEvidence, evidenceRef:Revision.nullable()
+}).strict())
+```
+
+- Require `ComplianceRead` and Compliance visibility for the legacy ceiling of Super, Security and Finance. Restrict all writes to effective `ComplianceManage` and Super or Security at the family layer. The legacy DSAR processor narrows this further to Super through this app (`services/data-governance-svc/src/routes/context.ts:29–30,55–63`). For any step that relies on the legacy owner, keep that restriction. A separate live privacy mandate is mandatory on the workforce path. No automatic admission. The migration comparator has no mapping to privacy and no Security mapping. In particular, sys alone cannot create or verify. **Recommend deferral where the authority intersection is empty.** Never remove a mandate to complete the journey.
+- Require independent, non-self approval through API022 only when it verifies the exact action. For proposed high-risk `privacy.verify` and `privacy.approve`, require primary `ComplianceManage` and retain `data:erase` for the existing workforce privacy decision (`services/identity-svc/src/routes/workforce.ts:21–24,206–222`). An export also requires its own fresh `data:export` proof at execution. Withhold execution unless both gates can be met. Keep `privacy.intake` a reasoned intake without additional elevation. Do not reuse a verification or approval proof for execution. No downgrade of the separate scoped jobs policy.
+- Preserve owner audit by operation, signed approval digest and coverage of holds and all required sources. No learner data, proof documents, download credentials or case notes in the control-plane response. Use `packages/db/src/schema/data-governance.ts:76–138,218–309` for requests, events, artifacts, erasure fences and holds. Add only a forward-only evidence binding keyed by tenant, case, operation and digest if the existing receipt store cannot provide that link. Index by case and operation. Require legal-hold enforcement and complete owner attestations before marking full completion. Test changed identity evidence, attempts to self-approve, swapped subjects, wrong operation scopes, partial owner failures, erased subjects, hold races and suppression of download secrets. Without this item retain only existing owner-authorized reads and independently valid scoped operations.
+
+## B3 · Operator preferences and saved views | P1 · M private · To build
 
 **J16, grids, palette and operator menu.** The proposed owner is `admin-svc`.
 
@@ -257,9 +437,9 @@ Paths below follow `/api/staff/v1/me`. List and delete requests have no body. Wr
 | GET `/workspace` | WorkspaceQuery → Workspace | Own preferences, pins and recent references with fresh destination checks |
 | POST `/workspace` | Edit → Change | `workspace.preferences.set`, `workspace.pin.set`, `workspace.recent.record` or `workspace.recent.clear`, strictly self-only |
 
-**Permissions and targeting.** Require `Permission.PlatformRead` plus the effective destination permission on reads. All nine families are potential self-readers. The workforce catalog `packages/security/src/staff-policy-catalog.ts:121–124` permits only personal scope, and audit may only read. Super, DevOps, Finance, Sales, Marketing, Support and Care may request self writes only with a verified assignment and an explicit applicable write grant. Engineering remains read-only. Security needs an approved mapping. Propose new `workspace:self:write` for preferences, pins and history only, because `PlatformRead` cannot authorize a write and customer self-service grants are unrelated. No automatic assignment. Server-recheck access to each surface and referenced object, tenant, environment and scope on every read, write and replay.
+**Permissions and targeting.** Require `Permission.PlatformRead` plus the effective destination permission on reads. All nine families are potential self-readers. The workforce catalog `packages/security/src/staff-policy-catalog.ts:121–124` permits only personal scope, and audit may only read. Super, DevOps, Finance, Sales, Marketing, Support and Care may request self writes only with a verified assignment and an explicit applicable write grant. Engineering remains read-only. Security needs an approved mapping. Propose a separate, initially unassigned `workspace:self:write` for preferences, pins and history only, because `PlatformRead` cannot authorize a write and customer self-service grants are unrelated. No automatic assignment. Keep those writes absent unless the owner independently authorizes a named grant. Continue to use `savedViews.create/edit/delete` for personal view mutations. No read permission authorizes a write. Server-recheck access to each surface and referenced object, tenant, environment and scope on every read, write and replay.
 
-**Defer team sharing by default.** Scope `I` binds owner to staff ID (`packages/security/src/staff-policy.ts:159–169`). A future team schema must be separate from the private input below. A separate approved team capability and membership source would be needed. Proposed `workspace:team:publish` and `workspace:team:read` grant only template distribution and retrieval inside verified membership. No family inherits either permission. Publishing or withdrawing a template via the saved-view routes would require `workspace.team.publish` or `workspace.team.withdraw`, proposed high-risk scope `workspace:share`, reason, confirmation, step-up, receipt and additive entries in `HIGH_RISK_OPERATIONS` (`packages/security/src/platform.ts:75–214`). Reject team bodies until separately approved. Exclude IDs, search text, user labels containing personal data and sensitive filters from templates. Recipients repeat all destination checks. Private operations require no additional step-up.
+**Team sharing stays outside this design.** Scope `I` binds the owner to the individual staff ID (`packages/security/src/staff-policy.ts:159–169`). A team membership source and an independently approved distribution policy are missing. Reject team visibility, team filters and team mutation bodies. Private changes require no additional step-up. Personal views inherit no access to records.
 
 Proposed Zod in `packages/admin-contracts/src/operator-workspace.ts`. Reuse only the search reference and cursor validators.
 
@@ -306,11 +486,57 @@ const Change = z.object({id:Ref, revision:z.number().int().positive(), receipt:z
 
 **Acceptance and dependencies.** Test nine families, empty grants, read-only markup, scope changes, cross-owner access, conflicting revisions, duplicate submissions, expiring recents, malicious labels, unsupported filter combinations, blocked team access and revoked targets. Validate Zod against BFF and owner responses, round-trip URL views without credentials or personal data, exercise all eight states independently and prove an unreadable list returns null. Private storage depends on the B1 authority decision and forward migration. Pins and recents additionally depend on owner-verified record links. Team distribution waits for explicit policy approval.
 
+## B10b · Adaptive policy status | P1 · M · To build
+
+**J11, Intelligence → Policy and B7.** `apps/platform-admin/src/app/platform/intel/page.tsx:51–52` and `intel/policy/page.tsx:10–31` under the same platform directory substitute an explicit missing read. The guardrails are specifications. A row in `packages/db/src/schema/adaptive.ts:496–526` identifies a historical decision outcome and policy version. It cannot establish which policy is active.
+
+Propose admin-svc GET `/api/admin-svc/platform/intel/policy` with no query or body. Request the current environment's two signed deployment summaries from the policy owners through an approved service projection. Do not query learner history or infer active status from the latest event. The model-serving and learning owners must attest surface, mode, revision and observation time before activation. No proxy to an unregistered service. B7 depends only on this row for Policy.
+
+```ts
+const PolicyQuery = z.object({}).strict()
+const PolicyStatus = envelope(z.object({
+  revision: z.string().regex(/^[A-Za-z0-9._-]{1,96}$/),
+  mode: z.enum(["serving","shadow","disabled"]),
+  verifiedAt: instant,
+  decision: z.enum(["clear","hold","blocked"])
+}).strict())
+const PolicyResponse = z.object({planner: PolicyStatus, ranker: PolicyStatus}).strict()
+```
+
+Require the Intelligence Policy console plus `platform:read` and `ai:read` for Super, Engineering, DevOps or Security, narrowed by the owner. No tenant selector or learner information. Two fixed results, no pagination, 20 reads/minute/operator, target p95 400 ms, deadline 1 s. Prefer live owner projections without migration or index. Require matching deployment and environment attestations before showing either metric. Audit `platform.intel.policy.read`. No write, step-up or receipt. Test shadow versus serving, wrong revision, missing signature, one unconfigured surface with null data, and the common role and contract suite. If omitted, retain only the labelled guardrail specification and remove the live claim.
+
+## B10i · Evaluation registry | P1 · M · To build
+
+**J11, Intelligence → Evals.** The adapter expects suite versions, holdouts, benchmarks and contamination checks in `apps/platform-admin/src/app/platform/intel/evals/registry-read.ts:5–17,46–55,118–134`. The routers included by `services/model-serving-svc/src/model_serving_svc/main.py:69–88` do not expose this evaluation registry. The existing candidate evaluation read serves a different question. Benchmark admission has no verified owner projection here. Omit that subsection until one exists.
+
+Propose admin-svc GET `/api/admin-svc/platform/intel/evaluation-registry?section=suites&limit=25&cursor=…`, no body. Require the Evals console, `platform:read`, `ai:read` and the existing model-program read decision. Super, Security, DevOps and Engineering are the ceiling. No tenant arguments. The model-serving owner supplies a redacted, versioned projection. No assessment items, fingerprints, benchmark contents, reviewer or learner IDs. No approval or qualification control derives from this read.
+
+```ts
+const EvaluationSection = z.enum(["suites","holdouts","checks"])
+const EvaluationQuery = z.object({
+  section:EvaluationSection, cursor:z.string().min(1).max(512).optional(),
+  limit:z.coerce.number().int().min(1).max(50).default(25)
+}).strict()
+const EvalCode = z.string().regex(/^[A-Za-z0-9_.-]{1,96}$/)
+const EvaluationResponse = z.object({
+  section:EvaluationSection,
+  result:envelope(z.object({
+    items:z.array(z.object({
+      ref:EvalCode, version:EvalCode.nullable(), state:EvalCode,
+      signed:z.boolean().nullable(), checkedAt:instant.nullable()
+    }).strict()).max(50),
+    nextCursor:z.string().min(1).max(512).nullable()
+  }).strict())
+}).strict()
+```
+
+Use the owner's `evaluation_suites`, `holdout_authorship` aggregated by set, and `contamination_checks` projections in `packages/db/src/schema/model-program.ts:592–621,681–724,733–760`. Reuse their suite, coverage and subject indexes. No migration proposed. Page by stable owner key under a signed section and grant-bound snapshot. Return only allowlisted codes. Target p95 400 ms, deadline 1.2 s, 20 reads/minute/operator. Audit `platform.intel.evaluation_registry.read`. No write, step-up or receipt. Test section substitution, cursor replay, hidden holdout details, unsigned versus unknown, malformed rows, source failure and the common suite.
+
 ## B7 · Intelligence pipeline summary | P1 · L · To build
 
 **Evidence.** `apps/platform-admin/src/app/platform/intel/page.tsx:37–69,170–221` combines ten reads and computes several card counts while rendering. The runs feed caps at 200 rows and the review queue at 100 (`services/identity-svc/src/routes/platform-curriculum-sync.ts:521–542,1192–1200`). Campaign and candidate reads request 100 and deployments 200 (`apps/platform-admin/src/lib/platform-api/operator-status.ts:38–45`). Those page lengths cannot serve as totals. Policy currently calls `notServed` (`app/platform/intel/policy/page.tsx:10–24` under the same app's `src`). The ten-stage summary is missing.
 
-**Read.** `admin-svc` owns `GET /api/admin-svc/platform/intel/pipeline` for the Intelligence header and J11. No query, body, tenant selector or pagination. Depend on independently authorised, complete aggregates from identity and model-serving. A bounded page without a trustworthy total leaves the count unknown. Use the approved read channel for each owner or withhold the affected stage. Never elevate a user through service credentials.
+**Read.** `admin-svc` owns `GET /api/admin-svc/platform/intel/pipeline` for the Intelligence header and J11. No query, body, tenant selector or pagination. Depend on independently authorised, complete aggregates from identity and model-serving. B10b is the only proposed owner projection for Policy. B10i covers suite evidence separately from candidate outcomes. A bounded page without a trustworthy total leaves the count unknown. Use the approved read channel for each owner or withhold the affected stage. Never elevate a user through service credentials.
 
 ```ts
 const PipelineQuery = z.object({}).strict()
@@ -319,7 +545,7 @@ const PipelineStage = z.enum(["sources", "sync", "review", "licenses",
 const StageValue = z.object({
   count: z.number().int().nonnegative(),
   worst: z.enum(["critical", "high", "medium", "info", "clear"]).nullable()
-}).strict()
+}).strict().refine(v => (v.count === 0) === (v.worst === null))
 const PipelineResponse = z.object({
   stages: z.array(z.object({
     stage: PipelineStage, result: envelope(StageValue)
@@ -355,6 +581,7 @@ const PipelineResponse = z.object({
 ```ts
 const BadgeQuery = z.object({}).strict()
 const BadgeCount = envelope(z.object({ count: z.number().int().nonnegative() }).strict())
+  .refine(v => v.state !== "empty" || v.data?.count === 0)
 const BadgeResponse = z.object({
   notificationsUnread: BadgeCount.optional(),
   jobsFailed: BadgeCount.optional(),
@@ -372,7 +599,7 @@ const BadgeResponse = z.object({
 | Super Admin, Security, DevOps, Engineering | Audit notices require the Audit console and `audit:read`. Apply record restrictions before counting. |
 
 - Match `apps/platform-admin/src/lib/rbac/roles.ts:74–185,343–401` and `packages/security/src/permissions.ts:25–41,78,246–368`. No new permission. Omit inaccessible keys. A failed eligible counter carries null data and its reason. If an eligible notification source or personal read state fails, do not issue a partial unread number. Never aggregate overlapping counts into a workspace total.
-- Use local projections over `packages/db/src/schema/admin.ts:20–21,120–132`, `jobs.ts:20–30,142`, `support.ts:11–35` and `security.ts:62–86` in that schema directory. Existing operator, status and tenant indexes plus the job-name key suffice for the draft. No migration proposed. Test query plans before rollout. No subjects, emails, learner data, raw events or IDs returned.
+- Use local projections over `packages/db/src/schema/admin.ts:20–21,120–132`, `jobs.ts:20–30,142`, `support.ts:11–35` and `security.ts:62–86` in that schema directory. Existing operator, status and tenant indexes plus the job-name key suffice for this design. No migration proposed. Test query plans before rollout. No subjects, emails, learner data, raw events or IDs returned.
 - No writes, step-up or receipt. Record `platform.workspace_badges.read` with actor, request ID, eligible source keys and outcome only. Do not feed this operational event back into the bell. Proposed p95 200 ms, 500 ms total deadline, 12 reads per operator per minute. No shared cache. Reuse a single request-local result and avoid a request per console.
 - Test all nine roles and reduced grants, disjoint tenant scopes, suppression of forbidden keys, read and dismissal boundaries, exact filtered totals, one failed source, strict response parsing, no cross-operator reuse and one shell request for all three consumers.
 
@@ -380,7 +607,7 @@ const BadgeResponse = z.object({
 
 **Exists, needs change.** The premise that no objective data exists is too broad. `services/alerts-proxy-svc/src/routes.ts:55–61,179–223` exposes definitions and error budgets. The latter accepts service, tenant or SLO ID, with no requested period. Its observation lookup uses a service and tenant key, so it cannot distinguish two indicators for the same pair. Missing observations become zero events and the current math treats zero events as an observed ratio of 1 (`services/alerts-proxy-svc/src/slo/repository.ts:229–244`, `slo/slo-math.ts:52–65`). Example objectives are development seeds only (`slo/repository.ts:343–376`). No production coverage was verified.
 
-Keep the target panel off Overview and System health. Label the available metric **Health checks passing**. The five entries are timings and outcomes of database reads for tenants, users, learners, lesson runs and AI usage (`services/admin-svc/src/routes/platform.ts:526–560,639–670`). They cannot establish service uptime. The registry at `apps/platform-admin/src/lib/platform-api/service-registry.ts:7–41` excludes alerts-proxy. Do not call it from the control plane.
+Keep the target panel off Overview and System health. Label the available metric **Database checks passing**. The five entries are timings and outcomes of database reads for tenants, users, learners, lesson runs and AI usage (`services/admin-svc/src/routes/platform.ts:526–560,639–670`). They cannot establish service uptime. The registry at `apps/platform-admin/src/lib/platform-api/service-registry.ts:7–41` excludes alerts-proxy. Do not call it from the control plane.
 
 **Only if approved later.** Proposed `admin-svc` read through the existing `admin` registry key, `GET /api/admin-svc/platform/service-levels?period=7d&limit=20&cursor=…`, no body. The alerts-proxy owner must first provide an approved period projection with independent indicators. Hold the read if that dependency cannot be met inside the approved boundary. No registry change is assumed.
 
@@ -413,6 +640,24 @@ const ServiceResponse = envelope(z.object({
 - Report latency as the fraction meeting the stated milliseconds threshold. Keep negative remaining budgets. Zero observations yield `empty` with null measurement and budget. Missing definitions yield `not_configured`. Suppress comparisons across changed targets without comparable history. Page by service using a signed period-bound cursor. Proposed p95 500 ms, deadline 1.5 s, 30 requests per operator per minute.
 - Test all nine roles, narrowed grants, tenant rejection, period edges, target changes, missing samples, negative budgets, pagination, and one failed indicator with null data and its sibling intact. Validate requests and responses against the proposed schemas.
 
+## B10c · Plan and retention health | P2 · L · Recommend deferral
+
+**Adaptive health.** `apps/platform-admin/src/lib/adaptive-intel/readers.ts:45–89` has no exported source for either panel. The plan and retention tables exist in `apps/web/src/server/db/schema/adaptive_plan.ts:27–43,96–114,129–193`, outside the control plane. No import, connection to the web database, cross-app call or new registry entry is proposed. This depends on a separately authorized producer that supplies privacy-reviewed aggregate snapshots. Without that producer, omit live counts.
+
+Propose admin-svc GET `/api/admin-svc/platform/intel/adaptive-health?period=7d`, no body. Require the Intelligence overview, `platform:read` and `ai:read` with an independently authorized fleet scope for Super, DevOps, Engineering or Security. Exclude the other five roles. Reject tenant, subject and free-form window arguments. Count distinct plans created and distinct retention checks scheduled in the same completed UTC window. Show counts separately. Neither count measures completion.
+
+```ts
+const AdaptiveHealthQuery = z.object({period:z.enum(["24h","7d","30d","90d"])}).strict()
+const AdaptiveWindow = envelope(z.object({
+  from:instant, to:instant, count:z.number().int().nonnegative()
+}).strict().refine(v => Date.parse(v.from) < Date.parse(v.to)))
+const AdaptiveHealthResponse = z.object({
+  plansCreated: AdaptiveWindow, retentionChecksScheduled: AdaptiveWindow
+}).strict()
+```
+
+The producer must suppress small groups and prevent reconstruction by differencing windows. Do not release any number until Privacy approves that rule. Never transmit IDs, raw events, progress or plan contents. The proposed `packages/db` migration adds an aggregate-only `platform_adaptive_windows` table with a unique key on environment, series, period and window end. No raw event staging. Disable the consumer and stop ingestion to roll back. Two fixed results without pagination. Target p95 250 ms, timeout 800 ms, 12 reads/minute/operator. Audit `platform.intel.adaptive_health.read`. No operator write, step-up or receipt. Test suppressed groups, missing producer, duplicate snapshots, UTC boundaries, period mismatch, independent source failure with null data, and the common suite.
+
 ## B5 · Existing reads · No new backend item recommended
 
 The three requested operator reads already exist. Keep the separate workforce BFF path from `apps/platform-admin/src/lib/platform-api/staff-gateway.ts:4–11,83–110`. Never substitute a platform bearer or a customer-directory lookup. J14 needs server-side wiring and independent mandate checks. The Access console ceiling is Super with `Permission.UserRead` in `apps/platform-admin/src/lib/rbac/roles.ts:89,411`. That family alone does not supply the following workforce mandates.
@@ -424,3 +669,15 @@ The three requested operator reads already exist. Keep the separate workforce BF
 | `/api/staff/v1/audit/events?actorId=:staffId&cursor=&limit=` | audit-svc, `services/audit-svc/src/routes/staff-audit.ts:18–26,42–66,94–105,119–133` | `auditEvents.view` plus a live scope and period mandate. Default 50, maximum 100. Label as actions visible under that mandate. |
 
 The admin audit log separately supports `actorId` under `AuditRead` in `services/admin-svc/src/routes/audit.ts:128–180`. Keep its source distinct. Verify cross-operator refusal, revocation while open, masked fields, the 100-assignment boundary, missing mandate and failure with null data. No additional grant, role, session policy, migration or endpoint is justified by these reads.
+
+## Excluded or retained capabilities
+
+| Surface | Boundary in the approved direction |
+|---|---|
+| Intelligence deployment, promotion, rollback and kill switch | Keep human governance decisions separate from service-only deployment controls. `apps/platform-admin/src/lib/platform-api/model-program-operations.ts:10–29,94–115` denies those paths. J11 ends at an approved handoff and observed owner readback. No operator credential expansion. |
+| Capability, dataset release, source card and manifest reads | Existing owners are mounted at `services/model-serving-svc/src/model_serving_svc/main.py:69–88`. Check prefix consistency with `apps/platform-admin/src/lib/platform-api/server.ts:131–151`, `intel.ts:523,590` and `app/platform/intel/datasets/release-families-read.ts:15` under that app's src. Fix adapters against the mounted path in P3. Never count a 404 as an empty dataset. |
+| Hosted fallback, gateway and recent lesson detail | Omit the unserved fallback percentage, raw gateway probe and recent-serves panel. `apps/platform-admin/src/lib/serve-mode/server.ts:28–55,99–116` identifies the unregistered AI host and missing platform-scoped lesson read. Use permitted aggregate sources only. |
+| Tenant and learner gaps | No tenant flag override, estimated tenant health, unsupported region, identified bulk roster, learner-specific privacy history or identified evidence. B2 and B4 identify the proof needed. Do not substitute a parent or reporting contact as the learner. |
+| Unverified writes and receipts | `services/admin-svc/src/routes/platform.ts:2089–2152` returns status fields on tenant changes. A success boolean alone cannot prove an audit or delivery outcome. Withhold record actions without canonical receipt evidence. Use existing governed flows only after confirming the complete chain. |
+| Workforce and role boundaries | Retain the separate workforce shell. API033, API040 and API044 remain declarations without gateway owners in `apps/platform-admin/src/lib/platform-api/staff-gateway.ts:4–11`. No changes to these workflows or new specialist roles. No Finance or Sales pilot grant. No team-sharing migration or attention mutations. |
+| Release authority | No backend item has approval yet. A later negative decision removes the feature and corresponding controls. Reuse of a read does not authorize a new write. Repeat all proposed permission checks at the owner and guard direct requests, deep links, palette actions and serialized output. |
