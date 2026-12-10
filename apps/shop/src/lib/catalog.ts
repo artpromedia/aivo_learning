@@ -6,7 +6,7 @@ export const palettes = [
   { id: 'lilac-rose', name: 'Lilac & Rose', hex: '#a792c7', accent: '#deb0bf' },
 ];
 export type Category = 'All' | 'Comfort & Walking' | 'Backpacks' | 'Art & Writing';
-export type Product = { id: string; slug: string; name: string; category: Category; price: number; subtitle: string; description: string; image: string; gallery?: string; triple?: boolean; colourImages?:Record<string,string[]>; tag?: string; sizes: string[]; features: string[] };
+export type Product = { id: string; slug: string; name: string; category: Category; price: number; subtitle: string; description: string; image: string; collectionImage?: string; gallery?: string; triple?: boolean; colourImages?:Record<string,string[]>; tag?: string; sizes: string[]; features: string[] };
 const image = (name: string) => `/images/${name}.webp`;
 const definitions: Product[] = [
  {id:'vest',slug:'comfort-vest',name:'Comfort Vest',category:'Comfort & Walking',price:7900,subtitle:'Comfort for everyday moments.',description:'A wearable addition to your child’s daily routine. Explore the Aivo colourways and choose the fit that works for your family.',image:image('AIVO_Comfort_Vest_Three_Colourways'),triple:true,sizes:['S','M','L'],features:['Navy & Sage, Ocean & Teal, or Lilac & Rose','Choose a fit using the final production size chart','Follow the supplied wear and care instructions']},
@@ -25,7 +25,7 @@ const definitions: Product[] = [
  {id:'writing',slug:'writing-essentials',name:'Writing Essentials',category:'Art & Writing',price:2400,subtitle:'Ready for a new page.',description:'Explore Aivo’s pencil, pen, eraser, and case collection for everyday writing and sketching.',image:image('AIVO_Writing_Essentials'),sizes:['Standard'],features:['Writing and sketching collection','Coordinated Aivo designs','Check final pack contents and age guidance']},
 ];
 const media:Record<string,Record<string,{src:string}[]>>=productMedia;
-export const products:Product[]=definitions.map(p=>({...p,image:media[p.id]['navy-sage'][0].src,gallery:undefined,triple:false,colourImages:Object.fromEntries(palettes.map(c=>[c.id,media[p.id][c.id].map(v=>v.src)]))}));
+export const products:Product[]=definitions.map(p=>({...p,collectionImage:p.image,image:media[p.id]['navy-sage'][0].src,gallery:undefined,triple:false,colourImages:Object.fromEntries(palettes.map(c=>[c.id,media[p.id][c.id].map(v=>v.src)]))}));
 export const categories: Category[] = ['All','Comfort & Walking','Backpacks','Art & Writing'];
 export const money = (cents: number) => new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits: cents%100 ? 2 : 0}).format(cents/100);
 export const getProduct = (slug: string) => products.find(p => p.slug === slug);

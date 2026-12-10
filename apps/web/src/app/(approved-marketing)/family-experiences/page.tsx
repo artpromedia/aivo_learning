@@ -1,16 +1,18 @@
+import ParentAccounts from "@/components/gate3/ParentAccounts";
+import Shell from "@/components/gate3/Shell";
+import Pilot from "@/components/gate3/Pilot";
+import { getLocale } from "next-intl/server";
 import * as React from "react";
 import type { Metadata } from "next";
 import { localizedAlternates, marketingOpenGraph } from "@/lib/seo";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
-import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedMarketingPage";
-import { approvedFamilyRoutes } from "@/components/marketing/approved-family/routes";
 
 const PATH = "/family-experiences";
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Family experiences — Aivo Learning";
   const description =
-    "Illustrative pilot records and accounts from participating parents about how Aivo supports learners at home.";
+    "Explore the 12-week pilot with 47 learners, group averages and six modeled examples.";
   return {
     title: { absolute: title },
     description,
@@ -19,11 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function FamilyExperiencesPage() {
+export default async function FamilyExperiencesPage() {
   return (
     <>
       <MarketingPageView route={PATH} />
-      <ApprovedFamilySite page="family-stories" routes={approvedFamilyRoutes()} />
+      <Shell><Pilot locale={await getLocale()} /><ParentAccounts /></Shell>
     </>
   );
 }

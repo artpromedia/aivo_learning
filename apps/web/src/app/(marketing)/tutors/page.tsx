@@ -1,7 +1,8 @@
+import Platform from "@/components/gate3/Platform";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { Sparkles, Check, ChevronDown, ChevronRight, BrainCircuit, Gauge, HeartHandshake, LineChart } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TutorCard } from "@/components/marketing/TutorCard";
@@ -67,6 +68,8 @@ export default async function TutorsPage() {
     faqSchema(faq.items),
   ];
 
+  const locale = await getLocale();
+  if (locale === "en") return <><JsonLd graph={graph} /><Platform path="/tutors" locale={locale} /></>;
   return (
     <>
       <JsonLd graph={graph} />

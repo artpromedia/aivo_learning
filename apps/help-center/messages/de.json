@@ -1,5 +1,27 @@
 {
   "help": {
+    "discover": {
+      "hero": "Wie können wir <em>helfen?</em>",
+      "intro": "Suche nach einer Antwort oder wähle ein Thema. Bitte als Schüler eine erwachsene Vertrauensperson um Hilfe.",
+      "example": "Abrechnung oder Anmeldung",
+      "hint": "Nur Suchbegriffe verwenden. Keine Namen oder Kontodaten eingeben.",
+      "reset": "Filter löschen",
+      "total": "Artikel · {count}",
+      "parent": "Elternteil oder Vormund",
+      "learner": "Kind mit Begleitung",
+      "teacher": "Lehrkraft",
+      "therapist": "Therapeut",
+      "caregiver": "Betreuungsperson",
+      "school_admin": "Schulleitung",
+      "district_admin": "Schulbezirksleitung",
+      "sped_lead": "Leitung Sonderpädagogik",
+      "privacy": "Datenschutz",
+      "safety": "Sicherheit der Lernenden",
+      "security": "Kontosicherheit",
+      "adult": "Bitte eine erwachsene Vertrauensperson um Hilfe. Keine Namen, Fotos oder Schülerakten teilen.",
+      "privacyHelp": "Wenn du fremde Daten siehst, schließe die Ansicht. Frage unser Datenschutzteam per E-Mail ohne Anhang, wie du Details sicher mitteilen kannst.",
+      "safetyHelp": "Bei unmittelbarer Gefahr den örtlichen Notruf wählen. Die Aktivität unterbrechen und eine erwachsene Vertrauensperson informieren. In der Schule die dortigen Sicherheitsregeln beachten."
+    },
     "meta": {
       "title": "Aivo Hilfecenter",
       "homeTitle": "Aivo Hilfecenter — Wie können wir helfen?",

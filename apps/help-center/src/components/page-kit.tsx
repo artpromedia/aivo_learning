@@ -33,7 +33,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="border-b border-default bg-surface">
+    <header className="guide-heading border-b border-default bg-surface">
       <Container className="py-6 sm:py-8">
         {crumbs ? <Breadcrumbs items={crumbs} /> : null}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

@@ -175,6 +175,38 @@ export async function gtmMetadata(ns: string, path: string): Promise<Metadata> {
   };
 }
 
+/**
+ * The page's structured data on its own, for a route whose layout is not
+ * `GtmSubPage` or `InnerPage` but which keeps the same catalog namespace: the
+ * organization, website and application entities, the WebPage node and its
+ * breadcrumb. No FAQ node: FAQ markup must mirror questions the page shows, and
+ * only the page that renders them can vouch for that.
+ */
+export async function GtmStructuredData({ ns, path }: { ns: string; path: string }) {
+  const t = await getTranslations(`marketing.gtm.${ns}`);
+  const tc = await getTranslations("marketing.common");
+  return (
+    <JsonLd
+      graph={[
+        organizationSchema(),
+        websiteSchema(),
+        softwareApplicationSchema(),
+        {
+          "@type": "WebPage",
+          "@id": `${SITE_URL}${path}#webpage`,
+          url: `${SITE_URL}${path}`,
+          name: t("meta.title"),
+          description: t("meta.description"),
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          about: { "@id": `${SITE_URL}/#organization` },
+          primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
+        },
+        breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path }]),
+      ]}
+    />
+  );
+}
+
 export async function GtmSubPage({
   ns,
   path,

@@ -7,8 +7,15 @@ import { MAIN_SITE_URL, SIGNIN_URL } from "@/lib/site";
 
 export async function Header() {
   const t = await getTranslations("help.nav");
+  const d = await getTranslations("help.discover");
   const localNav = [
     { label: t("home"), href: "/" },
+    { label: t("contact"), href: "/contact" },
+    { label: t("status"), href: "/status" },
+    { label: d("privacy"), href: "/privacy" },
+    { label: d("safety"), href: "/safety" },
+  ];
+  const topics = [
     { label: t("aiTutors"), href: "/ai-tutors" },
     { label: t("families"), href: "/families-care-teams" },
     { label: t("educators"), href: "/teachers" },
@@ -36,11 +43,11 @@ export async function Header() {
         <div className="ms-auto flex shrink-0 items-center gap-1 min-[834px]:gap-3 lg:ms-4">
           <a href={SIGNIN_URL} className="hidden min-h-11 items-center text-sm font-semibold text-ink-2 min-[834px]:inline-flex">{t("logIn")}</a>
           <a href={signupHref} className="inline-flex min-h-11 items-center rounded-pill bg-action px-3 text-sm font-semibold text-action-fg hover:bg-action-hover min-[834px]:px-4">{t("startFree")}</a>
-          <MobileNav items={[...marketingNav, ...localNav]} signInLabel={t("logIn")} signInHref={SIGNIN_URL} contactLabel={t("contact")} startFreeLabel={t("startFree")} startFreeHref={signupHref} />
+          <MobileNav items={[...marketingNav, ...localNav.filter((item) => item.href !== "/contact"), ...topics]} signInLabel={t("logIn")} signInHref={SIGNIN_URL} contactLabel={t("contact")} startFreeLabel={t("startFree")} startFreeHref={signupHref} />
         </div>
       </div>
       <HeaderTools label={t("helpCenter")}>
-          <nav aria-label={t("mobileNavAria")} className="hidden items-center gap-4 xl:flex">
+          <nav aria-label={t("mobileNavAria")} className="hidden items-center gap-4 min-[1101px]:flex">
             {localNav.map(item => <Link key={item.href} href={item.href} className="text-sm text-muted hover:text-action">{item.label}</Link>)}
           </nav>
       </HeaderTools>

@@ -59,7 +59,8 @@ function Breadcrumb({ home, label }: { home: string; label: string }) {
   );
 }
 
-async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; reason: string }) {
+async function UnavailableDocument({ pageKey, reason, embedded }: { pageKey: LegalKey; reason: string; embedded: boolean }) {
+  const Title = embedded ? "h2" : "h1";
   const t = await getTranslations("legalX.unavailable");
   const tc = await getTranslations("marketing.common");
   return (
@@ -68,7 +69,7 @@ async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; rea
         <div className="mx-auto max-w-[1080px] px-6 py-10 lg:py-14">
           <Breadcrumb home={tc("home")} label={t("title")} />
           <p className="font-body text-sm font-bold text-action">{EYEBROW[pageKey]}</p>
-          <h1 className="mt-3 font-heading text-3xl font-bold leading-[1.07] tracking-[-0.052em] text-ink sm:text-5xl">{t("title")}</h1>
+          <Title className="mt-3 font-heading text-3xl font-bold leading-[1.07] tracking-[-0.052em] text-ink sm:text-5xl">{t("title")}</Title>
         </div>
       </section>
       <div className="mx-auto max-w-[800px] px-6 pb-16 pt-2">
@@ -192,13 +193,14 @@ async function PrivacyLead() {
   );
 }
 
-export async function LegalDocumentPage({ pageKey }: { pageKey: LegalKey }) {
+export async function LegalDocumentPage({ pageKey, embedded = false }: { pageKey: LegalKey; embedded?: boolean }) {
+  const Title = embedded ? "h2" : "h1";
   const tm = await getTranslations("marketing");
   const tMeta = await getTranslations("legalX.meta");
 
   const publication = LEGAL_PUBLICATION[pageKey];
   if (publication.status !== "published") {
-    return <UnavailableDocument pageKey={pageKey} reason="publication status is draft" />;
+    return <UnavailableDocument embedded={embedded} pageKey={pageKey} reason="publication status is draft" />;
   }
 
   const md = await fs.readFile(path.join(process.cwd(), "src/content/legal", `${pageKey}.md`), "utf8");
@@ -206,7 +208,7 @@ export async function LegalDocumentPage({ pageKey }: { pageKey: LegalKey }) {
   const violations = findLegalContentViolations(md);
   if (violations.length > 0) {
     console.error(`[legal] withheld ${pageKey}.md: ${violations.join("; ")}`);
-    return <UnavailableDocument pageKey={pageKey} reason={violations.join("; ")} />;
+    return <UnavailableDocument embedded={embedded} pageKey={pageKey} reason={violations.join("; ")} />;
   }
 
   const { title, meta, toc, body } = parseLegalMarkdown(md);
@@ -230,7 +232,7 @@ export async function LegalDocumentPage({ pageKey }: { pageKey: LegalKey }) {
           ) : (
             <>
               <p className="font-body text-sm font-bold text-action">{EYEBROW[pageKey]}</p>
-              <h1 className="mt-3 max-w-[720px] font-heading text-3xl font-bold leading-[1.07] tracking-[-0.052em] text-ink sm:text-5xl">{title}</h1>
+              <Title className="mt-3 max-w-[720px] font-heading text-3xl font-bold leading-[1.07] tracking-[-0.052em] text-ink sm:text-5xl">{title}</Title>
               <p className="mt-3 max-w-[700px] text-base leading-relaxed text-muted-strong">{meta}</p>
               <div className="mt-5">
                 <MetaChips pageKey={pageKey} />

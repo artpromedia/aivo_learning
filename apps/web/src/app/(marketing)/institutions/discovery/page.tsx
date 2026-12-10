@@ -1,7 +1,8 @@
+import Institutions from "@/components/gate3/Institutions";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { getTranslations, getLocale } from "next-intl/server";
+import { GtmSubPage, gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { IntakeForm } from "@/components/marketing/intake/IntakeForm";
 
 export const generateMetadata = (): Promise<Metadata> =>
@@ -61,7 +62,9 @@ async function PrepareBand() {
   );
 }
 
-export default function DiscoveryPage() {
+export default async function DiscoveryPage() {
+  const locale = await getLocale();
+  if (locale === "en") return <><GtmStructuredData ns="discovery" path="/institutions/discovery" /><Institutions path="/institutions/discovery" locale={locale} /></>;
   return (
     <MarketingSurface variant="journey">
     <GtmSubPage ns="discovery" path="/institutions/discovery" audience="institution" surface="dark" glow="cyan">

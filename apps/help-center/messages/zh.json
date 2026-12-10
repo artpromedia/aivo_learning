@@ -1,5 +1,27 @@
 {
   "help": {
+    "discover": {
+      "hero": "有什么可以<em>帮您？</em>",
+      "intro": "搜索答案或选择主题。学生请向信任的成年人求助。",
+      "example": "试试账单或登录",
+      "hint": "只输入关键词，请勿填写姓名或账户信息。",
+      "reset": "清除筛选条件",
+      "total": "文章 · {count}",
+      "parent": "家长或监护人",
+      "learner": "有成人陪同的学生",
+      "teacher": "教师",
+      "therapist": "治疗师",
+      "caregiver": "照护者",
+      "school_admin": "学校管理员",
+      "district_admin": "学区管理员",
+      "sped_lead": "特殊教育负责人",
+      "privacy": "隐私",
+      "safety": "学生安全",
+      "security": "账户安全",
+      "adult": "请向信任的成年人求助，不要分享学生的姓名、照片或档案。",
+      "privacyHelp": "如果看到他人数据，请停止查看。请发送不带附件的电子邮件，向隐私团队询问安全的沟通方式。",
+      "safetyHelp": "如遇紧急危险，请立即联系当地紧急服务机构。暂停活动并告知信任的成年人。学校活动请遵循学校的安全流程。"
+    },
     "meta": {
       "title": "Aivo 帮助中心",
       "homeTitle": "Aivo 帮助中心 — 我们能为你做些什么？",

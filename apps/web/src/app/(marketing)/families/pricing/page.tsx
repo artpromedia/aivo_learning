@@ -1,5 +1,7 @@
+import Family from "@/components/gate3/Family";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { FamilyPricingExperience } from "@/components/marketing/pricing/FamilyPricingExperience";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 
@@ -22,8 +24,11 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("familyPric
 export default async function FamilyPricingPage() {
   const vm = await getFamilyPricingViewModel();
   return (
-    <GtmSubPage ns="familyPricing" path={PATH} audience="family">
-      <FamilyPricingExperience vm={vm} retryHref={PATH} />
-    </GtmSubPage>
+    <>
+      <GtmStructuredData ns="familyPricing" path={PATH} />
+      <Family path={PATH} locale={await getLocale()}>
+        <FamilyPricingExperience vm={vm} retryHref={PATH} appearance="approved" />
+      </Family>
+    </>
   );
 }

@@ -9,17 +9,17 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 403 | 308 | 780 |
+| apps/web | 405 | 309 | 794 |
 | apps/platform-admin | 84 | 19 | 707 |
-| apps/help-center | 15 | 11 | 70 |
+| apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **502 + 119 screens** | **338** | **1859** |
+| **Repo** | **506 + 119 screens** | **339** | **1873** |
 
 ## apps/web
 
 | Route | Persona | Controls (wire → store) |
 |---|---|---|
-| `/` | public | — |
+| `/` | public | fetchSchoolStaffPage (service → services/identity-svc)<br>getMyWorkspaces (service → services/identity-svc)<br>listBrainTasks (service → services/comms-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>markBrainTaskRead (service → services/comms-svc)<br>switchWorkspace (next-local → web-bff) |
 | `/about` | public | — |
 | `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
@@ -148,7 +148,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/families/recover` | public | — |
 | `/families/welcome-back` | public | — |
 | `/family` | parent | — |
-| `/family-experiences` | public | — |
+| `/family-experiences` | public | fetchSchoolStaffPage (service → services/identity-svc)<br>getMyWorkspaces (service → services/identity-svc)<br>listBrainTasks (service → services/comms-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>markBrainTaskRead (service → services/comms-svc)<br>switchWorkspace (next-local → web-bff) |
 | `/family/[learnerId]` | parent | — |
 | `/family/[learnerId]/consent` | parent | — |
 | `/family/[learnerId]/consent/decline` | parent | — |
@@ -231,6 +231,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learners/[learnerId]/iep/readiness` | staff | evaluateIepReadiness (next-local → web-bff)<br>getIepReadiness (next-local → web-bff)<br>listIepGenerations (next-local → web-bff)<br>retryIepGeneration (next-local → web-bff)<br>waiveIepRequirement (next-local → web-bff) |
 | `/learners/[learnerId]/iep/recommendations/[id]` | staff | — |
 | `/learners/[learnerId]/progress` | staff | auditLog (next-local → web-bff)<br>exportTrace (next-local → web-bff)<br>flagDecision (next-local → web-bff)<br>getLearnerBkt (next-local → web-bff)<br>getLearnerProgress (service → services/learning-svc)<br>overrideDecision (next-local → web-bff) |
+| `/legal` | public | — |
 | `/legal/coppa` | public | — |
 | `/legal/ferpa` | public | — |
 | `/legal/privacy` | public | — |
@@ -416,6 +417,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/trust/evidence` | public | — |
 | `/trust/privacy-child-data` | public | — |
 | `/trust/security` | public | — |
+| `/trust/subprocessors` | public | — |
 | `/tutors` | public | — |
 | `/tutors/[slug]` | public | — |
 | `/verify-email` | public | — |
@@ -550,7 +552,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/contact` | public | /api/support/attachments (next-local → help-center-app)<br>/api/support/attachments/* (next-local → help-center-app)<br>/api/support/requests (next-local → help-center-app) |
 | `/contact/success` | public | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
 | `/e2e-render-error` | public | — |
+| `/privacy` | public | — |
 | `/requests/[requestId]` | authed_owner | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
+| `/safety` | public | — |
 | `/search` | public | /api/search (next-local → help-center-app)<br>/api/search/failure (next-local → help-center-app) |
 | `/status` | public | — |
 

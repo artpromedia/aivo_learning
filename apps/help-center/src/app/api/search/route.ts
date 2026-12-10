@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { publicScope } from "@/lib/public-guides";
 import { search, suggest } from "@/lib/search";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -18,8 +19,12 @@ export async function GET(req: NextRequest) {
   const q = (url.searchParams.get("q") ?? "").slice(0, 200);
   const isSuggest = url.searchParams.get("suggest") === "1";
 
+  const { category, audience, language } = publicScope({
+    category: url.searchParams.get("category"), audience: url.searchParams.get("audience"),
+  }, url.searchParams.get("locale") || "en");
+  const filters = { categoryId: category?.id, audience, locale: language };
   if (isSuggest) {
-    return Response.json({ suggestions: suggest(q) }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ suggestions: suggest(q, undefined, 6, filters) }, { headers: { "cache-control": "no-store" } });
   }
-  return Response.json({ results: search(q, { limit: 30 }) }, { headers: { "cache-control": "no-store" } });
+  return Response.json({ results: search(q, { ...filters, limit: 30 }) }, { headers: { "cache-control": "no-store" } });
 }

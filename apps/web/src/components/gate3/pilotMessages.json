@@ -1,0 +1,692 @@
+{
+  "en": {
+    "title": "Family experiences",
+    "method": "Method and limits",
+    "measured": "Measured in the pilot",
+    "scope": "47 learners took part in the 12-week pilot.",
+    "week": "Week",
+    "mastery": "Mastery",
+    "scale": "Points on a 0 to 100 scale",
+    "gap": "Gap to grade level",
+    "support": "Level of support",
+    "relative": "Relative to grade level",
+    "completion": "Lesson completion",
+    "join": "Families or schools chose to take part. The figures are averages for all 47 learners.",
+    "measurement": "Aivo recorded these measures during lessons. They do not come from an independent test.",
+    "comparison": "There was no comparison group, so we cannot attribute the changes to Aivo alone. Results for another child may differ.",
+    "english": "Lessons were in English. Live speech assessment was unavailable.",
+    "units": "The gap and support measures use grade-level equivalents. Zero represents grade level.",
+    "legend": "Choose a measure for the chart",
+    "summary": "Average mastery was {a} points at week 1 and {b} points at week 12. Average support was {c} and {d} relative to grade level at the same checkpoints.",
+    "example": "Modeled example",
+    "explain": "Generated to match pilot averages. Does not show any individual child.",
+    "choose": "Choose a type of support to explore the report.",
+    "areas": "Mastery by learning area",
+    "area": "Learning area",
+    "ela": "Reading and writing",
+    "math": "Math",
+    "science": "Science",
+    "sel": "Social and emotional skills",
+    "oral": "Oral expression",
+    "weekLabel": "Week {week}",
+    "percent": "Percent",
+    "inside": "Inside the pilot",
+    "cohort": "Cohort overview",
+    "featured": "Featured examples",
+    "across": "The cohort across 12 weeks",
+    "weeks": "12-week milestones",
+    "five": "Five learning areas",
+    "readValues": "Read the chart values",
+    "radar": "Radar",
+    "bars": "Bars",
+    "dataIntro": "See the group averages and how they were measured, or explore six modeled reports.",
+    "points": "Mastery is scored from 0 to 100 points.",
+    "examples": [
+      {
+        "name": "Sounding out words",
+        "summary": "Listen to the text and break words into sounds or syllables."
+      },
+      {
+        "name": "Predictable steps",
+        "summary": "Use a simple screen and a picture schedule to see what comes next."
+      },
+      {
+        "name": "Visual math",
+        "summary": "Move objects on screen and explain each math step aloud."
+      },
+      {
+        "name": "Reading aloud",
+        "summary": "Hear words read aloud and work through the sounds one at a time."
+      },
+      {
+        "name": "Short activities",
+        "summary": "Work for a short time, then check the answer before moving on."
+      },
+      {
+        "name": "Vocabulary in two languages",
+        "summary": "Compare new words and sentence patterns in two languages."
+      }
+    ]
+  },
+  "es": {
+    "title": "Experiencias de las familias",
+    "method": "Método y limitaciones",
+    "measured": "Mediciones del piloto",
+    "scope": "47 estudiantes participaron en el piloto de 12 semanas.",
+    "week": "Semana",
+    "mastery": "Dominio de habilidades",
+    "scale": "Puntos en una escala de 0 a 100",
+    "gap": "Diferencia con el nivel del grado",
+    "support": "Nivel de apoyo",
+    "relative": "En relación con el nivel del grado",
+    "completion": "Porcentaje de lecciones completadas",
+    "join": "Las familias o las escuelas decidieron participar. Las cifras son los promedios de los 47 estudiantes.",
+    "measurement": "Aivo registró estos datos durante las lecciones. No proceden de una prueba independiente.",
+    "comparison": "Sin un grupo de comparación, no podemos atribuir los cambios únicamente a Aivo. Los resultados pueden variar de un niño a otro.",
+    "english": "Las lecciones se impartieron en inglés. La evaluación del habla en tiempo real no estaba disponible.",
+    "units": "La diferencia y el nivel de apoyo se expresan en grados escolares equivalentes. El cero representa el nivel del grado que cursa el estudiante.",
+    "legend": "Elige un indicador para el gráfico",
+    "summary": "El promedio de dominio fue de {a} puntos en la semana 1 y de {b} puntos en la semana 12. En esas mismas semanas, el nivel medio de apoyo en relación con el grado escolar fue de {c} y {d}, respectivamente.",
+    "example": "Ejemplo simulado",
+    "explain": "Este ejemplo se creó a partir de los promedios del piloto. No representa a ningún niño en particular.",
+    "choose": "Elige un tipo de apoyo para explorar el informe.",
+    "areas": "Dominio por área de aprendizaje",
+    "area": "Área de aprendizaje",
+    "ela": "Lectura y escritura",
+    "math": "Matemáticas",
+    "science": "Ciencias",
+    "sel": "Habilidades sociales y emocionales",
+    "oral": "Expresión oral",
+    "weekLabel": "Semana {week}",
+    "percent": "Porcentaje",
+    "inside": "El piloto por dentro",
+    "cohort": "Resumen del grupo",
+    "featured": "Ejemplos destacados",
+    "across": "El grupo a lo largo de 12 semanas",
+    "weeks": "Hitos de las 12 semanas",
+    "five": "Cinco áreas de aprendizaje",
+    "readValues": "Consultar los valores del gráfico",
+    "radar": "Radar",
+    "bars": "Barras",
+    "dataIntro": "Consulta los promedios del grupo y cómo se midieron, o explora seis informes simulados.",
+    "points": "El dominio de habilidades se mide en una escala de 0 a 100 puntos.",
+    "examples": [
+      {
+        "name": "Leer las palabras sonido por sonido",
+        "summary": "Escucha el texto y separa las palabras en sonidos o sílabas."
+      },
+      {
+        "name": "Pasos predecibles",
+        "summary": "Usa una pantalla sencilla y un horario con imágenes para saber qué paso sigue."
+      },
+      {
+        "name": "Matemáticas visuales",
+        "summary": "Mueve los objetos en la pantalla y explica en voz alta cada paso del cálculo."
+      },
+      {
+        "name": "Lectura en voz alta",
+        "summary": "Escucha las palabras leídas en voz alta y practica los sonidos uno por uno."
+      },
+      {
+        "name": "Actividades breves",
+        "summary": "Trabaja un rato breve y revisa la respuesta antes de continuar."
+      },
+      {
+        "name": "Vocabulario en dos idiomas",
+        "summary": "Compara las palabras nuevas y la estructura de las oraciones en dos idiomas."
+      }
+    ]
+  },
+  "fr": {
+    "title": "Expériences des familles",
+    "method": "Méthode et limites",
+    "measured": "Mesures du projet pilote",
+    "scope": "47 élèves ont participé au projet pilote pendant 12 semaines.",
+    "week": "Semaine",
+    "mastery": "Maîtrise des compétences",
+    "scale": "Points sur une échelle de 0 à 100",
+    "gap": "Écart par rapport au niveau de la classe",
+    "support": "Niveau d’aide",
+    "relative": "Par rapport au niveau de la classe",
+    "completion": "Taux de leçons terminées",
+    "join": "Les familles ou les écoles ont choisi de participer. Les chiffres correspondent aux moyennes des 47 élèves.",
+    "measurement": "Aivo a relevé ces données pendant les leçons. Elles ne proviennent pas d’un test indépendant.",
+    "comparison": "En l’absence de groupe de comparaison, nous ne pouvons pas attribuer les changements à Aivo seul. Les résultats peuvent varier d’un enfant à l’autre.",
+    "english": "Les leçons étaient en anglais. L’évaluation de la parole en direct était indisponible.",
+    "units": "L’écart et le niveau d’aide s’expriment en années scolaires. Zéro correspond au niveau de la classe.",
+    "legend": "Choisissez un indicateur pour le graphique",
+    "summary": "Le score moyen de maîtrise est passé de {a} points en semaine 1 à {b} points en semaine 12. Par rapport au niveau de la classe, le niveau d’aide moyen était respectivement de {c} et de {d} à ces deux dates.",
+    "example": "Exemple simulé",
+    "explain": "Cet exemple reprend les moyennes du projet pilote. Il ne représente aucun enfant en particulier.",
+    "choose": "Choisissez un type d’aide pour consulter le bilan.",
+    "areas": "Maîtrise par domaine d’apprentissage",
+    "area": "Domaine d’apprentissage",
+    "ela": "Lecture et écriture",
+    "math": "Mathématiques",
+    "science": "Sciences",
+    "sel": "Compétences sociales et émotionnelles",
+    "oral": "Expression orale",
+    "weekLabel": "Semaine {week}",
+    "percent": "Pourcentage",
+    "inside": "Au cœur du projet pilote",
+    "cohort": "Vue d’ensemble du groupe",
+    "featured": "Exemples à découvrir",
+    "across": "Le groupe au fil des 12 semaines",
+    "weeks": "Étapes clés des 12 semaines",
+    "five": "Cinq domaines d’apprentissage",
+    "readValues": "Consulter les valeurs du graphique",
+    "radar": "Radar",
+    "bars": "Barres",
+    "dataIntro": "Consultez les moyennes du groupe et la méthode de mesure, ou explorez six bilans simulés.",
+    "points": "La maîtrise des compétences se mesure sur une échelle de 0 à 100 points.",
+    "examples": [
+      {
+        "name": "Déchiffrer les mots",
+        "summary": "Écoutez le texte et décomposez les mots en sons ou en syllabes."
+      },
+      {
+        "name": "Étapes prévisibles",
+        "summary": "Repérez l’étape suivante grâce à un écran épuré et à un planning illustré."
+      },
+      {
+        "name": "Mathématiques en images",
+        "summary": "Déplacez les objets à l’écran et expliquez chaque étape du calcul à voix haute."
+      },
+      {
+        "name": "Lecture à voix haute",
+        "summary": "Écoutez les mots lus à voix haute et travaillez les sons un à un."
+      },
+      {
+        "name": "Activités courtes",
+        "summary": "Travaillez un court instant, puis vérifiez la réponse avant de continuer."
+      },
+      {
+        "name": "Vocabulaire en deux langues",
+        "summary": "Comparez les nouveaux mots et la structure des phrases dans les deux langues."
+      }
+    ]
+  },
+  "de": {
+    "title": "Erfahrungen von Familien",
+    "method": "Methode und Grenzen",
+    "measured": "Im Pilotprojekt gemessen",
+    "scope": "47 Kinder und Jugendliche nahmen am zwölfwöchigen Pilotprojekt teil.",
+    "week": "Woche",
+    "mastery": "Lernstand",
+    "scale": "Punkte auf einer Skala von 0 bis 100",
+    "gap": "Abstand zum Klassenniveau",
+    "support": "Unterstützungsniveau",
+    "relative": "Im Verhältnis zum Klassenniveau",
+    "completion": "Anteil abgeschlossener Lektionen",
+    "join": "Die Familien oder Schulen entschieden sich selbst für die Teilnahme. Die Zahlen sind Mittelwerte für alle 47 Teilnehmenden.",
+    "measurement": "Aivo hat diese Werte während der Lektionen erfasst. Sie stammen aus keinem unabhängigen Test.",
+    "comparison": "Da es keine Vergleichsgruppe gab, können wir die Veränderungen nicht allein auf Aivo zurückführen. Die Ergebnisse können von Kind zu Kind unterschiedlich ausfallen.",
+    "english": "Die Lektionen waren auf Englisch. Eine Beurteilung des Sprechens in Echtzeit war nicht verfügbar.",
+    "units": "Abstand und Unterstützungsniveau sind in Klassenstufen angegeben. Null entspricht dem Niveau der jeweiligen Klasse.",
+    "legend": "Wählen Sie eine Kennzahl für das Diagramm",
+    "summary": "Der mittlere Lernstand lag in Woche 1 bei {a} Punkten und in Woche 12 bei {b} Punkten. Das mittlere Unterstützungsniveau im Verhältnis zum Klassenniveau betrug in diesen Wochen {c} bzw. {d}.",
+    "example": "Simuliertes Beispiel",
+    "explain": "Das Beispiel orientiert sich an den Durchschnittswerten des Pilotprojekts. Es zeigt keine Daten eines einzelnen Kindes.",
+    "choose": "Wählen Sie eine Form der Unterstützung, um den Bericht anzusehen.",
+    "areas": "Lernstand nach Lernbereich",
+    "area": "Lernbereich",
+    "ela": "Lesen und Schreiben",
+    "math": "Mathematik",
+    "science": "Naturwissenschaften",
+    "sel": "Soziale und emotionale Fähigkeiten",
+    "oral": "Mündlicher Ausdruck",
+    "weekLabel": "Woche {week}",
+    "percent": "Prozent",
+    "inside": "Einblick ins Pilotprojekt",
+    "cohort": "Gruppenübersicht",
+    "featured": "Beispielberichte",
+    "across": "Die Gruppe im Verlauf von 12 Wochen",
+    "weeks": "Messzeitpunkte der 12 Wochen",
+    "five": "Fünf Lernbereiche",
+    "readValues": "Diagrammwerte anzeigen",
+    "radar": "Netz",
+    "bars": "Balken",
+    "dataIntro": "Sehen Sie sich die Durchschnittswerte der Gruppe und die Messmethode an oder erkunden Sie sechs simulierte Berichte.",
+    "points": "Der Lernstand wird auf einer Skala von 0 bis 100 Punkten angegeben.",
+    "examples": [
+      {
+        "name": "Wörter lautieren",
+        "summary": "Hören Sie den Text an und zerlegen Sie die Wörter in Laute oder Silben."
+      },
+      {
+        "name": "Vorhersehbare Schritte",
+        "summary": "Ein übersichtlicher Bildschirm und ein Bildplan zeigen Ihnen den nächsten Schritt."
+      },
+      {
+        "name": "Mathematik mit Bildern",
+        "summary": "Verschieben Sie die Objekte auf dem Bildschirm und erklären Sie jeden Rechenschritt laut."
+      },
+      {
+        "name": "Vorlesen",
+        "summary": "Lassen Sie sich die Wörter vorlesen und üben Sie die Laute einzeln."
+      },
+      {
+        "name": "Kurze Aufgaben",
+        "summary": "Arbeiten Sie in kurzen Abschnitten und prüfen Sie die Antwort, bevor Sie fortfahren."
+      },
+      {
+        "name": "Wortschatz in zwei Sprachen",
+        "summary": "Vergleichen Sie neue Wörter und Satzmuster in zwei Sprachen."
+      }
+    ]
+  },
+  "pt": {
+    "title": "Experiências das famílias",
+    "method": "Método e limitações",
+    "measured": "Dados medidos no projeto-piloto",
+    "scope": "47 estudantes participaram do projeto-piloto de 12 semanas.",
+    "week": "Semana",
+    "mastery": "Domínio das habilidades",
+    "scale": "Pontos em uma escala de 0 a 100",
+    "gap": "Diferença em relação ao nível da série",
+    "support": "Nível de apoio",
+    "relative": "Em relação ao nível da série",
+    "completion": "Taxa de conclusão das aulas",
+    "join": "As famílias ou as escolas decidiram participar. Os números representam as médias dos 47 estudantes.",
+    "measurement": "A Aivo registrou esses dados durante as aulas. Eles não vêm de uma avaliação independente.",
+    "comparison": "Como não houve grupo de comparação, não podemos atribuir as mudanças apenas à Aivo. Os resultados podem variar de uma criança para outra.",
+    "english": "As aulas foram em inglês. A avaliação da fala em tempo real não estava disponível.",
+    "units": "A diferença e o nível de apoio são expressos em séries escolares equivalentes. Zero corresponde ao nível da série que o estudante cursa.",
+    "legend": "Escolha um indicador para o gráfico",
+    "summary": "A média de domínio foi de {a} pontos na semana 1 e de {b} pontos na semana 12. Nessas mesmas semanas, o nível médio de apoio em relação ao nível da série foi de {c} e {d}, respectivamente.",
+    "example": "Exemplo simulado",
+    "explain": "Este exemplo foi criado com base nas médias do projeto-piloto. Ele não representa nenhuma criança em particular.",
+    "choose": "Escolha um tipo de apoio para explorar o relatório.",
+    "areas": "Domínio por área de aprendizagem",
+    "area": "Área de aprendizagem",
+    "ela": "Leitura e escrita",
+    "math": "Matemática",
+    "science": "Ciências",
+    "sel": "Habilidades sociais e emocionais",
+    "oral": "Expressão oral",
+    "weekLabel": "Semana {week}",
+    "percent": "Percentual",
+    "inside": "Por dentro do projeto-piloto",
+    "cohort": "Visão geral do grupo",
+    "featured": "Exemplos em destaque",
+    "across": "O grupo ao longo de 12 semanas",
+    "weeks": "Marcos das 12 semanas",
+    "five": "Cinco áreas de aprendizagem",
+    "readValues": "Consultar os valores do gráfico",
+    "radar": "Radar",
+    "bars": "Barras",
+    "dataIntro": "Veja as médias do grupo e como foram medidas ou explore seis relatórios simulados.",
+    "points": "O domínio das habilidades é medido em uma escala de 0 a 100 pontos.",
+    "examples": [
+      {
+        "name": "Leitura som por som",
+        "summary": "Ouça o texto e separe as palavras em sons ou sílabas."
+      },
+      {
+        "name": "Etapas previsíveis",
+        "summary": "Use uma tela simples e uma sequência de imagens para saber o que vem a seguir."
+      },
+      {
+        "name": "Matemática visual",
+        "summary": "Mova os objetos na tela e explique em voz alta cada etapa do cálculo."
+      },
+      {
+        "name": "Leitura em voz alta",
+        "summary": "Ouça as palavras lidas em voz alta e pratique um som de cada vez."
+      },
+      {
+        "name": "Atividades curtas",
+        "summary": "Faça a atividade por alguns minutos e confira a resposta antes de continuar."
+      },
+      {
+        "name": "Vocabulário em dois idiomas",
+        "summary": "Compare palavras novas e estruturas de frases em dois idiomas."
+      }
+    ]
+  },
+  "ar": {
+    "title": "تجارب الأسر",
+    "method": "المنهجية والحدود",
+    "measured": "قِيس في التجربة",
+    "scope": "شارك 47 متعلّمًا في التجربة التي استمرت 12 أسبوعًا.",
+    "week": "الأسبوع",
+    "mastery": "الإتقان",
+    "scale": "نقاط على مقياس من 0 إلى 100",
+    "gap": "الفارق عن مستوى الصف",
+    "support": "مستوى الدعم",
+    "relative": "مقارنةً بمستوى الصف",
+    "completion": "إكمال الدروس",
+    "join": "اختارت الأسر أو المدارس المشاركة. تمثّل الأرقام متوسطات المتعلّمين المشاركين جميعًا وعددهم 47.",
+    "measurement": "سجّلت أيفو هذه القياسات أثناء الدروس. ولم تستند إلى اختبار مستقل.",
+    "comparison": "لم تكن هناك مجموعة للمقارنة، لذلك لا يمكننا أن ننسب التغيّرات إلى أيفو وحدها. وقد تختلف النتائج لدى طفل آخر.",
+    "english": "كانت الدروس باللغة الإنجليزية، ولم يكن تقييم النطق المباشر متاحًا.",
+    "units": "يُعبَّر عن الفارق والدعم بما يعادلهما من مستويات دراسية. ويمثّل الصفر مستوى الصف.",
+    "legend": "اختر مقياسًا للرسم البياني",
+    "summary": "بلغ متوسط الإتقان {a} نقطة في الأسبوع الأول و{b} نقطة في الأسبوع الثاني عشر. وبلغ متوسط الدعم في الأسبوعين نفسيهما {c} و{d} على التوالي مقارنةً بمستوى الصف.",
+    "example": "مثال مُحاكى",
+    "explain": "أُنشئ لمطابقة متوسطات التجربة. ولا يعرض بيانات أي طفل بعينه.",
+    "choose": "اختر نوع الدعم للاطّلاع على نموذج التقرير.",
+    "areas": "الإتقان بحسب مجال التعلّم",
+    "area": "مجال التعلّم",
+    "ela": "القراءة والكتابة",
+    "math": "الرياضيات",
+    "science": "العلوم",
+    "sel": "المهارات الاجتماعية والعاطفية",
+    "oral": "التعبير الشفهي",
+    "weekLabel": "الأسبوع {week}",
+    "percent": "النسبة المئوية",
+    "inside": "التجربة من الداخل",
+    "cohort": "نظرة عامة على المجموعة",
+    "featured": "أمثلة مختارة",
+    "across": "المجموعة على مدار 12 أسبوعًا",
+    "weeks": "محطات القياس خلال 12 أسبوعًا",
+    "five": "خمسة مجالات للتعلّم",
+    "readValues": "عرض قيم الرسم البياني",
+    "radar": "راداري",
+    "bars": "أشرطة",
+    "dataIntro": "اطّلع على متوسطات المجموعة وطريقة قياسها، أو استكشف ستة تقارير مُحاكاة.",
+    "points": "يُقاس الإتقان على مقياس من 0 إلى 100 نقطة.",
+    "examples": [
+      {
+        "name": "تهجئة الكلمات",
+        "summary": "استمع إلى النص وقسّم الكلمات إلى أصوات أو مقاطع."
+      },
+      {
+        "name": "خطوات متوقّعة",
+        "summary": "استخدم شاشة بسيطة وجدولًا مصوّرًا لمعرفة الخطوة التالية."
+      },
+      {
+        "name": "الرياضيات بالصور",
+        "summary": "حرّك العناصر على الشاشة واشرح كل خطوة حسابية بصوت عالٍ."
+      },
+      {
+        "name": "القراءة بصوت عالٍ",
+        "summary": "استمع إلى الكلمات وهي تُقرأ بصوت عالٍ وتدرّب على نطق الأصوات واحدًا تلو الآخر."
+      },
+      {
+        "name": "أنشطة قصيرة",
+        "summary": "اعمل لفترة قصيرة ثم راجع الإجابة قبل الانتقال إلى الخطوة التالية."
+      },
+      {
+        "name": "المفردات بلغتين",
+        "summary": "قارن بين الكلمات الجديدة وتراكيب الجمل بلغتين."
+      }
+    ]
+  },
+  "hi": {
+    "title": "परिवारों के अनुभव",
+    "method": "तरीका और सीमाएँ",
+    "measured": "पायलट में मापे गए आँकड़े",
+    "scope": "12 हफ़्ते के पायलट में 47 विद्यार्थियों ने भाग लिया।",
+    "week": "हफ़्ता",
+    "mastery": "कौशल पर पकड़",
+    "scale": "0 से 100 के पैमाने पर अंक",
+    "gap": "कक्षा के स्तर से अंतर",
+    "support": "मदद का स्तर",
+    "relative": "कक्षा के स्तर की तुलना में",
+    "completion": "पूरे किए गए पाठों का प्रतिशत",
+    "join": "परिवारों या स्कूलों ने अपनी इच्छा से भाग लिया। ये आँकड़े सभी 47 विद्यार्थियों के औसत हैं।",
+    "measurement": "Aivo ने ये आँकड़े पाठ के दौरान दर्ज किए। ये किसी स्वतंत्र परीक्षा से नहीं मिले हैं।",
+    "comparison": "तुलना के लिए कोई दूसरा समूह नहीं था, इसलिए हम इन बदलावों का श्रेय सिर्फ़ Aivo को नहीं दे सकते। हर बच्चे के नतीजे अलग हो सकते हैं।",
+    "english": "पाठ अंग्रेज़ी में थे। उस समय बोलने के कौशल का लाइव आकलन उपलब्ध नहीं था।",
+    "units": "अंतर और मदद के स्तर को कक्षाओं के समकक्ष स्तरों में मापा गया है। शून्य का मतलब है कि स्तर बच्चे की कक्षा के बराबर है।",
+    "legend": "ग्राफ़ के लिए एक मापदंड चुनें",
+    "summary": "कौशल पर पकड़ का औसत पहले हफ़्ते में {a} अंक और बारहवें हफ़्ते में {b} अंक था। कक्षा के स्तर की तुलना में इन्हीं हफ़्तों में मदद का औसत स्तर क्रमशः {c} और {d} था।",
+    "example": "आँकड़ों पर आधारित उदाहरण",
+    "explain": "यह उदाहरण पायलट के औसत से मेल खाने के लिए बनाया गया है। इसमें किसी एक बच्चे के आँकड़े नहीं हैं।",
+    "choose": "रिपोर्ट देखने के लिए मदद का एक प्रकार चुनें।",
+    "areas": "सीखने के हर क्षेत्र में कौशल पर पकड़",
+    "area": "सीखने का क्षेत्र",
+    "ela": "पढ़ना और लिखना",
+    "math": "गणित",
+    "science": "विज्ञान",
+    "sel": "सामाजिक और भावनात्मक कौशल",
+    "oral": "मौखिक अभिव्यक्ति",
+    "weekLabel": "हफ़्ता {week}",
+    "percent": "प्रतिशत",
+    "inside": "पायलट की एक झलक",
+    "cohort": "समूह का अवलोकन",
+    "featured": "चुनिंदा उदाहरण",
+    "across": "12 हफ़्तों में समूह के आँकड़े",
+    "weeks": "12 हफ़्तों के प्रमुख पड़ाव",
+    "five": "सीखने के पाँच क्षेत्र",
+    "readValues": "चार्ट के आँकड़े पढ़ें",
+    "radar": "रडार चार्ट",
+    "bars": "बार चार्ट",
+    "dataIntro": "समूह के औसत और उन्हें मापने का तरीका देखें या पायलट के औसत के आधार पर बनाई गई छह रिपोर्टें देखें।",
+    "points": "कौशल पर पकड़ को 0 से 100 तक के अंकों में मापा जाता है।",
+    "examples": [
+      {
+        "name": "ध्वनियाँ जोड़कर शब्द पढ़ना",
+        "summary": "पाठ सुनें और शब्दों को अलग-अलग ध्वनियों या अक्षरखंडों में बाँटें।"
+      },
+      {
+        "name": "पहले से तय चरण",
+        "summary": "सरल स्क्रीन और चित्रों वाली समय-सारणी से देखें कि आगे क्या करना है।"
+      },
+      {
+        "name": "चित्रों से गणित",
+        "summary": "स्क्रीन पर वस्तुओं को खिसकाएँ और गणित का हर चरण बोलकर समझाएँ।"
+      },
+      {
+        "name": "ज़ोर से पढ़ना",
+        "summary": "शब्दों को पढ़ते हुए सुनें और एक बार में एक ध्वनि का अभ्यास करें।"
+      },
+      {
+        "name": "छोटी गतिविधियाँ",
+        "summary": "थोड़ी देर काम करें, फिर आगे बढ़ने से पहले उत्तर जाँचें।"
+      },
+      {
+        "name": "दो भाषाओं में शब्दावली",
+        "summary": "दो भाषाओं के नए शब्दों और वाक्यों की बनावट की तुलना करें।"
+      }
+    ]
+  },
+  "zh": {
+    "title": "家庭体验",
+    "method": "测量方法与局限",
+    "measured": "试点实测数据",
+    "scope": "47 名学习者参加了为期 12 周的试点项目。",
+    "week": "周次",
+    "mastery": "掌握程度",
+    "scale": "满分 100 分，最低 0 分",
+    "gap": "与年级水平的差距",
+    "support": "支持水平",
+    "relative": "以所在年级水平为基准",
+    "completion": "课程完成率",
+    "join": "家庭或学校自愿选择参加。这里列出的是全部 47 名学习者的平均值。",
+    "measurement": "这些指标由 Aivo 在课程中记录，并非来自独立测试。",
+    "comparison": "由于没有对照组，无法将这些变化完全归因于 Aivo。其他孩子的情况可能有所不同。",
+    "english": "课程使用英语授课，当时无法进行实时口语评估。",
+    "units": "差距和支持水平均按年级折算。0 代表所在年级的水平。",
+    "legend": "选择图表中显示的指标",
+    "summary": "第 1 周的平均掌握程度为 {a} 分，第 12 周为 {b} 分。以所在年级水平为基准，这两周的平均支持水平分别为 {c} 和 {d}。",
+    "example": "模拟示例",
+    "explain": "示例根据试点平均值生成，不代表任何一个孩子的实际情况。",
+    "choose": "选择一种支持方式，查看相应的报告。",
+    "areas": "各学习领域的掌握程度",
+    "area": "学习领域",
+    "ela": "阅读与写作",
+    "math": "数学",
+    "science": "科学",
+    "sel": "社交与情绪技能",
+    "oral": "口头表达",
+    "weekLabel": "第 {week} 周",
+    "percent": "百分比",
+    "inside": "走进试点项目",
+    "cohort": "参与群体概览",
+    "featured": "精选示例",
+    "across": "参与群体在 12 周内的变化",
+    "weeks": "12 周内的关键节点",
+    "five": "五个学习领域",
+    "readValues": "查看图表数值",
+    "radar": "雷达图",
+    "bars": "条形图",
+    "dataIntro": "查看群体平均值及其测量方法，或浏览根据试点平均值生成的六份模拟报告。",
+    "points": "掌握程度的评分范围为 0 至 100 分。",
+    "examples": [
+      {
+        "name": "按音拼读单词",
+        "summary": "听文章朗读，将单词拆分成单个音或音节。"
+      },
+      {
+        "name": "提前了解学习步骤",
+        "summary": "通过简洁的界面和图示日程表，了解接下来要做什么。"
+      },
+      {
+        "name": "看图学数学",
+        "summary": "移动屏幕上的物体，并说出解题的每一步。"
+      },
+      {
+        "name": "朗读",
+        "summary": "听单词朗读，逐个音练习。"
+      },
+      {
+        "name": "简短练习",
+        "summary": "练习一小段时间，核对答案后再继续。"
+      },
+      {
+        "name": "双语词汇",
+        "summary": "对比两种语言的新词和句型。"
+      }
+    ]
+  },
+  "ja": {
+    "title": "ご家族の体験",
+    "method": "測定方法と限界",
+    "measured": "試行中に測定",
+    "scope": "12週間の試行プログラムに47人の学習者が参加しました。",
+    "week": "週",
+    "mastery": "習熟度",
+    "scale": "0〜100点で表示",
+    "gap": "学年水準との差",
+    "support": "支援の水準",
+    "relative": "学年水準を基準に表示",
+    "completion": "レッスン完了率",
+    "join": "ご家族または学校が参加を希望しました。数値は参加者47人全員の平均です。",
+    "measurement": "Aivo がレッスン中に記録した値です。外部の独立したテストによる測定は行っていません。",
+    "comparison": "比較対象となるグループがなかったため、変化の原因が Aivo だけにあるとは判断できません。お子さまによって結果は異なる場合があります。",
+    "english": "レッスンは英語で行いました。リアルタイムの発話評価は利用できませんでした。",
+    "units": "学年水準との差と支援の水準は学年に換算して表します。0は在籍学年の水準を示します。",
+    "legend": "グラフに表示する項目を選択",
+    "summary": "平均習熟度は1週目が{a}点、12週目が{b}点でした。学年水準を基準とした支援の平均水準は、それぞれ{c}と{d}でした。",
+    "example": "シミュレーション例",
+    "explain": "試行時の平均値に合うように作成した例です。特定のお子さまのデータは示していません。",
+    "choose": "支援の種類を選んでレポートをご覧ください。",
+    "areas": "学習分野別の習熟度",
+    "area": "学習分野",
+    "ela": "読み書き",
+    "math": "算数・数学",
+    "science": "理科",
+    "sel": "人との関わりと感情の扱い方",
+    "oral": "話して伝える力",
+    "weekLabel": "{week}週目",
+    "percent": "パーセント",
+    "inside": "試行プログラムの詳細",
+    "cohort": "参加者全体の概要",
+    "featured": "注目の例",
+    "across": "参加者全体の12週間の推移",
+    "weeks": "12週間の主な測定時点",
+    "five": "5つの学習分野",
+    "readValues": "グラフの数値を見る",
+    "radar": "レーダー",
+    "bars": "棒グラフ",
+    "dataIntro": "参加者全体の平均値と測定方法をご覧いただけます。試行時の平均値に合わせて作成したレポートの例も6件あります。",
+    "points": "習熟度は0〜100点で評価します。",
+    "examples": [
+      {
+        "name": "音に分けて単語を読む",
+        "summary": "読み上げを聞き、単語を音や音節に分けます。"
+      },
+      {
+        "name": "手順を見通す",
+        "summary": "シンプルな画面と絵で示した予定表で、次にすることを確認します。"
+      },
+      {
+        "name": "目で見て学ぶ算数",
+        "summary": "画面上のものを動かし、問題を解く手順を一つずつ声に出して説明します。"
+      },
+      {
+        "name": "声に出して読む",
+        "summary": "単語の読み上げを聞き、一つずつ音を確かめながら読みます。"
+      },
+      {
+        "name": "短い課題に取り組む",
+        "summary": "短い時間で課題に取り組み、答えを確認してから次に進みます。"
+      },
+      {
+        "name": "2つの言語で語彙を学ぶ",
+        "summary": "新しい単語や文の組み立て方を2つの言語で比べます。"
+      }
+    ]
+  },
+  "ko": {
+    "title": "가족의 경험",
+    "method": "측정 방법과 한계",
+    "measured": "시범 운영 중 측정한 값",
+    "scope": "12주간 진행한 시범 운영에 학습자 47명이 참여했습니다.",
+    "week": "주차",
+    "mastery": "숙달도",
+    "scale": "0~100점 척도",
+    "gap": "학년 수준과의 차이",
+    "support": "지원 수준",
+    "relative": "현재 학년 수준 기준",
+    "completion": "수업 완료율",
+    "join": "가족이나 학교가 참여를 선택했습니다. 수치는 참여한 학습자 47명 전체의 평균입니다.",
+    "measurement": "Aivo가 수업 중에 기록한 수치입니다. 독립적인 시험을 통해 측정한 값은 아닙니다.",
+    "comparison": "비교 집단이 없어 변화가 Aivo만의 영향이라고 볼 수 없습니다. 다른 아이의 결과는 다를 수 있습니다.",
+    "english": "수업은 영어로 진행했으며 실시간 말하기 평가는 이용할 수 없었습니다.",
+    "units": "학년 수준과의 차이와 지원 수준은 학년 단위로 나타냈습니다. 0은 현재 학년 수준을 뜻합니다.",
+    "legend": "그래프에 표시할 항목 선택",
+    "summary": "평균 숙달도는 1주 차에 {a}점, 12주 차에 {b}점이었습니다. 학년 수준을 기준으로 한 평균 지원 수준은 각각 {c}, {d}였습니다.",
+    "example": "모의 예시",
+    "explain": "시범 운영의 평균값에 맞춰 만든 예시입니다. 특정 아이의 기록을 보여 주지 않습니다.",
+    "choose": "지원 방식을 선택해 보고서를 살펴보세요.",
+    "areas": "학습 영역별 숙달도",
+    "area": "학습 영역",
+    "ela": "읽기와 쓰기",
+    "math": "수학",
+    "science": "과학",
+    "sel": "사회·정서 기술",
+    "oral": "말로 표현하기",
+    "weekLabel": "{week}주 차",
+    "percent": "백분율",
+    "inside": "시범 운영 자세히 보기",
+    "cohort": "참여 집단 개요",
+    "featured": "주요 예시",
+    "across": "12주간 참여 집단의 변화",
+    "weeks": "12주간의 주요 측정 시점",
+    "five": "다섯 가지 학습 영역",
+    "readValues": "차트 수치 보기",
+    "radar": "방사형 차트",
+    "bars": "막대 차트",
+    "dataIntro": "참여 집단의 평균값과 측정 방법을 확인하거나, 시범 운영 평균값에 맞춰 만든 모의 보고서 여섯 개를 살펴보세요.",
+    "points": "숙달도는 0점에서 100점까지의 점수로 표시합니다.",
+    "examples": [
+      {
+        "name": "소리를 나눠 단어 읽기",
+        "summary": "글을 듣고 단어를 소리나 음절로 나눠 봅니다."
+      },
+      {
+        "name": "다음 순서를 미리 파악하기",
+        "summary": "간단한 화면과 그림 일정표로 다음에 할 일을 확인합니다."
+      },
+      {
+        "name": "눈으로 보며 배우는 수학",
+        "summary": "화면에서 물체를 움직이며 수학 문제를 푸는 과정을 단계마다 말로 설명합니다."
+      },
+      {
+        "name": "소리 내어 읽기",
+        "summary": "단어를 읽어 주는 소리를 듣고 한 소리씩 따라 읽습니다."
+      },
+      {
+        "name": "짧은 활동",
+        "summary": "짧게 활동한 뒤 답을 확인하고 다음으로 넘어갑니다."
+      },
+      {
+        "name": "두 언어로 어휘 익히기",
+        "summary": "두 언어의 새 단어와 문장 구조를 비교합니다."
+      }
+    ]
+  }
+}

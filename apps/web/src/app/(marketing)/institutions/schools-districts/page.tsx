@@ -1,5 +1,7 @@
+import Institutions from "@/components/gate3/Institutions";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { DistrictRolesAside } from "@/components/marketing/gtm/DistrictRolesAside";
 import { DistrictEngagementPath } from "@/components/marketing/gtm/DistrictEngagementPath";
@@ -7,7 +9,9 @@ import { DistrictEngagementPath } from "@/components/marketing/gtm/DistrictEngag
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("schoolsDistricts", "/institutions/schools-districts");
 
-export default function SchoolsDistrictsPage() {
+export default async function SchoolsDistrictsPage() {
+  const locale = await getLocale();
+  if (locale === "en") return <><GtmStructuredData ns="schoolsDistricts" path="/institutions/schools-districts" /><Institutions path="/institutions/schools-districts" locale={locale} /></>;
   return (
     <InnerPage
       ns="schoolsDistricts"

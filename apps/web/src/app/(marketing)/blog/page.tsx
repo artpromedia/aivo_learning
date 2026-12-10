@@ -3,7 +3,8 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BookOpen } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, breadcrumbSchema,
@@ -33,12 +34,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function BlogPage() {
+const photos = ["elementary","middle","early-primary","high-school","preschool"] as const;
+function ArticlePhoto({index}:{index:number}) {
+  return <Image src={`/gate3/${photos[index % photos.length]}.webp`} alt="" width={1000} height={700}
+    className={index===0?"h-full min-h-[200px] w-full object-cover":"h-[190px] w-full object-cover"} unoptimized />;
+}
+export default async function BlogPage({searchParams}:{searchParams:Promise<{topic?:string|string[]}>}) {
   const t = await getTranslations("marketing.pages.blog");
   const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string };
   const posts = await listPublishedPosts(await getDb());
-  const [featured, ...rest] = posts;
+  const requested = (await searchParams).topic;
+  const topics = [...new Set(posts.flatMap(({tag}) => tag?.trim() ? [tag] : []))];
+  const topic = typeof requested === "string" && topics.includes(requested) ? requested : "";
+  const [featured, ...rest] = topic ? posts.filter(p=>p.tag===topic) : posts;
 
   const graph = [
     organizationSchema(), websiteSchema(), softwareApplicationSchema(),
@@ -81,6 +90,9 @@ export default async function BlogPage() {
       </section>
 
       <div className="mx-auto max-w-[1080px] px-6 pb-20 pt-4">
+        {topics.length>1 && <nav aria-label={t("breadcrumb")} className="my-6 flex flex-wrap justify-center gap-3">
+          {["",...topics].map(tag=><Link key={tag} className="inline-flex min-h-11 items-center rounded-full border border-default px-5 py-2 font-semibold text-ink aria-[current=page]:bg-action aria-[current=page]:text-white" href={tag ? PATH+"?topic="+encodeURIComponent(tag):PATH} aria-current={topic===tag?"page":undefined}>{tag||t("breadcrumb")}</Link>)}
+        </nav>}
         {posts.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[#E3D9F7] bg-canvas p-12 text-center text-base text-muted">{tc("noPostsYet")}</div>
         ) : (
@@ -88,7 +100,7 @@ export default async function BlogPage() {
             {/* featured */}
             {featured ? (
               <Link href={`${PATH}/${featured.slug}`} className="group grid overflow-hidden rounded-lg border border-default bg-white transition hover:-translate-y-0.5 hover:shadow-card sm:grid-cols-[1fr_1.1fr]">
-                <div className="flex min-h-[200px] items-center justify-center text-[72px]" ><BookOpen className="size-14 text-action" aria-hidden /></div>
+                <ArticlePhoto index={0} />
                 <div className="flex flex-col justify-center p-7 sm:p-9">
                   <span className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">{featured.tag}</span>
                   <h2 className="mt-2 font-heading text-2xl font-bold leading-snug text-ink group-hover:text-ink">{featured.title}</h2>
@@ -100,9 +112,9 @@ export default async function BlogPage() {
 
             {/* rest */}
             <div className="mt-6 grid gap-[22px] md:grid-cols-2 lg:grid-cols-3">
-              {rest.map((p) => (
+              {rest.map((p,index) => (
                 <Link key={p.id} href={`${PATH}/${p.slug}`} className="group overflow-hidden rounded-lg border border-default bg-white transition hover:-translate-y-0.5 hover:shadow-card">
-                  <div className="flex h-[140px] items-center justify-center text-5xl" ><BookOpen className="size-10 text-action" aria-hidden /></div>
+                  <ArticlePhoto index={index+1} />
                   <div className="p-5">
                     <span className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">{p.tag}</span>
                     <h3 className="mb-1.5 mt-2 font-heading text-lg font-bold leading-snug text-ink group-hover:text-ink">{p.title}</h3>

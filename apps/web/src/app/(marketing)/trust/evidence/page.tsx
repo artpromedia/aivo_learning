@@ -1,5 +1,6 @@
+import Pilot from "@/components/gate3/Pilot";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { STATUS_CHIP_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
@@ -72,9 +73,10 @@ async function EvidenceRows() {
   );
 }
 
-export default function TrustEvidencePage() {
+export default async function TrustEvidencePage() {
   return (
     <InnerPage ns="trustEvidence" path="/trust/evidence" audience="trust" surface="dark">
+      <Pilot locale={await getLocale()} evidenceOnly />
       <EvidenceRows />
     </InnerPage>
   );

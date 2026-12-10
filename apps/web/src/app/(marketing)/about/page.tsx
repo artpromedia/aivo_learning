@@ -1,8 +1,9 @@
+import { About } from "@/components/gate3/PublicPages";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { ArrowRight, Check, Target, HeartHandshake, ShieldCheck, Users, Lightbulb, Accessibility } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { SectionHead } from "@/components/marketing/SectionHead";
@@ -63,6 +64,8 @@ export default async function AboutPage() {
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
   ];
 
+  const locale = await getLocale();
+  if (locale === "en") return <><JsonLd graph={graph} /><About /></>;
   return (
     <MarketingSurface variant="editorial">
     <>

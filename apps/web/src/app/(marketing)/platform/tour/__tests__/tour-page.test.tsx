@@ -180,7 +180,15 @@ describe("/platform/tour composition (rendered tree)", () => {
     expect(familiesPage.querySelector('a[href="/families/pricing"]')).not.toBeNull();
   });
 
-  it("has exactly one h1 — the hero title — and keeps the InnerPage scaffold around the tour", async () => {
+  it("outside English: exactly one h1, the hero title, and the InnerPage scaffold around the tour", async () => {
+    // English renders the redesigned Platform surface (next test); every other
+    // locale keeps the catalog-driven InnerPage scaffold.
+    currentLocale = "es";
+    const en = (key: string): string => {
+      const v = lookup(key);
+      if (typeof v !== "string") throw new Error(`fixture key missing: ${key}`);
+      return v;
+    };
     const doc = dom(await html(<TourPage />));
     const h1s = doc.querySelectorAll("h1");
     expect(h1s.length).toBe(1);
@@ -198,6 +206,17 @@ describe("/platform/tour composition (rendered tree)", () => {
     expect(graph).toContain("FAQPage");
     // Platform audience CTA row: app-host signup + discovery call, never a partner enquiry.
     expect(doc.querySelector(`a[href="${appHostUrl("/signup")}"]`)).not.toBeNull();
+  });
+
+  it("in English: the redesigned Platform surface leads with one h1, keeps the tour and its structured data", async () => {
+    const doc = dom(await html(<TourPage />));
+    expect(doc.querySelectorAll("h1").length).toBe(1);
+    expect(doc.querySelector('[data-testid="product-tour"]')).not.toBeNull();
+    const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    expect(scripts.length).toBe(1);
+    expect(scripts[0].textContent).toContain(`${"/platform/tour"}#webpage`);
+    // FAQ markup must mirror visible questions; this surface shows none of the catalog FAQ.
+    expect(scripts[0].textContent).not.toContain("FAQPage");
   });
 
   it("mounts the tour with seven tabs, the Free step open, its figures from the served view model, and the badged learner strip", async () => {

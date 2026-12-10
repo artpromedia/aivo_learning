@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 403,
-        "apis": 308,
-        "controls": 780
+        "routes": 405,
+        "apis": 309,
+        "controls": 794
       },
       "platform-admin": {
         "routes": 84,
@@ -14,7 +14,7 @@
         "controls": 707
       },
       "help-center": {
-        "routes": 15,
+        "routes": 17,
         "apis": 11,
         "controls": 70
       },
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 502,
-      "apis": 338,
+      "routes": 506,
+      "apis": 339,
       "screens": 119,
-      "controls": 1859
+      "controls": 1873
     }
   },
   "apps": {
@@ -38,7 +38,57 @@
           "route": "/",
           "file": "apps/web/src/app/(approved-marketing)/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "fetchSchoolStaffPage",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/school/teachers?${params.toString()}",
+              "auditWired": null
+            },
+            {
+              "name": "getMyWorkspaces",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/auth/memberships",
+              "auditWired": null
+            },
+            {
+              "name": "listBrainTasks",
+              "wire": "service",
+              "store": "services/comms-svc",
+              "path": "/api/comms/tasks?status=${status}",
+              "auditWired": null
+            },
+            {
+              "name": "listDistrictLearners",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/district/learners${districtQs(params)}",
+              "auditWired": null
+            },
+            {
+              "name": "listDistrictStaff",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/district/staff${districtQs(params)}",
+              "auditWired": null
+            },
+            {
+              "name": "markBrainTaskRead",
+              "wire": "service",
+              "store": "services/comms-svc",
+              "path": "/api/comms/tasks/${encodeURIComponent(taskId)}/read",
+              "auditWired": null
+            },
+            {
+              "name": "switchWorkspace",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/auth/switch-workspace",
+              "auditWired": true
+            }
+          ]
         },
         {
           "route": "/about",
@@ -2616,7 +2666,57 @@
           "route": "/family-experiences",
           "file": "apps/web/src/app/(approved-marketing)/family-experiences/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "fetchSchoolStaffPage",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/school/teachers?${params.toString()}",
+              "auditWired": null
+            },
+            {
+              "name": "getMyWorkspaces",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/auth/memberships",
+              "auditWired": null
+            },
+            {
+              "name": "listBrainTasks",
+              "wire": "service",
+              "store": "services/comms-svc",
+              "path": "/api/comms/tasks?status=${status}",
+              "auditWired": null
+            },
+            {
+              "name": "listDistrictLearners",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/district/learners${districtQs(params)}",
+              "auditWired": null
+            },
+            {
+              "name": "listDistrictStaff",
+              "wire": "service",
+              "store": "services/identity-svc",
+              "path": "/api/district/staff${districtQs(params)}",
+              "auditWired": null
+            },
+            {
+              "name": "markBrainTaskRead",
+              "wire": "service",
+              "store": "services/comms-svc",
+              "path": "/api/comms/tasks/${encodeURIComponent(taskId)}/read",
+              "auditWired": null
+            },
+            {
+              "name": "switchWorkspace",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/auth/switch-workspace",
+              "auditWired": true
+            }
+          ]
         },
         {
           "route": "/family/[learnerId]",
@@ -4036,6 +4136,12 @@
               "auditWired": false
             }
           ]
+        },
+        {
+          "route": "/legal",
+          "file": "apps/web/src/app/(marketing)/legal/page.tsx",
+          "persona": "public",
+          "controls": []
         },
         {
           "route": "/legal/coppa",
@@ -8050,6 +8156,12 @@
           "controls": []
         },
         {
+          "route": "/trust/subprocessors",
+          "file": "apps/web/src/app/(marketing)/trust/subprocessors/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
           "route": "/tutors",
           "file": "apps/web/src/app/(marketing)/tutors/page.tsx",
           "persona": "public",
@@ -9208,6 +9320,12 @@
         },
         {
           "route": "/api/learn/focus/browser-session",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/learn/focus/browser-session/[id]/left",
           "methods": [
             "POST"
           ]
@@ -16859,6 +16977,12 @@
           "controls": []
         },
         {
+          "route": "/privacy",
+          "file": "apps/help-center/src/app/(site)/privacy/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
           "route": "/requests/[requestId]",
           "file": "apps/help-center/src/app/(site)/requests/[requestId]/page.tsx",
           "persona": "authed_owner",
@@ -16920,6 +17044,12 @@
               "store": "help-center-db"
             }
           ]
+        },
+        {
+          "route": "/safety",
+          "file": "apps/help-center/src/app/(site)/safety/page.tsx",
+          "persona": "public",
+          "controls": []
         },
         {
           "route": "/search",

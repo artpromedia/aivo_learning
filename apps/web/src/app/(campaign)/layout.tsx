@@ -1,3 +1,4 @@
+import brand from "@/components/gate3/Shell.module.css";
 import * as React from "react";
 import { ConsentBanner } from "@/components/marketing/ConsentBanner";
 import { MarketingAnalyticsProvider } from "@/components/marketing/MarketingAnalyticsProvider";
@@ -17,7 +18,7 @@ import { CampaignFooter } from "@/components/marketing/landing/CampaignFooter";
  */
 export default function CampaignLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas text-ink-2">
+    <div className={brand.campaign}>
       <CampaignHeader />
       <main id="main">{children}</main>
       <CampaignFooter />
