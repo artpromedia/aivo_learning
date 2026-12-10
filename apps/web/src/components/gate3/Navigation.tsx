@@ -55,7 +55,16 @@ const groups = [
   ],
 ] as const;
 
-export default function Navigation({ language, signin }: { language: ReactNode; signin: string }) {
+export default function Navigation({
+  language,
+  signin,
+  apps,
+}: {
+  language: ReactNode;
+  signin: string;
+  /** "Get the app" rows for the small-screen menu; absent when no store is configured. */
+  apps?: ReactNode;
+}) {
   const path = usePathname();
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -144,6 +153,7 @@ export default function Navigation({ language, signin }: { language: ReactNode; 
         <a href={signin} className={s.mobileSign}>
           Sign in
         </a>
+        {apps && <div className={s.apps}>{apps}</div>}
         {language}
       </div>
     </nav>

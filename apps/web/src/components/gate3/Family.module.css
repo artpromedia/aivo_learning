@@ -134,6 +134,7 @@
 .actionRow > div > span {font-size:.92rem;color:var(--violet)}
 .claim, .center > p.claim {margin-block:1rem;text-align:start;font-size:1.04rem;line-height:1.67}
 .showcase h2 {font-size:1.7rem}
+.showcase h2 a {display:inline-flex;align-items:center;min-height:44px}
 .roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
 .roster a {display:flex;flex-direction:column;text-align:center;align-items:center;gap:4px}
 .roster img {height:auto;max-width:100%}
@@ -155,6 +156,7 @@
 .band .cta {background:#fff3da;border:1px solid #fff3da;color:var(--ink)}
 .band .cta:first-child {background:transparent;color:white}
 .band .cta:hover {background:white;color:var(--ink)}
+.band :global([data-testid="app-download-section"]) p {color:white}
 .access {margin:0 auto;padding-block:25px}
 .pricing {padding-block:clamp(2.2rem,5vw,4rem)}
 .pricing h1 {font-size:clamp(2.22rem,4.65vw,4.4rem);padding-inline:var(--inset);margin-bottom:1.4rem}

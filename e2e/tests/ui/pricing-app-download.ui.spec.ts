@@ -49,28 +49,22 @@ async function planCtaHrefs(page: Page): Promise<Record<string, string>> {
   return out;
 }
 
-// The three-column families summary (`home-family-summary`) was replaced by a
-// single price-teaser band (design/proposal.md §4 "Price teaser";
-// audit/findings.md F20). Its CTAs, the "one plan per learner" lead and the
-// compact savings ladder are gone with it; the guardrails that still apply are
-// asserted against the teaser.
+// The homepage carries no price at all. Its closing band names family pricing
+// and routes to the canonical pricing page, where the served catalog owns
+// every figure. The guardrails that still apply are asserted against the band.
 test.describe("homepage pricing link", () => {
   test("links to current family pricing without static figures or an estimator", async ({ page }) => {
     await page.goto("/");
     await dismissConsent(page);
-    const teaser = page.locator(".bandend");
-    await expect(teaser).toBeVisible();
-    if (/\$\d/.test(await teaser.innerText())) {
-      // Served catalog: the paid figure is per learner, never per household.
-      await expect(teaser).toContainText(/\$\d[\d.,]*\/learner\/mo/i);
-    } else {
-      // Degraded catalog: no figures at all, only the route to pricing.
-      await expect(teaser).not.toContainText(/\$\d/);
-    }
-    await expect(teaser).not.toContainText(/most families choose|family plan\b|sibling/i);
+    const main = page.getByRole("main");
+    const band = main.locator("section", { has: page.getByRole("heading", { name: "Family pricing", exact: true }) }).last();
+    await expect(band).toBeVisible();
+    await expect(band).not.toContainText(/\$\d/);
+    await expect(band).not.toContainText(/most families choose|family plan\b|sibling/i);
+    await expect(main).not.toContainText(/\$\d/);
 
-    const seePricing = teaser.getByRole("link", { name: /compare family plans/i });
-    await expect(seePricing).toHaveAttribute("href", "/pricing");
+    const seePricing = band.getByRole("link", { name: /compare plans/i });
+    await expect(seePricing).toHaveAttribute("href", "/families/pricing");
 
     // The full interactive estimator never lives on the homepage.
     await expect(page.getByTestId("household-estimator")).toHaveCount(0);
@@ -126,9 +120,10 @@ test.describe("family pricing — shared experience on both routes", () => {
     expect(b.ladder).toBe(a.ladder);
     expect(b.focus).toBe(a.focus);
     expect(b.prices).toBe(a.prices);
-    // The approved navigation routes schools to their separate contact path.
+    // Schools are routed to their own page and its discovery path, never to family prices.
     await page.goto("/pricing?for=schools");
-    await expect(page.getByRole("link", { name: /discuss a school pilot/i }).last()).toHaveAttribute("href", "/institutions/discovery");
+    expect(new URL(page.url()).pathname).toBe("/institutions/schools-districts");
+    await expect(page.locator('main a[href="/institutions/discovery"]').first()).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/\$\d/);
   });
 
@@ -232,9 +227,9 @@ test.describe("store actions (App Store / Google Play)", () => {
     await dismissConsent(page);
     // The trigger is server-rendered before React attaches its handler; a click that
     // lands pre-hydration is silently dropped, so open-and-verify is retried as a unit.
-    const panel = page.locator("#primary-nav");
+    const panel = page.locator("#public-nav");
     await expect(async () => {
-      await page.getByRole("button", { name: /menu/i }).first().click();
+      if (!(await panel.isVisible())) await page.getByRole("button", { name: /^menu$/i }).click();
       await expect(panel).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
     const group = page.getByTestId("drawer-app-links");

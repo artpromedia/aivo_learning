@@ -1,18 +1,24 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { appHostUrl } from "@/lib/marketing-links";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { SiteHeader } from "@/components/marketing/nav/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ReopenConsentButton } from "@/components/marketing/ConsentBanner";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
+import { MobileNavAppLink } from "@/components/marketing/app-download/MobileNavAppLink";
+import { appDownloadLabels } from "@/components/marketing/app-download/labels";
 import Navigation from "./Navigation";
 import s from "./Shell.module.css";
 
 export default async function Shell({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const signin = appHostUrl("/signin");
+  // Server-only read of the verified store listings; empty when none is live.
+  const stores = resolveAppStoreLinks();
+  const ta = await getTranslations("marketing.appDownload");
   return (
     <div className={s.shell} data-gate3="">
       {locale === "en" ? (
@@ -32,7 +38,15 @@ export default async function Shell({ children }: { children: ReactNode }) {
                 unoptimized
               />
             </Link>
-            <Navigation language={<LanguageSwitcher variant="light" compact />} signin={signin} />
+            <Navigation
+              language={<LanguageSwitcher variant="light" compact />}
+              signin={signin}
+              apps={
+                stores.length > 0 ? (
+                  <MobileNavAppLink links={stores} heading={ta("drawerHeading")} labels={appDownloadLabels(ta)} />
+                ) : undefined
+              }
+            />
             <div className={s.account}>
               <a href={signin}>Sign in</a>
               <Link data-cta="primary" href={appHostUrl("/signup")} className={s.cta}>

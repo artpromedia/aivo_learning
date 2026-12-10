@@ -92,9 +92,13 @@ test.describe("language picker — unified system journeys", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    await page.locator("header button[aria-controls='primary-nav']").click();
-    const nav = page.locator("#primary-nav");
-    await expect(nav).toBeVisible();
+    const trigger = page.locator("header button[aria-controls='public-nav']");
+    const nav = page.locator("#public-nav");
+    // A click that lands before hydration is dropped, so open-and-verify retries as a unit.
+    await expect(async () => {
+      if (!(await nav.isVisible())) await trigger.click();
+      await expect(nav).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
 
     // The bespoke EN/العربية pair is gone; the shared picker is inside the drawer.
     await expect(nav.locator('a[href="/ar"]')).toHaveCount(0);
@@ -123,9 +127,10 @@ test.describe("language picker — unified system journeys", () => {
   });
 
   test("English is canonical-unprefixed: /en/* redirects, and switching back to English drops the prefix", async ({ page }) => {
-    const res = await page.goto("/en/how-it-works");
+    // /tutors has no further redirect of its own, so the only hop is the locale one.
+    const res = await page.goto("/en/tutors");
     // The middleware 308s /en/* to the canonical unprefixed path.
-    expect(new URL(page.url()).pathname).toBe("/how-it-works");
+    expect(new URL(page.url()).pathname).toBe("/tutors");
     expect(res?.request().redirectedFrom()).not.toBeNull();
 
     await page.goto("/es");

@@ -215,7 +215,7 @@ function Families({ t }: {t: Copy}) {
   );
 }
 
-export default function Family({ path, locale, children }: {path: string; locale: string; children?: ReactNode}) {
+export default function Family({ path, locale, children, appDownload }: {path: string; locale: string; children?: ReactNode; appDownload?: ReactNode}) {
   const lang = locale.toLowerCase().split(/[-_]/)[0];
   const key = Object.hasOwn(messages, lang) ? lang as keyof typeof messages : "en";
   const t = messages[key];
@@ -237,6 +237,7 @@ export default function Family({ path, locale, children }: {path: string; locale
               <Link href="/families/pricing" className={css.cta}>{t.compare}</Link>
               <Link href="/families/get-started" className={css.cta}>{t.free}</Link>
             </div>
+            {path === "/" && appDownload}
           </section>
           {path === "/families" && (
             <div className={css.access}>

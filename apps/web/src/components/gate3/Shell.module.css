@@ -159,7 +159,8 @@
   background: #f5f0fc;
 }
 .toggle,
-.links .mobileSign {
+.links .mobileSign,
+.links .apps {
   display: none;
 }
 .resources {
@@ -176,8 +177,10 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 @media (max-width: 1200px) {
   .row {
@@ -222,6 +225,11 @@
   .links .mobileSign {
     display: flex;
     order: 2;
+  }
+  .links .apps {
+    display: block;
+    order: 2;
+    white-space: normal;
   }
   .account a:first-child {
     display: none;
