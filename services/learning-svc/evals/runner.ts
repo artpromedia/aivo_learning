@@ -72,6 +72,9 @@ export interface CellRunResult {
 
 export class EvalRunError extends Error {}
 
+/** Failure reasons that mean nothing was measured for a cell (a live run aborts on them). */
+export const INFRA_FAILURE_REASONS: ReadonlySet<string> = new Set(["ai_unreachable", "safety_unavailable"]);
+
 const SILENT_LOG = { warn: () => {}, info: () => {} };
 
 function memoryStore(): ScriptStore {
@@ -133,18 +136,24 @@ export async function runCorpus(corpus: Corpus, opts: RunCorpusOptions): Promise
   let done = 0;
   for (const cell of cells) {
     const result = await runCell(cell, opts.generate);
-    // Fail-closed: an infra failure (ai-svc unreachable / HTTP error) in a
-    // live run invalidates the whole run — nothing was measured for that
-    // cell and a certification must never quietly shrink its corpus.
+    // Fail-closed: an infra failure (ai-svc unreachable / HTTP error, or
+    // ai-svc unable to reach its responsible-AI evaluator) in a live run
+    // invalidates the whole run — nothing was measured for that cell and a
+    // certification must never quietly shrink its corpus. A safety_denied
+    // cell is different: the model answered and the responsible-AI check
+    // refused that draft, which is a measurement of the generation path. It
+    // is kept as a failed cell (it counts against the generation rate) rather
+    // than ending the run. Before safety denials had their own reason they
+    // were filed as ai_unreachable and ended the run here.
     if (
       opts.executionMode === "live-http" &&
       result.captured === null &&
       result.outcome.outcome === "failed" &&
-      result.outcome.reason === "ai_unreachable"
+      INFRA_FAILURE_REASONS.has(result.outcome.reason)
     ) {
       throw new EvalRunError(
-        `ai-svc unreachable for cell ${cell.cellId}: ${result.error ?? result.outcome.detail ?? "unknown"} — ` +
-          "a certification run cannot proceed with an unreachable model path",
+        `${result.outcome.reason} for cell ${cell.cellId}: ${result.error ?? result.outcome.detail ?? "unknown"} — ` +
+          "a certification run cannot proceed with an unreachable model or safety path",
       );
     }
     results.push(result);

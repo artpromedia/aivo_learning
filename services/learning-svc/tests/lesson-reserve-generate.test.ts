@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { platformCostGenerate } from "../src/services/lesson-reserve.js";
+import { isTerminalFillGenerationReason, platformCostGenerate } from "../src/services/lesson-reserve.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const LEARNER = "33333333-3333-4333-8333-333333333333";
@@ -60,4 +60,15 @@ test("a reserve fill changes nothing else the caller sends", async () => {
   assert.deepEqual(brainContext, { ...inputBrain, cost_attribution: "lesson_reserve" });
   // The caller's object is not mutated.
   assert.equal((input.brainContext as Record<string, unknown>).cost_attribution, undefined);
+});
+
+test("a safety_denied draft does not end a fill; safety_unavailable does, like ai_unreachable", () => {
+  // Staging run 48853854550: one responsible-AI denial ended every fill. It is
+  // about one draft; the 2-refusal cap bounds the cost of trying another.
+  assert.equal(isTerminalFillGenerationReason("safety_denied"), false);
+  assert.equal(isTerminalFillGenerationReason("safety_unavailable"), true);
+  assert.equal(isTerminalFillGenerationReason("ai_unreachable"), true);
+  assert.equal(isTerminalFillGenerationReason("flag_off"), true);
+  assert.equal(isTerminalFillGenerationReason("required_sources_missing"), true);
+  assert.equal(isTerminalFillGenerationReason("quality_gate_failed"), false);
 });
