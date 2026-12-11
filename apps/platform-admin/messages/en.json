@@ -659,6 +659,12 @@
       "noRecords": "Record search is not configured. Search consoles and actions here.",
       "jump": "Jump to console",
       "shortcut": "Ctrl+K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Unread",
+      "jobsFailed": "Failed",
+      "supportEscalated": "Escalated",
+      "securityOpen": "Open"
     }
   },
   "settings": {

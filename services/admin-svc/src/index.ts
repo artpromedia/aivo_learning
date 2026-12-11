@@ -38,6 +38,7 @@ import { registerPrivateWorkspace } from "./routes/private-workspace.js";
 import { registerIntelPolicyRoutes } from "./routes/intel-policy.js";
 import { registerIntelEvaluationRoutes } from "./routes/intel-evaluation.js";
 import { registerIntelPipelineRoutes } from "./routes/intel-pipeline.js";
+import { registerWorkspaceBadges } from "./routes/workspace-badges.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
 import { registerWorkforceConfigChange } from "./routes/workforce-config-change.js";
@@ -192,6 +193,7 @@ export async function buildApp(
       await registerIntelPolicyRoutes(control);
       await registerIntelEvaluationRoutes(control);
       await registerIntelPipelineRoutes(control);
+      registerWorkspaceBadges(control, db);
     });
     registerPlatformRoutes(platform, db);
     registerPlatformConfigRoutes(platform, db);

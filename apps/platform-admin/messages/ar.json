@@ -659,6 +659,12 @@
       "noRecords": "لم يتم إعداد البحث في السجلات. ابحث هنا عن لوحات التحكم والإجراءات.",
       "jump": "الانتقال إلى لوحة التحكم",
       "shortcut": "Ctrl أو ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "غير مقروءة",
+      "jobsFailed": "فاشلة",
+      "supportEscalated": "مصعّدة",
+      "securityOpen": "مفتوحة"
     }
   },
   "settings": {

@@ -54,6 +54,7 @@ export const adminRouteReview = {
   "GET /api/admin-svc/platform/intel/policy": "platformPermission",
   "GET /api/admin-svc/platform/intel/evaluation-registry": "platformPermission",
   "GET /api/admin-svc/platform/intel/pipeline": "platformPermission",
+  "GET /api/admin-svc/platform/workspace-badges": "platformPermission",
   "GET /api/admin-svc/activity": "platformPermission",
   "POST /api/admin-svc/ai/playground": "platformPermission",
   "GET /api/admin-svc/api-keys": "platformCapability",

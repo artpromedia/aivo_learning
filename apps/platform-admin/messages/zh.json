@@ -659,6 +659,12 @@
       "noRecords": "尚未配置记录搜索。您可以在此搜索控制台和操作。",
       "jump": "转到控制台",
       "shortcut": "Ctrl 或 ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "未读",
+      "jobsFailed": "失败",
+      "supportEscalated": "已升级",
+      "securityOpen": "未解决"
     }
   },
   "settings": {

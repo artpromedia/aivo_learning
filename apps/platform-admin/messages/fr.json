@@ -659,6 +659,12 @@
       "noRecords": "La recherche de dossiers n’est pas configurée. Recherchez ici des consoles et des actions.",
       "jump": "Accéder à une console",
       "shortcut": "Ctrl ou ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Non lues",
+      "jobsFailed": "En échec",
+      "supportEscalated": "Transmis au niveau supérieur",
+      "securityOpen": "Ouverts"
     }
   },
   "settings": {

@@ -659,6 +659,12 @@
       "noRecords": "रिकॉर्ड खोज सेट नहीं है। यहाँ कंसोल और कार्रवाइयाँ खोजें।",
       "jump": "कंसोल पर जाएँ",
       "shortcut": "Ctrl या ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "अपठित",
+      "jobsFailed": "विफल",
+      "supportEscalated": "आगे भेजे गए",
+      "securityOpen": "खुले"
     }
   },
   "settings": {

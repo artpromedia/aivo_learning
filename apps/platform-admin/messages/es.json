@@ -659,6 +659,12 @@
       "noRecords": "La búsqueda de registros no está configurada. Busque aquí consolas y acciones.",
       "jump": "Ir a la consola",
       "shortcut": "Ctrl o ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Sin leer",
+      "jobsFailed": "Con errores",
+      "supportEscalated": "Escalados",
+      "securityOpen": "Abiertos"
     }
   },
   "settings": {

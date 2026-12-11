@@ -659,6 +659,12 @@
       "noRecords": "Die Datensatzsuche ist nicht eingerichtet. Suchen Sie hier nach Konsolen und Aktionen.",
       "jump": "Zur Konsole",
       "shortcut": "Strg+K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "Ungelesen",
+      "jobsFailed": "Fehlgeschlagen",
+      "supportEscalated": "Eskaliert",
+      "securityOpen": "Offen"
     }
   },
   "settings": {

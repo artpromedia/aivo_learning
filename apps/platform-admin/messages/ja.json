@@ -659,6 +659,12 @@
       "noRecords": "レコード検索は未設定です。ここではコンソールと操作を検索できます。",
       "jump": "コンソールへ移動",
       "shortcut": "Ctrl または ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "未読",
+      "jobsFailed": "失敗",
+      "supportEscalated": "エスカレーション済み",
+      "securityOpen": "未解決"
     }
   },
   "settings": {

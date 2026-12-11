@@ -659,6 +659,12 @@
       "noRecords": "레코드 검색이 설정되지 않았습니다. 여기에서 콘솔과 작업을 검색하세요.",
       "jump": "콘솔로 이동",
       "shortcut": "Ctrl 또는 ⌘ K"
+    },
+    "workspaceBadges": {
+      "notificationsUnread": "읽지 않음",
+      "jobsFailed": "실패",
+      "supportEscalated": "상위 단계 이관",
+      "securityOpen": "미해결"
     }
   },
   "settings": {
