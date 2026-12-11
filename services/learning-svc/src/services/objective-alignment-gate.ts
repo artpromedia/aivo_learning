@@ -30,6 +30,7 @@
  * the reading skill when a reading lesson uses a science passage.
  */
 import type { Lesson } from "@aivo/lesson-shell";
+import { SERVING_GRAPHS, normalizeCurriculumSkillId } from "@aivo/skill-graphs";
 import type { ValidatorVerdict } from "./grounding-gates.js";
 
 export const OBJECTIVE_ALIGNMENT_GATE_KEY = "objective-alignment";
@@ -176,9 +177,88 @@ export function conceptFamiliesIn(text: string): string[] {
  * drift.
  */
 export function objectiveDriftOf(lessonObjective: string, contractObjective: string): boolean {
-  const wanted = conceptFamiliesIn(contractObjective);
+  return objectiveDriftAgainst(lessonObjective, conceptFamiliesIn(contractObjective));
+}
+
+/** Drift of a lesson objective against an already-read set of contract families. */
+export function objectiveDriftAgainst(lessonObjective: string, contractFamilies: readonly string[]): boolean {
   const named = conceptFamiliesIn(lessonObjective);
-  return wanted.length > 0 && named.length > 0 && !named.some((family) => wanted.includes(family));
+  return contractFamilies.length > 0 && named.length > 0 && !named.some((family) => contractFamilies.includes(family));
+}
+
+let ownTextsBySkill: Map<string, string[]> | null = null;
+
+/**
+ * The serving skill graph's OWN words for a skill: its title, description and
+ * evidence statements, from every serving graph that carries the id, each
+ * distinct text once. Empty for an unknown id (never a guess).
+ */
+export function skillCurriculumTextsOf(skillId: string | null | undefined): string[] {
+  if (!skillId) return [];
+  if (!ownTextsBySkill) {
+    const index = new Map<string, Set<string>>();
+    for (const graph of SERVING_GRAPHS) {
+      for (const skill of graph.skills) {
+        const key = normalizeCurriculumSkillId(skill.id);
+        const texts = index.get(key) ?? new Set<string>();
+        for (const text of [skill.title, skill.description ?? "", ...(skill.evidenceStatements ?? [])]) {
+          const trimmed = text.trim();
+          if (trimmed.length > 0) texts.add(trimmed);
+        }
+        index.set(key, texts);
+      }
+    }
+    ownTextsBySkill = new Map([...index].map(([key, texts]) => [key, [...texts]]));
+  }
+  return ownTextsBySkill.get(normalizeCurriculumSkillId(skillId)) ?? [];
+}
+
+/**
+ * How many of a skill's own texts must name a concept family before it
+ * counts as part of what the skill teaches. One passing mention ("a fraction
+ * greater than 1 as a whole number part plus unit fractions") is not enough;
+ * two separate statements are.
+ */
+export const SKILL_FAMILY_MIN_STATEMENTS = 2;
+
+/** The concept families at least SKILL_FAMILY_MIN_STATEMENTS of the skill's own texts name. */
+export function corroboratedSkillFamilies(skillId: string | null | undefined): string[] {
+  const counts = new Map<string, number>();
+  for (const text of skillCurriculumTextsOf(skillId)) {
+    for (const family of new Set(conceptFamiliesIn(text))) counts.set(family, (counts.get(family) ?? 0) + 1);
+  }
+  return [...counts].filter(([, n]) => n >= SKILL_FAMILY_MIN_STATEMENTS).map(([family]) => family);
+}
+
+/**
+ * The concept families the contract objective stands for: the families its
+ * text names, widened by the families the served skill's own curriculum
+ * texts (title, description, evidence statements) name at least twice.
+ *
+ * Staging run 48708540036: skill 4.NF.C.5 is titled "Tenths meet hundredths",
+ * which the lexicon reads as decimals only, while both of its evidence
+ * statements are about fractions with denominator 10 and 100. A lesson
+ * stating exactly that evidence was refused as drift. The skill's own words
+ * define what it teaches, so a lesson that names a concept the skill states
+ * repeatedly is not about a different concept. A single mention does not
+ * widen the check: across the serving graphs that rule widens 6 skills, where
+ * any mention would widen 24, mostly fraction skills that would then accept a
+ * whole-number lesson.
+ *
+ * Deliberately one-way: an objective text the lexicon cannot read stays
+ * unreadable (no drift check), exactly as before. Reading those contracts
+ * through their skills' texts would put a new refusal on skills that serve
+ * today, which is a separate decision.
+ */
+export function contractConceptFamilies(objectiveText: string, skillId?: string | null): string[] {
+  const named = conceptFamiliesIn(objectiveText);
+  if (named.length === 0) return [];
+  return [...new Set([...named, ...corroboratedSkillFamilies(skillId)])];
+}
+
+/** objectiveDriftOf, judged against the contract families of the served skill. */
+export function objectiveDriftAgainstContract(lessonObjective: string, objectiveText: string, skillId?: string | null): boolean {
+  return objectiveDriftAgainst(lessonObjective, contractConceptFamilies(objectiveText, skillId));
 }
 
 function stepText(step: Record<string, unknown>): string {
@@ -205,8 +285,14 @@ function isScored(step: Record<string, unknown>): boolean {
 
 export interface ObjectiveAlignmentInput {
   lesson: Pick<Lesson, "steps"> & Partial<Pick<Lesson, "objective">>;
-  /** The validated target used for final review, when it overrides a competing topic. */
+  /**
+   * The contract objective the served lesson will be judged against (the
+   * same binding as the served-lesson gate): its stated objective must not
+   * drift from it.
+   */
   boundObjective?: string | null;
+  /** The skill that objective is bound to, whose own curriculum text widens its families. */
+  boundSkillId?: string | null;
   /**
    * The words the request asked the lesson to teach: the objective text
    * when the lesson teaches the class objective, the target/bridge skill's
@@ -236,7 +322,11 @@ export function runObjectiveAlignmentGate(input: ObjectiveAlignmentInput): Valid
   if (reference.length === 0) return unverified("the request carried no objective or skill text to compare against");
   // Exercises and the stated objective must independently agree with the
   // contract. A matching objective alone can never make the exercises pass.
-  if (input.boundObjective && input.lesson.objective && objectiveDriftOf(input.lesson.objective, input.boundObjective)) {
+  if (
+    input.boundObjective &&
+    input.lesson.objective &&
+    objectiveDriftAgainstContract(input.lesson.objective, input.boundObjective, input.boundSkillId)
+  ) {
     return { ...base, verdict: "fail", note: "objective_drift: the stated lesson objective names a different concept" };
   }
   const subjectLexicon = input.subject == null ? null : lexiconForSubject(input.subject);

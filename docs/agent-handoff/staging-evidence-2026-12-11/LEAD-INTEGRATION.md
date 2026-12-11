@@ -4,7 +4,7 @@ The lead owns L-1 to L-4, every git action other than the collaborators' commits
 
 ## Lead file lane
 
-- L-1: `services/learning-svc/src/services/{objective-alignment-gate,served-lesson-gate,lesson-generation-topic,lesson-script-generator}.ts`, `services/learning-svc/src/routes/lesson-shell.ts` (refusal envelope only), their tests, `packages/skill-graphs/**` (data fixes the sweep finds), `e2e/tests/staging/focus-browser-strict-lock.spec.ts` (error line only), and a proposal file for `services/ai-svc` if O-2 is needed
+- L-1: `services/learning-svc/src/services/{objective-alignment-gate,served-lesson-gate,served-objective-context,lesson-generation-topic,lesson-script-generator,grounding-gates}.ts`, `services/learning-svc/src/routes/lesson-shell.ts` (refusal envelope, and the prepare-side depth answer DV-1 needs), their tests, `packages/skill-graphs/**` (data fixes the sweep finds), `e2e/tests/staging/focus-browser-strict-lock.spec.ts` (error line only), `e2e/utils/prepare-outcome.ts` and its test (the refusal summary), and a proposal file for `services/ai-svc` if O-2 is needed
 - L-2: `scripts/ci/assert-journeys-ran.mjs`, `scripts/ci/__tests__/assert-journeys-ran.test.mjs`, `.github/workflows/deploy-staging.yml`
 - L-3: shared generated files (`docs/i18n/platform-i18n-matrix.json`, machine-translated locale keys, journey inventories), and any fix needed to make lanes build together
 - L-4: `services/identity-svc/**`, only if O-1 is answered yes
@@ -13,7 +13,7 @@ The lead owns L-1 to L-4, every git action other than the collaborators' commits
 
 Diagnosis, task and constraints as in prompt P1 of the red-team doc. In short:
 
-1. One shared function derives the contract's concept families from the skill's curriculum texts (title, description, evidence statements), used by both the served-lesson gate and generation. 4.NF.C.5 must yield fractions and decimals.
+1. One shared function derives the contract's concept families from the skill's curriculum texts (title, description, evidence statements), used by both the served-lesson gate and generation. 4.NF.C.5 must yield fractions and decimals. (Landed: a family from the skill's own texts counts when at least two of them name it; one passing mention does not widen the check.)
 2. The generation-time drift check runs for every validated target, so a drifting script is never stored and the reserve can stock.
 3. A sweep over every seeded math skill reachable by the fixture learner lists skills whose title families disagree with their description and evidence; each is fixed and pinned in a table test.
 4. The `schema_invalid` refusal names its stage (shape, activity, schema) and the first problem path, as enums and paths only.

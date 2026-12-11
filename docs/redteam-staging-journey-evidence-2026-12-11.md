@@ -326,6 +326,17 @@ This is an ops checklist, not a code change. Record each result with a date and 
    the 18 deferred exchange rows against the deployed build.
 ```
 
+## Status of the fixes
+
+Tracked in `docs/agent-handoff/staging-evidence-2026-12-11/lead-status.md`. What has landed on the lead branch so far, verified locally only (no staging run yet):
+
+- **P6 (L-2).** `assert-journeys-ran.mjs` takes `--waiver operator|policy|none`. Deferred `test.fixme` rows print as deferred; "operator waiver" appears only when the workflow passes `--waiver operator` (Clerk Case C). Pass and fail behaviour is unchanged.
+- **P1 (L-1), drift.** The contract side of the drift check now reads the bound skill's own curriculum texts (title, description, evidence statements). A family from those texts counts only when at least two of them name it. 4.NF.C.5 now reads fractions and decimals, so a lesson stating its own evidence passes. Generation applies the same check to every bound cell, so a drifting script is refused before it is cached or stocked in the reserve.
+- **P1 sweep.** Across the 4,691 serving skills, this rule widens 6: 4.NF.C.5 (adds fractions), 4.MD.A.2 (adds decimals), 5.NBT.A.3a, 5.NF.B.7a and 6.NS.B.3 (add whole-number operations), and HSG.C.B.5 (adds fractions). Counting any single mention would have widened 24, most of them fraction skills that would then accept a whole-number lesson; I rejected that rule. Skills whose title the lexicon cannot read stay unchecked, as before. A table test pins the six.
+- **P1, `schema_invalid`.** The 503 body now carries `generationFailure`: the parse stage and first refused path (for example `stage=activity@steps.count`), or the failed gate keys for `grounding_gate_failed`. The Focus spec prints it. Codes and paths only.
+
+No prompt change was needed, so O-2 stays unasked.
+
 ## Predicted next staging run
 
 If P1 to P4 and P6 land and the P7 staging items are confirmed:
@@ -337,6 +348,6 @@ If P1 to P4 and P6 land and the P7 staging items are confirmed:
 Residual risks, in order:
 
 1. `schema_invalid` is intermittent and unexplained until the stage is logged (P1). It can still fail a single prepare.
-2. The P1 sweep may find other skills with the same title-versus-evidence split. A learner fixture that moves to one of them would fail the same way.
+2. The P1 sweep found five other widened skills, listed above. A skill whose title names one concept while its evidence names another only once is still judged on the title. A learner fixture that moves to such a skill could fail the same way.
 3. The J10 landing route may have moved with `c81a0b1b` (P4 step 4).
 4. Production promotion still needs the Focus scope decision (P5 Task C plus approvals), or the certificate will refuse.

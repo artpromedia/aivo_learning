@@ -5467,6 +5467,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             retryable: true,
             state: "preparing",
             reason: generated.reason,
+            // Where the generation failed (parse stage and path, or the failed
+            // grounding gates): codes only, so a CI journey can name it.
+            ...(generated.diagnostic ? { generationFailure: generated.diagnostic } : {}),
             // C9: nothing was served; never read as fresh, cached or authored.
             serveState: lessonServeState({ contentSource: null }),
             // Generated-lesson reserve: subjects the learner can start now (max 3).

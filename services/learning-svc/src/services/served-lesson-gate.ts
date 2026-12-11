@@ -21,7 +21,6 @@ import { and, eq } from "drizzle-orm";
 import { servedReviewAgeBand } from "./learner-audience.js";
 import type { Lesson } from "@aivo/lesson-shell";
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
-import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type LessonInstructionContract } from "@aivo/pedagogy";
 import type { LessonEnvelope, LessonEnvelopeReviewVerdict } from "@aivo/lesson-studio";
 import { authoredVariantCertifications, redteamReviewVerdicts } from "@aivo/db";
 import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
@@ -47,7 +46,8 @@ import {
   type RedteamReviewerModelClient,
   type ReviewerCurriculumContext,
 } from "./redteam-review-agent.js";
-import { conceptFamiliesIn, objectiveDriftOf } from "./objective-alignment-gate.js";
+import { conceptFamiliesIn, contractConceptFamilies, objectiveDriftAgainst } from "./objective-alignment-gate.js";
+import type { ServedObjectiveContext } from "./served-objective-context.js";
 export { objectiveDriftOf } from "./objective-alignment-gate.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
@@ -839,60 +839,9 @@ export type ServedLessonGateResult =
   | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string; telemetry?: ServedLessonGateTelemetry }
   | { ok: false; envelope: LessonEnvelope | null; failedGates: string[]; telemetry?: ServedLessonGateTelemetry };
 
-/**
- * Audit V1/V2: what the served lesson must be judged against. `objectiveText`
- * is the contract objective for the served skill (the class objective's
- * lesson objective for a bound target, the bridge skill's objective for a
- * bridge). `curriculumContext` carries the lesson's role toward the class
- * objective and the teacher's method lines; null when no class or home
- * source is in play, so reviews of plain skill-graph lessons are unchanged.
- */
-export interface ServedObjectiveContext {
-  objectiveText: string;
-  curriculumContext: ReviewerCurriculumContext | null;
-}
-
-/**
- * Pick the contract objective the served skill belongs to. Null when there is
- * no contract, or the served skill is none of the contract's objectives (the
- * conformance check reports that mismatch; this gate then keeps the lesson's
- * own objective rather than judge it against an unrelated one).
- */
-export function servedObjectiveContextOf(
-  contract: LessonInstructionContract | null | undefined,
-  served: { skillCode: string; graphSkillIds?: readonly string[] | null },
-): ServedObjectiveContext | null {
-  if (!contract) return null;
-  // Contract sequences teach bridges first. Selection and conformance,
-  // however, bind a validated target before any matching bridge alias.
-  // A graph ID and a display/standard code can legitimately match both.
-  const target = contract.curriculum.targetStatus === "validated" ? contract.skills.targetSkill : null;
-  const boundTarget = target && (graphSkillIdsMatchSkill(served.graphSkillIds, target) || skillCodeMatchesSkill(served.skillCode, target))
-    ? contract.sequence.objectives.find((o) => o.kind === "target" && o.skillId === target.id)
-    : null;
-  const match = boundTarget ?? contract.sequence.objectives.find((o) => {
-    if (!o.skillId) return false;
-    const ref = { id: o.skillId, title: o.text, gradeBand: o.gradeBand ?? "", standardCode: o.standardCode };
-    return graphSkillIdsMatchSkill(served.graphSkillIds, ref) || skillCodeMatchesSkill(served.skillCode, ref);
-  });
-  const objectiveText = match?.text?.trim();
-  if (!match || !objectiveText) return null;
-  const binding = contract.curriculum.objectiveBinding ?? null;
-  const classObjective = (binding?.objectiveText ?? contract.curriculum.objectiveText ?? "").trim() || null;
-  const teacherMethodLines = [...(contract.curriculum.teacherConstraints ?? [])];
-  const hasClassSource = binding !== null || classObjective !== null || teacherMethodLines.length > 0;
-  if (!hasClassSource) return { objectiveText, curriculumContext: null };
-  const lessonRole: ReviewerCurriculumContext["lessonRole"] =
-    binding?.state === "unbound" ? "practice" : match.kind === "bridge" ? "bridge" : "target";
-  return {
-    objectiveText,
-    curriculumContext: {
-      lessonRole,
-      classObjective: lessonRole === "target" && classObjective === objectiveText ? null : classObjective,
-      teacherMethodLines,
-    },
-  };
-}
+// The binding of a served skill to its contract objective lives in its own
+// module so generation (lesson-script-generator) reads the same one.
+export { servedObjectiveContextOf, type ServedObjectiveContext } from "./served-objective-context.js";
 
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
   const startedAt = Date.now();
@@ -905,14 +854,19 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
   // Audit V1: only generated content is checked; an authored template's
   // objective is the author's, and the conformance check owns its skill.
+  // The contract side is read through the served skill's own curriculum
+  // text as well (contractConceptFamilies), the same reading generation uses.
+  const contractFamilies = input.objectiveContext
+    ? contractConceptFamilies(input.objectiveContext.objectiveText, input.objectiveContext.skillId)
+    : [];
   const objectiveDrift: boolean | null =
-    input.objectiveContext && input.contentModel ? objectiveDriftOf(input.lesson.objective, input.objectiveContext.objectiveText) : null;
+    input.objectiveContext && input.contentModel ? objectiveDriftAgainst(input.lesson.objective, contractFamilies) : null;
   // The families behind a drift finding, so a refusal says which concepts the
   // check read on each side. Family keys only, never the objective text.
   const objectiveDriftFamilies =
     objectiveDrift === true && input.objectiveContext
       ? {
-          contractFamilies: conceptFamiliesIn(input.objectiveContext.objectiveText),
+          contractFamilies,
           lessonFamilies: conceptFamiliesIn(input.lesson.objective),
           // Staging run 1286 (contract decimals, lesson fractions): the role
           // says whether the lesson was judged as the class objective or as

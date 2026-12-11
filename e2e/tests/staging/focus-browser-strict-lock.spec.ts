@@ -11,6 +11,7 @@ import { test } from "../../utils/invitation-fixtures";
 import {
   PREPARE_ANSWER_TIMEOUT_MS,
   PREPARE_RECONCILE_TIMEOUT_MS,
+  generationFailureSummary,
   nextPrepareOutcome,
   pathnameOf,
   type PrepareEnvelope,
@@ -182,6 +183,10 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   // a passing review; the concept families say what the check read.
   const drift = driftFamiliesOf(envelope);
   if (drift) parts.push(`driftFamilies=contract:${drift.contractFamilies.join("+") || "none"}/lesson:${drift.lessonFamilies.join("+") || "none"} role=${drift.lessonRole ?? "n/a"}`);
+  // Deploy run 48708540036 refused with `schema_invalid` and no stage; the
+  // service now names the parse stage and first refused path, or the gates.
+  const generation = generationFailureSummary(envelope);
+  if (generation) parts.push(generation);
   return parts.join(" ");
 }
 
