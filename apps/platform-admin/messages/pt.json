@@ -8445,6 +8445,17 @@
       "unavailable": "Consulta indisponível.",
       "active": "Somente leitura até",
       "blocked": "Iniciar sessões e consultar recibos requer autorização verificada e evidências vinculadas."
+    },
+    "privateWorkspace": {
+      "title": "Visualizações privadas de organizações",
+      "unavailable": "Salvar uma visualização exige uma atribuição pessoal verificada. Você pode consultar o diretório sem salvar.",
+      "newest": "Mais recentes primeiro",
+      "oldest": "Mais antigos primeiro",
+      "save": "Salvar visualização",
+      "edit": "Atualizar visualização",
+      "remove": "Remover visualização",
+      "failed": "Não foi possível confirmar a alteração. Recarregue antes de tentar novamente.",
+      "readonly": "Só você pode abrir essas visualizações. É necessária uma permissão pessoal de gravação para alterá-las."
     }
   }
 }

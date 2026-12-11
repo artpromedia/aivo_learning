@@ -8445,6 +8445,17 @@
       "unavailable": "Lecture indisponible.",
       "active": "Lecture seule jusqu’au",
       "blocked": "Le démarrage et les reçus exigent une autorisation vérifiée et des preuves associées."
+    },
+    "privateWorkspace": {
+      "title": "Vues privées des organisations",
+      "unavailable": "L’enregistrement exige une affectation personnelle vérifiée. Vous pouvez consulter le répertoire sans enregistrer.",
+      "newest": "Plus récent en premier",
+      "oldest": "Plus ancien en premier",
+      "save": "Enregistrer la vue",
+      "edit": "Mettre à jour la vue",
+      "remove": "Supprimer la vue",
+      "failed": "La modification n’a pas pu être confirmée. Rechargez avant de réessayer.",
+      "readonly": "Vous seul pouvez ouvrir ces vues. Un droit d’écriture personnel est requis pour les modifier."
     }
   }
 }
