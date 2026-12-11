@@ -584,6 +584,17 @@
         "operations": "Exploitation",
         "trust": "Confiance",
         "administration": "Administration"
+      },
+      "plane": {
+        "command": "Pilotage",
+        "customers": "Clients",
+        "revenue": "Revenus",
+        "learning": "Apprentissage et contenu",
+        "models": "IA et modèles",
+        "trust": "Confiance",
+        "platform": "Plateforme",
+        "launch": "Mise en service du district",
+        "recovery": "Recouvrement"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "Aller au contenu",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "Fil d’Ariane"
+    "breadcrumbLabel": "Fil d’Ariane",
+    "controlPlane": {
+      "collapse": "Réduire la navigation",
+      "expand": "Développer la navigation",
+      "density": "Densité des lignes",
+      "compact": "Compacte",
+      "comfortable": "Confortable",
+      "stepUp": "Vérification renforcée",
+      "expired": "Vérification renforcée expirée",
+      "regionUnknown": "Région inconnue",
+      "noRecords": "La recherche de dossiers n’est pas configurée. Recherchez ici des consoles et des actions.",
+      "jump": "Accéder à une console",
+      "shortcut": "Ctrl ou ⌘ K"
+    }
   },
   "settings": {
     "pageTitle": "Réglages et intégrations",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "Lignes par page",
     "perPage": "{count} par page",
     "previous": "Page précédente",
-    "next": "Page suivante"
+    "next": "Page suivante",
+    "columnsLabel": "Colonnes",
+    "chooseColumns": "Sélectionnez les colonnes à afficher. Le nom de la fiche reste visible."
   },
   "platformOverview": {
     "title": "Vue d’ensemble de la plateforme",
@@ -1721,7 +1747,29 @@
     "methodology": "Méthodologie",
     "retry": "Réessayer",
     "scopedWorkspace": "Espace de travail limité · {role}",
-    "scopedPermissions": "— la navigation et les actions sont limitées aux autorisations accordées à ce rôle."
+    "scopedPermissions": "— la navigation et les actions sont limitées aux autorisations accordées à ce rôle.",
+    "command": {
+      "checks": "Contrôles réussis",
+      "failedChecks": "Contrôles à examiner",
+      "currency": "Montants mensuels par devise",
+      "excluded": "Comptes exclus",
+      "share": "Part envoyée parmi les envois terminés",
+      "active": "Dossiers actifs",
+      "scope": "50 derniers dossiers au maximum",
+      "history": "Historique des sessions visible",
+      "unknown": "Inconnu",
+      "accountStatus": "Comptes de facturation par état",
+      "other": "Autres",
+      "cases": "Dossiers",
+      "caseStatus": "Dossiers par état",
+      "assignment": "Dossiers actifs par urgence et attribution",
+      "assigned": "Attribués",
+      "age": "Âge des données",
+      "unknownAge": "Âge inconnu",
+      "incomplete": "Couverture incomplète. Vérifiez les sources.",
+      "expand": "Agrandir le graphique",
+      "collapse": "Réduire le graphique"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "Les notifications ne peuvent pas être chargées pour le moment.",
       "unavailableTitle": "Notifications indisponibles",
       "unread": "non lu",
-      "updateReverted": "La mise à jour des notifications a échoué ; son état antérieur a été restauré."
+      "updateReverted": "La mise à jour des notifications a échoué ; son état antérieur a été restauré.",
+      "scopedUnavailable": "Le flux de notifications n’est pas configuré. Il présentera les événements des sources auxquelles vous avez accès."
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "Preuves serveur illisibles — réseau, erreur serveur ou réponse invalide.",
         "retry": "Relire les preuves du serveur"
       }
+    },
+    "pipeline": {
+      "title": "Intelligence artificielle",
+      "pipeline": "Chaîne de traitement",
+      "health": "État adaptatif",
+      "capabilities": "Capacités",
+      "sources": "Sources de données",
+      "sync": "Synchronisation",
+      "review": "Examen",
+      "licenses": "Droits et licences",
+      "datasets": "Jeux de données",
+      "campaigns": "Campagnes",
+      "evals": "Évaluations",
+      "deployments": "Déploiements",
+      "policy": "Politique",
+      "alerts": "Alertes",
+      "stage": "Étape",
+      "risk": "Risque maximal",
+      "state": "État",
+      "record": "Entrée",
+      "source": "Source de données",
+      "version": "N° de version",
+      "verification": "Vérification",
+      "next": "Prochain contrôle",
+      "reason": "Motif",
+      "rights": "Droits",
+      "until": "Valide jusqu’au",
+      "qualification": "État de qualification",
+      "rollback": "Cible de restauration",
+      "since": "Depuis",
+      "age": "Âge des données",
+      "ok": "Disponible",
+      "empty": "Aucune entrée",
+      "stale": "Obsolète",
+      "partial": "Partiel",
+      "estimated": "Estimé",
+      "not_configured": "Non configuré",
+      "permission_limited": "Accès limité",
+      "unavailable": "Indisponible",
+      "missing": "Les totaux et le risque maximal par étape ne sont pas configurés.",
+      "pageOnly": "La première entrée figure avec les autres ci-dessous. Seule cette page est couverte.",
+      "policyGap": "Ce panneau affichera les versions, modes et décisions du planificateur et du modèle de classement.",
+      "healthGap": "Ce panneau nécessite des totaux approuvés pour les plans créés et les contrôles de rétention prévus.",
+      "evalGap": "Le registre indiquera les versions des suites, la couverture des données réservées et les contrôles de contamination.",
+      "reader": "Lecture seule. Les personnes habilitées peuvent examiner les révisions et les droits associés aux sources."
+    },
+    "controlRecords": {
+      "records": "Ouvrir les dossiers",
+      "missing": "Cette source n’est pas configurée.",
+      "case": "Dossier attribué",
+      "purpose": "Finalité vérifiée",
+      "link": "Lien avec l’élève confirmé",
+      "privacy": "Les informations sur l’élève restent privées jusqu’à la validation de tous les contrôles.",
+      "pilot": "L’abonnement ne confirme pas un accord pilote.",
+      "role": "Rôle",
+      "grants": "Autorisations",
+      "sessions": "Sessions de travail",
+      "recent": "Actions récentes",
+      "scope": "Périmètre",
+      "start": "Début",
+      "end": "Fin",
+      "revoked": "Révoqué",
+      "seen": "Dernière activité",
+      "empty": "Aucun dossier",
+      "more": "Résultats partiels",
+      "checked": "Lecture",
+      "unknown": "Heure de la source inconnue",
+      "roster_ready": "Liste prête",
+      "devices_ready": "Appareils prêts",
+      "teachers_prepared": "Enseignants préparés",
+      "guardians_onboarded": "Responsables inscrits",
+      "first_assignment": "Premier devoir",
+      "first_completed_learning": "Première activité terminée",
+      "review_scheduled": "Examen planifié",
+      "readOnlyTenant": "Vous pouvez consulter cette organisation. Ses gestionnaires peuvent modifier ses informations et son statut.",
+      "missingPanel": "La source de données pour {subject} n’est pas configurée.",
+      "overview": "la région et l’état général de l’organisation",
+      "seats": "l’attribution et l’utilisation des licences",
+      "billing": "les formules de facturation et l’état des paiements",
+      "contracts": "les limites contractuelles",
+      "learners": "les informations sur l’élève liées au dossier"
     }
   }
 }

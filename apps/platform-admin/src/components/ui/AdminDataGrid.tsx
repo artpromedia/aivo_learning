@@ -17,6 +17,7 @@ import {
 import { preserveNavParams } from "@aivo/admin-contracts/record-links";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
+import { useControlPlane } from "./ControlPlaneMode";
 import { useSectionSource } from "@/components/ui/SectionState";
 
 export interface GridColumn<Row> {
@@ -62,7 +63,7 @@ type GridStatus = "loading" | "ready" | "error";
  */
 export function AdminDataGrid<Row extends { id: string }>({
   heading,
-  columns,
+  columns: suppliedColumns,
   fetcher,
   rowName,
   tabs,
@@ -110,6 +111,14 @@ export function AdminDataGrid<Row extends { id: string }>({
    */
   sourceId?: string;
 }) {
+  const v2 = useControlPlane();
+  const [hidden, setHidden] = useState<readonly string[]>([]);
+  // Choose only among columns the server supplied. The row activation target
+  // and card title must remain visible if a view changes.
+  const optional = suppliedColumns.filter((c, index) => index > 0 && c.cardRole !== "title");
+  const columns = v2
+    ? suppliedColumns.filter((c) => !optional.includes(c) || !hidden.includes(c.key))
+    : suppliedColumns;
   const t = useTranslations("adminDataGrid");
   const common = useTranslations("platformB.common");
   const locale = useLocale();
@@ -210,7 +219,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-plane-200 bg-white">
+    <div data-cp-grid={v2 ? "inherit" : undefined} className="overflow-hidden rounded-xl border border-plane-200 bg-white">
       {/* Live region: selection + lifecycle announcements for screen readers. */}
       <div ref={liveRef} aria-live="polite" className="sr-only" />
 
@@ -226,7 +235,7 @@ export function AdminDataGrid<Row extends { id: string }>({
           </span>
         ) : null}
 
-        <div className="ms-auto flex items-center gap-1.5">
+        <div className={cn("ms-auto flex items-center gap-1.5", v2 && "w-full flex-wrap sm:w-auto")}>
           {queryControls && <><label className="sr-only" htmlFor={`grid-search-${heading}`}>{t("searchLabel", { heading })}</label>
           <input
             id={`grid-search-${heading}`}
@@ -249,13 +258,35 @@ export function AdminDataGrid<Row extends { id: string }>({
               {savedViews.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
             </select>
           ) : null}
-          <button
-            type="button"
-            onClick={() => setDensity((d) => (d === "dense" ? "comfortable" : "dense"))}
-            className="h-8 rounded-lg border border-plane-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:bg-plane-50"
-          >
-            {density === "dense" ? t("comfortable") : t("dense")}
-          </button>
+          {v2 && optional.length > 0 ? (
+            <details className="basis-full sm:basis-auto">
+              <summary className="flex min-h-11 cursor-pointer items-center rounded-md border border-plane-200 px-3 text-xs font-bold">
+                {t("columnsLabel")} <ChevronDown className="ms-2 h-4 w-4" aria-hidden />
+              </summary>
+              <fieldset className="max-w-xs py-2">
+                <legend className="text-xs text-slate-600">{t("chooseColumns")}</legend>
+                {optional.map((column) => (
+                  <label key={column.key} className="flex min-h-11 items-center gap-2 text-sm">
+                    <input type="checkbox" checked={!hidden.includes(column.key)}
+                      onChange={(event) => {
+                        const show = event.currentTarget.checked;
+                        setHidden((keys) => show ? keys.filter((key) => key !== column.key) : [...keys, column.key]);
+                      }} />
+                    {column.label}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+          ) : null}
+          {!v2 ? (
+            <button
+              type="button"
+              onClick={() => setDensity((d) => (d === "dense" ? "comfortable" : "dense"))}
+              className="h-8 rounded-lg border border-plane-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:bg-plane-50"
+            >
+              {density === "dense" ? t("comfortable") : t("dense")}
+            </button>
+          ) : null}
         </div>
       </div>
 

@@ -1,3 +1,7 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { policyGap } from "@/lib/platform-api/intel-pipeline";
+import { PipelineHeader, RestrictedStage, IntelGap } from "@/components/intel/Pipeline";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -20,6 +24,15 @@ export default async function IntelPolicyPage() {
   const common = await getTranslations("platformB.common");
   const t = await getTranslations("platformB.intelPages.policy");
   const view = await requireConsole("intel-policy");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("policy")) {
+    return <RestrictedStage view={view} stage="policy" />;
+  }
+  if (enabled) return <>
+    <PipelineHeader view={view} selected="policy" />
+    <PageHeader title={t("title")} subtitle={t("subtitle")} />
+    <IntelGap kind="policyGap" code={policyGap().planner.reasonCode ?? undefined}/>
+  </>;
   const canManage = mayManage(view, "intel-policy");
   const read = notServed<never>("adaptive policy read model", "ADAPTIVE_POLICY_ENDPOINT_NOT_SERVED");
 
@@ -34,6 +47,7 @@ export default async function IntelPolicyPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="policy" />}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}

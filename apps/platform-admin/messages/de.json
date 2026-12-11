@@ -584,6 +584,17 @@
         "operations": "Betrieb",
         "trust": "Vertrauen",
         "administration": "Verwaltung"
+      },
+      "plane": {
+        "command": "Leitstelle",
+        "customers": "Kunden",
+        "revenue": "Umsatz",
+        "learning": "Lernen und Inhalte",
+        "models": "KI und Modelle",
+        "trust": "Vertrauen",
+        "platform": "Plattform",
+        "launch": "Bezirksstart",
+        "recovery": "Zahlungseinzug"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "Zum Inhalt springen",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "Navigationspfad"
+    "breadcrumbLabel": "Navigationspfad",
+    "controlPlane": {
+      "collapse": "Navigation einklappen",
+      "expand": "Navigation ausklappen",
+      "density": "Zeilenabstand",
+      "compact": "Kompakt",
+      "comfortable": "Komfortabel",
+      "stepUp": "Zusatzprüfung",
+      "expired": "Zusatzprüfung abgelaufen",
+      "regionUnknown": "Region unbekannt",
+      "noRecords": "Die Datensatzsuche ist nicht eingerichtet. Suchen Sie hier nach Konsolen und Aktionen.",
+      "jump": "Zur Konsole",
+      "shortcut": "Strg+K"
+    }
   },
   "settings": {
     "pageTitle": "Einstellungen & Integrationen",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "Zeilen pro Seite",
     "perPage": "{count} pro Seite",
     "previous": "Vorherige Seite",
-    "next": "Nächste Seite"
+    "next": "Nächste Seite",
+    "columnsLabel": "Spalten",
+    "chooseColumns": "Wählen Sie die sichtbaren Spalten aus. Der Datensatzname bleibt sichtbar."
   },
   "platformOverview": {
     "title": "Plattformübersicht",
@@ -1721,7 +1747,29 @@
     "methodology": "Methodik",
     "retry": "Erneut versuchen",
     "scopedWorkspace": "Bereichsbezogener Arbeitsbereich · {role}",
-    "scopedPermissions": "– Navigation und Aktionen sind auf die dieser Rolle gewährten Berechtigungen beschränkt."
+    "scopedPermissions": "– Navigation und Aktionen sind auf die dieser Rolle gewährten Berechtigungen beschränkt.",
+    "command": {
+      "checks": "Prüfungen bestanden",
+      "failedChecks": "Prüfungen mit Handlungsbedarf",
+      "currency": "Gemeldete Monatsbeträge je Währung",
+      "excluded": "Ausgeschlossene Konten",
+      "share": "Versandanteil abgeschlossener Sendungen",
+      "active": "Aktive Fälle",
+      "scope": "Bis zu 50 neueste Fälle",
+      "history": "Sichtbarer Sitzungsverlauf",
+      "unknown": "Unbekannt",
+      "accountStatus": "Abrechnungskonten nach Status",
+      "other": "Sonstige",
+      "cases": "Fälle",
+      "caseStatus": "Fälle nach Status",
+      "assignment": "Aktive Fälle nach Dringlichkeit und Zuweisung",
+      "assigned": "Zugewiesen",
+      "age": "Datenalter",
+      "unknownAge": "Alter unbekannt",
+      "incomplete": "Daten unvollständig. Quellen prüfen.",
+      "expand": "Diagramm vergrößern",
+      "collapse": "Diagramm verkleinern"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "Benachrichtigungen können derzeit nicht geladen werden.",
       "unavailableTitle": "Benachrichtigungen nicht verfügbar",
       "unread": "ungelesen",
-      "updateReverted": "Die Benachrichtigungsaktualisierung ist fehlgeschlagen. der vorherige Zustand wurde wiederhergestellt."
+      "updateReverted": "Die Benachrichtigungsaktualisierung ist fehlgeschlagen. der vorherige Zustand wurde wiederhergestellt.",
+      "scopedUnavailable": "Der Benachrichtigungsfeed ist nicht konfiguriert. Er wird Ereignisse aus freigegebenen Quellen anzeigen."
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "Server-Evidenz nicht lesbar — Netzwerk-, Serverfehler oder ungültige Antwort.",
         "retry": "Server-Evidenz erneut lesen"
       }
+    },
+    "pipeline": {
+      "title": "Intelligenz",
+      "pipeline": "Verarbeitungskette",
+      "health": "Adaptiver Zustand",
+      "capabilities": "Fähigkeiten",
+      "sources": "Quellen",
+      "sync": "Abgleich",
+      "review": "Prüfung",
+      "licenses": "Lizenzen",
+      "datasets": "Datensätze",
+      "campaigns": "Kampagnen",
+      "evals": "Auswertung",
+      "deployments": "Bereitstellungen",
+      "policy": "Richtlinie",
+      "alerts": "Warnungen",
+      "stage": "Phase",
+      "risk": "Höchstes Risiko",
+      "state": "Status",
+      "record": "Eintrag",
+      "source": "Quelle",
+      "version": "Versionskennung",
+      "verification": "Verifizierung",
+      "next": "Nächste Prüfung",
+      "reason": "Grund",
+      "rights": "Rechte",
+      "until": "Gültig bis",
+      "qualification": "Qualifikation",
+      "rollback": "Rücksetzungsziel",
+      "since": "Seit",
+      "age": "Datenalter",
+      "ok": "Verfügbar",
+      "empty": "Keine Einträge",
+      "stale": "Veraltet",
+      "partial": "Teilweise",
+      "estimated": "Geschätzt",
+      "not_configured": "Nicht konfiguriert",
+      "permission_limited": "Eingeschränkt",
+      "unavailable": "Nicht verfügbar",
+      "missing": "Summen und höchstes Risiko je Phase sind nicht konfiguriert.",
+      "pageOnly": "Der erste Eintrag steht unten bei den übrigen Einträgen dieser Seite. Die Ansicht ist auf diese Seite begrenzt.",
+      "policyGap": "Hier erscheinen Versionen, Modi und Entscheidungen von Planer und Rangfolgemodell.",
+      "healthGap": "Hierfür werden freigegebene Summen der erstellten Pläne und geplanten Behaltenstests benötigt.",
+      "evalGap": "Das Register zeigt Testsuite-Versionen, Testdatenabdeckung und Prüfungen auf Datenkontamination.",
+      "reader": "Nur Lesen. Berechtigte Prüfer können Änderungen und Quellenrechte prüfen."
+    },
+    "controlRecords": {
+      "records": "Datensätze öffnen",
+      "missing": "Diese Quelle ist nicht eingerichtet.",
+      "case": "Zugewiesener Fall",
+      "purpose": "Geprüfter Zweck",
+      "link": "Zuordnung zum Lernenden bestätigt",
+      "privacy": "Lernendendaten bleiben bis zum Abschluss aller Prüfungen geschützt.",
+      "pilot": "Das Abonnement bestätigt keine Pilotvereinbarung.",
+      "role": "Rolle",
+      "grants": "Berechtigungen",
+      "sessions": "Sitzungen",
+      "recent": "Letzte Aktionen",
+      "scope": "Geltungsbereich",
+      "start": "Beginn",
+      "end": "Ende",
+      "revoked": "Widerrufen",
+      "seen": "Letzte Aktivität",
+      "empty": "Keine Datensätze",
+      "more": "Teilergebnisse",
+      "checked": "Abgerufen am",
+      "unknown": "Zeitpunkt der Quelle unbekannt",
+      "roster_ready": "Klassenliste bereit",
+      "devices_ready": "Geräte bereit",
+      "teachers_prepared": "Lehrkräfte vorbereitet",
+      "guardians_onboarded": "Erziehungsberechtigte registriert",
+      "first_assignment": "Erste Aufgabe",
+      "first_completed_learning": "Erste Lernaktivität abgeschlossen",
+      "review_scheduled": "Überprüfung geplant",
+      "readOnlyTenant": "Sie können diese Organisation einsehen. Ihre Verwaltung kann Details und Status ändern.",
+      "missingPanel": "Die Quelle für {subject} ist nicht eingerichtet.",
+      "overview": "Region und Systemzustand der Organisation",
+      "seats": "Lizenzvergabe und Nutzung",
+      "billing": "Abrechnungspläne und Zahlungsstatus",
+      "contracts": "Vertragslimits",
+      "learners": "fallbezogene Lernendendaten"
     }
   }
 }

@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
@@ -14,6 +17,10 @@ import { awaitingReview, getIntelReviewQueue, getIntelSourceCards, getIntelSourc
  */
 export default async function IntelReviewPage() {
   const view = await requireConsole("intel-review");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("review")) {
+    return <RestrictedStage view={view} stage="review" />;
+  }
   const canManage = mayManage(view, "intel-review");
   const [queue, sources, cards] = await Promise.all([getIntelReviewQueue(), getIntelSources(), getIntelSourceCards()]);
   const rows = queue.data ?? [];
@@ -28,6 +35,7 @@ export default async function IntelReviewPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="review" />}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}

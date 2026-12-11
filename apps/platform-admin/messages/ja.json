@@ -584,6 +584,17 @@
         "operations": "運用",
         "trust": "信頼",
         "administration": "管理"
+      },
+      "plane": {
+        "command": "指令センター",
+        "customers": "顧客",
+        "revenue": "収益",
+        "learning": "学習とコンテンツ",
+        "models": "AI とモデル",
+        "trust": "信頼性",
+        "platform": "プラットフォーム",
+        "launch": "学区の利用開始",
+        "recovery": "未払い金の回収"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "本文へスキップ",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "パンくずリスト"
+    "breadcrumbLabel": "パンくずリスト",
+    "controlPlane": {
+      "collapse": "ナビゲーションを折りたたむ",
+      "expand": "ナビゲーションを展開",
+      "density": "行の密度",
+      "compact": "コンパクト",
+      "comfortable": "ゆったり",
+      "stepUp": "追加認証",
+      "expired": "追加認証の有効期限切れ",
+      "regionUnknown": "地域不明",
+      "noRecords": "レコード検索は未設定です。ここではコンソールと操作を検索できます。",
+      "jump": "コンソールへ移動",
+      "shortcut": "Ctrl または ⌘ K"
+    }
   },
   "settings": {
     "pageTitle": "設定と連携",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "1ページあたりの行数",
     "perPage": "1ページあたり{count}件",
     "previous": "前のページ",
-    "next": "次のページ"
+    "next": "次のページ",
+    "columnsLabel": "列",
+    "chooseColumns": "表示する列を選択します。レコード名は常に表示されます。"
   },
   "platformOverview": {
     "title": "プラットフォーム概要",
@@ -1721,7 +1747,29 @@
     "methodology": "算出方法",
     "retry": "再試行",
     "scopedWorkspace": "スコープ付きワークスペース · {role}",
-    "scopedPermissions": "— ナビゲーションとアクションは、このロールに付与された権限に制限されます。"
+    "scopedPermissions": "— ナビゲーションとアクションは、このロールに付与された権限に制限されます。",
+    "command": {
+      "checks": "成功したチェック",
+      "failedChecks": "要確認のチェック",
+      "currency": "通貨別の報告月額",
+      "excluded": "除外アカウント",
+      "share": "送信処理済みのうち送信成功の割合",
+      "active": "対応中のケース",
+      "scope": "最新の最大50件",
+      "history": "閲覧可能なセッション履歴",
+      "unknown": "不明",
+      "accountStatus": "請求アカウントの状態別内訳",
+      "other": "その他",
+      "cases": "ケース",
+      "caseStatus": "ステータス別のケース",
+      "assignment": "緊急度と割り当て別の対応中ケース",
+      "assigned": "割り当て済み",
+      "age": "データ経過時間",
+      "unknownAge": "経過時間不明",
+      "incomplete": "データが不完全です。ソースをご確認ください。",
+      "expand": "グラフを拡大",
+      "collapse": "グラフを縮小"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "現在、通知を読み込むことができません。",
       "unavailableTitle": "通知は利用できません",
       "unread": "未読",
-      "updateReverted": "通知の更新に失敗しました。以前の状態が復元されました。"
+      "updateReverted": "通知の更新に失敗しました。以前の状態が復元されました。",
+      "scopedUnavailable": "通知フィードは未設定です。アクセスできるソースのイベントが表示されます。"
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "サーバー証拠を読めません — ネットワーク、サーバーエラー、または不正な応答。",
         "retry": "サーバー証拠を再取得"
       }
+    },
+    "pipeline": {
+      "title": "インテリジェンス",
+      "pipeline": "パイプライン",
+      "health": "適応機能の状態",
+      "capabilities": "機能",
+      "sources": "ソース",
+      "sync": "同期",
+      "review": "レビュー",
+      "licenses": "ライセンス",
+      "datasets": "データセット",
+      "campaigns": "キャンペーン",
+      "evals": "評価",
+      "deployments": "デプロイ",
+      "policy": "ポリシー",
+      "alerts": "アラート",
+      "stage": "段階",
+      "risk": "最大リスク",
+      "state": "状態",
+      "record": "レコード",
+      "source": "ソース",
+      "version": "バージョン",
+      "verification": "検証",
+      "next": "次回の確認",
+      "reason": "理由",
+      "rights": "権利",
+      "until": "有効期限",
+      "qualification": "適格性",
+      "rollback": "ロールバック先",
+      "since": "開始日時",
+      "age": "データの経過時間",
+      "ok": "利用可能",
+      "empty": "記録なし",
+      "stale": "期限切れ",
+      "partial": "一部のみ",
+      "estimated": "推定",
+      "not_configured": "未設定",
+      "permission_limited": "アクセス制限",
+      "unavailable": "利用不可",
+      "missing": "段階別の合計と最大リスクは未設定です。",
+      "pageOnly": "先頭のレコードを下の一覧に表示します。対象はこのページのみです。",
+      "policyGap": "プランナーと順位付けモデルのバージョン、モード、判断を表示します。",
+      "healthGap": "作成した計画と予定済みの定着度確認について、承認された集計が必要です。",
+      "evalGap": "テストスイートのバージョン、保留データの網羅率、汚染チェックを表示します。",
+      "reader": "閲覧専用です。権限のある担当者は変更とソースの権利を確認できます。"
+    },
+    "controlRecords": {
+      "records": "記録を開く",
+      "missing": "このデータソースは未設定です。",
+      "case": "担当ケース",
+      "purpose": "目的の確認",
+      "link": "学習者との関係の確認",
+      "privacy": "すべての確認が完了するまで学習者の情報は表示されません。",
+      "pilot": "契約情報だけでは試験導入の合意を確認できません。",
+      "role": "役割",
+      "grants": "権限",
+      "sessions": "セッション",
+      "recent": "最近の操作",
+      "scope": "範囲",
+      "start": "開始",
+      "end": "終了",
+      "revoked": "取り消し済み",
+      "seen": "最終利用",
+      "empty": "記録なし",
+      "more": "一部の結果",
+      "checked": "読込時刻",
+      "unknown": "データの時刻不明",
+      "roster_ready": "名簿準備完了",
+      "devices_ready": "端末準備完了",
+      "teachers_prepared": "教員準備完了",
+      "guardians_onboarded": "保護者登録済み",
+      "first_assignment": "初回の課題",
+      "first_completed_learning": "初回の学習完了",
+      "review_scheduled": "審査予定あり",
+      "readOnlyTenant": "この組織を閲覧できます。組織の管理者は詳細とステータスを変更できます。",
+      "missingPanel": "{subject}のデータソースは未設定です。",
+      "overview": "組織の地域と稼働状況",
+      "seats": "ライセンスの割り当てと使用状況",
+      "billing": "請求プランと支払い状況",
+      "contracts": "契約上の制限",
+      "learners": "ケースに関連する学習者情報"
     }
   }
 }

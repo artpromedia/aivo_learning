@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { IntelTabs, IntelGap } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -22,6 +25,8 @@ import { CapabilityMatrixClient } from "@/components/adaptive-intel/CapabilityMa
  */
 export default async function CapabilityMatrixPage() {
   const view = await requireConsole("intel-overview");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).models) return <IntelGap kind="permission_limited"/>;
   const canManage = mayManage(view, "intel-overview");
   const registry = await readCapabilityRegistry();
   const rows = registry.data;
@@ -31,6 +36,7 @@ export default async function CapabilityMatrixPage() {
 
   return (
     <>
+      {enabled && <IntelTabs current="capabilities"/>}
       <PageHeader
         title={tp("title")}
         subtitle={tp("subtitle")}

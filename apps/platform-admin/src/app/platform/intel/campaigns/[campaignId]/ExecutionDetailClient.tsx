@@ -38,6 +38,7 @@ export interface ExecutionDetailClientProps {
   intelRole: IntelRole;
   canManage: boolean;
   operator: Operator;
+  consoleOnly?: boolean;
 }
 
 export function ExecutionDetailClient(props: ExecutionDetailClientProps) {
@@ -50,7 +51,7 @@ export function ExecutionDetailClient(props: ExecutionDetailClientProps) {
 
 const stampUtc = () => `${new Date().toISOString().replace("T", " ").slice(0, 19)} UTC`;
 
-function Inner({ detail, intelRole, canManage, operator }: ExecutionDetailClientProps) {
+function Inner({ detail, intelRole, canManage, operator, consoleOnly }: ExecutionDetailClientProps) {
   const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
   const common = useTranslations("platformB.common");
   const router = useRouter();
@@ -59,8 +60,9 @@ function Inner({ detail, intelRole, canManage, operator }: ExecutionDetailClient
   const [outcome, setOutcome] = useState<ExecutionOutcome>(IDLE_OUTCOME);
   const [confirm, setConfirm] = useState<IntelConfirmConfig | null>(null);
   const actions = useMemo(
-    () => deriveExecutionActions(detail, { role: intelRole, canManage }, roleT, (status) => wireValueLabel(status, (key) => common(key as never), "unknown")),
-    [detail, intelRole, canManage, roleT, common],
+    () => deriveExecutionActions(detail, { role: intelRole, canManage }, roleT, (status) => wireValueLabel(status, (key) => common(key as never), "unknown"))
+      .filter((action) => !consoleOnly || action.mode === "console"),
+    [detail, intelRole, canManage, roleT, common, consoleOnly],
   );
 
   const dispatch = useCallback(

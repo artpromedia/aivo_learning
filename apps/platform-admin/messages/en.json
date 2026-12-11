@@ -584,6 +584,17 @@
         "operations": "Operations",
         "trust": "Trust",
         "administration": "Admin"
+      },
+      "plane": {
+        "command": "Command",
+        "customers": "Customers",
+        "revenue": "Revenue",
+        "learning": "Learning and content",
+        "models": "AI and models",
+        "trust": "Trust",
+        "platform": "Platform",
+        "launch": "District launch",
+        "recovery": "Payment recovery"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "Skip to content",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "Breadcrumb"
+    "breadcrumbLabel": "Breadcrumb",
+    "controlPlane": {
+      "collapse": "Collapse navigation",
+      "expand": "Expand navigation",
+      "density": "Row density",
+      "compact": "Compact",
+      "comfortable": "Comfortable",
+      "stepUp": "Step-up",
+      "expired": "Step-up expired",
+      "regionUnknown": "Region unknown",
+      "noRecords": "Record search is not configured. Search consoles and actions here.",
+      "jump": "Jump to console",
+      "shortcut": "Ctrl+K"
+    }
   },
   "settings": {
     "pageTitle": "Settings & integrations",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "Rows per page",
     "perPage": "{count} per page",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "columnsLabel": "Columns",
+    "chooseColumns": "Choose which columns appear. The record name stays visible."
   },
   "platformOverview": {
     "title": "Platform overview",
@@ -1721,7 +1747,29 @@
     "methodology": "Methodology",
     "retry": "Retry",
     "scopedWorkspace": "Scoped workspace · {role}",
-    "scopedPermissions": "— navigation and actions are limited to this role's granted permissions."
+    "scopedPermissions": "— navigation and actions are limited to this role's granted permissions.",
+    "command": {
+      "checks": "Checks passing",
+      "failedChecks": "Checks requiring attention",
+      "currency": "Reported monthly amounts by currency",
+      "excluded": "Accounts excluded",
+      "share": "Sent share of settled sends",
+      "active": "Active cases",
+      "scope": "Latest 50 cases at most",
+      "history": "Visible session history",
+      "unknown": "Unknown",
+      "accountStatus": "Billing accounts by status",
+      "other": "Other",
+      "cases": "Cases",
+      "caseStatus": "Cases by status",
+      "assignment": "Active cases by urgency and assignment",
+      "assigned": "Assigned",
+      "age": "Data age",
+      "unknownAge": "Age unknown",
+      "incomplete": "Coverage is incomplete. Check the source details.",
+      "expand": "Expand chart",
+      "collapse": "Collapse chart"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "Notifications can't be loaded right now.",
       "unavailableTitle": "Notifications unavailable",
       "unread": "unread",
-      "updateReverted": "The notification update failed; its previous state was restored."
+      "updateReverted": "The notification update failed; its previous state was restored.",
+      "scopedUnavailable": "The notification feed is not configured. It will show events from sources you can access."
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "Server evidence unreadable — network, server error or invalid response.",
         "retry": "Re-read server evidence"
       }
+    },
+    "pipeline": {
+      "title": "Intelligence",
+      "pipeline": "Pipeline",
+      "health": "Adaptive health",
+      "capabilities": "Capabilities",
+      "sources": "Sources",
+      "sync": "Sync",
+      "review": "Review",
+      "licenses": "Licences",
+      "datasets": "Datasets",
+      "campaigns": "Campaigns",
+      "evals": "Evals",
+      "deployments": "Deployments",
+      "policy": "Policy",
+      "alerts": "Alerts",
+      "stage": "Stage",
+      "risk": "Highest risk",
+      "state": "State",
+      "record": "Record",
+      "source": "Source",
+      "version": "Version",
+      "verification": "Verification",
+      "next": "Next check",
+      "reason": "Reason",
+      "rights": "Rights",
+      "until": "Valid until",
+      "qualification": "Qualification",
+      "rollback": "Rollback target",
+      "since": "Since",
+      "age": "Data age",
+      "ok": "Available",
+      "empty": "No records",
+      "stale": "Stale",
+      "partial": "Partial",
+      "estimated": "Estimated",
+      "not_configured": "Not configured",
+      "permission_limited": "Restricted",
+      "unavailable": "Unavailable",
+      "missing": "Stage totals and highest risk are not configured.",
+      "pageOnly": "The first record in this read appears below with its peers. Coverage is limited to this page.",
+      "policyGap": "This panel will show planner and ranker versions, modes and decisions.",
+      "healthGap": "This panel requires approved totals for plans created and retention checks scheduled.",
+      "evalGap": "The registry will show suite versions, holdout coverage and contamination checks.",
+      "reader": "Read only. Authorized reviewers can assess revisions and source rights."
+    },
+    "controlRecords": {
+      "records": "Open records",
+      "missing": "This source is not configured.",
+      "case": "Assigned case",
+      "purpose": "Verified purpose",
+      "link": "Confirmed learner link",
+      "privacy": "Learner information stays private until all checks pass.",
+      "pilot": "The subscription does not confirm a pilot agreement.",
+      "role": "Role",
+      "grants": "Grants",
+      "sessions": "Sessions",
+      "recent": "Recent actions",
+      "scope": "Scope",
+      "start": "Start",
+      "end": "End",
+      "revoked": "Revoked",
+      "seen": "Last seen",
+      "empty": "No records",
+      "more": "Partial results",
+      "checked": "Read at",
+      "unknown": "Source time unknown",
+      "roster_ready": "Roster ready",
+      "devices_ready": "Devices ready",
+      "teachers_prepared": "Teachers prepared",
+      "guardians_onboarded": "Guardians onboarded",
+      "first_assignment": "First assignment",
+      "first_completed_learning": "First learning activity completed",
+      "review_scheduled": "Review scheduled",
+      "readOnlyTenant": "You can inspect this tenant. Tenant managers can edit its details and change its status.",
+      "missingPanel": "The source for {subject} is not configured.",
+      "overview": "tenant region and health",
+      "seats": "seat allocation and usage",
+      "billing": "billing plans and payment status",
+      "contracts": "contract limits",
+      "learners": "case-linked learner information"
     }
   }
 }

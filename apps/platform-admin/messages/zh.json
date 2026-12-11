@@ -584,6 +584,17 @@
         "operations": "运维",
         "trust": "信任",
         "administration": "管理"
+      },
+      "plane": {
+        "command": "控制中心",
+        "customers": "客户",
+        "revenue": "营收",
+        "learning": "学习与内容",
+        "models": "人工智能与模型",
+        "trust": "信任",
+        "platform": "平台",
+        "launch": "学区启用",
+        "recovery": "欠款追收"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "跳到主要内容",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "面包屑导航"
+    "breadcrumbLabel": "面包屑导航",
+    "controlPlane": {
+      "collapse": "收起导航",
+      "expand": "展开导航",
+      "density": "行密度",
+      "compact": "紧凑",
+      "comfortable": "舒适",
+      "stepUp": "二次验证",
+      "expired": "二次验证已过期",
+      "regionUnknown": "区域未知",
+      "noRecords": "尚未配置记录搜索。您可以在此搜索控制台和操作。",
+      "jump": "转到控制台",
+      "shortcut": "Ctrl 或 ⌘ K"
+    }
   },
   "settings": {
     "pageTitle": "设置与集成",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "每页行数",
     "perPage": "每页{count}项",
     "previous": "上一页",
-    "next": "下一页"
+    "next": "下一页",
+    "columnsLabel": "列",
+    "chooseColumns": "选择要显示的列。记录名称始终可见。"
   },
   "platformOverview": {
     "title": "平台概览",
@@ -1721,7 +1747,29 @@
     "methodology": "方法",
     "retry": "重试",
     "scopedWorkspace": "范围工作区 · {role}",
-    "scopedPermissions": "— 导航和操作仅限于该角色授予的权限。"
+    "scopedPermissions": "— 导航和操作仅限于该角色授予的权限。",
+    "command": {
+      "checks": "通过的检查",
+      "failedChecks": "待处理的检查",
+      "currency": "按币种列出的月度金额",
+      "excluded": "已排除的账户",
+      "share": "已完成发送中的成功比例",
+      "active": "处理中的工单",
+      "scope": "最近最多 50 个工单",
+      "history": "可见的会话历史",
+      "unknown": "未知",
+      "accountStatus": "按状态划分的结算账户",
+      "other": "其他",
+      "cases": "工单",
+      "caseStatus": "按状态划分的工单",
+      "assignment": "按紧急程度和分配状态划分的活动工单",
+      "assigned": "已分配",
+      "age": "数据时长",
+      "unknownAge": "时长未知",
+      "incomplete": "覆盖范围不完整。请检查来源详情。",
+      "expand": "展开图表",
+      "collapse": "收起图表"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "目前无法加载通知。",
       "unavailableTitle": "通知不可用",
       "unread": "未读",
-      "updateReverted": "通知更新失败；恢复了之前的状态。"
+      "updateReverted": "通知更新失败；恢复了之前的状态。",
+      "scopedUnavailable": "通知源尚未配置。配置后将显示您有权访问的来源中的事件。"
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "无法读取服务器证据 — 网络、服务器错误或响应无效。",
         "retry": "重新读取服务器证据"
       }
+    },
+    "pipeline": {
+      "title": "智能",
+      "pipeline": "流水线",
+      "health": "自适应状态",
+      "capabilities": "功能",
+      "sources": "来源",
+      "sync": "同步",
+      "review": "审核",
+      "licenses": "许可",
+      "datasets": "数据集",
+      "campaigns": "活动",
+      "evals": "评估",
+      "deployments": "部署",
+      "policy": "策略",
+      "alerts": "警报",
+      "stage": "阶段",
+      "risk": "最高风险",
+      "state": "状态",
+      "record": "记录",
+      "source": "来源",
+      "version": "版本",
+      "verification": "验证",
+      "next": "下次检查",
+      "reason": "原因",
+      "rights": "权利",
+      "until": "有效期至",
+      "qualification": "资格",
+      "rollback": "回滚目标",
+      "since": "起始时间",
+      "age": "数据时长",
+      "ok": "可用",
+      "empty": "无记录",
+      "stale": "已过期",
+      "partial": "部分可用",
+      "estimated": "估算",
+      "not_configured": "未配置",
+      "permission_limited": "受限",
+      "unavailable": "不可用",
+      "missing": "尚未配置各阶段的总数和最高风险。",
+      "pageOnly": "首条记录与其他记录一同列在下方。仅涵盖本页。",
+      "policyGap": "此面板将显示规划器和排序器的版本、模式及决策。",
+      "healthGap": "此面板需要经过批准的已创建计划和已安排记忆检查的总数。",
+      "evalGap": "注册表将显示测试套件版本、留出集覆盖范围和污染检查。",
+      "reader": "只读。授权审核人员可以评估修订和来源权利。"
+    },
+    "controlRecords": {
+      "records": "打开记录",
+      "missing": "尚未配置此数据源。",
+      "case": "已分配的工单",
+      "purpose": "用途核验",
+      "link": "学习者关联确认",
+      "privacy": "所有核验通过前，学习者信息将保持私密。",
+      "pilot": "仅凭订阅无法确认试点协议。",
+      "role": "角色",
+      "grants": "授权",
+      "sessions": "会话",
+      "recent": "近期操作",
+      "scope": "范围",
+      "start": "开始",
+      "end": "结束",
+      "revoked": "已撤销",
+      "seen": "最近活动",
+      "empty": "无记录",
+      "more": "部分结果",
+      "checked": "读取时间",
+      "unknown": "数据源时间未知",
+      "roster_ready": "名册已就绪",
+      "devices_ready": "设备已就绪",
+      "teachers_prepared": "教师已就绪",
+      "guardians_onboarded": "监护人已注册",
+      "first_assignment": "首次作业",
+      "first_completed_learning": "已完成首次学习活动",
+      "review_scheduled": "已安排审核",
+      "readOnlyTenant": "你可以查看此组织。组织管理员可以编辑详情和更改状态。",
+      "missingPanel": "尚未配置{subject}的数据源。",
+      "overview": "组织区域与运行状况",
+      "seats": "席位分配与使用情况",
+      "billing": "计费方案和付款状态",
+      "contracts": "合同限额",
+      "learners": "工单关联的学习者信息"
     }
   }
 }

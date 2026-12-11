@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -30,6 +32,7 @@ import { wireValueLabel } from "@/i18n/wire-value-label";
  */
 export default async function StateGalleryPage() {
   await requireConsole("intel-overview");
+  if (controlPlaneEnabled()) notFound();
   const t = await getTranslations("platformB.intelPages.stateGallery");
   return (
     <>

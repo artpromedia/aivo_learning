@@ -1,3 +1,5 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { LearnerBoundary } from "@/components/control-records/records";
 import { Permission, hasPermission } from "@aivo/security/permissions";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -14,6 +16,7 @@ import { getTranslations } from "next-intl/server";
  */
 export default async function LearnersPage() {
   const session = await requireConsole("learners");
+  if (controlPlaneEnabled()) return <LearnerBoundary />;
   const t = await getTranslations("platformB.learners");
   const canImpersonate = mayManage(session, "learners");
   const canReviewProfile = hasPermission(session.permissions, Permission.LearnerProfileReview);

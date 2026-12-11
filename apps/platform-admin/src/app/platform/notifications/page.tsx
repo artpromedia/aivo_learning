@@ -1,3 +1,4 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { getPlatformNotifications } from "@/lib/platform-api/server";
@@ -16,6 +17,17 @@ export default async function NotificationsPage({
 }) {
   const session = await requireConsole("notifications");
   const t = await getTranslations("platformB.notificationsPage");
+  // B10a. Do not fall back to the legacy cross-source feed in v2.
+  if (controlPlaneEnabled()) {
+    return (
+      <>
+        <PageHeader title={t("title")} subtitle={t("subtitle", { email: session.email })} />
+        <section role="status" data-state="not_configured" className="rounded-xl border border-plane-200 p-6 text-sm text-ink">
+          {t("scopedUnavailable")}
+        </section>
+      </>
+    );
+  }
   const sp = await searchParams;
   const filter = sp.filter === "unread" ? ("unread" as const) : undefined;
   const tone = sp.tone && ["danger", "warn", "info", "ok"].includes(sp.tone) ? sp.tone : undefined;

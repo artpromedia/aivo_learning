@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { scopedClientMessages } from "@/i18n/messages";
@@ -21,7 +22,7 @@ async function render(data: unknown[] | null) {
   });
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="de" timeZone="UTC" messages={scopedClientMessages(de, []) as AbstractIntlMessages}>
-      {await TenantsPage()}
+      {await TenantsPage({})}
     </NextIntlClientProvider>,
   );
 }

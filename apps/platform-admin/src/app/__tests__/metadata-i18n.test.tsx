@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
 import { createTranslator } from "next-intl";
 import { loadMessages } from "@/i18n/messages";
 import { generateMetadata } from "../layout";

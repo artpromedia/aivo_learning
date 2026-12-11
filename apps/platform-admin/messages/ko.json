@@ -584,6 +584,17 @@
         "operations": "운영",
         "trust": "신뢰",
         "administration": "관리"
+      },
+      "plane": {
+        "command": "관제 센터",
+        "customers": "고객",
+        "revenue": "매출",
+        "learning": "학습 및 콘텐츠",
+        "models": "AI 및 모델",
+        "trust": "신뢰",
+        "platform": "플랫폼",
+        "launch": "교육구 개시",
+        "recovery": "미수금 회수"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "본문으로 건너뛰기",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "탐색 경로"
+    "breadcrumbLabel": "탐색 경로",
+    "controlPlane": {
+      "collapse": "탐색 메뉴 접기",
+      "expand": "탐색 메뉴 펼치기",
+      "density": "행 밀도",
+      "compact": "좁게",
+      "comfortable": "넓게",
+      "stepUp": "추가 인증",
+      "expired": "추가 인증 만료",
+      "regionUnknown": "지역 미상",
+      "noRecords": "레코드 검색이 설정되지 않았습니다. 여기에서 콘솔과 작업을 검색하세요.",
+      "jump": "콘솔로 이동",
+      "shortcut": "Ctrl 또는 ⌘ K"
+    }
   },
   "settings": {
     "pageTitle": "설정 및 연동",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "페이지당 행 수",
     "perPage": "페이지당 {count}개",
     "previous": "이전 페이지",
-    "next": "다음 페이지"
+    "next": "다음 페이지",
+    "columnsLabel": "열",
+    "chooseColumns": "표시할 열을 선택하세요. 레코드 이름은 항상 표시됩니다."
   },
   "platformOverview": {
     "title": "플랫폼 개요",
@@ -1721,7 +1747,29 @@
     "methodology": "방법론",
     "retry": "다시 시도",
     "scopedWorkspace": "범위가 지정된 작업 공간 · {role}",
-    "scopedPermissions": "— 탐색 및 작업은 이 역할에 부여된 권한으로 제한됩니다."
+    "scopedPermissions": "— 탐색 및 작업은 이 역할에 부여된 권한으로 제한됩니다.",
+    "command": {
+      "checks": "통과한 검사",
+      "failedChecks": "검토가 필요한 검사",
+      "currency": "통화별 보고된 월 금액",
+      "excluded": "제외된 계정",
+      "share": "완료된 전송 중 발송 비율",
+      "active": "활성 사례",
+      "scope": "최근 사례 최대 50건",
+      "history": "조회 가능한 세션 기록",
+      "unknown": "알 수 없음",
+      "accountStatus": "상태별 청구 계정",
+      "other": "기타",
+      "cases": "사례",
+      "caseStatus": "상태별 사례",
+      "assignment": "긴급도 및 배정별 활성 사례",
+      "assigned": "배정됨",
+      "age": "데이터 경과 시간",
+      "unknownAge": "경과 시간 알 수 없음",
+      "incomplete": "데이터가 불완전합니다. 출처를 확인하세요.",
+      "expand": "차트 확대",
+      "collapse": "차트 축소"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "지금은 알림을 로드할 수 없습니다.",
       "unavailableTitle": "알림을 사용할 수 없음",
       "unread": "읽히지 않는",
-      "updateReverted": "알림 업데이트에 실패했습니다. 이전 상태가 복원되었습니다."
+      "updateReverted": "알림 업데이트에 실패했습니다. 이전 상태가 복원되었습니다.",
+      "scopedUnavailable": "알림 피드가 설정되지 않았습니다. 액세스 권한이 있는 소스의 이벤트가 표시됩니다."
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "서버 증거를 읽을 수 없음 — 네트워크, 서버 오류 또는 잘못된 응답.",
         "retry": "서버 증거 다시 읽기"
       }
+    },
+    "pipeline": {
+      "title": "인텔리전스",
+      "pipeline": "파이프라인",
+      "health": "적응형 상태",
+      "capabilities": "기능",
+      "sources": "출처",
+      "sync": "동기화",
+      "review": "검토",
+      "licenses": "라이선스",
+      "datasets": "데이터 세트",
+      "campaigns": "캠페인",
+      "evals": "평가",
+      "deployments": "배포",
+      "policy": "정책",
+      "alerts": "알림",
+      "stage": "단계",
+      "risk": "최고 위험",
+      "state": "상태",
+      "record": "기록",
+      "source": "출처",
+      "version": "버전",
+      "verification": "검증",
+      "next": "다음 점검",
+      "reason": "이유",
+      "rights": "권리",
+      "until": "만료일",
+      "qualification": "자격",
+      "rollback": "롤백 대상",
+      "since": "시작 시각",
+      "age": "데이터 경과 시간",
+      "ok": "사용 가능",
+      "empty": "기록 없음",
+      "stale": "오래됨",
+      "partial": "부분적",
+      "estimated": "추정",
+      "not_configured": "미설정",
+      "permission_limited": "제한됨",
+      "unavailable": "사용 불가",
+      "missing": "단계별 합계와 최고 위험이 설정되지 않았습니다.",
+      "pageOnly": "첫 기록이 아래에 나머지 기록과 함께 표시됩니다. 이 페이지의 기록만 포함됩니다.",
+      "policyGap": "계획 및 순위 모델의 버전, 모드, 결정을 표시합니다.",
+      "healthGap": "생성된 계획과 예정된 기억 유지 검사의 승인된 합계가 필요합니다.",
+      "evalGap": "테스트 모음 버전, 홀드아웃 범위 및 오염 검사를 표시합니다.",
+      "reader": "읽기 전용입니다. 권한이 있는 검토자는 수정 사항과 출처 권리를 검토할 수 있습니다."
+    },
+    "controlRecords": {
+      "records": "기록 열기",
+      "missing": "이 데이터 원본이 설정되지 않았습니다.",
+      "case": "배정된 사례",
+      "purpose": "목적 확인",
+      "link": "학습자 연결 확인",
+      "privacy": "모든 확인을 통과할 때까지 학습자 정보는 비공개로 유지됩니다.",
+      "pilot": "구독만으로는 시범 운영 계약을 확인할 수 없습니다.",
+      "role": "역할",
+      "grants": "권한",
+      "sessions": "세션",
+      "recent": "최근 작업",
+      "scope": "범위",
+      "start": "시작",
+      "end": "종료",
+      "revoked": "취소됨",
+      "seen": "마지막 활동",
+      "empty": "기록 없음",
+      "more": "일부 결과",
+      "checked": "조회 시간",
+      "unknown": "원본 시간 알 수 없음",
+      "roster_ready": "명단 준비 완료",
+      "devices_ready": "기기 준비 완료",
+      "teachers_prepared": "교사 준비 완료",
+      "guardians_onboarded": "보호자 등록 완료",
+      "first_assignment": "첫 과제",
+      "first_completed_learning": "첫 학습 활동 완료",
+      "review_scheduled": "검토 일정 확정",
+      "readOnlyTenant": "이 조직을 조회할 수 있습니다. 조직 관리자는 세부 정보와 상태를 변경할 수 있습니다.",
+      "missingPanel": "{subject} 데이터 원본이 설정되지 않았습니다.",
+      "overview": "조직의 지역 및 서비스 상태",
+      "seats": "라이선스 할당 및 사용량",
+      "billing": "청구 요금제 및 결제 상태",
+      "contracts": "계약 한도",
+      "learners": "사례에 연결된 학습자 정보"
     }
   }
 }
