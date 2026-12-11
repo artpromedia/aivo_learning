@@ -1058,11 +1058,11 @@ jobs:
             set +e
             JOURNEY_RESULTS_FILE=journey-results.clerk-exchange.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange \
               npx playwright test --project=staging-clerk-exchange-chromium; exchange_rc=$?
-            ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --runner-exit "${exchange_rc}" --summary-out journey-summary.clerk-exchange.json; exchange_assert_rc=$?
+            ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --runner-exit "${exchange_rc}" --waiver operator --summary-out journey-summary.clerk-exchange.json; exchange_assert_rc=$?
             npx playwright test --project=staging-clerk-chromium; clerk_rc=$?
             # Floor of 15 RAN journeys: catches an everything-self-skipped run
             # while tolerating the credential-gated subset (at most a handful).
-            MIN_JOURNEYS=15 ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --runner-exit "${clerk_rc}" --summary-out journey-summary.clerk.json; clerk_assert_rc=$?
+            MIN_JOURNEYS=15 ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --runner-exit "${clerk_rc}" --waiver operator --summary-out journey-summary.clerk.json; clerk_assert_rc=$?
             set -e
             echo "clerk_rc=exchange:${exchange_rc}/${exchange_assert_rc} matrix:${clerk_rc}/${clerk_assert_rc}" >> "$GITHUB_OUTPUT"
             if [ $((exchange_rc + exchange_assert_rc + clerk_rc + clerk_assert_rc)) -ne 0 ]; then
@@ -1113,7 +1113,7 @@ jobs:
           set +e
           JOURNEY_RESULTS_FILE=journey-results.clerk-exchange.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange \
             npx playwright test --project=staging-clerk-exchange-chromium; exchange_rc=$?
-          ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --runner-exit "${exchange_rc}" --summary-out journey-summary.clerk-exchange.json; exchange_assert_rc=$?
+          ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --runner-exit "${exchange_rc}" --waiver none --summary-out journey-summary.clerk-exchange.json; exchange_assert_rc=$?
           npx playwright test --project=staging-clerk-chromium; clerk_rc=$?
           # Exact named J1-J21 inventory on top of the 21-journey floor.
           MIN_JOURNEYS=21 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --expect fixtures/staging-journeys.expected.json --lane clerk \
