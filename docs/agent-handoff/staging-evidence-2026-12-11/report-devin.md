@@ -62,9 +62,9 @@ DV-2 to DV-4 were rebased onto Antigravity's `4c7cb12ba` with `git pull --rebase
 
 | Command | Baseline | Final |
 |---|---|---|
-| `pnpm --filter @aivo/learning-svc test` | 2388 tests, 2385 pass, 3 fail (`ahead-of-time clips …`, `worker assembles and delivers signed mixed renditions …`, `tests/problem-session-ledger-service-auth.test.ts`; none touch reserve or fixtures) | running; counts land in a follow-up commit to this report |
+| `pnpm --filter @aivo/learning-svc test` | 2388 tests, 2385 pass, 3 fail (`ahead-of-time clips …`, `worker assembles and delivers signed mixed renditions …`, `tests/problem-session-ledger-service-auth.test.ts`; none touch reserve or fixtures) | 2389 tests, 2386 pass, 3 fail: the same three baseline failures, none new |
 | `node --test scripts/__tests__/staging-fixture-controller.test.mjs` | 297/297 | 300/300 |
-| `pnpm --filter @aivo/web test -- focus` (runs the whole web suite) | 1292 files passed, 13 skipped; 13677 tests passed, 48 skipped | running; counts land in a follow-up commit (the four DV-2 files alone: 14/14) |
+| `pnpm --filter @aivo/web test -- focus` (runs the whole web suite) | 1292 files passed, 13 skipped; 13677 tests passed, 48 skipped | 1296 files / 13702 tests pass, 48 skipped, 0 fail (base: 1292 / 13677, 48 skipped) |
 | `NODE_OPTIONS=--max-old-space-size=6144 pnpm --filter @aivo/web typecheck` | exit 0 | exit 0 |
 | `pnpm release:certificate:test` | 428/428 | 443/443 |
 | `node --test scripts/release/__tests__/produce-launch-ledger-block.test.mjs` | 20/20 | 34/34 |
