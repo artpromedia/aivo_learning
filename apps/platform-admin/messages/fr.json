@@ -8378,6 +8378,26 @@
       "districtTherapists": "Thérapeutes affectés par le district",
       "poolOnly": "Réserve de licences sans abonnement",
       "unprovisioned": "Aucune limite de collaboration n’a été définie pour ce contrat."
+    },
+    "assignedLearner": {
+      "title": "Dossier élève attribué",
+      "reference": "Identifiant du dossier",
+      "learner": "Identifiant de l’élève",
+      "window": "Période",
+      "open": "Ouvert",
+      "recent": "30 derniers jours",
+      "read": "Consulter",
+      "loading": "Consultation…",
+      "permission_limited": "Aucune affectation valide ou accès expiré.",
+      "unavailable": "Lecture indisponible.",
+      "in_progress": "En cours",
+      "escalated": "Transmis",
+      "resolved": "Résolu",
+      "closed": "Fermé",
+      "low": "Faible",
+      "normal": "Normale",
+      "high": "Haute",
+      "urgent": "Prioritaire"
     }
   }
 }

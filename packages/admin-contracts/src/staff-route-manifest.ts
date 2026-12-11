@@ -132,6 +132,7 @@ export const DECLARED_STAFF_ROUTES: readonly DeclaredStaffRoute[] = Object.freez
   declareRoute("API099", "identity-svc", "POST", "/api/staff/v1/support/cases/{caseId}/consent-requests", "capability", "viewAs.create"),
   declareRoute("API100", "identity-svc", "GET", "/api/staff/v1/support/cases/{caseId}/consent-requests", "capability", "viewAs.view"),
   declareRoute("API101", "identity-svc", "GET", "/api/staff/v1/support/consent-requests/{requestId}", "capability", "viewAs.view"),
+  declareRoute("API102", "identity-svc", "GET", "/api/staff/v1/support/cases/{caseId}/learners/{learnerId}/context", "capability", "supportCases.view", "learners.view"),
 ]);
 
 const byTemplate = new Map(DECLARED_STAFF_ROUTES.map(route => [route.method + " " + route.template, route]));

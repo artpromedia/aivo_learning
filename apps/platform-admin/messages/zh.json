@@ -8378,6 +8378,26 @@
       "districtTherapists": "学区指派的治疗师",
       "poolOnly": "无订阅的席位池",
       "unprovisioned": "此合同尚未设置协作人数上限。"
+    },
+    "assignedLearner": {
+      "title": "已分配的学员工单",
+      "reference": "工单编号",
+      "learner": "学员编号",
+      "window": "时间范围",
+      "open": "待处理",
+      "recent": "过去30天",
+      "read": "查询",
+      "loading": "正在查询…",
+      "permission_limited": "没有对应的分配或访问权限已过期。",
+      "unavailable": "无法读取。",
+      "in_progress": "处理中",
+      "escalated": "已升级",
+      "resolved": "已解决",
+      "closed": "已关闭",
+      "low": "低",
+      "normal": "普通",
+      "high": "高",
+      "urgent": "紧急"
     }
   }
 }

@@ -8378,6 +8378,26 @@
       "districtTherapists": "Terapeutas designados pelo distrito",
       "poolOnly": "Conjunto de licenças sem assinatura",
       "unprovisioned": "Os limites de colaboração deste contrato não foram definidos."
+    },
+    "assignedLearner": {
+      "title": "Caso de aluno atribuído",
+      "reference": "ID do caso",
+      "learner": "ID do aluno",
+      "window": "Período",
+      "open": "Aberto",
+      "recent": "Últimos 30 dias",
+      "read": "Verificar",
+      "loading": "Verificando…",
+      "permission_limited": "Sem atribuição válida ou acesso expirado.",
+      "unavailable": "Consulta indisponível.",
+      "in_progress": "Em andamento",
+      "escalated": "Encaminhado",
+      "resolved": "Resolvido",
+      "closed": "Fechado",
+      "low": "Baixa",
+      "normal": "Padrão",
+      "high": "Alta",
+      "urgent": "Urgente"
     }
   }
 }

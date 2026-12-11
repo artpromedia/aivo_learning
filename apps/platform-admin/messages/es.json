@@ -8378,6 +8378,26 @@
       "districtTherapists": "Terapeutas asignados por el distrito",
       "poolOnly": "Fondo de licencias sin suscripción",
       "unprovisioned": "No se han configurado los límites de colaboración de este contrato."
+    },
+    "assignedLearner": {
+      "title": "Caso de estudiante asignado",
+      "reference": "ID de caso",
+      "learner": "ID de estudiante",
+      "window": "Periodo",
+      "open": "Abierto",
+      "recent": "Últimos 30 días",
+      "read": "Consultar",
+      "loading": "Consultando…",
+      "permission_limited": "Sin asignación válida o acceso caducado.",
+      "unavailable": "Consulta no disponible.",
+      "in_progress": "En curso",
+      "escalated": "Escalado",
+      "resolved": "Resuelto",
+      "closed": "Cerrado",
+      "low": "Baja",
+      "normal": "Estándar",
+      "high": "Alta",
+      "urgent": "Urgente"
     }
   }
 }

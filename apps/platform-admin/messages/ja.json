@@ -8378,6 +8378,26 @@
       "districtTherapists": "学区が割り当てた療法士",
       "poolOnly": "サブスクリプションのないライセンスプール",
       "unprovisioned": "この契約では連携人数の上限がまだ設定されていません。"
+    },
+    "assignedLearner": {
+      "title": "担当する学習者の案件",
+      "reference": "案件 ID",
+      "learner": "学習者 ID",
+      "window": "対象期間",
+      "open": "未対応",
+      "recent": "過去30日間",
+      "read": "確認",
+      "loading": "確認中…",
+      "permission_limited": "担当外または権限の期限切れです。",
+      "unavailable": "読み取れません。",
+      "in_progress": "対応中",
+      "escalated": "上位対応",
+      "resolved": "解決済み",
+      "closed": "終了",
+      "low": "低",
+      "normal": "標準",
+      "high": "高",
+      "urgent": "緊急"
     }
   }
 }
