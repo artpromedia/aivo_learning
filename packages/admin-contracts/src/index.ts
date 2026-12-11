@@ -33,3 +33,37 @@ export * from "./staff-workspace.js";
 export * from "./staff-route-manifest.js";
 export * from "./staff-marketing.js";
 export * from "./staff-config-change.js";
+
+// Platform administration wire contracts. Eligibility is enforced by the service.
+export * from "./platform-badges.js";
+export * from "./platform-evaluation.js";
+export * from "./platform-notifications.js";
+export {
+  platformProofHeadersSchema,
+  platformOperationEvidenceSchema,
+  platformMutationOutcomeSchema,
+  platformMutationOutcomeFor,
+  platformNoQuerySchema,
+  type PlatformProofHeaders,
+  type PlatformOperationEvidence,
+  type PlatformMutationOutcome,
+  type PlatformNoQuery,
+} from "./platform-operation.js";
+export * from "./platform-pilot.js";
+export * from "./platform-pipeline.js";
+export * from "./platform-policy.js";
+export * from "./platform-records.js";
+export * from "./platform-recovery.js";
+export * from "./platform-rollout.js";
+export {
+  platformSearchKindSchema,
+  type PlatformSearchKind,
+  platformSearchBodySchema,
+  platformSearchResultSchema,
+  type PlatformSearchBody,
+  type PlatformSearchResult,
+  platformSearchResultFor,
+} from "./platform-search.js";
+export { platformSourceStateSchema, type PlatformSource, platformEnvelope } from "./platform-source.js";
+export * from "./platform-support-view.js";
+export * from "./platform-workspace.js";
