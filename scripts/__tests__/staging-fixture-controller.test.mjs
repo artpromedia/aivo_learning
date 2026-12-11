@@ -8919,6 +8919,87 @@ test("lesson.servable: two current-objective rows are servable, whatever else th
   assert.deepEqual(calls.lessonReserveDepth.map((c) => c.atLeast), [undefined], "one plain read, no wait");
 });
 
+// Deploy 48884033891: lesson.servable failed with "last refusal:
+// lesson_generation_unavailable" and nothing else. The transport had parsed the
+// server's reason, and learning-svc now also names the failed generation stage
+// (generationFailure, main 661f6d19), but the alias detail kept only the code
+// and the diagnostics JSON dropped code, reason and state.
+const generationRefusal = (over = {}) => ({
+  error: "lesson_generation_unavailable",
+  code: "lesson_generation_unavailable",
+  operationState: "refused",
+  retryable: false,
+  state: "preparing",
+  reason: "schema_invalid",
+  generationFailure: { stage: "activity", path: "step:s2.activity.content" },
+  requestId: "srv-req-gen-1",
+  ...over,
+});
+
+test("parsePrepareRefusal reads generationFailure as codes and describePrepareRefusal names the stage", () => {
+  const parsed = parsePrepareRefusal(generationRefusal());
+  assert.deepEqual(parsed.generationFailure, { stage: "activity", path: "step:s2.activity.content", gates: [] });
+  assert.equal(describePrepareRefusal(parsed), "retryable: false; reason: schema_invalid (preparing); stage: activity@step:s2.activity.content");
+  const gated = parsePrepareRefusal(generationRefusal({ reason: "grounding_gate_failed", generationFailure: { gates: ["objective-alignment", "Ada wrote this"] } }));
+  assert.deepEqual(gated.generationFailure, { stage: null, path: null, gates: ["objective-alignment"] }, "free text is not a code and is dropped");
+  assert.match(describePrepareRefusal(gated), /generationGates: objective-alignment$/);
+  assert.equal(parsePrepareRefusal(generationRefusal({ generationFailure: {} })).generationFailure, null);
+  assert.equal(parsePrepareRefusal(generationRefusal({ generationFailure: "schema_invalid" })).generationFailure, null);
+  assert.equal(parsePrepareRefusal(gateRefusal()).generationFailure, null, "a body from before the field carries none");
+});
+
+test("lesson.servable: a refused lesson start names the server's reason and the failed generation stage (deploy 48884033891)", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 0 } } });
+  const realPrepare = api.lessonShell.prepare;
+  let armed = false;
+  api.lessonShell.prepare = async (session, input) => {
+    if (!armed) return realPrepare(session, input);
+    const body = generationRefusal({ retryable: true });
+    throw new PrepareRefusedError("lesson-shell prepare failed: HTTP 503 lesson_generation_unavailable [requestId=fxc-prep-ca27c93b426a]", {
+      httpStatus: 503,
+      code: "lesson_generation_unavailable",
+      failedGates: [],
+      diagnosis: parsePrepareRefusal(body),
+    });
+  };
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    armed = true;
+    return realDepth(input);
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-7", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(
+    entry.verification.detail,
+    /last refusal: lesson_generation_unavailable \(reason: schema_invalid \(preparing\); stage: activity@step:s2\.activity\.content\) \[requestId=fxc-prep-ca27c93b426a\]/,
+  );
+});
+
+test("the sanitized diagnostics keep a generation refusal's code, reason, state and stage", async () => {
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const t = fakeTransport([json200(generationRefusal(), 503)]);
+  const live = buildLiveApi(BASE, {}, t.transport).lessonShell;
+  made.api.lessonShell.prepare = (session, input) => live.prepare(GATE_PARENT_SESSION, input);
+  const res = await runController(
+    ...opts("converge", made.api, {
+      env,
+      platform: "web",
+      only: ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"],
+    }),
+  );
+  assert.equal(entryOf(res.manifest, "session.completed_alpha").verification.status, "failed");
+  const diag = buildSanitizedDiagnostics({ result: res, transport: t.transport, env, verb: "converge", platform: "web", namespace: "web-1-2" });
+  const want = { code: "lesson_generation_unavailable", reason: "schema_invalid", state: "preparing" };
+  for (const refusal of [diag.primaryFailure.refusal, diag.prepareTraces[0].refusal]) {
+    assert.deepEqual({ code: refusal.code, reason: refusal.reason, state: refusal.state }, want);
+    assert.deepEqual(refusal.generationFailure, { stage: "activity", path: "step:s2.activity.content", gates: [] });
+  }
+  assert.ok(!JSON.stringify(diag).includes("parent-bearer-SECRET"));
+});
+
 test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refuses a route that answers only readyLessons", async () => {
   let answers = [];
   const seen = [];

@@ -360,6 +360,19 @@ export interface PrepareRefusalDiagnosis {
   reason: string | null;
   /** The state the server reports for the refusal (`preparing`, `paused`). */
   state: string | null;
+  /**
+   * With `lesson_generation_unavailable`: where generation failed, as codes
+   * and paths only (learning-svc `generationFailure`, main 661f6d19). The
+   * parse stage and first refused path for `schema_invalid`, the failed gate
+   * keys for `grounding_gate_failed`. Null when the body named none.
+   */
+  generationFailure: GenerationFailureCodes | null;
+}
+
+export interface GenerationFailureCodes {
+  stage: string | null;
+  path: string | null;
+  gates: string[];
 }
 
 export interface HttpTransport {
@@ -1138,7 +1151,26 @@ export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
     code: safeRefusalCode(j.code),
     reason: safeRefusalCode(j.reason),
     state: safeRefusalCode(j.state),
+    generationFailure: parseGenerationFailure(j.generationFailure),
   };
+}
+
+function parseGenerationFailure(raw: unknown): GenerationFailureCodes | null {
+  if (!raw || typeof raw !== "object") return null;
+  const f = raw as Record<string, unknown>;
+  const stage = safeRefusalCode(f.stage);
+  const path = safeRefusalCode(f.path);
+  const gates = safeRefusalCodes(f.gates);
+  return stage === null && path === null && gates.length === 0 ? null : { stage, path, gates };
+}
+
+/** `stage: activity@step:s2.activity.content; generationGates: objective-alignment`, or "" when nothing was named. */
+export function describeGenerationFailure(f: GenerationFailureCodes | null): string {
+  if (!f) return "";
+  const parts: string[] = [];
+  if (f.stage || f.path) parts.push(`stage: ${f.stage ?? "unknown"}${f.path ? `@${f.path}` : ""}`);
+  if (f.gates.length > 0) parts.push(`generationGates: ${f.gates.join(", ")}`);
+  return parts.join("; ");
 }
 
 function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
@@ -1148,7 +1180,8 @@ function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
     d.reviewFailureReasons.length > 0 ||
     d.verdictId !== null ||
     d.fallbacksTried.length > 0 ||
-    d.reason !== null
+    d.reason !== null ||
+    d.generationFailure !== null
   );
 }
 
@@ -1162,6 +1195,8 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
   const parts: string[] = [];
   if (d.retryable !== null) parts.push(`retryable: ${d.retryable}`);
   if (d.reason) parts.push(`reason: ${d.reason}${d.state ? ` (${d.state})` : ""}`);
+  const generation = describeGenerationFailure(d.generationFailure);
+  if (generation) parts.push(generation);
   if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
   if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
   if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
@@ -2650,6 +2685,18 @@ function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[])
     contentSource: text(d.contentSource),
     fallbacksTried: d.fallbacksTried.map((item) => sanitizeDiagnosticText(item, secrets)),
     scriptRetired: d.scriptRetired,
+    // Why generation failed. Deploy 48884033891 lost these three and the
+    // report read only `lesson_generation_unavailable`.
+    code: text(d.code),
+    reason: text(d.reason),
+    state: text(d.state),
+    generationFailure: d.generationFailure
+      ? {
+          stage: text(d.generationFailure.stage),
+          path: text(d.generationFailure.path),
+          gates: d.generationFailure.gates.map((gate) => sanitizeDiagnosticText(gate, secrets)),
+        }
+      : null,
   };
 }
 
