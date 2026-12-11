@@ -48,9 +48,15 @@ F-3 needs a policy decision first, then it is ordinary code work.
 | O-8 | Which option fixes the gate: A, B or C (see F-3)? | F-3 code |
 | O-9 | Should branches other than `claude/**` (Devin's, Antigravity's) be able to earn a staging certification? Today only `claude/**` can. | F-3 scope |
 
-**Answered:** O-8 = **A** (owner, 2026-12-11). O-6, O-7 and O-9 are open.
-Until O-9 is answered, branch certification stays limited to `claude/**`.
-The lead recommends no for O-9 until the HMAC key question in F-3 is settled.
+**Answers (owner, 2026-12-11):**
+
+- **O-6:** product approved leaving Focus out; legal and accessibility
+  ratified it. The record still needs the three approver names, the
+  `approvalRef` link and the `approvedAt` date before L-F1 can write it.
+- **O-7:** the operator is running the read-back now. Waiting for the filled
+  record.
+- **O-8:** option **A**.
+- **O-9:** **no**. Branch certification stays limited to `claude/**`.
 
 ---
 
