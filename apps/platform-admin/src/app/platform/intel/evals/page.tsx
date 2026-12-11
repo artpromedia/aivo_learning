@@ -1,3 +1,7 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { evaluationGap, unavailableIntel } from "@/lib/platform-api/intel-pipeline";
+import { PipelineHeader, RestrictedStage, IntelGap } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -55,8 +59,12 @@ export default async function IntelEvalsPage() {
   const t = await getTranslations("platformB.intelPages");
   const common = await getTranslations("platformB.common");
   const view = await requireConsole("intel-evals");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("evals")) {
+    return <RestrictedStage view={view} stage="evals" />;
+  }
   const canManage = mayManage(view, "intel-evals");
-  const [models, candidates, registry] = await Promise.all([getIntelBaseModels(), getIntelCandidates(), getEvaluationRegistry()]);
+  const [models, candidates, registry] = await Promise.all([getIntelBaseModels(), getIntelCandidates(), enabled ? unavailableIntel(EVALUATION_REGISTRY_NOT_SERVED, "admin-svc.evaluation-registry") : getEvaluationRegistry()]);
   const rows = models.data ?? [];
   const cands = candidates.data ?? [];
   const reg = registry.data;
@@ -65,6 +73,7 @@ export default async function IntelEvalsPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="evals" />}
       <PageHeader
         title={t("evals.title")}
         subtitle={t("evals.subtitle")}
@@ -189,7 +198,7 @@ export default async function IntelEvalsPage() {
                   </div>
                 ) : null}
                 <EvidenceList items={c.evidence} t={tx} />
-                <NextActions blockedReason={c.blockedReason} actions={c.nextActions} t={tx} />
+                <NextActions blockedReason={c.blockedReason} actions={enabled ? [] : c.nextActions} t={tx} />
               </article>
             ))}
           </div>
@@ -236,13 +245,14 @@ export default async function IntelEvalsPage() {
                 ) : (
                   <EvidenceList items={m.evidence} t={tx} />
                 )}
-                <NextActions blockedReason={m.blockedReason} actions={m.nextActions} t={tx} />
+                <NextActions blockedReason={m.blockedReason} actions={enabled ? [] : m.nextActions} t={tx} />
               </article>
             ))}
           </div>
         )}
       </section>
 
+      {enabled ? <IntelGap kind="evalGap" code={evaluationGap()[0].result.reasonCode ?? undefined} /> :
       <section className="mt-8" aria-labelledby="evaluation-registry-heading">
         <h2 id="evaluation-registry-heading" className="text-base font-extrabold text-ink">
           {t("evals.registry.heading")}
@@ -461,7 +471,7 @@ export default async function IntelEvalsPage() {
             </article>
           </div>
         )}
-      </section>
+      </section>}
 
       <div className="mt-4 rounded-lg border border-plane-200 bg-white ">
         <ConsoleFooter>

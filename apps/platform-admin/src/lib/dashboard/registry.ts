@@ -115,7 +115,8 @@ export function localizeDashboard<T extends DashboardViewModel>(vm: T, t: Regist
 
 const SNAPSHOT = message("copy.currentSnapshot");
 
-interface BuildInput {
+export interface BuildInput {
+  command?: boolean;
   role: PlatformRole;
   permissions?: readonly string[];
   operator: { email: string; operatorId: string };
@@ -331,7 +332,7 @@ function billingAttention(items: AttentionItem[], bag: SourceBag): void {
   if (!isReadable(r.state) || !r.data) return;
   const pastDue = r.data.filter((b) => b.status === "past_due");
   if (pastDue.length > 0) {
-    const exposure = sumKnown(pastDue.map((b) => b.mrr));
+    const exposure = pastDue.some((b) => "currency" in b) ? null : sumKnown(pastDue.map((b) => b.mrr));
     items.push({
       id: "billing-past-due", severity: "high", title: message("attention.billingPastDue"), count: pastDue.length,
       detail: exposure == null
@@ -444,7 +445,7 @@ function mrrKpi(bag: SourceBag): KpiView | null {
   const readable = isReadable(r.state) && r.data != null;
   // An account without a reported amount makes the sum unknowable — it is
   // never silently counted as $0 (PD-02).
-  const total = readable ? sumKnown(r.data!.map((b) => b.mrr)) : null;
+  const total = readable && !r.data!.some((b) => "currency" in b) ? sumKnown(r.data!.map((b) => b.mrr)) : null;
   const unreported = readable ? r.data!.filter((b) => b.mrr == null).length : 0;
   return {
     id: "mrr", label: message("copy.mrr"),
@@ -674,6 +675,7 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
           methodology: message("copy.organizationCountBasis"),
         }
       : null,
+    input.command ? servicesKpi(bag) : null,
     seatUtilKpi(bag),
     mrrKpi(bag),
     m
@@ -708,7 +710,7 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   return {
     role: input.role, period,
     attention: sortAttention(items), allClear: items.length === 0,
-    kpis: kpis.filter((k): k is KpiView => k != null).slice(0, 6),
+    kpis: kpis.filter((k): k is KpiView => k != null && (!input.command || k.id !== "lesson-completion")).slice(0, 6),
     panels: [growthPanel(bag, period), revenueMixPanel(bag), aiCostPanel(bag)].filter((p): p is PanelView => p != null),
     queue: null, // the attention queue IS super's work queue
     activity: auditActivity(bag, input.role, input.permissions),
@@ -978,7 +980,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   const s = bag.seats;
   if (t && isReadable(t.state) && t.data && s && isReadable(s.state) && s.data) {
     const usedByTenant = new Map(s.data.rows.map((row) => [row.tenantId, row.used]));
-    const stalling = t.data.filter((x) => x.status === "trial" && (usedByTenant.get(x.id) ?? 0) === 0);
+    const stalling = t.data.filter((x) => x.status === "trial" && (usedByTenant.get(x.id) ?? (input.command ? null : 0)) === 0);
     if (stalling.length > 0) {
       items.push({
         id: "trials-stalling", severity: "medium", title: message("attention.trialsStalling"), count: stalling.length,
@@ -1457,7 +1459,10 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
         columns: [message("copy.case"), message("copy.tenant"), message("copy.priority"), message("copy.status")],
         identityColumn: 0,
         rows: [...openish]
-          .sort((a, b) => (a.priority === "urgent" ? -1 : 0) - (b.priority === "urgent" ? -1 : 0))
+          .sort((a, b) => {
+            const rank = (row: typeof a) => row.priority === "urgent" ? (input.command && !row.assigneeId ? 2 : 1) : 0;
+            return rank(b) - rank(a);
+          })
           .slice(0, 5)
           .map((r) => ({
             id: r.id,

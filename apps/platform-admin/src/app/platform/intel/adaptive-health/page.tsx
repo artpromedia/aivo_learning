@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { IntelTabs, IntelGap } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -18,17 +21,20 @@ import { PlanRetentionHealth } from "@/components/adaptive-intel/PlanRetentionHe
  * No metric here is ever fabricated; unknown renders as unknown.
  */
 export default async function AdaptiveHealthPage() {
-  await requireConsole("intel-overview");
+  const view = await requireConsole("intel-overview");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).models) return <IntelGap kind="permission_limited"/>;
   const planes = readPlanRetentionHealth();
   const t = await getTranslations("platformB.intelPages.adaptiveHealth");
   return (
     <>
+      {enabled && <IntelTabs current="adaptive-health"/>}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={<ReadOnlyPill />}
       />
-      <PlanRetentionHealth planes={planes} />
+      {enabled ? <IntelGap kind="healthGap" code={planes[0].read.reasonCode} /> : <PlanRetentionHealth planes={planes} />}
     </>
   );
 }

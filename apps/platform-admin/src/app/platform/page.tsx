@@ -1,3 +1,5 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { CommandHome } from "@/components/dashboard/CommandHome";
 import { readWorkforceSession } from "@/lib/auth/session";
 import { requireConsole } from "@/lib/auth/console";
 import { getTranslations } from "next-intl/server";
@@ -43,6 +45,7 @@ export default async function PlatformOverviewPage({
   const team = t(`team.${session.role}`);
   // Server-side validation: anything but 24h/7d/30d/90d falls back to default.
   const period = parsePeriod((await searchParams).period);
+  if (controlPlaneEnabled()) return <CommandHome session={session} period={period} />;
   const vm = localizeDashboard(await buildDashboard(session, period), registryT);
 
   return (

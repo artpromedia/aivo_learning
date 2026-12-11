@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { IntelligencePipeline } from "@/components/intel/Pipeline";
+import { stageFromQuery } from "@/lib/platform-api/intel-access";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
@@ -29,8 +32,11 @@ import type { OverviewSourceResult } from "@/lib/platform-api/types";
  * never recolors a neighbour, and a failed read renders Unavailable with its
  * reason code — never zero (design principles 1 + 2).
  */
-export default async function IntelOverviewPage() {
+export default async function IntelOverviewPage({ searchParams }: { searchParams: Promise<{ stage?: string | string[] }> }) {
   const view = await requireConsole("intel-overview");
+  if (controlPlaneEnabled()) {
+    return <IntelligencePipeline view={view} stage={stageFromQuery((await searchParams).stage)} />;
+  }
   const canManage = mayManage(view, "intel-overview");
   const t = await getTranslations("platformB.intelPages.overview");
 

@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -42,6 +45,10 @@ const FAMILY_LABEL: Record<string, string> = {
  */
 export default async function IntelDatasetsPage() {
   const view = await requireConsole("intel-datasets");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("datasets")) {
+    return <RestrictedStage view={view} stage="datasets" />;
+  }
   const canManage = mayManage(view, "intel-datasets");
   const datasets = await getIntelDatasets();
   const rows = datasets.data ?? [];
@@ -52,6 +59,7 @@ export default async function IntelDatasetsPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="datasets" />}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}

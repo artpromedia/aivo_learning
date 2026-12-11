@@ -221,6 +221,12 @@ export interface DashboardViewModel {
  * owning console — builders treat absence as "module does not exist", which is
  * different from a present-but-unavailable read.
  */
+export type DashboardAccount = Omit<BillingRow, "status"> & {
+  status: BillingRow["status"] | "trialing" | "unknown";
+  id?: string;
+  currency?: string | null;
+};
+
 export interface SourceBag {
   metrics?: OverviewSourceResult<PlatformMetrics>;
   trends?: OverviewSourceResult<UsageTrends>;
@@ -228,7 +234,7 @@ export interface SourceBag {
   tenants?: OverviewSourceResult<TenantRow[]>;
   seats?: OverviewSourceResult<SeatsRead>;
   emails?: OverviewSourceResult<EmailOutboxSummary>;
-  billing?: OverviewSourceResult<BillingRow[]>;
+  billing?: OverviewSourceResult<DashboardAccount[]>;
   jobs?: OverviewSourceResult<JobRow[]>;
   security?: OverviewSourceResult<SecurityIncidentRow[]>;
   learners?: OverviewSourceResult<LearnerRow[]>;

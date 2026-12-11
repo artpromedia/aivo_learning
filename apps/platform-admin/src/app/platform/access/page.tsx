@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { Records, RecordLink } from "@/components/control-records/records";
+import type { RecordQuery } from "@/lib/platform-api/control-records";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { StatStrip } from "@/components/ui/StatStrip";
@@ -12,8 +15,15 @@ import { getTranslations } from "next-intl/server";
  * matrix is computed from the SAME ROLE_ACCESS policy that drives nav filtering
  * and the route gate — it is reference, not the boundary.
  */
-export default async function AccessPage() {
+export default async function AccessPage({ searchParams }: { searchParams?: Promise<RecordQuery> }) {
   const session = await requireConsole("access");
+  const enabled = controlPlaneEnabled();
+  if (enabled) {
+    const query = (await searchParams) ?? {};
+    if (query.records === "1" || query.record !== undefined) {
+      return <Records owner="access" session={session} query={query} />;
+    }
+  }
   const copy = await getTranslations("platformB.accessPage");
   const canManage = mayManage(session, "access");
   const canProvision = canManage && hasPermission(session.permissions, Permission.StaffProvision);
@@ -51,6 +61,7 @@ export default async function AccessPage() {
   return (
     <>
       <PageHeader title={copy("title")} subtitle={copy("description")} />
+      {enabled && <RecordLink owner="access" />}
       <StatStrip
         provenance={src}
         items={[

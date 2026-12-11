@@ -41,16 +41,25 @@ const READERS: Record<SourceKey, (period: Period) => Promise<OverviewSourceResul
   impersonations: () => readImpersonationSource(),
 };
 
-export async function buildDashboard(
+export async function readDashboardSources(
   session: PlatformSessionView,
   period: Period,
-): Promise<DashboardViewModel> {
+  overrides: Partial<typeof READERS> = {},
+): Promise<SourceBag> {
   const keys = sourcesForRole(session.role, session.permissions);
-  const results = await Promise.all(keys.map((key) => READERS[key](period)));
+  const results = await Promise.all(keys.map((key) => (overrides[key] ?? READERS[key])(period)));
   const bag: SourceBag = {};
   keys.forEach((key, i) => {
     (bag as Record<SourceKey, OverviewSourceResult<unknown>>)[key] = results[i];
   });
+  return bag;
+}
+
+export async function buildDashboard(
+  session: PlatformSessionView,
+  period: Period,
+): Promise<DashboardViewModel> {
+  const bag = await readDashboardSources(session, period);
   return buildViewModel({
     role: session.role,
     permissions: session.permissions,

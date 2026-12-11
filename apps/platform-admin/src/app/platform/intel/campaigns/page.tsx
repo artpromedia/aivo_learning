@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
@@ -45,6 +48,10 @@ const QUALIFICATION_TONE: Record<IntelCampaignRow["qualificationState"], IntelTo
  */
 export default async function IntelCampaignsPage() {
   const view = await requireConsole("intel-campaigns");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("campaigns")) {
+    return <RestrictedStage view={view} stage="campaigns" />;
+  }
   const canManage = mayManage(view, "intel-campaigns");
   const campaigns = await getIntelCampaigns();
   const rows = campaigns.data ?? [];
@@ -54,6 +61,7 @@ export default async function IntelCampaignsPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="campaigns" />}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
@@ -183,7 +191,7 @@ export default async function IntelCampaignsPage() {
                 </div>
               ) : null}
 
-              <NextActions blockedReason={c.blockedReason} actions={c.nextActions} t={t} />
+              <NextActions blockedReason={c.blockedReason} actions={enabled ? [] : c.nextActions} t={t} />
             </article>
           ))}
         </div>

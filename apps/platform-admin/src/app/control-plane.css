@@ -1,0 +1,124 @@
+/* Runtime aliases are scoped to this app and only set by the server gate. */
+:root[data-aivo-app="platform-admin"][data-control-plane="v2"][data-workspace-theme] {
+  --cp-ink: var(--admin-control-ink);
+  --cp-rail: var(--admin-control-rail);
+  --cp-rule: var(--admin-control-rule);
+  --cp-quiet: var(--admin-control-quiet);
+  --cp-canvas: var(--admin-control-canvas);
+  --cp-muted: var(--admin-control-raised);
+  --cp-row-height: var(--admin-control-compact);
+  --font-heading: var(--font-dm-sans), system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --admin-workspace-radius-panel: 10px;
+  --admin-workspace-radius-card: 10px;
+  --radius-card: 10px;
+  --radius-panel: 10px;
+  --radius-input: 6px;
+  --radius-action: 6px;
+  --action-bg: var(--cp-ink);
+  --brand-50: var(--admin-control-raised);
+  --brand-50-rgb: var(--admin-control-raised-rgb);
+  --brand-100: var(--admin-control-hover);
+  --brand-100-rgb: var(--admin-control-hover-rgb);
+  --brand-200: var(--admin-control-rule);
+  --brand-200-rgb: var(--admin-control-rule-rgb);
+  --brand-300: var(--admin-control-faint);
+  --brand-300-rgb: var(--admin-control-faint-rgb);
+  --brand-400: var(--admin-control-quiet);
+  --brand-400-rgb: var(--admin-control-quiet-rgb);
+  --brand-500: var(--admin-control-body);
+  --brand-500-rgb: var(--admin-control-body-rgb);
+  --brand-600: var(--admin-control-ink);
+  --brand-600-rgb: var(--admin-control-ink-rgb);
+  --brand-700: var(--admin-control-body);
+  --brand-700-rgb: var(--admin-control-body-rgb);
+  --brand-800: var(--admin-control-rail);
+  --brand-800-rgb: var(--admin-control-rail-rgb);
+  --brand-900: var(--admin-control-rail);
+  --brand-900-rgb: var(--admin-control-rail-rgb);
+  --slate-50: var(--admin-control-raised);
+  --slate-50-rgb: var(--admin-control-raised-rgb);
+  --slate-100: var(--admin-control-hover);
+  --slate-100-rgb: var(--admin-control-hover-rgb);
+  --slate-200: var(--admin-control-rule);
+  --slate-200-rgb: var(--admin-control-rule-rgb);
+  --slate-300: var(--admin-control-faint);
+  --slate-300-rgb: var(--admin-control-faint-rgb);
+  --slate-400: var(--admin-control-quiet);
+  --slate-400-rgb: var(--admin-control-quiet-rgb);
+  --slate-500: var(--admin-control-quiet);
+  --slate-500-rgb: var(--admin-control-quiet-rgb);
+  --slate-600: var(--admin-control-body);
+  --slate-600-rgb: var(--admin-control-body-rgb);
+  --slate-700: var(--admin-control-body);
+  --slate-700-rgb: var(--admin-control-body-rgb);
+  --slate-800: var(--admin-control-ink);
+  --slate-800-rgb: var(--admin-control-ink-rgb);
+  --slate-900: var(--admin-control-rail);
+  --slate-900-rgb: var(--admin-control-rail-rgb);
+  --admin-plane-50: var(--admin-control-raised);
+  --admin-plane-50-rgb: var(--admin-control-raised-rgb);
+  --admin-plane-100: var(--admin-control-hover);
+  --admin-plane-100-rgb: var(--admin-control-hover-rgb);
+  --admin-plane-200: var(--admin-control-rule);
+  --admin-plane-200-rgb: var(--admin-control-rule-rgb);
+  --admin-plane-300: var(--admin-control-faint);
+  --admin-plane-300-rgb: var(--admin-control-faint-rgb);
+  --admin-plane-400: var(--admin-control-quiet);
+  --admin-plane-400-rgb: var(--admin-control-quiet-rgb);
+  --admin-workspace-canvas: var(--admin-control-canvas);
+  --admin-workspace-canvas-rgb: var(--admin-control-canvas-rgb);
+  --admin-workspace-surface: var(--admin-control-raised);
+  --admin-workspace-surface-rgb: var(--admin-control-raised-rgb);
+  --admin-workspace-surface-strong: var(--admin-control-hover);
+  --admin-workspace-surface-strong-rgb: var(--admin-control-hover-rgb);
+  --admin-workspace-surface-border: var(--admin-control-rule);
+  --admin-workspace-surface-border-rgb: var(--admin-control-rule-rgb);
+  --admin-workspace-pill-active: var(--admin-control-ink);
+  --admin-workspace-pill-active-rgb: var(--admin-control-ink-rgb);
+  --admin-workspace-pill-hover: var(--admin-control-hover);
+  --admin-workspace-pill-hover-rgb: var(--admin-control-hover-rgb);
+  --admin-ink: var(--admin-control-ink);
+  --admin-ink-rgb: var(--admin-control-ink-rgb);
+  --admin-body: var(--admin-control-body);
+  --admin-body-rgb: var(--admin-control-body-rgb);
+  --action-bg-rgb: var(--admin-control-ink-rgb);
+  --action-hover: var(--admin-control-body);
+  --action-hover-rgb: var(--admin-control-body-rgb);
+  --action-fg: var(--admin-control-canvas);
+  --action-fg-rgb: var(--admin-control-canvas-rgb);
+  --focus-ring-color: var(--cp-ink);
+  --admin-workspace-series-primary: var(--cp-ink);
+  --admin-workspace-series-secondary: var(--cp-quiet);
+}
+:root[data-control-plane="v2"] body {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+  background: var(--cp-canvas);
+}
+:root[data-control-plane="v2"] :focus-visible {
+  outline: 2px solid var(--cp-canvas) !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 0 0 5px var(--cp-ink) !important;
+}
+:root[data-control-plane="v2"] :is(th, td) {
+  height: var(--cp-row-height);
+}
+:root[data-control-plane="v2"] [data-cp-grid] :is(select, button, input[type="search"]) {
+  min-height: var(--admin-control-compact);
+}
+:root[data-control-plane="v2"] [data-cp-grid] :is(input, select) { max-inline-size: 100%; }
+:root[data-control-plane="v2"] [data-cp-grid] [role="tablist"] { overflow-x: auto; }
+:root[data-control-plane="v2"] [data-cp-grid] [role="tab"] { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-control-plane="v2"] *, :root[data-control-plane="v2"] *::before, :root[data-control-plane="v2"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :root[data-control-plane="v2"] :focus-visible { outline: 3px solid Highlight !important; }
+}
+

@@ -584,6 +584,17 @@
         "operations": "Operações",
         "trust": "Confiança",
         "administration": "Administração"
+      },
+      "plane": {
+        "command": "Comando",
+        "customers": "Clientes",
+        "revenue": "Receita",
+        "learning": "Aprendizagem e conteúdo",
+        "models": "IA e modelos",
+        "trust": "Confiança",
+        "platform": "Plataforma",
+        "launch": "Ativação do distrito",
+        "recovery": "Recuperação de pagamentos"
       }
     },
     "notifications": {
@@ -627,7 +638,20 @@
     },
     "skipToContent": "Pular para o conteúdo",
     "logoAlt": "Aivo Learning",
-    "breadcrumbLabel": "Caminho de navegação"
+    "breadcrumbLabel": "Caminho de navegação",
+    "controlPlane": {
+      "collapse": "Recolher navegação",
+      "expand": "Expandir navegação",
+      "density": "Densidade das linhas",
+      "compact": "Compacta",
+      "comfortable": "Confortável",
+      "stepUp": "Verificação adicional",
+      "expired": "Verificação adicional expirada",
+      "regionUnknown": "Região desconhecida",
+      "noRecords": "A pesquisa de registros não está configurada. Pesquise consoles e ações aqui.",
+      "jump": "Ir para o console",
+      "shortcut": "Ctrl ou ⌘ K"
+    }
   },
   "settings": {
     "pageTitle": "Configurações e integrações",
@@ -1636,7 +1660,9 @@
     "rowsPerPage": "Linhas por página",
     "perPage": "{count} por página",
     "previous": "Página anterior",
-    "next": "Próxima página"
+    "next": "Próxima página",
+    "columnsLabel": "Colunas",
+    "chooseColumns": "Selecione as colunas visíveis. O nome do registro permanece visível."
   },
   "platformOverview": {
     "title": "Visão geral da plataforma",
@@ -1721,7 +1747,29 @@
     "methodology": "Metodologia",
     "retry": "Tentar novamente",
     "scopedWorkspace": "Espaço de trabalho com escopo · {role}",
-    "scopedPermissions": "— a navegação e as ações são limitadas às permissões concedidas a esta função."
+    "scopedPermissions": "— a navegação e as ações são limitadas às permissões concedidas a esta função.",
+    "command": {
+      "checks": "Verificações aprovadas",
+      "failedChecks": "Verificações para analisar",
+      "currency": "Valores mensais por moeda",
+      "excluded": "Contas excluídas",
+      "share": "Parcela enviada entre envios concluídos",
+      "active": "Casos ativos",
+      "scope": "Até 50 casos mais recentes",
+      "history": "Histórico de sessões visível",
+      "unknown": "Desconhecido",
+      "accountStatus": "Contas de cobrança por status",
+      "other": "Outros",
+      "cases": "Casos",
+      "caseStatus": "Casos por status",
+      "assignment": "Casos ativos por urgência e atribuição",
+      "assigned": "Atribuídos",
+      "age": "Idade dos dados",
+      "unknownAge": "Idade desconhecida",
+      "incomplete": "Cobertura incompleta. Confira as fontes.",
+      "expand": "Ampliar gráfico",
+      "collapse": "Reduzir gráfico"
+    }
   },
   "operatorLifecycle": {
     "actions": {
@@ -3786,7 +3834,8 @@
       "unavailableBody": "As notificações não podem ser carregadas no momento.",
       "unavailableTitle": "Notificações indisponíveis",
       "unread": "não lido",
-      "updateReverted": "A atualização da notificação falhou; seu estado anterior foi restaurado."
+      "updateReverted": "A atualização da notificação falhou; seu estado anterior foi restaurado.",
+      "scopedUnavailable": "O painel de notificações não está configurado. Ele mostrará os eventos das fontes às quais você tem acesso."
     },
     "status": {
       "labels": {
@@ -8232,6 +8281,87 @@
         "unreadable": "Evidências do servidor ilegíveis — rede, erro do servidor ou resposta inválida.",
         "retry": "Reler evidências do servidor"
       }
+    },
+    "pipeline": {
+      "title": "Inteligência",
+      "pipeline": "Fluxo",
+      "health": "Estado adaptativo",
+      "capabilities": "Recursos",
+      "sources": "Fontes",
+      "sync": "Sincronização",
+      "review": "Revisão",
+      "licenses": "Licenças",
+      "datasets": "Conjuntos de dados",
+      "campaigns": "Campanhas",
+      "evals": "Avaliações",
+      "deployments": "Implantações",
+      "policy": "Política",
+      "alerts": "Alertas",
+      "stage": "Etapa",
+      "risk": "Risco máximo",
+      "state": "Estado",
+      "record": "Registro",
+      "source": "Fonte",
+      "version": "Versão",
+      "verification": "Verificação",
+      "next": "Próxima verificação",
+      "reason": "Motivo",
+      "rights": "Direitos",
+      "until": "Válido até",
+      "qualification": "Qualificação",
+      "rollback": "Destino de reversão",
+      "since": "Desde",
+      "age": "Idade dos dados",
+      "ok": "Disponível",
+      "empty": "Sem registros",
+      "stale": "Desatualizado",
+      "partial": "Parcial",
+      "estimated": "Estimado",
+      "not_configured": "Não configurado",
+      "permission_limited": "Restrito",
+      "unavailable": "Indisponível",
+      "missing": "Os totais e o risco máximo por etapa não estão configurados.",
+      "pageOnly": "O primeiro registro aparece abaixo com os demais. A cobertura se limita a esta página.",
+      "policyGap": "Este painel mostrará versões, modos e decisões do planejador e do classificador.",
+      "healthGap": "Este painel exige totais aprovados de planos criados e verificações de retenção agendadas.",
+      "evalGap": "O registro mostrará versões dos testes, cobertura dos dados reservados e verificações de contaminação.",
+      "reader": "Somente leitura. Revisores autorizados podem avaliar revisões e direitos das fontes."
+    },
+    "controlRecords": {
+      "records": "Abrir registros",
+      "missing": "Esta fonte não está configurada.",
+      "case": "Caso atribuído",
+      "purpose": "Finalidade verificada",
+      "link": "Vínculo com o aluno confirmado",
+      "privacy": "As informações do aluno permanecem privadas até a aprovação de todas as verificações.",
+      "pilot": "A assinatura não confirma um acordo piloto.",
+      "role": "Função",
+      "grants": "Permissões",
+      "sessions": "Sessões",
+      "recent": "Ações recentes",
+      "scope": "Escopo",
+      "start": "Início",
+      "end": "Fim",
+      "revoked": "Revogado",
+      "seen": "Última atividade",
+      "empty": "Sem registros",
+      "more": "Resultados parciais",
+      "checked": "Leitura",
+      "unknown": "Horário da fonte desconhecido",
+      "roster_ready": "Lista pronta",
+      "devices_ready": "Dispositivos prontos",
+      "teachers_prepared": "Professores preparados",
+      "guardians_onboarded": "Responsáveis cadastrados",
+      "first_assignment": "Primeira tarefa",
+      "first_completed_learning": "Primeira atividade concluída",
+      "review_scheduled": "Revisão agendada",
+      "readOnlyTenant": "Você pode consultar esta organização. Seus gestores podem editar os dados e alterar o status.",
+      "missingPanel": "A fonte de dados sobre {subject} não está configurada.",
+      "overview": "região e integridade da organização",
+      "seats": "alocação e uso de licenças",
+      "billing": "planos de cobrança e status de pagamento",
+      "contracts": "limites contratuais",
+      "learners": "informações do aluno vinculadas ao caso"
     }
   }
 }

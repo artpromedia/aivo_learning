@@ -1,3 +1,5 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { ControlPlaneShell } from "@/components/shell/ControlPlaneShell";
 import { readWorkforceSession } from "@/lib/auth/session";
 import { WorkforceConsole } from "@/components/workforce/console";
 import { ScopedClientMessages } from "@/i18n/ScopedClientMessages";
@@ -16,14 +18,20 @@ import { languageAnnouncements } from "@/i18n/announcements";
  */
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const workforce = await readWorkforceSession();
+  const enabled = controlPlaneEnabled();
   // The workforce console hosts the configuration workspace (task-settings), so its copy ships here.
   if (workforce)
     return (
-      <ScopedClientMessages namespaces={["configWork", "operationReceipt"]}>
-        <WorkforceConsole />
+      <ScopedClientMessages namespaces={enabled ? ["configWork", "operationReceipt", "controlRecords"] : ["configWork", "operationReceipt"]}>
+        <WorkforceConsole controlRecords={enabled} />
       </ScopedClientMessages>
     );
   const session = await requirePlatformView();
+  // The new shell waits for the scoped feed. Never fetch unfiltered events
+  // or mount the legacy polling client when the control plane is enabled.
+  if (enabled) {
+    return <ControlPlaneShell session={session}>{children}</ControlPlaneShell>;
+  }
   // getPlatformNotifications never throws: unavailability comes back as
   // { status: "unavailable" } so the bell renders the distinct unavailable
   // state instead of masquerading as an empty inbox (F5).

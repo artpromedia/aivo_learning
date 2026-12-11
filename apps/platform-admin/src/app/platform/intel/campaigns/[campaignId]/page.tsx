@@ -1,3 +1,8 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { hasPlatformCapability } from "@aivo/security/platform";
+import { TRANSITION_OPERATIONS } from "@/lib/platform-api/model-program-operations";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
@@ -69,13 +74,25 @@ export default async function IntelCampaignExecutionPage({ params }: { params: P
   const { campaignId } = await params;
   if (!CAMPAIGN_ID.test(campaignId)) notFound();
   const view = await requireConsole("intel-campaigns");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("campaigns")) {
+    return <RestrictedStage view={view} stage="campaigns" />;
+  }
   const canManage = mayManage(view, "intel-campaigns");
   const read = await readCampaignDetail(campaignId);
   if (read === "not_found") notFound();
   const detail = read.data;
+  const consoleActions = enabled && detail ? detail.nextActions.filter((action) => {
+    const prefix = "model_program.campaign.transition.";
+    if (!canManage || action.kind !== "api" || action.allowed === false || !action.operation?.startsWith(prefix)) return false;
+    const target = action.operation.slice(prefix.length);
+    const rule = TRANSITION_OPERATIONS[target];
+    return !!rule && hasPlatformCapability(intelAccess(view).claims, rule.capability);
+  }) : [];
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="campaigns" />}
       <PageHeader
         title={detail?.name ?? campaignId}
         subtitle={t("detail.subtitle")}
@@ -136,7 +153,10 @@ export default async function IntelCampaignExecutionPage({ params }: { params: P
             <BindingPanel detail={detail} tableRegionLabel={common("tableRegion")} />
           </div>
           <PrerequisitesPanel detail={detail} />
-          <ExecutionDetailClient detail={detail} intelRole={intelRoleFor(view.role)} canManage={canManage} operator={operatorOf(view)} />
+          {(!enabled || consoleActions.length > 0) && <ExecutionDetailClient
+            detail={enabled ? { ...detail, nextActions: consoleActions } : detail}
+            intelRole={intelRoleFor(view.role)} canManage={canManage} operator={operatorOf(view)}
+            consoleOnly={enabled} />}
           <div className="rounded-lg border border-plane-200 bg-white ">
             <ConsoleFooter>
               <span>

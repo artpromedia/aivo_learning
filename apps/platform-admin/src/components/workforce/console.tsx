@@ -177,7 +177,8 @@ export interface AdditionalWorkspace {
 }
 export function WorkforceConsole({
   additional = additionalWorkspaces,
-}: { additional?: readonly AdditionalWorkspace[] } = {}) {
+  controlRecords = false,
+}: { controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
   const [me, setMe] = useState<Me | null>(null),
     [message, setMessage] = useState(""),
     [active, setActive] = useState("home"),
@@ -290,7 +291,7 @@ export function WorkforceConsole({
       case "approvals":
         return <Approvals me={me} />;
       case "directory":
-        return <Directory me={me} />;
+        return <Directory me={me} controlRecords={controlRecords} />;
       case "reports":
         return <Reports me={me} />;
       case "audit":
@@ -397,6 +398,7 @@ export function WorkforceConsole({
               me.assignment.id,
               me.principal.epoch,
               me.permissions.join(","),
+              controlRecords ? me.scopeKeys.join(",") : "",
               id,
             ].join("|")}
           >

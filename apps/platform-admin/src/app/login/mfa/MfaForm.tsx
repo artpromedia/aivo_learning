@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, KeyRound, Fingerprint, AlertCircle, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/primitives";
 import { OtpInput } from "@/components/auth/OtpInput";
+import styles from "../ControlLogin.module.css";
 
 export type MfaMethod = "email" | "totp" | "webauthn";
 
@@ -25,15 +26,19 @@ export type MfaMethod = "email" | "totp" | "webauthn";
 export function MfaForm({
   email,
   method = "email",
+  controlPlane = false,
   initialRecovery = false,
 }: {
   email?: string;
   method?: MfaMethod;
+  controlPlane?: boolean;
   /** Open directly in recovery-code mode (also exercised by render tests). */
   initialRecovery?: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("auth.mfa");
+  const tErrors = useTranslations("errors");
+  const recoveryInput = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(initialRecovery);
@@ -41,6 +46,17 @@ export function MfaForm({
   const [error, setError] = useState<string | null>(null);
   const [resend, setResend] = useState(0);
   const [blocked, setBlocked] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (controlPlane && useRecovery) recoveryInput.current?.focus();
+  }, [controlPlane, useRecovery]);
+
+  useEffect(() => {
+    if (resend <= 0) return;
+    const timer = window.setTimeout(() => setResend(resend - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resend]);
 
   /** Map a BFF stable code to this catalog's sentence — never render server prose. */
   const codeMessage = (code: string | undefined, fallbackKey: string): string => {
@@ -59,19 +75,44 @@ export function MfaForm({
   async function submitCode(value: string) {
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/auth/mfa", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ code: value }),
-    });
-    const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
-    if (data.next) {
-      router.push(data.next);
-      return;
+    try {
+      const res = await fetch("/api/auth/mfa", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: value }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
+      if (data.next) {
+        router.push(data.next);
+        return;
+      }
+      setBlocked(data.code === "ROLE_NOT_AUTHORIZED" || data.code === "CHALLENGE_EXPIRED");
+      setError(codeMessage(data.code, "errorVerification"));
+    } catch {
+      setError(tErrors("network"));
     }
     setBusy(false);
-    setBlocked(data.code === "ROLE_NOT_AUTHORIZED" || data.code === "CHALLENGE_EXPIRED");
-    setError(codeMessage(data.code, "errorVerification"));
+  }
+
+  async function resendMfaCode() {
+    if (resending || busy || blocked || resend > 0 || method !== "email" || useRecovery) return;
+    setResending(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/auth/mfa/resend", { method: "POST" });
+      const data = (await response.json()) as { code?: string; resent?: boolean };
+      if (data.code === "CHALLENGE_EXPIRED") {
+        setBlocked(true);
+        setError(t("errorChallengeExpired"));
+      } else if (!response.ok || !data.resent) {
+        setError(tErrors("mfaDeliveryFailed"));
+      }
+      setResend(30);
+    } catch {
+      setError(tErrors("network"));
+    } finally {
+      setResending(false);
+    }
   }
 
   async function verifyOtp(c?: string) {
@@ -141,6 +182,7 @@ export function MfaForm({
     return `${u.slice(0, 2)}${"•".repeat(Math.max(1, u.length - 3))}${u.slice(-1)}@${d}`;
   }
 
+  const Title = controlPlane ? "h1" : "h2";
   const heading = method === "webauthn" ? t("headingPasskey") : t("headingCode");
   const strongEmail = {
     email: email ? masked(email) : "",
@@ -164,23 +206,33 @@ export function MfaForm({
 
   return (
     <div>
-      <button
-        onClick={() => router.push("/login")}
-        className="mb-3 inline-flex min-h-12 items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
-      >
-        <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
-      </button>
-      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
-        {method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
-      </span>
-      <h2 className="font-heading text-xl font-semibold text-ink">{heading}</h2>
-      <p className="mt-1.5 text-sm leading-snug text-slate-500">{intro}</p>
+      <div className={controlPlane ? styles.mfaTop : "contents"}>
+        <button
+          onClick={() => router.push("/login")}
+          className="mb-3 inline-flex min-h-12 items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
+        >
+          <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
+        </button>
+        <span aria-hidden="true" className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
+          {controlPlane && useRecovery ? <KeyRound size={24} /> : method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
+        </span>
+      </div>
+      <Title className="font-heading text-xl font-semibold text-ink">
+        {controlPlane && useRecovery ? t("useRecovery") : heading}
+      </Title>
+      <p className="mt-1.5 text-sm leading-snug text-slate-500">
+        {controlPlane && useRecovery ? t("recoveryNote") : intro}
+      </p>
 
       {useRecovery ? (
         <>
           <div className="mt-6">
             <input
+              ref={recoveryInput}
               data-testid="mfa-recovery-input"
+              onKeyDown={(e) => {
+                if (controlPlane && e.key === "Enter" && !e.nativeEvent.isComposing) void verifyRecovery();
+              }}
               aria-label={t("useRecoveryButton")}
               type="text"
               autoComplete="one-time-code"
@@ -192,22 +244,26 @@ export function MfaForm({
               dir="ltr"
               className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
             />
-            <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>
+            {!controlPlane && <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>}
           </div>
-          <Button onClick={verifyRecovery} disabled={busy || blocked} className="mt-5 h-12 w-full">
+          <Button onClick={verifyRecovery} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-5 h-12 w-full"}>
             {busy ? t("verifying") : t("useRecoveryButton")}
           </Button>
         </>
       ) : method === "webauthn" ? (
         <div data-testid="mfa-passkey-button">
-          <Button onClick={verifyPasskey} disabled={busy || blocked} className="mt-6 h-12 w-full">
+          <Button onClick={verifyPasskey} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-6 h-12 w-full"}>
             <Fingerprint className="me-2 h-5 w-5" />
             {busy ? t("passkeyWaiting") : t("passkeyContinue")}
           </Button>
         </div>
       ) : (
         <>
-          <div className="mt-6">
+          <div
+            className={controlPlane ? styles.otp : "mt-6"}
+            onInputCapture={controlPlane ? () => setCode("") : undefined}
+            onPasteCapture={controlPlane ? () => setCode("") : undefined}
+          >
             <OtpInput
               disabled={busy || blocked}
               onComplete={(c) => {
@@ -216,7 +272,7 @@ export function MfaForm({
               }}
             />
           </div>
-          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className="mt-5 h-12 w-full">
+          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className={controlPlane ? styles.primary : "mt-5 h-12 w-full"}>
             {busy ? t("verifying") : t("verify")}
           </Button>
         </>
@@ -231,22 +287,8 @@ export function MfaForm({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3">
         {method === "email" && !useRecovery ? (
           <button
-            disabled={busy || blocked || resend > 0}
-            onClick={async () => {
-              await fetch("/api/auth/mfa/resend", { method: "POST" });
-              setResend(30);
-              const iv = setInterval(
-                () =>
-                  setResend((s) => {
-                    if (s <= 1) {
-                      clearInterval(iv);
-                      return 0;
-                    }
-                    return s - 1;
-                  }),
-                1000,
-              );
-            }}
+            disabled={busy || blocked || resending || resend > 0}
+            onClick={resendMfaCode}
             className="min-h-12 text-start text-sm font-semibold text-slate-600 disabled:opacity-60"
           >
             {resend > 0 ? t("resendIn", { seconds: resend }) : t("resendPrompt")}
@@ -258,6 +300,10 @@ export function MfaForm({
           data-testid="mfa-recovery-toggle"
           disabled={busy || blocked}
           onClick={() => {
+            if (controlPlane) {
+              setCode("");
+              setRecoveryCode("");
+            }
             setUseRecovery((v) => !v);
             setError(null);
           }}

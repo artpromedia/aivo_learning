@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { WorkforceRecord } from "@/components/control-records/workforce";
 import { api, hash, verifyAction, type Me, type Row } from "./api";
 import {
   Field,
@@ -143,7 +144,7 @@ export function Sessions({ me }: { me: Me }) {
     </section>
   );
 }
-export function Directory({ me }: { me: Me }) {
+export function Directory({ me, controlRecords = false }: { me: Me; controlRecords?: boolean }) {
   const [cursor, setCursor] = useState(""),
     [person, select] = useState<Row | null>(null),
     [v, refresh] = useState(0),
@@ -151,7 +152,7 @@ export function Directory({ me }: { me: Me }) {
   const staff = useRead("staff" + (cursor ? "?cursor=" + cursor : ""), v),
     roles = useRead(me.permissions.includes("roles.view") ? "roles" : null);
   const entries = useRead(
-    person && me.permissions.includes("assignments.view")
+    !controlRecords && person && me.permissions.includes("assignments.view")
       ? "staff/" + person.staffId + "/assignments"
       : null,
     v,
@@ -199,6 +200,9 @@ export function Directory({ me }: { me: Me }) {
       </section>
       {person && (
         <section>
+          {controlRecords ? (
+            <WorkforceRecord key={person.staffId} person={person} me={me} version={v} />
+          ) : <>
           <h2>Staff assignments</h2>
           <p>{person.staffId}</p>
           {entries.data ? (
@@ -216,6 +220,7 @@ export function Directory({ me }: { me: Me }) {
           ) : (
             <Loading error={entries.error} />
           )}
+          </>}
           {person.staffId !== me.staffId &&
             me.permissions.includes("accessRequests.create") &&
             roles.data && (

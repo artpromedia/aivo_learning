@@ -1,3 +1,7 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { hasPlatformCapability } from "@aivo/security/platform";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -28,6 +32,10 @@ export default async function IntelLicensesPage() {
   const t = await getTranslations("platformB.intelPages");
   const common = await getTranslations("platformB.common");
   const view = await requireConsole("intel-licenses");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("licenses")) {
+    return <RestrictedStage view={view} stage="licenses" />;
+  }
   const canManage = mayManage(view, "intel-licenses");
   const [licenses, cards] = await Promise.all([getIntelLicenses(), getIntelSourceCards()]);
   const needs = licenses.data?.needsAttention ?? [];
@@ -37,6 +45,7 @@ export default async function IntelLicensesPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="licenses" />}
       <PageHeader
         title={t("licenses.title")}
         subtitle={t("licenses.subtitle")}
@@ -168,6 +177,8 @@ export default async function IntelLicensesPage() {
         cardsReadAt={cards.readAt}
         cardsReasonCode={cards.reasonCode ?? null}
         intelRole={intelRoleFor(view.role)}
+        allowDecision={!enabled || (canManage && hasPlatformCapability(intelAccess(view).claims, "model_program.approve"))}
+        allowRevocation={!enabled || (canManage && hasPlatformCapability(intelAccess(view).claims, "model_program.revoke"))}
         operatorId={view.operatorId}
         operatorName={view.name}
         operatorEmail={view.email}

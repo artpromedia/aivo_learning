@@ -31,7 +31,7 @@
       "platform-admin": {
         "routes": 84,
         "apis": 19,
-        "controls": 707
+        "controls": 708
       },
       "help-center": {
         "routes": 17,
@@ -48,7 +48,7 @@
       "routes": 507,
       "apis": 339,
       "screens": 119,
-      "controls": 1873
+      "controls": 1874
     }
   },
   "routes": [
@@ -10865,6 +10865,14 @@
             "method": "GET",
             "path": "/api/admin/staff/assignable-roles",
             "store": "services/identity-svc"
+          },
+          {
+            "name": "readAuditSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/audit-log",
+            "store": "services/admin-svc"
           }
         ]
       },

@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { scopedClientMessages, type Messages } from "@/i18n/messages";
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("next-intl/server", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");

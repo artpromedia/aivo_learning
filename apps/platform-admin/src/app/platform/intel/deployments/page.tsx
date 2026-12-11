@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -20,6 +23,10 @@ const STAGE_TONE = (stage: string, active: boolean): IntelTone =>
  */
 export default async function IntelDeploymentsPage() {
   const view = await requireConsole("intel-deployments");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("deployments")) {
+    return <RestrictedStage view={view} stage="deployments" />;
+  }
   const canManage = mayManage(view, "intel-deployments");
   const deployments = await getIntelDeployments();
   const rows = deployments.data ?? [];
@@ -27,6 +34,7 @@ export default async function IntelDeploymentsPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="deployments" />}
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
@@ -154,7 +162,7 @@ export default async function IntelDeploymentsPage() {
                   ))}
                 </div>
               ) : null}
-              <NextActions blockedReason={d.blockedReason} actions={d.nextActions} t={t} />
+              <NextActions blockedReason={d.blockedReason} actions={enabled ? [] : d.nextActions} t={t} />
               <div className="mt-3 border-t border-plane-100 pt-2 text-xs font-semibold text-slate-500">
                 {t("promoteNote")}
               </div>

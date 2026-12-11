@@ -1,4 +1,6 @@
 import "server-only";
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { programReadPath } from "@/lib/platform-api/intel-program-path";
 import { svcJsonMeta, type SvcMeta, type SvcName } from "./server";
 import type { OverviewSourceResult } from "./types";
 import {
@@ -81,6 +83,7 @@ async function readIntel<T>(opts: {
   source: string;
   adapt: (w: any) => T;
   isEmpty?: (data: T) => boolean;
+  requiredLists?: readonly string[];
 }): Promise<OverviewSourceResult<T>> {
   const readAt = new Date().toISOString();
   const base = { source: opts.source, readAt };
@@ -95,9 +98,16 @@ async function readIntel<T>(opts: {
     return { ...base, state: "unavailable", data: null, reasonCode: meta.reason, retryable: true };
   }
   try {
+    const wire = meta.body as Record<string, unknown> | null;
+    if (controlPlaneEnabled() && opts.requiredLists?.some(key => !Array.isArray(wire?.[key]))) {
+      throw new Error("invalid_collection");
+    }
+    const stamp = wire?.observedAt ?? wire?.asOf;
+    const sourceAsOf = controlPlaneEnabled() && typeof stamp === "string" && Number.isFinite(Date.parse(stamp))
+      ? stamp : undefined;
     const data = opts.adapt(meta.body);
     const empty = opts.isEmpty ? opts.isEmpty(data) : Array.isArray(data) && data.length === 0;
-    return { ...base, state: empty ? "empty" : "ok", data };
+    return { ...base, state: empty ? "empty" : "ok", data, ...(sourceAsOf ? { sourceAsOf } : {}) };
   } catch {
     return { ...base, state: "unavailable", data: null, reasonCode: "adapter_error", retryable: true };
   }
@@ -223,6 +233,7 @@ export const getIntelSources = (): Promise<OverviewSourceResult<IntelSourceRow[]
   readIntel({
     svc: "identity",
     path: "/api/platform/curriculum-sync/connectors",
+    requiredLists: ["connectors"],
     source: "identity-svc · curriculum-sync connectors",
     adapt: adaptSourceRows,
   });
@@ -262,6 +273,7 @@ export const getIntelSyncRuns = (limit = 100): Promise<OverviewSourceResult<Inte
   readIntel({
     svc: "identity",
     path: `/api/platform/curriculum-sync/runs?limit=${Math.min(Math.max(limit, 1), 200)}`,
+    requiredLists: ["runs"],
     source: "identity-svc · curriculum-sync runs",
     adapt: (w) => A(w, "runs").map(adaptRun),
   });
@@ -317,6 +329,7 @@ export const getIntelReviewQueue = (): Promise<OverviewSourceResult<IntelReviewC
   readIntel({
     svc: "identity",
     path: "/api/platform/curriculum-sync/review-queue",
+    requiredLists: ["queue"],
     source: "identity-svc · curriculum-sync review queue",
     adapt: adaptReviewQueue,
   });
@@ -483,6 +496,7 @@ export const getIntelLicenses = (): Promise<
   readIntel({
     svc: "identity",
     path: "/api/platform/curriculum-sync/license-review?horizonDays=30",
+    requiredLists: ["needsAttention", "current"],
     source: "identity-svc · curriculum-sync licence review",
     adapt: (w) => ({
       needsAttention: A(w, "needsAttention").map(adaptLicenseRow),
@@ -520,7 +534,7 @@ import { adaptSourceCardRows, type IntelSourceCardRow } from "./intel-source-car
 export const getIntelSourceCards = (): Promise<OverviewSourceResult<IntelSourceCardRow[]>> =>
   readIntel({
     svc: "model-serving",
-    path: "/model-program/source-cards",
+    path: programReadPath("/model-program/source-cards"),
     source: "model-serving-svc · training-source cards",
     adapt: adaptSourceCardRows,
   });
@@ -547,6 +561,7 @@ export const getIntelStale = (): Promise<
   readIntel({
     svc: "identity",
     path: "/api/platform/curriculum-sync/stale",
+    requiredLists: ["stale", "healthy"],
     source: "identity-svc · curriculum-sync staleness",
     adapt: (w) => {
       const row = (r: any): IntelStaleRow => ({
@@ -587,7 +602,8 @@ export interface IntelDatasetRow {
 export const getIntelDatasets = (): Promise<OverviewSourceResult<IntelDatasetRow[]>> =>
   readIntel({
     svc: "model-serving",
-    path: "/model-program/manifests",
+    path: programReadPath("/model-program/manifests"),
+    requiredLists: ["manifests"],
     source: "model-serving-svc · dataset manifests",
     adapt: (w) =>
       A(w, "manifests").map((m: any) => ({

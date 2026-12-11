@@ -30,10 +30,12 @@ interface PaletteItem {
 export function CommandPalette({
   groups,
   actions,
+  recordNotice,
   onClose,
 }: {
   groups: SerializableNavGroup[];
   actions: { label: string; href: string }[];
+  recordNotice?: string;
   onClose: () => void;
 }) {
   const t = useTranslations("shell.palette");
@@ -89,6 +91,7 @@ export function CommandPalette({
           <input
             ref={inputRef}
             value={q}
+            aria-describedby={recordNotice ? listId + "-records" : undefined}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onInputKeyDown}
             role="combobox"
@@ -102,6 +105,7 @@ export function CommandPalette({
           />
           <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 py-0.5 text-xs font-extrabold text-slate-500">ESC</span>
         </div>
+        {recordNotice ? <p id={listId + "-records"} data-state="not_configured" className="px-4 py-2 text-sm">{recordNotice}</p> : null}
         {/* Screen-reader state: the visual list narrowing is announced. */}
         <div role="status" aria-live="polite" className="sr-only">
           {t("results", { count: items.length })}
