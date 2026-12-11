@@ -84,13 +84,17 @@ const apiMock = vi.hoisted(() => ({
   startFocusAddonCheckout: vi.fn(),
 }));
 vi.mock("@/lib/api", () => apiMock);
+const learnerState = vi.hoisted(() => ({ empty: false }));
 vi.mock("@/components/parent/ParentLearnerContext", () => ({
-  useParentLearners: () => ({
-    status: "success",
-    learners: [{ id: "liam", firstName: "Liam" }],
-    activeLearner: { id: "liam", firstName: "Liam" },
-    setActiveLearnerId: () => undefined,
-  }),
+  useParentLearners: () =>
+    learnerState.empty
+      ? { status: "success", learners: [], activeLearner: null, setActiveLearnerId: () => undefined }
+      : {
+          status: "success",
+          learners: [{ id: "liam", firstName: "Liam" }],
+          activeLearner: { id: "liam", firstName: "Liam" },
+          setActiveLearnerId: () => undefined,
+        },
 }));
 
 import { FocusPausedView } from "./FocusPausedView";
@@ -98,7 +102,8 @@ import { FocusPausedView } from "./FocusPausedView";
 const msgs = enMessages as unknown as {
   parent: {
     focus: {
-      paused: { title: string; body: string };
+      paused: { title: string; body: string; emptyBody: string };
+      emptyBody: string;
       release: { requestCta: string };
       entitlement: { purchase: { cta: string } };
       history: { title: string };
@@ -114,6 +119,7 @@ afterEach(() => {
   root = null;
   host = null;
   vi.clearAllMocks();
+  learnerState.empty = false;
 });
 
 async function renderPaused(active: FocusSessionWire[], history: FocusSessionWire[]): Promise<HTMLDivElement> {
@@ -138,6 +144,14 @@ describe("FocusPausedView (Focus off for the tenant)", () => {
     const el = await renderPaused([], []);
     expect(el.querySelector("h1")?.textContent).toBe(msgs.parent.focus.paused.title);
     expect(el.textContent).toContain(msgs.parent.focus.paused.body);
+    expect(el.textContent).not.toContain(msgs.parent.focus.entitlement.purchase.cta);
+  });
+
+  it("with no learners, the empty state says Focus is paused and does not invite setup", async () => {
+    learnerState.empty = true;
+    const el = await renderPaused([], []);
+    expect(el.textContent).toContain(msgs.parent.focus.paused.emptyBody);
+    expect(el.textContent).not.toContain(msgs.parent.focus.emptyBody);
     expect(el.textContent).not.toContain(msgs.parent.focus.entitlement.purchase.cta);
   });
 

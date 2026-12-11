@@ -27,6 +27,7 @@ import {
 } from "./clerk-journey.ts";
 import {
   COLLABORATION_INVITE_ALIAS,
+  assertCollaborationRecipientExists,
   assertLinkedCollaborationRecipient,
   assertRecipientExchange,
   mapAcceptInviteError,
@@ -85,6 +86,8 @@ export async function acceptCollaborationAsRecipient(page: Page, recipient: Coll
     exchange = await acceptInvitationWithClerkEmailCode(page, recipient.email, {
       beforeAccept: async (signedInPage) => {
         const claims = await clerkTokenClaims(signedInPage);
+        // Check the target first: the seed would create a new family for an email it cannot find.
+        assertCollaborationRecipientExists(recipient, await clerkState(signedInPage.request, { email: recipient.email }));
         await seedCohort(signedInPage.request, {
           kind: "identity_link",
           email: recipient.email,

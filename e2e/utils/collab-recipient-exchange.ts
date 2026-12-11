@@ -46,6 +46,27 @@ export function mapAcceptInviteError(error: unknown): unknown {
  * Verify through clerk-state that the seeded identity link points at the
  * converged recipient account with role CAREGIVER (never a shadow account).
  */
+/**
+ * Before the fixture writes an identity link: the invited email must belong to
+ * exactly one active account, the converged recipient, as a CAREGIVER. The
+ * identity_link seed creates a family for an email it cannot find, so writing
+ * first and checking afterwards would leave a shadow account and an active link
+ * in staging when the lookup misses.
+ */
+export function assertCollaborationRecipientExists(
+  recipient: CollaborationRecipient,
+  state: ClerkStateResult,
+): void {
+  const activeHolders = (state.usersByEmail ?? []).filter((user) => !user.deactivated);
+  const holder = activeHolders[0];
+  if (!recipient.userId || activeHolders.length !== 1 || holder?.userId !== recipient.userId || holder.role !== "CAREGIVER") {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-not-linked",
+      `before linking, clerk-state must show exactly one active CAREGIVER account for the invited email, the converged recipient; it shows ${activeHolders.length} active holder(s)`,
+    );
+  }
+}
+
 export function assertLinkedCollaborationRecipient(
   recipient: CollaborationRecipient,
   state: ClerkStateResult,

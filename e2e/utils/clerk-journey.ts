@@ -1240,7 +1240,8 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
     );
     if (!closed) {
       const submit = reverification.getByRole("button", { name: "Continue" });
-      if (await submit.isEnabled().catch(() => false)) await submit.click();
+      // Bounded: with no Continue button, a bare isEnabled() waits out the test timeout.
+      if (await submit.isEnabled({ timeout: STEP_UP_DIAGNOSTIC_TIMEOUT_MS }).catch(() => false)) await submit.click();
       await expect(
         reverification,
         `[${journey}] step-up: Clerk's re-verification at ${stage} must accept the test code`,

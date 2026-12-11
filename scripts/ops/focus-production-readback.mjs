@@ -44,7 +44,7 @@ export const DEFAULTS = {
 
 export const OVERRIDES_SQL = [
   "BEGIN TRANSACTION READ ONLY;",
-  "SELECT json_build_object('tenantId', ds.tenant_id::text, 'tenantName', t.name, 'focusSessions', ds.feature_overrides->'focusSessions')",
+  "SELECT json_build_object('tenantId', ds.tenant_id::text, 'tenantType', t.type, 'focusSessions', ds.feature_overrides->'focusSessions')",
   "FROM district_settings ds LEFT JOIN tenants t ON t.id = ds.tenant_id",
   "WHERE ds.feature_overrides ? 'focusSessions' ORDER BY ds.tenant_id;",
   "ROLLBACK;",
@@ -242,7 +242,8 @@ export async function readTenantOverrides(run, databaseUrl) {
   }
   const on = rows.filter((r) => r.focusSessions === true || interpretBoolean(typeof r.focusSessions === "string" ? r.focusSessions : undefined, false));
   return {
-    enabling: on.map((r) => ({ tenantId: r.tenantId, tenantName: r.tenantName ?? null, focusSessions: r.focusSessions })),
+    // Ids and tenant type only: a family tenant's name carries a parent's name.
+    enabling: on.map((r) => ({ tenantId: r.tenantId, tenantType: r.tenantType ?? null, focusSessions: r.focusSessions })),
     overridesTotal: rows.length,
   };
 }
@@ -291,7 +292,7 @@ export function formatReport(report) {
     if (t.error) lines.push(`  tenant overrides: ERROR ${t.error}`);
     else {
       lines.push(`  tenant overrides turning focusSessions ON: ${t.enabling.length} (of ${t.overridesTotal} focusSessions overrides)`);
-      for (const r of t.enabling) lines.push(`    ${r.tenantId}${r.tenantName ? ` (${r.tenantName})` : ""}`);
+      for (const r of t.enabling) lines.push(`    ${r.tenantId}${r.tenantType ? ` (${r.tenantType})` : ""}`);
     }
   }
   return lines.join("\n") + "\n";

@@ -1553,16 +1553,26 @@ export interface LessonReserveDepth {
   probe?: string | null;
 }
 
-/** The refusal code (and failed gates) a lesson start answered, e.g. `lesson_gate_failed objective_drift`. */
+/**
+ * The refusal code (and failed gates) a lesson start answered, with its
+ * request id when the transport recorded one, e.g.
+ * `lesson_gate_failed objective_drift [requestId=req-1]`. The request id is
+ * what an operator needs to find the learning-svc log line.
+ */
 export function lessonStartRefusal(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  const requestId = /\[requestId=([^\]\s]+)\]/.exec(message)?.[1] ?? null;
+  const withRequest = (summary: string) => (requestId ? `${summary} [requestId=${requestId}]` : summary);
   const e = err as { code?: unknown; failedGates?: unknown } | null;
   if (e && typeof e.code === "string" && e.code) {
     const gates = Array.isArray(e.failedGates) ? e.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0) : [];
-    return gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code;
+    return withRequest(gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code);
   }
-  const message = err instanceof Error ? err.message : String(err);
-  const m = /HTTP \d{3} ([a-z0-9_]+)(?: failedGates=([a-z0-9_,]+))?/.exec(message);
-  return m ? (m[2] ? `${m[1]} ${m[2]}` : m[1]!) : message;
+  // The transport's own format (formatFailure): `HTTP 503 <why> (failedGates: a, b) ... [requestId=...]`.
+  const m = /HTTP \d{3} ([a-z0-9_]+)(?: \(failedGates: ([a-z0-9_, ]+)\))?/.exec(message);
+  if (!m) return message;
+  const gates = m[2] ? m[2].split(",").map((g) => g.trim()).filter(Boolean).join(",") : "";
+  return withRequest(gates ? `${m[1]} ${gates}` : m[1]!);
 }
 export const LESSON_SERVABLE_WAIT_SECONDS = 360;
 

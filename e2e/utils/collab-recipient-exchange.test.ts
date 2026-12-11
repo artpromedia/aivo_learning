@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { AcceptInviteRefusalError, classifyAcceptInvite } from "./accept-invite-diagnosis.ts";
 import {
   CollaborationRecipientRefusal,
+  assertCollaborationRecipientExists,
   assertLinkedCollaborationRecipient,
   assertRecipientExchange,
   mapAcceptInviteError,
@@ -99,6 +100,25 @@ describe("collaboration recipient exchange", () => {
         }),
       ),
       "collab-recipient-linked-to-another-account",
+    );
+  });
+
+  it("checks the recipient account before any link is written", () => {
+    const holder = (userId: string, role = "CAREGIVER", deactivated = false) => ({ userId, role, tenantId: "t", deactivated });
+    assert.equal(refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [holder("user-existing")] })), "accepted");
+    // The seed would create a shadow family for an email it cannot find.
+    assert.equal(refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [] })), "collab-recipient-not-linked");
+    assert.equal(refusal(() => assertCollaborationRecipientExists(recipient, {})), "collab-recipient-not-linked");
+    assert.equal(refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [holder("someone-else")] })), "collab-recipient-not-linked");
+    assert.equal(refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [holder("user-existing", "PARENT")] })), "collab-recipient-not-linked");
+    assert.equal(
+      refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [holder("user-existing"), holder("twin")] })),
+      "collab-recipient-not-linked",
+    );
+    assert.equal(
+      refusal(() => assertCollaborationRecipientExists(recipient, { usersByEmail: [holder("user-existing"), holder("old", "CAREGIVER", true)] })),
+      "accepted",
+      "a deactivated holder does not count",
     );
   });
 });

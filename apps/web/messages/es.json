@@ -9528,6 +9528,7 @@
       "paused": {
         "title": "Focus está en pausa",
         "body": "Ahora mismo no se pueden iniciar nuevas sesiones de Focus para tu familia. Aquí aparece cualquier sesión que siga en curso, y puedes liberarla en cualquier momento.",
+        "emptyBody": "Aún no hay estudiantes vinculados a tu familia. Focus está en pausa, así que ahora no se pueden configurar sesiones.",
         "addonNote": "Focus está en pausa: ahora no se pueden iniciar nuevas sesiones. Abre el Centro de Focus para liberar una sesión en curso o ver sesiones anteriores."
       }
     },

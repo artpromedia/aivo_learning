@@ -8867,7 +8867,8 @@ test("lesson.servable: a reserve that stays below the floor fails the alias by n
   api.lessonShell.prepare = async (session, input) => {
     // session.completed_alpha's own start succeeds; the reserve start is refused.
     if (!armed) return realPrepare(session, input);
-    throw new Error("lesson-shell prepare refused: HTTP 503 lesson_gate_failed failedGates=objective_drift");
+    // The transport's real message (formatFailure in staging-fixture-controller.mts).
+    throw new Error("lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: objective_drift, review_rejected) [requestId=req-515151]");
   };
   const realDepth = api.fixtures.lessonReserveDepth;
   api.fixtures.lessonReserveDepth = async (input) => {
@@ -8879,7 +8880,7 @@ test("lesson.servable: a reserve that stays below the floor fails the alias by n
   const entry = entryOf(result.manifest, "lesson.servable");
   assert.equal(entry.verification.status, "failed");
   assert.match(entry.verification.detail, /for tutor "nova" \(objective 3\.NF\.d\) can claim 1 reviewed lesson\(s\), below the floor of 2/);
-  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift/);
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift,review_rejected \[requestId=req-515151\]/);
   assert.match(entry.verification.detail, /the lesson pipeline's outcome, not the journey's/);
   assert.ok(result.blockingFailures.some((failure) => failure.alias === "lesson.servable"));
 });
@@ -8890,7 +8891,7 @@ test("lesson.servable: two next-objective rows and none for the current objectiv
   let armed = false;
   api.lessonShell.prepare = async (session, input) => {
     if (!armed) return realPrepare(session, input);
-    const err = new Error("lesson-shell prepare refused: HTTP 503 lesson_gate_failed failedGates=objective_drift");
+    const err = new Error("lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: objective_drift) [requestId=req-515155]");
     Object.assign(err, { code: "lesson_gate_failed", failedGates: ["objective_drift"] });
     throw err;
   };
@@ -8904,7 +8905,7 @@ test("lesson.servable: two next-objective rows and none for the current objectiv
   const entry = entryOf(result.manifest, "lesson.servable");
   assert.equal(entry.verification.status, "failed", "the store's depth of 2 is not what the next lesson start can claim");
   assert.match(entry.verification.detail, /can claim 0 reviewed lesson\(s\), below the floor of 2 \(2 ready in the reserve, the rest for other cells\)/);
-  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift/);
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift \[requestId=req-515155\]/);
   assert.ok(result.blockingFailures.some((failure) => failure.alias === "lesson.servable"));
 });
 

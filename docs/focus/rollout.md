@@ -68,8 +68,9 @@ Do not claim the default values prove the effective deployed configuration.
 The read-back is `node scripts/ops/focus-production-readback.mjs --context
 <kube-context> --database-url-env <ENV_NAME>`: it only `get`s the web and
 billing deployments/configmaps (never secrets) and reads `focusSessions`
-tenant overrides inside a read-only transaction, printing flag values and
-tenant ids only.
+tenant overrides inside a read-only transaction, printing flag values,
+tenant ids and tenant types only (never tenant names, which can carry a
+parent's name).
 Billing/catalog/native-store and enrollment owners must prevent purchase or
 entitlement of excluded tiers BEFORE provider or persistence side effects;
 P06/P07/P10 must supply exact approved SKU-to-scope mapping and negative-path

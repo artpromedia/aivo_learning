@@ -9474,6 +9474,7 @@
       "paused": {
         "title": "Focus ist pausiert",
         "body": "Für deine Familie können gerade keine neuen Focus-Sitzungen starten. Eine noch laufende Sitzung wird hier angezeigt, und du kannst sie jederzeit freigeben.",
+        "emptyBody": "Mit Ihrer Familie sind noch keine Lernenden verknüpft. Focus ist pausiert, daher können derzeit keine Sitzungen eingerichtet werden.",
         "addonNote": "Focus ist pausiert: Neue Sitzungen können gerade nicht starten. Öffne das Focus Center, um eine laufende Sitzung freizugeben oder frühere Sitzungen anzusehen."
       }
     },

@@ -63,7 +63,7 @@ export function FocusPausedView({ initialLearnerId }: { initialLearnerId?: strin
       <div>
         {header}
         <div className="mt-5">
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+          <EmptyState title={t("emptyTitle")} body={t("paused.emptyBody")} />
         </div>
       </div>
     );

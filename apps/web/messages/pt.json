@@ -9474,6 +9474,7 @@
       "paused": {
         "title": "O Focus está pausado",
         "body": "No momento, não é possível iniciar novas sessões do Focus para sua família. Uma sessão que ainda está em andamento aparece aqui, e você pode liberá-la a qualquer momento.",
+        "emptyBody": "Ainda não há alunos vinculados à sua família. O Focus está pausado, então as sessões não podem ser configuradas agora.",
         "addonNote": "O Focus está pausado: novas sessões não podem começar agora. Abra a Central do Focus para liberar uma sessão em andamento ou ver sessões anteriores."
       }
     },

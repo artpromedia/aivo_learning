@@ -68,8 +68,9 @@ const configMaps = {
   "aivo-web-flags-7h2k": { data: { AIVO_FEATURE_FOCUS_SESSIONS: "false", AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true" } },
 };
 const psqlRows = [
-  JSON.stringify({ tenantId: "11111111-1111-1111-1111-111111111111", tenantName: "Internal QA", focusSessions: true }),
-  JSON.stringify({ tenantId: "22222222-2222-2222-2222-222222222222", tenantName: "Pilot District", focusSessions: false }),
+  // A row as an older query shape would return it, with a person-like tenant name: never printed.
+  JSON.stringify({ tenantId: "11111111-1111-1111-1111-111111111111", tenantType: "B2C_FAMILY", tenantName: "Jane Doe's Family", focusSessions: true }),
+  JSON.stringify({ tenantId: "22222222-2222-2222-2222-222222222222", tenantType: "DISTRICT", focusSessions: false }),
 ].join("\n");
 
 function fakeRun({ deployments = { "web-learner": webDeployment, "billing-svc": billingDeployment }, psqlOut = psqlRows } = {}) {
@@ -136,7 +137,7 @@ test("lists only the tenant overrides that turn focusSessions ON, inside a READ 
   const report = await readback(opts({ context: null }), { run, env: { FOCUS_READBACK_DATABASE_URL: DB_URL } });
   assert.equal(report.kube, undefined);
   assert.deepEqual(report.tenantOverrides, {
-    enabling: [{ tenantId: "11111111-1111-1111-1111-111111111111", tenantName: "Internal QA", focusSessions: true }],
+    enabling: [{ tenantId: "11111111-1111-1111-1111-111111111111", tenantType: "B2C_FAMILY", focusSessions: true }],
     overridesTotal: 2,
   });
   assert.equal(calls.length, 1);
@@ -148,8 +149,9 @@ test("lists only the tenant overrides that turn focusSessions ON, inside a READ 
   assert.equal(psql.env.PGSSLMODE, "require");
   assert.ok(psql.args.includes(OVERRIDES_SQL));
   const out = formatReport(report) + JSON.stringify(report);
+  assert.ok(!out.includes("Jane Doe") && !OVERRIDES_SQL.includes("t.name"), "no tenant names in the query or the output");
   assert.ok(!out.includes("s3cr3t-pw") && !out.includes("db.internal"), "no connection detail in output");
-  assert.match(formatReport(report), /tenant overrides turning focusSessions ON: 1 \(of 2 focusSessions overrides\)\n {4}11111111-1111-1111-1111-111111111111 \(Internal QA\)/);
+  assert.match(formatReport(report), /tenant overrides turning focusSessions ON: 1 \(of 2 focusSessions overrides\)\n {4}11111111-1111-1111-1111-111111111111 \(B2C_FAMILY\)/);
 });
 
 test("read-only by construction: only get deployment|configmap, never a Secret, never a write", async () => {
