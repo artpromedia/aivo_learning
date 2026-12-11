@@ -51,8 +51,11 @@ F-3 needs a policy decision first, then it is ordinary code work.
 **Answers (owner, 2026-12-11):**
 
 - **O-6:** product approved leaving Focus out; legal and accessibility
-  ratified it. The record still needs the three approver names, the
-  `approvalRef` link and the `approvedAt` date before L-F1 can write it.
+  ratified it. Approvers: Ofem (product), Patrick (legal), Nnamdi
+  (accessibility), on 2026-12-11. No separate approval document exists, so
+  the lead recorded the owner's statement in
+  `docs/release/focus-scope-approval-2026-12-11.md`, which `approvalRef`
+  names.
 - **O-7:** answered and run on 2026-12-11. The F-2 result is in
   `lead-status.md`.
   - **Operator:** the Copilot agent, on the owner's authorization, from a
@@ -75,8 +78,9 @@ F-3 needs a policy decision first, then it is ordinary code work.
 ### What the repository expects
 
 - **The file.** `docs/release/focus-scope-decision.json` must exist in the
-  frozen candidate commit. It does not exist on `main` today. The repository
-  never writes it and no tool creates it (`docs/focus/rollout.md` section 6).
+  frozen candidate commit. No tool generates it. It was committed on
+  2026-12-11 from the owner's approval, with `approvalRef` pointing at
+  `docs/release/focus-scope-approval-2026-12-11.md` (L-F1).
 - **The shape.**
 
   ```json

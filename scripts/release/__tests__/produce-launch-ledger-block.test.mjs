@@ -19,6 +19,7 @@ import {
   TARGET_STEPS,
 } from "../../focus/certification-contract.mjs";
 import { produceLaunchLedgerBlock } from "../produce-launch-ledger-block.mjs";
+import { focusScopeDecisionProblems } from "../production-certificate-core.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -844,13 +845,28 @@ const completeDecision = () => ({
 const decisionBytes = (decision) =>
   Buffer.from(`${JSON.stringify(decision, null, 2)}\n`);
 
-test("the repository commits no Focus scope decision record of its own", () => {
+// The record is committed only after the product, legal and accessibility
+// owners approve leaving Focus out. Whenever one is committed, it must be
+// complete, and an approvalRef that names a repository file must name one
+// that is committed too.
+test("a committed Focus scope decision record is complete and its approval reference exists", () => {
   const tracked = execFileSync(
     "git",
     ["-C", ROOT, "ls-files", "--", SCOPE_DECISION_PATH],
     { encoding: "utf8" },
   ).trim();
-  assert.equal(tracked, "");
+  if (tracked === "") return;
+  const record = JSON.parse(readFileSync(path.join(ROOT, SCOPE_DECISION_PATH), "utf8"));
+  assert.deepEqual(focusScopeDecisionProblems(record), []);
+  const ref = record.approvalRef.trim();
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(ref)) {
+    const refTracked = execFileSync(
+      "git",
+      ["-C", ROOT, "ls-files", "--", ref],
+      { encoding: "utf8" },
+    ).trim();
+    assert.equal(refTracked, ref, `approvalRef ${ref} must be a committed file`);
+  }
 });
 
 test("a complete committed scope decision writes inclusive:false naming the decision, without Focus evidence", async () => {
