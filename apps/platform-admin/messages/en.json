@@ -4815,7 +4815,10 @@
       "flags": "Flags",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "global": "Global"
+      "global": "Global",
+      "inventory": "Read-only configuration reported by the administration service.",
+      "workforceRequired": "Open the workforce console with an authorized assignment to inspect feature flags.",
+      "rolloutGap": "Staged rollout is not configured. It requires independent approval and runtime verification."
     },
     "metadata": {
       "title": "Aivo Platform Admin"

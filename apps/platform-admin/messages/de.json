@@ -5206,7 +5206,10 @@
       "flags": "Schalter",
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert",
-      "global": "Globaler Bereich"
+      "global": "Globaler Bereich",
+      "inventory": "Schreibgeschützte Konfiguration des Verwaltungsdienstes.",
+      "workforceRequired": "Öffnen Sie die Personalkonsole mit einer berechtigten Zuweisung, um die Funktionsschalter zu prüfen.",
+      "rolloutGap": "Die stufenweise Einführung ist nicht eingerichtet. Sie erfordert eine unabhängige Genehmigung und eine Prüfung zur Laufzeit."
     },
     "metadata": {
       "title": "Aivo-Plattformverwaltung"

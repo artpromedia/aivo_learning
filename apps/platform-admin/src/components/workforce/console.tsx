@@ -181,7 +181,8 @@ export function WorkforceConsole({
   additional = additionalWorkspaces,
   controlRecords = false,
   caseAccess,
-}: { caseAccess?: CaseAccess; controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
+  flagInventory,
+}: { flagInventory?: { staffId:string; assignment:string; epoch:number; scope:string; panel:ReactNode }; caseAccess?: CaseAccess; controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
   const [me, setMe] = useState<Me | null>(null),
     [message, setMessage] = useState(""),
     [active, setActive] = useState("home"),
@@ -406,6 +407,10 @@ export function WorkforceConsole({
             ].join("|")}
           >
             {section()}
+            {id === "home" && controlRecords && flagInventory && me.staffId === flagInventory.staffId &&
+              me.assignment.kind !== "emergency" && me.assignment.id === flagInventory.assignment &&
+              me.principal.epoch === flagInventory.epoch && me.scopeKeys.includes(flagInventory.scope) &&
+              me.permissions.includes("featureFlags.view") && flagInventory.panel}
             {id === "home" && me.activeRole === "support" && me.assignment.kind !== "emergency" &&
               caseAccess?.assignment === me.assignment.id && caseAccess.epoch === me.principal.epoch &&
               me.permissions.includes("supportCases.view") && <>

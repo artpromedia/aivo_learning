@@ -5206,7 +5206,10 @@
       "flags": "功能标记",
       "enabled": "启用",
       "disabled": "残疾人",
-      "global": "全局范围"
+      "global": "全局范围",
+      "inventory": "管理服务报告的只读配置。",
+      "workforceRequired": "请使用已授权的工作分配打开员工控制台，查看功能开关。",
+      "rolloutGap": "尚未配置分阶段发布。需要独立审批和运行时验证。"
     },
     "metadata": {
       "title": "Aivo 平台管理"

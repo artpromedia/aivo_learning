@@ -5206,7 +5206,10 @@
       "flags": "플래그",
       "enabled": "활성화됨",
       "disabled": "장애인",
-      "global": "전체 범위"
+      "global": "전체 범위",
+      "inventory": "관리 서비스가 보고한 읽기 전용 구성입니다.",
+      "workforceRequired": "기능 플래그를 확인하려면 승인된 업무 권한으로 직원 콘솔을 여세요.",
+      "rolloutGap": "단계적 배포가 구성되지 않았습니다. 별도 승인과 런타임 검증이 필요합니다."
     },
     "metadata": {
       "title": "Aivo 플랫폼 관리"
