@@ -92,6 +92,8 @@ export const HIGH_RISK_OPERATIONS = {
   // route returns 400 unknown_operation, so the grant is never minted and
   // provisioning can never complete once STEP_UP_AUTH is enforced.
   "pilot.create": { permission: Permission.TenantWrite, scope: "pilot:create" },
+  "pilot.convert": { permission: Permission.BillingManage, scope: "config:update" },
+  "pilot.end": { permission: Permission.BillingManage, scope: "config:update" },
   "user.delete": { permission: Permission.UserManage, scope: "user:delete" },
   "role.change": { permission: Permission.RoleGrant, scope: "role:change" },
   "feature_flags.write": { permission: Permission.FeatureFlagsWrite, scope: "config:update" },

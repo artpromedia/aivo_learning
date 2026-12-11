@@ -34,6 +34,7 @@ import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPriceCampaignRoutes } from "./routes/price-campaigns.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
+import { registerPilotLifecycle } from "./routes/pilot-lifecycle.js";
 import { registerPilotStatusRoutes } from "./routes/pilot-status.js";
 import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
@@ -162,6 +163,7 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerPriceCampaignRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
+  registerPilotLifecycle(app, db);
   registerSeatRoutes(app, db);
   // RT-08: service-to-service seat-pool provisioning for authorized sales orders.
   registerSalesSeatPoolRoutes(app, db);

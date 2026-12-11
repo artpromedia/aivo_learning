@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "Die Abrechnungsdaten dieser Organisation werden nur mit einem begründeten Informationsbedarf angezeigt. Der Grund wird mit diesem Abruf im Audit-Protokoll gespeichert.",
       "supportReasonLabel": "Grund",
       "supportReasonPlaceholder": "z. B. Support-Ticket 4821: Bezirk fragt nach Platzlimits",
-      "supportReasonSubmit": "Pilotprojekt anzeigen"
+      "supportReasonSubmit": "Pilotprojekt anzeigen",
+      "lifecycle": {
+        "title": "Bestätigter Pilot",
+        "active": "Aktiv",
+        "expired": "Abgelaufen",
+        "converted": "Umgewandelt",
+        "ended": "Beendet",
+        "checking": "Pilot wird geprüft…",
+        "unverified": "Kein bestätigter Pilot für dieses Konto.",
+        "unavailable": "Prüfung nicht verfügbar.",
+        "blocked": "Umwandlung und Beendigung erfordern eine Bestätigung für diese Entscheidung."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Protokolliertes Profil wird geladen…",

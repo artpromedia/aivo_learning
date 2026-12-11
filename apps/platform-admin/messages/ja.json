@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "この組織の請求情報は、業務上の必要性を示す理由がある場合にのみ表示されます。理由はこの閲覧とともに監査ログに記録されます。",
       "supportReasonLabel": "理由",
       "supportReasonPlaceholder": "例: サポートチケット 4821: 学区から席数上限の問い合わせ",
-      "supportReasonSubmit": "パイロットを表示"
+      "supportReasonSubmit": "パイロットを表示",
+      "lifecycle": {
+        "title": "確認済みの試験導入",
+        "active": "有効",
+        "expired": "期限切れ",
+        "converted": "移行済み",
+        "ended": "終了",
+        "checking": "試験導入を確認中…",
+        "unverified": "このアカウントには確認済みの試験導入がありません。",
+        "unavailable": "試験導入を確認できません。",
+        "blocked": "移行や終了には、この決定に紐づく認証が必要です。"
+      }
     },
     "learners": {
       "loadingAuditedProfile": "監査対象プロフィールを読み込み中…",

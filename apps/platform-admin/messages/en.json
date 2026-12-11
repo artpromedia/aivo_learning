@@ -4581,7 +4581,18 @@
       "supportReasonIntro": "Billing records for this organization are only shown with a need-to-know reason. It is recorded in the audit log with this read.",
       "supportReasonLabel": "Reason",
       "supportReasonPlaceholder": "e.g. Support ticket 4821: district asks about seat limits",
-      "supportReasonSubmit": "View pilot"
+      "supportReasonSubmit": "View pilot",
+      "lifecycle": {
+        "title": "Verified pilot",
+        "active": "Active",
+        "expired": "Expired",
+        "converted": "Converted",
+        "ended": "Ended",
+        "checking": "Checking pilot records…",
+        "unverified": "No verified pilot for this account.",
+        "unavailable": "Pilot verification unavailable.",
+        "blocked": "Conversion and termination require verification bound to this decision."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Loading audited profile…",

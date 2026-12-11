@@ -163,6 +163,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin/content-cms/packs/validate" },
   ],
   billing: [
+    { method: "GET", pattern: "/api/billing/admin/tenants/:param/pilot-lifecycle" },
+    { method: "POST", pattern: "/api/billing/admin/tenants/:param/pilot-lifecycle" },
     { method: "GET", pattern: "/api/billing/admin/tenants/:param/subscriptions/:param/recovery" },
     { method: "GET", pattern: "/api/billing/admin/adjustment-policies" },
     { method: "POST", pattern: "/api/billing/admin/adjustment-policies" },

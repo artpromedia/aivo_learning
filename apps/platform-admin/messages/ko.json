@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "이 조직의 결제 정보는 업무상 알아야 할 사유가 있을 때만 표시됩니다. 사유는 이 조회와 함께 감사 로그에 기록됩니다.",
       "supportReasonLabel": "사유",
       "supportReasonPlaceholder": "예: 지원 티켓 4821: 교육구가 좌석 한도를 문의함",
-      "supportReasonSubmit": "파일럿 보기"
+      "supportReasonSubmit": "파일럿 보기",
+      "lifecycle": {
+        "title": "확인된 시범 운영",
+        "active": "활성",
+        "expired": "만료",
+        "converted": "전환 완료",
+        "ended": "종료",
+        "checking": "시범 운영 확인 중…",
+        "unverified": "이 계정에 확인된 시범 운영이 없습니다.",
+        "unavailable": "시범 운영을 확인할 수 없습니다.",
+        "blocked": "전환 또는 종료에는 해당 결정에 연결된 인증이 필요합니다."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "감사 기록 프로필 로드 중…",

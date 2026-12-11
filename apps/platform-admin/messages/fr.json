@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "Les données de facturation de cette organisation ne s’affichent qu’avec un motif de besoin d’en connaître. Il est enregistré dans le journal d’audit avec cette consultation.",
       "supportReasonLabel": "Motif",
       "supportReasonPlaceholder": "p. ex. ticket d’assistance 4821 : le district demande ses limites de places",
-      "supportReasonSubmit": "Voir le pilote"
+      "supportReasonSubmit": "Voir le pilote",
+      "lifecycle": {
+        "title": "Pilote vérifié",
+        "active": "Actif",
+        "expired": "Expiré",
+        "converted": "Converti",
+        "ended": "Terminé",
+        "checking": "Vérification du pilote…",
+        "unverified": "Aucun pilote vérifié pour ce compte.",
+        "unavailable": "Vérification indisponible.",
+        "blocked": "La conversion et la clôture exigent une vérification liée à la décision."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Chargement du profil audité…",
