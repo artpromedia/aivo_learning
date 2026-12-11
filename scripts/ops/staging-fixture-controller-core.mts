@@ -1554,19 +1554,45 @@ export interface LessonReserveDepth {
 }
 
 /**
- * The refusal code (and failed gates) a lesson start answered, with its
+ * Why the server refused, from a PrepareRefusedError's parsed diagnosis:
+ * `reason=<code>`, `stage=<code>`, `path=<code>`, `gates=<a,b>`. These are
+ * already code-shaped (parsePrepareRefusal keeps nothing else). Run
+ * 48853854550 printed only `lesson_generation_unavailable`, while the 503
+ * also named why fresh generation failed.
+ */
+function refusalDetail(diagnosis: unknown): string[] {
+  if (!diagnosis || typeof diagnosis !== "object") return [];
+  const d = diagnosis as { reason?: unknown; generationStage?: unknown; generationPath?: unknown; generationGates?: unknown };
+  const out: string[] = [];
+  const code = (key: string, value: unknown) => {
+    if (typeof value === "string" && value) out.push(`${key}=${value}`);
+  };
+  code("reason", d.reason);
+  code("stage", d.generationStage);
+  code("path", d.generationPath);
+  if (Array.isArray(d.generationGates)) {
+    const gates = d.generationGates.filter((g): g is string => typeof g === "string" && g.length > 0);
+    if (gates.length > 0) out.push(`gates=${gates.join(",")}`);
+  }
+  return out;
+}
+
+/**
+ * The refusal code (and failed gates) a lesson start answered, then the
+ * server's reason and generation failure stage when it sent them, with its
  * request id when the transport recorded one, e.g.
- * `lesson_gate_failed objective_drift [requestId=req-1]`. The request id is
- * what an operator needs to find the learning-svc log line.
+ * `lesson_gate_failed objective_drift [requestId=req-1]` or
+ * `lesson_generation_unavailable reason=schema_invalid stage=activity path=steps.3.choices`.
+ * The request id is what an operator needs to find the learning-svc log line.
  */
 export function lessonStartRefusal(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const requestId = /\[requestId=([^\]\s]+)\]/.exec(message)?.[1] ?? null;
   const withRequest = (summary: string) => (requestId ? `${summary} [requestId=${requestId}]` : summary);
-  const e = err as { code?: unknown; failedGates?: unknown } | null;
+  const e = err as { code?: unknown; failedGates?: unknown; diagnosis?: unknown } | null;
   if (e && typeof e.code === "string" && e.code) {
     const gates = Array.isArray(e.failedGates) ? e.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0) : [];
-    return withRequest(gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code);
+    return withRequest([gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code, ...refusalDetail(e.diagnosis)].join(" "));
   }
   // The transport's own format (formatFailure): `HTTP 503 <why> (failedGates: a, b) ... [requestId=...]`.
   const m = /HTTP \d{3} ([a-z0-9_]+)(?: \(failedGates: ([a-z0-9_, ]+)\))?/.exec(message);

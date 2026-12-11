@@ -360,6 +360,16 @@ export interface PrepareRefusalDiagnosis {
   reason: string | null;
   /** The state the server reports for the refusal (`preparing`, `paused`). */
   state: string | null;
+  /**
+   * Where fresh generation failed, from the 503's `generationFailure`
+   * (learning-svc GenerationFailureDiagnostic): the parse stage and first
+   * refused path for `schema_invalid`, the failed grounding gates for
+   * `grounding_gate_failed`. Staging run 48853854550 refused lesson.servable
+   * with only `lesson_generation_unavailable`, because these were dropped.
+   */
+  generationStage?: string | null;
+  generationPath?: string | null;
+  generationGates?: string[];
 }
 
 export interface HttpTransport {
@@ -1138,6 +1148,17 @@ export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
     code: safeRefusalCode(j.code),
     reason: safeRefusalCode(j.reason),
     state: safeRefusalCode(j.state),
+    ...parseGenerationFailure(j.generationFailure),
+  };
+}
+
+/** The 503's `generationFailure`, codes only (the same bounds as every other refusal field). */
+function parseGenerationFailure(raw: unknown): Pick<PrepareRefusalDiagnosis, "generationStage" | "generationPath" | "generationGates"> {
+  const g = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    generationStage: safeRefusalCode(g.stage),
+    generationPath: safeRefusalCode(g.path),
+    generationGates: safeRefusalCodes(g.gates),
   };
 }
 
@@ -1148,7 +1169,10 @@ function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
     d.reviewFailureReasons.length > 0 ||
     d.verdictId !== null ||
     d.fallbacksTried.length > 0 ||
-    d.reason !== null
+    d.reason !== null ||
+    Boolean(d.generationStage) ||
+    Boolean(d.generationPath) ||
+    (d.generationGates?.length ?? 0) > 0
   );
 }
 
@@ -1162,6 +1186,10 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
   const parts: string[] = [];
   if (d.retryable !== null) parts.push(`retryable: ${d.retryable}`);
   if (d.reason) parts.push(`reason: ${d.reason}${d.state ? ` (${d.state})` : ""}`);
+  if (d.generationStage || d.generationPath) {
+    parts.push(`failed at: ${[d.generationStage, d.generationPath].filter(Boolean).join(" ")}`);
+  }
+  if (d.generationGates && d.generationGates.length > 0) parts.push(`generation gates: ${d.generationGates.join(", ")}`);
   if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
   if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
   if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
@@ -2650,6 +2678,12 @@ function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[])
     contentSource: text(d.contentSource),
     fallbacksTried: d.fallbacksTried.map((item) => sanitizeDiagnosticText(item, secrets)),
     scriptRetired: d.scriptRetired,
+    code: text(d.code),
+    reason: text(d.reason),
+    state: text(d.state),
+    generationStage: text(d.generationStage ?? null),
+    generationPath: text(d.generationPath ?? null),
+    generationGates: (d.generationGates ?? []).map((gate) => sanitizeDiagnosticText(gate, secrets)),
   };
 }
 
