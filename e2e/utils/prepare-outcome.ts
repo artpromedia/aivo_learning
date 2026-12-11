@@ -66,6 +66,38 @@ export interface PrepareEnvelope {
   verdictSource?: unknown;
   /** With `objective_drift`: the concept family keys the check read on each side. */
   objectiveDrift?: { contractFamilies?: unknown; lessonFamilies?: unknown; lessonRole?: unknown } | null;
+  /**
+   * With `lesson_generation_unavailable`: where the generation failed. The
+   * parse stage and first refused path for `schema_invalid`, the failed gate
+   * keys for `grounding_gate_failed`. Codes and paths only.
+   */
+  generationFailure?: { stage?: unknown; path?: unknown; gates?: unknown } | null;
+}
+
+const GENERATION_FAILURE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const generationFailureCode = (value: unknown): string | null =>
+  typeof value === "string" && GENERATION_FAILURE_CODE_RE.test(value) ? value : null;
+
+/**
+ * Where a refused generation failed, as one log fragment of codes:
+ * `stage=activity@step:s2.activity.content` for `schema_invalid`,
+ * `generationGates=objective-alignment` for `grounding_gate_failed`. Null when
+ * the body names nothing safe to print. Deploy run 48708540036 refused with
+ * `schema_invalid` and no stage, so its log could not say which parse step
+ * failed.
+ */
+export function generationFailureSummary(envelope: PrepareEnvelope | null | undefined): string | null {
+  const failure = envelope?.generationFailure;
+  if (!failure || typeof failure !== "object") return null;
+  const parts: string[] = [];
+  const stage = generationFailureCode(failure.stage);
+  const path = generationFailureCode(failure.path);
+  if (stage) parts.push(`stage=${stage}${path ? `@${path}` : ""}`);
+  const gates = Array.isArray(failure.gates)
+    ? failure.gates.map(generationFailureCode).filter((gate): gate is string => gate !== null).slice(0, 8)
+    : [];
+  if (gates.length > 0) parts.push(`generationGates=${gates.join(",")}`);
+  return parts.length > 0 ? parts.join(" ") : null;
 }
 
 /**

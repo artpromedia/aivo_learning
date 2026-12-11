@@ -430,6 +430,7 @@ import {
   fillShellReserve,
   freshGenerationHealthy,
   hasReadyShellReserve,
+  countClaimableShellReserve,
   lessonFreshDeadlineMs,
   readyTutorsFor,
   recordFreshOutcome,
@@ -2342,14 +2343,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // CC9: `reserveOn` (an ISO date after today) resolves the target as it
     // will stand that day, so the filler can prepare the next unit's lessons
     // before the class reaches it. The rows record the day and wait for it.
-    let reserveShare: "current" | "next" | null = null;
+    let reserveShare: "current" | "next" | "depth" | null = null;
     let reserveAssumeMastered: string[] = [];
     let reserveOn: string | null = null;
     if (reserveFillRequest) {
       const rawShare = (request.body as { reserveShare?: unknown }).reserveShare;
       const rawAssumed = (request.body as { reserveAssumeMastered?: unknown }).reserveAssumeMastered;
       const rawOn = (request.body as { reserveOn?: unknown }).reserveOn;
-      const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next";
+      const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next" || rawShare === "depth";
       const assumedOk =
         rawAssumed === undefined ||
         (Array.isArray(rawAssumed) &&
@@ -2367,7 +2368,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (!shareOk || !assumedOk || !onOk) {
         return reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" });
       }
-      reserveShare = (rawShare as "current" | "next" | undefined) ?? null;
+      reserveShare = (rawShare as "current" | "next" | "depth" | undefined) ?? null;
       reserveAssumeMastered = [...new Set(((rawAssumed as string[] | undefined) ?? []).map((id) => id.trim()))];
       reserveOn = (rawOn as string | undefined) ?? null;
     }
@@ -3207,6 +3208,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       opts: { planned: boolean; certified: boolean },
     ) => {
       const objectiveId = ctx.cell.skillCode;
+      // Depth probe (fixture controller): count what this start's claim would accept; store nothing.
+      if (reserveShare === "depth") {
+        if (!opts.planned) return { status: "reserve_depth", claimable: 0, objectiveId: null };
+        const { claimable } = await countClaimableShellReserve(db, ctx);
+        return { status: "reserve_depth", claimable, objectiveId };
+      }
       // CC9: the class unit this cell was planned for (and the day a fill
       // ahead is due), so the filler can look ahead to the next unit.
       const share = { ...(reserveShare ? { share: reserveShare } : {}), curriculumPin: ctx.curriculumPin ?? null };
@@ -5472,6 +5479,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             retryable: true,
             state: "preparing",
             reason: generated.reason,
+            // Where the generation failed (parse stage and path, or the failed
+            // grounding gates): codes only, so a CI journey can name it.
+            ...(generated.diagnostic ? { generationFailure: generated.diagnostic } : {}),
             // C9: nothing was served; never read as fresh, cached or authored.
             serveState: lessonServeState({ contentSource: null }),
             // Generated-lesson reserve: subjects the learner can start now (max 3).

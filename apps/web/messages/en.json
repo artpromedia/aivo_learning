@@ -5672,6 +5672,12 @@
         "rollout": "Focus isn't available for your school yet.",
         "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
         "policy": "Your Focus settings don't protect this kind of lesson."
+      },
+      "paused": {
+        "title": "Focus is paused",
+        "body": "New Focus sessions can't start for your family right now. A session that is still running is listed here, and you can release it at any time.",
+        "emptyBody": "No learners are linked to your family yet. Focus is paused, so sessions can't be set up right now.",
+        "addonNote": "Focus is paused: new sessions can't start right now. Open Focus Center to release a running session or see past sessions."
       }
     },
     "classwork": {

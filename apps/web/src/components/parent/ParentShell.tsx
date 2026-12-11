@@ -4,7 +4,10 @@ import * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
+import type { NavDestination } from "@aivo/nav-registry";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "@/components/shell/ResponsiveNavigation";
+import { webDestinationVisible } from "@/components/shell/nav-config";
+import { useFocusRollout } from "./focus/FocusRolloutContext";
 import { AccessRevoked } from "@/components/states/AccessStates";
 import { ParentLearnerProvider, useParentLearners } from "./ParentLearnerContext";
 import { ParentTopbar } from "./ParentTopbar";
@@ -42,6 +45,11 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
   // Learner-scoped destinations (the Living IEP route) resolve against the
   // persisted active learner rather than guessing an id.
   const { activeLearner } = useParentLearners();
+  const { focusSessions } = useFocusRollout();
+  const isVisible = React.useCallback(
+    (destination: NavDestination) => webDestinationVisible(destination, { focusSessions }),
+    [focusSessions],
+  );
 
   return (
     <div data-aivo-workspace="parent" className="theme-workspace flex min-h-screen bg-canvas text-ink">
@@ -55,6 +63,7 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
         role="parent"
         user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
         activeLearnerId={activeLearner?.id}
+        isVisible={isVisible}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <ParentTopbar user={user} />

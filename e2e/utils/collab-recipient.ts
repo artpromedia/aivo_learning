@@ -17,17 +17,29 @@
  * assertion: an account that does not link is a finding, not a flake.
  */
 import type { Page } from "@playwright/test";
-import { CLERK_TEST_MODE, acceptInvitationWithClerkEmailCode, type ExchangeCapture } from "./clerk-journey.ts";
+import {
+  CLERK_TEST_MODE,
+  acceptInvitationWithClerkEmailCode,
+  clerkState,
+  clerkTokenClaims,
+  seedCohort,
+  type ExchangeCapture,
+} from "./clerk-journey.ts";
 import {
   COLLABORATION_INVITE_ALIAS,
+  assertCollaborationRecipientExists,
+  assertLinkedCollaborationRecipient,
   assertRecipientExchange,
+  mapAcceptInviteError,
   type CollaborationRecipient,
 } from "./collab-recipient-exchange.ts";
 
 export {
   COLLABORATION_INVITE_ALIAS,
   CollaborationRecipientRefusal,
+  assertLinkedCollaborationRecipient,
   assertRecipientExchange,
+  mapAcceptInviteError,
   type CollaborationRecipient,
 } from "./collab-recipient-exchange.ts";
 import { resolvedId } from "./fixture-manifest.ts";
@@ -56,8 +68,11 @@ export function canProveVerifiedAcceptance(recipient: CollaborationRecipient | n
 
 /**
  * From the v2 invitation card, sign in as the invited address with Clerk test
- * mode and accept. Returns the exchange after proving it resolved to the
- * existing account. Call only when canProveVerifiedAcceptance() is true.
+ * mode, link the signed-in Clerk subject to the converged recipient account
+ * (standing in for the release import), verify the link points at
+ * recipient.userId with role CAREGIVER, and accept. Returns the exchange after
+ * proving it resolved to the existing account. Call only when
+ * canProveVerifiedAcceptance() is true.
  */
 export async function acceptCollaborationAsRecipient(page: Page, recipient: CollaborationRecipient): Promise<ExchangeCapture> {
   if (!canProveVerifiedAcceptance(recipient)) {
@@ -66,7 +81,29 @@ export async function acceptCollaborationAsRecipient(page: Page, recipient: Coll
         "prove the closed door instead of calling this",
     );
   }
-  const exchange = await acceptInvitationWithClerkEmailCode(page, recipient.email);
+  let exchange: ExchangeCapture;
+  try {
+    exchange = await acceptInvitationWithClerkEmailCode(page, recipient.email, {
+      beforeAccept: async (signedInPage) => {
+        const claims = await clerkTokenClaims(signedInPage);
+        // Check the target first: the seed would create a new family for an email it cannot find.
+        assertCollaborationRecipientExists(recipient, await clerkState(signedInPage.request, { email: recipient.email }));
+        await seedCohort(signedInPage.request, {
+          kind: "identity_link",
+          email: recipient.email,
+          clerkUserId: claims.sub,
+          issuer: claims.iss,
+        });
+        const state = await clerkState(signedInPage.request, {
+          email: recipient.email,
+          subject: claims.sub,
+        });
+        assertLinkedCollaborationRecipient(recipient, state);
+      },
+    });
+  } catch (err) {
+    throw mapAcceptInviteError(err);
+  }
   assertRecipientExchange(recipient, exchange);
   return exchange;
 }

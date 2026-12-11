@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal } from "lucide-react";
 import { phoneTabs, type NavRole } from "@aivo/nav-registry";
-import { NavEntry, type NavContext } from "./navPrimitives";
+import { NavEntry, visibleDestinations, type NavContext } from "./navPrimitives";
 
 /**
  * The <834px chrome: four labeled tabs plus More.
@@ -26,7 +26,7 @@ export function MobileBottomNav({
   moreOpen: boolean;
 }) {
   const t = useTranslations();
-  const tabs = phoneTabs(role);
+  const tabs = visibleDestinations(phoneTabs(role), ctx);
 
   return (
     <nav

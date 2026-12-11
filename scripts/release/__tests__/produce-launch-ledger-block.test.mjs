@@ -19,6 +19,7 @@ import {
   TARGET_STEPS,
 } from "../../focus/certification-contract.mjs";
 import { produceLaunchLedgerBlock } from "../produce-launch-ledger-block.mjs";
+import { focusScopeDecisionProblems } from "../production-certificate-core.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -30,7 +31,7 @@ const REVIEWED_AT = new Date(Date.now() - 30_000).toISOString();
 const HEX64 = (letter) => letter.repeat(64);
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-function makeWorld() {
+function makeWorld({ files = {}, untracked = {} } = {}) {
   const root = mkdtempSync(path.join(os.tmpdir(), "launch-ledger-block-"));
   const paths = ["docs/release", "scripts/focus", "observations"];
   for (const item of paths)
@@ -59,6 +60,10 @@ function makeWorld() {
     `${JSON.stringify(candidateRequirements, null, 2)}\n`,
   );
   writeFileSync(path.join(root, "candidate.txt"), "frozen candidate fixture\n");
+  for (const [file, bytes] of Object.entries({ ...files, ...untracked })) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), bytes);
+  }
   execFileSync("git", ["-C", root, "init", "--quiet"]);
   execFileSync("git", [
     "-C",
@@ -69,6 +74,7 @@ function makeWorld() {
     "docs/release/focus-external-requirements.json",
     "scripts/focus/check-certification-evidence.mjs",
     "scripts/focus/certification-contract.mjs",
+    ...Object.keys(files),
   ]);
   execFileSync("git", [
     "-C",
@@ -819,6 +825,159 @@ test("observe-learner-analytics CLI drives health, valid intake, atomic rejectio
     assert.equal(record.analytics.schemaVersion, 1);
     assert.equal(persistedKeys.size, 0, "cleanup removed synthetic probe rows");
     assert.ok(calls.includes("POST /api/learner-analytics"));
+  } finally {
+    world.cleanup();
+  }
+});
+
+const SCOPE_DECISION_PATH = "docs/release/focus-scope-decision.json";
+const completeDecision = () => ({
+  schema: "aivo.focus-scope-decision/v1",
+  decision: "focus-out-of-scope",
+  approvers: {
+    product: "Product Owner",
+    legal: "Legal Owner",
+    accessibility: "Accessibility Owner",
+  },
+  approvalRef: "fixture://approvals/focus-scope",
+  approvedAt: "2026-01-01",
+});
+const decisionBytes = (decision) =>
+  Buffer.from(`${JSON.stringify(decision, null, 2)}\n`);
+
+// The record is committed only after the product, legal and accessibility
+// owners approve leaving Focus out. Whenever one is committed, it must be
+// complete, and an approvalRef that names a repository file must name one
+// that is committed too.
+test("a committed Focus scope decision record is complete and its approval reference exists", () => {
+  const tracked = execFileSync(
+    "git",
+    ["-C", ROOT, "ls-files", "--", SCOPE_DECISION_PATH],
+    { encoding: "utf8" },
+  ).trim();
+  if (tracked === "") return;
+  const record = JSON.parse(readFileSync(path.join(ROOT, SCOPE_DECISION_PATH), "utf8"));
+  assert.deepEqual(focusScopeDecisionProblems(record), []);
+  const ref = record.approvalRef.trim();
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(ref)) {
+    const refTracked = execFileSync(
+      "git",
+      ["-C", ROOT, "ls-files", "--", ref],
+      { encoding: "utf8" },
+    ).trim();
+    assert.equal(refTracked, ref, `approvalRef ${ref} must be a committed file`);
+  }
+});
+
+test("a complete committed scope decision writes inclusive:false naming the decision, without Focus evidence", async () => {
+  const bytes = decisionBytes(completeDecision());
+  const world = makeWorld({ files: { [SCOPE_DECISION_PATH]: bytes } });
+  try {
+    const { record } = await produce(world, "focus");
+    assert.equal(record.focus.inclusive, false);
+    assert.equal(record.focus.gitSha, world.sha);
+    assert.equal(record.focus.externalRequirementsMet, undefined);
+    assert.equal(record.focusRequirements, undefined);
+    assert.deepEqual(record.focus.scopeDecision, {
+      path: SCOPE_DECISION_PATH,
+      sha256: sha256(bytes),
+      ...completeDecision(),
+    });
+    assert.deepEqual(JSON.parse(record.focus.evidenceRef), {
+      scopeDecisionPath: SCOPE_DECISION_PATH,
+      scopeDecisionSha256: sha256(bytes),
+      approvalRef: "fixture://approvals/focus-scope",
+    });
+    assert.equal(record.focus.reviewer, REVIEWER);
+    const written = JSON.parse(
+      readFileSync(
+        path.join(world.root, "observations/launch-ledger.json"),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(written, record);
+  } finally {
+    world.cleanup();
+  }
+});
+
+for (const [name, change] of [
+  ["no legal approver", (d) => delete d.approvers.legal],
+  ["no product approver", (d) => delete d.approvers.product],
+  ["blank accessibility approver", (d) => (d.approvers.accessibility = "")],
+  ["no approval reference", (d) => delete d.approvalRef],
+  ["no approval date", (d) => delete d.approvedAt],
+  ["unparseable approval date", (d) => (d.approvedAt = "last week")],
+  ["approval dated in the future", (d) => (d.approvedAt = "2999-01-01")],
+  ["another decision", (d) => (d.decision = "focus-in-scope")],
+  ["another schema", (d) => (d.schema = "aivo.focus-scope-decision/v0")],
+]) {
+  test(`an incomplete scope decision fails closed and writes nothing: ${name}`, async () => {
+    const decision = completeDecision();
+    change(decision);
+    const world = makeWorld({
+      files: { [SCOPE_DECISION_PATH]: decisionBytes(decision) },
+    });
+    try {
+      await assert.rejects(
+        produce(world, "focus"),
+        /focus-scope-decision\.json is incomplete/,
+      );
+      assert.throws(() =>
+        readFileSync(path.join(world.root, "observations/launch-ledger.json")),
+      );
+    } finally {
+      world.cleanup();
+    }
+  });
+}
+
+test("a scope decision that is not valid JSON fails closed", async () => {
+  const world = makeWorld({
+    files: { [SCOPE_DECISION_PATH]: Buffer.from("{ not json") },
+  });
+  try {
+    await assert.rejects(
+      produce(world, "focus"),
+      /focus-scope-decision\.json is not valid JSON/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("a scope decision supplied alongside Focus evidence is refused", async () => {
+  const world = makeWorld({
+    files: { [SCOPE_DECISION_PATH]: decisionBytes(completeDecision()) },
+  });
+  try {
+    const evidence = makeFocusEvidence(world);
+    await assert.rejects(
+      produce(world, "focus", {
+        env: { AIVO_FOCUS_EVIDENCE_JSON: JSON.stringify(evidence) },
+      }),
+      /takes Focus out of scope, but Focus evidence was also supplied/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("an uncommitted scope decision file is ignored: the release stays Focus-inclusive", async () => {
+  const world = makeWorld({
+    untracked: { [SCOPE_DECISION_PATH]: decisionBytes(completeDecision()) },
+  });
+  try {
+    await assert.rejects(
+      produce(world, "focus"),
+      /AIVO_FOCUS_EVIDENCE_JSON missing/,
+    );
+    const evidence = makeFocusEvidence(world);
+    const { record } = await produce(world, "focus", {
+      env: { AIVO_FOCUS_EVIDENCE_JSON: JSON.stringify(evidence) },
+    });
+    assert.equal(record.focus.inclusive, true);
+    assert.equal(record.focus.scopeDecision, undefined);
   } finally {
     world.cleanup();
   }

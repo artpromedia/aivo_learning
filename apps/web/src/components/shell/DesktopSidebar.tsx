@@ -7,7 +7,7 @@ import { MoreHorizontal, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { desktopMoreDestinations, desktopPrimaryDestinations, desktopSections, type NavRole } from "@aivo/nav-registry";
 import { cn } from "@/lib/cn";
 import { iconFor } from "./nav-config";
-import { NavEntry, NavSectionHeading, isActive, type NavContext } from "./navPrimitives";
+import { NavEntry, NavSectionHeading, isActive, visibleDestinations, type NavContext } from "./navPrimitives";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const COLLAPSE_KEY = "aivo_sidebar_collapsed";
@@ -58,11 +58,11 @@ export function DesktopSidebar({
   const moreIds = new Set(desktopMoreDestinations(role).map((destination) => destination.id));
   const sections = desktopSections(role).map((group) => ({
     ...group,
-    items: group.items.filter((destination) => primaryIds.has(destination.id)),
+    items: visibleDestinations(group.items, ctx).filter((destination) => primaryIds.has(destination.id)),
   })).filter((group) => group.items.length > 0);
   const overflowSections = desktopSections(role).map((group) => ({
     ...group,
-    items: group.items.filter((destination) => moreIds.has(destination.id)),
+    items: visibleDestinations(group.items, ctx).filter((destination) => moreIds.has(destination.id)),
   })).filter((group) => group.items.length > 0);
 
   return (

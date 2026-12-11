@@ -256,6 +256,71 @@ test("partial-waiver mode (no --expect): skips tolerated and enumerated, failure
   assert.equal(failing.code, 1);
 });
 
+/** A skipped test carrying the `fixme` annotation Playwright writes for test.fixme(). */
+const deferredRow = { status: "skipped", annotations: [{ type: "fixme", description: "mock-bridge row — hermetic" }] };
+
+test("deferred test.fixme rows with no waiver are labelled deferred, never as an operator waiver or missing credentials", () => {
+  const dir = tmp();
+  const statuses = {
+    "x.spec.ts::live one": "expected",
+    "x.spec.ts::live two": "expected",
+    "x.spec.ts::fixme one": deferredRow,
+    "x.spec.ts::fixme two": deferredRow,
+  };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--allow-skips", "--waiver", "none"]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.summary.verdict, "partial");
+  assert.equal(r.summary.waiver, "none");
+  assert.deepEqual(r.summary.deferredIds, ["x.spec.ts::fixme one", "x.spec.ts::fixme two"]);
+  assert.deepEqual(r.summary.nonDeferredSkippedIds, []);
+  assert.match(r.out, /OK \(PARTIAL — no waiver in effect\): 2 staging journey\(s\) ran, 2 deferred \(test\.fixme\), 0 failed/);
+  assert.doesNotMatch(r.out, /operator waiver/);
+  assert.doesNotMatch(r.out, /missing credentials/);
+});
+
+test("credential skips under an operator waiver are labelled as the waiver and listed apart from deferred rows", () => {
+  const dir = tmp();
+  const statuses = {
+    "x.spec.ts::live": "expected",
+    "x.spec.ts::needs creds": "skipped",
+    "x.spec.ts::fixme": deferredRow,
+  };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--allow-skips", "--waiver", "operator"]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.summary.waiver, "operator");
+  assert.deepEqual(r.summary.deferredIds, ["x.spec.ts::fixme"]);
+  assert.deepEqual(r.summary.nonDeferredSkippedIds, ["x.spec.ts::needs creds"]);
+  assert.match(r.out, /OK \(PARTIAL — operator waiver\): 1 staging journey\(s\) ran, 1 skipped, 1 deferred \(test\.fixme\), 0 failed/);
+  const waived = r.out.indexOf("Skipped under the waiver");
+  const deferredHeading = r.out.indexOf("Deferred by the spec");
+  assert.ok(waived !== -1 && deferredHeading !== -1, r.out);
+  assert.ok(r.out.indexOf("needs creds") > waived && r.out.indexOf("needs creds") < deferredHeading, r.out);
+});
+
+test("a non-deferred skip with no waiver is named as such; the verdict and exit code are unchanged", () => {
+  const dir = tmp();
+  const statuses = { "x.spec.ts::live": "expected", "x.spec.ts::odd skip": "skipped" };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--allow-skips", "--waiver", "none"]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.summary.verdict, "partial");
+  assert.match(r.out, /Skipped WITHOUT a recorded waiver and not deferred/);
+  const unrecorded = run(dir, "r.json", ["--allow-skips"]);
+  assert.equal(unrecorded.code, 0, unrecorded.out);
+  assert.equal(unrecorded.summary.waiver, "unrecorded");
+  assert.match(unrecorded.out, /waiver not recorded by the caller/);
+});
+
+test("--waiver rejects an unknown value", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor({ "x.spec.ts::live": "expected" })));
+  const r = run(dir, "r.json", ["--allow-skips", "--waiver", "maybe"]);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /--waiver must be one of/);
+});
+
 /** A `playwright test --list --reporter=json` report: same shape, no results, placeholder statuses. */
 function listedReportFor(ids, errors = []) {
   const report = reportFor(Object.fromEntries(ids.map((id) => [id, "skipped"])));

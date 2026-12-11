@@ -9470,6 +9470,12 @@
         "rollout": "Focus n’est pas encore disponible pour votre établissement.",
         "entitlement": "Le forfait de {learner} n’inclut pas Focus pour le navigateur.",
         "policy": "Vos réglages Focus ne protègent pas ce type de leçon."
+      },
+      "paused": {
+        "title": "Focus est en pause",
+        "body": "Aucune nouvelle session Focus ne peut démarrer pour votre famille pour le moment. Une session encore en cours s'affiche ici, et vous pouvez la libérer à tout moment.",
+        "emptyBody": "Aucun apprenant n'est encore lié à votre famille. Focus est en pause : les sessions ne peuvent pas être configurées pour le moment.",
+        "addonNote": "Focus est en pause : aucune nouvelle session ne peut démarrer pour le moment. Ouvrez le Centre Focus pour libérer une session en cours ou consulter les sessions passées."
       }
     },
     "classwork": {

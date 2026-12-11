@@ -1,0 +1,11 @@
+{
+  "schema": "aivo.focus-scope-decision/v1",
+  "decision": "focus-out-of-scope",
+  "approvers": {
+    "product": "Ofem",
+    "legal": "Patrick",
+    "accessibility": "Nnamdi"
+  },
+  "approvalRef": "docs/release/focus-scope-approval-2026-12-11.md",
+  "approvedAt": "2026-12-11"
+}

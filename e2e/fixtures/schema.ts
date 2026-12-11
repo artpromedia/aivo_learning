@@ -57,7 +57,7 @@ export const FIXTURE_ALIASES = [
   "invite.collaboration_existing_account", // existing-account collaboration invitation token
   "notification.destination_rows", // namespace-scoped session destination and legacy notification rows
   "session.completed_alpha", // completed lesson-shell session for learner.alpha (writes learner.alpha.progress)
-  "lesson.servable", // learner.alpha's reserve holds reviewed lessons for the lesson tutor, so a journey that opens a lesson does not wait on a live generation
+  "lesson.servable", // learner.alpha's next lesson start can claim reviewed reserve lessons for the lesson tutor, so a journey that opens a lesson does not wait on a live generation
   "focus.entitlement", // active contract Focus entitlement for learner.alpha
   "learner.alpha.entry_check", // NO music entry-check session at lane start (the cadence offer stays reachable)
   // ── other required state ──────────────────────────────────────────────────
