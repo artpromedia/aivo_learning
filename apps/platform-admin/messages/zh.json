@@ -3835,7 +3835,18 @@
       "unavailableTitle": "通知不可用",
       "unread": "未读",
       "updateReverted": "通知更新失败；恢复了之前的状态。",
-      "scopedUnavailable": "通知源尚未配置。配置后将显示您有权访问的来源中的事件。"
+      "scopedUnavailable": "通知源尚未配置。配置后将显示您有权访问的来源中的事件。",
+      "scopedSummary": "仅可查看获授权来源的更新。",
+      "invalidFilters": "通知筛选条件无效。",
+      "incidentOpen": "尚未解决的安全事件",
+      "reviewAudit": "待审核的审计事件",
+      "read": "已读",
+      "readTime": "读取时间",
+      "sourceTime": "数据截至",
+      "source": {
+        "incidents": "事件",
+        "audit": "审计"
+      }
     },
     "status": {
       "labels": {

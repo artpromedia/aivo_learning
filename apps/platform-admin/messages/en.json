@@ -3835,7 +3835,18 @@
       "unavailableTitle": "Notifications unavailable",
       "unread": "unread",
       "updateReverted": "The notification update failed; its previous state was restored.",
-      "scopedUnavailable": "The notification feed is not configured. It will show events from sources you can access."
+      "scopedUnavailable": "The notification feed is not configured. It will show events from sources you can access.",
+      "scopedSummary": "Read-only updates from your authorized sources.",
+      "invalidFilters": "Invalid notification filter.",
+      "incidentOpen": "Open security incident",
+      "reviewAudit": "Audit event to review",
+      "read": "Read",
+      "readTime": "Read at",
+      "sourceTime": "Source as of",
+      "source": {
+        "incidents": "Incidents",
+        "audit": "Audit"
+      }
     },
     "status": {
       "labels": {

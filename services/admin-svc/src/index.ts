@@ -31,6 +31,7 @@ import {
   type DistrictCapabilityState,
 } from "./lib/district-capability.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { registerPlatformNotifications } from "./routes/platform-notifications.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
 import { registerWorkforceConfigChange } from "./routes/workforce-config-change.js";
@@ -169,6 +170,16 @@ export async function buildApp(
   // Each route still enforces its granular `requirePermission` underneath.
   await app.register(async (platform) => {
     platform.addHook("preHandler", requirePlatformActor);
+    // Preserve the namespace and per-route policy checks. Gate only this subtree.
+    await platform.register(async (control) => {
+      control.addHook("onRequest", async (_request, reply) => {
+        reply.header("cache-control", "private, no-store");
+        if (process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 !== "true") {
+          return reply.code(404).send({ error: "not_found" });
+        }
+      });
+      registerPlatformNotifications(control, db);
+    });
     registerPlatformRoutes(platform, db);
     registerPlatformConfigRoutes(platform, db);
     registerPlatformOverviewDemoRoutes(platform);

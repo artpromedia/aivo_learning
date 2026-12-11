@@ -3835,7 +3835,18 @@
       "unavailableTitle": "Benachrichtigungen nicht verfügbar",
       "unread": "ungelesen",
       "updateReverted": "Die Benachrichtigungsaktualisierung ist fehlgeschlagen. der vorherige Zustand wurde wiederhergestellt.",
-      "scopedUnavailable": "Der Benachrichtigungsfeed ist nicht konfiguriert. Er wird Ereignisse aus freigegebenen Quellen anzeigen."
+      "scopedUnavailable": "Der Benachrichtigungsfeed ist nicht konfiguriert. Er wird Ereignisse aus freigegebenen Quellen anzeigen.",
+      "scopedSummary": "Schreibgeschützte Meldungen aus Ihren freigegebenen Quellen.",
+      "invalidFilters": "Ungültiger Benachrichtigungsfilter.",
+      "incidentOpen": "Offener Sicherheitsvorfall",
+      "reviewAudit": "Auditereignis zur Prüfung",
+      "read": "Gelesen",
+      "readTime": "Abgerufen am",
+      "sourceTime": "Datenstand",
+      "source": {
+        "incidents": "Vorfälle",
+        "audit": "Prüfprotokoll"
+      }
     },
     "status": {
       "labels": {

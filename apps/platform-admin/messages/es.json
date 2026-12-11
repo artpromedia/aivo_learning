@@ -3835,7 +3835,18 @@
       "unavailableTitle": "Notificaciones no disponibles",
       "unread": "no leído",
       "updateReverted": "La actualización de la notificación falló; se restableció su estado anterior.",
-      "scopedUnavailable": "El panel de notificaciones no está configurado. Mostrará eventos de las fuentes a las que tienes acceso."
+      "scopedUnavailable": "El panel de notificaciones no está configurado. Mostrará eventos de las fuentes a las que tienes acceso.",
+      "scopedSummary": "Actualizaciones de solo lectura de las fuentes autorizadas.",
+      "invalidFilters": "El filtro de notificaciones no es válido.",
+      "incidentOpen": "Incidente de seguridad abierto",
+      "reviewAudit": "Evento de auditoría por revisar",
+      "read": "Leída",
+      "readTime": "Lectura",
+      "sourceTime": "Datos al",
+      "source": {
+        "incidents": "Incidentes",
+        "audit": "Auditoría"
+      }
     },
     "status": {
       "labels": {
