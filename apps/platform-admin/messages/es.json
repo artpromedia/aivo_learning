@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "Los datos de facturación de esta organización solo se muestran con un motivo de necesidad de conocer. Se registra en el registro de auditoría con esta consulta.",
       "supportReasonLabel": "Motivo",
       "supportReasonPlaceholder": "p. ej., ticket de soporte 4821: el distrito pregunta por los límites de plazas",
-      "supportReasonSubmit": "Ver piloto"
+      "supportReasonSubmit": "Ver piloto",
+      "lifecycle": {
+        "title": "Piloto verificado",
+        "active": "Activo",
+        "expired": "Caducado",
+        "converted": "Convertido",
+        "ended": "Finalizado",
+        "checking": "Verificando el piloto…",
+        "unverified": "No hay un piloto verificado para esta cuenta.",
+        "unavailable": "Verificación no disponible.",
+        "blocked": "Convertir o finalizar exige una verificación vinculada a la decisión."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "Cargando perfil auditado…",

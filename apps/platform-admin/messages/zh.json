@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "只有提供“须知”原因时才会显示该组织的账单记录。原因会随本次读取记录在审计日志中。",
       "supportReasonLabel": "原因",
       "supportReasonPlaceholder": "例如：支持工单 4821：学区询问席位上限",
-      "supportReasonSubmit": "查看试点"
+      "supportReasonSubmit": "查看试点",
+      "lifecycle": {
+        "title": "已核实的试点",
+        "active": "有效",
+        "expired": "已过期",
+        "converted": "已转换",
+        "ended": "已结束",
+        "checking": "正在核实试点…",
+        "unverified": "此账户没有已核实的试点。",
+        "unavailable": "无法核实试点。",
+        "blocked": "转换或结束试点需要与该决定绑定的验证。"
+      }
     },
     "learners": {
       "loadingAuditedProfile": "正在加载经审计的档案…",

@@ -4972,7 +4972,18 @@
       "supportReasonIntro": "Os dados de faturamento desta organização só são exibidos com um motivo de necessidade de conhecimento. Ele é registrado no log de auditoria com esta consulta.",
       "supportReasonLabel": "Motivo",
       "supportReasonPlaceholder": "ex.: chamado de suporte 4821: o distrito pergunta sobre limites de vagas",
-      "supportReasonSubmit": "Ver piloto"
+      "supportReasonSubmit": "Ver piloto",
+      "lifecycle": {
+        "title": "Piloto verificado",
+        "active": "Ativo",
+        "expired": "Expirado",
+        "converted": "Convertido",
+        "ended": "Encerrado",
+        "checking": "A verificar o piloto…",
+        "unverified": "Nenhum piloto verificado nesta conta.",
+        "unavailable": "Verificação indisponível.",
+        "blocked": "Converter ou encerrar exige uma verificação vinculada à decisão."
+      }
     },
     "learners": {
       "loadingAuditedProfile": "A carregar perfil auditado…",
