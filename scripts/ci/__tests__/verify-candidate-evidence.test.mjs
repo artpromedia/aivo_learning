@@ -1937,11 +1937,15 @@ describe("scope: explicit, justified, never a full GO when partial", () => {
     assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons));
   });
 
-  test("the committed default scope is FULL", () => {
+  test("the committed scope is FULL unless it carries a reviewed, ticketed not-applicable entry", () => {
     const scopeFile = JSON.parse(readFileSync(join(F.REPO_ROOT, "scripts", "ci", "production-release-scope.json"), "utf8"));
     const scope = resolveScope({ policy: F.policy(), scopeFile, now: F.NOW });
-    assert.equal(scope.mode, "full");
     assert.deepEqual(scope.problems, []);
+    // Temporary model waiver (issue #593, expires 2027-01-10). Revert this to
+    // assert mode "full" when the entry is removed.
+    assert.equal(scope.mode, "emergency-partial");
+    assert.deepEqual(scope.notApplicable.map((n) => n.component), ["model"]);
+    assert.equal(scope.notApplicable[0].ticket, "https://github.com/artpromedia/aivo_learning/issues/593");
   });
 });
 
@@ -2955,7 +2959,9 @@ describe("CLI", () => {
     return { manifest, snapshot };
   };
   const DB_MANIFEST = join(F.REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
-  const base = (f, out, phase = "pre-mutation") => ["evaluate", "--phase", phase, "--sha", F.SHA, "--manifest", f.manifest, "--snapshot", f.snapshot, "--now", new Date(F.NOW).toISOString(), "--db-cert-manifest", DB_MANIFEST, "--scope-file", join(F.REPO_ROOT, "scripts", "ci", "production-release-scope.json"), "--out", out, ...Object.values(F.IMAGES).flatMap((i) => ["--image", i])];
+  const SCOPE_FILE = join(scratch, "production-release-scope.json");
+  writeFileSync(SCOPE_FILE, JSON.stringify(F.committedScopeFile()));
+  const base = (f, out, phase = "pre-mutation") => ["evaluate", "--phase", phase, "--sha", F.SHA, "--manifest", f.manifest, "--snapshot", f.snapshot, "--now", new Date(F.NOW).toISOString(), "--db-cert-manifest", DB_MANIFEST, "--scope-file", SCOPE_FILE, "--out", out, ...Object.values(F.IMAGES).flatMap((i) => ["--image", i])];
   const ACTIONS_ENV = (workflow, runId = "900000001") => ({ GITHUB_ACTIONS: "true", GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: F.REPO, GITHUB_WORKFLOW_REF: `${F.REPO}/.github/workflows/${workflow}@refs/heads/main` });
 
   test("an offline reproduction (--snapshot) is never HMAC-signed and never verifies as a decision", () => {
