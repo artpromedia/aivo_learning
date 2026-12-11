@@ -8469,6 +8469,14 @@
       "ref": "Référence",
       "reset": "Première page",
       "more": "Page suivante"
+    },
+    "pipelineSummary": {
+      "coverage": "Couverture et sources",
+      "critical": "Critique",
+      "high": "Élevé",
+      "medium": "Moyen",
+      "info": "Information générale",
+      "clear": "Aucune alerte"
     }
   }
 }

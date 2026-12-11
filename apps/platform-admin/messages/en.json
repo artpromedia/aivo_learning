@@ -8469,6 +8469,14 @@
       "ref": "Reference",
       "reset": "First page",
       "more": "Next page"
+    },
+    "pipelineSummary": {
+      "coverage": "Stage coverage and sources",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "info": "Information",
+      "clear": "Clear"
     }
   }
 }

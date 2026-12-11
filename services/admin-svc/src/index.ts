@@ -37,6 +37,7 @@ import { registerPlatformSearchRoutes } from "./routes/platform-search.js";
 import { registerPrivateWorkspace } from "./routes/private-workspace.js";
 import { registerIntelPolicyRoutes } from "./routes/intel-policy.js";
 import { registerIntelEvaluationRoutes } from "./routes/intel-evaluation.js";
+import { registerIntelPipelineRoutes } from "./routes/intel-pipeline.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
 import { registerWorkforceConfigChange } from "./routes/workforce-config-change.js";
@@ -190,6 +191,7 @@ export async function buildApp(
       control.decorate("db", db);
       await registerIntelPolicyRoutes(control);
       await registerIntelEvaluationRoutes(control);
+      await registerIntelPipelineRoutes(control);
     });
     registerPlatformRoutes(platform, db);
     registerPlatformConfigRoutes(platform, db);

@@ -8469,6 +8469,14 @@
       "ref": "참조",
       "reset": "첫 페이지",
       "more": "다음 페이지"
+    },
+    "pipelineSummary": {
+      "coverage": "범위 및 출처",
+      "critical": "심각",
+      "high": "높음",
+      "medium": "중간",
+      "info": "정보",
+      "clear": "경고 없음"
     }
   }
 }
