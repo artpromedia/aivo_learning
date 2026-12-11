@@ -8372,7 +8372,12 @@
       "seats": "ライセンスの割り当てと使用状況",
       "billing": "請求プランと支払い状況",
       "contracts": "契約上の制限",
-      "learners": "ケースに関連する学習者情報"
+      "learners": "ケースに関連する学習者情報",
+      "payment": "支払い状況",
+      "districtTeachers": "学区が割り当てた教員",
+      "districtTherapists": "学区が割り当てた療法士",
+      "poolOnly": "サブスクリプションのないライセンスプール",
+      "unprovisioned": "この契約では連携人数の上限がまだ設定されていません。"
     }
   }
 }

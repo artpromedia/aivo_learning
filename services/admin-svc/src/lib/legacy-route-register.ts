@@ -44,6 +44,7 @@ export const adminRouteReview = {
   "POST /api/__test__/seed-platform-metrics": "testOnly",
   "POST /api/__test__/seed-school-roster": "testOnly",
   "GET /api/admin-svc/platform/notifications": "platformPermission",
+  "GET /api/admin-svc/platform/tenants/:tenantId/summary": "platformPermission",
   "GET /api/admin-svc/activity": "platformPermission",
   "POST /api/admin-svc/ai/playground": "platformPermission",
   "GET /api/admin-svc/api-keys": "platformCapability",

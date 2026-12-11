@@ -8372,7 +8372,12 @@
       "seats": "asignación y uso de licencias",
       "billing": "planes de facturación y estado de pagos",
       "contracts": "límites de contratos",
-      "learners": "información del alumno vinculada al caso"
+      "learners": "información del alumno vinculada al caso",
+      "payment": "Estado del pago",
+      "districtTeachers": "Docentes asignados por el distrito",
+      "districtTherapists": "Terapeutas asignados por el distrito",
+      "poolOnly": "Fondo de licencias sin suscripción",
+      "unprovisioned": "No se han configurado los límites de colaboración de este contrato."
     }
   }
 }

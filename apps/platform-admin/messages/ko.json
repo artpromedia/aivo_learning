@@ -8372,7 +8372,12 @@
       "seats": "라이선스 할당 및 사용량",
       "billing": "청구 요금제 및 결제 상태",
       "contracts": "계약 한도",
-      "learners": "사례에 연결된 학습자 정보"
+      "learners": "사례에 연결된 학습자 정보",
+      "payment": "결제 상태",
+      "districtTeachers": "교육구 배정 교사",
+      "districtTherapists": "교육구 배정 치료사",
+      "poolOnly": "구독이 없는 라이선스 풀",
+      "unprovisioned": "이 계약에는 아직 협업 인원 제한이 설정되지 않았습니다."
     }
   }
 }
