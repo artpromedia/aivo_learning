@@ -9071,4 +9071,33 @@ test("a lesson_generation_unavailable refusal keeps generationFailure codes and 
   assert.equal(lessonStartRefusal(old), "lesson_generation_unavailable objective_drift");
   const withReason = new PrepareRefusedError("HTTP 503 x", { httpStatus: 503, code: "lesson_generation_unavailable", failedGates: [], diagnosis: bare });
   assert.equal(lessonStartRefusal(withReason), "lesson_generation_unavailable reason=no_generated_lesson");
+  assert.deepEqual(bare.generationSafety, []);
+
+  // Staging run 48853854550: 11 ai-svc 503 safety_denied answers read as
+  // ai_unreachable, with no way to see which responsible-AI rule fired.
+  const denied = parsePrepareRefusal({
+    code: "lesson_generation_unavailable",
+    retryable: true,
+    state: "preparing",
+    reason: "safety_denied",
+    generationFailure: { safety: ["age_inappropriate_content", "The learner Ada wrote", 9, "rai.rule:7", "age_inappropriate_content"] },
+  });
+  assert.deepEqual(denied.generationSafety, ["age_inappropriate_content", "rai.rule:7"], "codes only, deduplicated");
+  assert.match(describePrepareRefusal(denied), /reason: safety_denied \(preparing\); safety: age_inappropriate_content, rai\.rule:7/);
+  assert.match(prepareRefusalHint([], denied), /responsible-AI review refused the generated draft/);
+  const deniedErr = new PrepareRefusedError("HTTP 503 x [requestId=fxc-prep-2]", {
+    httpStatus: 503,
+    code: "lesson_generation_unavailable",
+    failedGates: [],
+    diagnosis: denied,
+  });
+  assert.equal(
+    lessonStartRefusal(deniedErr),
+    "lesson_generation_unavailable reason=safety_denied safety=age_inappropriate_content,rai.rule:7 [requestId=fxc-prep-2]",
+  );
+  const manyCodes = parsePrepareRefusal({ reason: "safety_denied", generationFailure: { safety: Array.from({ length: 20 }, (_, i) => `r${i}`) } });
+  assert.equal(manyCodes.generationSafety.length, 8, "bounded in count");
+  const unavailable = parsePrepareRefusal({ code: "lesson_generation_unavailable", state: "preparing", reason: "safety_unavailable" });
+  assert.deepEqual(unavailable.generationSafety, []);
+  assert.match(prepareRefusalHint([], unavailable), /could not run the responsible-AI review/);
 });

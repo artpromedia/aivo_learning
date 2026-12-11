@@ -1555,14 +1555,20 @@ export interface LessonReserveDepth {
 
 /**
  * Why the server refused, from a PrepareRefusedError's parsed diagnosis:
- * `reason=<code>`, `stage=<code>`, `path=<code>`, `gates=<a,b>`. These are
+ * `reason=<code>`, `stage=<code>`, `path=<code>`, `gates=<a,b>`, `safety=<a,b>`. These are
  * already code-shaped (parsePrepareRefusal keeps nothing else). Run
  * 48853854550 printed only `lesson_generation_unavailable`, while the 503
  * also named why fresh generation failed.
  */
 function refusalDetail(diagnosis: unknown): string[] {
   if (!diagnosis || typeof diagnosis !== "object") return [];
-  const d = diagnosis as { reason?: unknown; generationStage?: unknown; generationPath?: unknown; generationGates?: unknown };
+  const d = diagnosis as {
+    reason?: unknown;
+    generationStage?: unknown;
+    generationPath?: unknown;
+    generationGates?: unknown;
+    generationSafety?: unknown;
+  };
   const out: string[] = [];
   const code = (key: string, value: unknown) => {
     if (typeof value === "string" && value) out.push(`${key}=${value}`);
@@ -1573,6 +1579,10 @@ function refusalDetail(diagnosis: unknown): string[] {
   if (Array.isArray(d.generationGates)) {
     const gates = d.generationGates.filter((g): g is string => typeof g === "string" && g.length > 0);
     if (gates.length > 0) out.push(`gates=${gates.join(",")}`);
+  }
+  if (Array.isArray(d.generationSafety)) {
+    const safety = d.generationSafety.filter((c): c is string => typeof c === "string" && c.length > 0);
+    if (safety.length > 0) out.push(`safety=${safety.join(",")}`);
   }
   return out;
 }

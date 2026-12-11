@@ -370,6 +370,12 @@ export interface PrepareRefusalDiagnosis {
   generationStage?: string | null;
   generationPath?: string | null;
   generationGates?: string[];
+  /**
+   * `safety_denied` / `safety_unavailable`: the responsible-AI violation
+   * codes ai-svc named (`generationFailure.safety`), codes only. Staging run
+   * 48853854550 had 7 denials and no way to see which rule fired.
+   */
+  generationSafety?: string[];
 }
 
 export interface HttpTransport {
@@ -1153,12 +1159,15 @@ export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
 }
 
 /** The 503's `generationFailure`, codes only (the same bounds as every other refusal field). */
-function parseGenerationFailure(raw: unknown): Pick<PrepareRefusalDiagnosis, "generationStage" | "generationPath" | "generationGates"> {
+function parseGenerationFailure(
+  raw: unknown,
+): Pick<PrepareRefusalDiagnosis, "generationStage" | "generationPath" | "generationGates" | "generationSafety"> {
   const g = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
     generationStage: safeRefusalCode(g.stage),
     generationPath: safeRefusalCode(g.path),
     generationGates: safeRefusalCodes(g.gates),
+    generationSafety: safeRefusalCodes(g.safety),
   };
 }
 
@@ -1172,7 +1181,8 @@ function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
     d.reason !== null ||
     Boolean(d.generationStage) ||
     Boolean(d.generationPath) ||
-    (d.generationGates?.length ?? 0) > 0
+    (d.generationGates?.length ?? 0) > 0 ||
+    (d.generationSafety?.length ?? 0) > 0
   );
 }
 
@@ -1190,6 +1200,7 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
     parts.push(`failed at: ${[d.generationStage, d.generationPath].filter(Boolean).join(" ")}`);
   }
   if (d.generationGates && d.generationGates.length > 0) parts.push(`generation gates: ${d.generationGates.join(", ")}`);
+  if (d.generationSafety && d.generationSafety.length > 0) parts.push(`safety: ${d.generationSafety.join(", ")}`);
   if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
   if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
   if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
@@ -1258,6 +1269,16 @@ function generationUnavailableHint(reason: string | null): string | null {
     case "cached_invalid":
     case "cached_inputs_mismatch":
       return `the model's lesson failed a deterministic check (reason above), and ${NO_MATCHING_STORED_LESSON}: read learning-svc logs under the request id above for the check's detail`;
+    case "safety_denied":
+      return (
+        `ai-svc's responsible-AI review refused the generated draft (violation codes above, when ai-svc sent them), and ${NO_MATCHING_STORED_LESSON}: ` +
+        "read responsible-ai-svc's audit for the rule that fired (its audit write must succeed), then check the objective's prompt and the policy that rule enforces"
+      );
+    case "safety_unavailable":
+      return (
+        `ai-svc could not run the responsible-AI review (responsible-ai-svc unreachable or erroring), so no draft can be checked, and ${NO_MATCHING_STORED_LESSON}: ` +
+        "check responsible-ai-svc health and ai-svc's connection to it under the request id above"
+      );
     case "required_sources_missing":
       return "this lesson needs pinned source material and the request pinned none, so nothing can be generated for it: check the learner's curriculum assignment and its source material";
     case "flag_off":
@@ -2684,6 +2705,7 @@ function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[])
     generationStage: text(d.generationStage ?? null),
     generationPath: text(d.generationPath ?? null),
     generationGates: (d.generationGates ?? []).map((gate) => sanitizeDiagnosticText(gate, secrets)),
+    generationSafety: (d.generationSafety ?? []).map((code) => sanitizeDiagnosticText(code, secrets)),
   };
 }
 
