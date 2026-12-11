@@ -32,6 +32,7 @@ import {
 } from "./lib/district-capability.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformNotifications } from "./routes/platform-notifications.js";
+import { registerPlatformTenantSummary } from "./routes/platform-tenant-summary.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerWorkforceRuntime } from "./routes/workforce-runtime.js";
 import { registerWorkforceConfigChange } from "./routes/workforce-config-change.js";
@@ -179,6 +180,7 @@ export async function buildApp(
         }
       });
       registerPlatformNotifications(control, db);
+      registerPlatformTenantSummary(control, db);
     });
     registerPlatformRoutes(platform, db);
     registerPlatformConfigRoutes(platform, db);

@@ -8372,7 +8372,12 @@
       "seats": "l’attribution et l’utilisation des licences",
       "billing": "les formules de facturation et l’état des paiements",
       "contracts": "les limites contractuelles",
-      "learners": "les informations sur l’élève liées au dossier"
+      "learners": "les informations sur l’élève liées au dossier",
+      "payment": "État du paiement",
+      "districtTeachers": "Enseignants affectés par le district",
+      "districtTherapists": "Thérapeutes affectés par le district",
+      "poolOnly": "Réserve de licences sans abonnement",
+      "unprovisioned": "Aucune limite de collaboration n’a été définie pour ce contrat."
     }
   }
 }

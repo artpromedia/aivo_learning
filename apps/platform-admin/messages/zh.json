@@ -8372,7 +8372,12 @@
       "seats": "席位分配与使用情况",
       "billing": "计费方案和付款状态",
       "contracts": "合同限额",
-      "learners": "工单关联的学习者信息"
+      "learners": "工单关联的学习者信息",
+      "payment": "付款状态",
+      "districtTeachers": "学区指派的教师",
+      "districtTherapists": "学区指派的治疗师",
+      "poolOnly": "无订阅的席位池",
+      "unprovisioned": "此合同尚未设置协作人数上限。"
     }
   }
 }

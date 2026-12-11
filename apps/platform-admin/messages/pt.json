@@ -8372,7 +8372,12 @@
       "seats": "alocação e uso de licenças",
       "billing": "planos de cobrança e status de pagamento",
       "contracts": "limites contratuais",
-      "learners": "informações do aluno vinculadas ao caso"
+      "learners": "informações do aluno vinculadas ao caso",
+      "payment": "Status do pagamento",
+      "districtTeachers": "Professores designados pelo distrito",
+      "districtTherapists": "Terapeutas designados pelo distrito",
+      "poolOnly": "Conjunto de licenças sem assinatura",
+      "unprovisioned": "Os limites de colaboração deste contrato não foram definidos."
     }
   }
 }

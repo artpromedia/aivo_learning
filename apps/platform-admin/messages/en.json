@@ -8372,7 +8372,12 @@
       "seats": "seat allocation and usage",
       "billing": "billing plans and payment status",
       "contracts": "contract limits",
-      "learners": "case-linked learner information"
+      "learners": "case-linked learner information",
+      "payment": "Payment status",
+      "districtTeachers": "District-assigned teachers",
+      "districtTherapists": "District-assigned therapists",
+      "poolOnly": "Seat pool without a subscription",
+      "unprovisioned": "No collaboration limits have been provisioned for this contract."
     }
   }
 }

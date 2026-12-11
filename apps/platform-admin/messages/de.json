@@ -8372,7 +8372,12 @@
       "seats": "Lizenzvergabe und Nutzung",
       "billing": "Abrechnungspläne und Zahlungsstatus",
       "contracts": "Vertragslimits",
-      "learners": "fallbezogene Lernendendaten"
+      "learners": "fallbezogene Lernendendaten",
+      "payment": "Zahlungsstatus",
+      "districtTeachers": "Vom Bezirk zugewiesene Lehrkräfte",
+      "districtTherapists": "Vom Bezirk zugewiesene Therapeuten",
+      "poolOnly": "Lizenzpool ohne Abonnement",
+      "unprovisioned": "Für diesen Vertrag wurden noch keine Grenzen für die Zusammenarbeit festgelegt."
     }
   }
 }
