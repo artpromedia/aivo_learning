@@ -856,8 +856,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async lessonReserveDepth(input) {
         calls.lessonReserveDepth.push({ ...input });
         // A waited read sees what the refill produced; a plain read sees the store as it is.
-        const depth = input.atLeast === undefined ? state.reserveDepth : state.reserveDepthAfterRefill ?? state.reserveDepth;
-        return { readyLessons: depth ?? 2 };
+        // `reserveDepth` is what the current cell's claim accepts; `reserveTotal` every ready row (any objective).
+        const claimable = (input.atLeast === undefined ? state.reserveDepth : state.reserveDepthAfterRefill ?? state.reserveDepth) ?? 2;
+        return { claimable, readyTotal: Math.max(claimable, state.reserveTotal ?? claimable), objectiveId: "3.NF.d", probe: "reserve_depth" };
       },
       async entryCheckReset(input) {
         calls.entryCheckReset.push({ ...input });
@@ -6830,7 +6831,7 @@ const CONTROLLER_READ_OPS = {
   iep: ["authorableLearners", "openDraft"],
   // The REAL product preview route (GET /api/auth/invite/:token) — the only
   // member of the fixtures group that is not a /api/__test__ write.
-  // lessonReserveDepth counts ready reserve rows (learning-svc answers counts only and writes nothing).
+  // lessonReserveDepth counts claimable and ready reserve rows (learning-svc answers counts only and writes nothing).
   fixtures: ["previewInvite", "lessonReserveDepth"],
   // The run's own best-effort audit record (POST /api/audit): it describes the
   // controller run and is not fixture state.
@@ -8877,10 +8878,75 @@ test("lesson.servable: a reserve that stays below the floor fails the alias by n
   const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-3", only: WEB_LANE_ALIASES }));
   const entry = entryOf(result.manifest, "lesson.servable");
   assert.equal(entry.verification.status, "failed");
-  assert.match(entry.verification.detail, /holds 1 reviewed lesson\(s\) for tutor "nova", below the floor of 2/);
-  assert.match(entry.verification.detail, /lesson_gate_failed failedGates=objective_drift/);
+  assert.match(entry.verification.detail, /for tutor "nova" \(objective 3\.NF\.d\) can claim 1 reviewed lesson\(s\), below the floor of 2/);
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift/);
   assert.match(entry.verification.detail, /the lesson pipeline's outcome, not the journey's/);
   assert.ok(result.blockingFailures.some((failure) => failure.alias === "lesson.servable"));
+});
+
+test("lesson.servable: two next-objective rows and none for the current objective are not servable (staging 2026-12-11)", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 0, reserveTotal: 2 } } });
+  const realPrepare = api.lessonShell.prepare;
+  let armed = false;
+  api.lessonShell.prepare = async (session, input) => {
+    if (!armed) return realPrepare(session, input);
+    const err = new Error("lesson-shell prepare refused: HTTP 503 lesson_gate_failed failedGates=objective_drift");
+    Object.assign(err, { code: "lesson_gate_failed", failedGates: ["objective_drift"] });
+    throw err;
+  };
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    armed = true;
+    return realDepth(input);
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-5", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed", "the store's depth of 2 is not what the next lesson start can claim");
+  assert.match(entry.verification.detail, /can claim 0 reviewed lesson\(s\), below the floor of 2 \(2 ready in the reserve, the rest for other cells\)/);
+  assert.match(entry.verification.detail, /last refusal: lesson_gate_failed objective_drift/);
+  assert.ok(result.blockingFailures.some((failure) => failure.alias === "lesson.servable"));
+});
+
+test("lesson.servable: two current-objective rows are servable, whatever else the reserve holds", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 2, reserveTotal: 4 } } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-6", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.match(entry.verification.detail, /^2 reviewed lesson\(s\) learner\.alpha's next lesson start for tutor "nova" \(objective 3\.NF\.d\) can claim \(floor 2; 4 ready in the reserve\)/);
+  assert.deepEqual(calls.lessonReserveDepth.map((c) => c.atLeast), [undefined], "one plain read, no wait");
+});
+
+test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refuses a route that answers only readyLessons", async () => {
+  let answers = [];
+  const seen = [];
+  const fakeFetch = async (url, init) => {
+    seen.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")) });
+    return new Response(JSON.stringify(answers.shift()), { status: 200 });
+  };
+  const sleeps = [];
+  let clock = 0;
+  const transport = createHttpTransport({ fetchImpl: fakeFetch, log: () => {}, deps: { sleep: async () => {}, now: () => clock } });
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fakeFetch, async (ms) => { sleeps.push(ms); clock += ms; }, transport);
+  const input = { learnerId: "l-1", tutorSlug: "nova" };
+
+  answers = [{ claimable: 0, readyTotal: 2, readyLessons: 0, objectiveId: "3.NF.d", probe: "reserve_depth" }];
+  assert.deepEqual(await fx.lessonReserveDepth(input), { claimable: 0, readyTotal: 2, objectiveId: "3.NF.d", probe: "reserve_depth" });
+  assert.match(seen[0].url, /\/__test__\/lesson-reserve-depth$/);
+  assert.deepEqual(seen[0].body, input);
+
+  answers = [
+    { claimable: 0, readyTotal: 2 },
+    { claimable: 1, readyTotal: 3 },
+    { claimable: 2, readyTotal: 3 },
+  ];
+  const waited = await fx.lessonReserveDepth({ ...input, atLeast: 2, waitSeconds: 360 });
+  assert.equal(waited.claimable, 2);
+  assert.equal(sleeps.length, 2, "the wait is on claimable, not on readyTotal");
+
+  answers = [{ readyLessons: 2 }];
+  await assert.rejects(fx.lessonReserveDepth(input), /answered without claimable\/readyTotal/);
 });
 
 test("lesson.servable: a read-only verb and a mutating verb without the progress lease never open a lesson", async () => {

@@ -1392,14 +1392,15 @@ export interface ControllerApi {
      */
     entryCheckReset(input: { learnerId: string; domain: string; tenantId?: string }): Promise<{ deletedSessions: number }>;
     /**
-     * learning-svc POST /api/__test__/lesson-reserve-depth → 200 {readyLessons}.
-     * READ ONLY: how many reviewed lesson-shell lessons the learner's reserve
-     * holds for one tutor, ready for the next lesson start. With `atLeast`, the
-     * read is repeated until the count reaches it or `waitSeconds` pass; the
-     * last count is returned either way. A 404 answers when the route is not
-     * deployed on staging.
+     * learning-svc POST /api/__test__/lesson-reserve-depth → 200 {claimable, readyTotal}.
+     * READ ONLY: `claimable` is how many reviewed lesson-shell lessons the
+     * learner's next lesson start for one tutor could claim (the claim's own
+     * exact match on the current cell); `readyTotal` is every ready row for
+     * that tutor, any objective. With `atLeast`, the read is repeated until
+     * `claimable` reaches it or `waitSeconds` pass; the last read is returned
+     * either way. A 404 answers when the route is not deployed on staging.
      */
-    lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<{ readyLessons: number }>;
+    lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<LessonReserveDepth>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
@@ -1543,6 +1544,26 @@ export function iepCanonicalResolvedIdKey(platform: BridgePlatform): string {
  * the 50-minute journey-evidence job that also runs the journeys.
  */
 export const LESSON_SERVABLE_FLOOR = 2;
+
+/** learning-svc's lesson-reserve-depth answer. `objectiveId` and `probe` name the cell prepare planned, or why it did not. */
+export interface LessonReserveDepth {
+  claimable: number;
+  readyTotal: number;
+  objectiveId?: string | null;
+  probe?: string | null;
+}
+
+/** The refusal code (and failed gates) a lesson start answered, e.g. `lesson_gate_failed objective_drift`. */
+export function lessonStartRefusal(err: unknown): string {
+  const e = err as { code?: unknown; failedGates?: unknown } | null;
+  if (e && typeof e.code === "string" && e.code) {
+    const gates = Array.isArray(e.failedGates) ? e.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0) : [];
+    return gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code;
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  const m = /HTTP \d{3} ([a-z0-9_]+)(?: failedGates=([a-z0-9_,]+))?/.exec(message);
+  return m ? (m[2] ? `${m[1]} ${m[2]}` : m[1]!) : message;
+}
 export const LESSON_SERVABLE_WAIT_SECONDS = 360;
 
 export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
@@ -5005,10 +5026,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     const tutorSlug = canonical.lessonTutor?.slug ?? "nova";
     try {
-      let { readyLessons } = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
+      let depth = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
       let action: FixtureEntry["action"] = "reused";
-      let prepareNote = "";
-      if (readyLessons < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
+      let lastRefusal: string | null = null;
+      if (depth.claimable < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
         action = "reset";
         try {
           // The hosted test bridge checks the learner's third_party_ai consent
@@ -5022,40 +5043,48 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         } catch (err) {
           // A refusal still asks for a refill of the plan it refused, so the
           // wait below is not skipped; the refusal is reported if it fails.
-          prepareNote = `; the lesson start that asked for the refill answered: ${err instanceof Error ? err.message : String(err)}`;
+          lastRefusal = lessonStartRefusal(err);
         }
-        ({ readyLessons } = await api.fixtures.lessonReserveDepth({
+        depth = await api.fixtures.lessonReserveDepth({
           learnerId: alphaId,
           tutorSlug,
           atLeast: LESSON_SERVABLE_FLOOR,
           waitSeconds: LESSON_SERVABLE_WAIT_SECONDS,
-        }));
+        });
       }
-      if (readyLessons >= LESSON_SERVABLE_FLOOR) {
+      const { claimable, readyTotal } = depth;
+      const cell = depth.objectiveId ? ` (objective ${depth.objectiveId})` : "";
+      const counts = { claimable, readyTotal, readyLessons: claimable };
+      if (claimable >= LESSON_SERVABLE_FLOOR) {
         put(
           "lesson.servable",
           action,
-          verified(`${readyLessons} reviewed lesson(s) ready in learner.alpha's reserve for tutor "${tutorSlug}" (floor ${LESSON_SERVABLE_FLOOR})`),
+          verified(
+            `${claimable} reviewed lesson(s) learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ` +
+              `(floor ${LESSON_SERVABLE_FLOOR}; ${readyTotal} ready in the reserve)`,
+          ),
           { tutorSlug, learnerId: alphaId },
-          { readyLessons },
+          counts,
         );
       } else {
         const why =
           action === "reset"
-            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait${prepareNote}`
+            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait; last refusal: ${lastRefusal ?? "none (the lesson start served)"}`
             : mutating
               ? "learner.alpha.progress lease is not held, so no refill was requested"
               : `verb=${verb} does not request a refill (run converge or provision)`;
+        const probe = depth.probe && depth.probe !== "reserve_depth" ? ` learning-svc could not plan the current cell (${depth.probe}).` : "";
         put(
           "lesson.servable",
           action,
           failedV(
-            `learner.alpha's reserve holds ${readyLessons} reviewed lesson(s) for tutor "${tutorSlug}", below the floor of ` +
-              `${LESSON_SERVABLE_FLOOR}; ${why}. A journey that opens a lesson would depend on a live generation and its review. ` +
+            `learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ${claimable} reviewed lesson(s), below the floor of ` +
+              `${LESSON_SERVABLE_FLOOR} (${readyTotal} ready in the reserve, the rest for other cells); ${why}.${probe} ` +
+              "A journey that opens a lesson would depend on a live generation and its review. " +
               "This is the lesson pipeline's outcome, not the journey's.",
           ),
           { tutorSlug, learnerId: alphaId },
-          { readyLessons },
+          counts,
         );
       }
     } catch (err) {
