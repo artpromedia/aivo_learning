@@ -8378,6 +8378,26 @@
       "districtTherapists": "교육구 배정 치료사",
       "poolOnly": "구독이 없는 라이선스 풀",
       "unprovisioned": "이 계약에는 아직 협업 인원 제한이 설정되지 않았습니다."
+    },
+    "assignedLearner": {
+      "title": "배정된 학습자 사례",
+      "reference": "사례 ID",
+      "learner": "학습자 ID",
+      "window": "기간",
+      "open": "열림",
+      "recent": "최근 30일",
+      "read": "확인",
+      "loading": "확인 중…",
+      "permission_limited": "배정되지 않았거나 권한이 만료되었습니다.",
+      "unavailable": "조회할 수 없습니다.",
+      "in_progress": "진행 중",
+      "escalated": "상위 전달",
+      "resolved": "해결됨",
+      "closed": "종료",
+      "low": "낮음",
+      "normal": "보통",
+      "high": "높음",
+      "urgent": "긴급"
     }
   }
 }

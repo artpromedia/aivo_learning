@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 import { Reports } from "./reports";
 import { Loading, Table, useRead, time } from "./shared";
 import { additionalWorkspaces } from "./tasks";
+import { CaseLookup } from "./CaseLookup";
+import type { CaseAccess } from "@/lib/auth/case-access";
 import "./workforce.css";
 
 const areas = [
@@ -178,7 +180,8 @@ export interface AdditionalWorkspace {
 export function WorkforceConsole({
   additional = additionalWorkspaces,
   controlRecords = false,
-}: { controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
+  caseAccess,
+}: { caseAccess?: CaseAccess; controlRecords?: boolean; additional?: readonly AdditionalWorkspace[] } = {}) {
   const [me, setMe] = useState<Me | null>(null),
     [message, setMessage] = useState(""),
     [active, setActive] = useState("home"),
@@ -403,6 +406,11 @@ export function WorkforceConsole({
             ].join("|")}
           >
             {section()}
+            {id === "home" && me.activeRole === "support" && me.assignment.kind !== "emergency" &&
+              caseAccess?.assignment === me.assignment.id && caseAccess.epoch === me.principal.epoch &&
+              me.permissions.includes("supportCases.view") && <>
+                {caseAccess.learner && me.permissions.includes("learners.view") && <CaseLookup learner />}
+              </>}
           </div>
         </div>
       </main>

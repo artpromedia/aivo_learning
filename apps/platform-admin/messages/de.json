@@ -8378,6 +8378,26 @@
       "districtTherapists": "Vom Bezirk zugewiesene Therapeuten",
       "poolOnly": "Lizenzpool ohne Abonnement",
       "unprovisioned": "Für diesen Vertrag wurden noch keine Grenzen für die Zusammenarbeit festgelegt."
+    },
+    "assignedLearner": {
+      "title": "Zugewiesener Lernfall",
+      "reference": "Fall-ID",
+      "learner": "Lernenden-ID",
+      "window": "Zeitraum",
+      "open": "Offen",
+      "recent": "Letzte 30 Tage",
+      "read": "Prüfen",
+      "loading": "Prüfung läuft…",
+      "permission_limited": "Keine passende Zuweisung oder Zugriff abgelaufen.",
+      "unavailable": "Abruf nicht möglich.",
+      "in_progress": "In Bearbeitung",
+      "escalated": "Eskaliert",
+      "resolved": "Gelöst",
+      "closed": "Geschlossen",
+      "low": "Niedrig",
+      "normal": "Standard",
+      "high": "Hoch",
+      "urgent": "Dringend"
     }
   }
 }

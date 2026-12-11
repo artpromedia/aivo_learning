@@ -8378,6 +8378,26 @@
       "districtTherapists": "District-assigned therapists",
       "poolOnly": "Seat pool without a subscription",
       "unprovisioned": "No collaboration limits have been provisioned for this contract."
+    },
+    "assignedLearner": {
+      "title": "Assigned learner case",
+      "reference": "Case ID",
+      "learner": "Learner ID",
+      "window": "Period",
+      "open": "Open",
+      "recent": "Last 30 days",
+      "read": "Check",
+      "loading": "Checking…",
+      "permission_limited": "No matching assignment or access expired.",
+      "unavailable": "Read unavailable.",
+      "in_progress": "In progress",
+      "escalated": "Escalated",
+      "resolved": "Resolved",
+      "closed": "Closed",
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
     }
   }
 }
