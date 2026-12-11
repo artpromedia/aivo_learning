@@ -117,8 +117,9 @@ export function launchLedgerBinding(candidate) {
 
 /**
  * A committed, approval-backed decision that this release does not include
- * Focus. The repository never writes one: product, legal and accessibility
- * owners commit it to the frozen candidate when they decide (docs/focus/rollout.md §6).
+ * Focus. No tool generates one: it is committed to the frozen candidate only
+ * from values the product, legal and accessibility owners approved
+ * (docs/focus/rollout.md §6).
  */
 export const FOCUS_SCOPE_DECISION_SCHEMA = "aivo.focus-scope-decision/v1";
 export const FOCUS_SCOPE_DECISION_PATH = "docs/release/focus-scope-decision.json";

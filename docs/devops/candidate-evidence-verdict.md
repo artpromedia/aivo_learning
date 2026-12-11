@@ -17,9 +17,9 @@ restore drill and branch governance, but it had **no unified check of the
 selected SHA's results**: CI, Security, API/UI E2E, real-infra E2E, device and
 model evidence were never read. Staging certification is triggered by the
 build, independently of CI — at `bb496d41`, CI run
-[35779589215](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/35779589215)
+[35779589215](https://github.com/artpromedia/aivo_learning/actions/runs/35779589215)
 **failed** while Deploy — Staging run
-[35782771730](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/35782771730)
+[35782771730](https://github.com/artpromedia/aivo_learning/actions/runs/35782771730)
 **succeeded** and stamped the marker production trusts. Branch protection
 (`scripts/ci/check-branch-protection.mjs`) describes *policy* for merges; it
 says nothing about the selected commit's *results*.
@@ -57,12 +57,16 @@ display name, a staging tag or an old attempt):
 | `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that verified release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
 
 Identity rules for every run: repository and head repository
-`artpromedia/AIVO-LEARNING-ENTERPRISE-READY` (no forks), workflow path **and**
-numeric id, an allowed event, head branch `main` (the staging-certification
-phase also accepts `claude/**` pushes), exact head SHA — or, for lanes that
+`artpromedia/aivo_learning` (no forks), workflow path **and**
+numeric id, an allowed event, head branch `main` (the `staging-certification`
+phase accepts `main` pushes, and `claude/**` CI runs started by `push` or by
+`workflow_dispatch`, plus `workflow_dispatch` on `main` under the same override;
+never `pull_request`), exact head SHA — or, for lanes that
 can test a SHA other than their own head (staging, device lanes, the store
 release, model runtime qualification), the SHA their own bound artifact names,
-and then **only** that SHA. A run of such a lane WITHOUT its artifact (it
+and then **only** that SHA. `pull_request` runs are never accepted as evidence
+because a pull-request run tests a synthetic merge commit while reporting the
+PR head SHA, so accepting one would certify a SHA whose own tree never ran. A run of such a lane WITHOUT its artifact (it
 failed before producing it, or is still running) whose run title names the
 SHA it was dispatched for (`negativeEvidenceTitle` / `subjectTitle`, matched
 case-insensitively — the `run-name` carries the raw input) is about THAT SHA
@@ -399,6 +403,41 @@ required for every mobile-scope promotion.
    (within 4 h — `publish-update` re-checks the verdict after approval).
 8. Rollback is the separate emergency path (`docs/devops/rollback-runbook.md`):
    previous-ReplicaSet revert, or a production re-pin gated by `rollback-target`.
+
+### Certify a branch SHA on staging
+
+Because pushes to `claude/**` do not trigger `ci.yml`, certifying a branch commit
+on staging uses `workflow_dispatch`. Every `git_sha` must be the full 40-character
+lowercase hex SHA; the workflows reject short SHAs.
+
+1. Run CI on the branch with `workflow_dispatch`:
+
+   ```bash
+   gh workflow run ci.yml --ref claude/<branch>
+   ```
+
+2. Wait for that CI run (including the P07 `db-certification` jobs) to pass.
+3. Build and certify the candidate images for the exact SHA:
+
+   ```bash
+   gh workflow run build-artifacts.yml --ref claude/<branch> -f git_sha=<full 40-character SHA>
+   ```
+
+4. Deploy and certify the candidate on staging:
+
+   ```bash
+   gh workflow run deploy-staging.yml --ref claude/<branch> -f git_sha=<full 40-character SHA>
+   ```
+
+5. Check that `verify-candidate-ci` reports `PHASE_PASS` and `certify` ran
+   (stamping `staging-certified-<sha>`).
+
+Notes:
+* The branch must contain the merged policy change allowing `workflow_dispatch`
+  on `staging-certification` (`scripts/ci/candidate-evidence-policy.json`).
+* Only `claude/**` branches (in addition to `main`) are trusted staging
+  evaluators today (`phases.staging-certification.evaluatorWorkflow.refs` and
+  the `ci` / `db-certification` phase overrides).
 
 ### Exact verification commands
 

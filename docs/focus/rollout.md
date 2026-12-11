@@ -283,9 +283,12 @@ reflects the held state, and file the rollback evidence per §2.4.
 
 A release leaves Focus out only when product, legal and accessibility owners
 have approved that scope and someone commits their decision to the frozen
-candidate as `docs/release/focus-scope-decision.json`. The repository never
-writes this file and no tool creates it; with no file, nothing changes —
-the release is Focus-inclusive and needs the full physical certification.
+candidate as `docs/release/focus-scope-decision.json`. No tool generates this
+file: it is written only from the values the owners approved, and a committed
+record must be complete (the ledger producer's tests check this). With no
+file, nothing changes: the release is Focus-inclusive and needs the full
+physical certification. The record approved on 2026-12-11 points at
+`docs/release/focus-scope-approval-2026-12-11.md`.
 
 ```json
 {
