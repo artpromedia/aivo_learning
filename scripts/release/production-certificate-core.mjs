@@ -115,6 +115,16 @@ export function launchLedgerBinding(candidate) {
   };
 }
 
+/**
+ * A committed, approval-backed decision that this release does not include
+ * Focus. The repository never writes one: product, legal and accessibility
+ * owners commit it to the frozen candidate when they decide (docs/focus/rollout.md §6).
+ */
+export const FOCUS_SCOPE_DECISION_SCHEMA = "aivo.focus-scope-decision/v1";
+export const FOCUS_SCOPE_DECISION_PATH = "docs/release/focus-scope-decision.json";
+export const FOCUS_SCOPE_DECISION = "focus-out-of-scope";
+export const FOCUS_SCOPE_APPROVER_ROLES = Object.freeze(["product", "legal", "accessibility"]);
+
 export const OUTCOME = Object.freeze({
   FULL_GO: "FULL_GO",
   PARTIAL_SCOPED: "PARTIAL_SCOPED",
@@ -201,6 +211,22 @@ const NON_REAL_CLASSES = new Set(["rehearsal"]);
 const DATED_KINDS = new Set(["release-identity", "p01-verdict", "db-certification", "model-audit", "serving-gate", "restore-receipt", "ops-drill", "public-claims"]);
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
+
+const DECISION_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[0-9:.]+(Z|[+-]\d{2}:\d{2}))?$/;
+
+/** Every reason a Focus scope decision is not a complete, approved out-of-scope record ([] = complete). */
+export function focusScopeDecisionProblems(d, { now = Date.now() } = {}) {
+  if (!isObject(d)) return ["the Focus scope decision is not an object"];
+  const out = [];
+  if (d.schema !== FOCUS_SCOPE_DECISION_SCHEMA) out.push(`schema must be ${FOCUS_SCOPE_DECISION_SCHEMA}`);
+  if (d.decision !== FOCUS_SCOPE_DECISION) out.push(`decision must be ${FOCUS_SCOPE_DECISION}`);
+  for (const role of FOCUS_SCOPE_APPROVER_ROLES) if (!nonEmpty(d.approvers?.[role])) out.push(`approvers.${role} must name the approving ${role} owner`);
+  if (!nonEmpty(d.approvalRef)) out.push("approvalRef must point at the recorded approval");
+  const at = typeof d.approvedAt === "string" && DECISION_DATE_RE.test(d.approvedAt) ? Date.parse(d.approvedAt) : NaN;
+  if (!Number.isFinite(at)) out.push("approvedAt must be an ISO date");
+  else if (at > now + FUTURE_TOLERANCE_MS) out.push(`approvedAt ${d.approvedAt} is in the future`);
+  return out;
+}
 const asList = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 /** A Maestro step that takes the device offline. */
 const OFFLINE_STEP_RE = /^\s*-?\s*setAirplaneMode:\s*enabled\b/m;
@@ -373,6 +399,7 @@ export function validateRequirements(req, deps = {}) {
     check(c, `conditions[${i}]`);
     if (!CONDITION_KINDS.has(c.kind)) p(`${c.id}: unknown kind ${c.kind}`);
     if (c.kind === "protected-observation") problems.push(...producerProblems(c.id, c, { fileExists, needArtifact: true }));
+    if (c.scopeDecision !== undefined && !(c.kind === "protected-observation" && c.observationKind === "focus-certification" && c.scopeDecision?.ledgerBlock === "focus" && c.scopeDecision?.record === FOCUS_SCOPE_DECISION_PATH)) p(`${c.id}: scopeDecision may only bind the focus-certification observation to the focus ledger block and ${FOCUS_SCOPE_DECISION_PATH}`);
     if (c.observationKind === "enrollment-runtime") problems.push(...producerProblems(`${c.id} route receipts`, { producer: c.routeProducer, producerGap: c.routeProducerGap }, { fileExists, needArtifact: true }));
     if (c.observationKind === "enrollment-runtime" && c.certificationProducer) problems.push(...producerProblems(`${c.id} controlled issuer`, { producer: c.certificationProducer }, { fileExists, needArtifact: true }));
     if (typeof c.waivable !== "boolean") p(`${c.id}: waivable must be true or false`);
@@ -1524,7 +1551,28 @@ function evalCoverage(ctx) {
 // the certificate
 // ---------------------------------------------------------------------------
 
+/**
+ * NOT_APPLICABLE for a protected observation only when the launch ledger's
+ * block for it is bound to this candidate, says inclusive:false, and carries a
+ * complete committed scope decision. Anything less (no decision, an
+ * incomplete one, inclusive or unbound) returns null: the observation applies.
+ */
+function scopeDecisionNotApplicable(ctx, cond) {
+  const key = cond.scopeDecision?.ledgerBlock;
+  if (!key) return null;
+  const l = ctx.evidence.launchLedger;
+  const b = (l?.records?.[key] ?? l)?.doc?.[key];
+  if (!isObject(b) || b.inclusive !== false || b.gitSha !== ctx.sha) return null;
+  const d = b.scopeDecision;
+  if (!isObject(d) || d.path !== cond.scopeDecision.record || !HEX64_RE.test(String(d.sha256 ?? "")) || focusScopeDecisionProblems(d, { now: ctx.now }).length) return null;
+  const decision = { path: d.path, sha256: d.sha256, decision: d.decision, approvalRef: d.approvalRef, approvedAt: d.approvedAt, approvers: Object.fromEntries(FOCUS_SCOPE_APPROVER_ROLES.map((role) => [role, d.approvers[role]])) };
+  const who = FOCUS_SCOPE_APPROVER_ROLES.map((role) => `${role} ${d.approvers[role]}`).join(", ");
+  return result(STATUS.NOT_APPLICABLE, { focusScope: { inclusive: false, decision }, reasons: [reason("scope-decision", `${key} is out of this release's scope by decision ${d.approvalRef} (approved ${d.approvedAt} by ${who}; ${d.path} sha256 ${d.sha256})`)] });
+}
+
 function evalProtectedObservation(ctx, cond) {
+  const outOfScope = scopeDecisionNotApplicable(ctx, cond);
+  if (outOfScope) return outOfScope;
   const rec = ctx.evidence.protectedObservations?.find((record) => record.doc?.kind === cond.observationKind);
   if (!rec) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no protected ${cond.observationKind} producer record`)] });
   if (!cond.producer) return result(STATUS.UNVERIFIABLE, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.producerGap ?? "protected observation producer unavailable")] });
@@ -1658,7 +1706,7 @@ export function evaluateCertificate(input) {
       runPackage: r.status === STATUS.SATISFIED ? null : cond.runPackage ?? null,
       ...extra,
     };
-    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "producerRuns", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven", "enrollmentAuthorityClass"]) {
+    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "producerRuns", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven", "enrollmentAuthorityClass", "focusScope"]) {
       if (r[k] !== undefined) entry[k] = r[k];
     }
     conditions.push(entry);

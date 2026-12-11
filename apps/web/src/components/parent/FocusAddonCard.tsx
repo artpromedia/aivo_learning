@@ -9,6 +9,11 @@
  * fully independent of the plan ("cancel Focus ≠ cancel plan" both ways),
  * origin-routed manage links, and the Pad-included state that never shows
  * a charge or a Restore button.
+ *
+ * With Focus off for the tenant the card offers nothing: no price, no
+ * purchase. A learner who already holds Focus gets a paused note and the way
+ * to the Focus Center (release and history stay there); anyone else sees no
+ * card at all.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -21,6 +26,7 @@ import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { deriveFocusDisplayState, canOfferWebPurchase } from "@/lib/focus/entitlement";
+import { useFocusRollout } from "@/components/parent/focus/FocusRolloutContext";
 import { cn } from "@/lib/cn";
 
 export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; tenantId: string }) {
@@ -28,10 +34,24 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
   const errorText = useErrorText();
   const te = useTranslations("parent.focus.entitlement");
   const tc = useTranslations("common");
+  const tf = useTranslations("parent.focus");
   const ent = useResult(() => api.getFocusEntitlement(learnerId), [learnerId]);
   const [consent, setConsent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const rollout = useFocusRollout();
+
+  if (!rollout.focusSessions) {
+    if (ent.status !== "success" || !ent.data?.resolution.granted) return null;
+    return (
+      <Card padding="lg">
+        <Eyebrow />
+        <div className="mt-1 font-heading text-base font-bold text-ink">{t("title")}</div>
+        <p className="mt-2 text-sm text-muted">{tf("paused.addonNote")}</p>
+        <FocusCenterLink label={t("openCenter")} learnerId={learnerId} />
+      </Card>
+    );
+  }
 
   if (ent.status === "loading") return <Loading label={tc("states.loading")} />;
   // Billing pages stay useful without the Focus read — degrade to a link,
@@ -49,7 +69,8 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
   const wire = ent.data;
   const state = deriveFocusDisplayState(wire, { purchaseSurface: true });
   const granted = wire.resolution.granted;
-  const canPurchase = canOfferWebPurchase(wire);
+  // Same purchase rule as the Focus Center's entitlement card.
+  const canPurchase = canOfferWebPurchase(wire) && rollout.focusSessionV2Protocol && rollout.checkoutConfigured;
   const originLabel = wire.manage.origin ? te(`origin.${wire.manage.origin}`) : null;
   const padIncluded = state === "included_on_aivo_pad";
 

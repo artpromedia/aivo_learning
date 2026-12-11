@@ -86,6 +86,11 @@
       "title": "Physical Focus evidence independently imported with SHA and manifest binding",
       "kind": "protected-observation",
       "observationKind": "focus-certification",
+      "scopeDecision": {
+        "ledgerBlock": "focus",
+        "record": "docs/release/focus-scope-decision.json",
+        "$comment": "NOT_APPLICABLE only when the launch ledger's focus block is inclusive:false and carries a complete committed decision (product, legal and accessibility approvers, approvalRef, approvedAt). No decision, or an incomplete one, keeps this observation required. docs/focus/rollout.md §6."
+      },
       "waivable": false,
       "requiresRealEnvironment": true,
       "evidenceSource": "Protected Focus physical verifier invocation with BOTH --sha and --manifest-sha256; physical human evidence must exist before this importer can pass.",

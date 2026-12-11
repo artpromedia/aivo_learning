@@ -3,7 +3,8 @@
  * classification of the acceptance exchange. No browser and no manifest, so
  * the unit test beside it runs without Playwright.
  */
-import type { ExchangeCapture } from "./clerk-journey.ts";
+import type { ClerkStateResult, ExchangeCapture } from "./clerk-journey.ts";
+import { AcceptInviteRefusalError } from "./accept-invite-diagnosis.ts";
 
 export const COLLABORATION_INVITE_ALIAS = "invite.collaboration_existing_account";
 
@@ -27,6 +28,60 @@ export class CollaborationRecipientRefusal extends Error {
     super(`${code}: ${detail}`);
     this.name = "CollaborationRecipientRefusal";
     this.code = code;
+  }
+}
+
+/** Map a 409 identity_review from POST /api/auth/clerk/accept-invite to the named recipient refusal. */
+export function mapAcceptInviteError(error: unknown): unknown {
+  if (error instanceof AcceptInviteRefusalError && error.kind === "identity_review") {
+    return new CollaborationRecipientRefusal(
+      "collab-recipient-not-linked",
+      `POST /api/auth/clerk/accept-invite answered ${error.status} ${error.errorCode ?? "identity_review"} instead of accepting for the existing account`,
+    );
+  }
+  return error;
+}
+
+/**
+ * Verify through clerk-state that the seeded identity link points at the
+ * converged recipient account with role CAREGIVER (never a shadow account).
+ */
+export function assertLinkedCollaborationRecipient(
+  recipient: CollaborationRecipient,
+  state: ClerkStateResult,
+): void {
+  if (!recipient.userId) {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-not-linked",
+      "the manifest carries no converged recipient account id to verify the identity link against",
+    );
+  }
+  const activeLinks = (state.links ?? []).filter((link) => link.status === "active");
+  if (activeLinks.length === 0) {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-not-linked",
+      "clerk-state shows no active identity link for the signed-in Clerk subject after linking",
+    );
+  }
+  if (!activeLinks.every((link) => link.userId === recipient.userId)) {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-linked-to-another-account",
+      "clerk-state shows an active identity link pointing to a different account than the converged recipient",
+    );
+  }
+  const activeHolders = (state.usersByEmail ?? []).filter((user) => !user.deactivated);
+  const matched = activeHolders.find((user) => user.userId === recipient.userId);
+  if (!matched || activeHolders.length !== 1) {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-linked-to-another-account",
+      `clerk-state shows ${activeHolders.length} active account(s) for the invited address instead of the single converged recipient`,
+    );
+  }
+  if (matched.role !== "CAREGIVER") {
+    throw new CollaborationRecipientRefusal(
+      "collab-recipient-linked-to-another-account",
+      `clerk-state shows role ${matched.role} for the linked recipient instead of CAREGIVER`,
+    );
   }
 }
 

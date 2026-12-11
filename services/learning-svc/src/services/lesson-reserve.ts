@@ -932,6 +932,23 @@ export async function hasReadyShellReserve(db: any, ctx: ShellReserveContext): P
   return rows.some((item) => validateShellReserveItem(item, ctx.cell) !== null);
 }
 
+export interface ShellReserveDepth {
+  /** Ready rows a shell claim for this exact cell would accept now. */
+  claimable: number;
+  /** Every unexpired ready lesson-shell row for the learner and tutor, any objective. */
+  readyTotal: number;
+}
+
+/** Read-only: count what `claimShellReserve` would accept for this cell, beside the whole store's depth. */
+export async function countClaimableShellReserve(db: any, ctx: ShellReserveContext): Promise<ShellReserveDepth> {
+  const m = shellReserveMatch(ctx);
+  return withReserveTenantContext(db, m.tenantId, async (tx) => {
+    const rows = await readyRows(tx, m);
+    const store = await readyStoreRows(tx, m);
+    return { claimable: rows.filter((item) => validateShellReserveItem(item, ctx.cell) !== null).length, readyTotal: store.length };
+  });
+}
+
 export interface ClaimedShellReserve {
   item: ReserveItem;
   template: LessonTemplate;

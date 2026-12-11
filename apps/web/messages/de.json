@@ -9470,6 +9470,11 @@
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",
         "entitlement": "Der Plan von {learner} umfasst Focus für den Browser nicht.",
         "policy": "Deine Focus-Einstellungen schützen diese Art von Lektion nicht."
+      },
+      "paused": {
+        "title": "Focus ist pausiert",
+        "body": "Für deine Familie können gerade keine neuen Focus-Sitzungen starten. Eine noch laufende Sitzung wird hier angezeigt, und du kannst sie jederzeit freigeben.",
+        "addonNote": "Focus ist pausiert: Neue Sitzungen können gerade nicht starten. Öffne das Focus Center, um eine laufende Sitzung freizugeben oder frühere Sitzungen anzusehen."
       }
     },
     "classwork": {

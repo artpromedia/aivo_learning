@@ -98,5 +98,9 @@
   "pinChecking": "Ihre Angaben werden geprüft…",
   "pinShow": "Anzeigen",
   "pinHide": "Ausblenden",
-  "pinDenied": "Sie haben keinen Zugriff"
+  "pinDenied": "Sie haben keinen Zugriff",
+  "inviteChangedTitle": "Diese Einladung hat sich geändert",
+  "inviteChangedBody": "In diesem Browser wurde eine andere Einladung geöffnet oder diese Einladungssitzung ist nicht mehr aktiv. Öffnen Sie den Link aus Ihrer Einladungs-E-Mail erneut, um fortzufahren.",
+  "inviteChangedAction": "Einladung neu laden",
+  "inviteRefused": "Diese Einladung konnte gerade nicht angenommen werden. Bitten Sie die Person, die Sie eingeladen hat, die Einladung zu prüfen oder eine neue zu senden."
 }

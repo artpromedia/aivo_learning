@@ -20,6 +20,13 @@ export interface NavContext {
    * and `/parent/learners/[learnerId]/iep` prefix-match the current path.
    */
   activeDestinationId?: string | null;
+  /** Shell-level filter over the registry (tenant rollout); absent = every destination. */
+  visible?: (destination: NavDestination) => boolean;
+}
+
+/** The registry destinations this shell actually shows. */
+export function visibleDestinations(destinations: readonly NavDestination[], ctx: NavContext): NavDestination[] {
+  return ctx.visible ? destinations.filter(ctx.visible) : [...destinations];
 }
 
 export function isActive(destination: NavDestination, pathname: string, activeDestinationId?: string | null): boolean {

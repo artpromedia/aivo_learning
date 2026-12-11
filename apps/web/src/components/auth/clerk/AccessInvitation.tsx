@@ -11,6 +11,7 @@ import type { AuthCapabilities } from "@/lib/auth/capabilities";
 import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AccessEntry } from "./AccessEntry";
+import { IdentityReview } from "./IdentityReview";
 import { PrivilegedVerification } from "./PrivilegedVerification";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { Banner } from "./Banner";
@@ -72,6 +73,8 @@ function InvitationReview({
   const [acceptError, setAcceptError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [mfaRequired, setMfaRequired] = React.useState(false);
+  const [identityReview, setIdentityReview] = React.useState(false);
+  const [invitationChanged, setInvitationChanged] = React.useState(false);
   const [accepted, setAccepted] = React.useState(false);
   const [resourcePath, setResourcePath] = React.useState<string | null>(null);
   const [retry, setRetry] = React.useState(0);
@@ -198,10 +201,21 @@ function InvitationReview({
         return;
       }
       if (r.status === 410) setError("expired");
-      else if (r.status === 403 && body?.error === "identity_mismatch") setMismatch(true);
-      else setAcceptError(t("invite.error"));
+      else if (r.status === 403 && (body?.error === "identity_mismatch" || body?.error === "invite_email_mismatch")) {
+        setMismatch(true);
+      } else if (r.status === 409 && body?.error === "identity_review") {
+        setIdentityReview(true);
+      } else if (r.status === 409 && body?.error === "invitation_changed") {
+        setInvitationChanged(true);
+      } else if (r.status === 429) {
+        setAcceptError(t("code.rate"));
+      } else if (r.status >= 500) {
+        setAcceptError(t("invite.error"));
+      } else {
+        setAcceptError(t("access.inviteRefused"));
+      }
     } catch {
-      setAcceptError(t("access.service"));
+      setAcceptError(t("invite.error"));
     } finally {
       setBusy(false);
     }
@@ -219,6 +233,8 @@ function InvitationReview({
         <AuthCard>
           {accepted ? (
             <ExchangeRunner invitationDestination={resourcePath} />
+          ) : identityReview ? (
+            <IdentityReview variant="adopt" />
           ) : mfaRequired ? (
             <PrivilegedVerification
               onVerified={() => {
@@ -226,6 +242,24 @@ function InvitationReview({
                 void accept();
               }}
             />
+          ) : invitationChanged ? (
+            <div data-testid="invite-changed" className="space-y-4">
+              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+                <MailWarning aria-hidden className="size-7" />
+              </div>
+              <FocusHeading className="aivo-access-heading text-center">{t("access.inviteChangedTitle")}</FocusHeading>
+              <Banner tone="warn">{t("access.inviteChangedBody")}</Banner>
+              <Button
+                fullWidth
+                className="aivo-access-primary py-3"
+                onClick={() => {
+                  setInvitationChanged(false);
+                  setRetry((n) => n + 1);
+                }}
+              >
+                {t("access.inviteChangedAction")}
+              </Button>
+            </div>
           ) : error === "expired" || error === "unknown" ? (
             <InviteUnavailable reason={error} token={null} embedded />
           ) : error || (waiting && delayed) ? (

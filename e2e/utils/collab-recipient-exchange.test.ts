@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CollaborationRecipientRefusal, assertRecipientExchange } from "./collab-recipient-exchange.ts";
+import { AcceptInviteRefusalError, classifyAcceptInvite } from "./accept-invite-diagnosis.ts";
+import {
+  CollaborationRecipientRefusal,
+  assertLinkedCollaborationRecipient,
+  assertRecipientExchange,
+  mapAcceptInviteError,
+} from "./collab-recipient-exchange.ts";
 
 const recipient = { email: "parent+e2e-collab+clerk_test@example.org", userId: "user-existing", clerkTestAddress: true };
 const user = (id: string) => ({ id, email: null, name: null, role: "CAREGIVER", tenantId: "tenant" });
@@ -44,5 +50,55 @@ describe("collaboration recipient exchange", () => {
       const message = (error as Error).message;
       assert.ok(!message.includes(recipient.email) && !message.includes("user-shadow") && !message.includes("user-existing"));
     }
+  });
+  it("maps accept-invite 409 identity_review to collab-recipient-not-linked and leaves other accept-invite refusals intact", () => {
+    const review = classifyAcceptInvite(409, { error: "identity_review" });
+    if (review.kind === "accepted") assert.fail("expected non-accepted classification");
+    const mapped = mapAcceptInviteError(new AcceptInviteRefusalError(review));
+    assert.ok(mapped instanceof CollaborationRecipientRefusal);
+    assert.equal(mapped.code, "collab-recipient-not-linked");
+
+    const changed = classifyAcceptInvite(409, { error: "invitation_changed" });
+    if (changed.kind === "accepted") assert.fail("expected non-accepted classification");
+    const rawChanged = new AcceptInviteRefusalError(changed);
+    assert.equal(mapAcceptInviteError(rawChanged), rawChanged);
+  });
+  it("verifies clerk-state link points at recipient.userId with role CAREGIVER", () => {
+    assert.equal(
+      refusal(() =>
+        assertLinkedCollaborationRecipient(recipient, {
+          links: [{ userId: "user-existing", status: "active", migrationSource: "migration" }],
+          usersByEmail: [{ userId: "user-existing", role: "CAREGIVER", tenantId: "tenant", deactivated: false }],
+        }),
+      ),
+      "accepted",
+    );
+    assert.equal(
+      refusal(() =>
+        assertLinkedCollaborationRecipient(recipient, {
+          links: [],
+          usersByEmail: [{ userId: "user-existing", role: "CAREGIVER", tenantId: "tenant", deactivated: false }],
+        }),
+      ),
+      "collab-recipient-not-linked",
+    );
+    assert.equal(
+      refusal(() =>
+        assertLinkedCollaborationRecipient(recipient, {
+          links: [{ userId: "user-shadow", status: "active", migrationSource: "migration" }],
+          usersByEmail: [{ userId: "user-existing", role: "CAREGIVER", tenantId: "tenant", deactivated: false }],
+        }),
+      ),
+      "collab-recipient-linked-to-another-account",
+    );
+    assert.equal(
+      refusal(() =>
+        assertLinkedCollaborationRecipient(recipient, {
+          links: [{ userId: "user-existing", status: "active", migrationSource: "migration" }],
+          usersByEmail: [{ userId: "user-existing", role: "PARENT", tenantId: "tenant", deactivated: false }],
+        }),
+      ),
+      "collab-recipient-linked-to-another-account",
+    );
   });
 });

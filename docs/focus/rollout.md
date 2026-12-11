@@ -46,7 +46,8 @@ physical, Apple and exact-candidate proof is absent. A proposed narrower
 release must be approved as a new product scope by product/legal/accessibility,
 evaluated by P11, then enforced by P01's controlled rollout. Do not merely
 change `inclusive=false`, relabel browser guard as OS lockdown, or treat this
-paragraph as approval. Accessibility requirements for any still-offered
+paragraph as approval. The only path to `inclusive=false` is the committed,
+approval-backed decision record in §6. Accessibility requirements for any still-offered
 learner/device/profile are NOT removed by excluding a Focus protection tier.
 
 The existing mobile-store-contract `initial` profile is the concrete
@@ -64,6 +65,11 @@ For a browser/guard-only pilot proposal, keep all new-device-tier flags off:
 only through the existing resolver; no global activation. Read back both
 mounted configmaps and tenant overrides/kills, plus client/native verdicts.
 Do not claim the default values prove the effective deployed configuration.
+The read-back is `node scripts/ops/focus-production-readback.mjs --context
+<kube-context> --database-url-env <ENV_NAME>`: it only `get`s the web and
+billing deployments/configmaps (never secrets) and reads `focusSessions`
+tenant overrides inside a read-only transaction, printing flag values and
+tenant ids only.
 Billing/catalog/native-store and enrollment owners must prevent purchase or
 entitlement of excluded tiers BEFORE provider or persistence side effects;
 P06/P07/P10 must supply exact approved SKU-to-scope mapping and negative-path
@@ -271,3 +277,42 @@ row binds to the checker's live exit status. Details:
 
 After any incident flip: re-run `pnpm readiness:ops-report` so the report
 reflects the held state, and file the rollback evidence per §2.4.
+
+## 6. Focus scope decision (an out-of-scope release)
+
+A release leaves Focus out only when product, legal and accessibility owners
+have approved that scope and someone commits their decision to the frozen
+candidate as `docs/release/focus-scope-decision.json`. The repository never
+writes this file and no tool creates it; with no file, nothing changes —
+the release is Focus-inclusive and needs the full physical certification.
+
+```json
+{
+  "schema": "aivo.focus-scope-decision/v1",
+  "decision": "focus-out-of-scope",
+  "approvers": { "product": "<name>", "legal": "<name>", "accessibility": "<name>" },
+  "approvalRef": "<link to the recorded approval>",
+  "approvedAt": "YYYY-MM-DD"
+}
+```
+
+- **Ledger producer** (`scripts/release/produce-launch-ledger-block.mjs
+  --block focus`) reads the record from the candidate commit itself (an
+  uncommitted file is ignored). A complete record writes the `focus` block
+  with `inclusive: false` and a `scopeDecision` naming the path, sha256,
+  approvers, `approvalRef` and `approvedAt`. An incomplete record (any
+  approver, the reference or the date missing, a future date, another schema
+  or decision), invalid JSON, or a record supplied alongside
+  `AIVO_FOCUS_EVIDENCE_JSON` fails the run and writes nothing.
+- **Production certificate**: `focus.candidate-certification` is
+  NOT_APPLICABLE only when the ledger's `focus` block is bound to the
+  candidate, says `inclusive: false` and carries a complete decision. The
+  condition then records `focusScope` and a `scope-decision` reason naming the
+  decision. The outcome can be at most PARTIAL_SCOPED, never FULL_GO. Without
+  a complete decision the observation stays required, exactly as before.
+- Leaving Focus out of the certificate does not remove any accessibility
+  requirement for the learners, devices or profiles still offered, and it
+  does not change any flag. Keep `AIVO_FEATURE_FOCUS_SESSIONS` off and read
+  it back (§ Kill-switch semantics).
+- To bring Focus back, delete the record in a new candidate; the next ledger
+  run needs full Focus evidence again.

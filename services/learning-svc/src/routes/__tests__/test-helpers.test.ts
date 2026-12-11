@@ -59,7 +59,10 @@ function setEnv(env: Env) {
  * these routes: the global auth hook (whose /api/__test__/ skip is part of
  * the contract under test) + the test-helper routes.
  */
-async function makeApp(env: Env, { withAuthHook = true, withEntryCheckRoutes = false } = {}) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PrepareStub = (request: any, reply: any) => unknown;
+
+async function makeApp(env: Env, { withAuthHook = true, withEntryCheckRoutes = false, prepareStub = undefined as PrepareStub | undefined } = {}) {
   setEnv({ NODE_ENV: "test", ...env });
   const { default: Fastify } = await import("fastify");
   const { registerAuthHook } = await import("../../lib/tenant.js");
@@ -77,6 +80,8 @@ async function makeApp(env: Env, { withAuthHook = true, withEntryCheckRoutes = f
   const app = Fastify({ loggerInstance: logger as any });
   if (withAuthHook) registerAuthHook(app);
   registerTestHelperRoutes(app, db);
+  // Stands in for lesson-shell prepare's reserve depth probe (the real route needs the full planner).
+  if (prepareStub) app.post("/api/learning/lesson-shell/prepare", prepareStub);
   if (withEntryCheckRoutes) {
     const { registerEntryCheckRoutes } = await import("../entry-check.js");
     registerEntryCheckRoutes(app, db);
@@ -399,13 +404,66 @@ test("baseline-profile: creates the canonical learner_profiles row, converges on
   }
 });
 
-test("lesson-reserve-depth: counts only ready lesson-shell rows of that learner and tutor, writes nothing, guards auth/ids", { skip: SKIP }, async () => {
-  const { app, db } = await makeApp(ENABLED);
+/** Two lesson-shell cells of one learner: the one the next lesson start plans, and the next objective. */
+async function reserveCells(tenantId: string, learnerId: string) {
+  const { getTemplatesForTutor } = await import("@aivo/lesson-shell");
+  const templates = getTemplatesForTutor("nova");
+  const current = templates[0]!;
+  const next = templates.find((t) => t.skillCode !== current.skillCode)!;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const cellOf = (t: any) => ({
+    tutorSlug: "nova",
+    subject: "Mathematics",
+    skillCode: t.skillCode,
+    topic: t.lesson.title,
+    gradeTarget: "7",
+    deliveryLevel: "4",
+    functioningLevel: "GUIDED",
+    difficultyBand: t.difficultyBand,
+    locale: "en",
+    accessPlanClass: "reduced_choices",
+    readingDemand: "4",
+    brainContext: { tenant_id: tenantId, learner_id: learnerId },
+  });
+  const ctxOf = (t: unknown, template: unknown) => ({ tenantId, learnerId, tutorSlug: "nova", profileRevision: "rev:prof-1", cell: cellOf(t), template });
+  return { current: ctxOf(current, current), next: ctxOf(next, next) };
+}
+
+/** A ready reserve row carrying exactly the coordinates `shellReserveMatch` gives the cell. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function reserveRowFor(ctx: any, over: Record<string, unknown> = {}) {
+  const { shellReserveMatch } = await import("../../services/lesson-reserve.js");
+  const m = shellReserveMatch(ctx);
+  const rand = () => Math.random().toString(16).slice(2);
+  return {
+    tenantId: m.tenantId, learnerId: m.learnerId, tutorSlug: m.tutorSlug, subject: "Mathematics", format: "lesson_shell",
+    skillCode: m.objectiveId, objectiveId: m.objectiveId, gradeTarget: m.gradeTarget, rubricVersion: m.rubricVersion,
+    profileRevision: m.profileRevision, learnerContextDigest: m.learnerContextDigest ?? null, planDay: new Date().toISOString().slice(0, 10),
+    generationId: `g-${rand()}`, contentHash: `h-${rand()}`, promptVersion: m.promptVersion, modelPolicyVersion: m.modelPolicyVersion,
+    safetyPolicyVersion: m.safetyPolicyVersion, groundingKey: m.groundingKey, qualityGateResult: { servingMode: "authored_only" },
+    script: ctx.template, expiresAt: new Date(Date.now() + 86_400_000), ...over,
+  };
+}
+
+test("lesson-reserve-depth: claimable counts only rows the current cell's claim accepts, readyTotal every ready row; writes nothing, guards auth/ids", { skip: SKIP }, async () => {
   const { lessonReserveItems, withTenantContext } = await import("@aivo/db");
+  const { countClaimableShellReserve } = await import("../../services/lesson-reserve.js");
   const { eq } = await import("drizzle-orm");
+  const probes: Array<{ headers: Record<string, unknown>; body: Record<string, unknown> }> = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let current: any = null;
+  const { app, db } = await makeApp(ENABLED, {
+    prepareStub: async (request, reply) => {
+      probes.push({ headers: request.headers, body: request.body });
+      const counted = await countClaimableShellReserve(db, current);
+      return reply.send({ status: "reserve_depth", objectiveId: current.cell.skillCode, ...counted });
+    },
+  });
   const url = "/api/__test__/lesson-reserve-depth";
   try {
     const { tenantId, learnerId } = await seedLearner(db);
+    const cells = await reserveCells(tenantId, learnerId);
+    current = cells.current;
     for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
       const res = await app.inject({ method: "POST", url, headers, payload: { learnerId, tutorSlug: "nova" } });
       assert.equal(res.statusCode, 404);
@@ -413,35 +471,44 @@ test("lesson-reserve-depth: counts only ready lesson-shell rows of that learner 
     const depth = async (tutorSlug = "nova") => {
       const res = await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug } });
       assert.equal(res.statusCode, 200);
-      return (res.json() as { readyLessons: number }).readyLessons;
+      return res.json() as { claimable: number; readyTotal: number; readyLessons: number; objectiveId: string | null; probe: string };
     };
-    assert.equal(await depth(), 0, "an empty reserve reads 0");
-
-    const row = (over: Record<string, unknown>) => ({
-      tenantId, learnerId, tutorSlug: "nova", subject: "math", skillCode: "4.NF.C.7", objectiveId: "4.NF.C.7", gradeTarget: "4",
-      rubricVersion: "r1", profileRevision: "p1", planDay: "2026-12-10", generationId: `g-${Math.random().toString(16).slice(2)}`,
-      contentHash: `h-${Math.random().toString(16).slice(2)}`, promptVersion: "lesson-shell/x", modelPolicyVersion: "m1",
-      safetyPolicyVersion: "s1", groundingKey: `k-${Math.random().toString(16).slice(2)}`, script: {},
-      expiresAt: new Date(Date.now() + 86_400_000), ...over,
-    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await withTenantContext(db as any, tenantId, (tx: any) =>
-      tx.insert(lessonReserveItems).values([
-        row({}),
-        row({}),
-        row({ state: "claimed" }),
-        row({ state: "invalidated" }),
-        row({ tutorSlug: "sage" }),
-        row({ format: "lesson_studio_v1" }),
-      ]),
-    );
-    assert.equal(await depth(), 2, "claimed, invalidated, another tutor's and studio rows are not counted");
-    assert.equal(await depth("sage"), 1);
+    const insert = (rows: unknown[]) => withTenantContext(db as any, tenantId, (tx: any) => tx.insert(lessonReserveItems).values(rows));
+
+    assert.deepEqual(await depth(), { claimable: 0, readyTotal: 0, readyLessons: 0, objectiveId: current.cell.skillCode, probe: "reserve_depth" });
+    const probe = probes.at(-1)!;
+    assert.equal(probe.headers["x-internal-service"], "learning-svc:lesson-reserve-filler");
+    assert.equal(probe.headers["x-tenant-id"], tenantId);
+    assert.deepEqual(probe.body, { learnerId, tutorSlug: "nova", mode: "lesson", reserveFill: true, reserveShare: "depth" });
+
+    // The 2026-12-11 shape: the next objective is stocked, the current one is not.
+    await insert([await reserveRowFor(cells.next), await reserveRowFor(cells.next)]);
+    let read = await depth();
+    assert.deepEqual([read.claimable, read.readyTotal, read.readyLessons], [0, 2, 0], "two next-objective rows are not servable");
+
+    await insert([await reserveRowFor(cells.current, { promptVersion: "lesson-shell/stale" })]);
+    read = await depth();
+    assert.deepEqual([read.claimable, read.readyTotal], [0, 3], "a stale prompt version is not claimable");
+
+    await insert([
+      await reserveRowFor(cells.current),
+      await reserveRowFor(cells.current),
+      await reserveRowFor(cells.current, { state: "claimed" }),
+      await reserveRowFor(cells.current, { state: "invalidated" }),
+      await reserveRowFor(cells.current, { tutorSlug: "sage" }),
+      await reserveRowFor(cells.current, { format: "lesson_studio_v1" }),
+    ]);
+    read = await depth();
+    assert.deepEqual([read.claimable, read.readyTotal, read.readyLessons], [2, 5, 2], "two current-objective rows are servable");
+    assert.equal((await depth("sage")).readyTotal, 1);
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const after = (await withTenantContext(db as any, tenantId, (tx: any) =>
       tx.select().from(lessonReserveItems).where(eq(lessonReserveItems.learnerId, learnerId)),
-    )) as unknown[];
-    assert.equal(after.length, 6, "the read writes nothing");
+    )) as Array<{ state: string }>;
+    assert.equal(after.length, 9, "the read writes nothing");
+    assert.equal(after.filter((r) => r.state === "ready").length, 7, "and invalidates nothing");
 
     assert.equal((await app.inject({ method: "POST", url, headers: AUTH, payload: { tutorSlug: "nova" } })).statusCode, 400);
     assert.equal((await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug: "No Va" } })).statusCode, 400);
@@ -449,6 +516,33 @@ test("lesson-reserve-depth: counts only ready lesson-shell rows of that learner 
     assert.equal(unknown.statusCode, 422);
   } finally {
     await closeAll(app, db);
+  }
+});
+
+test("lesson-reserve-depth: a prepare that cannot answer the depth probe reads 0 claimable, never the store's depth", { skip: SKIP }, async () => {
+  const { lessonReserveItems, withTenantContext } = await import("@aivo/db");
+  const url = "/api/__test__/lesson-reserve-depth";
+  for (const prepareStub of [
+    // Today's prepare: the depth share is not a fill share it accepts.
+    (async (_request, reply) => reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" })) as PrepareStub,
+    undefined,
+  ]) {
+    const { app, db } = await makeApp(ENABLED, { prepareStub });
+    try {
+      const { tenantId, learnerId } = await seedLearner(db);
+      const cells = await reserveCells(tenantId, learnerId);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await withTenantContext(db as any, tenantId, async (tx: any) =>
+        tx.insert(lessonReserveItems).values([await reserveRowFor(cells.current), await reserveRowFor(cells.current)]),
+      );
+      const res = await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug: "nova" } });
+      assert.equal(res.statusCode, 200);
+      const read = res.json() as { claimable: number; readyTotal: number; readyLessons: number; probe: string };
+      assert.deepEqual([read.claimable, read.readyTotal, read.readyLessons], [0, 2, 0]);
+      assert.equal(read.probe, prepareStub ? "invalid_reserve_fill_request" : "http_404");
+    } finally {
+      await closeAll(app, db);
+    }
   }
 });
 

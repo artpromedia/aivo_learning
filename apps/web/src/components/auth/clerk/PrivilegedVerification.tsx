@@ -262,7 +262,7 @@ export function PrivilegedVerification({
           ? t("mfa.reverificationRequired")
           : t("access.service");
   return (
-    <form onSubmit={submit} aria-busy={busy} className="space-y-4">
+    <form onSubmit={submit} aria-busy={busy} data-testid="auth-step-up" data-step={step} className="space-y-4">
       <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
         <ShieldCheck className="size-7" aria-hidden />
       </div>

@@ -91,6 +91,7 @@ import {
   curriculumUnassignedArchiveOutcome,
   type Verb,
   type ControllerApi,
+  type LessonReserveDepth,
   type Session,
   type InviteRecord,
   type GrantRecord,
@@ -544,7 +545,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "iep-case-manager": "sequential-idempotent", // converges one open plan + active case manager ({idempotent})
   "therapy-session": "sequential-idempotent", // reuses today's session row ({reused})
   "brain-state": "sequential-idempotent", // converge ({reused})
-  "lesson-reserve-depth": "idempotent", // read only: counts ready reserve rows
+  "lesson-reserve-depth": "idempotent", // read only: counts claimable and ready reserve rows
   "baseline-profile": "sequential-idempotent", // converge ({reused})
   "learner-readiness": "sequential-idempotent", // records readiness evidence when missing
   "pro-entitlement": "sequential-idempotent", // converges the plan (unique active assignment)
@@ -825,25 +826,34 @@ export function buildFixturesApi(
       return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
     },
     async lessonReserveDepth(input) {
-      const read = async () => {
-        const j = await testRoute<{ readyLessons?: number }>(
+      const read = async (): Promise<LessonReserveDepth> => {
+        const j = await testRoute<{ claimable?: unknown; readyTotal?: unknown; objectiveId?: unknown; probe?: unknown }>(
           "learning-svc",
           "lesson-reserve-depth",
           { learnerId: input.learnerId, tutorSlug: input.tutorSlug },
           [200],
           3,
         );
-        if (typeof j.readyLessons !== "number") throw new Error("learning-svc /api/__test__/lesson-reserve-depth answered without readyLessons");
-        return j.readyLessons;
+        // A route that predates the claim's own match answers only readyLessons, which counted
+        // every ready row; that count is not what a lesson start can claim, so it is not read.
+        if (typeof j.claimable !== "number" || typeof j.readyTotal !== "number") {
+          throw new Error("learning-svc /api/__test__/lesson-reserve-depth answered without claimable/readyTotal (deploy the claimable count)");
+        }
+        return {
+          claimable: j.claimable,
+          readyTotal: j.readyTotal,
+          objectiveId: typeof j.objectiveId === "string" ? j.objectiveId : null,
+          probe: typeof j.probe === "string" ? j.probe : null,
+        };
       };
-      let readyLessons = await read();
-      if (input.atLeast === undefined) return { readyLessons };
+      let depth = await read();
+      if (input.atLeast === undefined) return depth;
       const deadline = transport.now() + (input.waitSeconds ?? 0) * 1000;
-      while (readyLessons < input.atLeast && transport.now() < deadline) {
+      while (depth.claimable < input.atLeast && transport.now() < deadline) {
         await sleep(15_000);
-        readyLessons = await read();
+        depth = await read();
       }
-      return { readyLessons };
+      return depth;
     },
     async brainStateLocal(input) {
       // The web app's OWN brain_states (its lesson-shell prepare reads the

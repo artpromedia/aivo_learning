@@ -83,6 +83,22 @@ export function hrefFor(destination: NavDestination, activeLearnerId?: string | 
   return destination.route.replace(/\[[^\]]+\]/g, activeLearnerId);
 }
 
+/** Tenant rollout facts that decide whether a registry destination exists on the web. */
+export interface WebNavRollout {
+  focusSessions: boolean;
+}
+
+const FOCUS_CENTER_ROUTE = "/parent/focus";
+
+/**
+ * With Focus off for the tenant the Focus Center leaves the navigation. The
+ * route itself stays reachable: notifications and Stripe returns land there,
+ * and it still lists a running session's release control and history.
+ */
+export function webDestinationVisible(destination: NavDestination, rollout: WebNavRollout): boolean {
+  return rollout.focusSessions || destination.route !== FOCUS_CENTER_ROUTE;
+}
+
 const PRODUCT_ROLES: NavRole[] = ["parent", "caregiver", "teacher", "therapist"];
 
 export function primaryDestinationsForRole(role: NavRole): NavDestination[] {

@@ -1,10 +1,16 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createGitHubClient } from "../ci/candidate-evidence-github.mjs";
-import { launchLedgerBinding } from "./production-certificate-core.mjs";
+import {
+  FOCUS_SCOPE_APPROVER_ROLES,
+  FOCUS_SCOPE_DECISION_PATH,
+  focusScopeDecisionProblems,
+  launchLedgerBinding,
+} from "./production-certificate-core.mjs";
 import { candidateTreeSha } from "./production-certificate.mjs";
 import { importFocusCertification } from "./import-focus-certification.mjs";
 
@@ -254,7 +260,80 @@ async function accessibilityMatrix({
   return record.accessibilityMatrix;
 }
 
-function focus({ release, sha, reviewer, reviewedAt, root, env }) {
+/** The decision record as committed in the frozen candidate, or null when the candidate commits none. */
+function committedScopeDecision(root, sha) {
+  const listed = execFileSync(
+    "git",
+    ["-C", root, "ls-tree", "--name-only", sha, "--", FOCUS_SCOPE_DECISION_PATH],
+    { encoding: "utf8" },
+  ).trim();
+  if (listed !== FOCUS_SCOPE_DECISION_PATH) return null;
+  return execFileSync("git", [
+    "-C",
+    root,
+    "show",
+    `${sha}:${FOCUS_SCOPE_DECISION_PATH}`,
+  ]);
+}
+
+function focusOutOfScope({ sha, reviewer, reviewedAt, env, now, bytes }) {
+  if (
+    typeof env.AIVO_FOCUS_EVIDENCE_JSON === "string" &&
+    env.AIVO_FOCUS_EVIDENCE_JSON.trim()
+  )
+    fail(
+      `${FOCUS_SCOPE_DECISION_PATH} takes Focus out of scope, but Focus evidence was also supplied; remove one`,
+    );
+  const decision = parseJson(bytes.toString("utf8"), FOCUS_SCOPE_DECISION_PATH);
+  const problems = focusScopeDecisionProblems(decision, {
+    now: now().getTime(),
+  });
+  if (problems.length)
+    fail(
+      `${FOCUS_SCOPE_DECISION_PATH} is incomplete: ${problems.join("; ")}`,
+    );
+  const scopeDecision = {
+    path: FOCUS_SCOPE_DECISION_PATH,
+    sha256: digest(bytes),
+    schema: decision.schema,
+    decision: decision.decision,
+    approvers: Object.fromEntries(
+      FOCUS_SCOPE_APPROVER_ROLES.map((role) => [
+        role,
+        decision.approvers[role].trim(),
+      ]),
+    ),
+    approvalRef: decision.approvalRef.trim(),
+    approvedAt: decision.approvedAt,
+  };
+  return {
+    block: {
+      gitSha: sha,
+      inclusive: false,
+      evidenceRef: JSON.stringify({
+        scopeDecisionPath: scopeDecision.path,
+        scopeDecisionSha256: scopeDecision.sha256,
+        approvalRef: scopeDecision.approvalRef,
+      }),
+      scopeDecision,
+      reviewer,
+      reviewedAt,
+    },
+    focusRequirements: null,
+  };
+}
+
+function focus({ release, sha, reviewer, reviewedAt, root, env, now }) {
+  const decisionBytes = committedScopeDecision(root, sha);
+  if (decisionBytes)
+    return focusOutOfScope({
+      sha,
+      reviewer,
+      reviewedAt,
+      env,
+      now,
+      bytes: decisionBytes,
+    });
   const evidence = resolve(root, "observations/focus-evidence.json");
   mkdirSync(dirname(evidence), { recursive: true });
   const evidenceBytes = Buffer.from(
@@ -528,7 +607,15 @@ export async function produceLaunchLedgerBlock({
       loadAccessibility,
     });
   else if (block === "focus") {
-    const result = focus({ release, sha, reviewer, reviewedAt, root, env });
+    const result = focus({
+      release,
+      sha,
+      reviewer,
+      reviewedAt,
+      root,
+      env,
+      now,
+    });
     value = result.block;
     focusRequirements = result.focusRequirements;
   } else value = analytics({ release, sha, reviewer, reviewedAt, env, now });

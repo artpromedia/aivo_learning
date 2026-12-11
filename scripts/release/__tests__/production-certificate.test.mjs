@@ -3098,3 +3098,75 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }).join("\n"), /evaluated under requirements/);
   });
 });
+
+describe("a committed Focus scope decision takes the Focus observation out of scope, and only a complete one", () => {
+  const DECISION = {
+    path: "docs/release/focus-scope-decision.json",
+    sha256: "9".repeat(64),
+    schema: "aivo.focus-scope-decision/v1",
+    decision: "focus-out-of-scope",
+    approvers: { product: "Product Owner", legal: "Legal Owner", accessibility: "Accessibility Owner" },
+    approvalRef: "fixture://approvals/focus-scope-2026-12",
+    approvedAt: "2026-01-01",
+  };
+  const withFocus = (focus, { dropObservation = false } = {}) => {
+    const i = input();
+    i.evidence.launchLedger = ledgerRecord(ledger({ focus }));
+    if (dropObservation) i.evidence.protectedObservations = i.evidence.protectedObservations.filter((r) => r.doc.kind !== "focus-certification");
+    return i;
+  };
+  const outOfScope = (scopeDecision = clone(DECISION)) => ({ gitSha: F.SHA, inclusive: false, evidenceRef: "fixture: committed scope decision", scopeDecision });
+
+  test("no decision record: the observation is evaluated exactly as before", () => {
+    assert.equal(statusAt(evaluateCertificate(input()), "focus.candidate-certification").status, STATUS.SATISFIED);
+    const cert = evaluateCertificate(withFocus({ gitSha: F.SHA, inclusive: false, evidenceRef: "fixture: no decision" }, { dropObservation: true }));
+    assert.equal(statusAt(cert, "focus.candidate-certification").status, STATUS.MISSING, dump(cert));
+    assert.equal(statusAt(cert, "focus.candidate-certification").focusScope, undefined);
+  });
+
+  test("a complete decision: NOT_APPLICABLE, the decision is named in the certificate, and the outcome is scoped, never FULL_GO", () => {
+    const cert = evaluateCertificate(withFocus(outOfScope(), { dropObservation: true }));
+    const c = statusAt(cert, "focus.candidate-certification");
+    assert.equal(c.status, STATUS.NOT_APPLICABLE, dump(cert));
+    assert.deepEqual(c.focusScope, { inclusive: false, decision: { path: DECISION.path, sha256: DECISION.sha256, decision: DECISION.decision, approvalRef: DECISION.approvalRef, approvedAt: DECISION.approvedAt, approvers: DECISION.approvers } });
+    assert.equal(c.reasons[0].code, "scope-decision");
+    assert.match(c.reasons[0].detail, /fixture:\/\/approvals\/focus-scope-2026-12.*product Product Owner, legal Legal Owner, accessibility Accessibility Owner/);
+    assert.equal(cert.outcome, OUTCOME.PARTIAL_SCOPED, dump(cert));
+    assert.equal(cert.summary.notApplicable, 1);
+    assert.deepEqual(certificateConsistencyProblems(cert), []);
+  });
+
+  for (const [name, change] of [
+    ["no legal approver", (f) => { delete f.scopeDecision.approvers.legal; }],
+    ["blank accessibility approver", (f) => { f.scopeDecision.approvers.accessibility = " "; }],
+    ["no product approver", (f) => { delete f.scopeDecision.approvers.product; }],
+    ["no approval reference", (f) => { delete f.scopeDecision.approvalRef; }],
+    ["no approval date", (f) => { delete f.scopeDecision.approvedAt; }],
+    ["approval dated in the future", (f) => { f.scopeDecision.approvedAt = "2999-01-01"; }],
+    ["another decision", (f) => { f.scopeDecision.decision = "focus-in-scope"; }],
+    ["another schema", (f) => { f.scopeDecision.schema = "aivo.focus-scope-decision/v0"; }],
+    ["another record path", (f) => { f.scopeDecision.path = "docs/release/other.json"; }],
+    ["no record digest", (f) => { delete f.scopeDecision.sha256; }],
+    ["Focus-inclusive block", (f) => { f.inclusive = true; }],
+    ["block for another candidate", (f) => { f.gitSha = "e".repeat(40); }],
+  ]) {
+    test(`an incomplete decision fails closed: ${name} keeps the observation required`, () => {
+      const focus = outOfScope();
+      change(focus);
+      const c = statusAt(evaluateCertificate(withFocus(focus, { dropObservation: true })), "focus.candidate-certification");
+      assert.notEqual(c.status, STATUS.NOT_APPLICABLE);
+      assert.equal(c.status, STATUS.MISSING);
+      assert.equal(c.focusScope, undefined);
+    });
+  }
+
+  test("the requirements bind scopeDecision only to the Focus observation and the committed record path", () => {
+    assert.deepEqual(REQ.conditions.find((c) => c.id === "focus.candidate-certification").scopeDecision?.ledgerBlock, "focus");
+    const r = clone(SYN_REQ);
+    r.conditions.find((c) => c.id === "focus.candidate-certification").scopeDecision.record = "docs/release/elsewhere.json";
+    r.conditions.find((c) => c.observationKind === "enrollment-runtime").scopeDecision = { ledgerBlock: "focus", record: "docs/release/focus-scope-decision.json" };
+    const problems = validateRequirements(r, depsFor(ROOT)).join("\n");
+    assert.match(problems, /focus\.candidate-certification: scopeDecision may only bind/);
+    assert.match(problems, /enrollment\.runtime-enforcement: scopeDecision may only bind/);
+  });
+});
