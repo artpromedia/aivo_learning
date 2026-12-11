@@ -115,6 +115,7 @@
     "agentic:release": "node scripts/check-agentic-release.mjs",
     "audit:focus-truth": "node scripts/ci/check-focus-truth.mjs",
     "focus:certification": "node scripts/focus/check-certification-evidence.mjs",
+    "focus:scope-decision:check": "node scripts/release/check-focus-scope-decision.mjs",
     "onboarding-discovery:certification": "node scripts/ci/check-onboarding-discovery-certification.mjs",
     "onboarding-discovery:certification:structure": "node scripts/ci/check-onboarding-discovery-certification.mjs --structure",
     "onboarding-discovery:certification:selftest": "node --test scripts/ci/__tests__/check-onboarding-discovery-certification.test.mjs scripts/ci/__tests__/render-onboarding-discovery-certification.test.mjs",
