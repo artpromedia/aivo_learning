@@ -5206,7 +5206,10 @@
       "flags": "Indicadores",
       "enabled": "Habilitado",
       "disabled": "Discapacitado",
-      "global": "Ámbito global"
+      "global": "Ámbito global",
+      "inventory": "Configuración de solo lectura del servicio de administración.",
+      "workforceRequired": "Abre la consola de personal con una asignación autorizada para consultar los indicadores de funciones.",
+      "rolloutGap": "El despliegue por etapas no está configurado. Requiere aprobación independiente y verificación en tiempo de ejecución."
     },
     "metadata": {
       "title": "Administración de la plataforma Aivo"

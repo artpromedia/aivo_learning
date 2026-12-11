@@ -5206,7 +5206,10 @@
       "flags": "Sinalizadores",
       "enabled": "Habilitado",
       "disabled": "Desativado",
-      "global": "Escopo global"
+      "global": "Escopo global",
+      "inventory": "Configuração somente para leitura do serviço de administração.",
+      "workforceRequired": "Abra o console da equipe com uma atribuição autorizada para consultar os sinalizadores de recursos.",
+      "rolloutGap": "A implantação em etapas não está configurada. Ela requer aprovação independente e verificação em tempo de execução."
     },
     "metadata": {
       "title": "Administração da plataforma Aivo"
