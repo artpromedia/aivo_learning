@@ -920,7 +920,12 @@ export interface RunGroundingGatesInput {
    * omitted the objective-alignment verdict is `not-run` (unverified) — an
    * id match is never promoted to semantic alignment.
    */
-  objectiveReference?: { boundObjective?: string | null; texts: readonly (string | null | undefined)[]; locale?: string | null } | null;
+  objectiveReference?: {
+    boundObjective?: string | null;
+    boundSkillId?: string | null;
+    texts: readonly (string | null | undefined)[];
+    locale?: string | null;
+  } | null;
   /**
    * C9: the generated-activity plan the lesson is checked against. When
    * omitted the activity-contract verdict is `not-run`; the generator always
@@ -974,6 +979,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runObjectiveAlignmentGate({
       lesson: input.lesson,
       boundObjective: input.objectiveReference?.boundObjective,
+      boundSkillId: input.objectiveReference?.boundSkillId,
       referenceTexts: input.objectiveReference?.texts ?? [],
       locale: input.objectiveReference?.locale ?? null,
       version: GROUNDING_GATES_VERSION,

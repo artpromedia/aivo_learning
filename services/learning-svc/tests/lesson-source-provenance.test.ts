@@ -293,7 +293,7 @@ let db: any;
 let closeDb: any;
 let dbmod: any;
 let aiServer: Server | null = null;
-let aiMode: "ok" | "fail" | "bridge_closed" = "ok";
+let aiMode: "ok" | "fail" | "bridge_closed" | "no_steps" = "ok";
 let aiCalls = 0;
 /** C9: the generate request bodies the double received. */
 const aiBodies: Array<Record<string, any>> = [];
@@ -325,7 +325,10 @@ async function boot() {
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
-          content: JSON.stringify(stubLessonForWireBody(aiBodies[aiBodies.length - 1]!, { pack: GENERAL_PACK })),
+          // no_steps: a payload the activity realizer refuses (L-1).
+          content: aiMode === "no_steps"
+            ? JSON.stringify({ title: "Unit fractions", steps: [] })
+            : JSON.stringify(stubLessonForWireBody(aiBodies[aiBodies.length - 1]!, { pack: GENERAL_PACK })),
           model: "eval-fake-model",
           prompt_tokens: 12,
           completion_tokens: 240,
@@ -555,6 +558,28 @@ test("llm_required + generation failure → typed 503 preparing state, NO sessio
 
   assert.equal((await sessionRowsFor(fam.learnerId)).length, 0, "blocked prepare creates no session");
   assert.equal((await sourceEventsFor(fam.learnerId)).length, 0);
+});
+
+test("L-1: llm_required + a payload the realizer refuses → the typed 503 names the parse stage and path, never content", { skip: SKIP }, async () => {
+  // Deploy run 48708540036 got `schema_invalid` and nothing to say which parse
+  // step refused the payload.
+  const savedMode = process.env[LESSON_SCRIPT_MODE_ENV];
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_required";
+  aiMode = "no_steps";
+  try {
+    const fam = await seedFamily();
+    const { status, body } = await prepare(fam);
+    assert.equal(status, 503, JSON.stringify(body));
+    assert.equal(body.code, "lesson_generation_unavailable");
+    assert.equal(body.reason, "schema_invalid");
+    assert.deepEqual(body.generationFailure, { stage: "activity", path: "steps.count" });
+    assert.ok(!JSON.stringify(body).includes("Unit fractions"), "the refusal carries codes, never the payload");
+    assert.equal((await sessionRowsFor(fam.learnerId)).length, 0, "a refused prepare creates no session");
+  } finally {
+    aiMode = "ok";
+    if (savedMode === undefined) delete process.env[LESSON_SCRIPT_MODE_ENV];
+    else process.env[LESSON_SCRIPT_MODE_ENV] = savedMode;
+  }
 });
 
 test("DV-1: llm_test_bridge with AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true after the hosted-vendor window closes → bridge tenant opens an authored_fallback lesson with a typed reason; a retry opens again", { skip: SKIP }, async () => {

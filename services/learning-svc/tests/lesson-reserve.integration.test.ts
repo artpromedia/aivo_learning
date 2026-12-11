@@ -504,6 +504,22 @@ test("[stub generation] the lookahead fields are honoured only for the internal 
   assert.equal((await items(fam)).length, 5, "a refused request stores nothing");
 });
 
+test("[stub generation] a depth probe counts only what the next lesson start would claim, for the current objective, and stores nothing", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  const r = await fill(fam);
+  assert.equal(r.filled, 5);
+  const { expectedInternalServiceToken } = await import("../src/lib/tenant.js");
+  const filler = { "x-internal-service": reserve.RESERVE_FILL_SERVICE_NAME, "x-service-token": expectedInternalServiceToken(), "x-tenant-id": fam.tenantId };
+  const depth = await h.app.inject({
+    method: "POST", url: "/api/learning/lesson-shell/prepare", headers: filler,
+    payload: { learnerId: fam.learnerId, tutorSlug: TUTOR, mode: "lesson", reserveFill: true, reserveShare: "depth" },
+  });
+  assert.equal(depth.statusCode, 200, depth.body.slice(0, 300));
+  assert.deepEqual(depth.json(), { status: "reserve_depth", claimable: reserve.RESERVE_CURRENT_OBJECTIVE_LESSONS, objectiveId: r.objectiveId });
+  assert.equal((await items(fam)).length, 5, "the probe stores nothing");
+  assert.equal(await sessionCount(h, fam.learnerId), 0, "the probe starts no session");
+});
+
 test("[stub generation] a stored lesson is served first, even with the model down: 200, serveState reserve, its own generation, an ordinary session, no model call", { skip: SKIP }, async () => {
   const fam = await seedLearner();
   await fill(fam);

@@ -10,7 +10,7 @@ import { SignOutForm } from "@/components/auth/SignOutForm";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import type { Role } from "@/lib/contracts/types";
-import { NavEntry, NavSectionHeading, type NavContext } from "./navPrimitives";
+import { NavEntry, NavSectionHeading, visibleDestinations, type NavContext } from "./navPrimitives";
 import { DialogTrap } from "@aivo/overlay-kit";
 
 export interface ShellUser {
@@ -58,7 +58,9 @@ export function MoreMenu({
 
   if (!open) return null;
 
-  const { top, utility } = moreMenu(role);
+  const menu = moreMenu(role);
+  const top = visibleDestinations(menu.top, ctx);
+  const utility = visibleDestinations(menu.utility, ctx);
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.more")}>

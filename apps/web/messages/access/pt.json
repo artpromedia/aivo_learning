@@ -98,5 +98,9 @@
   "pinChecking": "Verificando seus dados…",
   "pinShow": "Mostrar",
   "pinHide": "Ocultar",
-  "pinDenied": "Você não tem acesso"
+  "pinDenied": "Você não tem acesso",
+  "inviteChangedTitle": "Este convite mudou",
+  "inviteChangedBody": "Outro convite foi aberto neste navegador ou a sessão deste convite não está mais ativa. Abra novamente o link do seu e-mail de convite para continuar.",
+  "inviteChangedAction": "Recarregar convite",
+  "inviteRefused": "Não foi possível aceitar este convite agora. Peça à pessoa que enviou o convite para verificá-lo ou enviar um novo."
 }

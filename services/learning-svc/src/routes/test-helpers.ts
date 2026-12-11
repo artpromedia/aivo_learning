@@ -34,7 +34,8 @@ import {
   lessonReserveItems,
   lessonSessions,
 } from "@aivo/db";
-import { withReserveTenantContext } from "../services/lesson-reserve.js";
+import { RESERVE_FILL_SERVICE_NAME, withReserveTenantContext } from "../services/lesson-reserve.js";
+import { expectedInternalServiceToken } from "../lib/tenant.js";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
@@ -89,7 +90,58 @@ function fixtureGuard(request: FastifyRequest, reply: FastifyReply): boolean {
   return true;
 }
 
-export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
+/** What the lesson-shell prepare route answers for a reserve depth probe of the learner's current cell. */
+export interface ShellReserveDepthProbe {
+  /** `reserve_depth` when prepare planned the cell and counted it; otherwise prepare's own status or code. */
+  status: string;
+  claimable: number;
+  objectiveId: string | null;
+}
+
+/**
+ * Ask lesson-shell prepare, under the reserve filler's identity, to plan the
+ * learner's current lesson exactly as a lesson start would and count the
+ * ready rows its claim would accept (`reserveShare: "depth"`). It counts and
+ * stores nothing. A prepare that does not know the probe refuses the share
+ * (400 invalid_reserve_fill_request) instead of filling, so the read fails
+ * closed at 0 claimable.
+ */
+export async function probeShellReserveDepth(
+  app: FastifyInstance,
+  input: { tenantId: string; learnerId: string; tutorSlug: string },
+): Promise<ShellReserveDepthProbe> {
+  const token = expectedInternalServiceToken();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers: {
+      "x-internal-service": RESERVE_FILL_SERVICE_NAME,
+      ...(token ? { "x-service-token": token } : {}),
+      "x-tenant-id": input.tenantId,
+      "content-type": "application/json",
+    },
+    payload: { learnerId: input.learnerId, tutorSlug: input.tutorSlug, mode: "lesson", reserveFill: true, reserveShare: "depth" },
+  });
+  let body: Record<string, unknown> = {};
+  try {
+    body = res.json() as Record<string, unknown>;
+  } catch {
+    body = {};
+  }
+  const objectiveId = typeof body.objectiveId === "string" && body.objectiveId ? body.objectiveId : null;
+  if (res.statusCode === 200 && body.status === "reserve_depth" && typeof body.claimable === "number" && Number.isInteger(body.claimable) && body.claimable >= 0) {
+    return { status: "reserve_depth", claimable: body.claimable, objectiveId };
+  }
+  const named = typeof body.code === "string" ? body.code : typeof body.status === "string" ? body.status : null;
+  return { status: named ?? `http_${res.statusCode}`, claimable: 0, objectiveId };
+}
+
+export interface TestHelperRouteOptions {
+  /** Replaces the in-process prepare probe (tests). */
+  probeShellReserveDepth?: (input: { tenantId: string; learnerId: string; tutorSlug: string }) => Promise<ShellReserveDepthProbe>;
+}
+
+export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: TestHelperRouteOptions = {}): void {
   if (process.env.LEARNING_TEST_MODE !== "1" || process.env.NODE_ENV === "production") return;
 
   // Fixture-route diagnostics (mobile E2E delta, gap G): registered whenever
@@ -349,14 +401,16 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
     },
   );
 
-  // READ ONLY. How many reviewed lesson-shell lessons this learner's reserve
-  // holds for one tutor, ready to be claimed by the next lesson start. The
-  // fixture controller's lesson.servable alias waits on it so a journey that
-  // opens a lesson does not start before one is stocked (staging runs 1269 to
-  // 1286 lost the Focus journeys to a refused lesson while the fixture lane
-  // reported ready). It writes nothing and returns counts only: a row gets
-  // here only by passing the served-lesson gate at fill time, and the serve
-  // gate still judges it when a learner opens it.
+  // READ ONLY. How many reviewed lesson-shell lessons the learner's next
+  // lesson start for one tutor could claim (`claimable`: rows matching the
+  // current cell exactly, by the claim's own match), beside every ready row
+  // for that tutor (`readyTotal`, any objective). The fixture controller's
+  // lesson.servable alias waits on `claimable`: staging runs 1269 to 1286
+  // lost the Focus journeys to a refused lesson while the lane reported
+  // ready, and the 2026-12-11 run counted two next-objective rows as servable
+  // while the current objective had none. `readyLessons` is `claimable`. It
+  // writes nothing: the current cell is planned by lesson-shell prepare's
+  // depth probe, which counts and stores nothing.
   app.post<{ Body: { learnerId?: string; tutorSlug?: string } }>(
     "/api/__test__/lesson-reserve-depth",
     async (request, reply) => {
@@ -387,10 +441,23 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
               eq(lessonReserveItems.tutorSlug, tutorSlug),
               eq(lessonReserveItems.format, "lesson_shell"),
               eq(lessonReserveItems.state, "ready"),
+              // Expired rows can stay `ready` until swept; they are not ready to claim.
+              sql`${lessonReserveItems.expiresAt} > now()`,
             ),
           ),
       );
-      return reply.status(200).send({ readyLessons: rows.length });
+      const probe = await (opts.probeShellReserveDepth ?? ((input) => probeShellReserveDepth(app, input)))({
+        tenantId: learnerRow.tenantId,
+        learnerId,
+        tutorSlug,
+      });
+      return reply.status(200).send({
+        claimable: probe.claimable,
+        readyTotal: rows.length,
+        readyLessons: probe.claimable,
+        objectiveId: probe.objectiveId,
+        probe: probe.status,
+      });
     },
   );
 

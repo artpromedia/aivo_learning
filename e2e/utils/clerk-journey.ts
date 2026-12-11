@@ -18,6 +18,12 @@ import {
   isClerkSignInCreate,
   type ClerkSignInAnswer,
 } from "./clerk-entry-diagnosis";
+import {
+  STEP_UP_DIAGNOSTIC_TIMEOUT_MS,
+  collectStepUpStartDiagnostics,
+  readBoundedRefusalText,
+} from "./step-up-diagnosis";
+import { AcceptInviteRefusalError, classifyAcceptInvite } from "./accept-invite-diagnosis";
 // OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
 // utils/otp-budget.ts — re-exported so journeys import ONE module. The
 // module-load assert lives there; the per-journey enforcement is below.
@@ -397,7 +403,14 @@ export async function captureExchange(
     };
   await page.route(pattern, onExchangeRoute);
   page.on("response", onSignUpAttempt);
-  await act();
+  try {
+    await act();
+  } catch (err) {
+    cleanup();
+    // Prevent an unhandled rejection if a response listener already rejected terminal.
+    terminal.catch(() => {});
+    throw err;
+  }
   return terminal;
 }
 
@@ -933,14 +946,21 @@ export async function openInvitation(page: Page, token: string): Promise<Invitat
  * v2 invitation, signed out: "Sign in" on the invitation card → the address
  * is the invited one and read-only → Continue sends the sign-in code at once
  * (no discovery for an invitation) → test OTP → Continue → the card returns
- * signed in → "Accept invitation" (POST /api/auth/clerk/accept-invite) → the
- * exchange. The invited adult's Clerk account must already exist, as for any
- * v2 sign-in.
+ * signed in → optional `beforeAccept` hook (e.g. linking a converged recipient
+ * account) → "Accept invitation" (POST /api/auth/clerk/accept-invite) → the
+ * exchange. Any non-2xx response from accept-invite fails immediately with its
+ * status and error code instead of waiting out the exchange timeout. The
+ * invited adult's Clerk account must already exist, as for any v2 sign-in.
  */
-export async function acceptInvitationWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
+export async function acceptInvitationWithClerkEmailCode(
+  page: Page,
+  email: string,
+  options?: { beforeAccept?: (page: Page) => Promise<void> },
+): Promise<ExchangeCapture> {
   requireTestModeIdentifier("email", email);
   assertOtpBudgetFits();
   await assertPasswordlessInstancePolicy();
+  await armClerkTestingToken(page);
   await ensureClerkFixtureUser(email);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
@@ -953,15 +973,41 @@ export async function acceptInvitationWithClerkEmailCode(page: Page, email: stri
   const accept = page.getByRole("button", { name: "Accept invitation", exact: true });
   const signIn = watchSignInCreate(page);
   try {
-    // One budget for the code and the acceptance: the invitation's sign-in
-    // refreshes the card instead of exchanging, so the only exchange is the
-    // one the acceptance starts.
+    // Sign-in refreshes the invitation card instead of starting the session
+    // exchange, so complete OTP and any pre-accept linking first, then click
+    // Accept inside captureExchange while checking POST /api/auth/clerk/accept-invite.
+    await requestCode();
+    await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+    await accept.waitFor({ state: "visible", timeout: 30_000 });
+    if (options?.beforeAccept) {
+      await options.beforeAccept(page);
+    }
     return await captureExchange(
       page,
       async () => {
-        await requestCode();
-        await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+        const acceptResponsePromise = page.waitForResponse(
+          (r) => {
+            try {
+              return (
+                r.request().method() === "POST" &&
+                new URL(r.url()).pathname === "/api/auth/clerk/accept-invite"
+              );
+            } catch {
+              return false;
+            }
+          },
+          { timeout: 30_000 },
+        );
+        // Prevent an unhandled rejection if clicking Accept fails before any response arrives.
+        acceptResponsePromise.catch(() => {});
         await accept.click({ timeout: 30_000 });
+        const acceptResponse = await acceptResponsePromise;
+        const acceptStatus = acceptResponse.status();
+        const acceptBody = await acceptResponse.json().catch(() => null);
+        const classification = classifyAcceptInvite(acceptStatus, acceptBody);
+        if (classification.kind !== "accepted") {
+          throw new AcceptInviteRefusalError(classification);
+        }
       },
       OTP_EXCHANGE_BUDGET_MS,
     );
@@ -1120,6 +1166,10 @@ export async function signInWithClerkPassword(
 
 /** PrivilegedVerification's English copy (apps/web/messages/en.json auth.mfa.title). */
 const STEP_UP_TITLE = "Confirm it's you";
+/** PrivilegedVerification's enrollment heading (apps/web/messages/access/en.json setupAuthenticator). */
+const STEP_UP_ENROLL_TITLE = "Set up your authenticator";
+/** Stable hook on PrivilegedVerification's <form> across start/enroll/verify steps. */
+const STEP_UP_FORM_TEST_ID = "auth-step-up";
 /** The heading of Clerk's own re-verification dialog (its UserVerification modal). */
 const CLERK_REVERIFICATION_TITLE = "Verification required";
 
@@ -1146,9 +1196,10 @@ export const PRIVILEGED_STEP_UP_BUDGET_MS = 150_000;
  * an authenticator this run never enrolled fails here by name.
  */
 export async function completePrivilegedStepUp(page: Page, journey: string): Promise<ExchangeCapture> {
-  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: STEP_UP_TITLE }) });
+  const form = page.getByTestId(STEP_UP_FORM_TEST_ID);
+  const startForm = form.filter({ has: page.getByRole("heading", { name: STEP_UP_TITLE }) });
   await expect(
-    form,
+    startForm,
     `[${journey}] a staff session refused for mfa_required must open "${STEP_UP_TITLE}"`,
   ).toBeVisible({ timeout: 30_000 });
   const proceed = form.getByRole("button", { name: "Continue", exact: true });
@@ -1156,7 +1207,7 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
   const setupKey = form.locator("p.font-mono");
   const refusal = form.getByTestId("auth-error-banner");
   const refused = async (stage: string): Promise<never> => {
-    const text = (await refusal.innerText().catch(() => "")).trim();
+    const text = await readBoundedRefusalText(refusal);
     throw new Error(`[${journey}] the step-up was refused at ${stage}: "${text}"`);
   };
   const typeCode = async (key: string, afterCounter?: number): Promise<number> => {
@@ -1189,7 +1240,8 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
     );
     if (!closed) {
       const submit = reverification.getByRole("button", { name: "Continue" });
-      if (await submit.isEnabled().catch(() => false)) await submit.click();
+      // Bounded: with no Continue button, a bare isEnabled() waits out the test timeout.
+      if (await submit.isEnabled({ timeout: STEP_UP_DIAGNOSTIC_TIMEOUT_MS }).catch(() => false)) await submit.click();
       await expect(
         reverification,
         `[${journey}] step-up: Clerk's re-verification at ${stage} must accept the test code`,
@@ -1242,27 +1294,17 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
     const clerkDialog = page.locator(
       '.cl-modalBackdrop, .cl-modalContent, .cl-reverification, [data-clerk-component], [role="dialog"], [role="alertdialog"]',
     );
-    const codeFieldPresent = (await codeInput.count().catch(() => 0)) > 0;
-    const setupKeyPresent = (await setupKey.count().catch(() => 0)) > 0;
-    const snapshot = {
+    const snapshot = await collectStepUpStartDiagnostics({
       journey,
-      stage: "start",
-      formVisible: await form.isVisible().catch(() => false),
-      step: codeFieldPresent ? (setupKeyPresent ? "enroll" : "verify") : "start",
-      codeFieldPresent,
-      setupKeyPresent,
-      errorBannerVisible: await refusal.isVisible().catch(() => false),
-      continueButton: {
-        present: (await proceed.count().catch(() => 0)) > 0,
-        disabled: await proceed.isDisabled().catch(() => null),
-        ariaBusy: await proceed.getAttribute("aria-busy").catch(() => null),
-      },
-      clerkDialogPresent: (await clerkDialog.count().catch(() => 0)) > 0,
-      exchangeResponsesAfterClick: {
-        count: exchangeStatusesAfterClick.length,
-        statuses: [...exchangeStatusesAfterClick],
-      },
-    };
+      form,
+      codeInput,
+      setupKey,
+      refusal,
+      proceed,
+      visibleHeading: page.locator("h1:visible").first(),
+      clerkDialog,
+      exchangeStatusesAfterClick,
+    });
     try {
       await test.info().attach("j10-step-up-start-diagnostics.json", {
         body: JSON.stringify(snapshot, null, 2),
@@ -1285,7 +1327,15 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
         `fixture's Clerk factors were not cleared before sign-in (clearClerkFixtureMfa).`,
     );
   }
-  const key = (await setupKey.innerText()).trim();
+  await expect(
+    form,
+    `[${journey}] step-up enrolment must set data-step="enroll"`,
+  ).toHaveAttribute("data-step", "enroll", { timeout: 5_000 });
+  await expect(
+    form.getByRole("heading", { name: STEP_UP_ENROLL_TITLE }),
+    `[${journey}] step-up enrolment must open "${STEP_UP_ENROLL_TITLE}"`,
+  ).toBeVisible({ timeout: 5_000 });
+  const key = (await setupKey.innerText({ timeout: 5_000 })).trim();
 
   // 2. Enrol: the authenticator's first code. Enrolment alone never upgrades
   //    the session; the page then asks Clerk for a fresh challenge.
@@ -1293,7 +1343,11 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
   await proceed.click();
   const enrolled = await settle("enrolment", {
     refused: () => refusal.isVisible(),
-    challenge: async () => (await setupKey.count()) === 0,
+    challenge: async () =>
+      (await form.getAttribute("data-step", { timeout: STEP_UP_DIAGNOSTIC_TIMEOUT_MS }).catch(() => null)) === "verify" &&
+      (await form.getByRole("heading", { name: STEP_UP_TITLE }).isVisible()) &&
+      (await codeInput.isVisible()) &&
+      (await setupKey.count()) === 0,
   });
   if (enrolled === "refused") await refused("enrolment");
 

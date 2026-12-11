@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal } from "lucide-react";
 import { drawerDestinations, railDestinations, type NavRole } from "@aivo/nav-registry";
-import { NavEntry, type NavContext } from "./navPrimitives";
+import { NavEntry, visibleDestinations, type NavContext } from "./navPrimitives";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
@@ -24,8 +24,8 @@ export function TabletRail({
   onOpenMore: () => void;
 }) {
   const t = useTranslations();
-  const rail = railDestinations(role);
-  const overflow = drawerDestinations(role);
+  const rail = visibleDestinations(railDestinations(role), ctx);
+  const overflow = visibleDestinations(drawerDestinations(role), ctx);
 
   return (
     <nav

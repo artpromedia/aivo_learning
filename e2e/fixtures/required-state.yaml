@@ -531,16 +531,19 @@ aliases:
     writes: [learner.alpha.progress]
     dependsOn: [learner.alpha, brain.approved]
     converge:
-      - reads how many reviewed lesson-shell lessons learner.alpha's reserve holds
-        for canonical.lessonTutor.slug (learning-svc fixture read, counts only)
-      - below the floor of 2, a mutating verb holding learner.alpha.progress opens
+      - reads how many reviewed lesson-shell lessons learner.alpha's next lesson
+        start for canonical.lessonTutor.slug can claim (claimable: rows matching the
+        current cell by the claim's own match) beside every ready row (readyTotal);
+        learning-svc fixture read, counts only
+      - below the floor of 2 claimable, a mutating verb holding learner.alpha.progress opens
         one lesson through the ordinary prepare, which asks learning-svc to refill
         the reserve for that plan, and waits up to 6 minutes for the floor
       - never writes a reserve row and never bypasses the served-lesson gate; a
         row exists only after that gate passed it
     verify:
-      - the reserve read reports at least 2 ready lessons; otherwise the alias
-        fails with the count and the refusal of the lesson start it made
+      - the reserve read reports at least 2 claimable lessons (rows for another
+        objective never count); otherwise the alias fails with claimable,
+        readyTotal and the last refusal code of the lesson start it made
       - publishes resolvedIds.tutorSlug for the journeys that open a lesson
 
   focus.entitlement:

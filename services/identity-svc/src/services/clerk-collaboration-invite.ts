@@ -4,7 +4,11 @@ import { identityLinks, tenants, users } from "@aivo/db";
 import type { ClerkUserProfile } from "../lib/clerk/client.js";
 import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
 import { decideTenantSessionAccess } from "../lib/released-family.js";
-import { linkNewCollaborationRecipient } from "./clerk-account-resolution.js";
+import {
+  linkMigratedCollaborationRecipient,
+  linkNewCollaborationRecipient,
+  migratedCollaborationRecipientOf,
+} from "./clerk-account-resolution.js";
 
 type Account = typeof users.$inferSelect;
 type FamilyRole = "PARENT" | "CAREGIVER" | "THERAPIST" | "TEACHER";
@@ -24,6 +28,7 @@ interface Target {
   relationship: string | null;
 }
 
+const FAMILY_ROLES: readonly string[] = ["PARENT", "CAREGIVER", "THERAPIST", "TEACHER"];
 const seatTables = [
   ["learner_parents", "parent_email", "user_id", "PARENT"],
   ["learner_teachers", "teacher_email", "teacher_user_id", "TEACHER"],
@@ -115,28 +120,46 @@ export async function bootstrapClerkCollaborationInvite(
       if (recipients.size && !recipients.has(existing.id)) return review;
       user = existing;
     } else {
-      if (recipients.size || profile.externalId || targets.some(row => row.status !== "PENDING")) return review;
-      // Never auto-adopt an existing AIVO account on email possession. Its original
-      // linking/migration flow must prove identity before it can accept this invitation.
-      const addresses = sql.join(emails.map(email => sql`${email}`), sql`, `);
-      const collisions = await rows(tx, sql`SELECT id FROM users WHERE lower(email) IN (${addresses})
-        UNION ALL SELECT user_id FROM user_contact_methods WHERE type='email' AND value_normalized IN (${addresses})
-        UNION ALL SELECT user_id FROM clerk_migration_ledger WHERE clerk_user_id=${clerkToken.subject}
-        LIMIT 1`);
-      if (collisions.length) return review;
-      const access = await decideTenantSessionAccess(tx, { id: null, role, tenantId: seat.tenant_id }, { lock: true });
-      if (!access.allowed) return { ok: false, status: access.status, error: access.code };
-      // Give the invited adult an isolated home. A parent-issued invitation into one
-      // learner's team is never an organization membership or access to an entire school.
-      const [home] = await tx.insert(tenants).values({ type: "B2C_FAMILY", name: "Personal workspace" }).returning({ id: tenants.id });
-      const [created] = await tx.insert(users).values({
-        email: invitedEmail, name: profile.firstName || invitedEmail.split("@")[0],
-        tenantId: home.id, role, emailVerified: true, provisionedBy: "clerk",
-      }).returning();
-      if (!await linkNewCollaborationRecipient(tx, created, clerkToken, profile)) {
-        throw new LinkRace(); // Roll back this new workspace before resolving the winning identity.
+      // O-1: a migrated adult's first v2 sign-in may come through this invitation.
+      // Honour the importer's ledger pre-link (never email possession, never the
+      // provider's externalId alone) when it names exactly the invited adult.
+      const migrated = await migratedCollaborationRecipientOf(tx, clerkToken);
+      if (migrated.kind === "ineligible") return review;
+      if (migrated.kind === "eligible") {
+        const existing = migrated.user;
+        if (existing.email?.trim().toLowerCase() !== invitedEmail) return review;
+        if (profile.externalId && profile.externalId !== existing.id) return review;
+        if (!FAMILY_ROLES.includes(existing.role)) return review;
+        if (existing.role !== role) return { ok: false, status: 409, error: "account_role_mismatch" };
+        if (recipients.size && !recipients.has(existing.id)) return review;
+        const linked = await linkMigratedCollaborationRecipient(tx, existing, clerkToken);
+        if (linked === "race") throw new LinkRace(); // Resolve again through the winner's link.
+        if (linked === "conflict") return review;
+        user = existing;
+      } else {
+        if (recipients.size || profile.externalId || targets.some(row => row.status !== "PENDING")) return review;
+        // Never auto-adopt an existing AIVO account on email possession. Its original
+        // linking/migration flow must prove identity before it can accept this invitation.
+        const addresses = sql.join(emails.map(email => sql`${email}`), sql`, `);
+        const collisions = await rows(tx, sql`SELECT id FROM users WHERE lower(email) IN (${addresses})
+          UNION ALL SELECT user_id FROM user_contact_methods WHERE type='email' AND value_normalized IN (${addresses})
+          UNION ALL SELECT user_id FROM clerk_migration_ledger WHERE clerk_user_id=${clerkToken.subject}
+          LIMIT 1`);
+        if (collisions.length) return review;
+        const access = await decideTenantSessionAccess(tx, { id: null, role, tenantId: seat.tenant_id }, { lock: true });
+        if (!access.allowed) return { ok: false, status: access.status, error: access.code };
+        // Give the invited adult an isolated home. A parent-issued invitation into one
+        // learner's team is never an organization membership or access to an entire school.
+        const [home] = await tx.insert(tenants).values({ type: "B2C_FAMILY", name: "Personal workspace" }).returning({ id: tenants.id });
+        const [created] = await tx.insert(users).values({
+          email: invitedEmail, name: profile.firstName || invitedEmail.split("@")[0],
+          tenantId: home.id, role, emailVerified: true, provisionedBy: "clerk",
+        }).returning();
+        if (!await linkNewCollaborationRecipient(tx, created, clerkToken, profile)) {
+          throw new LinkRace(); // Roll back this new workspace before resolving the winning identity.
+        }
+        user = created;
       }
-      user = created;
     }
     const sourceAccess = await decideTenantSessionAccess(tx, user, { actingTenantId: seat.tenant_id, lock: true });
     if (!sourceAccess.allowed) return { ok: false, status: sourceAccess.status, error: sourceAccess.code };

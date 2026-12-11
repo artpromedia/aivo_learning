@@ -78,12 +78,22 @@ web subset does NOT select `lesson_tutor.content_qualified`: no web journey
 taps a tutor card, and the lesson-content gate belongs to the lanes that do.
 The web subset DOES select `lesson.servable`: the Focus journeys open two
 fresh lessons, and staging serves generated lessons only. The alias reads how
-many reviewed lessons learner alpha's reserve holds for the lesson tutor
-(learning-svc `POST /api/__test__/lesson-reserve-depth`, counts only). Below
-the floor of 2, a mutating verb that holds `learner.alpha.progress` opens one
-lesson through the ordinary prepare, which asks learning-svc to refill the
-reserve for that plan, and waits up to 6 minutes. It never writes a reserve
-row: a row exists only after the served-lesson gate passed it. **Rule:** a
+many reviewed lessons learner alpha's next lesson start for the lesson tutor
+can claim (learning-svc `POST /api/__test__/lesson-reserve-depth`, counts
+only). The route answers `claimable`, the rows matching the current cell by
+the claim's own match (`shellReserveMatch`: objective, grade, rubric, profile
+revision, learner-context digest, prompt, model and safety versions,
+grounding key, due day), and `readyTotal`, every ready row for the tutor;
+`readyLessons` is `claimable`. lesson-shell prepare plans the current cell
+for the read (`reserveShare: "depth"`); a prepare that cannot answer that
+probe reads 0 claimable. Rows stocked for the next objective never count.
+Below the floor of 2 claimable, a mutating verb that holds
+`learner.alpha.progress` opens one lesson through the ordinary prepare, which
+asks learning-svc to refill the reserve for that plan, and waits up to 6
+minutes. On failure the detail names `claimable`, `readyTotal` and the last
+refusal code of that lesson start (for example
+`lesson_gate_failed objective_drift`). It never writes a reserve row: a row
+exists only after the served-lesson gate passed it. **Rule:** a
 journey that opens a generated lesson selects this alias and reads
 `resolvedIds.tutorSlug` from the manifest; it does not hardcode a tutor.
 The deployment maps `MAESTRO_PARENT_*` into `E2E_STAGING_PARENT_*` for these

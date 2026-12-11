@@ -4,6 +4,7 @@ import type { Page, Response } from "@playwright/test";
 import {
   PREPARE_ANSWER_TIMEOUT_MS,
   PREPARE_RECONCILE_TIMEOUT_MS,
+  generationFailureSummary,
   isAmbiguousWrite,
   isPrepareExchange,
   isPreparing,
@@ -432,5 +433,30 @@ describe("nextPrepareOutcome", () => {
     }
     assert.equal(listenerCount(), 0, "the helper did reject");
     assert.deepEqual(unhandled, []);
+  });
+});
+
+describe("generationFailureSummary", () => {
+  it("prints the stage and first refused path of a schema_invalid refusal", () => {
+    assert.equal(
+      generationFailureSummary({ reason: "schema_invalid", generationFailure: { stage: "activity", path: "step:s2.activity.content" } }),
+      "stage=activity@step:s2.activity.content",
+    );
+    assert.equal(generationFailureSummary({ generationFailure: { stage: "schema", path: null } }), "stage=schema");
+  });
+
+  it("prints the failed gates of a grounding_gate_failed refusal", () => {
+    assert.equal(
+      generationFailureSummary({ generationFailure: { gates: ["objective-alignment", "reading-demand"] } }),
+      "generationGates=objective-alignment,reading-demand",
+    );
+  });
+
+  it("prints nothing that is not a code, and nothing when the body names nothing", () => {
+    assert.equal(generationFailureSummary({ generationFailure: { stage: "schema", path: "steps.3.Two shirts cost 16 dollars" } }), "stage=schema");
+    assert.equal(generationFailureSummary({ generationFailure: { stage: "a b", gates: ["fine", { x: 1 }, "not fine"] } }), "generationGates=fine");
+    assert.equal(generationFailureSummary({ generationFailure: {} }), null);
+    assert.equal(generationFailureSummary({ reason: "schema_invalid" }), null);
+    assert.equal(generationFailureSummary(null), null);
   });
 });

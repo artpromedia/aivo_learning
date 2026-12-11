@@ -31,7 +31,7 @@
  * Usage:
  *   node scripts/ci/assert-journeys-ran.mjs <results.json> [--min N]
  *        [--expect e2e/fixtures/staging-journeys.expected.json --lane core]
- *        [--summary-out <file.json>] [--allow-skips] [--collected]
+ *        [--summary-out <file.json>] [--allow-skips [--waiver operator|policy|none]] [--collected]
  *
  * --summary-out always writes the lane summary (expected / passed / failed /
  * skipped / not-run / missing ids, plus the raw status histogram) BEFORE the
@@ -72,6 +72,14 @@ const SUMMARY_OUT = flag("--summary-out") ?? process.env.JOURNEY_SUMMARY_OUT;
 // stays red). Never set this on the full-certification path, and never
 // combine it with --expect (required lanes have no optional journeys).
 const ALLOW_SKIPS = args.includes("--allow-skips") || process.env.ALLOW_SKIPS === "1";
+// WHO allowed the skips, stated by the caller rather than inferred from
+// ALLOW_SKIPS: the full-certification Clerk branch also passes --allow-skips
+// to its exchange lane, whose only skips are test.fixme DEFERRED rows, and the
+// log used to call those an "operator waiver ... on missing credentials" when
+// no waiver was in effect. operator | policy | none; absent = "unrecorded".
+// Wording and recorded fields only: this never changes pass or fail.
+const WAIVER_VALUES = new Set(["operator", "policy", "none"]);
+const WAIVER_ARG = flag("--waiver") ?? process.env.JOURNEY_WAIVER;
 // LOAD-TIME MODE (--collected): the report comes from `--list`, so every test
 // is unrun by construction and its status carries no verdict. Presence,
 // runner errors and the floor are judged; pass/skip/fail are not.
@@ -121,7 +129,7 @@ function fail(message) {
 }
 
 if (!file) {
-  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--fixture-diagnostics <file>] [--collected]");
+  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--fixture-diagnostics <file>] [--allow-skips [--waiver operator|policy|none]] [--collected]");
 }
 if (EXPECT_FILE && ALLOW_SKIPS) {
   fail("FAIL: --expect enumerates REQUIRED journeys; it cannot be combined with --allow-skips.");
@@ -129,6 +137,10 @@ if (EXPECT_FILE && ALLOW_SKIPS) {
 if (COLLECTED && ALLOW_SKIPS) {
   fail("FAIL: --collected judges what LOADS, not what ran; it cannot be combined with --allow-skips.");
 }
+if (WAIVER_ARG !== undefined && !WAIVER_VALUES.has(WAIVER_ARG)) {
+  fail(`FAIL: --waiver must be one of ${[...WAIVER_VALUES].join(", ")} (got "${WAIVER_ARG}").`);
+}
+const WAIVER = WAIVER_ARG ?? "unrecorded";
 
 /** Load the expected-journey manifest for one lane (or null when not requested). */
 function loadExpectations() {
@@ -193,6 +205,10 @@ const summary = {
   runnerExit: RUNNER_EXIT,
   matchBy: expectations?.matchBy ?? "title",
   deferredIds: [],
+  // The waiver the caller says was in effect (operator | policy | none |
+  // unrecorded), and the skipped ids that were NOT deferred test.fixme rows.
+  waiver: WAIVER,
+  nonDeferredSkippedIds: [],
   blockedBeforePlaywright: false,
   blockedReason: null,
   // True whenever the fixture diagnostics say the converge did not reach
@@ -289,6 +305,7 @@ function journeyId(spec) {
   return `${specFile}::${spec.title}`;
 }
 const deferred = new Set();
+const deferredNames = new Set(); // display names of deferred rows, for the log
 const resultStatuses = new Map(); // final-attempt result status (timedOut / interrupted live here, not on the test)
 
 // eslint-disable-next-line no-control-regex -- ANSI escape sequences in reporter output
@@ -355,7 +372,10 @@ function visitSuite(suite, trail = []) {
       if (status === "skipped") {
         // test.fixme() is DEFERRED coverage the spec declares on purpose —
         // not a missing credential and not an operator waiver.
-        if ((t.annotations ?? []).some((a) => a?.type === "fixme")) deferred.add(id);
+        if ((t.annotations ?? []).some((a) => a?.type === "fixme")) {
+          deferred.add(id);
+          deferredNames.add(name);
+        }
         skipped.push(name);
         seenIds.set(id, "skipped");
       } else if (!ok) {
@@ -480,6 +500,7 @@ summary.details = Object.fromEntries(
 );
 summary.statusHistogram = Object.fromEntries([...byStatus].sort());
 summary.deferredIds = [...deferred].sort();
+summary.nonDeferredSkippedIds = summary.skippedIds.filter((id) => !deferred.has(id));
 summary.executionStatus = COLLECTED
   ? "collected"
   : (resultStatuses.get("interrupted") ?? 0) > 0
@@ -546,13 +567,34 @@ if (COLLECTED) {
       " — nothing ran, nothing is proven beyond loading.",
   );
 } else if (ALLOW_SKIPS && skipped.length > 0) {
+  const deferredSkips = skipped.filter((s) => deferredNames.has(s));
+  const otherSkips = skipped.filter((s) => !deferredNames.has(s));
+  const waiverLabel = {
+    operator: "operator waiver",
+    policy: "staging policy waiver",
+    none: "no waiver in effect",
+    unrecorded: "waiver not recorded by the caller",
+  }[WAIVER];
+  const counts = [
+    otherSkips.length > 0 ? `${otherSkips.length} skipped` : null,
+    deferredSkips.length > 0 ? `${deferredSkips.length} deferred (test.fixme)` : null,
+  ].filter(Boolean).join(", ");
   console.log(
-    `OK (PARTIAL — operator waiver): ${ran} staging journey(s) ran, ` +
-      `${skipped.length} skipped on missing credentials, 0 failed` +
+    `OK (PARTIAL — ${waiverLabel}): ${ran} staging journey(s) ran, ${counts}, 0 failed` +
       (MIN > 0 ? ` (minimum ${MIN} ran).` : "."),
   );
-  console.log("  Skipped under the waiver — this evidence is INCOMPLETE by design:");
-  for (const s of skipped) console.log(`    · ${s}`);
+  if (otherSkips.length > 0) {
+    console.log(
+      WAIVER === "operator" || WAIVER === "policy"
+        ? "  Skipped under the waiver (credential-gated) — this evidence is INCOMPLETE by design:"
+        : "  Skipped WITHOUT a recorded waiver and not deferred — read each skip reason in the report:",
+    );
+    for (const s of otherSkips) console.log(`    · ${s}`);
+  }
+  if (deferredSkips.length > 0) {
+    console.log("  Deferred by the spec (test.fixme): not provable on a live lane; each names the hermetic suite that proves it:");
+    for (const s of deferredSkips) console.log(`    · ${s}`);
+  }
 } else {
   console.log(
     `OK: ${total} staging journey(s) ran, 0 skipped, 0 failed` +

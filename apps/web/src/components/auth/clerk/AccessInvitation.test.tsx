@@ -5,9 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultAuthCapabilities } from "@/lib/auth/capabilities";
 import { AccessInvitation } from "./AccessInvitation";
 
-const fixture = vi.hoisted(() => ({ signedIn: false, loaded: true, router: { replace: vi.fn(), refresh: vi.fn() }, request: vi.fn(), tx: (key: string) => key }));
+const fixture = vi.hoisted(() => ({ signedIn: false, loaded: true, router: { replace: vi.fn(), refresh: vi.fn() }, request: vi.fn(), signOut: vi.fn(() => Promise.resolve()), tx: (key: string) => key }));
 vi.mock("next-intl", () => ({ useTranslations: () => fixture.tx }));
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isLoaded: fixture.loaded, isSignedIn: fixture.signedIn }) }));
+vi.mock("@clerk/nextjs", () => ({
+  useAuth: () => ({ isLoaded: fixture.loaded, isSignedIn: fixture.signedIn }),
+  useClerk: () => ({ signOut: fixture.signOut }),
+  useSession: () => ({ session: {} }),
+  useUser: () => ({ user: {} }),
+  useReverification: (fn: unknown) => fn,
+}));
 vi.mock("@clerk/nextjs/legacy", () => ({
   useSignIn: () => ({ isLoaded: true, signIn: {}, setActive: vi.fn() }),
   useSignUp: () => ({ isLoaded: true, signUp: {} }),
@@ -84,13 +90,84 @@ describe("invitation access", () => {
     expect(fixture.request).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps a mismatched signed-in recipient out of the exchange", async () => {
+  it.each(["identity_mismatch", "invite_email_mismatch"])("keeps a mismatched signed-in recipient out of the exchange (%s)", async (code) => {
     fixture.signedIn = true;
-    fixture.request.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({error:"identity_mismatch"}) });
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({ error: code }) });
     render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
     fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("invite.mismatchBody"));
     expect(screen.queryByText("Exchange started")).toBeNull();
     expect(screen.getByRole("button", { name: "invite.switchAccount" })).toBeTruthy();
+  });
+
+  it("routes 409 identity_review to the IdentityReview surface instead of a transient retry error", async () => {
+    fixture.signedIn = true;
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 409, json: async () => ({ error: "identity_review" }) });
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect(await screen.findByTestId("auth-identity-review")).toBeTruthy();
+    expect(screen.queryByText("invite.error")).toBeNull();
+    expect(screen.queryByText("Exchange started")).toBeNull();
+  });
+
+  it("gives 409 invitation_changed its own state with honest copy and reload action", async () => {
+    fixture.signedIn = true;
+    fixture.request
+      .mockResolvedValueOnce({ ok: false, status: 409, json: async () => ({ error: "invitation_changed" }) })
+      .mockResolvedValueOnce(ok({ ...invite, contextId: "refreshed-context" }));
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect(await screen.findByTestId("invite-changed")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "access.inviteChangedTitle" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("access.inviteChangedBody");
+    expect(screen.queryByText("invite.error")).toBeNull();
+    expect(screen.queryByText("Exchange started")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "access.inviteChangedAction" }));
+    expect(await screen.findByRole("button", { name: "access.acceptInvite" })).toBeTruthy();
+    expect(fixture.request).toHaveBeenCalledTimes(3);
+  });
+
+  it("routes 410 accept-invite responses to the expired unavailable state", async () => {
+    fixture.signedIn = true;
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 410, json: async () => ({ error: "invite_unavailable" }) });
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect(await screen.findByTestId("invite-unavailable-expired")).toBeTruthy();
+    expect(screen.queryByText("invite.error")).toBeNull();
+  });
+
+  it("routes 403 mfa_required accept-invite responses to PrivilegedVerification", async () => {
+    fixture.signedIn = true;
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({ error: "mfa_required" }) });
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect(await screen.findByTestId("auth-step-up")).toBeTruthy();
+    expect(screen.queryByText("invite.error")).toBeNull();
+  });
+
+  it.each([500, 502, 503])("keeps invite.error for %i server failures", async (status) => {
+    fixture.signedIn = true;
+    fixture.request.mockResolvedValueOnce({ ok: false, status, json: async () => ({ error: "invitation_service_unavailable" }) });
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("invite.error");
+  });
+
+  it("keeps invite.error for network failures", async () => {
+    fixture.signedIn = true;
+    fixture.request.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("invite.error");
+  });
+
+  it("does not blame service reachability on non-5xx permanent refusals like 409 account_role_mismatch", async () => {
+    fixture.signedIn = true;
+    fixture.request.mockResolvedValueOnce({ ok: false, status: 409, json: async () => ({ error: "account_role_mismatch" }) });
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("access.inviteRefused");
+    expect(alert.textContent).not.toContain("invite.error");
   });
 });

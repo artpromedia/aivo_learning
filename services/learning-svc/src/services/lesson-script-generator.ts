@@ -1,5 +1,6 @@
 import type { LearnerHistoryForGeneration } from "@aivo/aivo-intelligence-contracts";
 import { generationTopicFor, usesContractTopic } from "./lesson-generation-topic.js";
+import { servedObjectiveContextOf } from "./served-objective-context.js";
 import { learnerHistoryWire } from "./lesson-learner-history.js";
 /**
  * Generated leveled lesson scripts (Phase 2, G1 → ADR 0014 Decision 6) —
@@ -351,7 +352,68 @@ export type ResolveLeveledOutcome =
       outcome: "failed";
       reason: LessonGenerationFailureReason;
       detail?: string;
+      /** Codes and paths only, safe for a refusal body (never lesson text). */
+      diagnostic?: GenerationFailureDiagnostic;
     };
+
+/**
+ * Where a generation failed, as codes a 503 body can carry. Staging run
+ * 48708540036 got `schema_invalid` with no way to tell the parse stage apart;
+ * the detail with the problems stays in the log event.
+ */
+export interface GenerationFailureDiagnostic {
+  /** schema_invalid: the parse stage that refused the payload. */
+  stage?: GeneratedTemplateRejection["stage"];
+  /** schema_invalid: the first refused path (`steps.3.choices`, `step:s2.activity.content`), never a value. */
+  path?: string | null;
+  /** grounding_gate_failed: the validator keys that failed. */
+  gates?: string[];
+}
+
+const SAFE_DIAGNOSTIC_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+
+/**
+ * The realizer's problem messages (packages/lesson-shell generated-activity.ts
+ * realizeGeneratedLesson), as short keys. The message wording is pinned by
+ * tests/l1-generation-failure-diagnostic.test.ts against the real realizer.
+ */
+const ACTIVITY_PROBLEM_KEYS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^step [^:]+: not an object$/, "shape"],
+  [/^step [^:]+: id is /, "id"],
+  [/^step [^:]+: kind "/, "kind"],
+  [/^step [^:]+: stage "/, "stage"],
+  [/^step [^:]+: a \S+ step carries no activity$/, "activity.unexpected"],
+  [/^step [^:]+: no activity block$/, "activity.missing"],
+  [/^step [^:]+: activity template "/, "activity.template"],
+  [/^step [^:]+: activity content is malformed/, "activity.content"],
+  [/^step [^:]+: the scene is compiled/, "scene"],
+  [/^step [^:]+: no work contract/, "work_contract"],
+  [/^lesson has no steps array$/, "steps.missing"],
+  [/^lesson has \d+ steps; the plan has \d+$/, "steps.count"],
+];
+
+/**
+ * The first refused location of a rejection, as a code: the schema path
+ * (`steps.3.choices`) or the activity slot and problem
+ * (`step:s2.activity.content`). Null when there is none that is safe to send.
+ */
+export function rejectionPathOf(rejection: GeneratedTemplateRejection): string | null {
+  const first = rejection.paths?.[0] ?? null;
+  if (first !== null) return SAFE_DIAGNOSTIC_RE.test(first) ? first : null;
+  const problem = rejection.problems[0] ?? "";
+  const key = ACTIVITY_PROBLEM_KEYS.find(([re]) => re.test(problem))?.[1] ?? null;
+  const slot = /^step ([A-Za-z0-9_-]{1,40}):/.exec(problem)?.[1] ?? null;
+  const path = slot ? `step:${slot}${key ? `.${key}` : ""}` : key;
+  return path && SAFE_DIAGNOSTIC_RE.test(path) ? path : null;
+}
+
+function failedGateKeysOf(receipt: GroundingReceipt): string[] {
+  return receipt.validatorVerdicts
+    .filter((v) => v.verdict === "fail")
+    .map((v) => v.validatorKey)
+    .filter((key) => SAFE_DIAGNOSTIC_RE.test(key))
+    .slice(0, 8);
+}
 
 /**
  * How a generated lesson reached THIS serve.
@@ -690,14 +752,32 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
  * against its own target skill, never against the class objective it merely
  * builds toward. Ids and standard codes are deliberately absent.
  */
-export function objectiveReferenceFor(cell: LeveledCell): { boundObjective?: string | null; texts: Array<string | null>; locale: string } {
+export function objectiveReferenceFor(cell: LeveledCell): {
+  boundObjective?: string | null;
+  boundSkillId?: string | null;
+  texts: Array<string | null>;
+  locale: string;
+} {
   const c = cell.instructionContract ?? null;
+  // The contract objective the served-lesson gate will judge this lesson
+  // against, through the same binding (servedObjectiveContextOf). Checking
+  // the stated objective against it here refuses a drifting script before it
+  // is cached or stocked in the reserve; before, only cells that quote the
+  // class objective were checked here, and every other drifting script was
+  // stored and then refused at serve time (staging run 48708540036).
+  const served = servedObjectiveContextOf(c, { skillCode: cell.skillCode });
   // The alignment gate accepts a match against ANY reference. A competing
   // graph title could therefore admit a different concept before storage.
   if (c && usesContractTopic(cell)) {
-    return { boundObjective: c.curriculum.objectiveText, texts: [c.curriculum.objectiveText], locale: cell.locale };
+    return {
+      boundObjective: served?.objectiveText ?? c.curriculum.objectiveText,
+      boundSkillId: served?.skillId ?? c.skills.targetSkill?.id ?? null,
+      texts: [c.curriculum.objectiveText],
+      locale: cell.locale,
+    };
   }
   return {
+    ...(served ? { boundObjective: served.objectiveText, boundSkillId: served.skillId ?? null } : {}),
     texts: [
       c && c.curriculum.targetStatus === "validated" ? c.curriculum.objectiveText : null,
       c?.skills.targetSkill?.title ?? null,
@@ -746,6 +826,8 @@ export interface GeneratedTemplateRejection {
   /** `shape`: not an object. `activity`: a slot could not be realized. `schema`: lessonSchema refused it. */
   stage: "shape" | "activity" | "schema";
   problems: string[];
+  /** `schema`: the refused paths, in the order of `problems` (no messages, no values). */
+  paths?: string[];
 }
 
 /**
@@ -776,9 +858,14 @@ export function parseGeneratedTemplate(
   }
   const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
   if (!parsed.success) {
+    const issues = parsed.error.issues.slice(0, 12);
     return {
       template: null,
-      rejection: { stage: "schema", problems: parsed.error.issues.slice(0, 12).map((issue) => `${issue.path.join(".") || "lesson"}: ${issue.message}`) },
+      rejection: {
+        stage: "schema",
+        problems: issues.map((issue) => `${issue.path.join(".") || "lesson"}: ${issue.message}`),
+        paths: issues.map((issue) => issue.path.join(".") || "lesson"),
+      },
     };
   }
   return {
@@ -1010,6 +1097,7 @@ export async function resolveLeveledTemplate(
             outcome: "failed",
             reason: "grounding_gate_failed",
             detail: summarizeHardFailures(groundingReceipt),
+            diagnostic: { gates: failedGateKeysOf(groundingReceipt) },
           };
         }
         return {
@@ -1120,7 +1208,12 @@ export async function resolveLeveledTemplate(
           : "generated script failed lessonSchema validation",
       );
       recordLessonGenerationFailure("schema_invalid");
-      return { outcome: "failed", reason: "schema_invalid", detail: `${rejection.stage}: ${rejection.problems.join("; ")}` };
+      return {
+        outcome: "failed",
+        reason: "schema_invalid",
+        detail: `${rejection.stage}: ${rejection.problems.join("; ")}`,
+        diagnostic: { stage: rejection.stage, path: rejectionPathOf(rejection) },
+      };
     }
     const template = parsedTemplate.template;
 
@@ -1144,6 +1237,7 @@ export async function resolveLeveledTemplate(
         outcome: "failed",
         reason: "grounding_gate_failed",
         detail: summarizeHardFailures(groundingReceipt),
+        diagnostic: { gates: failedGateKeysOf(groundingReceipt) },
       };
     }
 

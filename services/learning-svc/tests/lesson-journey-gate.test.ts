@@ -199,6 +199,8 @@ test("V1: the served skill picks its contract objective; an unrelated skill pick
   assert.deepEqual(servedObjectiveContextOf(plain, { skillCode: "CCSS.MATH.7.RP.A.2" }), {
     objectiveText: "Compute a unit rate from a total cost",
     curriculumContext: null,
+    // L-1: the bound skill rides along, so the drift check can read its own texts.
+    skillId: "math.7.rp.unit-rate",
   });
   assert.equal(
     servedObjectiveContextOf(plain, { skillCode: "x", graphSkillIds: ["math.6.rp.ratio-tables"] })?.objectiveText,
@@ -301,6 +303,38 @@ test("V1: a generated lesson whose objective names another concept is refused as
   assert.ok(client.calls.solve > 0, "the replacement must still be reviewed");
   assert.ok(onObjective.ok, JSON.stringify(!onObjective.ok && onObjective.failedGates));
   assert.equal(onObjective.telemetry?.objectiveDriftFamilies, null, "no finding, no families");
+});
+
+test("L-1: a fractions lesson for 4.NF.C.5 is judged against the skill's own texts, not its title alone", async () => {
+  // Deploy - Staging run 48708540036: `objective_drift`, contract:decimals /
+  // lesson:fractions, role=target. The title "Tenths meet hundredths" reads
+  // decimals only; both evidence statements are about fractions.
+  const objectiveContext = { objectiveText: "Tenths meet hundredths", curriculumContext: null, skillId: "ccss-math.4.NF.C.5" };
+  const onSkill = await gateServedShellLesson(fakeDb(), {
+    ...base,
+    lesson: lesson("Add fractions with denominators 10 and 100"),
+    contentModel: "aivo-tutor",
+    contentSource: "generated",
+    reviewerClient: reviewer(),
+    objectiveContext,
+  });
+  assert.equal(onSkill.telemetry?.objectiveDrift, false, JSON.stringify(onSkill.telemetry?.objectiveDriftFamilies));
+  assert.ok(onSkill.ok || !onSkill.failedGates.includes(OBJECTIVE_DRIFT_REASON));
+
+  // A different concept is still drift, and the refusal names the widened families.
+  const offSkill = await gateServedShellLesson(fakeDb(), {
+    ...base,
+    lesson: lesson("Measure angles with a protractor"),
+    contentModel: "aivo-tutor",
+    contentSource: "generated",
+    reviewerClient: reviewer(),
+    objectiveContext,
+  });
+  assert.equal(offSkill.telemetry?.objectiveDrift, true);
+  assert.deepEqual(
+    [...((offSkill.telemetry?.objectiveDriftFamilies?.contractFamilies as string[] | undefined) ?? [])].sort(),
+    ["decimals", "fractions"],
+  );
 });
 
 test("V1: an authored template is never drift-checked, whatever its wording", async () => {

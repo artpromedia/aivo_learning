@@ -25,11 +25,14 @@ export function ResponsiveNavigation({
   user,
   activeLearnerId,
   sidebarFooter,
+  isVisible,
 }: {
   role: NavRole;
   user: ShellUser;
   activeLearnerId?: string | null;
   sidebarFooter?: React.ReactNode;
+  /** Hides registry destinations the tenant's rollout turns off (Focus). */
+  isVisible?: (destination: NavDestination) => boolean;
 }) {
   const pathname = usePathname() ?? "";
   const badgeFor = useNavBadges(role);
@@ -40,8 +43,8 @@ export function ResponsiveNavigation({
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
   const activeDestinationId = React.useMemo(
-    () => mostSpecificActiveId(webDestinations(role), pathname),
-    [role, pathname],
+    () => mostSpecificActiveId(isVisible ? webDestinations(role).filter(isVisible) : webDestinations(role), pathname),
+    [role, pathname, isVisible],
   );
 
   const ctx = React.useMemo<NavContext>(
@@ -50,8 +53,9 @@ export function ResponsiveNavigation({
       activeLearnerId,
       activeDestinationId,
       badge: (destination: NavDestination) => badgeFor(destination.badgeSource),
+      visible: isVisible,
     }),
-    [pathname, activeLearnerId, activeDestinationId, badgeFor],
+    [pathname, activeLearnerId, activeDestinationId, badgeFor, isVisible],
   );
 
   return (
