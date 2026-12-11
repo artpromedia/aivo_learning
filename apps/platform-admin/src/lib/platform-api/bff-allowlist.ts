@@ -52,6 +52,7 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "GET", pattern: "/api/staff/v1/me/saved-views" },
     { method: "GET", pattern: "/api/staff/v1/me/workspace" },
     { method: "GET", pattern: "/api/admin-svc/platform/intel/policy" },
+    { method: "GET", pattern: "/api/admin-svc/platform/intel/evaluation-registry" },
     { method: "POST", pattern: "/api/admin-svc/api-keys" },
     { method: "POST", pattern: "/api/admin-svc/api-keys/:param/revoke" },
     { method: "GET", pattern: "/api/admin-svc/audit-log" },

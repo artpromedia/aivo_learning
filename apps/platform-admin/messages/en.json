@@ -8464,6 +8464,11 @@
       "mode": "Mode",
       "decision": "Decision",
       "verifiedAt": "Verified at"
+    },
+    "registryProof": {
+      "ref": "Reference",
+      "reset": "First page",
+      "more": "Next page"
     }
   }
 }

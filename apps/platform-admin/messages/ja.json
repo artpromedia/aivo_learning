@@ -8464,6 +8464,11 @@
       "mode": "モード",
       "decision": "判定",
       "verifiedAt": "検証日時"
+    },
+    "registryProof": {
+      "ref": "参照",
+      "reset": "最初のページ",
+      "more": "次のページ"
     }
   }
 }

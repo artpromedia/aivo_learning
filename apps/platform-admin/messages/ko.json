@@ -8464,6 +8464,11 @@
       "mode": "모드",
       "decision": "결정",
       "verifiedAt": "확인 시각"
+    },
+    "registryProof": {
+      "ref": "참조",
+      "reset": "첫 페이지",
+      "more": "다음 페이지"
     }
   }
 }
