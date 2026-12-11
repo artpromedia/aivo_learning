@@ -44,7 +44,7 @@ DV-2 to DV-4 were rebased onto Antigravity's `4c7cb12ba` with `git pull --rebase
   - It allowlists `kubectl get deployment|configmap` only (never `secret`). It resolves `env`/`envFrom` precedence for `AIVO_FEATURE_FOCUS_SESSIONS` and `AIVO_KILL_FOCUS` on web and billing.
   - It reads `district_settings.feature_overrides->'focusSessions'` in `BEGIN TRANSACTION READ ONLY … ROLLBACK` with `default_transaction_read_only=on`.
   - The database URL is taken only from a named environment variable, never from argv, and is scrubbed from every output.
-  - Output is flag values, effective on/off, source, and tenant ids and names.
+  - Output is flag values, effective on/off, source, and tenant ids and tenant types only, never tenant names.
 - **Proof:** 7/7 against fixture `kubectl`/`psql` binaries. Base: the module does not exist (1/1 fail, `ERR_MODULE_NOT_FOUND`).
 
 ### DV-4 · Inert, approval-backed Focus scope decision
