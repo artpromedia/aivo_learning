@@ -132,15 +132,17 @@ async function read(
   }
 }
 
-async function directory(owner: Directory, position?: string) {
+async function directory(owner: Directory, query: RecordQuery, position?: string) {
   if (owner === "access") return read("identity", "/api/admin/staff", "identity-svc.staff", raw => {
     const { staff } = z.object({ staff: z.array(operator) }).parse(raw);
     return observed({ kind: "directory", items: staff, nextCursor: null, prevCursor: null }, null);
   });
   // Use creation time, never name, in the keyset. Never scan other pages to find a target.
-  const path = "/api/admin-svc/tenants?sort=created:desc&size=25" + (position ? "&cursor=" + encodeURIComponent(position) : "");
+  const size = query.size === "100" ? 100 : query.size === "50" ? 50 : 25;
+  const direction = query.order === "oldest" ? "asc" : "desc";
+  const path = "/api/admin-svc/tenants?sort=created:" + direction + "&size=" + size + (position ? "&cursor=" + encodeURIComponent(position) : "");
   return read("admin", path, "admin-svc.tenants", raw => {
-    const { rows, nextCursor, prevCursor, asOf } = z.object({ ...page, prevCursor: cursor.nullable(), rows: z.array(tenant).max(25) }).parse(raw);
+    const { rows, nextCursor, prevCursor, asOf } = z.object({ ...page, prevCursor: cursor.nullable(), rows: z.array(tenant).max(size) }).parse(raw);
     return observed({ kind: "directory", items: rows, nextCursor, prevCursor }, asOf);
   });
 }
@@ -273,7 +275,7 @@ export async function readControlRecord(session: PlatformSessionView, owner: Dir
   }
   const position = cursor.safeParse(query.cursor);
   const at = owner === "tenants" && position.success ? position.data : undefined;
-  const source = target && owner === "tenants" ? await tenantSection(target, "overview") : await directory(owner, at);
+  const source = target && owner === "tenants" ? await tenantSection(target, "overview") : await directory(owner, query, at);
   if (target && source.state === "empty") return failure(closed(name, "unavailable", "record_unverified"));
   if (!target || source.data?.kind !== "directory") return { ...failure(source), cursor: at };
   const matches = source.data.items.filter(entry => entry.id === target);

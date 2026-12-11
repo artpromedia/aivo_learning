@@ -8445,6 +8445,17 @@
       "unavailable": "Read unavailable.",
       "active": "Read-only until",
       "blocked": "Starting a session and reading case receipts require verified authorization and linked evidence."
+    },
+    "privateWorkspace": {
+      "title": "Private tenant views",
+      "unavailable": "Saving a private view requires a verified personal assignment. Use the current directory without saving.",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "save": "Save view",
+      "edit": "Update view",
+      "remove": "Remove view",
+      "failed": "The change could not be confirmed. Reload before trying again.",
+      "readonly": "Only you can open these views. A personal write grant is required to change them."
     }
   }
 }

@@ -20,7 +20,12 @@ export default async function TenantsPage({ searchParams }: { searchParams?: Pro
   if (enabled) {
     const query = (await searchParams) ?? {};
     if (query.records === "1" || query.record !== undefined) {
-      return <Records owner="tenants" session={session} query={query} />;
+      if (query.record !== undefined) return <Records owner="tenants" session={session} query={query} />;
+      const { TenantViews } = await import("@/components/private-workspace/TenantViews");
+      return <>
+        <TenantViews />
+        <Records owner="tenants" session={session} query={query} />
+      </>;
     }
   }
   const canManage = mayManage(session, "tenants");

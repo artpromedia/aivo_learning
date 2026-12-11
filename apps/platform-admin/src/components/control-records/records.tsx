@@ -175,7 +175,9 @@ export async function Records({ owner, session, query }: { owner: Directory; ses
   const base = "/platform/" + owner;
   const from = readReturnParam(query, ["/platform"]);
   const back = from === "/platform" || from === base ? from : base;
-  const list = withParams(base, { records: "1", cursor: model.cursor, from: back });
+  const list = withParams(base, { records: "1", cursor: model.cursor, from: back,
+    order: owner === "tenants" && query.order === "oldest" ? "oldest" : undefined,
+    size: owner === "tenants" && (query.size === "50" || query.size === "100") ? query.size : undefined });
   const paneHref = (key: string) => withParams(list, { record: entry?.id, pane: key });
   const caption = owner === "tenants" ? label(owner) : t("platformB.accessPage.operators");
   const paneLabel = (key: string) => owner === "access" ? r(key === "overview" ? "role" : "recent") : label(key);

@@ -8445,6 +8445,17 @@
       "unavailable": "Abruf nicht möglich.",
       "active": "Nur Lesezugriff bis",
       "blocked": "Sitzungsstart und Fallbelege erfordern eine bestätigte Berechtigung und verknüpfte Nachweise."
+    },
+    "privateWorkspace": {
+      "title": "Private Organisationsansichten",
+      "unavailable": "Zum Speichern ist eine bestätigte persönliche Zuweisung nötig. Sie können das Verzeichnis ohne Speichern nutzen.",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "save": "Ansicht speichern",
+      "edit": "Ansicht aktualisieren",
+      "remove": "Ansicht entfernen",
+      "failed": "Die Änderung konnte nicht bestätigt werden. Laden Sie die Seite vor einem erneuten Versuch neu.",
+      "readonly": "Nur Sie können diese Ansichten öffnen. Zum Ändern benötigen Sie ein persönliches Schreibrecht."
     }
   }
 }
