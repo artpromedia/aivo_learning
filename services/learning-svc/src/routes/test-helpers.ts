@@ -441,6 +441,8 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db, opts: Tes
               eq(lessonReserveItems.tutorSlug, tutorSlug),
               eq(lessonReserveItems.format, "lesson_shell"),
               eq(lessonReserveItems.state, "ready"),
+              // Expired rows can stay `ready` until swept; they are not ready to claim.
+              sql`${lessonReserveItems.expiresAt} > now()`,
             ),
           ),
       );
