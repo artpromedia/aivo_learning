@@ -351,4 +351,40 @@ describe("verified administrator step-up", () => {
       }
     }
   });
+  it("exposes data-testid='auth-step-up', data-step, and the challenge/enroll headings across transitions", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const enMain = JSON.parse(
+      readFileSync(resolve(__dirname, "../../../../messages/en.json"), "utf8"),
+    ) as { auth: { mfa: { title: string } } };
+    const enAccess = JSON.parse(
+      readFileSync(resolve(__dirname, "../../../../messages/access/en.json"), "utf8"),
+    ) as { setupAuthenticator: string };
+    expect(enMain.auth.mfa.title).toBe("Confirm it's you");
+    expect(enAccess.setupAuthenticator).toBe("Set up your authenticator");
+
+    fixture.user.totpEnabled = false;
+    fixture.session.startVerification
+      .mockRejectedValueOnce(new Error("no-enrolled-factor"))
+      .mockResolvedValueOnce(challenge);
+    fixture.user.createTOTP.mockResolvedValue({ secret: "STEP-ATTR-SECRET" });
+    fixture.user.verifyTOTP.mockResolvedValue({ verified: true });
+
+    render(<PrivilegedVerification onVerified={fixture.done} />);
+    const form = screen.getByTestId("auth-step-up");
+    expect(form.tagName).toBe("FORM");
+    expect(form.getAttribute("data-step")).toBe("start");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("mfa.title");
+
+    proceed();
+    await screen.findByText("STEP-ATTR-SECRET");
+    expect(form.getAttribute("data-step")).toBe("enroll");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("access.setupAuthenticator");
+
+    await enterCode();
+    await waitFor(() => expect(form.getAttribute("data-step")).toBe("verify"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("mfa.title");
+    expect(screen.queryByText("STEP-ATTR-SECRET")).toBeNull();
+    expect(screen.getByLabelText("mfa.inputLabel")).toBeTruthy();
+  });
 });

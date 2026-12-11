@@ -18,6 +18,11 @@ import {
   isClerkSignInCreate,
   type ClerkSignInAnswer,
 } from "./clerk-entry-diagnosis";
+import {
+  STEP_UP_DIAGNOSTIC_TIMEOUT_MS,
+  collectStepUpStartDiagnostics,
+  readBoundedRefusalText,
+} from "./step-up-diagnosis";
 // OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
 // utils/otp-budget.ts — re-exported so journeys import ONE module. The
 // module-load assert lives there; the per-journey enforcement is below.
@@ -1120,6 +1125,10 @@ export async function signInWithClerkPassword(
 
 /** PrivilegedVerification's English copy (apps/web/messages/en.json auth.mfa.title). */
 const STEP_UP_TITLE = "Confirm it's you";
+/** PrivilegedVerification's enrollment heading (apps/web/messages/access/en.json setupAuthenticator). */
+const STEP_UP_ENROLL_TITLE = "Set up your authenticator";
+/** Stable hook on PrivilegedVerification's <form> across start/enroll/verify steps. */
+const STEP_UP_FORM_TEST_ID = "auth-step-up";
 /** The heading of Clerk's own re-verification dialog (its UserVerification modal). */
 const CLERK_REVERIFICATION_TITLE = "Verification required";
 
@@ -1146,9 +1155,10 @@ export const PRIVILEGED_STEP_UP_BUDGET_MS = 150_000;
  * an authenticator this run never enrolled fails here by name.
  */
 export async function completePrivilegedStepUp(page: Page, journey: string): Promise<ExchangeCapture> {
-  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: STEP_UP_TITLE }) });
+  const form = page.getByTestId(STEP_UP_FORM_TEST_ID);
+  const startForm = form.filter({ has: page.getByRole("heading", { name: STEP_UP_TITLE }) });
   await expect(
-    form,
+    startForm,
     `[${journey}] a staff session refused for mfa_required must open "${STEP_UP_TITLE}"`,
   ).toBeVisible({ timeout: 30_000 });
   const proceed = form.getByRole("button", { name: "Continue", exact: true });
@@ -1156,7 +1166,7 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
   const setupKey = form.locator("p.font-mono");
   const refusal = form.getByTestId("auth-error-banner");
   const refused = async (stage: string): Promise<never> => {
-    const text = (await refusal.innerText().catch(() => "")).trim();
+    const text = await readBoundedRefusalText(refusal);
     throw new Error(`[${journey}] the step-up was refused at ${stage}: "${text}"`);
   };
   const typeCode = async (key: string, afterCounter?: number): Promise<number> => {
@@ -1242,27 +1252,17 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
     const clerkDialog = page.locator(
       '.cl-modalBackdrop, .cl-modalContent, .cl-reverification, [data-clerk-component], [role="dialog"], [role="alertdialog"]',
     );
-    const codeFieldPresent = (await codeInput.count().catch(() => 0)) > 0;
-    const setupKeyPresent = (await setupKey.count().catch(() => 0)) > 0;
-    const snapshot = {
+    const snapshot = await collectStepUpStartDiagnostics({
       journey,
-      stage: "start",
-      formVisible: await form.isVisible().catch(() => false),
-      step: codeFieldPresent ? (setupKeyPresent ? "enroll" : "verify") : "start",
-      codeFieldPresent,
-      setupKeyPresent,
-      errorBannerVisible: await refusal.isVisible().catch(() => false),
-      continueButton: {
-        present: (await proceed.count().catch(() => 0)) > 0,
-        disabled: await proceed.isDisabled().catch(() => null),
-        ariaBusy: await proceed.getAttribute("aria-busy").catch(() => null),
-      },
-      clerkDialogPresent: (await clerkDialog.count().catch(() => 0)) > 0,
-      exchangeResponsesAfterClick: {
-        count: exchangeStatusesAfterClick.length,
-        statuses: [...exchangeStatusesAfterClick],
-      },
-    };
+      form,
+      codeInput,
+      setupKey,
+      refusal,
+      proceed,
+      visibleHeading: page.locator("h1:visible").first(),
+      clerkDialog,
+      exchangeStatusesAfterClick,
+    });
     try {
       await test.info().attach("j10-step-up-start-diagnostics.json", {
         body: JSON.stringify(snapshot, null, 2),
@@ -1285,7 +1285,15 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
         `fixture's Clerk factors were not cleared before sign-in (clearClerkFixtureMfa).`,
     );
   }
-  const key = (await setupKey.innerText()).trim();
+  await expect(
+    form,
+    `[${journey}] step-up enrolment must set data-step="enroll"`,
+  ).toHaveAttribute("data-step", "enroll", { timeout: 5_000 });
+  await expect(
+    form.getByRole("heading", { name: STEP_UP_ENROLL_TITLE }),
+    `[${journey}] step-up enrolment must open "${STEP_UP_ENROLL_TITLE}"`,
+  ).toBeVisible({ timeout: 5_000 });
+  const key = (await setupKey.innerText({ timeout: 5_000 })).trim();
 
   // 2. Enrol: the authenticator's first code. Enrolment alone never upgrades
   //    the session; the page then asks Clerk for a fresh challenge.
@@ -1293,7 +1301,11 @@ export async function completePrivilegedStepUp(page: Page, journey: string): Pro
   await proceed.click();
   const enrolled = await settle("enrolment", {
     refused: () => refusal.isVisible(),
-    challenge: async () => (await setupKey.count()) === 0,
+    challenge: async () =>
+      (await form.getAttribute("data-step", { timeout: STEP_UP_DIAGNOSTIC_TIMEOUT_MS }).catch(() => null)) === "verify" &&
+      (await form.getByRole("heading", { name: STEP_UP_TITLE }).isVisible()) &&
+      (await codeInput.isVisible()) &&
+      (await setupKey.count()) === 0,
   });
   if (enrolled === "refused") await refused("enrolment");
 
