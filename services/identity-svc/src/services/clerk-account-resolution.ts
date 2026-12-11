@@ -264,6 +264,74 @@ export async function linkNewCollaborationRecipient(
   return true;
 }
 
+/**
+ * O-1 (2026-12-11): the migration ledger's pre-link for a Clerk subject, as a
+ * collaboration invitation may honour it. Stricter than sign-in's Gate 2: the
+ * subject must have exactly one ledger row, from the same issuer (or none
+ * recorded), in an importer-completed state, for an active, email-verified
+ * account. `absent`: no row, so the ordinary no-link rules apply. `ineligible`:
+ * a row exists that this path will not honour, so the caller sends review.
+ */
+export const COLLABORATION_PRELINK_STATUSES = ["created", "linked"] as const;
+
+export type MigratedCollaborationRecipient =
+  | { kind: "absent" }
+  | { kind: "ineligible" }
+  | { kind: "eligible"; user: UserRow };
+
+export async function migratedCollaborationRecipientOf(
+  tx: any,
+  token: VerifiedClerkToken,
+): Promise<MigratedCollaborationRecipient> {
+  const rows = await tx
+    .select()
+    .from(clerkMigrationLedger)
+    .where(eq(clerkMigrationLedger.clerkUserId, token.subject))
+    .limit(2)
+    .for("share");
+  if (rows.length === 0) return { kind: "absent" };
+  const [row] = rows;
+  if (rows.length !== 1 || !row) return { kind: "ineligible" };
+  if (row.issuer && row.issuer !== token.issuer) return { kind: "ineligible" };
+  if (!(COLLABORATION_PRELINK_STATUSES as readonly string[]).includes(row.status)) return { kind: "ineligible" };
+  const [user] = await tx.select().from(users).where(eq(users.id, row.userId)).limit(1).for("update");
+  if (!user || user.deactivatedAt || !user.emailVerified || !user.email || !user.tenantId) return { kind: "ineligible" };
+  return { kind: "eligible", user };
+}
+
+/**
+ * Link a migrated account to its Clerk subject inside the invitation
+ * transaction, through the same idempotent insert sign-in uses. `race`: a
+ * concurrent sign-in linked this subject first (the caller retries and reads
+ * the link). `conflict`: the subject or the account is bound elsewhere.
+ */
+export async function linkMigratedCollaborationRecipient(
+  tx: any,
+  recipient: UserRow,
+  token: VerifiedClerkToken,
+): Promise<"linked" | "race" | "conflict"> {
+  const email = recipient.email?.trim().toLowerCase() ?? null;
+  const link = await createLinkIdempotent(tx, {
+    userId: recipient.id,
+    tenantId: recipient.tenantId,
+    token,
+    email,
+    displayName: recipient.name,
+    source: "migration",
+  });
+  if (!link) return "conflict";
+  if (!link.created) return link.userId === recipient.id ? "race" : "conflict";
+  await appendAudit(tx, "audit_events", auditEvents, {
+    tenantId: recipient.tenantId,
+    userId: recipient.id,
+    eventType: "CLERK_IDENTITY_LINKED",
+    resourceType: "identity_link",
+    resourceId: token.subject,
+    details: { source: "clerk_collaboration_invitation", via: "migration_ledger", issuer: token.issuer },
+  });
+  return "linked";
+}
+
 /** Upsert the verified contact-method projection for an adult. */
 export async function syncContactMethods(
   db: any,
