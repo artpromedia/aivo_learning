@@ -102,7 +102,10 @@ from ..services.prompt_builder import (
 )
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import (
+    denial_severity as rai_denial_severity,
+    denial_violations as rai_denial_violations,
     evaluate as evaluate_responsible_ai,
+    log_denial as log_rai_denial,
     responsible_ai_enabled,
 )
 from ..services.routing_receipts import (
@@ -714,16 +717,24 @@ async def generate_content(req: ContentRequest):
         # return unchecked model output. With the flag off (a deployment that
         # carries no responsible-ai-svc), the deterministic validators remain
         # the enforcement and no evaluation was mandated.
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "error": {
-                    "code": "safety_unavailable" if rai_result is None else "safety_denied",
-                    "retryable": rai_result is None,
-                    "message": "This lesson could not be checked. Please try again later.",
-                }
-            },
-        )
+        error: dict[str, Any] = {
+            "code": "safety_unavailable" if rai_result is None else "safety_denied",
+            "retryable": rai_result is None,
+            "message": "This lesson could not be checked. Please try again later.",
+        }
+        if rai_result is not None:
+            # Codes and severities only (never message/evidence) so a caller
+            # can see which rule fired.
+            denied = rai_denial_violations(rai_result)
+            error["violations"] = denied
+            log_rai_denial(
+                context_type="lesson",
+                violations=denied,
+                severity=rai_denial_severity(rai_result),
+                subject=req.subject,
+                topic=req.topic,
+            )
+        raise HTTPException(status_code=503, detail={"error": error})
 
     await emit_ai_audit(
         event_type="AI_CONTENT_GENERATED",
@@ -1508,11 +1519,20 @@ async def _generate_lesson_studio(
             result=result,
         )
     if rai_result is not None and rai_result.get("allowed") is not True:
+        denied = rai_denial_violations(rai_result)
+        log_rai_denial(
+            context_type="lesson",
+            violations=denied,
+            severity=rai_denial_severity(rai_result),
+            subject=req.subject,
+            topic=req.topic,
+        )
         raise turn.stopped(
             studio.OUTCOME_SAFETY,
             code="safety_denied",
             result=result,
             violations=[{"path": "$", "rule": "responsible_ai"}],
+            envelope_extra={"violations": denied},
         )
 
     block = turn.view(
