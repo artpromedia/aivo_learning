@@ -8464,6 +8464,11 @@
       "mode": "模式",
       "decision": "决策",
       "verifiedAt": "验证时间"
+    },
+    "registryProof": {
+      "ref": "引用",
+      "reset": "首页",
+      "more": "下一页"
     }
   }
 }

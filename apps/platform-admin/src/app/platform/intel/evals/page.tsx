@@ -1,7 +1,8 @@
 import { controlPlaneEnabled } from "@/lib/control-plane";
 import { intelAccess } from "@/lib/platform-api/intel-access";
-import { evaluationGap, unavailableIntel } from "@/lib/platform-api/intel-pipeline";
-import { PipelineHeader, RestrictedStage, IntelGap } from "@/components/intel/Pipeline";
+import { EvaluationEvidence } from "@/components/intel/EvaluationEvidence";
+import { unavailableIntel } from "@/lib/platform-api/intel-pipeline";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -55,7 +56,7 @@ const SAFETY_CATEGORY = /pii|privacy|safety|harm|injection|inversion|membership|
  * section (CC-22) renders digests and states only — no item, answer, rubric
  * or holdout is ever rendered here.
  */
-export default async function IntelEvalsPage() {
+export default async function IntelEvalsPage({searchParams}: {searchParams?:Promise<{section?:string|string[];cursor?:string|string[]}>}) {
   const t = await getTranslations("platformB.intelPages");
   const common = await getTranslations("platformB.common");
   const view = await requireConsole("intel-evals");
@@ -252,7 +253,7 @@ export default async function IntelEvalsPage() {
         )}
       </section>
 
-      {enabled ? <IntelGap kind="evalGap" code={evaluationGap()[0].result.reasonCode ?? undefined} /> :
+      {enabled ? <EvaluationEvidence search={await searchParams ?? {}} /> :
       <section className="mt-8" aria-labelledby="evaluation-registry-heading">
         <h2 id="evaluation-registry-heading" className="text-base font-extrabold text-ink">
           {t("evals.registry.heading")}
