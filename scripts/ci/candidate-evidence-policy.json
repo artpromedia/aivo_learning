@@ -340,6 +340,10 @@
           "branches": [
             "main",
             "claude/**"
+          ],
+          "events": [
+            "push",
+            "workflow_dispatch"
           ]
         }
       },
@@ -388,6 +392,10 @@
           "branches": [
             "main",
             "claude/**"
+          ],
+          "events": [
+            "push",
+            "workflow_dispatch"
           ]
         }
       },
