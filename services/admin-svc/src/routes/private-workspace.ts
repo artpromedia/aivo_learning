@@ -101,12 +101,12 @@ export function registerPrivateWorkspace(app:FastifyInstance,db:Database) {
     }
   };
   const options={
-    bodyLimit:16_384, preHandler:requirePlatformPermissionPolicy,
+    bodyLimit: 16_384,
     onRequest:async(_req:FastifyRequest,reply:FastifyReply)=>{reply.header("cache-control","private, no-store");},
   };
-  app.get("/api/staff/v1/me/saved-views",{...options,exposeHeadRoute:false},handle("views"));
-  app.post("/api/staff/v1/me/saved-views",options,handle("save"));
-  app.delete("/api/staff/v1/me/saved-views/:viewId",options,handle("remove"));
-  app.get("/api/staff/v1/me/workspace",{...options,exposeHeadRoute:false},handle("workspace"));
-  app.post("/api/staff/v1/me/workspace",options,handle("edit"));
+  app.get("/api/staff/v1/me/saved-views",{ ...options, preHandler: requirePlatformPermissionPolicy, exposeHeadRoute: false },handle("views"));
+  app.post("/api/staff/v1/me/saved-views", { ...options, preHandler: requirePlatformPermissionPolicy }, handle("save"));
+  app.delete("/api/staff/v1/me/saved-views/:viewId", { ...options, preHandler: requirePlatformPermissionPolicy }, handle("remove"));
+  app.get("/api/staff/v1/me/workspace",{ ...options, preHandler: requirePlatformPermissionPolicy, exposeHeadRoute: false },handle("workspace"));
+  app.post("/api/staff/v1/me/workspace", { ...options, preHandler: requirePlatformPermissionPolicy }, handle("edit"));
 }
