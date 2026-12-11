@@ -976,3 +976,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - The etag already changes when a session completes (evidence fingerprint) and when the objective changes.
 - **Tests.** New `readiness-recent-rotation`: the helper reads the three newest sessions only; with the first skill recent, readiness names the planner's pick and the hub title follows; an all-recent window keeps a pick; the loader reads the right sessions from Postgres. With the pass-through removed, the parity test fails. Results (local Postgres 16): `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `b01-lesson-readiness.integration` 9/9, `cre-generated-only-readiness` 7/7, `placement-deferral` 12/12, `cre-generated-only-starts.integration` 11/11, `b23-honest-grade-serving.integration` 6/6, `lesson-shell-prepare-recovery.integration` 11/11, `lesson-reserve.integration` 33/33, `lesson-preparation-objective` 7/7, `k12-7-readiness-prepare-parity.integration` 6/6, `b11-completion-exactly-once.integration` 10/10, `ix01` 3/3, `ix02` 2/2, `ix03` 8/8, `lesson-serving-mode` 12/12, `lesson-shell` 9/9, `placement-deferral-prepare` 5/5, `studio-practice-prepare.integration` 6/6. learning-svc `tsc --noEmit` clean; `check-persistence-stubs` 0 findings.
 - **Not changed.** This does not fix the strict-lock refusal; that is the word lists (entry above, for Codex).
+
+### Claude Code, 2026-12-11 05:45 UTC, deploy 48708540036: drift now refuses before review; one retryable schema_invalid
+
+- **Deploy.** Deploy — Staging 48708540036 on main `89efd6fb` (#575 merged) failed in journey-evidence.
+  - Lanes: core 16/16, fixture 13/20 (3 failed, 4 not run), contract 5/5, clerk-exchange 3 passed and 18 not run, Clerk 20/21.
+  - Mobile E2E was not dispatched, so this run has no Studio evidence.
+  - The readiness rotation fix (entry above) is on `ccr-586d77dd-r9ib4p`, not main, so staging still runs without it.
+- **Strict lock (learner.alpha + nova).**
+  - Attempt 1: 503 `lesson_generation_unavailable`, `reason=schema_invalid`, `retryable: true`, after 7 `preparing` answers (correlation `ac2ccaf589f7bc164384e24e86a132bb`). The model's lesson did not parse against the activity plan or `lessonSchema`. The failing stage and problems are logged only as `lesson_gen.schema_invalid` in learning-svc. This session has no staging log access, so I have not read them.
+  - Attempt 2: 503 `lesson_gate_failed`, `failedGates=objective_drift`, `verdict=none(not_invoked)`, `driftFamilies=contract:decimals/lesson:fractions`, `role=target` (correlation `492dc8caa927ad98102ae9f6a7a971be`). The drift check now refuses before the reviewer is paid, as `89efd6fb` intended. The cause is unchanged: the word lists read "hundredths" as decimals only (entry of 2026-12-10 13:29, for Codex). `objective-alignment-gate.ts` has not changed.
+- **For their owners (not this board).**
+  - Collaboration invitations failed with a new error: no terminal `POST /api/auth/clerk/session` within 200 s, on both attempts of both tests. Last run they failed on Clerk HTTP 422 `form_identifier_not_found`.
+  - Clerk lane J10 (district staff via controlled pre-link; SSO discovery door) timed out at 390 s on both attempts.
