@@ -98,5 +98,9 @@
   "pinChecking": "入力内容を確認しています…",
   "pinShow": "表示",
   "pinHide": "非表示",
-  "pinDenied": "アクセス権がありません"
+  "pinDenied": "アクセス権がありません",
+  "inviteChangedTitle": "この招待は変更されました",
+  "inviteChangedBody": "このブラウザで別の招待が開かれたか、この招待セッションが有効ではなくなりました。続けるには招待メールのリンクをもう一度開いてください。",
+  "inviteChangedAction": "招待を再読み込み",
+  "inviteRefused": "現在この招待を承諾できませんでした。招待した方に確認するか、新しい招待を送ってもらってください。"
 }

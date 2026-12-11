@@ -98,5 +98,9 @@
   "pinChecking": "正在核对您的信息…",
   "pinShow": "显示",
   "pinHide": "隐藏",
-  "pinDenied": "您没有访问权限"
+  "pinDenied": "您没有访问权限",
+  "inviteChangedTitle": "此邀请已更改",
+  "inviteChangedBody": "此浏览器中打开了另一份邀请，或当前邀请会话已失效。请重新打开邀请邮件中的链接以继续。",
+  "inviteChangedAction": "重新加载邀请",
+  "inviteRefused": "目前无法接受此邀请。请让邀请您的人核对邀请或重新发送一份新邀请。"
 }

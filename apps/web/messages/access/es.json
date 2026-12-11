@@ -98,5 +98,9 @@
   "pinChecking": "Verificando tus datos…",
   "pinShow": "Mostrar",
   "pinHide": "Ocultar",
-  "pinDenied": "No tienes acceso"
+  "pinDenied": "No tienes acceso",
+  "inviteChangedTitle": "Esta invitación cambió",
+  "inviteChangedBody": "Se abrió otra invitación en este navegador o la sesión de esta invitación ya no está activa. Vuelve a abrir el enlace de tu correo de invitación para continuar.",
+  "inviteChangedAction": "Volver a cargar la invitación",
+  "inviteRefused": "No se pudo aceptar esta invitación en este momento. Pide a la persona que te invitó que la revise o envíe una nueva."
 }

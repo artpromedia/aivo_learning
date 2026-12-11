@@ -98,5 +98,9 @@
   "pinChecking": "Checking your details…",
   "pinShow": "Show",
   "pinHide": "Hide",
-  "pinDenied": "You do not have access"
+  "pinDenied": "You do not have access",
+  "inviteChangedTitle": "This invitation changed",
+  "inviteChangedBody": "Another invitation was opened in this browser, or this invitation session is no longer active. Open the link from your invitation email again to continue.",
+  "inviteChangedAction": "Reload invitation",
+  "inviteRefused": "This invitation could not be accepted right now. Ask the person who invited you to check the invitation or send a new one."
 }

@@ -23,6 +23,7 @@ import {
   collectStepUpStartDiagnostics,
   readBoundedRefusalText,
 } from "./step-up-diagnosis";
+import { AcceptInviteRefusalError, classifyAcceptInvite } from "./accept-invite-diagnosis";
 // OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
 // utils/otp-budget.ts — re-exported so journeys import ONE module. The
 // module-load assert lives there; the per-journey enforcement is below.
@@ -402,7 +403,14 @@ export async function captureExchange(
     };
   await page.route(pattern, onExchangeRoute);
   page.on("response", onSignUpAttempt);
-  await act();
+  try {
+    await act();
+  } catch (err) {
+    cleanup();
+    // Prevent an unhandled rejection if a response listener already rejected terminal.
+    terminal.catch(() => {});
+    throw err;
+  }
   return terminal;
 }
 
@@ -938,14 +946,21 @@ export async function openInvitation(page: Page, token: string): Promise<Invitat
  * v2 invitation, signed out: "Sign in" on the invitation card → the address
  * is the invited one and read-only → Continue sends the sign-in code at once
  * (no discovery for an invitation) → test OTP → Continue → the card returns
- * signed in → "Accept invitation" (POST /api/auth/clerk/accept-invite) → the
- * exchange. The invited adult's Clerk account must already exist, as for any
- * v2 sign-in.
+ * signed in → optional `beforeAccept` hook (e.g. linking a converged recipient
+ * account) → "Accept invitation" (POST /api/auth/clerk/accept-invite) → the
+ * exchange. Any non-2xx response from accept-invite fails immediately with its
+ * status and error code instead of waiting out the exchange timeout. The
+ * invited adult's Clerk account must already exist, as for any v2 sign-in.
  */
-export async function acceptInvitationWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
+export async function acceptInvitationWithClerkEmailCode(
+  page: Page,
+  email: string,
+  options?: { beforeAccept?: (page: Page) => Promise<void> },
+): Promise<ExchangeCapture> {
   requireTestModeIdentifier("email", email);
   assertOtpBudgetFits();
   await assertPasswordlessInstancePolicy();
+  await armClerkTestingToken(page);
   await ensureClerkFixtureUser(email);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
@@ -958,15 +973,41 @@ export async function acceptInvitationWithClerkEmailCode(page: Page, email: stri
   const accept = page.getByRole("button", { name: "Accept invitation", exact: true });
   const signIn = watchSignInCreate(page);
   try {
-    // One budget for the code and the acceptance: the invitation's sign-in
-    // refreshes the card instead of exchanging, so the only exchange is the
-    // one the acceptance starts.
+    // Sign-in refreshes the invitation card instead of starting the session
+    // exchange, so complete OTP and any pre-accept linking first, then click
+    // Accept inside captureExchange while checking POST /api/auth/clerk/accept-invite.
+    await requestCode();
+    await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+    await accept.waitFor({ state: "visible", timeout: 30_000 });
+    if (options?.beforeAccept) {
+      await options.beforeAccept(page);
+    }
     return await captureExchange(
       page,
       async () => {
-        await requestCode();
-        await submitTestOtp(page, accessEntryCodeScreen(page), requestCode, signIn.last);
+        const acceptResponsePromise = page.waitForResponse(
+          (r) => {
+            try {
+              return (
+                r.request().method() === "POST" &&
+                new URL(r.url()).pathname === "/api/auth/clerk/accept-invite"
+              );
+            } catch {
+              return false;
+            }
+          },
+          { timeout: 30_000 },
+        );
+        // Prevent an unhandled rejection if clicking Accept fails before any response arrives.
+        acceptResponsePromise.catch(() => {});
         await accept.click({ timeout: 30_000 });
+        const acceptResponse = await acceptResponsePromise;
+        const acceptStatus = acceptResponse.status();
+        const acceptBody = await acceptResponse.json().catch(() => null);
+        const classification = classifyAcceptInvite(acceptStatus, acceptBody);
+        if (classification.kind !== "accepted") {
+          throw new AcceptInviteRefusalError(classification);
+        }
       },
       OTP_EXCHANGE_BUDGET_MS,
     );
