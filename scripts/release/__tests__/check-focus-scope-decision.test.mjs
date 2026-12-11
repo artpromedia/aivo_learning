@@ -99,6 +99,15 @@ describe("check-focus-scope-decision.mjs", () => {
     const res = runCheck(missing);
     assert.equal(res.status, 2);
     assert.match(res.stderr, /does not exist/i);
-    assert.match(res.stderr, /owners/i);
+    assert.match(res.stderr, /release owner supplies/i);
+  });
+
+  it("resolves the default record path from the repository root, not the working directory", () => {
+    const res = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8", cwd: TEMP_DIR });
+    // The record is not committed yet, so the default path reports it missing
+    // by its repository-relative name. An exit of 1 here would mean the
+    // script looked under TEMP_DIR instead.
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, /docs\/release\/focus-scope-decision\.json does not exist/);
   });
 });

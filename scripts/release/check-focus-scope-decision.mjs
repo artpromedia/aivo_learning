@@ -12,23 +12,29 @@
  *   2  file does not exist (only product, legal, and accessibility owners create it)
  */
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   FOCUS_SCOPE_DECISION_PATH,
   focusScopeDecisionProblems,
 } from "./production-certificate-core.mjs";
 
+// The default record path is relative to the repository root, not to the
+// directory the command runs from. An explicit path argument is resolved
+// against the current directory, as usual for a CLI argument.
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
 export function checkFocusScopeDecisionFile(filePath, { now = Date.now() } = {}) {
   const target = filePath || FOCUS_SCOPE_DECISION_PATH;
+  const absolute = filePath ? resolve(filePath) : resolve(REPO_ROOT, FOCUS_SCOPE_DECISION_PATH);
   let raw;
   try {
-    raw = readFileSync(resolve(target), "utf8");
+    raw = readFileSync(absolute, "utf8");
   } catch (err) {
     if (err && err.code === "ENOENT") {
       return {
         exitCode: 2,
-        output: `${target} does not exist; only the product, legal, and accessibility owners create this record after approving Focus out of scope.`,
+        output: `${target} does not exist; it is written only from values the release owner supplies after product, legal, and accessibility approve Focus out of scope.`,
       };
     }
     return {

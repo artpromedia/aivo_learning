@@ -2,7 +2,7 @@
 
 This packet is for **product**, **legal**, and **accessibility** owners reviewing whether AIVO Focus is out of scope for this release. It summarizes what an out-of-scope decision means on web and mobile, what it does and does not change for accessibility, how it affects the production release certificate, and how to reverse it in a later release.
 
-No agent or script creates the decision record (`docs/release/focus-scope-decision.json`). Until all three owners approve and the completed record is committed to the frozen candidate commit, the release remains Focus-inclusive and requires full Focus physical certification (`docs/focus/rollout.md`, §6).
+No tool generates the decision record (`docs/release/focus-scope-decision.json`). The release owner supplies the three approver names, the approval link and the date; the lead then writes the record exactly as supplied and commits it to the frozen candidate. Until that commit exists, the release remains Focus-inclusive and requires full Focus physical certification (`docs/focus/rollout.md`, §6).
 
 ---
 
@@ -18,7 +18,7 @@ No agent or script creates the decision record (`docs/release/focus-scope-decisi
 See `docs/focus/rollout.md` (lines 42–60, "P08 scoped-release proposal") and `apps/mobile/plugins/withAivoFocus.js`:
 
 - **Mobile store profile:** Builds use the mobile-store-contract `initial` profile (`packages/mobile-store-contract`, `MOBILE_RELEASE_PROFILES`) — Core AIVO Learning without AIVO Focus.
-- **Build flags:** `AIVO_FOCUS_IOS` is off and JS Focus enablement is off. The plugin's `assertReleaseScopeEnv` check refuses half-configured builds where native and JS flags disagree.
+- **Build flags:** `AIVO_FOCUS_IOS` is off and JS Focus enablement is off. The plugin's `assertScopeFlags` check (`apps/mobile/plugins/withAivoFocus.js`, mirroring `assertReleaseScopeEnv` in `packages/mobile-store-contract/src/index.ts`) refuses half-configured builds where native and JS flags disagree.
 - **Native exclusion:** `apps/mobile/plugins/withAivoFocus.js` excludes the native Focus module, its three iOS extension targets (`AivoFocusDeviceActivityMonitor`, `AivoFocusShieldConfiguration`, `AivoFocusShieldAction`), and the Family Controls / App Group entitlements from the build archive. Because the module ships `expo-module.config.future.json` instead of `expo-module.config.json`, Expo autolinking does not compile `modules/aivo-focus/ios/*.swift` into the archive when `AIVO_FOCUS_IOS` is off — leaving no dormant Family Controls code in the signed binary.
 
 ## 3. Accessibility impact
@@ -73,5 +73,5 @@ When all three owners have approved, commit the completed JSON as `docs/release/
 | `approvers.product` | Non-blank string naming the approving product owner | Product owner |
 | `approvers.legal` | Non-blank string naming the approving legal owner | Legal owner |
 | `approvers.accessibility` | Non-blank string naming the approving accessibility owner | Accessibility owner |
-| `approvalRef` | Non-blank link or reference to the recorded approval document (stating web Focus off and native mobile Focus excluded) | Release owner / lead recording the approval |
-| `approvedAt` | ISO date (`YYYY-MM-DD`, not in the future) when all three approvals were recorded | Release owner / lead recording the approval |
+| `approvalRef` | Non-blank link or reference to the recorded approval document (stating web Focus off and native mobile Focus excluded) | Release owner (the lead writes it into the record as supplied) |
+| `approvedAt` | ISO date (`YYYY-MM-DD`, not in the future) when all three approvals were recorded | Release owner (the lead writes it into the record as supplied) |

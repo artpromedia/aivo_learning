@@ -55,7 +55,7 @@ unset FOCUS_READBACK_DATABASE_URL
 - `--billing-deployment` defaults to `billing-svc`.
 - `--database-url-env` defaults to `FOCUS_READBACK_DATABASE_URL`.
 - `--json` outputs structured JSON; omit `--json` for the human-readable text format.
-- `--skip-k8s` or `--skip-db` skips that section if needed for an isolated re-check.
+- There are no skip flags. A section is left out only when its input is missing: without `--context` the web and billing sections are absent, and with the database variable unset or empty the tenant-override section is absent. Both missing is a usage error (exit 2).
 
 ### Container selection note (`billing-svc`)
 
@@ -69,9 +69,9 @@ In this repository, there is no `billing-svc` Deployment manifest under `infra/k
 
 | Exit code | Meaning |
 |---|---|
-| `0` | Every requested section (`web`, `billing`, `tenantOverrides`) read cleanly. **Exit `0` does NOT mean Focus is off** — you must still check the values against the pass criteria below. |
-| `1` | At least one section returned an error (missing kube context, missing database env var, `kubectl` failure, or `psql` failure). |
-| `2` | Usage error (unknown option, missing option value, or `--help`). |
+| `0` | Every section that ran read cleanly. A section that did not run does not count, so exit `0` with the database variable unset means the tenant check never happened. Exit `0` also does not mean Focus is off: check the values against the pass criteria. |
+| `1` | A section that ran returned an error (`kubectl` failure, `psql` failure). The error is printed in that section; no value is guessed. |
+| `2` | Usage or input error, with no report printed: an unknown option (there is no `--help`), a missing option value, `--database-url` on the command line, neither `--context` nor a database URL given, or a database URL that is not a valid `postgres://` URL. |
 
 ---
 
@@ -79,11 +79,11 @@ In this repository, there is no `billing-svc` Deployment manifest under `infra/k
 
 A production read-back **PASSES** only when all of the following hold:
 
-1. **Exit code is `0`** (all sections read cleanly without errors).
-2. **`web-learner`:** `AIVO_FEATURE_FOCUS_SESSIONS` resolves **off** (`effective: false`).
-3. **`billing-svc`:** `AIVO_FEATURE_FOCUS_SESSIONS` resolves **off** (`effective: false`).
+1. **Exit code is `0` and all three sections are present.** The JSON must contain `kube.web`, `kube.billing` and `tenantOverrides`. If `tenantOverrides` is missing, the database variable was not set in the shell that ran the command: record FAIL and run again.
+2. **`web-learner`:** `AIVO_FEATURE_FOCUS_SESSIONS` resolves **off** (`effective: false`) and its source is not a Secret (see §6).
+3. **`billing-svc`:** `AIVO_FEATURE_FOCUS_SESSIONS` resolves **off** (`effective: false`) and its source is not a Secret (see §6).
 4. **`AIVO_KILL_FOCUS`:** Reported as it stands (effective value, raw value, and source) for both `web-learner` and `billing-svc`.
-5. **Tenant overrides:** Zero tenant overrides enable `focusSessions` (`enablingCount: 0`, `enabling: []`), unless the owner has explicitly listed an approved tenant ID in advance.
+5. **Tenant overrides:** Zero tenant overrides enable `focusSessions` (`tenantOverrides.enabling` is `[]` in JSON; the text output says `tenant overrides turning focusSessions ON: 0`), unless the owner has explicitly listed an approved tenant ID in advance.
 6. **Secret-backed values confirmed (if any):** See §6 below.
 
 If any criterion fails, record **FAIL** with the reason and escalate to the release owner before proceeding.
@@ -94,8 +94,8 @@ If any criterion fails, record **FAIL** with the reason and escalate to the rele
 
 The script **never reads Kubernetes Secrets**. Two output patterns require human confirmation by a person with Kubernetes Secret read access:
 
-- **Direct `secretKeyRef`:** The script reports `value: null`, `effective: null`, and `source: "secret <name>, not read"`.
-- **Unset with `envFrom` Secret refs:** When a variable is not set in `env` or readable ConfigMaps, the script lists any mounted `envFrom` Secrets under `unresolved` (for example, `infra/helm/aivo-service/values-production-billing-svc.yaml` mounts `aivo-common-env` and `billing-svc-secrets`).
+- **Direct `secretKeyRef`:** The script reports `value: null`, `effective: false` and `source: "secret <name>, not read"`. **`effective: false` here only means the value was not read.** It is not evidence that Focus is off, so this case can never pass on `effective` alone.
+- **`envFrom` Secret refs:** the script lists mounted `envFrom` Secrets under `unresolved` (text output: "could also be set by ... (not read)"). This can appear even when a ConfigMap supplied the value, because a later Secret could override it. For `billing-svc` in production, `infra/helm/aivo-service/values-production.yaml` enables External Secrets, so the chart adds a `secretRef` named `<release>-external` ahead of the entries in `values-production-billing-svc.yaml` (`aivo-common-env`, `billing-svc-secrets` and a ConfigMap).
 
 Whenever `AIVO_FEATURE_FOCUS_SESSIONS` is reported as `secret <name>, not read` or lists unresolved Secret refs, a person with Secret access must inspect those Secrets out of band and confirm `AIVO_FEATURE_FOCUS_SESSIONS` is not set to a truthy value (`1`, `true`, `yes`, `on`) before the read-back can be judged **PASS**. Do not paste Secret contents into the record.
 
@@ -116,13 +116,13 @@ Store the completed record in the owner-designated location (no database URLs, n
 - **Exit code:** `<0 | 1 | 2>`
 
 ## Web (`web-learner`, container: `<container-name>`)
-- `AIVO_FEATURE_FOCUS_SESSIONS`: effective=`<true|false|null>`, raw=`<value|unset>`, source=`<source>`
-- `AIVO_KILL_FOCUS`: effective=`<true|false|null>`, raw=`<value|unset>`, source=`<source>`
+- `AIVO_FEATURE_FOCUS_SESSIONS`: effective=`<true|false>`, raw=`<value|unset>`, source=`<source>`
+- `AIVO_KILL_FOCUS`: effective=`<true|false>`, raw=`<value|unset>`, source=`<source>`
 - Unresolved Secret refs (if any): `<none | secret names + out-of-band confirmation status>`
 
 ## Billing (`billing-svc`, container: `<container-name>`)
-- `AIVO_FEATURE_FOCUS_SESSIONS`: effective=`<true|false|null>`, raw=`<value|unset>`, source=`<source>`
-- `AIVO_KILL_FOCUS`: effective=`<true|false|null>`, raw=`<value|unset>`, source=`<source>`
+- `AIVO_FEATURE_FOCUS_SESSIONS`: effective=`<true|false>`, raw=`<value|unset>`, source=`<source>`
+- `AIVO_KILL_FOCUS`: effective=`<true|false>`, raw=`<value|unset>`, source=`<source>`
 - Unresolved Secret refs (if any): `<none | secret names + out-of-band confirmation status>`
 
 ## Tenant overrides (`district_settings.feature_overrides->'focusSessions'`)
