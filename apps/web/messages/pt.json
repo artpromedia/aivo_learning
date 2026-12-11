@@ -9470,6 +9470,11 @@
         "rollout": "O Focus ainda não está disponível para sua escola.",
         "entitlement": "O plano de {learner} não inclui o Focus para o navegador.",
         "policy": "Suas configurações do Focus não protegem este tipo de aula."
+      },
+      "paused": {
+        "title": "O Focus está pausado",
+        "body": "No momento, não é possível iniciar novas sessões do Focus para sua família. Uma sessão que ainda está em andamento aparece aqui, e você pode liberá-la a qualquer momento.",
+        "addonNote": "O Focus está pausado: novas sessões não podem começar agora. Abra a Central do Focus para liberar uma sessão em andamento ou ver sessões anteriores."
       }
     },
     "classwork": {
