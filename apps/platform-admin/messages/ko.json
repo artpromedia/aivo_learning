@@ -5145,6 +5145,21 @@
           "cancelled": "취소됨",
           "all": "모든 주문"
         }
+      },
+      "notice": {
+        "column": "미납 관리",
+        "title": "안내 상태",
+        "reason": "조회 사유",
+        "inspect": "안내 확인",
+        "draft": "초안",
+        "queued": "대기 중",
+        "sent": "발송됨",
+        "delivered": "전달됨",
+        "failed": "실패",
+        "ineligible": "대상 아님",
+        "blocked": "안내 서비스가 설정되지 않았습니다.",
+        "unavailable": "안내 상태를 확인할 수 없습니다.",
+        "eligible": "안내 상태"
       }
     },
     "systemHealth": {

@@ -98,6 +98,7 @@ export const HIGH_RISK_OPERATIONS = {
   "role.change": { permission: Permission.RoleGrant, scope: "role:change" },
   "feature_flags.write": { permission: Permission.FeatureFlagsWrite, scope: "config:update" },
   "billing.mutate": { permission: Permission.BillingManage, scope: "config:update" },
+  "billing.recovery.send": { permission: Permission.BillingManage, scope: "config:update" },
   "security.policy.write": { permission: Permission.SecurityWrite, scope: "config:update" },
   // Platform configuration domain apply/rollback (admin-svc
   // /api/admin-svc/platform-config/:domain/{apply,rollback}). The backend

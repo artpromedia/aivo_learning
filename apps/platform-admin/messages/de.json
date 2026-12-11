@@ -5145,6 +5145,21 @@
           "cancelled": "Storniert",
           "all": "Alle Bestellungen"
         }
+      },
+      "notice": {
+        "column": "Zahlungserinnerung",
+        "title": "Versandstatus",
+        "reason": "Zugriffsgrund",
+        "inspect": "Status prüfen",
+        "draft": "Entwurf",
+        "queued": "Vorgemerkt",
+        "sent": "Gesendet",
+        "delivered": "Zugestellt",
+        "failed": "Fehlgeschlagen",
+        "ineligible": "Nicht berechtigt",
+        "blocked": "Der Versanddienst ist nicht eingerichtet.",
+        "unavailable": "Versandstatus nicht verfügbar.",
+        "eligible": "Versandstatus"
       }
     },
     "systemHealth": {

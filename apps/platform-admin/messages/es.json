@@ -5145,6 +5145,21 @@
           "cancelled": "Cancelado",
           "all": "Todos los pedidos"
         }
+      },
+      "notice": {
+        "column": "Cobro",
+        "title": "Estado del aviso",
+        "reason": "Motivo de acceso",
+        "inspect": "Consultar aviso",
+        "draft": "Borrador",
+        "queued": "En cola",
+        "sent": "Enviado",
+        "delivered": "Entregado",
+        "failed": "Fallido",
+        "ineligible": "No apto",
+        "blocked": "El servicio de avisos no está configurado.",
+        "unavailable": "Estado del aviso no disponible.",
+        "eligible": "Estado del aviso"
       }
     },
     "systemHealth": {
