@@ -5145,6 +5145,21 @@
           "cancelled": "キャンセル済み",
           "all": "すべての注文"
         }
+      },
+      "notice": {
+        "column": "回収",
+        "title": "通知状況",
+        "reason": "閲覧理由",
+        "inspect": "通知を確認",
+        "draft": "下書き",
+        "queued": "待機中",
+        "sent": "送信済み",
+        "delivered": "配信済み",
+        "failed": "失敗",
+        "ineligible": "対象外",
+        "blocked": "通知サービスが未設定です。",
+        "unavailable": "通知状況を確認できません。",
+        "eligible": "通知状況"
       }
     },
     "systemHealth": {

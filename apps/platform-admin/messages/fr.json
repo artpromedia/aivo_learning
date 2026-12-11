@@ -5145,6 +5145,21 @@
           "cancelled": "Annulé",
           "all": "Toutes les commandes"
         }
+      },
+      "notice": {
+        "column": "Recouvrement",
+        "title": "État de l’avis",
+        "reason": "Motif de consultation",
+        "inspect": "Vérifier l’avis",
+        "draft": "Brouillon",
+        "queued": "En attente",
+        "sent": "Envoyé",
+        "delivered": "Distribué",
+        "failed": "Échec",
+        "ineligible": "Non admissible",
+        "blocked": "Le service d’avis n’est pas configuré.",
+        "unavailable": "État de l’avis indisponible.",
+        "eligible": "État de l’avis"
       }
     },
     "systemHealth": {

@@ -4754,6 +4754,21 @@
           "cancelled": "Canceled",
           "all": "All orders"
         }
+      },
+      "notice": {
+        "column": "Recovery",
+        "title": "Notice status",
+        "reason": "Reason for access",
+        "inspect": "Check notice",
+        "draft": "Draft",
+        "queued": "Queued",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "ineligible": "Ineligible",
+        "blocked": "The notice service is not configured.",
+        "unavailable": "Notice status unavailable.",
+        "eligible": "Notice status"
       }
     },
     "systemHealth": {

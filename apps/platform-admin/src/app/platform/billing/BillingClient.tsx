@@ -1,5 +1,8 @@
 "use client";
 
+import { platformRecoveryParamsSchema } from "@aivo/admin-contracts";
+import { RecoveryEvidence } from "./RecoveryEvidence";
+
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
@@ -10,7 +13,7 @@ import type { BillingRow } from "@/lib/platform-api/types";
 import { wireValueLabel } from "@/i18n/wire-value-label";
 
 /** The grid contract requires a stable per-row id; BillingRow carries none. */
-type BillingAccountRow = BillingRow & { id: string };
+type BillingAccountRow = BillingRow & { id: string; tenantId?: string };
 
 const statusTone = (s: BillingRow["status"]) =>
   s === "current" ? "ok" : s === "past_due" ? "danger" : "neutral";
@@ -22,6 +25,7 @@ const adaptAccount = (wire: unknown): BillingAccountRow => {
   const tenant = r?.tenantName ?? r?.tenantId;
   const status = String(r?.status ?? "").toLowerCase();
   return {
+    tenantId: typeof r?.tenantId === "string" && typeof r?.id === "string" ? r.tenantId : undefined,
     id: String(r?.id ?? r?.accountId ?? r?.tenantId ?? r?.tenantName ?? "—"),
     tenant: tenant == null ? "—" : String(tenant),
     plan: r?.plan == null ? "—" : String(r.plan),
@@ -36,9 +40,10 @@ const adaptAccount = (wire: unknown): BillingAccountRow => {
  * and paging round-trip through admin-svc; the browser holds one page, never
  * the full accounts array.
  */
-export function BillingClient({ canManage }: { canManage: boolean }) {
+export function BillingClient({ canManage, evidence = false }: { evidence?: boolean; canManage: boolean }) {
   const common = useTranslations("platformB.common");
   const t = useTranslations("platformB.common.billing");
+  const notice = useTranslations("platformB.billing");
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/billing/accounts", adaptAccount), []);
 
   const columns: GridColumn<BillingAccountRow>[] = [
@@ -52,6 +57,16 @@ export function BillingClient({ canManage }: { canManage: boolean }) {
       : <span className="tabular-nums">{r.seats.toLocaleString()}</span> },
     { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge> },
   ];
+
+  if (evidence) {
+    columns.push({
+      key: "notice", label: notice("notice.column"), cell: (row) => {
+        if (row.status !== "past_due") return null;
+        const target = platformRecoveryParamsSchema.safeParse({ tenantId: row.tenantId, subscriptionId: row.id });
+        return target.success ? <RecoveryEvidence key={row.id} {...target.data} /> : null;
+      },
+    });
+  }
 
   return (
     <AdminDataGrid

@@ -5145,6 +5145,21 @@
           "cancelled": "已取消",
           "all": "所有订单"
         }
+      },
+      "notice": {
+        "column": "催收",
+        "title": "通知状态",
+        "reason": "查看原因",
+        "inspect": "查看通知",
+        "draft": "草稿",
+        "queued": "排队中",
+        "sent": "已发送",
+        "delivered": "已送达",
+        "failed": "失败",
+        "ineligible": "不符合条件",
+        "blocked": "尚未配置通知服务。",
+        "unavailable": "通知状态不可用。",
+        "eligible": "通知状态"
       }
     },
     "systemHealth": {
