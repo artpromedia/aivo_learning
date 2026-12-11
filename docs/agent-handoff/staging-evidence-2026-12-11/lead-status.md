@@ -12,15 +12,15 @@ The tip of `integration/staging-evidence-2026-12-11` when it was created: the co
 |---|---|---|---|---|
 | L-1 | Lead | done on the lead branch | 661f6d19 | Drift: contract families from the skill's own texts, two statements to count; sweep widens 6 skills, pinned. Generation runs the same check. `schema_invalid` 503 names stage and path. |
 | L-2 | Lead | done on the lead branch | 7abc4a14 | `--waiver operator\|policy\|none`; deferred rows labelled apart. |
-| L-3 | Lead | waiting for lanes | | |
-| L-4 | Lead | done locally, suite running | | Invitation honours one importer-completed ledger row for an active verified account with the invited email and family role; everything else stays `identity_review`. |
-| AG-1 | Antigravity | received, under review | 41f589ae | |
-| AG-2 | Antigravity | received, under review | 0c754dd9 | |
+| L-3 | Lead | merged; full verification running | 4a8ab909 | Merge f83ba371, L-DV1 5fdcdce2, review fixes 4a8ab909. |
+| L-4 | Lead | done on the lead branch | f2af1fc6 | Invitation honours one importer-completed ledger row for an active verified account with the invited email and family role; everything else stays `identity_review`. |
+| AG-1 | Antigravity | integrated | 41f589ae | Review fix AG1-1 (bounded wait on the step-up submit) in 4a8ab909. |
+| AG-2 | Antigravity | integrated | 0c754dd9 | Review fix AG2-2 (assert one active caregiver before seeding) in 4a8ab909. |
 | AG-3 | Antigravity | closed (input to O-1) | f198298d | |
-| DV-1 | Devin | received, not yet integrated | 98a5be59 | Needs the prepare-side `reserveShare: "depth"` answer in `lesson-shell.ts` (lead lane). Until it lands the probe reads 0 claimable and `lesson.servable` fails closed. |
-| DV-2 | Devin | received, under review | fd565e18 | |
-| DV-3 | Devin | received, under review | 73bf12e4 | Production read-back needs an operator. |
-| DV-4 | Devin | received, under review | 6de7e6ff | Decision record needs product, legal and accessibility (O-3). |
+| DV-1 | Devin | integrated | 98a5be59 | Depth answer landed as L-DV1 (5fdcdce2), with expired items excluded (DV1-2). Refusals keep the requestId (DV1-1, 4a8ab909). |
+| DV-2 | Devin | integrated | fd565e18 | Paused page has its own empty state in all ten locales (DV2-3, 4a8ab909). DV2-4: `app/parent/layout.tsx` changed outside the lane and is not listed in report-devin; reviewed and kept. |
+| DV-3 | Devin | integrated | 73bf12e4 | Read-back prints tenant types, never names (4a8ab909). Production read-back needs an operator. |
+| DV-4 | Devin | integrated | 6de7e6ff | Decision record needs product, legal and accessibility (O-3). |
 
 ## Owner decisions
 
@@ -30,7 +30,7 @@ The tip of `integration/staging-evidence-2026-12-11` when it was created: the co
 | O-2 | pending (only if L-1 needs it) | |
 | O-3 | pending | |
 | O-4 | pending (asked when verification is green) | |
-| O-5 | TOTP (authenticator application) is enabled on the Clerk development instance staging uses; seen in a dashboard screenshot. The other O-5 items (`STAGING_CLERK_MATRIX_WAIVER` unset, secrets present) are not yet confirmed. | 2026-12-11 |
+| O-5 | TOTP is enabled on the Clerk development instance staging uses. `STAGING_CLERK_MATRIX_WAIVER` is unset at repository and environment level. `FIXTURE_AUTH_TOKEN` and `STAGING_FIXTURE_AUTH_TOKEN` both exist and act on the same value (run 48708540036: fixture leases and Clerk J1-J9, J11-J21 passed); no workflow change needed. | 2026-12-11 |
 
 ## Requests for the lanes
 
@@ -38,6 +38,7 @@ The tip of `integration/staging-evidence-2026-12-11` when it was created: the co
 
 ## Log
 
+- 2026-12-11: L-3 merge, L-DV1 and the seven confirmed review findings committed and pushed. Owner confirmed the remaining O-5 items. J10 in run 48708540036 failed on a step-up start timeout, which AG-1 addresses.
 - 2026-12-11: owner answered O-1 (yes, ledger-only) and O-5 (TOTP on). L-4 written with tests that fail on the base. Both collaborator lanes reported done (integration tip 23e57130); an independent review of every collaborator commit and the L-DV1 patch is running before the merge.
 - 2026-12-11: L-1 and L-2 done on the lead branch. learning-svc typecheck clean; new tests fail on the base and pass on the change; `lesson-source-provenance` route tests pass against a local Postgres 16 (21 pass, 0 skipped). DV-1 (98a5be59) fetched and read; held until the depth patch arrives.
 - 2026-12-11: folder created, integration branch created, handoffs ready to send.
