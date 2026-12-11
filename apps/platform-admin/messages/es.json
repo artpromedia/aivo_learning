@@ -509,6 +509,14 @@
         "openIncident": "Abrir incidente de seguridad",
         "generateKey": "Generar clave de API",
         "reviewPadDeposits": "Revisar depósitos de Pad"
+      },
+      "records": {
+        "find": "Buscar registros",
+        "more": "Siguientes registros",
+        "pending": "Buscando registros…",
+        "empty": "No hay registros coincidentes.",
+        "failure": "La búsqueda no está disponible. Inténtalo de nuevo.",
+        "limited": "No se pudieron verificar algunos registros."
       }
     },
     "nav": {

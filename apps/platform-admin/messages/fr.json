@@ -509,6 +509,14 @@
         "openIncident": "Ouvrir un incident de sécurité",
         "generateKey": "Générer une clé d'API",
         "reviewPadDeposits": "Examiner les acomptes Pad"
+      },
+      "records": {
+        "find": "Rechercher des dossiers",
+        "more": "Dossiers suivants",
+        "pending": "Recherche de dossiers…",
+        "empty": "Aucun dossier ne correspond.",
+        "failure": "Recherche indisponible. Réessayez.",
+        "limited": "Certains dossiers n’ont pas pu être vérifiés."
       }
     },
     "nav": {

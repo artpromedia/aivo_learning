@@ -509,6 +509,14 @@
         "openIncident": "Sicherheitsvorfall eröffnen",
         "generateKey": "API-Schlüssel erzeugen",
         "reviewPadDeposits": "Pad-Anzahlungen prüfen"
+      },
+      "records": {
+        "find": "Datensätze suchen",
+        "more": "Weitere Datensätze",
+        "pending": "Datensätze werden gesucht…",
+        "empty": "Keine passenden Datensätze.",
+        "failure": "Die Suche ist nicht verfügbar. Versuchen Sie es erneut.",
+        "limited": "Einige Datensätze konnten nicht geprüft werden."
       }
     },
     "nav": {
