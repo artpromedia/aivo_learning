@@ -3,8 +3,8 @@
 ## F-2 Focus production read-back: PASS (2026-12-11)
 
 The operator from O-7 ran `scripts/ops/focus-production-readback.mjs` against
-production. The full JSON and the filled record stay off-repo on aivo-app1 in
-`/var/lib/aivo/evidence/focus-readback/`, as O-7 says.
+production. The full JSON and the filled record stay off-repo with the
+operator, as O-7 says.
 
 | Field | Value |
 |---|---|
