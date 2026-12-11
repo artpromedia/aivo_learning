@@ -1,3 +1,5 @@
+import { parseAccountDeletion } from "@/lib/api/account-deletion";
+import { validLearnerDeletion } from "@/lib/api/learner-deletion";
 import { NextResponse } from "next/server";
 import { authorize, fail, ok } from "@/server/core/http";
 import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
@@ -23,7 +25,10 @@ export async function governanceDeletion(
     const upstream = await fetch(base + path, {
       method,
       cache: "no-store",
-      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      headers: {
+        authorization: "Bearer " + token,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+      },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(8000),
     });
@@ -41,7 +46,15 @@ export async function governanceDeletion(
                 : "This request could not be authorized.";
       return fail(typeof code === "string" ? code : "PRIVACY_REQUEST_FAILED", message, upstream.status);
     }
-    return ok(await upstream.json());
+    const data: unknown = await upstream.json();
+    // A successful POST triggers local analytics cleanup. Check the actual
+    // receipt before passing a success response to the caller.
+    const result = { status: "success", data } as const;
+    const valid = subject
+      ? validLearnerDeletion(data, method, subject)
+      : (method === "GET" ? parseAccountDeletion(result, "GET") : parseAccountDeletion(result, method)).status === "success";
+    if (!valid) return fail("PRIVACY_BAD_RECEIPT", "The privacy service returned an invalid receipt.", 502);
+    return ok(data);
   } catch {
     return fail("PRIVACY_UNAVAILABLE", "The privacy service is temporarily unavailable.", 503);
   }

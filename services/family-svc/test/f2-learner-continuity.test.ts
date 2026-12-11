@@ -234,14 +234,15 @@ async function commit(app: any, jwt: string, id: string, expectedVersion: number
 }
 
 /** drafted → previewed → (parent approves) → (admin approves) → authorized; returns the authorized row. */
-async function authorizeLink(app: any, w: World, extra: Record<string, unknown> = {}) {
+async function authorizeLink(app: any, w: World, options: { kind?: "school_change"; destinationSchoolId?: string | null } = {}) {
   const d = await draft(app, w.parent.jwt, {
     idempotencyKey: uniq("link"),
     kind: "family_to_school_link",
     learnerId: w.learner.id,
     destinationTenantId: w.schoolTenantId,
     destinationSchoolId: w.schoolId,
-    request: { scope: ["progress_summary", "mastery_estimates"], staffUserIds: [w.teacher.id], ...extra },
+    request: { scope: ["progress_summary", "mastery_estimates"], staffUserIds: [w.teacher.id] },
+    ...options,
   });
   const p = await preview(app, w.parent.jwt, d.transition.id, d.transition.version);
   const a1 = await decide(app, w.parent.jwt, d.transition.id, {
@@ -361,7 +362,8 @@ test("F2-B1 family learner joins a school programme and later exits", { skip: SK
   const userEvents: any[] = [];
   const unsubUser = await bus.subscribe(`learner_relationship.user.${w.teacher.id}`, (p) => userEvents.push(p));
 
-  const ex = await draft(app, w.schoolAdmin.jwt, { idempotencyKey: uniq("exit"), kind: "school_programme_exit", learnerId: w.learner.id });
+  const exitRequest = { idempotencyKey: uniq("exit"), kind: "school_programme_exit", learnerId: w.learner.id };
+  const ex = await draft(app, w.schoolAdmin.jwt, exitRequest);
   assert.equal(ex.transition.destinationTenantId, w.schoolTenantId, "the exit infers the single active link");
   const exp = await preview(app, w.schoolAdmin.jwt, ex.transition.id, ex.transition.version);
   assert.deepEqual(exp.preview.willEnd, [links[0].id]);
@@ -376,6 +378,13 @@ test("F2-B1 family learner joins a school programme and later exits", { skip: SK
   assert.equal(exd.transition.status, "authorized", "guardian OR admin suffices for an exit");
   const exc = await commit(app, w.schoolAdmin.jwt, ex.transition.id, exd.transition.version);
   assert.equal(exc.transition.status, "committed", JSON.stringify(exc));
+  const retryExit = await call(app, "POST", `${BASE}/transitions`, w.schoolAdmin.jwt, exitRequest);
+  assert.equal(retryExit.statusCode, 200);
+  assert.equal(retryExit.headers["cache-control"], "private, no-store");
+  assert.equal(retryExit.json().transition.id, ex.transition.id);
+  assert.equal(retryExit.json().transition.status, "committed");
+  assert.equal(retryExit.json().decisions.length, 1);
+  assert.deepEqual(retryExit.json().receipts, exc.receipts);
   const exKinds = exc.receipts.map((r: any) => `${r.effectKind}:${r.outcome}`);
   assert.ok(exKinds.includes("record_link_ended:applied"), exKinds.join(","));
   assert.ok(exKinds.includes("access_grant_revoked:applied"), exKinds.join(","));
@@ -730,6 +739,33 @@ test("F2-B5 restart/idempotency: same idempotencyKey replays; a concurrent secon
   assert.equal(replay.statusCode, 200, replay.body);
   assert.equal(replay.json().replayed, true);
   assert.equal(replay.json().transition.id, first.json().transition.id);
+  // A key reused across siblings, edited fields, or transition kinds must
+  // never cause the client to open a different saved request.
+  const { learners } = await import("@aivo/db");
+  const siblingUser = await w.mkUser(w.familyTenantId, "LEARNER", "second learner");
+  const [sibling] = await db.insert(learners).values({
+    tenantId: w.familyTenantId, userId: siblingUser.id, parentId: w.parent.id,
+    name: uniq("Continuity sibling"), dateOfBirth: "2016-08-05",
+  }).returning({ id: learners.id });
+  for (const changed of [
+    { learnerId: sibling.id },
+    { kind: "school_programme_exit" },
+    { destinationTenantId: w.otherTenantId },
+    { destinationSchoolId: w.schoolId },
+    { request: { scope: ["profile_basics"] } },
+    { request: { scope: ["progress_summary"], staffUserIds: [w.teacher.id] } },
+    { request: { scope: ["progress_summary"], programmeRef: "new programme" } },
+  ]) {
+    const mismatch = await call(app, "POST", `${BASE}/transitions`, w.parent.jwt, { ...body, ...changed });
+    assert.equal(mismatch.statusCode, 409);
+    assert.equal(mismatch.json().error.code, "IDEMPOTENCY_KEY_REUSED");
+    assert.equal(mismatch.json().transition, undefined);
+  }
+  const sameScope = await call(app, "POST", `${BASE}/transitions`, w.parent.jwt, {
+    ...body, request: { scope: ["progress_summary", "progress_summary"], staffUserIds: [] },
+  });
+  assert.equal(sameScope.statusCode, 200);
+  assert.equal(sameScope.json().transition.id, first.json().transition.id);
   // Another requester cannot hijack the key.
   const hijack = await call(app, "POST", `${BASE}/transitions`, w.schoolAdmin.jwt, body);
   assert.equal(hijack.statusCode, 409, hijack.body);
@@ -738,6 +774,13 @@ test("F2-B5 restart/idempotency: same idempotencyKey replays; a concurrent secon
   const second = await call(app, "POST", `${BASE}/transitions`, w.parent.jwt, { ...body, idempotencyKey: uniq("second") });
   assert.equal(second.statusCode, 409, second.body);
   assert.equal(second.json().error.code, "TRANSITION_IN_FLIGHT");
+  const simultaneous = await seedWorld(db);
+  const same = { ...body, learnerId: simultaneous.learner.id, idempotencyKey: uniq("same") };
+  const retries = await Promise.all([1, 2, 3].map(() =>
+    call(app, "POST", `${BASE}/transitions`, simultaneous.parent.jwt, same)));
+  assert.deepEqual(retries.map(r => r.statusCode).sort(), [200, 200, 201]);
+  assert.equal(new Set(retries.map(r => r.json().transition.id)).size, 1);
+
   // Concurrent drafts on a fresh learner: exactly one wins.
   const w2 = await seedWorld(db);
   const race = await Promise.all(
@@ -747,6 +790,13 @@ test("F2-B5 restart/idempotency: same idempotencyKey replays; a concurrent secon
   );
   const codes = race.map((r) => r.statusCode).sort();
   assert.deepEqual(codes, [201, 409, 409], race.map((r) => r.body).join(" | "));
+  // A former guardian must get the same refusal on a draft retry as on
+  // the detail view, even though they originally opened the request.
+  const { eq } = await import("drizzle-orm");
+  await db.update(learners).set({ parentId: w.stranger.id }).where(eq(learners.id, w.learner.id));
+  const afterTransfer = await call(app, "POST", `${BASE}/transitions`, w.parent.jwt, body);
+  assert.equal(afterTransfer.statusCode, 403);
+  assert.equal(afterTransfer.json().transition, undefined);
   // Cancelling the in-flight transition frees the learner for a new one.
   const winner = race.find((r) => r.statusCode === 201)!.json().transition;
   const cancelled = await call(app, "POST", `${BASE}/transitions/${winner.id}/cancel`, w2.parent.jwt, { expectedVersion: winner.version, reason: "changed my mind" });
@@ -1043,8 +1093,55 @@ test("F2-EXECUTOR family_to_school_link with framework difference commits every 
   assert.equal(byKind.reassessment_routed.outcome, "applied");
   assert.ok(transport.calls.some((x) => x.method === "updateAffiliation" && x.input.learnerId === w.learner.id));
   assert.ok(transport.calls.some((x) => x.method === "routeReassessment" && x.input.learnerId === w.learner.id));
+  const affiliation = transport.calls.find(x => x.method === "updateAffiliation" && x.input.learnerId === w.learner.id)!;
+  assert.equal(affiliation.input.tenantId, w.familyTenantId);
+  assert.equal(Object.hasOwn(affiliation.input, "schoolId"), false, "a programme cannot replace a home school binding");
+  assert.equal(typeof (affiliation.input.externalSchool as {name: string}).name, "string");
+  assert.match((affiliation.input.externalSchool as {name: string}).name, /^F2 School/);
   const stored = await tableRows(db, learnerContinuityReceipts, eq(learnerContinuityReceipts.transitionId, authorized.id));
   assert.ok(stored.length >= 3, "every effect receipted durably");
+  const programme = await seedWorld(db);
+  const linkOnly = await authorizeLink(app, programme, { destinationSchoolId: null });
+  assert.ok(!linkOnly.preview.unavailable.includes("external_school"), "a programme-only link does not need an affiliation write");
+  const programmeCommit = await commit(app, programme.parent.jwt, linkOnly.transition.id, linkOnly.transition.version);
+  assert.equal(programmeCommit.transition.status, "committed");
+  assert.ok(!transport.calls.some(x => x.method === "updateAffiliation" && x.input.learnerId === programme.learner.id));
+  assert.ok(!programmeCommit.receipts.some((r: any) => r.effectKind === "affiliation_updated"));
+
+  // A school change records the named external school and clears the old
+  // local campus. A programme link above leaves that local binding alone.
+  const move = await seedWorld(db);
+  const change = await authorizeLink(app, move, { kind: "school_change" });
+  const moved = await commit(app, move.parent.jwt, change.transition.id, change.transition.version);
+  assert.equal(moved.transition.status, "committed");
+  const moveCall = transport.calls.find(x => x.method === "updateAffiliation" && x.input.learnerId === move.learner.id)!;
+  assert.equal(moveCall.input.schoolId, null);
+  assert.match((moveCall.input.externalSchool as {name: string}).name, /^F2 School/);
+
+  const districtMove = await seedWorld(db);
+  const noCampus = await authorizeLink(app, districtMove, { kind: "school_change", destinationSchoolId: null });
+  const transferred = await commit(app, districtMove.parent.jwt, noCampus.transition.id, noCampus.transition.version);
+  assert.equal(transferred.transition.status, "committed");
+  const clear = transport.calls.find(x => x.method === "updateAffiliation" && x.input.learnerId === districtMove.learner.id)!;
+  assert.equal(clear.input.schoolId, null);
+  assert.equal(clear.input.externalSchool, null);
+
+  const withdrawn = await seedWorld(db);
+  const formerlyApproved = await authorizeLink(app, withdrawn);
+  const { schools, learnerRecordLinks, learnerAccessGrants } = await import("@aivo/db");
+  await db.update(schools).set({tenantId: withdrawn.otherTenantId}).where(eq(schools.id, withdrawn.schoolId));
+  const commitWithdrawn = () => call(app, "POST", `${BASE}/transitions/${formerlyApproved.transition.id}/commit`, withdrawn.parent.jwt,
+    { expectedVersion: formerlyApproved.transition.version });
+  const stale = await commitWithdrawn();
+  assert.equal(stale.statusCode, 409, stale.body);
+  assert.equal(stale.json().error.code, "STALE_PREVIEW");
+  await db.delete(schools).where(eq(schools.id, withdrawn.schoolId));
+  const removed = await commitWithdrawn();
+  assert.equal(removed.statusCode, 409, removed.body);
+  assert.equal(removed.json().error.code, "STALE_PREVIEW");
+  assert.equal((await tableRows(db, learnerRecordLinks, eq(learnerRecordLinks.learnerId, withdrawn.learner.id))).length, 0);
+  assert.equal((await tableRows(db, learnerAccessGrants, eq(learnerAccessGrants.learnerId, withdrawn.learner.id))).length, 0);
+
 });
 
 test("F2-PREVIEW-ENV affiliation and rebaseline availability follow the transport env", { skip: SKIP }, async () => {
@@ -1061,6 +1158,7 @@ test("F2-PREVIEW-ENV affiliation and rebaseline availability follow the transpor
       kind: "family_to_school_link",
       learnerId: w.learner.id,
       destinationTenantId: w.schoolTenantId,
+      destinationSchoolId: w.schoolId,
       request: { scope: ["progress_summary", "mastery_estimates"] },
     });
     const p1 = await preview(app, w.parent.jwt, d1.transition.id, d1.transition.version);
@@ -1079,6 +1177,7 @@ test("F2-PREVIEW-ENV affiliation and rebaseline availability follow the transpor
       kind: "family_to_school_link",
       learnerId: w.learner.id,
       destinationTenantId: w.schoolTenantId,
+      destinationSchoolId: w.schoolId,
       request: { scope: ["progress_summary", "mastery_estimates"] },
     });
     const p2 = await preview(app, w.parent.jwt, d2.transition.id, d2.transition.version);

@@ -1,3 +1,4 @@
+import { access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { api } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
@@ -32,14 +33,15 @@ export function GuardianPinReset({ parentId, requested, defaultOpen }: { parentI
   const child = profiles.find(item => item.id === selected);
   if (!open) return <MobileButton label={t("resetLearnerPin")} variant="outline" onPress={() => setOpen(true)} />;
   return <>
-    {child ? <><Text accessibilityRole="header">{onb("createPin", { who: child.firstName })}</Text>
+    {!profiles.length && !message && <Text accessibilityLiveRegion="polite" style={access.body}>{t("loadingProfiles")}</Text>}
+    {child ? <><Text style={access.title} accessibilityRole="header">{onb("createPin", { who: child.firstName })}</Text>
       <PinPad variable onComplete={async pin => {
         const result = await api.setLearnerPin(child.id, pin).catch(() => null);
         if (result?.status === "success" && result.data?.saved) { setSelected(null); setMessage(t("saved")); void rememberDeviceFamily(parentId); return true; }
         setMessage(onb("pinError"));
         return false;
       }} /></> : profiles.map(p => <MobileButton key={p.id} label={p.firstName} variant="outline" onPress={() => { setSelected(p.id); setMessage(""); }} />)}
-    {Boolean(message) && <Text accessibilityRole="alert">{message}</Text>}
+    {Boolean(message) && <Text style={access.note} accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text>}
     {failed && <MobileButton label={t("retry")} onPress={() => setAttempt(n => n + 1)} />}
     <MobileButton label={t("back")} variant="outline" onPress={() => setOpen(false)} />
   </>;

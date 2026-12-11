@@ -111,6 +111,10 @@ data:
   AIVO_FEATURE_WHY_LESSON_PANEL: "false"
   AIVO_FEATURE_HOLIDAY_PLANS: "false"
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
+  # District and school administration workspace. On for every verified
+  # district and school; it replaces the previous console (owner decision,
+  # PR 573). AIVO_KILL_ORG_ADMIN_V2 turns it off without a deploy.
+  AIVO_FEATURE_ORG_ADMIN_V2: "true"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
   # code default is ON outside production. ON in production (owner decision
@@ -190,6 +194,8 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
+  # Preserve the default until the adult workspace rollout is enabled.
+  AIVO_FEATURE_ADULT_EXPERIENCE_V2: "false"
   # ON for launch (decision D1, 2026-12-05): account entry v2 ships, together
   # with identity (infra/k8s/base/enterprise) and platform-admin. Deploy only
   # after steps 1-2 of docs/auth/account-entry-v2-release.md (migrations, Clerk

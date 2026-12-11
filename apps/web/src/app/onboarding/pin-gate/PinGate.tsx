@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, Lock } from "lucide-react";
 import { signInLearner } from "@/lib/auth/actions";
 import * as api from "@/lib/api";
+import { LearnerEntrySupports } from "@/components/auth/LearnerEntrySupports";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
@@ -79,7 +80,7 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
   };
 
   const press = (d: string) => {
-    if (pending || pin.length >= (accessV2 ? 6 : 4)) return;
+    if (pending || pin.length + d.length > (accessV2 ? 6 : 4)) return;
     const value = pin + d;
     setPin(value);
     setErr(null);
@@ -103,13 +104,14 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
   const del = () => setPin((p) => p.slice(0, -1));
 
   return (
-    <div className="theme-cool font-rounded flex min-h-screen flex-col bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] text-ink">
-      <header className="flex items-center justify-between px-6 py-4 sm:px-8">
+    <LearnerEntrySupports enabled={accessV2}>
+    <div className="aivo-access aivo-access-learner theme-cool font-rounded flex min-h-screen flex-col bg-canvas-cool text-ink">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
         <button
           type="button"
           onClick={askGrownup}
           disabled={askingHelp}
-          className="flex items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex min-h-16 items-center gap-1.5 rounded-full border border-subtle bg-white px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ChevronLeft className="size-4" aria-hidden /> {t("exitToParent")}
         </button>
@@ -119,9 +121,19 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
         </span>
       </header>
 
-      <main className="grid flex-1 place-items-center px-6 pb-16 pt-2">
-        <div className="w-[420px] max-w-full text-center">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
+      <main className="grid flex-1 place-items-center px-3 pb-8 sm:px-6 pt-2">
+        <div className="aivo-access-card w-full max-w-[420px] text-center"
+          onKeyDown={(event) => {
+            if (event.altKey || event.metaKey || event.ctrlKey || needsPicker || pending) return;
+            if (event.key === "Backspace") { event.preventDefault(); del(); }
+            else if (/^\d$/.test(event.key)) { event.preventDefault(); press(event.key); }
+          }}
+          onPaste={(event) => {
+            const digits = event.clipboardData.getData("text").trim();
+            if (!needsPicker && /^\d+$/.test(digits)) press(digits);
+          }}
+        >
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto motion-reduce:animate-none" aria-hidden />
           {needsPicker ? (
             <>
               {/* Legacy link without ?learnerId + several kids on the roster:
@@ -133,7 +145,7 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
                     key={l.id}
                     type="button"
                     onClick={() => setPicked(l)}
-                    className="w-full rounded-2xl border border-subtle bg-white px-6 py-4 font-heading text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="aivo-access-choice min-h-16 w-full rounded-2xl border border-subtle bg-white px-6 py-4 font-heading text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {l.name}
                   </button>
@@ -147,22 +159,22 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
               </div>
               <h1 className="mb-1.5 mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
               <p className="mx-auto mb-6 max-w-xs text-base leading-snug text-muted">{accessV2 ? access("pinHint") : t("subtitle")}</p>
-              {/* The shake says "that was wrong", so only a wrong PIN shakes. */}
+              <p role="status" className="sr-only">{access("pinProgress", { count: pin.length })}</p>
               <PinDots filled={pin.length} count={accessV2 ? 6 : 4} shake={err === "badPin"} />
               {err && (
-                <div data-testid="pin-gate-error" className="mb-4 text-sm font-bold text-red-600">
+                <div data-testid="pin-gate-error" role="alert" className="aivo-access-alert mb-4 font-bold text-ink">
                   {err === "locked" ? tProfile("lockedTryLater") : err === "unavailable" ? tProfile("unavailable") : t("error")}
                 </div>
               )}
               <PinKeypad onPress={press} onDelete={del} disabled={pending} />
-              {accessV2 && <button type="button" className="mt-4 min-h-[48px] rounded-input bg-action px-6 font-bold text-white" disabled={pending || pin.length < 4} onClick={() => submitPin(pin)}>{access("done")}</button>}
-              <p className="mt-[22px] text-sm text-muted-faint">
+              {accessV2 && <button type="button" className="aivo-access-primary mt-4 min-h-16 w-full max-w-[300px] rounded-input bg-action px-6 font-bold text-white" disabled={pending || pin.length < 4} onClick={() => submitPin(pin)}>{access("done")}</button>}
+              <p className="mt-[22px] text-sm text-muted">
                 {t("forgot")}{" "}
                 <button
                   type="button"
                   onClick={askGrownup}
                   disabled={askingHelp}
-                  className="font-bold text-primary underline-offset-2 hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-16 font-bold text-primary underline-offset-2 hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t("askGrownup")}
                 </button>
@@ -172,5 +184,6 @@ export function PinGate({ accessV2 }: { accessV2: boolean }) {
         </div>
       </main>
     </div>
+    </LearnerEntrySupports>
   );
 }

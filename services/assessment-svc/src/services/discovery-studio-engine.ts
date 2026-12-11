@@ -98,7 +98,8 @@ export async function issueNextDiscoveryActivity(
   if (last && (last.issue.bankHash !== snapshot.itemPoolSnapshotHash || last.issue.bankContentHash !== contentHash))
     throw new DiscoveryEngineUnavailable("conflict","frozen_bank_changed");
   const safeCursor = last && structuredClone(last.issue.cursor);
-  const run = !last || !safeCursor ? startDiscoveryBundle({snapshot,bp,exposureSeed:learnerId}) :
+  const run = !last || !safeCursor ? startDiscoveryBundle({snapshot,bp,exposureSeed:learnerId,
+      firstActivityByDomain: supportContext.firstActivityByDomain}) :
     last.issue.provenance.source === "model_probe" ? resumeDiscoveryBundle({ ...safeCursor,snapshot }) :
     submitDiscoveryResponse({ ...safeCursor,snapshot,bp,servedActivityId:last.issue.bankItemId,
       response:last.score.anchorChoiceId, supported:last.issue.supportedRetest, supportRendered:last.issue.supportedRetest,

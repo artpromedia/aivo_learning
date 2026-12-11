@@ -1,3 +1,4 @@
+import { ACCESS, AccessSurface, access } from "@mobile/components/auth/accessStyles";
 /**
  * Clerk adult authentication flow (ADR 0022, design contract clerk-auth-ux.md).
  *
@@ -135,7 +136,7 @@ export function ClerkCard({
       </MobileCard>
     </KeyboardAwareScrollView>
   );
-  return scroll;
+  return <AccessSurface.Provider value>{scroll}</AccessSurface.Provider>;
 }
 
 function Cta({ label, onPress, disabled, busy, testID }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; testID?: string }) {
@@ -148,6 +149,7 @@ function Cta({ label, onPress, disabled, busy, testID }: { label: string; onPres
 function ResendRow({ onResend, busy }: { onResend: () => Promise<void>; busy: boolean }) {
   const t = useTranslations("auth");
   const [seconds, setSeconds] = React.useState(30);
+  const entry = useTranslations("mobile.accountEntry");
   React.useEffect(() => {
     if (seconds <= 0) return;
     const id = setInterval(() => setSeconds((v) => v - 1), 1000);
@@ -173,7 +175,7 @@ function ResendRow({ onResend, busy }: { onResend: () => Promise<void>; busy: bo
         {ready ? (
           <Text style={s.linkAccent}>{t("code.resend")}</Text>
         ) : (
-          t("code.resendIn", { time: `0:${String(seconds).padStart(2, "0")}` })
+          entry("resendWait")
         )}
       </Text>
     </Pressable>
@@ -1191,6 +1193,8 @@ export function ClerkPassword({
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const ready = EMAIL_RE.test(email.trim()) && password.length > 0;
+  const [shown, setShown] = React.useState(false);
+  const entry = useTranslations("mobile.accountEntry");
   return (
     <ClerkCard title={t("password.title")} sub={t("password.subtitle")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-password-screen">
       <Text style={s.label}>{t("email.label")}</Text>
@@ -1215,7 +1219,9 @@ export function ClerkPassword({
         defaultValue=""
         onChangeText={setPassword}
         editable={!busy}
-        secureTextEntry
+        secureTextEntry={!shown}
+        autoCorrect={false}
+        autoCapitalize="none"
         textContentType="password"
         autoComplete="password"
         placeholder="••••••••"
@@ -1225,6 +1231,7 @@ export function ClerkPassword({
         accessibilityLabel={t("password.passwordLabel")}
         testID="auth-password-input"
       />
+      <MobileButton label={shown ? entry("hide") : entry("show")} variant="outline" onPress={() => setShown(!shown)} />
       {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
       <Cta label={t("password.cta")} busy={busy} disabled={!ready} onPress={() => onSubmit(email.trim().toLowerCase(), password)} testID="auth-clerk-password-submit" />
       <Pressable style={s.linkRow} hitSlop={8} onPress={() => onEmailCodeInstead(email.trim().toLowerCase())} accessibilityRole="button" testID="auth-email-code-instead">
@@ -1768,15 +1775,15 @@ const s = StyleSheet.create({
   // adding another of these — see the terminal card's back-to-start button.
   diagnosticPixel: { width: 1, height: 1 },
   exchangeState: { flex: 1 },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
-  card: { maxWidth: 440, width: "100%", alignSelf: "center" },
+  scroll: access.scroll,
+  card: access.card,
   intentToggle: { alignSelf: "center", marginTop: 10, minHeight: 44, justifyContent: "center" },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
-  sub: { fontSize: 16, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
+  title: access.title,
+  sub: { ...access.body, textAlign: "center" },
   planBanner: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
   planBannerText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 12, lineHeight: 18 },
-  notice: { color: C.slateMuted, fontFamily: FONT.adultBold, fontSize: 12, marginBottom: 10, textAlign: "center" },
-  error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 12, marginTop: 10, marginBottom: 4, textAlign: "center" },
+  notice: access.note,
+  error: { ...access.note, color: C.dangerInk, backgroundColor: C.dangerWash },
   // ≥48dp targets (§6); Android gets the full-round pill silhouette.
   provider: {
     flexDirection: "row",
@@ -1835,15 +1842,15 @@ const s = StyleSheet.create({
   },
   learnerText: { fontFamily: FONT.adultBold, fontSize: 16, color: C.primary },
   terms: { fontSize: 12, color: C.slateMutedLight, textAlign: "center", marginTop: 12, lineHeight: 16, fontFamily: FONT.adultRegular },
-  label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.slateInk, fontFamily: FONT.adult },
+  label: { ...access.label, fontSize: 16, marginBottom: 8 },
+  input: { ...access.field, borderWidth: 1, borderColor: C.strokeStrong, paddingHorizontal: 14 },
   helperCenter: { fontSize: 12, color: C.slateMuted, marginTop: 8, textAlign: "center", lineHeight: 17, fontFamily: FONT.adultRegular },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
   ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
-  linkRow: { alignItems: "center", paddingVertical: 12 },
-  linkText: { fontSize: 12, color: C.slateMuted, fontFamily: FONT.adultBold },
-  linkAccent: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  linkRow: { minHeight: ACCESS.adultTarget, justifyContent: "center", alignItems: "center", paddingVertical: 12 },
+  linkText: { fontSize: 15, color: ACCESS.muted, fontFamily: FONT.adultBold },
+  linkAccent: { color: ACCESS.accent, fontFamily: FONT.adultExtraBold, fontSize: 15 },
   back: { alignItems: "center", paddingVertical: 10 },
   backText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.slateMuted },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },

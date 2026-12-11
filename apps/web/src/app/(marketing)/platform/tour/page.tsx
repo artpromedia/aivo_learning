@@ -1,5 +1,7 @@
+import Platform from "@/components/gate3/Platform";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { ProductTourSection } from "@/components/marketing/tour/ProductTourSection";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
@@ -17,6 +19,8 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", PAT
  */
 export default async function TourPage() {
   const vm = await getFamilyPricingViewModel();
+  const locale = await getLocale();
+  if (locale === "en") return <><GtmStructuredData ns="tour" path={PATH} /><Platform path="/platform/tour" locale={locale} /><ProductTourSection vm={vm} /></>;
   return (
     <InnerPage ns="tour" path={PATH} audience="platform">
       <ProductTourSection vm={vm} />

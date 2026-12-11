@@ -88,10 +88,10 @@ export function PasswordScreen() {
 
   return (
     <>
-      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+      <FocusHeading className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
+      <p className="aivo-access-lede mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       {error && (
         <Banner
@@ -113,24 +113,28 @@ export function PasswordScreen() {
         <Input
           id="password-email"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="email"
           autoFocus
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
-          containerClassName="mb-4"
+          containerClassName="aivo-access-field mb-4"
         />
         <Label htmlFor="password-password">{t("passwordLabel")}</Label>
-        <PasswordInput id="password-password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput containerClassName="aivo-access-field" id="password-password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <div className="mt-5">
-          <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!isLoaded}>
+          <Button type="submit" className="aivo-access-primary" size="lg" shape="rounded" fullWidth loading={pending} disabled={!isLoaded}>
             {t("cta")}
           </Button>
         </div>
       </form>
 
-      <div className="mt-5 flex flex-col items-center gap-2 text-sm">
+      <div className="mt-5 flex flex-col items-center gap-2 text-base">
         <Link
           href="/signin/email"
           onClick={() => trackAuthEvent("auth_recovery_method_selected", { method: "email_code" })}

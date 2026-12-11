@@ -234,6 +234,7 @@
               "invite.collaboration_existing_account",
               "notification.destination_rows",
               "session.completed_alpha",
+              "lesson.servable",
               "focus.entitlement",
               "learner.alpha.entry_check",
               "resource.article",

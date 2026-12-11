@@ -181,7 +181,7 @@ async function main() {
   if (args.pglite) {
     await applyJournalRange(adapter, sys.journalDir, plan.baseline, plan.total);
   } else {
-    await migrateWithDrizzle(url, sys.journalDir);
+    await migrateWithDrizzle(url, sys.journalDir, args.system);
   }
   const bk1 = await bookkeepingCount(adapter);
   if (bk1 !== plan.total) fail(`stage b: bookkeeping has ${bk1} rows, expected ${plan.total}`);
@@ -294,7 +294,7 @@ async function main() {
   if (args.pglite) {
     await applyJournalRange(adapter, sys.journalDir, plan.baseline, plan.total);
   } else {
-    await migrateWithDrizzle(url, sys.journalDir);
+    await migrateWithDrizzle(url, sys.journalDir, args.system);
   }
   const bk3 = await bookkeepingCount(adapter);
   if (bk3 !== plan.total) fail(`stage f: bookkeeping has ${bk3} rows after re-upgrade, expected ${plan.total}`);

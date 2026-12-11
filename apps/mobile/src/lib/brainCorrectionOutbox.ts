@@ -66,6 +66,9 @@ async function writeJson<T>(store: KeyValueStore, key: string, value: T): Promis
 export interface QueuedBrainCorrection {
   /** The learner whose profile the correction addresses. */
   learnerId: string;
+  /** Older queue records predate revision checks. Preserve the reviewed version when known. */
+  brainProfileId?: string;
+  profileRevision?: number;
   /** P04: the signed-in account that queued it (device-local; never sent). */
   accountId?: string;
   /** Dotted correctable field path (closed list — see brainProfileControl). */
@@ -158,13 +161,15 @@ export class BrainCorrectionOutbox {
    */
   async enqueue(input: {
     learnerId: string;
+    brainProfileId?: string;
+    profileRevision?: number;
     fieldPath: string;
     correctedValue: string;
     originalValue?: string;
     note?: string;
   }): Promise<QueuedBrainCorrection> {
-    const queue = await this.list();
     const owner = this.owner();
+    const queue = await this.list();
     const existing = queue.find(
       (q) =>
         q.learnerId === input.learnerId &&
@@ -172,6 +177,14 @@ export class BrainCorrectionOutbox {
         (owner === undefined || (q.accountId ?? null) === owner),
     );
     if (existing) {
+      if (input.brainProfileId !== existing.brainProfileId || input.profileRevision !== existing.profileRevision) {
+        existing.brainProfileId = input.brainProfileId;
+        existing.profileRevision = input.profileRevision;
+        existing.attempts = 0;
+        existing.queuedAt = Date.now();
+        delete existing.originalValue;
+        delete existing.note;
+      }
       existing.correctedValue = input.correctedValue;
       if (input.originalValue) existing.originalValue = input.originalValue;
       if (input.note) existing.note = input.note;
@@ -180,6 +193,8 @@ export class BrainCorrectionOutbox {
     }
     const entry: QueuedBrainCorrection = {
       learnerId: input.learnerId,
+      brainProfileId: input.brainProfileId,
+      profileRevision: input.profileRevision,
       ...(owner ? { accountId: owner } : {}),
       fieldPath: input.fieldPath,
       correctedValue: input.correctedValue,
@@ -205,22 +220,31 @@ export class BrainCorrectionOutbox {
     return (await this.list()).filter((q) => q.learnerId === learnerId && BrainCorrectionOutbox.ownedBy(q, owner));
   }
 
-  /** Dead-lettered corrections (permanent failures needing user attention). */
-  async deadLetters(): Promise<BrainCorrectionDeadLetter[]> {
+  private async allDeadLetters(): Promise<BrainCorrectionDeadLetter[]> {
     return readJson<BrainCorrectionDeadLetter[]>(this.store, this.dlqKey, []);
   }
 
-  /** Keep/discard for rejected queued writes: remove dead letters for one
-   *  learner+field (QueuedBrainCorrection carries no id). */
-  async discardDeadLetter(fieldPath: string, learnerId?: string): Promise<void> {
-    const dlq = await this.deadLetters();
-    await writeJson(this.store, this.dlqKey, dlq.filter((d) => !(d.fieldPath === fieldPath && (!learnerId || d.learnerId === learnerId))));
+  /** A rejected correction may contain private notes. Only its author can see or remove it. */
+  async deadLetters(): Promise<BrainCorrectionDeadLetter[]> {
+    const rows = await this.allDeadLetters();
+    const owner = this.owner();
+    return rows.filter((row) => BrainCorrectionOutbox.ownedBy(row, owner));
+  }
+
+  async discardDeadLetter(fieldPath: string, learnerId?: string, queuedAt?: number): Promise<void> {
+    const owner = this.owner();
+    const dlq = await this.allDeadLetters();
+    const kept = dlq.filter((d) => !(
+      BrainCorrectionOutbox.ownedBy(d, owner) && d.fieldPath === fieldPath &&
+      (!learnerId || d.learnerId === learnerId) && (queuedAt === undefined || d.queuedAt === queuedAt)
+    ));
+    if (kept.length !== dlq.length) await writeJson(this.store, this.dlqKey, kept);
   }
 
   /** Remove one of the current account's queued corrections (true if it was present). */
   async remove(learnerId: string, fieldPath: string): Promise<boolean> {
-    const queue = await this.list();
     const owner = this.owner();
+    const queue = await this.list();
     const next = queue.filter(
       (q) => !(q.learnerId === learnerId && q.fieldPath === fieldPath && BrainCorrectionOutbox.ownedBy(q, owner)),
     );
@@ -248,7 +272,7 @@ export class BrainCorrectionOutbox {
     const queue = await this.list();
     const kept = queue.filter((q) => !!q.accountId);
     if (kept.length !== queue.length) await writeJson(this.store, this.queueKey, kept);
-    const dlq = await this.deadLetters();
+    const dlq = await this.allDeadLetters();
     const dlqKept = dlq.filter((d) => !!d.accountId && d.accountId !== accountId);
     if (dlqKept.length !== dlq.length) {
       if (dlqKept.length > 0) await writeJson(this.store, this.dlqKey, dlqKept);
@@ -286,6 +310,7 @@ export class BrainCorrectionOutbox {
       }
       const attempted: QueuedBrainCorrection = { ...entry, attempts: entry.attempts + 1 };
       let status = 0;
+      let conflictCode = "reauthorization_failed";
       let networkError = false;
       try {
         const res = await deps.fetchFn(
@@ -300,6 +325,8 @@ export class BrainCorrectionOutbox {
               "X-Aivo-Queued-At": new Date(entry.queuedAt).toISOString(),
             },
             body: JSON.stringify({
+              brainProfileId: entry.brainProfileId,
+              profileRevision: entry.profileRevision,
               fieldPath: entry.fieldPath,
               correctedValue: entry.correctedValue,
               ...(entry.originalValue ? { originalValue: entry.originalValue } : {}),
@@ -308,6 +335,12 @@ export class BrainCorrectionOutbox {
           },
         );
         status = res.status;
+        if (status === 409 && typeof res.json === "function") {
+          const body = await res.json().catch(() => null);
+          if (body?.code === "stale_profile_revision" || body?.error?.code === "stale_profile_revision") {
+            conflictCode = "stale_profile_revision";
+          }
+        }
       } catch {
         networkError = true;
       }
@@ -321,7 +354,7 @@ export class BrainCorrectionOutbox {
         // 409 reauthorization_failed dead-letters immediately — the access
         // decision already changed server-side; retrying cannot succeed.
         if (status === 409) {
-          newDeadLetters.push({ ...attempted, error: "reauthorization_failed", deadLetteredAt: now() });
+          newDeadLetters.push({ ...attempted, error: conflictCode, deadLetteredAt: now() });
           continue;
         }
         if (attempted.attempts >= maxAttempts) {
@@ -339,7 +372,7 @@ export class BrainCorrectionOutbox {
 
     await writeJson(this.store, this.queueKey, remaining);
     if (newDeadLetters.length > 0) {
-      const dlq = await this.deadLetters();
+      const dlq = await this.allDeadLetters();
       await writeJson(this.store, this.dlqKey, [...dlq, ...newDeadLetters]);
     }
     return { sent, kept: remaining.length, deadLettered: newDeadLetters.length };

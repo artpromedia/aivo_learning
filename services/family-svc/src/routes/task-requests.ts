@@ -31,7 +31,7 @@
  * rows for the recipient, so authoritative completion clears the card.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { caregiverObservations, iepGoals, learners, roleTaskRequests } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -290,14 +290,6 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       if (String(row.recipientUserId) !== claims.sub) {
         return reply.code(403).send({ error: "Only the recipient may complete a request" });
       }
-      if (row.status === "COMPLETED") return { request: row, deduped: true };
-      // B12: an OVERDUE (lazily EXPIRED) request is still answerable — a
-      // late contribution is a contribution; dueAt is a deadline, not a
-      // revocation. WITHDRAWN stays terminal.
-      if (row.status !== "REQUESTED" && row.status !== "EXPIRED") {
-        return reply.code(409).send({ error: `Cannot complete a ${row.status} request` });
-      }
-
       // B12: the recipient id on the row is routing, not authority — the
       // CURRENT receiving authority to the learner is re-decided canonically
       // at completion (tombstones, expiry and permission rows included).
@@ -308,6 +300,21 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
         String(row.learnerId),
       );
       if (!receiving.allow) return sendLearnerReadDenied(reply, receiving);
+
+      if (row.status === "COMPLETED") {
+        const previous = request.body?.evidence;
+        if (row.kind === "observation_requested" && (previous?.kind !== "observation" ||
+            !isUuid(previous.id) || previous.id !== row.completionEvidenceId || row.completionEvidenceKind !== "observation")) {
+          return reply.code(409).send({ error: "observation_request_changed" });
+        }
+        return { request: row, deduped: true };
+      }
+      // B12: an OVERDUE (lazily EXPIRED) request is still answerable — a
+      // late contribution is a contribution; dueAt is a deadline, not a
+      // revocation. WITHDRAWN stays terminal.
+      if (row.status !== "REQUESTED" && row.status !== "EXPIRED") {
+        return reply.code(409).send({ error: `Cannot complete a ${row.status} request` });
+      }
 
       if (row.kind === "iep_input_requested" && await isIepCanonicalCutoverEnabled(String(row.tenantId))) {
         // iep-svc checks the recipient and closes this exact request in the same
@@ -343,6 +350,7 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
           .where(
             and(
               eq(caregiverObservations.id, evidence.id),
+              eq(caregiverObservations.tenantId, row.tenantId),
               eq(caregiverObservations.learnerId, row.learnerId),
               eq(caregiverObservations.submittedBy, claims.sub),
               gte(caregiverObservations.createdAt, requestedAt),
@@ -383,22 +391,33 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       }
 
       const now = new Date();
-      const [updated] = await db
-        .update(roleTaskRequests)
-        .set({
-          status: "COMPLETED",
-          completionEvidenceKind: evidence.kind,
-          completionEvidenceId: evidence.id,
-          completedAt: now,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(roleTaskRequests.id, row.id),
-            inArray(roleTaskRequests.status, ["REQUESTED", "EXPIRED"]),
-          ),
-        )
-        .returning();
+      const updated = await db.transaction(async (tx: typeof db) => {
+        if (row.kind === "observation_requested") {
+          // Old clients submit the note separately. Serialize claims on the
+          // note so even two legacy requests cannot consume the same evidence.
+          const [locked] = await tx.select({ id: caregiverObservations.id }).from(caregiverObservations)
+            .where(eq(caregiverObservations.id, evidence.id!)).for("update");
+          if (!locked) return undefined;
+          const [other] = await tx.select({ id: roleTaskRequests.id }).from(roleTaskRequests).where(and(
+            eq(roleTaskRequests.tenantId, row.tenantId), ne(roleTaskRequests.id, row.id),
+            eq(roleTaskRequests.completionEvidenceKind, "observation"),
+            eq(roleTaskRequests.completionEvidenceId, evidence.id!),
+          )).limit(1);
+          if (other) return undefined;
+        }
+        const [completed] = await tx.update(roleTaskRequests).set({
+          status: "COMPLETED", completionEvidenceKind: evidence.kind,
+          completionEvidenceId: evidence.id, completedAt: now, updatedAt: now,
+        }).where(and(
+          eq(roleTaskRequests.id, row.id),
+          inArray(roleTaskRequests.status, ["REQUESTED", "EXPIRED"]),
+          row.kind === "observation_requested" ? or(
+            and(isNull(roleTaskRequests.completionEvidenceKind), isNull(roleTaskRequests.completionEvidenceId)),
+            and(eq(roleTaskRequests.completionEvidenceKind, "observation"), eq(roleTaskRequests.completionEvidenceId, evidence.id!)),
+          ) : undefined,
+        )).returning();
+        return completed;
+      });
       if (!updated) return reply.code(409).send({ error: "Request changed concurrently" });
       await emitFamilyAudit({
         db,
@@ -454,7 +473,7 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
     return {
       requests: rows.filter((r: any) =>
         eligibility.eligible(r.kind as TaskRequestKind, String(r.learnerId)),
-      ),
+      ).map((r: any) => r.kind === "observation_requested" ? { ...r, supportsObservationReplay: true } : r),
     };
   });
 }

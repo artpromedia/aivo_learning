@@ -22,12 +22,14 @@
  *   · Any other 4xx is a refusal a replay cannot fix either, so it is reported
  *     as a failure the learner can retry by hand, never silently dropped.
  *
- * The queue is a small guarded localStorage list rather than the durable
+ * The queue uses localStorage on web and an account-scoped secure store on mobile.
+ * It is kept separate from the durable
  * lesson outbox: OutboxKind is a closed union owned by the lesson-shell spine
  * and this is a family-svc write, so it keeps its own key. Every storage touch
  * is feature-detected and wrapped, because a browser with storage disabled
  * must still be able to press the button.
  */
+import type { KeyValueStore } from "@/lib/offline/storage";
 import type { Result } from "@/lib/contracts/types";
 import { jsonCall } from "./lesson-shell";
 
@@ -79,7 +81,8 @@ export function parseDeliveredTo(raw: unknown): AdultNotifyRecipient[] {
     if (!item || typeof item !== "object") continue;
     const rec = item as { role?: unknown; name?: unknown; status?: unknown };
     if (typeof rec.role !== "string" || !RECIPIENT_ROLE_SET.has(rec.role)) continue;
-    if (rec.status === "failed") continue;
+    // Legacy recipients omit status. An explicit status must confirm delivery.
+    if (rec.status !== undefined && rec.status !== "sent") continue;
     const name = typeof rec.name === "string" && rec.name.trim().length > 0 ? rec.name.trim() : null;
     out.push({ role: rec.role as AdultNotifyRecipientRole, ...(name ? { name } : {}) });
   }
@@ -191,45 +194,114 @@ function isQueued(value: unknown): value is QueuedAdultNotify {
   return (
     !!row &&
     typeof row === "object" &&
-    typeof row.id === "string" &&
-    typeof row.learnerId === "string" &&
+    typeof row.id === "string" && /^[A-Za-z0-9._:-]{1,96}$/.test(row.id) &&
+    typeof row.learnerId === "string" && row.learnerId.trim().length > 0 &&
     typeof row.queuedAt === "number" &&
     typeof row.reason === "string" &&
     (LEARNER_NOTIFY_REASONS as readonly string[]).includes(row.reason)
   );
 }
 
-/** Every failure mode returns an empty queue: storage is never a dependency. */
-export function pendingAdultNotifies(): QueuedAdultNotify[] {
+type Queue = QueuedAdultNotify[];
+type NativeScope = { store: KeyValueStore; key: string | null; rows: Queue };
+let native: NativeScope | null = null;
+let generation = 0;
+let storageTail = Promise.resolve();
+const requests = new Map<string, Promise<AdultNotifyOutcome>>();
+const drains = new Map<string, Promise<AdultNotifyFlushResult>>();
+const retryIds = new Map<string, string>();
+
+function parseQueue(raw: string | null): Queue {
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  return Array.isArray(parsed) ? parsed.filter(isQueued) : [];
+}
+
+function browserRows(): Queue {
+  return parseQueue(window.localStorage.getItem(ADULT_NOTIFY_QUEUE_KEY));
+}
+
+export function pendingAdultNotifies(learnerId?: string): Queue {
   try {
-    if (typeof window === "undefined") return [];
-    const raw = window.localStorage?.getItem(ADULT_NOTIFY_QUEUE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isQueued) : [];
+    const rows = native ? native.rows : browserRows();
+    return rows.filter(row => learnerId === undefined || row.learnerId === learnerId);
   } catch {
     return [];
   }
 }
 
-function writeQueue(rows: QueuedAdultNotify[]): void {
-  try {
-    if (typeof window === "undefined") return;
-    window.localStorage?.setItem(ADULT_NOTIFY_QUEUE_KEY, JSON.stringify(rows.slice(-MAX_QUEUED)));
-  } catch {
-    // Storage disabled or full. The message is lost rather than misreported:
-    // the caller has already been told this did not send.
-  }
+// Serialize only storage operations. A slow POST must never block another ask.
+// Re-read before each mutation so a completed drain cannot overwrite newer rows.
+function serialize<T>(work: () => Promise<T>): Promise<T> {
+  const task = storageTail.then(work);
+  storageTail = task.then(() => undefined, () => undefined);
+  return task;
 }
 
-/** Drop everything pending. Exported for the learner exit path and for tests. */
-export function clearAdultNotifyQueue(): void {
-  try {
-    if (typeof window === "undefined") return;
-    window.localStorage?.removeItem(ADULT_NOTIFY_QUEUE_KEY);
-  } catch {
-    /* nothing to do: an unreadable queue is already an empty one */
+async function updateQueue(epoch: number, change: (rows: Queue) => Queue = rows => rows): Promise<Queue> {
+  const scope = native;
+  const update = async (): Promise<Queue> => {
+    if (generation !== epoch) return [];
+    try {
+      if (scope) {
+        if (!scope.key) return [];
+        const rows = parseQueue(await scope.store.getItem(scope.key));
+        if (generation !== epoch) return [];
+        const next = change(rows);
+        if (next !== rows) {
+          if (next.length) await scope.store.setItem(scope.key, JSON.stringify(next));
+          else await scope.store.removeItem(scope.key);
+        }
+        // A disabled or full store can silently discard a write. Read it back.
+        const persisted = next === rows ? rows : parseQueue(await scope.store.getItem(scope.key));
+        if (generation !== epoch) return [];
+        scope.rows = persisted;
+        return scope.rows;
+      }
+      const rows = browserRows();
+      const next = change(rows);
+      if (next === rows) return rows;
+      if (next.length) window.localStorage.setItem(ADULT_NOTIFY_QUEUE_KEY, JSON.stringify(next));
+      else window.localStorage.removeItem(ADULT_NOTIFY_QUEUE_KEY);
+      return browserRows();
+    } catch {
+      return [];
+    }
+  };
+  if (scope) return serialize(update);
+  // Coordinate simultaneous tabs where Web Locks are available. The fallback
+  // does the localStorage read and write in the same synchronous turn.
+  if (typeof navigator !== "undefined" && navigator.locks?.request) {
+    return await navigator.locks.request(ADULT_NOTIFY_QUEUE_KEY, update).catch(() => []);
   }
+  return update();
+}
+
+/** Invalidate in-flight work synchronously before the next user can sign in. */
+export function clearAdultNotifyQueue(): void {
+  generation++;
+  requests.clear();
+  drains.clear();
+  retryIds.clear();
+  const scope = native;
+  if (scope) {
+    scope.rows = [];
+    const key = scope.key;
+    if (key) void serialize(async () => {
+      // Avoid deleting every chunk for accounts that never queued an alert.
+      if (await scope.store.getItem(key).catch(() => "unreadable") !== null) await scope.store.removeItem(key);
+    }).catch(() => undefined);
+    return;
+  }
+  try { window.localStorage.removeItem(ADULT_NOTIFY_QUEUE_KEY); } catch { /* storage disabled */ }
+}
+
+/** Native injects its existing secure store at the account lifecycle boundary. */
+export function setAdultNotifyStore(store: KeyValueStore | null, accountId: string | null): void {
+  const key = accountId ? ADULT_NOTIFY_QUEUE_KEY + "." + encodeURIComponent(accountId) : null;
+  if (native?.key === key && native.store === store) return;
+  if (native) clearAdultNotifyQueue();
+  native = store ? { store, key, rows: [] } : null;
 }
 
 function mintId(): string {
@@ -240,19 +312,6 @@ function mintId(): string {
     /* fall through to the arithmetic id */
   }
   return `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-/**
- * One pending message per (learner, reason). Tapping the button four times
- * while offline is one ask for one grown-up, not four inbox rows, and the
- * count the surface shows stays truthful about how many messages exist.
- */
-function enqueue(learnerId: string, reason: LearnerNotifyReason): QueuedAdultNotify[] {
-  const rows = pendingAdultNotifies();
-  if (rows.some((row) => row.learnerId === learnerId && row.reason === reason)) return rows;
-  const next = [...rows, { id: mintId(), learnerId, reason, queuedAt: Date.now() }];
-  writeQueue(next);
-  return next;
 }
 
 /** The device's own connectivity claim, guarded. Unknown reads as online. */
@@ -275,112 +334,119 @@ interface NotifyResponse {
   deliveredTo?: unknown;
 }
 
-/** The raw POST. Exported so the flush and the button share one definition. */
-export function postAdultNotify(input: {
-  learnerId: string;
-  reason: LearnerNotifyReason;
-}): Promise<Result<NotifyResponse>> {
-  return jsonCall<NotifyResponse>(NOTIFY_PATH, input, "POST", "NOTIFY");
+type NotifyInput = Pick<QueuedAdultNotify, "learnerId" | "reason">;
+
+/** Never add client queue metadata to the closed family-svc body. */
+export function postAdultNotify({ learnerId, reason }: NotifyInput, idempotencyKey = mintId()): Promise<Result<NotifyResponse>> {
+  return jsonCall<NotifyResponse>(NOTIFY_PATH, { learnerId, reason }, "POST", "NOTIFY", "classify", idempotencyKey);
 }
 
-/**
- * Ask for a grown-up.
- *
- * Never throws and never resolves to a state the learner cannot trust. The
- * caller renders exactly the returned `delivery` and `deliveredTo`, and
- * nothing more optimistic.
- */
-export async function notifyMyAdult(input: {
-  learnerId: string;
-  reason: LearnerNotifyReason;
-}): Promise<AdultNotifyOutcome> {
-  const offline = deviceOffline();
-  // A device that already knows it has no connection does not need a failed
-  // round trip to find out. It queues straight away and says so.
-  if (offline) {
-    const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: true };
+function receipt(data: NotifyResponse | undefined) {
+  if (!data || typeof data !== "object" || data.accepted === false ||
+      typeof data.requestId !== "string" || !data.requestId.trim()) return null;
+  const deliveredTo = parseDeliveredTo(data.deliveredTo);
+  if ("deliveredTo" in data && !deliveredTo.length) return null;
+  return { requestId: data.requestId.trim(), deliveredTo };
+}
+
+function outcome(learnerId: string, delivery: AdultNotifyDelivery): AdultNotifyOutcome {
+  return { delivery, requestId: null, deliveredTo: [], pending: pendingAdultNotifies(learnerId).length, offline: deviceOffline() };
+}
+
+async function attempt(input: NotifyInput, key: string, epoch: number, replayId?: string): Promise<AdultNotifyOutcome> {
+  const { learnerId, reason } = input;
+  let id = replayId ?? retryIds.get(key) ?? mintId();
+  const rows = await updateQueue(epoch, current => {
+    const existing = current.find(row => row.learnerId === learnerId && row.reason === reason);
+    if (existing) {
+      if (!replayId) id = existing.id;
+      return current;
+    }
+    if (replayId || current.length >= MAX_QUEUED) return current;
+    return [...current, { id, learnerId, reason, queuedAt: Date.now() }];
+  });
+  const stored = rows.some(row => row.id === id && row.learnerId === learnerId && row.reason === reason);
+  if (epoch !== generation || (replayId && !stored)) return outcome(learnerId, "failed");
+
+  const result = deviceOffline() ? null : await postAdultNotify(input, id).catch(() => null);
+  if (epoch !== generation) return outcome(learnerId, "failed");
+  const confirmed = result?.status === "success" ? receipt(result.data) : null;
+  const error = result?.error;
+  const detail = (error?.details as { error?: unknown } | undefined)?.error;
+  const action = !result || result.status === "success" ? "queue" :
+    classifyNotifyFailure(error?.code, typeof detail === "string" ? detail : error?.message);
+  if (!confirmed && action === "queue") {
+    // Even when storage fails, a manual retry in this session must use the
+    // same key after a lost response. Memory alone never means "queued".
+    const oldest = retryIds.keys().next().value;
+    if (oldest && retryIds.size >= MAX_QUEUED && !retryIds.has(key)) retryIds.delete(oldest);
+    retryIds.set(key, id);
+    const queued = stored && pendingAdultNotifies(learnerId).some(row => row.id === id && row.reason === reason);
+    return outcome(learnerId, queued ? "queued" : "failed");
   }
 
-  const res = await postAdultNotify(input);
-  if (res.status === "success") {
-    const requestId = typeof res.data?.requestId === "string" ? res.data.requestId : null;
-    const hasDeliveredToField = res.data !== undefined && res.data !== null && "deliveredTo" in res.data;
-    const deliveredTo = parseDeliveredTo(res.data?.deliveredTo);
-    if (requestId && (!hasDeliveredToField || deliveredTo.length > 0)) {
-      return { delivery: "sent", requestId, deliveredTo, pending: pendingAdultNotifies().length, offline: false };
-    }
-    if (hasDeliveredToField && deliveredTo.length === 0) {
-      // Server explicitly reported nobody reached: never claim an adult was told.
-      const rows = enqueue(input.learnerId, input.reason);
-      return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: false };
-    }
-    // 2xx with no id: the service did not say a row exists, so neither do we.
-    const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: false };
+  retryIds.delete(key);
+  if (stored) {
+    await updateQueue(epoch, current =>
+      current.filter(row => row.id !== id || row.learnerId !== learnerId || row.reason !== reason));
   }
+  if (epoch !== generation) return outcome(learnerId, "failed");
+  if (confirmed) return { ...outcome(learnerId, "sent"), ...confirmed };
+  return outcome(learnerId, action === "no_adult" ? "no_adult" : "failed");
+}
 
-  const action = classifyNotifyFailure(res.error?.code, res.error?.message);
-  if (action === "no_adult") {
-    return {
-      delivery: "no_adult",
-      requestId: null,
-      deliveredTo: [],
-      pending: pendingAdultNotifies().length,
-      offline: false,
-    };
+function send(input: NotifyInput, replayId?: string): Promise<AdultNotifyOutcome> {
+  const key = JSON.stringify([input.learnerId, input.reason]);
+  const existing = requests.get(key);
+  if (existing) return existing;
+  const task = attempt(input, key, generation, replayId).finally(() => {
+    if (requests.get(key) === task) requests.delete(key);
+  });
+  requests.set(key, task);
+  return task;
+}
+
+export function notifyMyAdult(input: NotifyInput): Promise<AdultNotifyOutcome> {
+  if (!input.learnerId.trim() || !LEARNER_NOTIFY_REASONS.includes(input.reason)) {
+    return Promise.resolve(outcome(input.learnerId, "failed"));
   }
-  if (action === "queue") {
-    const rows = enqueue(input.learnerId, input.reason);
-    return { delivery: "queued", requestId: null, deliveredTo: [], pending: rows.length, offline: deviceOffline() };
-  }
-  return {
-    delivery: "failed",
-    requestId: null,
-    deliveredTo: [],
-    pending: pendingAdultNotifies().length,
-    offline: false,
-  };
+  return send(input);
 }
 
 export interface AdultNotifyFlushResult {
   sent: number;
   kept: number;
-  /** Rows a replay can never fix (no adult on file, a refusal). Removed. */
   dropped: number;
 }
 
-/**
- * Replay what is waiting. Called on mount and on the browser's `online` event.
- *
- * Order is preserved and a transient failure STOPS the drain, so a message
- * queued first is never overtaken by one queued after it.
- */
-export async function flushAdultNotifyQueue(): Promise<AdultNotifyFlushResult> {
-  const rows = pendingAdultNotifies();
-  if (rows.length === 0) return { sent: 0, kept: 0, dropped: 0 };
-  if (deviceOffline()) return { sent: 0, kept: rows.length, dropped: 0 };
-
+async function drain(learnerId: string | undefined, epoch: number): Promise<AdultNotifyFlushResult> {
+  const rows = await updateQueue(epoch);
+  // Legacy callers without a learner may drain only an unambiguous queue.
+  const owner = learnerId ?? (new Set(rows.map(row => row.learnerId)).size === 1 ? rows[0]?.learnerId : undefined);
   let sent = 0;
   let dropped = 0;
-  const remaining = [...rows];
-  while (remaining.length > 0) {
-    const row = remaining[0];
-    const res = await postAdultNotify({ learnerId: row.learnerId, reason: row.reason });
-    if (res.status === "success" && typeof res.data?.requestId === "string") {
-      remaining.shift();
-      sent += 1;
-      continue;
+  if (owner) {
+    for (const row of rows) {
+      if (generation !== epoch || deviceOffline()) break;
+      if (row.learnerId !== owner || !pendingAdultNotifies(owner).some(item => item.id === row.id)) continue;
+      const result = await send(row, row.id);
+      if (generation !== epoch || result.delivery === "queued") break;
+      if (result.delivery === "sent") sent++;
+      else if (!pendingAdultNotifies(owner).some(item => item.id === row.id)) dropped++;
+      else break;
     }
-    const action =
-      res.status === "success"
-        ? "queue"
-        : classifyNotifyFailure(res.error?.code, res.error?.message);
-    if (action === "queue") break;
-    // no_adult or a refusal: replaying will not change the answer.
-    remaining.shift();
-    dropped += 1;
   }
-  writeQueue(remaining);
-  return { sent, kept: remaining.length, dropped };
+  return { sent, dropped, kept: generation === epoch ? pendingAdultNotifies(owner).length : 0 };
+}
+
+/** Replay only the active learner's rows, in order, stopping at a transient failure. */
+export function flushAdultNotifyQueue(learnerId?: string): Promise<AdultNotifyFlushResult> {
+  const key = learnerId ?? "*";
+  const existing = drains.get(key);
+  if (existing) return existing;
+  const task = drain(learnerId, generation).finally(() => {
+    if (drains.get(key) === task) drains.delete(key);
+  });
+  drains.set(key, task);
+  return task;
 }

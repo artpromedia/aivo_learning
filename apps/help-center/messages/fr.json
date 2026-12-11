@@ -1,5 +1,27 @@
 {
   "help": {
+    "discover": {
+      "hero": "Comment pouvons-nous <em>vous aider ?</em>",
+      "intro": "Recherchez une réponse ou choisissez un sujet. Les élèves peuvent demander de l’aide à un adulte de confiance.",
+      "example": "Essayez facturation ou connexion",
+      "hint": "Utilisez des mots-clés sans noms ni données de compte.",
+      "reset": "Effacer les filtres",
+      "total": "Articles : {count}",
+      "parent": "Parent ou tuteur",
+      "learner": "Élève accompagné",
+      "teacher": "Enseignant",
+      "therapist": "Thérapeute",
+      "caregiver": "Aidant",
+      "school_admin": "Direction scolaire",
+      "district_admin": "Direction du district",
+      "sped_lead": "Responsable de l’éducation spécialisée",
+      "privacy": "Confidentialité",
+      "safety": "Sécurité des élèves",
+      "security": "Sécurité du compte",
+      "adult": "Demandez de l’aide à un adulte de confiance. Ne partagez ni noms, ni photos, ni dossiers d’élèves.",
+      "privacyHelp": "Si vous voyez les données d’autrui, cessez de les consulter. Contactez notre équipe de confidentialité sans pièce jointe pour demander un moyen sûr de transmettre les détails.",
+      "safetyHelp": "En cas de danger immédiat, appelez les secours. Arrêtez l’activité et prévenez un adulte de confiance. À l’école, suivez les consignes de sécurité de l’établissement."
+    },
     "meta": {
       "title": "Centre d'aide Aivo",
       "homeTitle": "Centre d'aide Aivo — Comment pouvons-nous vous aider ?",

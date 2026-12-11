@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { Records, RecordLink } from "@/components/control-records/records";
+import type { RecordQuery } from "@/lib/platform-api/control-records";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader, ButtonLink } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -10,9 +13,16 @@ import { getTranslations } from "next-intl/server";
  * island. The island owns interactivity (grid, drawer, confirm-gated
  * mutations).
  */
-export default async function TenantsPage() {
+export default async function TenantsPage({ searchParams }: { searchParams?: Promise<RecordQuery> }) {
   const t = await getTranslations("tenants");
   const session = await requireConsole("tenants");
+  const enabled = controlPlaneEnabled();
+  if (enabled) {
+    const query = (await searchParams) ?? {};
+    if (query.records === "1" || query.record !== undefined) {
+      return <Records owner="tenants" session={session} query={query} />;
+    }
+  }
   const canManage = mayManage(session, "tenants");
   // Tenant creation IS the provisioning wizard (atomic tenant + entitlement +
   // first-admin invite) — there is no separate direct-create flow, so the CTA
@@ -42,6 +52,7 @@ export default async function TenantsPage() {
           )
         }
       />
+      {enabled && <RecordLink owner="tenants" />}
       <StatStrip
         provenance={src}
         items={[

@@ -148,5 +148,10 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
 function objectiveDriftOfRefusal(input: LessonGateRefusalInput): LessonGateRefusal["objectiveDrift"] {
   const families = input.telemetry?.objectiveDriftFamilies;
   if (!families || !input.failedGates.includes(OBJECTIVE_DRIFT_REASON)) return null;
-  return { contractFamilies: safeCodes(families.contractFamilies), lessonFamilies: safeCodes(families.lessonFamilies) };
+  const role = families.lessonRole;
+  return {
+    contractFamilies: safeCodes(families.contractFamilies),
+    lessonFamilies: safeCodes(families.lessonFamilies),
+    ...(role === "target" || role === "bridge" || role === "practice" ? { lessonRole: role } : {}),
+  };
 }

@@ -48,7 +48,8 @@ jobs:
   # regroups the rest. One runner per lane bounds each dev server's memory to
   # its own slice and takes the job clock out of the equation.
   api-lanes:
-    runs-on: ubuntu-latest
+    # The canonical IEP harness requires the PostgreSQL 16 server binaries.
+    runs-on: ubuntu-24.04
     # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium,
     # then 50; run 32965540958 hit the 35 cap and, after the learner-redesign
     # a11y + sign-in journeys were added, runs 33289928739/33292022100 hit the
@@ -232,6 +233,16 @@ jobs:
       # e2e/iep-canonical/) and is testIgnore'd from --project=api, so this
       # named step is the only place it runs; it fails loudly on "no tests
       # found" rather than being silently dropped.
+      - name: Ensure PostgreSQL 16 server tools for the scratch cluster
+        run: |
+          set -euo pipefail
+          pg_bin=/usr/lib/postgresql/16/bin
+          if [[ ! -x "$pg_bin/initdb" || ! -x "$pg_bin/pg_ctl" || ! -x "$pg_bin/postgres" || ! -x "$pg_bin/psql" ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16
+          fi
+          "$pg_bin/postgres" --version
+          echo "E2E_IEP_PG_BIN=$pg_bin" >> "$GITHUB_ENV"
       - name: Canonical IEP real-infra lifecycle suite (blocking)
         run: pnpm e2e:iep-canonical
 
@@ -439,6 +450,17 @@ jobs:
             specs: >-
               tests/ui/teacher-parity.ui.spec.ts
               tests/ui/locale-actor-isolation.ui.spec.ts
+          # Pre-merge evidence for the browser Focus lock: seven journeys on the
+          # authored lesson with no model call, so a lock regression is caught
+          # before staging and a refused generated lesson cannot hide it. Alone
+          # on its dev server because it is the only lane with the Focus flag on.
+          # Public marketing journeys: the guided lesson, the family experiences
+          # reports and the Trust evidence pages. Read-only, no account.
+          - id: marketing-gate3
+            specs: tests/ui/gate3-marketing.ui.spec.ts
+          - id: focus-strict-lock
+            specs: tests/ui/focus-strict-lock.ui.spec.ts
+            focus: "1"
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both
@@ -515,6 +537,9 @@ jobs:
           LANE_ID: ${{ matrix.id }}
           LANE_SPECS: ${{ matrix.specs }}
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}
+          # On for the focus-strict-lock lane only; empty (off) everywhere else,
+          # so no other lane's screens change.
+          AIVO_FEATURE_FOCUS_SESSIONS: ${{ matrix.focus || '' }}
         run: |
           set -euo pipefail
           [ -n "${LANE_SPECS:-}" ] || { echo "::error::lane ${LANE_ID} lists no spec files"; exit 1; }

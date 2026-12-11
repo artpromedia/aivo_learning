@@ -1,5 +1,27 @@
 {
   "help": {
+    "discover": {
+      "hero": "¿En qué podemos <em>ayudarte?</em>",
+      "intro": "Busca una respuesta o elige un tema. Si eres estudiante, pide ayuda a un adulto de confianza.",
+      "example": "Prueba con facturación o acceso",
+      "hint": "Usa palabras clave sin nombres ni datos de cuenta.",
+      "reset": "Borrar filtros",
+      "total": "Artículos · {count}",
+      "parent": "Padre, madre o tutor",
+      "learner": "Estudiante con un adulto",
+      "teacher": "Docente",
+      "therapist": "Terapeuta",
+      "caregiver": "Cuidador",
+      "school_admin": "Administrador escolar",
+      "district_admin": "Administrador de distrito",
+      "sped_lead": "Responsable de educación especial",
+      "privacy": "Privacidad",
+      "safety": "Seguridad del estudiante",
+      "security": "Seguridad de la cuenta",
+      "adult": "Pide ayuda a un adulto de confianza. No compartas nombres, fotos ni expedientes de estudiantes.",
+      "privacyHelp": "Si ves datos ajenos, deja de consultarlos. Escribe al equipo de privacidad sin adjuntos y pregunta cómo enviar detalles de forma segura.",
+      "safetyHelp": "Si hay peligro inmediato, llama a emergencias. Detén la actividad y avisa a un adulto de confianza. En la escuela, sigue el protocolo de seguridad escolar."
+    },
     "meta": {
       "title": "Centro de ayuda de Aivo",
       "homeTitle": "Centro de ayuda de Aivo — ¿Cómo podemos ayudarte?",

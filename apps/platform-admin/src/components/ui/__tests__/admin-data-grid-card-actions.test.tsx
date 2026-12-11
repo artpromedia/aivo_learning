@@ -7,6 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import enMessages from "../../../../messages/en.json";
 import type { GridPage } from "@aivo/admin-contracts/grid";
+import { ControlPlaneProvider } from "../ControlPlaneMode";
 import { AdminDataGrid } from "../AdminDataGrid";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("") }));
@@ -26,24 +27,29 @@ afterEach(() => {
   container = null;
 });
 
-async function render(canManage: boolean, onSelect: (r: Row) => void) {
+async function render(canManage: boolean, onSelect: (r: Row) => void, enabled = false) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
     root!.render(
       <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
-        <AdminDataGrid<Row>
-          heading="Jobs"
-          columns={[{ key: "name", label: "Name", cardRole: "title", cell: (r) => r.name }]}
-          fetcher={async () => PAGE}
-          rowName={(r) => r.name}
-          canManage={canManage}
-          rowActions={() => [
-            { label: "Run now", manage: true, onSelect },
-            { label: "View history", onSelect },
-          ]}
-        />
+        <ControlPlaneProvider enabled={enabled}>
+          <AdminDataGrid<Row>
+            heading="Jobs"
+            columns={[
+              { key: "name", label: "Name", cardRole: "title", cell: (r) => r.name },
+              { key: "id", label: "Identifier", cell: (r) => r.id },
+            ]}
+            fetcher={async () => PAGE}
+            rowName={(r) => r.name}
+            canManage={canManage}
+            rowActions={() => [
+              { label: "Run now", manage: true, onSelect },
+              { label: "View history", onSelect },
+            ]}
+          />
+        </ControlPlaneProvider>
       </NextIntlClientProvider>,
     );
   });
@@ -65,5 +71,28 @@ describe("AdminDataGrid compact cards keep row actions (PD-01)", () => {
   it("hides manage-only actions for read-only operators in both layouts", async () => {
     await render(false, vi.fn());
     expect(cardButtons()).toEqual(["View history"]);
+  });
+});
+
+describe("control plane columns", () => {
+  it("keeps the identifier toggle out of the original grid", async () => {
+    await render(false, vi.fn());
+    expect(container!.querySelector("details fieldset")).toBeNull();
+  });
+
+  it("keeps the title and changes only supplied optional columns in both layouts", async () => {
+    await render(false, vi.fn(), true);
+    const choices = container!.querySelectorAll<HTMLInputElement>("details fieldset input");
+    expect(choices).toHaveLength(1);
+    const toggle = choices[0]!;
+    expect(toggle.parentElement?.textContent).toContain("Identifier");
+    for (const visible of [true, false, true]) {
+      if (visible !== toggle.checked) await act(async () => toggle.click());
+      for (const selector of ["table", "ul li"]) {
+        const content = container!.querySelector(selector)?.textContent;
+        expect(content).toContain("roster-sync");
+        expect(content?.includes("j1")).toBe(visible);
+      }
+    }
   });
 });

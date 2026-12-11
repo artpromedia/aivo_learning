@@ -739,6 +739,7 @@ jobs:
             scripts/__tests__/mobile-store-identity.test.mjs \
             scripts/__tests__/next-app-route-audits.test.mjs \
             scripts/__tests__/next-route-handlers.test.mjs \
+            scripts/__tests__/registration-verification-audit.test.mjs \
             scripts/__tests__/release-manifest-cert.test.mjs \
             scripts/__tests__/reused-db-ci-step.test.mjs \
             scripts/__tests__/route-intent-contract-audit.test.mjs \

@@ -129,7 +129,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
         <div>
           <label htmlFor="role" className="mb-1.5 block text-sm font-bold text-ink">{t("role")}</label>
           <select id="role" name="role" defaultValue={defaults?.role ?? "parent"} {...field("role")}>
-            {SUPPORT_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+            {SUPPORT_ROLES.filter((r) => r.id !== "learner").map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
           <Err name="role" />
         </div>

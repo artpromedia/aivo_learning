@@ -7,7 +7,10 @@ import "server-only";
  * per-source envelope (P0-2). Unauthorized keys are never fetched or
  * projected.
  */
-import type { AdminSourceResult, AdminSourceScope } from "@aivo/admin-contracts";
+import {
+  selectSchoolForScope, supportReferenceFromRequestId, type AdminSourceResult, type AdminSourceScope,
+} from "@aivo/admin-contracts";
+import { schoolEnvelope, schoolHeader, validSchoolData } from "./overview-validation";
 import type { OverviewSourceEnvelope, SchoolOverview } from "@/lib/api";
 import type { SessionData } from "@/lib/auth/session";
 import { readService, failedSource, type ServiceReadFailed } from "./server";
@@ -93,12 +96,30 @@ function project<T>(
     };
   }
   const readable =
-    envelope.state === "ok" || envelope.state === "empty" || envelope.state === "partial";
+    envelope.state === "ok" || envelope.state === "empty" || envelope.state === "partial" ||
+    envelope.state === "stale";
+  if (
+    !schoolEnvelope.safeParse(envelope).success ||
+    (readable && !(envelope.state === "partial" && data === null) && !validSchoolData(key, data))
+  ) {
+    return {
+      state: "unavailable",
+      data: null,
+      source,
+      readAt: new Date().toISOString(),
+      reasonCode: "contract_mismatch",
+      retryable: false,
+      scope,
+      customerSafeCategory,
+    };
+  }
   return {
     state: envelope.state,
     data: readable ? data : null,
     source,
     readAt: envelope.readAt,
+    ...(envelope.snapshotAt ? { snapshotAt: envelope.snapshotAt } : {}),
+    ...(envelope.failureDomain ? { failureDomain: envelope.failureDomain } : {}),
     ...(envelope.sourceAsOf ? { sourceAsOf: envelope.sourceAsOf } : {}),
     ...(envelope.missingSources ? { missingSources: envelope.missingSources } : {}),
     ...(envelope.reasonCode ? { reasonCode: envelope.reasonCode } : {}),
@@ -123,13 +144,21 @@ export async function readSchoolSources(
   // Fail closed: no resolved campus, no read. The registry gate already
   // yields no keys for an unresolved campus; this guard makes the reader
   // itself refuse rather than fetch with an empty path segment.
-  if (!schoolId) return bag;
+  if (!schoolId || !session.tenantId) return bag;
+  const selected = selectSchoolForScope({
+    requestedSchoolId: schoolId,
+    tenantId: session.tenantId,
+    primarySchoolId: session.schoolId ?? null,
+    availableSchoolIds: session.availableSchoolIds ?? null,
+    allowLegacyTenantAlias: true,
+  });
+  if (!selected.ok || selected.schoolId !== schoolId) return bag;
   // Scope identity (school-scope canonicalization): the ORGANIZATION is the
   // session's verified tenant; the campus is the resolved school id. The
   // former `tenantId: schoolId` conflation is gone — admin-svc resolves the
   // path id through the schools table / legacy alias mapping server-side.
   const scope: AdminSourceScope = {
-    tenantId: session.tenantId ?? schoolId,
+    tenantId: session.tenantId,
     schoolId,
     kind: scopeKind,
   };
@@ -140,10 +169,12 @@ export async function readSchoolSources(
     session,
   );
 
-  if (read.kind === "failed") {
+  // Only the identity-verified legacy tenant alias resolves to a different
+  // canonical campus. A mismatched response for a durable campus is invalid.
+  const reject = (failure: ServiceReadFailed) => {
     for (const key of SCHOOL_SOURCE_KEYS) {
       if (!want.has(key)) continue;
-      bag[key] = failedSource(read as ServiceReadFailed, {
+      bag[key] = failedSource(failure, {
         source: SOURCE_LABEL[key],
         readAt: new Date().toISOString(),
         scope,
@@ -151,6 +182,15 @@ export async function readSchoolSources(
       }) as never;
     }
     return bag;
+  };
+  if (read.kind === "failed") return reject(read);
+  const header = schoolHeader.safeParse(read.body);
+  if (!header.success || (selected.source !== "legacy_tenant_alias" && header.data.schoolId !== schoolId)) {
+    return reject({
+      kind: "failed", state: "unavailable", reasonCode: "contract_mismatch", retryable: false,
+      failureDomain: "service:admin", requestId: read.requestId,
+      supportReference: supportReferenceFromRequestId(read.requestId),
+    });
   }
 
   const d = read.body;
@@ -163,15 +203,15 @@ export async function readSchoolSources(
     bag.learners = project(
       "learners",
       env.learners,
-      { total: d.counts.learners, new30d: d.newLearners30d, supportBreakdown: d.supportBreakdown },
+      { total: d.counts?.learners, new30d: d.newLearners30d, supportBreakdown: d.supportBreakdown },
       scope,
     );
   }
   if (want.has("staff")) {
-    bag.staff = project("staff", env.staff, { total: d.counts.teachers }, scope);
+    bag.staff = project("staff", env.staff, { total: d.counts?.teachers }, scope);
   }
   if (want.has("classes")) {
-    bag.classes = project("classes", env.classes, { total: d.counts.classes, new30d: d.newClasses30d }, scope);
+    bag.classes = project("classes", env.classes, { total: d.counts?.classes, new30d: d.newClasses30d }, scope);
   }
   if (want.has("lessonActivity")) {
     bag.lessonActivity = project(

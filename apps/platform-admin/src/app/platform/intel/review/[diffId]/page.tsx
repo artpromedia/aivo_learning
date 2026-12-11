@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage, IntelGap } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -16,11 +19,23 @@ import { DiffReviewClient } from "./DiffReviewClient";
 export default async function IntelDiffReviewPage({ params }: { params: Promise<{ diffId: string }> }) {
   const { diffId } = await params;
   const view = await requireConsole("intel-review");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("review")) {
+    return <RestrictedStage view={view} stage="review" />;
+  }
   const [diff, doc, sources] = await Promise.all([
     getIntelDiff(diffId),
     getIntelDiffDocument(diffId),
     getIntelSources(),
   ]);
+  const sections = ["standardsAdded", "standardsRemoved", "statementsChanged",
+    "gradeMappingsChanged", "subjectMappingsChanged", "prerequisitesChanged"];
+  const document = doc.data;
+  if (enabled && (doc.state !== "ok" || !document || Array.isArray(document) ||
+      typeof document !== "object" || sections.some(key => document[key] != null && !Array.isArray(document[key])) ||
+      (!sections.some(key => Array.isArray(document[key]) && document[key].length > 0) && document.licenseChanged !== true))) {
+    return <IntelGap kind={doc.state === "permission_limited" ? "permission_limited" : "unavailable"} code={doc.reasonCode}/>;
+  }
   const sourceName = diff.data
     ? (sources.data ?? []).find((s) => s.connectorId === diff.data!.connectorId)
     : undefined;
@@ -40,6 +55,8 @@ export default async function IntelDiffReviewPage({ params }: { params: Promise<
   }
 
   return (
+    <>
+    {enabled && <PipelineHeader view={view} selected="review" />}
     <DiffReviewClient
       diff={diff.data}
       document={doc.data}
@@ -48,5 +65,6 @@ export default async function IntelDiffReviewPage({ params }: { params: Promise<
       intelRole={intelRoleFor(view.role)}
       operatorName={view.name}
     />
+    </>
   );
 }

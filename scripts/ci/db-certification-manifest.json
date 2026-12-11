@@ -114,8 +114,16 @@
           "minCases": 7
         },
         {
+          "file": "test/adult-evidence-integrity.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/adult-journey-authority.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "test/authority-boundaries.test.ts",
+          "minCases": 5
         },
         {
           "file": "test/b16-continuity-destinations.test.ts",
@@ -244,6 +252,10 @@
         {
           "file": "test/contribution-versions.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/cross-route-seat-reservations.test.ts",
+          "minCases": 5
         },
         {
           "file": "test/curriculum-alignment-lifecycle.test.ts",
@@ -414,6 +426,14 @@
           "minCases": 7
         },
         {
+          "file": "test/learner-notify-replay.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/learner-notify-scope.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/learner-notify.test.ts",
           "minCases": 5
         },
@@ -471,6 +491,10 @@
         },
         {
           "file": "test/observation-edit-window.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/observation-request-replay.test.ts",
           "minCases": 5
         },
         {
@@ -626,6 +650,10 @@
           "minCases": 1
         },
         {
+          "file": "test/teacher-grade-races.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/teacher-gradebook.test.ts",
           "minCases": 2
         },
@@ -676,6 +704,10 @@
         {
           "file": "test/therapist-scope.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/therapy-goal-scope.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/therapy-truth.test.ts",
@@ -937,7 +969,7 @@
         },
         {
           "file": "src/routes/__tests__/cutover-rehearsal.test.ts",
-          "minCases": 3
+          "minCases": 6
         },
         {
           "file": "src/routes/__tests__/daily-sheets.test.ts",
@@ -966,6 +998,10 @@
         {
           "file": "src/routes/__tests__/implementation-loop.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/notice-revision-binding.test.ts",
+          "minCases": 7
         },
         {
           "file": "src/routes/__tests__/notices.test.ts",
@@ -1012,12 +1048,20 @@
           "minCases": 7
         },
         {
+          "file": "src/routes/__tests__/report-receipt-binding.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "src/routes/__tests__/restamp-rule-repairs.test.ts",
           "minCases": 1
         },
         {
           "file": "src/routes/__tests__/service-deliveries.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/signature-revision-race.test.ts",
+          "minCases": 6
         },
         {
           "file": "src/routes/__tests__/signatures.test.ts",
@@ -1252,6 +1296,7 @@
           "tests/lx-e4-offline-packages.integration.test.ts"
         ],
         "lx-e3-classroom-live": [
+          "tests/classroom-evidence-clock.integration.test.ts",
           "tests/lx-e3-classroom-live.integration.test.ts"
         ],
         "lx-e1-co-learning": [
@@ -1463,7 +1508,7 @@
         {
           "file": "tests/c7-pe-movement-participation.integration.test.ts",
           "shard": 2,
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "tests/c8-derivative-forms.integration.test.ts",
@@ -1494,6 +1539,21 @@
           "file": "tests/cc6-studio-class-grounding.test.ts",
           "shard": 3,
           "minCases": 10
+        },
+        {
+          "file": "tests/classroom-current-roster.integration.test.ts",
+          "shard": 2,
+          "minCases": 1
+        },
+        {
+          "file": "tests/classroom-evidence-clock.integration.test.ts",
+          "shard": 2,
+          "minCases": 4
+        },
+        {
+          "file": "tests/homework-decision.test.ts",
+          "shard": 2,
+          "minCases": 8
         },
         {
           "file": "tests/lesson-video-learner-history.integration.test.ts",
@@ -1838,7 +1898,7 @@
         {
           "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
           "shard": 2,
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts",
@@ -1949,6 +2009,11 @@
           "file": "tests/ls3-studio-journey.integration.test.ts",
           "shard": 1,
           "minCases": 5
+        },
+        {
+          "file": "tests/ls3-studio-resume-integrity.integration.test.ts",
+          "shard": 1,
+          "minCases": 4
         },
         {
           "file": "tests/ls3-studio-today-source.integration.test.ts",
@@ -2603,6 +2668,10 @@
           "minCases": 17
         },
         {
+          "file": "test/baseline-replay.db.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/baseline-requirements-api.test.ts",
           "minCases": 8
         },
@@ -2641,6 +2710,10 @@
         {
           "file": "test/discovery-bundle-sections.test.ts",
           "minCases": 9
+        },
+        {
+          "file": "test/discovery-opening-evidence.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/discovery-state-and-roster-stage.test.ts",
@@ -2687,8 +2760,16 @@
           "minCases": 5
         },
         {
+          "file": "test/iep-review-resume.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/iep-sped-lead-licensing.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "test/iep-teacher-review.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/iep-updates-in-app-notify.test.ts",

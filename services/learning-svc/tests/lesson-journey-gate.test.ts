@@ -236,22 +236,26 @@ test("V1: the reviewer judges the contract objective, not the lesson's own wordi
 
 test("V1: a generated lesson whose objective names another concept is refused as objective_drift and retired", async () => {
   const objectiveContext = { objectiveText: "Compute a unit rate from a total cost", curriculumContext: null };
+  const client = reviewer();
   const drifted = await gateServedShellLesson(fakeDb(), {
     ...base,
     lesson: lesson("Add fractions with like denominators"),
     contentModel: "aivo-tutor",
     contentSource: "generated",
-    reviewerClient: reviewer(),
+    reviewerClient: client,
     objectiveContext,
   });
   assert.equal(drifted.ok, false);
   assert.ok(!drifted.ok && drifted.failedGates.includes(OBJECTIVE_DRIFT_REASON), JSON.stringify(!drifted.ok && drifted.failedGates));
   assert.equal(drifted.telemetry?.objectiveDrift, true);
+  assert.equal(drifted.telemetry?.verdictSource, "not_invoked");
+  assert.equal(client.calls.solve, 0);
+  assert.equal(client.calls.payloads.length, 0);
   const refusal = classifyServedGateFailure({ failedGates: !drifted.ok ? drifted.failedGates : [], telemetry: drifted.telemetry ?? null });
   assert.equal(refusal.contentRejected, true, "a drifted script is content-rejected, so it is retired");
   // Deploy runs 48209544550 and 48446152035: the 503 said objective_drift and
   // nothing else. The families the check read now ride with it, keys only.
-  assert.deepEqual(drifted.telemetry?.objectiveDriftFamilies, { contractFamilies: ["ratios"], lessonFamilies: ["fractions"] });
+  assert.deepEqual(drifted.telemetry?.objectiveDriftFamilies, { contractFamilies: ["ratios"], lessonFamilies: ["fractions"], lessonRole: null });
   const body = buildLessonGateRefusal({
     failedGates: !drifted.ok ? drifted.failedGates : [],
     telemetry: drifted.telemetry ?? null,
@@ -262,6 +266,27 @@ test("V1: a generated lesson whose objective names another concept is refused as
   });
   assert.deepEqual(body.objectiveDrift, { contractFamilies: ["ratios"], lessonFamilies: ["fractions"] });
   assert.ok(!JSON.stringify(body).includes("unit rate"), "the refusal carries family keys, never the objective text");
+  // Staging run 1286 (contract decimals, lesson fractions): a bridge lesson
+  // that names only its destination's concept is still refused, and the
+  // refusal now says the lesson was judged as a bridge.
+  const bridge = await gateServedShellLesson(fakeDb(), {
+    ...base,
+    lesson: lesson("Compare fractions using fraction strips"),
+    contentModel: "aivo-tutor",
+    contentSource: "generated",
+    reviewerClient: reviewer(),
+    objectiveContext: {
+      objectiveText: "Read and write decimals to hundredths",
+      curriculumContext: { lessonRole: "bridge", classObjective: "Compare fractions using fraction strips", teacherMethodLines: [] },
+    },
+  });
+  assert.deepEqual(bridge.telemetry?.objectiveDriftFamilies, {
+    contractFamilies: ["decimals"],
+    lessonFamilies: ["fractions"],
+    lessonRole: "bridge",
+  });
+  // A bridge objective that names its own skill and where it is heading passes the check.
+  assert.equal(objectiveDriftOf("Read decimals to hundredths as a step toward comparing fractions", "Read and write decimals to hundredths"), false);
 
   // The same generated lesson, on objective, carries no drift check failure.
   const onObjective = await gateServedShellLesson(fakeDb(), {
@@ -269,12 +294,13 @@ test("V1: a generated lesson whose objective names another concept is refused as
     lesson: lesson("Find the unit rate for one shirt"),
     contentModel: "aivo-tutor",
     contentSource: "generated",
-    reviewerClient: reviewer(),
+    reviewerClient: client,
     objectiveContext,
   });
   assert.equal(onObjective.telemetry?.objectiveDrift, false);
+  assert.ok(client.calls.solve > 0, "the replacement must still be reviewed");
+  assert.ok(onObjective.ok, JSON.stringify(!onObjective.ok && onObjective.failedGates));
   assert.equal(onObjective.telemetry?.objectiveDriftFamilies, null, "no finding, no families");
-  assert.ok(onObjective.ok || !onObjective.failedGates.includes(OBJECTIVE_DRIFT_REASON));
 });
 
 test("V1: an authored template is never drift-checked, whatever its wording", async () => {

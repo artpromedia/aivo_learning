@@ -77,6 +77,10 @@ jest.mock("@mobile/shared", () => {
     ...actual,
     api: {
       ...actual.api,
+      // A feed card alone cannot authorize an observation draft.
+      listTaskRequests: (direction: string) => ok(direction === "received" ? [{
+        id: "req-1", learnerId: "learner-1", kind: "observation_requested", status: "REQUESTED",
+      }] : []),
       listCaseload: () => ok([{ id: "learner-1", name: "Sam R", gradeBand: "3-5" }]),
       listTherapySessions: () => ok([sampleSession]),
       listSessions: () => ok([sampleSession]),

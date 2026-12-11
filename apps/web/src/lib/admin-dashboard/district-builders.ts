@@ -5,6 +5,7 @@
  */
 import { METRIC_FORMATS, ageBetween, isCountable, pctOf, worstState, type AcademicPeriod, type AdminSourceResult } from "@aivo/admin-contracts";
 import { recordPath } from "./navigation";
+import { reviewWindows } from "./review-windows";
 import type { DistrictSourceBag } from "./sources/district";
 import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification-verify";
 import { CUSTOMER_THRESHOLDS } from "./thresholds";
@@ -140,6 +141,11 @@ export function buildDistrictViewModel(
     bag.districtIep,
     {
       id: "iep-reviews",
+      ...reviewWindows(
+        iepOverdue,
+        iepDue30,
+        bag.districtIep?.methodology === "districtIep.canonical" ? "districtIep.canonical" : "districtIep",
+      ),
       label: { key: "admin.dashboard.kpi.iepReviewsDue" },
       caption:
         iepOverdue !== null

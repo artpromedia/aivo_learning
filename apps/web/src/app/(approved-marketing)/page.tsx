@@ -1,11 +1,11 @@
+import Family from "@/components/gate3/Family";
+import Shell from "@/components/gate3/Shell";
 import * as React from "react";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
 import { ogLocale } from "@/i18n/config";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
-import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedMarketingPage";
-import { approvedFamilyRoutes } from "@/components/marketing/approved-family/routes";
 import {
   SITE_URL,
   SITE_NAME,
@@ -15,6 +15,9 @@ import {
   softwareApplicationSchema,
   localizedAlternates,
 } from "@/lib/seo";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
+import { AppDownloadSection } from "@/components/marketing/app-download/AppDownloadSection";
+import { appDownloadLabels } from "@/components/marketing/app-download/labels";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.home.meta");
@@ -40,6 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const t = await getTranslations("marketing.home.meta");
+  const ta = await getTranslations("marketing.appDownload");
   const graph = [
     organizationSchema(),
     websiteSchema(),
@@ -60,7 +64,15 @@ export default async function HomePage() {
     <>
       <JsonLd graph={graph} />
       <MarketingPageView route="/" />
-      <ApprovedFamilySite page="index" routes={approvedFamilyRoutes()} />
+      <Shell>
+        <Family
+          path="/"
+          locale={await getLocale()}
+          appDownload={
+            <AppDownloadSection links={resolveAppStoreLinks()} prompt={ta("prompt")} labels={appDownloadLabels(ta)} />
+          }
+        />
+      </Shell>
     </>
   );
 }

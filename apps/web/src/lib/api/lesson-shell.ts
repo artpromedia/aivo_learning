@@ -425,15 +425,23 @@ export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeI
   );
 }
 
-function rejectsEvidenceFormCapability(error: Result<PrepareLessonResponse>["error"]): boolean {
+/** Downgrade only the renderer flags explicitly rejected by an older service.
+ * Keep unrelated support requirements and the original preparation key. */
+function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input?: ClientCapabilities) {
   const details = error?.details;
-  if (error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
-      (details.httpStatus !== undefined && details.httpStatus !== 400)) return false;
+  if (!input || error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
+      (details.httpStatus !== undefined && details.httpStatus !== 400)) return null;
   const issues = details.issues;
-  return Array.isArray(issues) && issues.length === 1 &&
-    issues[0]?.code === "unrecognized_keys" &&
-    Array.isArray(issues[0].path) && issues[0].path.length === 0 &&
-    Array.isArray(issues[0].keys) && issues[0].keys.length === 1 && issues[0].keys[0] === "evidence_form";
+  if (!Array.isArray(issues) || issues.length !== 1 || issues[0]?.code !== "unrecognized_keys" ||
+      !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
+  const keys: unknown = issues[0].keys;
+  if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
+  const capabilities: ClientCapabilities & { generated_actions?: boolean } = { ...input };
+  for (const key of keys as unknown[]) {
+    if ((key !== "evidence_form" && key !== "generated_actions") || capabilities[key] !== true) return null;
+    delete capabilities[key];
+  }
+  return capabilities;
 }
 
 /** Older services can serve authored lessons. Accept their lesson content only with
@@ -474,6 +482,8 @@ export interface PrepareLessonShellOptions {
   onPreparing?: () => void;
   /** Opt into HTTP 202 `preparing` by appending `"preparing"` to outgoing `acceptsStatuses`. */
   acceptPreparing?: boolean;
+  /** Reclaim at most once after the server confirms this exact key expired. */
+  retryExpired?: boolean;
   writeTimeoutMs?: number;
   reconcileBudgetMs?: number;
   pollIntervalMs?: number;
@@ -680,11 +690,8 @@ export async function prepareLessonShell(input: {
   const path = "/api/bff/learning/api/learning/lesson-shell/prepare";
   if (!idempotencyKey) {
     const first = refusedPrepareAsError(await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify"));
-    if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
-      return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
-    }
-    const capabilities = { ...input.clientCapabilities };
-    delete capabilities.evidence_form;
+    const capabilities = first.status === "error" ? legacyCapabilities(first.error, input.clientCapabilities) : null;
+    if (!capabilities) return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
     const second = await jsonCall<PrepareLessonResponse>(path, { ...input, clientCapabilities: capabilities }, "POST", "LESSON", "classify");
     return verifyLegacyLesson(second, input);
   }
@@ -712,11 +719,8 @@ export async function prepareLessonShell(input: {
 
   if (!isPending && !initial.ambiguous) {
     const first = refusedPrepareAsError(initial.result);
-    if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
-      return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
-    }
-    const capabilities = { ...input.clientCapabilities };
-    delete capabilities.evidence_form;
+    const capabilities = first.status === "error" ? legacyCapabilities(first.error, input.clientCapabilities) : null;
+    if (!capabilities) return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
     const second = await jsonCall<PrepareLessonResponse>(path, { ...wireBody, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
     return verifyLegacyLesson(second, input);
   }
@@ -760,6 +764,13 @@ export async function prepareLessonShell(input: {
         continue;
       }
       if (pd.operationState === "expired" || pd.status === "expired") {
+        // Only a terminal, scoped GET can authorize another attempt. Reuse
+        // the key so a concurrent completion is replayed instead of duplicated.
+        if (opts?.acceptPreparing && opts.retryExpired !== false && !opts.signal?.aborted &&
+            pd.operationKey === idempotencyKey && pd.code === "prepare_operation_expired" &&
+            pd.retryable === true && pd.operationState === "expired" && pd.status === "expired" && !pd.sessionId) {
+          return prepareLessonShell(input, idempotencyKey, { ...opts, retryExpired: false });
+        }
         return {
           status: "error",
           error: {

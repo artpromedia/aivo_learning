@@ -1391,6 +1391,15 @@ export interface ControllerApi {
      * deployed on staging.
      */
     entryCheckReset(input: { learnerId: string; domain: string; tenantId?: string }): Promise<{ deletedSessions: number }>;
+    /**
+     * learning-svc POST /api/__test__/lesson-reserve-depth → 200 {readyLessons}.
+     * READ ONLY: how many reviewed lesson-shell lessons the learner's reserve
+     * holds for one tutor, ready for the next lesson start. With `atLeast`, the
+     * read is repeated until the count reaches it or `waitSeconds` pass; the
+     * last count is returned either way. A 404 answers when the route is not
+     * deployed on staging.
+     */
+    lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<{ readyLessons: number }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
@@ -1527,6 +1536,15 @@ export function iepCanonicalResolvedIdKey(platform: BridgePlatform): string {
  * test asserts every lease resource named in a journey group's `mutates`
  * appears here so a new mutable domain can never ship without a re-arm.
  */
+/**
+ * lesson.servable: the Focus lane opens two fresh lessons (its strict setup
+ * and its ordinary-mode journey), so two reviewed lessons must be in reserve.
+ * The wait covers a cold fill: generation plus review of each lesson, inside
+ * the 50-minute journey-evidence job that also runs the journeys.
+ */
+export const LESSON_SERVABLE_FLOOR = 2;
+export const LESSON_SERVABLE_WAIT_SECONDS = 360;
+
 export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
   "subjects:learner.alpha": "billing.pro_upgrade_subject — subject-selection.exact re-arms the exact selected set",
   "parent.billing": "billing.pro_upgrade_subject — entitlement.exact re-arms the non-chargeable Pro assignment",
@@ -1612,6 +1630,8 @@ export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly 
   "baseline.completed": ["learner.alpha.progress"],
   "lesson_run.beta_not_started": ["lesson_run.beta"],
   "session.completed_alpha": ["learner.alpha.progress"],
+  // Opening a lesson to start the reserve fill writes a lesson session.
+  "lesson.servable": ["learner.alpha.progress"],
   "notification.destination_rows": ["parent.notifications.read-state"],
   "focus.entitlement": ["learner.alpha.focus"],
   "learner.alpha.entry_check": ["learner.alpha.entry_check"],
@@ -2339,6 +2359,17 @@ export function sameAddress(a: string | null | undefined, b: string | null | und
 
 /** Clerk test mode verifies only addresses that carry this subaddress (fixed code, no mail sent). */
 const CLERK_TEST_SUBADDRESS = "+clerk_test";
+
+/**
+ * Web-only, stable per fixture family. This is the exact non-bootstrap
+ * address format eligible for the existing Clerk development import in
+ * e2e/utils/clerk-fixture-users.ts. A parent subaddress is not eligible.
+ * Both converge and renew derive it here, never from a manifest or token.
+ */
+function webClerkRecipient(parent: string, domain: string): string {
+  const family = createHash("sha256").update(canonicalEmail(parent)).digest("hex").slice(0, 16);
+  return `e2e-clerk-collab-${family}${CLERK_TEST_SUBADDRESS}@${domain}`;
+}
 /** The sign-in doors (tenants.authProvider) that accept a Clerk exchange. */
 const CLERK_ACCEPTING_DOORS = ["dual", "clerk"];
 
@@ -2567,7 +2598,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // their resolved credentials and their own address.
   const collabClerkTestRequested = env.E2E_STAGING_COLLAB_CLERK_TEST === "1" && !env.RESOLVED_MAESTRO_COLLAB_KIND;
   const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ??
-    (parentEmail ? deriveEmail(parentEmail, collabClerkTestRequested ? `e2e-collab${CLERK_TEST_SUBADDRESS}` : "e2e-collab") : "")).trim().toLowerCase();
+    (!parentEmail ? "" : collabClerkTestRequested
+      ? webClerkRecipient(parentEmail, env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com")
+      : deriveCollabEmail(parentEmail))).trim().toLowerCase();
   const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -4642,12 +4675,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
       // open invitation of another relationship is never cancelled here.
-      const former = deriveCollabEmail(parentEmail);
-      // The Clerk test recipient replaces the former derived web address the same
-      // way the derived device recipient did: its pending seat and its grant are
-      // rotated out under this lease, on this dedicated learner only.
-      const migrateFormer = (derivedDeviceRecipient || (collabClerkTestRequested && !sameAddress(collabEmail, former))) &&
-        !otherFixtureAddresses.some((address) => sameAddress(address, former));
+      // An old derived recipient can still occupy the dedicated learner's one
+      // caregiver seat. Never select cleanup targets from manifest data. Only
+      // the default web fixture may rotate its previous Clerk subaddress.
+      const formerAddresses = [
+        ...(derivedDeviceRecipient || collabClerkTestRequested ? [deriveCollabEmail(parentEmail)] : []),
+        ...(collabClerkTestRequested && !nonBlank(env.E2E_STAGING_COLLAB_EMAIL)
+          ? [deriveEmail(parentEmail, `e2e-collab${CLERK_TEST_SUBADDRESS}`)] : []),
+      ].filter((former) => !sameAddress(collabEmail, former) &&
+        !otherFixtureAddresses.some((address) => sameAddress(address, former)));
+      const formerCaregiver = (inv: InviteRecord) => inv.relationship === "caregiver" &&
+        formerAddresses.some((former) => sameAddress(inv.recipientEmail, former));
       const invitationRows = await api.invites.list(session, collaborationId);
       const existing = invitationRows.filter(
         (inv) =>
@@ -4694,7 +4732,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           const producing = (await api.invites!.list(session!, collaborationId, { grantId: grant.id })).find(
             (inv) => inv.grantId === grant.id && inv.status === "ACCEPTED" && (!deviceRecipient || inv.relationship === "caregiver") && (
               sameAddress(inv.recipientEmail, collabEmail) ||
-              (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
+              formerCaregiver(inv)
             ),
           );
           if (producing) accepted.push(producing);
@@ -4727,13 +4765,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (unreleasedGrants.length > 0) {
           throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
         }
-        // A failed run on the former derived PARENT can leave one pending seat
-        // reservation. Rotate it under the same exclusive lease, only on this
-        // dedicated learner and only for the previous derived address.
-        const previousDevicePending = migrateFormer ? invitationRows.filter((inv) =>
-          inv.status === "PENDING" && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former),
-        ) : [];
-        for (const inv of [...existing, ...previousDevicePending]) {
+        const priorPending = invitationRows.filter((inv) => inv.status === "PENDING" && formerCaregiver(inv));
+        for (const inv of [...existing, ...priorPending]) {
           await api.invites!.remove(session!, inv.id);
         }
       };
@@ -4944,6 +4977,89 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("resource.article", "reused", failedV(`resource read errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── lesson.servable — a reviewed lesson is stocked for the next lesson start ──
+  // Deploy — Staging #1269 to #1286: the web lane reported READY and the Focus
+  // journeys then failed in their setup, because the generated lesson they
+  // open was refused (generation deadline, red-team review, objective drift).
+  // No alias covered "learner.alpha can open a lesson with this tutor". This
+  // one reads the learner's reserve of REVIEWED lessons for the lesson tutor.
+  // Below the floor, a mutating verb that holds the progress lease opens one
+  // lesson through the ordinary prepare (which asks learning-svc to refill the
+  // reserve for exactly that plan, whether it serves or refuses) and waits for
+  // the reserve to reach the floor. Nothing is bypassed: a reserve row exists
+  // only after the served-lesson gate passed it at fill time, and the same
+  // gate judges it again when a journey opens it. It runs AFTER
+  // session.completed_alpha, whose completion can move the learner's plan.
+  // The lesson it opens is left in flight, so the plan it stocked is the plan
+  // the journey's own start asks for.
+  diagAlias("lesson.servable");
+  if (!sel("lesson.servable")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("lesson.servable", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.fixtures?.lessonReserveDepth) {
+    put("lesson.servable", "reused", failedV(api.fixtures ? "lesson reserve depth fixture read not wired" : fixturesAbsentDetail));
+  } else {
+    const tutorSlug = canonical.lessonTutor?.slug ?? "nova";
+    try {
+      let { readyLessons } = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
+      let action: FixtureEntry["action"] = "reused";
+      let prepareNote = "";
+      if (readyLessons < LESSON_SERVABLE_FLOOR && mutating && mayWrite("lesson.servable") && api.lessonShell) {
+        action = "reset";
+        try {
+          // The hosted test bridge checks the learner's third_party_ai consent
+          // before serving, as session.completed_alpha's own start does.
+          if (api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+            if (!(await api.family.thirdPartyAiConsentActive(session, alphaId))) {
+              await api.family.grantThirdPartyAiConsent(session, alphaId, `staging-fixture-controller:${opts.namespace}:lesson-servable`);
+            }
+          }
+          await api.lessonShell.prepare(session, { learnerId: alphaId, tutorSlug, mode: "lesson", startFresh: true });
+        } catch (err) {
+          // A refusal still asks for a refill of the plan it refused, so the
+          // wait below is not skipped; the refusal is reported if it fails.
+          prepareNote = `; the lesson start that asked for the refill answered: ${err instanceof Error ? err.message : String(err)}`;
+        }
+        ({ readyLessons } = await api.fixtures.lessonReserveDepth({
+          learnerId: alphaId,
+          tutorSlug,
+          atLeast: LESSON_SERVABLE_FLOOR,
+          waitSeconds: LESSON_SERVABLE_WAIT_SECONDS,
+        }));
+      }
+      if (readyLessons >= LESSON_SERVABLE_FLOOR) {
+        put(
+          "lesson.servable",
+          action,
+          verified(`${readyLessons} reviewed lesson(s) ready in learner.alpha's reserve for tutor "${tutorSlug}" (floor ${LESSON_SERVABLE_FLOOR})`),
+          { tutorSlug, learnerId: alphaId },
+          { readyLessons },
+        );
+      } else {
+        const why =
+          action === "reset"
+            ? `after one lesson start and a ${LESSON_SERVABLE_WAIT_SECONDS}s wait${prepareNote}`
+            : mutating
+              ? "learner.alpha.progress lease is not held, so no refill was requested"
+              : `verb=${verb} does not request a refill (run converge or provision)`;
+        put(
+          "lesson.servable",
+          action,
+          failedV(
+            `learner.alpha's reserve holds ${readyLessons} reviewed lesson(s) for tutor "${tutorSlug}", below the floor of ` +
+              `${LESSON_SERVABLE_FLOOR}; ${why}. A journey that opens a lesson would depend on a live generation and its review. ` +
+              "This is the lesson pipeline's outcome, not the journey's.",
+          ),
+          { tutorSlug, learnerId: alphaId },
+          { readyLessons },
+        );
+      }
+    } catch (err) {
+      put("lesson.servable", "reused", failedV(`lesson reserve depth read errored: ${err instanceof Error ? err.message : String(err)}`));
     }
   }
 

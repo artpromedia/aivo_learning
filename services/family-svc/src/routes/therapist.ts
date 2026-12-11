@@ -126,27 +126,34 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       ...new Set(
         rows.flatMap((r) => (Array.isArray(r.goalsAddressed) ? r.goalsAddressed : [])),
       ),
-    ].filter((id): id is string => typeof id === "string" && id.length > 0);
+    ].filter(isUuid);
+    // A batch may contain several learners. A goal id in legacy JSON is
+    // only a reference, never authority to display a different child's goal.
     const domainByGoal = new Map<string, string>();
+    const key = (tenant: string, learner: string, goal: string) => `${tenant}:${learner}:${goal}`;
     if (goalIds.length > 0) {
       const goalRows = await db
-        .select({ id: therapyGoals.id, domain: therapyGoals.domain })
+        .select({ id: therapyGoals.id, domain: therapyGoals.domain, learnerId: therapyGoals.learnerId, tenantId: therapyGoals.tenantId })
         .from(therapyGoals)
-        .where(inArray(therapyGoals.id, goalIds));
-      for (const g of goalRows) if (g.domain) domainByGoal.set(g.id, g.domain);
+        .where(and(
+          inArray(therapyGoals.id, goalIds),
+          inArray(therapyGoals.learnerId, rows.map((r) => r.learnerId)),
+          inArray(therapyGoals.tenantId, rows.map((r) => r.tenantId)),
+        ));
+      for (const g of goalRows) if (g.domain) domainByGoal.set(key(g.tenantId, g.learnerId, g.id), g.domain);
     }
 
     return rows.map((row) => {
       const start = row.sessionDate instanceof Date ? row.sessionDate : new Date(row.sessionDate);
       const minutes = parseDurationMinutes(row.duration);
-      const practitioner: PractitionerIdentity | undefined = row.therapistId
-        ? practitioners.get(row.therapistId)
-        : undefined;
+      const link = row.therapistId ? practitioners.get(row.therapistId) : undefined;
+      const practitioner: PractitionerIdentity | undefined =
+        link && link.learnerId === row.learnerId && link.tenantId === row.tenantId ? link : undefined;
       const addressed = Array.isArray(row.goalsAddressed) ? row.goalsAddressed : [];
       const domains = [
         ...new Set(
           addressed
-            .map((id: unknown) => (typeof id === "string" ? domainByGoal.get(id) : undefined))
+            .map((id: unknown) => (typeof id === "string" ? domainByGoal.get(key(row.tenantId, row.learnerId, id)) : undefined))
             .filter((d: string | undefined): d is string => Boolean(d)),
         ),
       ];
@@ -522,9 +529,11 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     // worked in twelve sessions looked identical to one never worked.
     // `goalsAddressed` on each session is the link, and it is already
     // written by the note form (routes/family-goals.ts).
+    const goalTenants = new Map(rows.map((goal) => [goal.id, goal.tenantId]));
     const sessionRows = await db
       .select({
         id: therapySessions.id,
+        tenantId: therapySessions.tenantId,
         sessionDate: therapySessions.sessionDate,
         goalsAddressed: therapySessions.goalsAddressed,
         notes: therapySessions.notes,
@@ -542,8 +551,9 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       if (!at || !Number.isFinite(at.getTime()) || at.getTime() > now.getTime()) continue;
       const addressed = Array.isArray(session.goalsAddressed) ? session.goalsAddressed : [];
       const hasNote = typeof session.notes === "string" && session.notes.trim().length > 0;
-      for (const goalId of addressed) {
-        if (typeof goalId !== "string") continue;
+      // A repeated JSON reference is still one held session and one note.
+      for (const goalId of new Set(addressed)) {
+        if (typeof goalId !== "string" || goalTenants.get(goalId) !== session.tenantId) continue;
         sessionsByGoal.set(goalId, (sessionsByGoal.get(goalId) ?? 0) + 1);
         if (hasNote) notesByGoal.set(goalId, (notesByGoal.get(goalId) ?? 0) + 1);
       }

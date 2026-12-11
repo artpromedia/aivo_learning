@@ -512,6 +512,7 @@ export async function countRoleSeats(
       source: learnerAccessGrants.invitationSource,
       countsTowardPlan: sql<boolean>`true`,
       userId: learnerAccessGrants.userId,
+      expiresAt: learnerAccessGrants.expiresAt,
     })
     .from(learnerAccessGrants)
     .where(
@@ -551,45 +552,41 @@ export async function countRoleSeats(
     return true;
   });
 
+  // Resolve aliases before counting. A legacy row can link an email-only
+  // invitation to a user-only grant, even if the legacy row is suspended.
+  // Never merge two different accounts on the strength of an email alone.
+  const userByEmail = new Map<string, string | null>();
+  const live = considered.filter((r) => {
+    const bucket = seatBucketFor(r.status);
+    if (bucket === "released") return false;
+    if (bucket === "pending" && r.expiresAt && r.expiresAt <= now) return false;
+    const email = normEmail(r.email);
+    if (email && r.userId) {
+      const previous = userByEmail.get(email);
+      userByEmail.set(email, previous === undefined || previous === r.userId ? r.userId : null);
+    }
+    return true;
+  });
+
+  // An active grant takes precedence over a paused mirror, and both take
+  // precedence over an invitation. Every person contributes to one bucket.
+  const seats = new Map<string, ReturnType<typeof seatBucketFor>>();
+  for (const r of live) {
+    const email = normEmail(r.email);
+    const userId = r.userId ?? (email ? userByEmail.get(email) : null);
+    const key = userId ? `u:${userId}` : email ? `e:${email}` : `row:${r.id}`;
+    const bucket = seatBucketFor(r.status);
+    const previous = seats.get(key);
+    if (!previous || previous === "pending" || bucket === "active") seats.set(key, bucket);
+  }
+
   let activeCount = 0;
   let pendingReservedCount = 0;
   let suspendedCount = 0;
-  // A person is "seen" under their user id and under their email.
-  const seenActive = new Set<string>();
-  const seenSuspended = new Set<string>();
-  const seatHolders = new Set<string>();
-  const keysOf = (r: SeatRow): string[] => {
-    const keys: string[] = [];
-    if (r.userId) keys.push(`u:${r.userId}`);
-    const email = normEmail(r.email);
-    if (email) keys.push(`e:${email}`);
-    return keys;
-  };
-
-  // Pass 1: people who hold a seat (active or suspended).
-  for (const r of considered) {
-    const bucket = seatBucketFor(r.status);
-    if (bucket !== "active" && bucket !== "suspended") continue;
-    const keys = keysOf(r);
-    const seen = bucket === "active" ? seenActive : seenSuspended;
-    if (keys.some((k) => seen.has(k))) continue;
-    for (const k of keys) {
-      seen.add(k);
-      seatHolders.add(k);
-    }
+  for (const bucket of seats.values()) {
     if (bucket === "active") activeCount += 1;
-    else suspendedCount += 1;
-  }
-
-  // Pass 2: outstanding invitations, once per invitee.
-  const seenPending = new Set<string>();
-  for (const r of considered) {
-    if (seatBucketFor(r.status) !== "pending") continue;
-    if (r.expiresAt && new Date(r.expiresAt).getTime() < now.getTime()) continue; // lapsed
-    const keys = keysOf(r);
-    if (keys.some((k) => seatHolders.has(k) || seenPending.has(k))) continue;
-    for (const k of keys) seenPending.add(k);
-    pendingReservedCount += 1;
+    else if (bucket === "suspended") suspendedCount += 1;
+    else if (bucket === "pending") pendingReservedCount += 1;
   }
   return { activeCount, pendingReservedCount, suspendedCount };
 }

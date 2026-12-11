@@ -45,7 +45,10 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   // CR-A: a step the learner passed (the unscored alternative) is neither
   // attempted nor completed work, and a passed check is not a missed check.
   const skippedSteps = state.outcomes.filter((o) => o.skipped).length;
-  const checkOutcomes = state.outcomes.filter((o) => o.isCheck && !o.skipped);
+  // A gentle try records participation. Do not present it as a missed check.
+  const checkOutcomes = state.outcomes.filter(
+    (o) => o.isCheck && !o.skipped && o.responseInterpretation?.version !== "gentle-attempt/v1",
+  );
   const checksRight = checkOutcomes.filter((o) => o.result === "correct").length;
   if (checkOutcomes.length > 0) {
     flags.push(

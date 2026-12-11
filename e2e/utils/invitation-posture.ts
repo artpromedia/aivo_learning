@@ -109,9 +109,19 @@ export function liveCardDisclosureProblems(text: string, facts: DisclosureFacts)
   const problems: string[] = [];
   if (!contains(text, facts.role)) problems.push("the role is not shown");
   if (!contains(text, facts.inviter)) problems.push("the inviter is not shown");
-  if (!contains(text, facts.address)) problems.push("the invited address is not shown");
+  // The required email contains the same "E2E" marker as the roster
+  // surname. The card's one <bdi> was checked by expectV2InvitationCard.
+  // Isolate only its exact line. An embedded or repeated address, and any
+  // learner detail in the rest of the card, must still fail disclosure.
+  const lines = text.split(/\r?\n/);
+  const address = exactAddress(facts.address);
+  const index = facts.address.trim() ? lines.findIndex((line) => address.test(line.trim())) : -1;
+  if (index < 0) problems.push("the invited address is not shown");
+  else lines.splice(index, 1);
+  const otherText = lines.join("\n");
+  if (index >= 0 && contains(otherText, facts.address)) problems.push("the invited address is shown more than once");
   if (contains(text, facts.learnerId)) problems.push("the learner id is shown before sign-in");
-  if (facts.learnerNames.some((name) => contains(text, name))) problems.push("the learner name is shown before sign-in");
+  if (facts.learnerNames.some((name) => contains(otherText, name))) problems.push("the learner name is shown before sign-in");
   return problems;
 }
 

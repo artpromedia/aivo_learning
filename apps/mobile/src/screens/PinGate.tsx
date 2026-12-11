@@ -1,8 +1,9 @@
+import { ACCESS, access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
-import { View, Pressable, Image, StyleSheet } from "react-native";
+import { View, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
+import { C, FONT, SPACE } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { accountEntryEnabled } from "@mobile/accountEntry";
@@ -34,7 +35,7 @@ export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit
           </Pressable>
           <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
-        <View style={s.center}>
+        <ScrollView contentContainerStyle={s.center} keyboardShouldPersistTaps="handled">
           <View style={s.card}>
             <View style={s.hi}>
               {img ? <Image source={img} style={s.avatarImg} /> : <UnitAvatar name={name} />}
@@ -45,32 +46,32 @@ export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit
               <UnitChip label={t("kidSafe")} tone="learner" />
             </View>
             <Text style={s.title}>{t("title")}</Text>
-            <Text style={s.sub}>{t("sub")}</Text>
+            <Text style={s.sub}>{accountEntryEnabled() ? te("pinInstruction") : t("sub")}</Text>
+            {error ? <View testID="auth-pin-error" accessibilityLiveRegion="polite"><UnitNotice tone="danger">{error}</UnitNotice></View> : null}
             <PinPad variable={accountEntryEnabled()} onComplete={onUnlock} />
-            {error ? <View testID="auth-pin-error"><UnitNotice tone="danger">{error}</UnitNotice></View> : null}
             {accountEntryEnabled() && <Pressable accessibilityRole="button" style={s.exit} onPress={() => speak(te("pinInstruction"))}><Text style={s.forgotStrong}>{te("hear")}</Text></Pressable>}
             {accountEntryEnabled() && onAdultHelp ? <Pressable accessibilityRole="button" style={s.exit} onPress={onAdultHelp}><Text style={s.forgotStrong}>{te("adultHelp")}</Text></Pressable> : <Text style={s.forgot}>{t("forgot")}<Text style={s.forgotStrong}>{t("askGrownUp")}</Text></Text>}
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.bg },
+  wrap: access.page,
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: SPACE.lg, paddingTop: SPACE.md, gap: SPACE.md },
-  exit: { minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: SPACE.xs, paddingHorizontal: SPACE.sm, borderRadius: RADIUS.action, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
-  exitText: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.ink },
-  logo: { width: 96, height: 32 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACE.lg },
-  card: { width: "100%", maxWidth: 440, alignItems: "center", gap: SPACE.md, padding: SPACE.xl, borderRadius: RADIUS.panel, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
-  hi: { alignItems: "center", gap: SPACE.sm },
+  exit: { minHeight: ACCESS.learnerTarget, minWidth: ACCESS.learnerTarget, flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SPACE.xs, paddingHorizontal: SPACE.sm, borderRadius: ACCESS.buttonRadius, borderWidth: 1, borderColor: ACCESS.line, backgroundColor: ACCESS.surface },
+  exitText: { flexShrink: 1, fontFamily: FONT.bodyBold, fontSize: 16, color: ACCESS.ink },
+  logo: { width: 96, height: 38, marginEnd: ACCESS.learnerTarget },
+  center: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.sm, paddingTop: SPACE.md, paddingBottom: SPACE.xl },
+  card: { ...access.card, padding: SPACE.md, maxWidth: 440, alignItems: "center", gap: SPACE.sm },
+  hi: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: SPACE.sm },
   avatarImg: { width: 64, height: 64, borderRadius: 32 },
-  hiText: { fontFamily: FONT.heading, fontSize: 26, color: C.ink, textAlign: "center" },
+  hiText: { fontFamily: FONT.heading, fontSize: 26, color: ACCESS.ink, textAlign: "center" },
   kidsafe: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
-  title: { fontFamily: FONT.heading, fontSize: 20, color: C.ink, textAlign: "center" },
+  title: { fontFamily: FONT.heading, fontSize: 20, color: ACCESS.ink, textAlign: "center" },
   sub: { fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 22, color: C.muted, textAlign: "center" },
   forgot: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textAlign: "center" },
-  forgotStrong: { fontFamily: FONT.bodyBold, color: C.primaryDark },
+  forgotStrong: { flexShrink: 1, textAlign: "center", fontFamily: FONT.bodyBold, color: ACCESS.accent },
 });

@@ -8,7 +8,8 @@ import { PageHeader } from "@/components/page-kit";
 import { SearchBox } from "@/components/SearchBox";
 import { SearchTelemetry } from "@/components/SearchTelemetry";
 import { CategoryCard } from "@/components/Cards";
-import { search, suggestedCategories } from "@/lib/search";
+import { findGuides } from "@/lib/public-guides";
+import { suggestedCategories } from "@/lib/search";
 import { POPULAR_QUESTIONS, getArticleBySlug, countArticlesByCategory } from "@/content/source";
 
 export const metadata: Metadata = {
@@ -16,32 +17,34 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true }, // search results pages stay out of the index
 };
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
-  const query = (q ?? "").trim();
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; audience?: string; category?: string }> }) {
   const t = await getTranslations("help.searchPage");
   const tc = await getTranslations("help.common");
   const locale = await getLocale();
 
-  const results = query ? search(query, { locale, limit: 30 }) : [];
+  const { query, audience, category, results, language } = findGuides(await searchParams, locale);
+  const filtered = Boolean(category || audience);
+  const d = await getTranslations("help.discover");
 
   return (
     <>
-    <PageHeader crumbs={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} title={t("title")}>
-      <div className="max-w-2xl"><SearchBox size="lg" defaultValue={query} autoFocus={!query} /></div>
+    <PageHeader crumbs={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} title={t("title")} description={category?.title}>
+      <SearchBox key={JSON.stringify([query, audience, category?.slug])} defaultValue={query}
+        category={category?.slug} defaultRole={audience} autoFocus={!query && !filtered} />
+      {(query || filtered) && <Link href="/search" className="guide-reset">{d("reset")}</Link>}
     </PageHeader>
     <Container className="py-8">
 
       {query ? <SearchTelemetry query={query} resultCount={results.length} locale={locale} /> : null}
 
-      {!query ? (
+      {!query && !filtered ? (
         <NoQuery t={t} tc={tc} />
       ) : results.length === 0 ? (
-        <NoResults query={query} t={t} tc={tc} />
+        query ? <NoResults query={query} t={t} tc={tc} /> : <p role="status">{t("noResultsBody")}</p>
       ) : (
         <div className="mt-6">
-          <p className="mb-4 text-sm text-muted" aria-live="polite">{t("resultsCount", { count: results.length, query })}</p>
-          <ol className="flex flex-col gap-3">
+          <p className="mb-4 text-sm text-muted" aria-live="polite">{query ? t("resultsCount", { count: results.length, query }) : d("total", {count: results.length})}</p>
+          <ol lang={language} dir="auto" className="guide-results">
             {results.map((r) => (
               <li key={r.slug}>
                 <Link href={`/articles/${r.slug}`} className="group block rounded-md border border-default bg-canvas p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
@@ -50,7 +53,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     {r.updatedAt ? <span>· {r.updatedAt.slice(0, 10)}</span> : null}
                   </div>
                   <div className="mt-0.5 text-base font-bold text-ink group-hover:text-primary">{r.title}</div>
-                  <p className="mt-1 text-sm leading-relaxed text-muted" dangerouslySetInnerHTML={{ __html: r.highlight }} />
+                  <p className="mt-1 text-sm leading-relaxed text-muted" >{r.summary}</p>
                 </Link>
               </li>
             ))}

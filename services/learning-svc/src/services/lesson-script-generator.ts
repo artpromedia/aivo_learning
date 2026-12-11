@@ -102,6 +102,8 @@ export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choi
 }
 
 export interface LeveledCell {
+  /** Negotiated renderer support, bound to the plan's grounding digest. */
+  accessibleActions?: true;
   tutorSlug: string;
   subject: string;
   skillCode: string;
@@ -955,6 +957,18 @@ export async function resolveLeveledTemplate(
 
   try {
     const cached = await store.loadActive(cell);
+    if (!cached && activityPlan.accessibleActions === true) {
+      // A capable renderer can also open original v1 content. Verify the
+      // original key, plan and gates together, never under the new digest.
+      const { accessibleActions: _capability, ...originalCell } = cell;
+      const original = await store.loadActive(originalCell);
+      if (original) {
+        return await resolveLeveledTemplate(
+          { loadActive: async () => original, save: store.save.bind(store) },
+          originalCell, log, generate,
+        );
+      }
+    }
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
       if (template) {

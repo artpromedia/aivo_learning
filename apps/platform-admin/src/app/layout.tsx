@@ -7,8 +7,11 @@ import { LanguageLiveRegion } from "@aivo/language-picker";
 import { htmlAttrsFor } from "@/i18n/config";
 import { clientMessages, type Messages } from "@/i18n/messages";
 import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
+import { ControlPlaneProvider } from "@/components/ui/ControlPlaneMode";
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import "./globals.css";
 import "@aivo/design-tokens/approved-frontend.css";
+import "./control-plane.css";
 
 /**
  * Self-hosted Aivo Design System fonts, vendored in ./fonts (latin-subset
@@ -88,10 +91,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = (await getLocale()) as SupportedLocale;
   const messages = await getMessages();
   const { lang, dir } = htmlAttrsFor(locale);
+  const v2 = controlPlaneEnabled();
 
   return (
     <html
       data-aivo-app="platform-admin"
+      data-control-plane={v2 ? "v2" : undefined}
       lang={lang}
       dir={dir}
       data-workspace-theme={resolveWorkspaceTheme()}
@@ -99,7 +104,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className="font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages(messages as Messages) as AbstractIntlMessages}>
-          <LanguageLiveRegion>{children}</LanguageLiveRegion>
+          <ControlPlaneProvider enabled={v2}>
+            <LanguageLiveRegion>{children}</LanguageLiveRegion>
+          </ControlPlaneProvider>
         </NextIntlClientProvider>
       </body>
     </html>

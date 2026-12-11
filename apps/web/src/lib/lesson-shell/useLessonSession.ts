@@ -24,7 +24,7 @@ import { trackLearnerEvent } from "@/lib/learner-analytics";
 type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
 import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
-import { detectClientCapabilities } from "./clientCapabilities";
+import { detectClientCapabilities, prepareClientCapabilities } from "./clientCapabilities";
 import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState, type StageRepresentationProjector } from "./representations";
 import type { RepresentationKind } from "@/lib/api/lesson-representations";
 import {
@@ -2159,7 +2159,7 @@ export function useLessonSession(options: {
       ...(requestedLessonId ? { todayLessonId: requestedLessonId } : {}),
       ...(requestedObjectiveId ? { todayObjectiveId: requestedObjectiveId } : {}),
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
-      clientCapabilities: { ...detectClientCapabilities(), ...options.clientCapabilities },
+      clientCapabilities: prepareClientCapabilities(options.clientCapabilities),
       // This client starts a `placement_deferred` serve like `ready` (below),
       // so it opts into the status; an older build never sees it.
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],

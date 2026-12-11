@@ -220,7 +220,7 @@ export function markTerms(text: string, terms: Set<string>): string {
 }
 
 /** Title/question suggestions for the as-you-type box. */
-export function suggest(query: string, viewer: Viewer = PUBLIC_VIEWER, limit = 6): { slug: string; title: string; categorySlug: string }[] {
+export function suggest(query: string, viewer: Viewer = PUBLIC_VIEWER, limit = 6, scope: Pick<SearchOptions, "audience" | "categoryId" | "locale"> = {}): { slug: string; title: string; categorySlug: string }[] {
   const q = normalize(query).trim();
   if (q.length < 2) return [];
   const docs = getIndex(viewer);
@@ -229,6 +229,9 @@ export function suggest(query: string, viewer: Viewer = PUBLIC_VIEWER, limit = 6
   const contains: typeof docs = [];
   const fuzzy: typeof docs = [];
   for (const d of docs) {
+    if (scope.locale && d.article.locale !== scope.locale) continue;
+    if (scope.categoryId && d.article.categoryId !== scope.categoryId) continue;
+    if (scope.audience && !d.article.audiences.includes(scope.audience) && !d.article.audiences.includes("public")) continue;
     const t = normalize(d.article.title);
     if (t.startsWith(q)) starts.push(d);
     else if (t.includes(q) || countMatches([...d.titleTokens, ...d.tagTokens], expanded) > 0) contains.push(d);

@@ -544,6 +544,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "iep-case-manager": "sequential-idempotent", // converges one open plan + active case manager ({idempotent})
   "therapy-session": "sequential-idempotent", // reuses today's session row ({reused})
   "brain-state": "sequential-idempotent", // converge ({reused})
+  "lesson-reserve-depth": "idempotent", // read only: counts ready reserve rows
   "baseline-profile": "sequential-idempotent", // converge ({reused})
   "learner-readiness": "sequential-idempotent", // records readiness evidence when missing
   "pro-entitlement": "sequential-idempotent", // converges the plan (unique active assignment)
@@ -822,6 +823,27 @@ export function buildFixturesApi(
       );
       if (!j.brainStateId) throw new Error("learning-svc /api/__test__/brain-state answered without a brainStateId");
       return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
+    },
+    async lessonReserveDepth(input) {
+      const read = async () => {
+        const j = await testRoute<{ readyLessons?: number }>(
+          "learning-svc",
+          "lesson-reserve-depth",
+          { learnerId: input.learnerId, tutorSlug: input.tutorSlug },
+          [200],
+          3,
+        );
+        if (typeof j.readyLessons !== "number") throw new Error("learning-svc /api/__test__/lesson-reserve-depth answered without readyLessons");
+        return j.readyLessons;
+      };
+      let readyLessons = await read();
+      if (input.atLeast === undefined) return { readyLessons };
+      const deadline = transport.now() + (input.waitSeconds ?? 0) * 1000;
+      while (readyLessons < input.atLeast && transport.now() < deadline) {
+        await sleep(15_000);
+        readyLessons = await read();
+      }
+      return { readyLessons };
     },
     async brainStateLocal(input) {
       // The web app's OWN brain_states (its lesson-shell prepare reads the

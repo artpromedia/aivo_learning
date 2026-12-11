@@ -20,7 +20,7 @@ type Review = {
 };
 
 class AssessmentFinalizeError extends Error {
-  constructor(readonly status: number) { super("Assessment did not confirm the reviewed ingestion"); }
+  constructor(readonly status: number, readonly code?: string) { super("Assessment did not confirm the reviewed ingestion"); }
 }
 
 /** Read the review, verify the schedule and scope, then ask assessment to
@@ -49,9 +49,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ ingesti
       return fail("SVC_ERROR", "Assessment did not return a verifiable ingestion review", 502);
     }
     const db = await getDb();
+    // Verify scope before revealing whether there are outstanding decisions.
+    if (!(await assertCanReadLearner(db, auth.actor, review.learnerId))) return fail("FORBIDDEN", "No access to this learner", 403);
     if (review.draftProfileId) {
-      if (!(await assertCanReadLearner(db, auth.actor, review.learnerId))) return fail("FORBIDDEN", "No access to this learner", 403);
       return ok({ profileId: review.draftProfileId, learnerId: review.learnerId, importedCount: 0 });
+    }
+
+    const incomplete = () => fail("REVIEW_INCOMPLETE", "Review every item before creating a draft.", 409);
+    if (review.items.some((item) => !["accepted", "amended", "rejected"].includes(item?.decision))) {
+      return incomplete();
     }
 
     const supplied = await req.json().catch(() => null);
@@ -62,7 +68,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ ingesti
         method: "POST", headers, signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({ expectedReview: review.reviewToken, draftProfileId }),
       });
-      if (!res.ok) throw new AssessmentFinalizeError(res.status);
+      if (!res.ok) {
+        const problem = res.status === 409 ? await res.json().catch(() => null) : null;
+        throw new AssessmentFinalizeError(res.status, problem?.code);
+      }
     };
     let result;
     try {
@@ -74,6 +83,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ ingesti
     } catch (err) {
       if (err instanceof AssessmentFinalizeError) {
         if (err.status === 404) return fail("NOT_FOUND", "Ingestion not found", 404);
+        if (err.status === 409 && err.code === "review_incomplete") return incomplete();
         if (err.status === 409) return fail("REVIEW_CHANGED", "The review changed. Reload it before creating a draft.", 409);
         return fail("SVC_ERROR", "Assessment could not finalize the review", 502);
       }

@@ -7,6 +7,7 @@ import { ArrowRight, LifeBuoy } from "lucide-react";
 import { Container } from "@/components/ui";
 import { PageHeader } from "@/components/page-kit";
 import { CategoryIcon } from "@/components/Icon";
+import { publicRole } from "@/lib/public-filters";
 import { SearchBox } from "@/components/SearchBox";
 import { ArticleListItem, CategoryCard } from "@/components/Cards";
 import { JsonLd } from "@/components/JsonLd";
@@ -89,7 +90,7 @@ export default async function CategoryPage({
         description={category.description}
         meta={`${countArticlesByCategory(category.id)} ${tc("articles")}`}
       >
-        <div className="max-w-xl"><SearchBox size="sm" /></div>
+        <SearchBox key={activeAudience} category={category.slug} defaultRole={publicRole(activeAudience)} />
       </PageHeader>
 
       <Container className="grid gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px]">

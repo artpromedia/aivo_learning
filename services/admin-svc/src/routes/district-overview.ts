@@ -29,6 +29,7 @@ import { verifyJWT } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
 import { resolvePeriodWindow } from "../lib/period-window.js";
 import { districtOverviewResponseSchema } from "./district-overview-schema.js";
+import { setupFreshness } from "../lib/overview-read-guards.js";
 import type { SourceEnvelope } from "../lib/source-read.js";
 import {
   OVERVIEW_FAILURE_DOMAIN,
@@ -451,9 +452,12 @@ export function registerDistrictOverviewRoutes(
       // missing half (never silently, never a zero).
       const setupOk = setupResolved.data !== null;
       const orgOk = schools.data !== null;
+      const derivedFreshness = setupFreshness(
+        readAt, schools.envelope, setupResolved.envelope, OVERVIEW_FAILURE_DOMAIN,
+      );
       const rosterEnvelope: SourceEnvelope =
         setupOk && orgOk
-          ? { state: "ok", readAt }
+          ? derivedFreshness
           : setupOk || orgOk
             ? {
                 state: "partial",
@@ -486,7 +490,7 @@ export function registerDistrictOverviewRoutes(
             }
           : null;
       const setupSignalsEnvelope: SourceEnvelope = setupSignals
-        ? { state: "ok", readAt }
+        ? derivedFreshness
         : setupOk || orgOk
           ? {
               state: "partial",

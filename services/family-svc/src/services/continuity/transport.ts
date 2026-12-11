@@ -40,7 +40,7 @@ export interface ContinuityTransport {
     transitionId: string;
     learnerId: string;
     tenantId: string;
-    schoolId: string | null;
+    schoolId?: string | null;
     externalSchool: Record<string, unknown> | null;
   }): Promise<TransportResult>;
   routeReassessment(input: {

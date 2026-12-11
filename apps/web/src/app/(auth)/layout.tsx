@@ -1,3 +1,4 @@
+import { AivoLogo } from "@/components/brand/AivoLogo";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 
@@ -16,10 +17,11 @@ import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div data-aivo-surface="auth" className="theme-warm auth-stage min-h-screen px-4 py-6 sm:py-10">
-      <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
+    <div data-aivo-surface="auth" className="theme-warm aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto min-w-0" />
         <AuthLanguageControl />
-      </div>
+      </header>
       {children}
       <AuthAppPrompt />
     </div>

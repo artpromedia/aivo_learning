@@ -21,6 +21,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { assertCheckEmail, proveRegistration } from "./helpers/public-registration.js";
 import argon2 from "argon2";
 
 const SKIP = !process.env.DATABASE_URL;
@@ -40,6 +41,13 @@ async function buildSetup() {
   await app.ready();
   return { app, db };
 }
+
+test.after(async () => {
+  if (!cached) return;
+  const { closeDb } = await import("@aivo/db");
+  await cached.app.close();
+  await closeDb(cached.db);
+});
 
 async function setup() {
   if (!cached) cached = await buildSetup();
@@ -65,10 +73,9 @@ test("register lowercases the stored email and login succeeds with any casing", 
     url: "/api/auth/register",
     payload: { email: mixed, password: PASSWORD, name: "Case Parent", role: "PARENT" },
   });
-  assert.equal(res.statusCode, 200, res.body);
-  const userId = res.json().user.id;
-
-  const [row] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  assertCheckEmail(res);
+  const [row] = await db.select().from(users).where(eq(users.email, mixed.toLowerCase())).limit(1);
+  await proveRegistration(app, mixed);
   assert.equal(row.email, mixed.toLowerCase(), "register must persist the normalized address");
 
   for (const attempt of [mixed, mixed.toLowerCase(), mixed.toUpperCase()]) {
@@ -80,13 +87,14 @@ test("register lowercases the stored email and login succeeds with any casing", 
     assert.equal(login.statusCode, 200, `login must succeed with casing "${attempt}": ${login.body}`);
   }
 
-  // Duplicate registration under different casing must still 409.
+  // A duplicate under different casing has the same public receipt.
   const dup = await app.inject({
     method: "POST",
     url: "/api/auth/register",
     payload: { email: mixed.toUpperCase(), password: PASSWORD, name: "Case Parent", role: "PARENT" },
   });
-  assert.equal(dup.statusCode, 409, dup.body);
+  assertCheckEmail(dup);
+  assert.deepEqual(dup.json(), res.json());
 });
 
 test("a legacy mixed-case row stays reachable: login and resend-verification find it", async (t) => {

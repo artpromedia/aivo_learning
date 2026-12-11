@@ -1,8 +1,9 @@
+import Institutions from "@/components/gate3/Institutions";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 
 const FOCUS =
@@ -44,7 +45,9 @@ async function RoleGrid() {
   );
 }
 
-export default function PartnersHubPage() {
+export default async function PartnersHubPage() {
+  const locale = await getLocale();
+  if (locale === "en") return <><GtmStructuredData ns="partners" path="/partners" /><Institutions path="/partners" locale={locale} /></>;
   return (
     <InnerPage ns="partners" path="/partners" audience="partner" surface="dark">
       <RoleGrid />

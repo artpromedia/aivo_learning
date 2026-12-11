@@ -3,10 +3,12 @@ import {
   type DiscoveryActivity, type DiscoveryAnswer, type DiscoverySupport,
 } from "@aivo/aivo-intelligence-contracts";
 import type { ScoredBankItem } from "./baseline-bank.js";
+import { isPlacementAnchor } from "./discovery-placement-eligibility.js";
 
 export type StudioSection = "math" | "ela.reading" | "ela.writing" | "sel";
 export type StudioKind = DiscoveryActivity["interaction"]["kind"];
 export type DiscoveryEngineContext = {
+  firstActivityByDomain?: import("./discovery-first-activity.js").FirstActivityByDomain;
   supports: DiscoverySupport[];
   locale?: string;
   /** A vetted, non-identifying topic chosen in intake. */
@@ -113,7 +115,7 @@ export function scoreDiscoveryResponse(issue: DiscoveryIssue, raw: unknown): Dis
     status: "scored", anchorChoiceId, barrier,
     credit: +(comparable(answer) === comparable(expected)),
     independent,
-    eligibleForPlacement: independent && issue.evidenceScope === "reviewed" && !!issue.calibrationVersion,
+    eligibleForPlacement: independent && isPlacementAnchor(issue),
   };
 }
 

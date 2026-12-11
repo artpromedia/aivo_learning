@@ -237,13 +237,14 @@ export function MfaChallenge({
       <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
         <ShieldCheck className="size-6" aria-hidden />
       </div>
-      <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("mfa.title")}</h1>
-      <p className="mt-1.5 text-center text-base text-muted">{subtitle}</p>
+      <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("mfa.title")}</h1>
+      <p className="aivo-access-lede mt-1.5 text-center text-base text-muted">{subtitle}</p>
 
       {failure && (
         <p
           role="alert"
-          className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700"
+          id="mfa-failure"
+          className="aivo-access-alert mt-3"
         >
           {failureText(failure)}
         </p>
@@ -256,8 +257,8 @@ export function MfaChallenge({
           role={passkeyIssue.kind === "cancelled" ? "status" : "alert"}
           className={
             passkeyIssue.kind === "cancelled"
-              ? "mt-3 rounded-input border border-default bg-surface px-4 py-2.5 text-center text-sm font-bold text-muted-strong"
-              : "mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700"
+              ? "aivo-access-status mt-3"
+              : "aivo-access-alert mt-3"
           }
         >
           {passkeyIssueText(passkeyIssue)}
@@ -271,6 +272,7 @@ export function MfaChallenge({
             size="lg"
             shape="rounded"
             fullWidth
+            className="aivo-access-primary"
             loading={passkeyBusy}
             leftIcon={<Fingerprint className="size-[18px]" aria-hidden />}
             onClick={() => void runPasskey()}
@@ -283,6 +285,11 @@ export function MfaChallenge({
           <Label htmlFor="mfa-code">{useRecovery ? t("mfa.recoveryLabel") : t("mfa.codeLabel")}</Label>
           <Input
             id="mfa-code"
+            dir="ltr"
+            spellCheck={false}
+            autoCapitalize="none"
+            containerClassName="aivo-access-field"
+            aria-describedby={failure ? "mfa-failure" : undefined}
             name="code"
             type="text"
             inputMode={useRecovery ? "text" : "numeric"}
@@ -311,7 +318,7 @@ export function MfaChallenge({
             type="button"
             onClick={resend}
             disabled={resending}
-            className="text-sm font-extrabold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[44px] text-sm font-extrabold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             {resending ? t("mfa.resending") : t("mfa.resend")}
           </button>
@@ -346,7 +353,7 @@ export function MfaChallenge({
               setFailure(null);
               setPasskeyIssue(null);
             }}
-            className="text-sm font-extrabold text-primary hover:underline"
+            className="min-h-[44px] text-sm font-extrabold text-primary hover:underline"
           >
             {useRecovery
               ? mfaMethod === "webauthn"
@@ -361,9 +368,9 @@ export function MfaChallenge({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink hover:underline"
+          className="aivo-access-back inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink hover:underline"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {t("mfa.back")}
         </button>
       </p>

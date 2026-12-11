@@ -55,13 +55,14 @@ const renderDoc = async (node: React.ReactNode) => {
 describe("approved family marketing integration (five production pages)", () => {
   it("renders the approved homepage with exactly one header, main, footer, and h1", async () => {
     const doc = await renderDoc(<HomePage />);
-    expect(doc.querySelectorAll("header.sitehead").length).toBe(1);
+    expect(doc.querySelectorAll("header").length).toBe(1);
     expect(doc.querySelectorAll("main#main").length).toBe(1);
-    expect(doc.querySelectorAll("footer.sitefoot").length).toBe(1);
+    expect(doc.querySelectorAll("footer").length).toBe(1);
     const h1s = doc.querySelectorAll("h1");
     expect(h1s.length).toBe(1);
     expect(h1s[0]?.textContent).toBe("Learning that starts with your child.");
-    expect(doc.querySelector('[data-aivo-family-control]')).not.toBeNull();
+    // The interactive entry on the home page is the guided lesson launcher.
+    expect([...doc.querySelectorAll("main button")].some((b) => /Try a guided math lesson/i.test(b.textContent ?? ""))).toBe(true);
   });
 
   it("resolves all approved marketing links to verified production routes", async () => {
@@ -84,8 +85,8 @@ describe("approved family marketing integration (five production pages)", () => 
     const how = await renderDoc(<HowItWorksPage />);
     expect(how.querySelectorAll(".fraction-card").length).toBeGreaterThanOrEqual(3);
 
-    const fam = await renderDoc(FamilyExperiencesPage());
-    expect(fam.querySelector(".pilot-browser")).not.toBeNull();
+    const fam = await renderDoc(await FamilyExperiencesPage());
+    expect(fam.querySelector("#pilot-averages")).not.toBeNull();
 
     const pricing = await renderDoc(<PricingPage />);
     const pricingText = pricing.body.textContent ?? "";
@@ -97,7 +98,7 @@ describe("approved family marketing integration (five production pages)", () => 
     expect(pricingText).toContain("Photo and PDF reading is unavailable");
     expect(pricingText).not.toContain("Unlimited AI Homework Helper");
 
-    const edu = await renderDoc(EducatorsPage());
+    const edu = await renderDoc(await EducatorsPage());
     expect(edu.querySelector("h1")?.textContent).toContain("See how a learner");
   });
 });

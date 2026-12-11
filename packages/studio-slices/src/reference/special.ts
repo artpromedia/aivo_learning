@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { ScreenProps, Studio, SurfaceProps, Work } from '../core/types';
+import type { Grade, ScreenProps, SurfaceProps, Work, WorkspaceStudio } from '../core/types';
 
 import type { Instrument } from '../core/instrument';
 export type { Instrument } from '../core/instrument';
@@ -16,12 +16,13 @@ export interface InstrumentProps
 
 /** The descriptor may come from a generated lesson. Sample defaults are scoped to their version. */
 export function instrumentFor(
-  studio: Studio & { instrument?: Instrument },
+  studio: WorkspaceStudio & { grade?: Grade },
 ): Instrument | undefined {
   if (studio.instrument) return studio.instrument;
   if (studio.served || studio.version !== 'atlas-1') return;
   if (
     studio.tool === 'compose' &&
+    studio.grade !== undefined &&
     evidenceGrades[studio.slug]?.includes(studio.grade)
   ) {
     const excluded =
@@ -267,7 +268,7 @@ export interface SourceMark {
   quote: string;
   note: string;
 }
-export function sourceLines(studio: Studio, sourceIndices: number[]) {
+export function sourceLines(studio: WorkspaceStudio, sourceIndices: number[]) {
   const lines: SourceLine[] = [];
   for (const sourceIndex of sourceIndices) {
     const src = studio.stimulus[sourceIndex];
@@ -295,7 +296,7 @@ export function sourceLines(studio: Studio, sourceIndices: number[]) {
   return lines;
 }
 export function useSourceEvidence(
-  studio: Studio,
+  studio: WorkspaceStudio,
   spec: Extract<Instrument, { kind: 'evidence' }>,
   work: Work,
   onChange: InstrumentProps['onChange'],

@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { StudioWorkSurface } from "@aivo/studio-slices/native";
 import { emptyWork, hasWork } from "@aivo/studio-slices/core";
-import type { Studio, Work } from "@aivo/studio-slices/core";
+import type { WorkspaceStudio, Work } from "@aivo/studio-slices/core";
 import {
   learnerWorkToStudioResponse,
   studioResponseSchema,
@@ -11,13 +11,16 @@ import {
   type ClientStep,
   type LearnerWork,
   type StudioResponse,
-  type StudioTaskV1,
+  type ClientStudioTask,
 } from "@aivo/lesson-shell/client";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { ResponseMethod } from "@aivo/lesson-shell/client";
+import {
+  GeneratedPicks, GeneratedSymbolAnswer, generatedModes, responseStarter, structuredResponse, textEquivalent,
+} from "./GeneratedResponseControls";
 import { Action, StudioActionScanContext, type StudioActionScanWrapper } from "../../../../packages/studio-slices/src/native/StudioUI";
 
 export interface GeneratedWorkspaceProps {
@@ -38,7 +41,6 @@ export interface GeneratedWorkspaceProps {
   onExit: () => void;
 }
 
-const grades = ["Pre-K", "K", ...Array.from({ length: 12 }, (_, index) => String(index + 1))];
 const scanStudioAction: StudioActionScanWrapper = (control, label, enabled) => (
   <ScanTarget
     key={control.key ?? label}
@@ -51,18 +53,9 @@ const scanStudioAction: StudioActionScanWrapper = (control, label, enabled) => (
   </ScanTarget>
 );
 
-/** The server labels grades "Pre-K", "Kindergarten" and "Grade N" (lesson-shell studioGradeLabel). */
-function gradeLabelKey(label: string): string {
-  const key = label.trim().toLowerCase();
-  return key === "kindergarten" ? "k" : key;
-}
-
-function makeStudio(task: StudioTaskV1): Studio | null {
-  const label = gradeLabelKey(task.gradeLabel);
-  const grade = grades.find((value) => value.toLowerCase() === label || `grade ${value}`.toLowerCase() === label);
-  if (!grade) return null;
+function makeStudio(task: ClientStudioTask): WorkspaceStudio {
   return {
-    id: task.taskId, version: String(task.version), grade: grade as Studio["grade"], subject: task.subject,
+    id: task.taskId, version: String(task.version), subject: task.subject,
     slug: task.action, skill: task.taskId, title: task.title, goal: task.goal, stimulus: task.stimulus,
     tool: task.action, label: task.prompt, options: task.options.map(({ id, label }) => ({ id, label })),
     hint: task.hints?.[0] ?? "", feedback: task.feedbackCue, transfer: task.transfer?.prompt ?? "", access: task.access ?? "",
@@ -75,7 +68,7 @@ function makeStudio(task: StudioTaskV1): Studio | null {
  * grid, so it gets its own control: the learner picks a group for each piece.
  * The server reads only the column; a piece's row is its place in that column.
  */
-function isGroupedBoard(task: StudioTaskV1): boolean {
+function isGroupedBoard(task: ClientStudioTask): boolean {
   return task.action === "board" && (task.board?.groups?.length ?? 0) > 0;
 }
 
@@ -88,7 +81,7 @@ function groupedAssignment(cells: Work["cells"]): Record<string, number> {
   return assignment;
 }
 
-function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): Work["cells"] {
+function groupedCells(task: ClientStudioTask, assignment: Record<string, number>): Work["cells"] {
   const nextRow = new Map<number, number>();
   const cells: Work["cells"] = {};
   for (const option of task.options) {
@@ -101,7 +94,7 @@ function groupedCells(task: StudioTaskV1, assignment: Record<string, number>): W
   return cells;
 }
 
-function GroupedBoardNative(props: { task: StudioTaskV1; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
+function GroupedBoardNative(props: { task: ClientStudioTask; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
   const assignment = groupedAssignment(props.work.cells);
   const groups = props.task.board?.groups ?? [];
   return <View testID="generated-grouped-board-native" style={{ gap: 8 }}>
@@ -112,7 +105,7 @@ function GroupedBoardNative(props: { task: StudioTaskV1; work: Work; onChange: (
           const chosen = assignment[piece.id] === group.col;
           const choose = () => props.onChange({ ...props.work, cells: groupedCells(props.task, { ...assignment, [piece.id]: group.col }) });
           return <ScanTarget key={group.id} asChild onActivate={choose} label={`${piece.label}: ${group.label}`} enabled={!props.disabled}>
-            <Pressable testID={`grouped-board-${piece.id}-${group.id}`} accessibilityRole="radio" accessibilityLabel={group.label} accessibilityState={{ checked: chosen, disabled: props.disabled }} disabled={props.disabled} onPress={choose} style={{ borderWidth: chosen ? 2 : 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, justifyContent: "center" }}>
+            <Pressable testID={`grouped-board-${piece.id}-${group.id}`} accessibilityRole="radio" accessibilityLabel={`${piece.label}: ${group.label}`} accessibilityState={{ checked: chosen, disabled: props.disabled }} disabled={props.disabled} onPress={choose} style={{ borderWidth: chosen ? 2 : 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, justifyContent: "center" }}>
               <Text style={{ fontWeight: chosen ? "700" : "400" }}>{group.label}</Text>
             </Pressable>
           </ScanTarget>;
@@ -122,15 +115,23 @@ function GroupedBoardNative(props: { task: StudioTaskV1; work: Work; onChange: (
   </View>;
 }
 
-function toResponse(task: StudioTaskV1, work: Work, mode: string): StudioResponse {
+function toResponse(task: ClientStudioTask, work: Work, mode: string): StudioResponse {
   const placements = Object.entries(work.cells).flatMap(([cell, id]) => {
     const match = /^([A-L])(\d{1,2})$/.exec(cell);
     return match ? [{ id, col: match[1]!.charCodeAt(0) - 65, row: Number(match[2]) - 1 }] : [];
   });
+  const symbols = Object.values(work.aacSymbols ?? {}).flat();
+  // A served frame may be longer than the optional symbol metadata permits.
+  // Keep its full text in the response even when the sequence cannot be attached.
+  const attachSymbols = work.aacSymbols && symbols.every(({ label, id }) => label.length <= 128 && id.length <= 512);
   const response = task.action === "mark" ? { action: "mark", selectedIds: work.selected }
     : task.action === "order" ? { action: "order", orderedIds: work.ordered }
     : task.action === "model" ? { action: "model", values: Object.fromEntries(Object.keys(task.model ?? {}).map((id) => [id, work.recordedCounts ? work.quantities[id] ?? null : null])) }
-    : task.action === "compose" ? { action: "compose", fields: work.fields, ...(work.aacSymbols ? { aacSymbols: work.aacSymbols } : {}), inputMode: mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed" }
+    : task.action === "compose" ? {
+        action: "compose", fields: work.fields,
+        ...(attachSymbols ? { aacSymbols: work.aacSymbols } : {}),
+        inputMode: symbols.length || mode === "aac" ? "aac" : mode === "voice" ? "dictated" : "typed",
+      }
     : task.action === "sketch" ? { action: "sketch", strokeCount: work.strokes.length, placements: placements.map(({ id, col, row }) => ({ tokenId: id, col, row })), description: work.description }
     : task.action === "board" ? { action: "board", placements: placements.map(({ id, col, row }) => ({ pieceId: id, col, row })) }
     : { action: "observe", observerRole: "learner", status: work.support || "not-observed", ...(work.observation ? { mode: work.observation } : {}), ...(work.description ? { note: work.description } : {}) };
@@ -213,13 +214,22 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
   const busyRef = React.useRef(false);
   const [draftConflict, setDraftConflict] = React.useState(false);
   const [chargedHint, setChargedHint] = React.useState<string | null>(null);
-  const selectedMode = (step.activity?.responseBinding.modes as readonly string[] | undefined)?.includes(props.responseMethod ?? "") ? props.responseMethod! : step.activity?.responseBinding.preferredMode ?? step.activity?.responseBinding.modes[0] ?? "tap";
-  const symbolAnswer = task.action === "compose" && Object.values(work.aacSymbols ?? {}).some(sequence => sequence.length > 0);
-  const responseMode: AnswerRequest["inputMode"] = symbolAnswer ? "aac" : selectedMode === "move" ? "tap" : selectedMode as AnswerRequest["inputMode"];
-  const inputModes = studioModes(step.activity?.responseBinding.modes);
+  const modes = generatedModes(step);
+  const equivalent = step.activity?.accessibleEquivalent;
+  const selectedMode = modes.find((mode) => mode === props.responseMethod)
+    ?? equivalent?.preferredMode ?? step.activity?.responseBinding.preferredMode ?? modes[0] ?? "tap";
+  const usesSymbols = Object.values(work.aacSymbols ?? {}).some((sequence) => sequence.length > 0);
+  const symbolAccess = selectedMode === "switch" || selectedMode === "look" || selectedMode === "partner";
+  const typedEquivalent = textEquivalent(step) && (task.action === "compose" || (task.action === "sketch" && !work.strokes.length))
+    && (work.description || Object.values(work.fields).some(Boolean));
+  const responseMode: AnswerRequest["inputMode"] = symbolAccess ? selectedMode
+    : usesSymbols ? "aac" : typedEquivalent && (selectedMode !== "aac" || work.aacSymbols !== undefined) ? "type" : selectedMode;
+  const inputModes = studioModes(step.activity ? modes : undefined);
   const grouped = isGroupedBoard(task);
   const unsupported = (!studio && !grouped) || task.action === "model" || (!grouped && (task.action === "board" || (task.action === "sketch" && task.options.length > 0 && inputModes?.includes("manipulate"))) && !(task.board?.cols === 6 && task.board.rows === 4));
-  const groupedIncomplete = grouped && Object.keys(groupedAssignment(work.cells)).length < task.options.length;
+  const incomplete = grouped ? Object.keys(groupedAssignment(work.cells)).length < task.options.length
+    : task.action === "order" && equivalent?.form === "choose_per_item" &&
+      !task.options.every((option) => work.ordered.includes(option.id));
   const remoteRevision = Math.max(initialRevision, props.savedStudio?.revision ?? 0);
   const makeDraft = React.useCallback((response: StudioResponse, inputMode: AnswerRequest["inputMode"]) => ({
     stepId: step.id,
@@ -295,7 +305,7 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
     return () => clearTimeout(timer);
   }, [awaitingNext, draft, draftConflict, persist]);
   const send = async () => {
-    if (busyRef.current || !draft || awaitingNext || groupedIncomplete || conflictRef.current) return;
+    if (busyRef.current || !draft || awaitingNext || incomplete || conflictRef.current) return;
     busyRef.current = true;
     setBusy(true);
     try {
@@ -330,6 +340,7 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
   if (unsupported) return <StudioActionScanContext.Provider value={scanStudioAction}><View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<Action testID="studio-exit" onPress={onExit}>{t("exit")}</Action></View></StudioActionScanContext.Provider>;
   return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
     <Text>{task.prompt}</Text>
+    {textEquivalent(step) && equivalent?.prompt ? <Text>{equivalent.prompt}</Text> : null}
     {props.hostVerdict?.verdict.feedback ? <Text accessibilityLiveRegion="polite">{props.hostVerdict.verdict.feedback}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
     {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <Action testID="studio-hint" onPress={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</Action> : null}
@@ -349,18 +360,35 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
     {props.workReceipt?.status === "supported" ? <Text>{t("supported")}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
     {props.hostVerdict ? <Action testID="studio-revise" onPress={() => setWork({ ...work })}>{t("revise")}</Action> : null}
-    <Action testID="studio-send" primary label={t("send")} onPress={() => void send()} disabled={busy || awaitingNext || draftConflict || groupedIncomplete || !hasWork(task.action, work)}>{busy ? t("saving") : t("send")}</Action>
+    <Action testID="studio-send" primary label={t("send")} onPress={() => void send()} disabled={busy || awaitingNext || draftConflict || incomplete || !hasWork(task.action, work)}>{busy ? t("saving") : t("send")}</Action>
   </View></StudioActionScanContext.Provider>;
 }
 
 export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps) {
+  return <ActivityEditorNative key={JSON.stringify([props.step.id, props.planVersion, props.step.activity?.responseBinding.surfaceId])} {...props} />;
+}
+
+function ActivityEditorNative(props: GeneratedWorkspaceProps) {
   const t = useTranslations("generatedLessonWorkspace");
   const { step, planVersion, revision: initialRevision, work: savedWork, saveDraft, onAnswer, awaitingNext, onExit } = props;
   const activity = step.activity!;
   const binding = activity.responseBinding;
-  const modes = binding.modes;
-  const [mode, setMode] = React.useState<string>(binding.preferredMode && modes.includes(binding.preferredMode) ? binding.preferredMode : modes[0]!);
-  const [parts, setParts] = React.useState<LearnerWork["parts"]>(() => savedWork?.parts ?? activity.starter.parts);
+  const textForm = textEquivalent(step);
+  // The non-Studio equivalent edits a description or a frame. It does not capture ink or audio.
+  const modes = generatedModes(step).filter((item) => !textForm || ["type", "aac", "switch", "partner", "look"].includes(item));
+  const defaultMode = modes.find((item) => item === props.responseMethod)
+    ?? modes.find((item) => item === savedWork?.responseMode)
+    ?? modes.find((item) => item === activity.accessibleEquivalent.preferredMode)
+    ?? modes.find((item) => item === binding.preferredMode) ?? modes[0]!;
+  const [choice, setChoice] = React.useState({ method: props.responseMethod, mode: defaultMode });
+  const mode = choice.method === props.responseMethod && modes.includes(choice.mode) ? choice.mode : defaultMode;
+  const setMode = (next: typeof mode) => setChoice({ method: props.responseMethod, mode: next });
+  const [parts, setParts] = React.useState<LearnerWork["parts"]>(() => savedWork?.parts ?? responseStarter(step));
+  const current = React.useRef(true);
+  React.useLayoutEffect(() => {
+    current.current = true;
+    return () => { current.current = false; };
+  }, []);
   const revisionRef = React.useRef(initialRevision);
   const savedSignature = React.useRef(savedWork ? JSON.stringify(savedWork) : "");
   const saveQueue = React.useRef<Promise<void>>(Promise.resolve());
@@ -368,23 +396,31 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
   const busyRef = React.useRef(false);
   const [draftConflict, setDraftConflict] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState(false);
+  const controls = parts.length === 1 ? structuredResponse(step, parts[0]!) : null;
   const editableText = parts.some((part) => part.kind === "typed_step" || part.kind === "edit");
   const value: LearnerWork = {
     contractVersion: "learner-work/v1",
     disposition: "response",
-    responseMode: (mode === "move" ? "tap" : mode) as LearnerWork["responseMode"],
+    responseMode: mode,
     parts: parts.map((part) => part.kind === "selection" || part.kind === "placement" ? { ...part, surfaceId: binding.surfaceId } : part),
     stimulus: null,
   };
-  const hasResponse = value.parts.some((part) =>
-    part.kind === "typed_step" || part.kind === "edit" ? Boolean(part.text.trim()) :
-    part.kind === "selection" ? part.ids.length > 0 :
-    part.kind === "placement" ? part.operations.length > 0 : false,
-  );
+  const hasDraft = value.parts.some((part) => {
+    if (part.kind === "typed_step" || part.kind === "edit") {
+      const initial = activity.starter.parts.find((starter) => starter.id === part.id);
+      return Boolean(part.text.trim()) && (!textForm || initial?.kind !== "typed_step" || initial.text.trim() !== part.text.trim());
+    }
+    if (!controls) return false;
+    return part.kind === "selection" ? part.ids.length > 0 : part.kind === "placement" && part.operations.length > 0;
+  });
+  const hasResponse = controls ? !!controls.answer : hasDraft && editableText;
+  const latestValue = React.useRef("");
+  React.useLayoutEffect(() => { latestValue.current = JSON.stringify(value); });
   const persist = async (draft: LearnerWork) => {
     const signature = JSON.stringify(draft);
     let result: Awaited<ReturnType<LessonSessionActions["saveTaskDraft"]>> | undefined;
     const pending = saveQueue.current.then(async () => {
+      if (!current.current) return;
       if (savedSignature.current === signature) {
         result = { kind: "saved", revision: revisionRef.current };
         return;
@@ -403,8 +439,8 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
     return result ?? { kind: "local_only" };
   };
   React.useEffect(() => {
-    if (!hasResponse || awaitingNext || draftConflict) return;
-    const timer = setTimeout(() => { void persist(value); }, 350);
+    if (!hasDraft || awaitingNext || draftConflict) return;
+    const timer = setTimeout(() => { if (!busyRef.current) void persist(value); }, 350);
     return () => clearTimeout(timer);
   }, [awaitingNext, draftConflict, mode, parts]);
   const submit = async (skip = false) => {
@@ -414,8 +450,8 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
     try {
       const submitted = skip ? { ...value, disposition: "skipped" as const, parts: [] } : value;
       const saved = await persist(submitted);
-      if (saved.kind !== "saved") return;
-      await onAnswer({}, mode === "move" ? "tap" : mode as AnswerRequest["inputMode"], {
+      if (saved.kind !== "saved" || !current.current || latestValue.current !== JSON.stringify(value)) return;
+      await onAnswer(skip ? {} : controls?.answer ?? {}, mode, {
         work: { binding: { planVersion }, baseRevision: saved.revision, value: submitted },
       });
     } finally {
@@ -424,8 +460,8 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
     }
   };
   const useSaved = () => {
-    setParts(savedWork?.parts ?? activity.starter.parts);
-    setMode(savedWork?.responseMode ?? modes[0]!);
+    setParts(savedWork?.parts ?? responseStarter(step));
+    setMode(modes.find((item) => item === savedWork?.responseMode) ?? defaultMode);
     revisionRef.current = props.revision;
     savedSignature.current = savedWork ? JSON.stringify(savedWork) : "";
     setDraftConflict(false);
@@ -439,14 +475,24 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
   // a finger can tap, registered with switch scanning through the provider.
   return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-activity-workspace-native" style={{ gap: 10 }}>
     <Text>{step.prompt}</Text>
-    {activity.accessibleEquivalent.modes.includes(mode as never) && activity.accessibleEquivalent.prompt ? <Text>{activity.accessibleEquivalent.prompt}</Text> : null}
+    {activity.accessibleEquivalent.modes.includes(mode) && activity.accessibleEquivalent.prompt ? <Text>{activity.accessibleEquivalent.prompt}</Text> : null}
     {modes.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel={t("responseModes")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {modes.map((item) => <Action key={item} testID={`activity-mode-${item}`} selected={mode === item} onPress={() => setMode(item)}>{t(`mode.${item}`)}</Action>)}
     </View> : null}
-    {parts.map((part) => part.kind === "typed_step" || part.kind === "edit" ? (
-      <TextInput key={part.id} accessibilityLabel={t("yourWork")} multiline value={part.text} onChangeText={(text) => setParts((current) => current.map((candidate) => candidate.id === part.id && (candidate.kind === "typed_step" || candidate.kind === "edit") ? { ...candidate, text } : candidate))} />
-    ) : <View key={part.id} accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Text>{JSON.stringify(part)}</Text></View>)}
-    {!editableText && !binding.skip ? <View accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Action testID="activity-unsupported-exit" onPress={onExit}>{t("exit")}</Action></View> : null}
+    {controls ? <GeneratedPicks groups={controls.groups} disabled={busy || awaitingNext}
+      onChange={(part) => setParts([part])} /> : parts.map((part) => {
+      if (part.kind !== "typed_step" && part.kind !== "edit") {
+        return <View key={part.id} accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Text>{JSON.stringify(part)}</Text></View>;
+      }
+      const change = (text: string) => setParts((previous) => previous.map((item) => item.id === part.id ? { ...part, text } : item));
+      const limit = activity.task?.maxResponseChars || (part.kind === "typed_step" ? 2000 : 4000);
+      if (textForm && mode !== "type") {
+        return <GeneratedSymbolAnswer key={part.id} label={t("yourWork")} value={part.text} limit={limit} onChange={change} />;
+      }
+      return <TextInput key={part.id} accessibilityLabel={t("yourWork")} multiline maxLength={limit}
+        value={part.text} onChangeText={change} editable={!awaitingNext && !busy} />;
+    })}
+    {!controls && !editableText && !binding.skip ? <View accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Action testID="activity-unsupported-exit" onPress={onExit}>{t("exit")}</Action></View> : null}
     {draftConflict ? <View accessibilityRole="alert">
       <Text>{t("draftConflict")}</Text>
       <Action testID="activity-use-latest" onPress={useLatest}>{t("useMyLatest")}</Action>

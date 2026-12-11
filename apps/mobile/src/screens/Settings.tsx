@@ -9,6 +9,7 @@ import { collectBuildInfo, fetchBackendShas, diagnosticsText, type BackendShas }
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import type { AccountLinkProvider, AccountDeletionRequestView } from "@/lib/api";
+import { canCancelAccountDeletion } from "@/lib/api/account-deletion";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
@@ -591,6 +592,7 @@ function AboutAivoCard() {
 
 function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
   const t = useTranslations("mobile.pages.settings.deleteAccount");
+  const lifecycle = useTranslations("parent.privacy.childDeletion");
   const errorText = useErrorText();
   const deletion = useData<AccountDeletionRequestView | null>(() => api.getAccountDeletionRequest(), [], null);
   const [armed, setArmed] = React.useState(false);
@@ -634,15 +636,24 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
       {deletion.status === "error" ? <MobileState kind="unavailable" onRetry={deletion.reload} /> : null}
       {deletion.status === "success" && deletion.data ? (
         <View>
-          <Text style={s.rowTitle}>{t("pendingTitle")}</Text>
-          <Text style={s.rowSub}>{t("pendingBody", { date: fmtDate(deletion.data.requestedAt) })}</Text>
+          <Text style={s.rowTitle}>{t(deletion.data.status === "pending" ? "pendingTitle" : "title")}</Text>
+          <Text style={s.rowSub}>
+            {deletion.data.status === "pending"
+              ? deletion.data.eligibleAt
+                ? lifecycle("eligible", { date: fmtDate(deletion.data.eligibleAt) })
+                : t("pendingBody", { date: fmtDate(deletion.data.requestedAt) })
+              : lifecycle(deletion.data.status)}
+          </Text>
+          {deletion.data.status === "completed" && deletion.data.receipt ? (
+            <Text style={s.rowSub}>{lifecycle("receipt", { id: deletion.data.receipt })}</Text>
+          ) : null}
           {deletion.data.status === "processing" ? (
             <Text style={[s.rowSub, { marginTop: SPACE.sm }]}>{t("processingNote")}</Text>
-          ) : (
+          ) : canCancelAccountDeletion(deletion.data) ? (
             <Pressable onPress={() => void cancelRequest()} disabled={cancelling} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>{cancelling ? t("cancelling") : t("cancelRequest")}</Text>
             </Pressable>
-          )}
+          ) : null}
         </View>
       ) : null}
       {deletion.status === "success" && !deletion.data ? (

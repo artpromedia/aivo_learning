@@ -22,6 +22,7 @@
  *   PDFs with a text layer stay available, and one short line says why.
  */
 import * as React from "react";
+import { matchesHomeworkConfirmation } from "@/lib/api/homework-confirmation-match";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
@@ -122,17 +123,25 @@ type Screen =
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
 const SERVICE_UNCONFIGURED_ONLY = new Set(["SERVICE_UNCONFIGURED", "TUTOR_SERVICE_UNCONFIGURED"]);
 
-export function HomeworkIntakeClient({
-  learnerId,
-  speechCaptureEnabled,
-  initialAssignmentId,
-  highlightItemIndex,
-}: {
+interface IntakeProps {
   learnerId: string;
   speechCaptureEnabled: boolean;
   initialAssignmentId?: string;
   highlightItemIndex?: number;
-}) {
+}
+
+export function HomeworkIntakeClient(props: IntakeProps) {
+  return <HomeworkCapture key={JSON.stringify([props.learnerId, props.initialAssignmentId])} {...props} />;
+}
+
+function HomeworkCapture({ learnerId, speechCaptureEnabled, initialAssignmentId, highlightItemIndex }: IntakeProps) {
+  // The keyed view clears drafts and held photos on a learner switch.
+  // Outstanding uploads may still finish, but must not navigate the new view.
+  const active = React.useRef(true);
+  React.useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const { t, msg } = useHomeworkCopy();
   const router = useRouter();
   const online = useOnline();
@@ -188,10 +197,11 @@ export function HomeworkIntakeClient({
   const heldFileRef = React.useRef<File | null>(null);
   const uploadIdempotencyRef = React.useRef<{ file: File; key: string } | null>(null);
   const busyRef = React.useRef(false);
+  const confirmingDetectedRef = React.useRef(false);
+  const [confirmingDetected, setConfirmingDetected] = React.useState(false);
   const correctionBusyRef = React.useRef(false);
   const confirmUploadBusyRef = React.useRef(false);
   const correctionKeyRef = React.useRef<{ assignmentId: string; signature: string; version: number; key: string } | null>(null);
-  const retryConfirmationRef = React.useRef<() => void>(() => {});
   const initialAssignmentReadRef = React.useRef<string | null>(null);
 
   /* ---------------- unmetered recognition preview (HWI-03) ---------------- */
@@ -353,6 +363,7 @@ export function HomeworkIntakeClient({
         }
         const idempotencyKey = uploadIdempotencyRef.current.key;
         const { base64, mimeType } = await readAsBase64(file);
+        if (!active.current) return { kind: "capture" };
         const res = await api.uploadHomework(
           learnerId,
           { imageBase64: base64, mimeType, confirmationContract: "homework-confirmation/1" },
@@ -393,7 +404,7 @@ export function HomeworkIntakeClient({
 
   const sendFile = React.useCallback(
     async (file: File) => {
-      if (busyRef.current) return;
+      if (busyRef.current || confirmingDetectedRef.current || !active.current) return;
       if (file.size > MAX_UPLOAD_BYTES) {
         setInlineError(msg("uploadTooBig", "That file is too big — try a photo of one page at a time."));
         return;
@@ -453,7 +464,8 @@ export function HomeworkIntakeClient({
    */
   const sendTyped = async () => {
     const value = text.trim();
-    if (!value || sendingTyped || detecting) return;
+    if (!value || sendingTyped || detecting || busyRef.current || confirmingDetectedRef.current) return;
+    busyRef.current = true;
     if (!typedKeyRef.current || typedKeyRef.current.text !== value) {
       typedKeyRef.current = { text: value, key: makeClientKey("hw-typed") };
     }
@@ -471,6 +483,8 @@ export function HomeworkIntakeClient({
     } catch {
       res = null;
     }
+    busyRef.current = false;
+    if (!active.current) return;
     setSendingTyped(false);
     if (!res) {
       setTypedError("send");
@@ -521,12 +535,21 @@ export function HomeworkIntakeClient({
 
   /** Subject chips start the tutor's homework shell from the subject alone. */
   const detect = async (subject: string) => {
-    if (detecting || sendingTyped) return;
+    if (detecting || sendingTyped || busyRef.current || confirmingDetectedRef.current) return;
+    busyRef.current = true;
     setDetecting(true);
     setInlineError(null);
     setTypedError(null);
-    const result = await lessonShellHomeworkIntake({ learnerId, subject });
-    setDetecting(false);
+    let result: Awaited<ReturnType<typeof lessonShellHomeworkIntake>>;
+    try {
+      result = await lessonShellHomeworkIntake({ learnerId, subject });
+    } catch {
+      setInlineError(t("uploadError"));
+      return;
+    } finally {
+      busyRef.current = false;
+      setDetecting(false);
+    }
     const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
     if (discovery) {
       discoveryRetryRef.current = () => void detect(subject);
@@ -734,6 +757,7 @@ export function HomeworkIntakeClient({
       const continueToTutor = async (
         confirmedItems: Array<{ itemNumber: string; questionIndex: number; questionId: string; questionRevision: number }>,
       ): Promise<boolean> => {
+        if (!active.current) return false;
         const correction = assignment.correction;
         if (!correction || !assignment.subjectCorrected || !correction.intakeId) {
           const query = new URLSearchParams();
@@ -744,13 +768,14 @@ export function HomeworkIntakeClient({
           return true;
         }
         const intake = await confirmHomeworkIntake(correction.intakeId);
+        if (!active.current) return false;
         const discovery = intake.status === "error" ? discoveryFailure(intake.error) : null;
         if (discovery) {
           discoveryRetryRef.current = () => void confirmUploadReview();
           setDiscoveryGate(discovery);
           return false;
         }
-        if (intake.status !== "success" || intake.data?.status !== "confirmed") {
+        if (intake.status !== "success" || !matchesHomeworkConfirmation(intake.data, correction)) {
           setInlineError(intake.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
           return false;
         }
@@ -803,7 +828,7 @@ export function HomeworkIntakeClient({
           const result = await api.confirmHomeworkQuestions(assignment.id, requestBody);
           const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
           if (discovery) {
-            discoveryRetryRef.current = () => void sendConfirmation();
+            discoveryRetryRef.current = () => void confirmUploadReview();
             setDiscoveryGate(discovery);
             return false;
           }
@@ -893,14 +918,12 @@ export function HomeworkIntakeClient({
           }
           if (["NETWORK", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503", "SVC_504"].includes(code)) {
             setRetryConfirmation(true);
-            retryConfirmationRef.current = () => void sendConfirmation();
             setInlineError(msg("confirmationNetwork", "Your edits are still here. Try again when you have a connection."));
             return false;
           }
           setInlineError(result.error?.message ?? msg("confirmationFailure", "We couldn't save your check. Try again."));
           return false;
         };
-        retryConfirmationRef.current = () => void sendConfirmation();
         navigated = await sendConfirmation();
         return;
       }
@@ -912,13 +935,14 @@ export function HomeworkIntakeClient({
         return;
       }
       const intake = await confirmHomeworkIntake(correction.intakeId);
+      if (!active.current) return;
       const discovery = intake.status === "error" ? discoveryFailure(intake.error) : null;
       if (discovery) {
         discoveryRetryRef.current = () => void confirmUploadReview();
         setDiscoveryGate(discovery);
         return;
       }
-      if (intake.status !== "success" || intake.data?.status !== "confirmed") {
+      if (intake.status !== "success" || !matchesHomeworkConfirmation(intake.data, correction)) {
         setInlineError(intake.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
         return;
       }
@@ -941,20 +965,22 @@ export function HomeworkIntakeClient({
   };
 
   const notThis = async () => {
-    if (detected?.intakeId) await rejectHomeworkIntake(detected.intakeId).catch(() => {});
+    if (confirmingDetectedRef.current) return;
     setDetected(null);
+    if (detected?.intakeId) await rejectHomeworkIntake(detected.intakeId).catch(() => {});
   };
 
   const fixQuestion = async () => {
+    if (confirmingDetectedRef.current) return;
     const pending = detected;
-    if (pending?.intakeId) await rejectHomeworkIntake(pending.intakeId).catch(() => {});
     if (pending?.taskText && !text.trim()) setText(pending.taskText);
     setDetected(null);
     textRef.current?.focus();
+    if (pending?.intakeId) await rejectHomeworkIntake(pending.intakeId).catch(() => {});
   };
 
   const startShell = async () => {
-    if (!detected) return;
+    if (!detected || confirmingDetectedRef.current || busyRef.current) return;
     // HWI-02: NEVER navigate to bare `?mode=homework` without a confirmed
     // server/local intakeId — that silently dropped the learner's homework task.
     if (!detected.intakeId) {
@@ -963,20 +989,35 @@ export function HomeworkIntakeClient({
       );
       return;
     }
-    const confirmed = await confirmHomeworkIntake(detected.intakeId);
-    const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
-    if (discovery) {
-      discoveryRetryRef.current = () => void startShell();
-      setDiscoveryGate(discovery);
-      return;
+    confirmingDetectedRef.current = true;
+    setConfirmingDetected(true);
+    setInlineError(null);
+    let navigated = false;
+    try {
+      const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (!active.current) return;
+      const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void startShell();
+        setDiscoveryGate(discovery);
+        return;
+      }
+      if (confirmed.status !== "success" || !matchesHomeworkConfirmation(confirmed.data, detected)) {
+        setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+        return;
+      }
+      router.push(
+        `/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework&intakeId=${encodeURIComponent(detected.intakeId)}`,
+      );
+      navigated = true;
+    } catch {
+      setInlineError(msg("confirmError", "Couldn't confirm that subject. Try again."));
+    } finally {
+      if (!navigated) {
+        confirmingDetectedRef.current = false;
+        setConfirmingDetected(false);
+      }
     }
-    if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
-      setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
-      return;
-    }
-    router.push(
-      `/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework&intakeId=${encodeURIComponent(detected.intakeId)}`,
-    );
   };
 
   const goCapture = React.useCallback(() => {
@@ -1106,7 +1147,7 @@ export function HomeworkIntakeClient({
             artifactPreview={artifactPreview ?? undefined}
             vars={pres.vars}
             onConfirm={() => void confirmUploadReview()}
-            onRetryConfirmation={retryConfirmation ? () => retryConfirmationRef.current() : undefined}
+            onRetryConfirmation={retryConfirmation ? () => void confirmUploadReview() : undefined}
             onBackToHomework={goCapture}
             onRetake={openCamera}
             onTypeInstead={goTyped}
@@ -1217,7 +1258,7 @@ export function HomeworkIntakeClient({
                 <button
                   key={option.id}
                   type="button"
-                  disabled={detecting}
+                  disabled={detecting || sendingTyped || confirmingDetected}
                   onClick={option.onPress}
                   {...(option.pressed !== undefined ? { "aria-pressed": option.pressed } : {})}
                   className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 border-2 bg-white px-3 py-3 text-center text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500 ${option.pressed ? "border-teal-500 bg-teal-50/60" : "border-subtle"}`}
@@ -1254,7 +1295,7 @@ export function HomeworkIntakeClient({
                 <button
                   key={chip.key}
                   type="button"
-                  disabled={detecting || sendingTyped || !online}
+                  disabled={detecting || sendingTyped || confirmingDetected || !online}
                   onClick={() => void detect(chip.key)}
                   className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border border-subtle bg-white px-3 py-3 text-center text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   style={{ borderRadius: pres.vars.radius }}
@@ -1276,6 +1317,7 @@ export function HomeworkIntakeClient({
                     ref={textRef}
                     rows={1}
                     value={text}
+                    readOnly={sendingTyped || detecting || confirmingDetected}
                     onChange={(e) => {
                       setText(e.target.value);
                       if (typedError === "no_question") setTypedError(null);
@@ -1293,7 +1335,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={() => void sendTyped()}
-                    disabled={detecting || sendingTyped || !text.trim() || !online}
+                    disabled={detecting || sendingTyped || confirmingDetected || !text.trim() || !online}
                     aria-label={msg("typedSend", "Send my homework")}
                     data-testid="hw-typed-send"
                     className={`grid size-10 place-items-center rounded-full bg-teal-600 text-white disabled:opacity-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
@@ -1413,6 +1455,7 @@ export function HomeworkIntakeClient({
                 <div className="mt-3.5 flex flex-wrap gap-2.5">
                   <button
                     type="button"
+                    disabled={confirmingDetected || sendingTyped || detecting}
                     onClick={() => void startShell()}
                     className={`inline-flex items-center rounded-input px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-violet-600`}
                     style={{ ...PRIMARY_CTA_STYLE, minHeight: pres.vars.ctaHeight, fontSize: pres.vars.ctaFont }}
@@ -1421,7 +1464,8 @@ export function HomeworkIntakeClient({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDetected(null)}
+                    disabled={confirmingDetected || sendingTyped || detecting}
+                    onClick={() => void notThis()}
                     className={`inline-flex min-h-12 items-center gap-1.5 rounded-input border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
                     <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
@@ -1430,6 +1474,7 @@ export function HomeworkIntakeClient({
                     <button
                       type="button"
                       data-testid="homework-intake-fix-question"
+                      disabled={confirmingDetected || sendingTyped || detecting}
                       onClick={() => void fixQuestion()}
                       className={`inline-flex min-h-12 items-center rounded-input border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                     >
@@ -1439,6 +1484,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     data-testid="objective-not-this"
+                    disabled={confirmingDetected || sendingTyped || detecting}
                     onClick={() => void notThis()}
                     className={`inline-flex min-h-12 items-center rounded-input px-4 text-sm font-extrabold text-muted underline ${FOCUS_RING}`}
                   >

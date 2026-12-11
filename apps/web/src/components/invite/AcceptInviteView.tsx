@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
+  AlertTriangle,
   Lock,
   Mail,
   GraduationCap,
@@ -26,6 +27,7 @@ import { roleHome } from "@/lib/auth/roles";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { FocusHeading } from "@/components/auth/clerk/FocusHeading";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Screen =
@@ -36,11 +38,11 @@ type Screen =
   /** The accept bound nothing: the invitation is not open for this account any more. */
   | "unavailable";
 
-const ROLE_META: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
-  teacher: { icon: GraduationCap, color: "#0D7E72", bg: "#E6F7F4" },
-  therapist: { icon: Brain, color: "var(--workspace-warm-fg-1)", bg: "var(--workspace-warm-panel)" },
-  caregiver: { icon: HeartHandshake, color: "#B45309", bg: "#FBEFD9" },
-  parent: { icon: Users, color: "var(--workspace-warm-fg-1)", bg: "var(--workspace-warm-panel)" },
+const ROLE_ICON: Record<string, LucideIcon> = {
+  teacher: GraduationCap,
+  therapist: Brain,
+  caregiver: HeartHandshake,
+  parent: Users,
 };
 const SCENARIOS = ["teacher", "therapist", "caregiver", "parent"] as const;
 
@@ -57,15 +59,15 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
   React.useEffect(() => setScreen("landing"), [token]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
-      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
-        <AivoLogo className="h-[30px] w-auto" />
+    <div className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {t("secure")}
         </span>
       </header>
 
-      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
+      <main className="aivo-access-content">
         {invite.status === "loading" && <Loading label={tc("states.loading")} />}
         {invite.status === "error" && (
           <div className="w-full max-w-md">
@@ -121,6 +123,8 @@ function InviteBody({
   token: string;
   helpHref: string;
 }) {
+  const locale = useLocale();
+  const notice = useTranslations("mobile.pages.acceptInvite");
   const t = useTranslations("team.accept");
   const errorText = useErrorText();
   const tr = useTranslations("team.roles");
@@ -171,9 +175,9 @@ function InviteBody({
   }
 
   const shownRole: Role = invite.inviteeRole ?? invite.role;
-  const meta = ROLE_META[shownRole] ?? ROLE_META.teacher;
-  const Icon = meta.icon;
+  const Icon = ROLE_ICON[shownRole] ?? ROLE_ICON.teacher;
   const roleLabel = tr(shownRole);
+  const sentAt = Date.parse(invite.sentAt);
   const needsAccount = shownRole === "parent" || shownRole === "caregiver";
 
   const accept = async () => {
@@ -233,19 +237,19 @@ function InviteBody({
 
   if (screen === "decline") {
     return (
-      <div data-testid="invite-decline" className="w-full max-w-[460px] rounded-panel border border-default bg-card p-8 text-center">
-        <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
-          <X className="size-[30px] text-journey-status-failure-fg" aria-hidden />
+      <div data-testid="invite-decline" className="aivo-access-card w-full text-center [overflow-wrap:anywhere]">
+        <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
+          <AlertTriangle className="size-[30px] text-amber-700" aria-hidden />
         </div>
-        <h1 className="font-heading text-xl font-bold text-ink">{t("declineTitle")}</h1>
+        <FocusHeading className="aivo-access-heading text-center">{t("declineTitle")}</FocusHeading>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("declineBody", { inviter: invite.inviterName })}</p>
         {actionErr && (
-          <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{actionErr}</p>
+          <p role="alert" className="aivo-access-alert mt-3">{actionErr}</p>
         )}
-        <button type="button" onClick={confirmDecline} disabled={busy} className="mt-5 h-[50px] w-full rounded-lg bg-red-100 text-base font-extrabold text-red-700 hover:bg-red-200 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
-          {t("declineConfirm")}
+        <button type="button" onClick={confirmDecline} disabled={busy} className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60">
+          {busy ? t("working") : t("declineConfirm")}
         </button>
-        <button type="button" onClick={() => setScreen("landing")} className="mt-2 h-[46px] w-full text-sm font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={() => setScreen("landing")} className="aivo-access-back mt-2 flex min-h-11 w-full items-center justify-center font-bold text-primary">
           {t("goBack")}
         </button>
       </div>
@@ -254,11 +258,11 @@ function InviteBody({
 
   if (screen === "declined") {
     return (
-      <div className="w-full max-w-[460px] rounded-panel border border-default bg-card p-9 text-center">
+      <div className="aivo-access-card w-full text-center [overflow-wrap:anywhere]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
           <X className="size-[30px] text-muted-strong" aria-hidden />
         </div>
-        <h1 className="font-heading text-xl font-bold text-ink">{t("declinedTitle")}</h1>
+        <FocusHeading className="aivo-access-heading text-center">{t("declinedTitle")}</FocusHeading>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("declinedBody", { inviter: invite.inviterName })}</p>
       </div>
     );
@@ -277,26 +281,26 @@ function InviteBody({
         : roleHome(shownRole);
     const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
-      <div data-testid="invite-accepted" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center">
+      <div data-testid="invite-accepted" className="aivo-access-card w-full text-center [overflow-wrap:anywhere]">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("acceptedTitle")}</h1>
+        <FocusHeading className="aivo-access-heading text-center">{t("acceptedTitle")}</FocusHeading>
         <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
           {t("acceptedBody", { learner: invite.learnerName, role: roleLabel.toLowerCase(), inviter: invite.inviterName })}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-faint">
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
           {canAssess ? t("assessNote", { learner: invite.learnerName }) : needsAccount ? t("needsAccountNote") : t("hasAccountNote")}
         </p>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("usedNote")}</p>
         <Link
           href={primaryHref}
-          className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 disabled:opacity-60"
         >
-          {primaryLabel} <ArrowRight className="size-[18px]" aria-hidden />
+          {primaryLabel} <ArrowRight className="size-[18px] rtl:rotate-180" aria-hidden />
         </Link>
         {canAssess && (
-          <Link href={roleHome(shownRole)} className="mt-2.5 inline-block text-sm font-extrabold text-muted">
+          <Link href={roleHome(shownRole)} className="aivo-access-back mt-2.5 inline-flex min-h-11 items-center font-bold text-primary">
             {t("skipToDashboard")}
           </Link>
         )}
@@ -306,25 +310,21 @@ function InviteBody({
 
   // landing
   return (
-    <div data-testid="invite-preview" className="w-full max-w-[540px] rounded-panel border border-default bg-card p-8 sm:p-9">
-      <div className="mb-2 flex justify-center">
-        <img src="/assets/cloud-coach.png" alt="" className="h-20 w-auto" aria-hidden />
-      </div>
+    <div data-testid="invite-preview" className="aivo-access-card w-full text-center [overflow-wrap:anywhere]">
       <div
-        className="mx-auto mb-3.5 flex w-max items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-xs font-extrabold"
-        style={{ background: meta.bg, color: meta.color }}
+        className="mx-auto mb-3.5 flex w-fit items-center gap-1.5 rounded-pill bg-primary/10 px-3.5 py-1.5 text-sm font-extrabold text-primary"
       >
         <Icon className="size-3.5" aria-hidden /> {t("invitedAs", { role: roleLabel })}
       </div>
-      <h1 className="text-start font-heading text-3xl font-bold leading-tight text-ink">
+      <FocusHeading className="aivo-access-heading text-center">
         {t("heading", { inviter: invite.inviterName, learner: invite.learnerName })}
-      </h1>
+      </FocusHeading>
       <p className="mx-auto mt-2 max-w-md text-center text-base leading-relaxed text-muted">
         {t(`blurb.${shownRole}`, { inviter: invite.inviterName, learner: invite.learnerName })}
       </p>
 
       <div className="mt-5 rounded-lg border border-subtle bg-surface/60 p-[18px]">
-        <div className="mb-3 text-xs font-extrabold uppercase tracking-[0.05em] text-muted-faint">{t("willSee")}</div>
+        <div className="mb-3 text-xs font-extrabold uppercase tracking-[0.05em] text-muted">{t("willSee")}</div>
         {invite.permissions.map((p) => (
           <div key={p} className="flex items-center gap-3 py-1.5">
             <span className="grid size-[26px] shrink-0 place-items-center rounded-lg bg-emerald-50">
@@ -338,33 +338,39 @@ function InviteBody({
       <div className="mt-3.5 flex items-center gap-3 rounded-lg bg-primary/5 px-3.5 py-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-primary"><Mail className="size-5" aria-hidden /></span>
         <div className="min-w-0">
-          <div className="truncate text-sm font-extrabold text-ink">{invite.inviteeEmail}</div>
-          <div className="text-xs text-muted-faint">{t("sentExpires", { when: t("sentToday") })}</div>
+          <bdi dir="ltr" className="block font-extrabold text-ink [overflow-wrap:anywhere]">{invite.inviteeEmail}</bdi>
+          {Number.isFinite(sentAt) && (
+            <div className="text-sm text-muted">
+              {notice("invitationSent", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(sentAt) })}
+            </div>
+          )}
         </div>
       </div>
 
       {actionErr && (
-        <p role="alert" className="mt-4 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{actionErr}</p>
+        <p role="alert" className="aivo-access-alert mt-4">{actionErr}</p>
       )}
-      <button
-        data-testid="invite-accept-cta"
-        type="button"
-        onClick={accept}
-        disabled={busy}
-        className="mt-5 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
-        {t("acceptCta")}
-      </button>
-      <button
-        data-testid="invite-decline"
-        type="button"
-        onClick={() => setScreen("decline")}
-        disabled={busy}
-        className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        {t("decline")}
-      </button>
-      <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-muted-faint">
+      <div className="mt-5 grid gap-3 min-[376px]:grid-cols-2">
+        <button
+          data-testid="invite-accept-cta"
+          type="button"
+          onClick={accept}
+          disabled={busy}
+          className="aivo-access-primary min-w-0 px-2 py-3 disabled:opacity-60"
+        >
+          {busy ? t("working") : t("acceptCta")}
+        </button>
+        <button
+          data-testid="invite-decline"
+          type="button"
+          onClick={() => setScreen("decline")}
+          disabled={busy}
+          className="aivo-access-primary min-w-0 px-2 py-3 disabled:opacity-60"
+        >
+          {t("decline")}
+        </button>
+      </div>
+      <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
         <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         {t("trust", { inviter: invite.inviterName })}
       </p>

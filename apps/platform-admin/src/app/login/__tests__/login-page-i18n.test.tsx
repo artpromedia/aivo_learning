@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps, ReactElement } from "react";
 
+vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   redirect: vi.fn(() => {
@@ -40,7 +41,7 @@ async function renderLogin(locale: "en" | "fr"): Promise<string> {
   const messages = (await loadMessages(locale)) as ComponentProps<typeof NextIntlClientProvider>["messages"];
   const page = (await LoginPage({ searchParams: Promise.resolve({}) })) as ReactElement;
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={messages}>
+    <NextIntlClientProvider locale={locale} timeZone="UTC" messages={messages}>
       {page}
     </NextIntlClientProvider>,
   );

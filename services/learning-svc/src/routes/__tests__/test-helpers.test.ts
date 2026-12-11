@@ -399,6 +399,59 @@ test("baseline-profile: creates the canonical learner_profiles row, converges on
   }
 });
 
+test("lesson-reserve-depth: counts only ready lesson-shell rows of that learner and tutor, writes nothing, guards auth/ids", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  const { lessonReserveItems, withTenantContext } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const url = "/api/__test__/lesson-reserve-depth";
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+    for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
+      const res = await app.inject({ method: "POST", url, headers, payload: { learnerId, tutorSlug: "nova" } });
+      assert.equal(res.statusCode, 404);
+    }
+    const depth = async (tutorSlug = "nova") => {
+      const res = await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug } });
+      assert.equal(res.statusCode, 200);
+      return (res.json() as { readyLessons: number }).readyLessons;
+    };
+    assert.equal(await depth(), 0, "an empty reserve reads 0");
+
+    const row = (over: Record<string, unknown>) => ({
+      tenantId, learnerId, tutorSlug: "nova", subject: "math", skillCode: "4.NF.C.7", objectiveId: "4.NF.C.7", gradeTarget: "4",
+      rubricVersion: "r1", profileRevision: "p1", planDay: "2026-12-10", generationId: `g-${Math.random().toString(16).slice(2)}`,
+      contentHash: `h-${Math.random().toString(16).slice(2)}`, promptVersion: "lesson-shell/x", modelPolicyVersion: "m1",
+      safetyPolicyVersion: "s1", groundingKey: `k-${Math.random().toString(16).slice(2)}`, script: {},
+      expiresAt: new Date(Date.now() + 86_400_000), ...over,
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await withTenantContext(db as any, tenantId, (tx: any) =>
+      tx.insert(lessonReserveItems).values([
+        row({}),
+        row({}),
+        row({ state: "claimed" }),
+        row({ state: "invalidated" }),
+        row({ tutorSlug: "sage" }),
+        row({ format: "lesson_studio_v1" }),
+      ]),
+    );
+    assert.equal(await depth(), 2, "claimed, invalidated, another tutor's and studio rows are not counted");
+    assert.equal(await depth("sage"), 1);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const after = (await withTenantContext(db as any, tenantId, (tx: any) =>
+      tx.select().from(lessonReserveItems).where(eq(lessonReserveItems.learnerId, learnerId)),
+    )) as unknown[];
+    assert.equal(after.length, 6, "the read writes nothing");
+
+    assert.equal((await app.inject({ method: "POST", url, headers: AUTH, payload: { tutorSlug: "nova" } })).statusCode, 400);
+    assert.equal((await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug: "No Va" } })).statusCode, 400);
+    const unknown = await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId: "11111111-1111-1111-1111-111111111111", tutorSlug: "nova" } });
+    assert.equal(unknown.statusCode, 422);
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
 test("registration: FIXTURE_AUTH_TOKEN unset → nothing registered, exactly one warn", { skip: SKIP }, async () => {
   // No auth hook here so a 404 proves "route absent", not "hook rejected".
   const { app, db, warns } = await makeApp(

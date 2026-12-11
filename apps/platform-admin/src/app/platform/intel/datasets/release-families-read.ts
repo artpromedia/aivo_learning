@@ -1,4 +1,5 @@
 import "server-only";
+import { programReadPath } from "@/lib/platform-api/intel-program-path";
 import { svcJsonMeta } from "@/lib/platform-api/server";
 import type { OverviewSourceResult } from "@/lib/platform-api/types";
 
@@ -126,7 +127,7 @@ function adapt(body: unknown): DatasetReleasesView {
 export async function getDatasetReleases(): Promise<OverviewSourceResult<DatasetReleasesView>> {
   const readAt = new Date().toISOString();
   const base = { source: "model-serving-svc · dataset releases (0256)", readAt };
-  const meta = await svcJsonMeta("model-serving", DATASET_RELEASES_PATH);
+  const meta = await svcJsonMeta("model-serving", programReadPath(DATASET_RELEASES_PATH));
   if (!meta.ok) {
     if (meta.reason === "forbidden") {
       return { ...base, state: "permission_limited", data: null, reasonCode: "forbidden", retryable: false };

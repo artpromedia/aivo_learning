@@ -1,4 +1,5 @@
 import * as React from "react";
+import { OfficialRecordPanel } from "./OfficialRecordPanel";
 import { BookOpen } from "lucide-react";
 import {
   canStart,
@@ -191,6 +192,14 @@ export function Coordinator({
             </div>
           </div>
         </section>
+        {ready && (
+          <OfficialRecordPanel
+            key={JSON.stringify([b.tenantId, b.cycleId, b.learnerId, b.coordinatorId])}
+            learnerId={b.learnerId}
+            name={b.learnerName}
+            homeHref={homeHref}
+          />
+        )}
         <div className="cols">
           <div className="stack">
             <Card>

@@ -25,6 +25,7 @@ export const MARKETING_PATH_PREFIXES = [
   "/functioning-levels",
   "/how-it-works",
   "/institutions",
+  "/legal",
   "/partners",
   "/platform",
   "/pricing",

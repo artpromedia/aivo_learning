@@ -2,39 +2,39 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 403,
+    "routes": 406,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
       "district_admin": 43,
       "internal": 5,
       "learner": 33,
-      "org_admin": 12,
+      "org_admin": 13,
       "parent": 84,
-      "public": 98,
+      "public": 100,
       "school_admin": 19,
       "staff": 37,
       "teacher": 33,
       "therapist": 13
     },
-    "controls": 777,
-    "serviceWired": 551,
-    "nextLocal": 226,
+    "controls": 794,
+    "serviceWired": 563,
+    "nextLocal": 231,
     "unwired": 0,
-    "auditedNextLocalHandlers": 31,
+    "auditedNextLocalHandlers": 33,
     "perApp": {
       "web": {
-        "routes": 403,
-        "apis": 308,
-        "controls": 777
+        "routes": 406,
+        "apis": 309,
+        "controls": 794
       },
       "platform-admin": {
         "routes": 84,
         "apis": 19,
-        "controls": 707
+        "controls": 708
       },
       "help-center": {
-        "routes": 15,
+        "routes": 17,
         "apis": 11,
         "controls": 70
       },
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 502,
-      "apis": 338,
+      "routes": 507,
+      "apis": 339,
       "screens": 119,
-      "controls": 1856
+      "controls": 1874
     }
   },
   "routes": [
@@ -56,7 +56,57 @@
       "route": "/",
       "file": "apps/web/src/app/(approved-marketing)/page.tsx",
       "persona": "public",
-      "controls": []
+      "controls": [
+        {
+          "name": "fetchSchoolStaffPage",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers?${params.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "getMyWorkspaces",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/memberships",
+          "auditWired": null
+        },
+        {
+          "name": "listBrainTasks",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks?status=${status}",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictLearners",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/learners${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictStaff",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "markBrainTaskRead",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks/${encodeURIComponent(taskId)}/read",
+          "auditWired": null
+        },
+        {
+          "name": "switchWorkspace",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/auth/switch-workspace",
+          "auditWired": true
+        }
+      ]
     },
     {
       "route": "/about",
@@ -1518,6 +1568,12 @@
       "controls": []
     },
     {
+      "route": "/admin/workspace/[section]",
+      "file": "apps/web/src/app/admin/workspace/[section]/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
       "route": "/adult-workspace",
       "file": "apps/web/src/app/adult-workspace/page.tsx",
       "persona": "any_authenticated",
@@ -1567,6 +1623,27 @@
           "store": "services/identity-svc",
           "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
           "auditWired": null
+        },
+        {
+          "name": "createIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/documents",
+          "auditWired": false
+        },
+        {
+          "name": "decideIngestionItem",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+          "auditWired": null
+        },
+        {
+          "name": "finalizeIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+          "auditWired": false
         },
         {
           "name": "resolveAffiliation",
@@ -2508,6 +2585,27 @@
           "auditWired": null
         },
         {
+          "name": "createIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/documents",
+          "auditWired": false
+        },
+        {
+          "name": "decideIngestionItem",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+          "auditWired": null
+        },
+        {
+          "name": "finalizeIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+          "auditWired": false
+        },
+        {
           "name": "resolveAffiliation",
           "wire": "service",
           "store": "services/identity-svc",
@@ -2592,7 +2690,57 @@
       "route": "/family-experiences",
       "file": "apps/web/src/app/(approved-marketing)/family-experiences/page.tsx",
       "persona": "public",
-      "controls": []
+      "controls": [
+        {
+          "name": "fetchSchoolStaffPage",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers?${params.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "getMyWorkspaces",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/memberships",
+          "auditWired": null
+        },
+        {
+          "name": "listBrainTasks",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks?status=${status}",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictLearners",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/learners${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictStaff",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "markBrainTaskRead",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks/${encodeURIComponent(taskId)}/read",
+          "auditWired": null
+        },
+        {
+          "name": "switchWorkspace",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/auth/switch-workspace",
+          "auditWired": true
+        }
+      ]
     },
     {
       "route": "/family/[learnerId]",
@@ -3901,13 +4049,6 @@
           "store": "web-bff",
           "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
           "auditWired": false
-        },
-        {
-          "name": "finalizeIepIngestionOfficialRecord",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-          "auditWired": null
         }
       ]
     },
@@ -4019,6 +4160,12 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/legal",
+      "file": "apps/web/src/app/(marketing)/legal/page.tsx",
+      "persona": "public",
+      "controls": []
     },
     {
       "route": "/legal/coppa",
@@ -4350,13 +4497,6 @@
           "store": "web-bff",
           "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
           "auditWired": false
-        },
-        {
-          "name": "finalizeIepIngestionOfficialRecord",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-          "auditWired": null
         }
       ]
     },
@@ -6867,13 +7007,6 @@
           "auditWired": false
         },
         {
-          "name": "finalizeIepIngestionOfficialRecord",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
-          "auditWired": null
-        },
-        {
           "name": "getIepIngestion",
           "wire": "next-local",
           "store": "web-bff",
@@ -8043,6 +8176,12 @@
     {
       "route": "/trust/security",
       "file": "apps/web/src/app/(marketing)/trust/security/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/trust/subprocessors",
+      "file": "apps/web/src/app/(marketing)/trust/subprocessors/page.tsx",
       "persona": "public",
       "controls": []
     },
@@ -10726,6 +10865,14 @@
             "method": "GET",
             "path": "/api/admin/staff/assignable-roles",
             "store": "services/identity-svc"
+          },
+          {
+            "name": "readAuditSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/audit-log",
+            "store": "services/admin-svc"
           }
         ]
       },
@@ -14950,6 +15097,12 @@
         "controls": []
       },
       {
+        "route": "/privacy",
+        "file": "apps/help-center/src/app/(site)/privacy/page.tsx",
+        "persona": "public",
+        "controls": []
+      },
+      {
         "route": "/requests/[requestId]",
         "file": "apps/help-center/src/app/(site)/requests/[requestId]/page.tsx",
         "persona": "authed_owner",
@@ -15011,6 +15164,12 @@
             "store": "help-center-db"
           }
         ]
+      },
+      {
+        "route": "/safety",
+        "file": "apps/help-center/src/app/(site)/safety/page.tsx",
+        "persona": "public",
+        "controls": []
       },
       {
         "route": "/search",

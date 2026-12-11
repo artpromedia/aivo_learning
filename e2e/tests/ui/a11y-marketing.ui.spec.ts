@@ -89,8 +89,10 @@ test.describe("keyboard-only navigation", () => {
 
   test("every primary-nav entry is reachable by Tab alone", async ({ page }) => {
     await page.goto("/");
-    const nav = page.locator('header nav[aria-label="Primary"]');
-    const entries = nav.locator(":scope > a[href], :scope > details > summary");
+    // The public shell's navigation: each group is a disclosure button
+    // (aria-expanded, aria-controls) and any direct entry is a link.
+    const nav = page.locator('header nav[aria-label="Main navigation"]');
+    const entries = nav.locator("#public-nav > a[href], #public-nav button[data-group]");
     const allEntries = await entries.all();
     const expectedIndices: number[] = [];
     for (const [index, entry] of allEntries.entries()) {
@@ -110,19 +112,22 @@ test.describe("keyboard-only navigation", () => {
     expect(reached.size).toBe(expectedCount);
 
     // A menu opened from the keyboard exposes its links to Tab.
-    const group = nav.locator(":scope > details").first();
-    await group.locator("summary").focus();
+    const group = nav.locator("button[data-group]").first();
+    await group.focus();
     await page.keyboard.press("Enter");
-    await expect(group).toHaveAttribute("open", "");
+    await expect(group).toHaveAttribute("aria-expanded", "true");
+    const panelId = await group.getAttribute("aria-controls");
+    expect(panelId).toBeTruthy();
     const panelReached = new Set<string>();
     for (let presses = 0; presses < 30; presses++) {
       await page.keyboard.press("Tab");
-      const href = await group.evaluate((el) => {
+      const href = await page.evaluate((id) => {
+        const panel = document.getElementById(id);
         const focused = document.activeElement;
-        return focused instanceof HTMLAnchorElement && el.contains(focused)
+        return focused instanceof HTMLAnchorElement && panel?.contains(focused)
           ? focused.getAttribute("href")
           : null;
-      });
+      }, panelId!);
       if (href) panelReached.add(href);
     }
     expect(panelReached.size).toBeGreaterThanOrEqual(3);

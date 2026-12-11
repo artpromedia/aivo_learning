@@ -29,6 +29,7 @@ export function CountrySelect({
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [highlight, setHighlight] = React.useState(0);
+  const listId = React.useId();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -70,6 +71,11 @@ export function CountrySelect({
     return () => document.removeEventListener("mousedown", onDocDown);
   }, [open]);
 
+  React.useEffect(() => {
+    if (!open || !filtered[highlight]) return;
+    document.getElementById(`${listId}-${highlight}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [open, filtered, highlight, listId]);
+
   const choose = (code: string) => {
     onChange(code);
     setOpen(false);
@@ -85,7 +91,7 @@ export function CountrySelect({
     }
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHighlight((h) => Math.min(h + 1, filtered.length - 1));
+      setHighlight((h) => Math.min(h + 1, Math.max(0, filtered.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setHighlight((h) => Math.max(h - 1, 0));
@@ -103,7 +109,13 @@ export function CountrySelect({
   };
 
   return (
-    <div ref={rootRef} className="relative">
+    <div
+      ref={rootRef}
+      className="relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -116,7 +128,7 @@ export function CountrySelect({
         )}
       >
         <span aria-hidden>{selected.code}</span>
-        <span className="text-muted">+{selected.dial}</span>
+        <bdi dir="ltr" className="text-muted">+{selected.dial}</bdi>
         <ChevronDown className="size-4 text-muted" aria-hidden />
         <span className="sr-only">{regions?.of(selected.code) ?? selected.name}</span>
       </button>
@@ -124,13 +136,18 @@ export function CountrySelect({
       {open && (
         <div
           onKeyDown={onKeyDown}
-          className="absolute left-0 top-[calc(100%+6px)] z-30 w-72 rounded-input border border-default bg-card p-2 shadow-modal"
+          className="absolute start-0 top-[calc(100%+6px)] z-30 w-72 max-w-[calc(100vw-5rem)] rounded-input border border-default bg-card p-2 shadow-modal"
         >
-          <div className="mb-2 flex items-center gap-2 rounded-input border-[1.5px] border-default px-3 py-2">
+          <div className="mb-2 flex min-h-[48px] items-center gap-2 rounded-input border-[1.5px] border-default px-3 py-2 focus-within:ring-2 focus-within:ring-primary">
             <Search className="size-4 shrink-0 text-muted" aria-hidden />
             <input
               ref={searchRef}
               type="text"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={filtered[highlight] ? `${listId}-${highlight}` : undefined}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -140,21 +157,22 @@ export function CountrySelect({
               className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             />
           </div>
-          <ul role="listbox" aria-label={listLabel} className="max-h-64 overflow-y-auto">
+          <ul id={listId} role="listbox" aria-label={listLabel} className="max-h-64 overflow-y-auto">
             {filtered.map((c, i) => (
-              <li key={c.code} role="option" aria-selected={c.code === value}>
+              <li key={c.code} id={`${listId}-${i}`} role="option" aria-selected={c.code === value}>
                 <button
                   type="button"
+                  tabIndex={-1}
                   onClick={() => choose(c.code)}
                   onMouseEnter={() => setHighlight(i)}
                   className={cn(
-                    "flex min-h-[44px] w-full items-center justify-between rounded-input px-3 text-left text-sm",
+                    "flex min-h-[44px] w-full items-center justify-between rounded-input px-3 text-start text-sm",
                     i === highlight ? "bg-primary/10 text-primary" : "text-ink hover:bg-surface",
                     c.code === value && "font-extrabold",
                   )}
                 >
-                  <span className="truncate">{regions?.of(c.code) ?? c.name}</span>
-                  <span className="ml-3 shrink-0 text-muted">+{c.dial}</span>
+                  <span className="min-w-0 break-words">{regions?.of(c.code) ?? c.name}</span>
+                  <bdi dir="ltr" className="ms-3 shrink-0 text-muted">+{c.dial}</bdi>
                 </button>
               </li>
             ))}

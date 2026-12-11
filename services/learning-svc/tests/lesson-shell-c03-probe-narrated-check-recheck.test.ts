@@ -1,27 +1,12 @@
 /**
- * C03 verifier probe (round 2) — through the REAL routes: when the served
- * explainer narrates the lesson's CHECK, the reteach branch's `~recheck` of
- * that same item must not be recorded as fresh independent mastery.
- *
- * `echo.the-s-sound.v1` (the first on-grade Echo template, served to a fresh
- * learner) has no keyed guided step, so the composer narrates the first keyed
- * mcq — the check `e6` ("The answer: Sock."). The check's own pass is tagged
- * guided (fix-2). But two misses on it resolve `support`, the reteach branch
- * inserts `e6~reteach-guided` + `e6~recheck` (a verbatim copy of e6 under a
- * fresh id), and the recheck's hint-free pass lands as `practice: undefined`,
- * full masteryDelta, solo in the summary, `supported: false` to the mastery
- * model, and "retaught, then passed independently" in the reteach ledger —
- * for the item whose answer the learner was told before the lesson.
- *
- * Remedy-agnostic: the recheck's pass must be classified guided (or the
- * narrated item must not be graded / re-asked as an independent check).
- *
- * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
+ * Echo's explainer reads the key of the first check aloud. Current gentle
+ * sessions advance on a valid miss. Older sessions may already contain a
+ * reteach branch. Neither path may turn that key into independent evidence.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
-import { correctAnswerFor, type Lesson, type Step } from "@aivo/lesson-shell";
+import { applyAnswer, correctAnswerFor, planContinuation, type Lesson, type LessonShellState, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 // Answers here are sent by authored choice position; choice-shuffle/v1 has its own suite (ls4-choice-shuffle).
@@ -92,7 +77,7 @@ async function inject(fam: Family, method: "GET" | "POST", url: string, payload?
   return { status: res.statusCode, body: res.json() };
 }
 
-async function storedShell(sessionId: string): Promise<{ lesson: Lesson; state: { stepIndex: number; outcomes: Array<Record<string, any>>; reteach?: { entries: Array<Record<string, any>> } } }> {
+async function storedShell(sessionId: string): Promise<{ lesson: Lesson; state: LessonShellState }> {
   const { lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
@@ -116,7 +101,7 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
-test("C03 probe: Echo's served explainer narrates the CHECK; after a failed check the ~recheck's hint-free pass must not be independent mastery", { skip: SKIP }, async () => {
+async function startNarratedCheck() {
   const fam = await seedFamily();
   const prep = await inject(fam, "POST", "/api/learning/lesson-shell/prepare", { learnerId: fam.learnerId, tutorSlug: "echo" });
   assert.equal(prep.body.status, "ready", JSON.stringify(prep.body));
@@ -149,24 +134,77 @@ test("C03 probe: Echo's served explainer narrates the CHECK; after a failed chec
     assert.equal(r.status, 200, `${step.id}: ${JSON.stringify(r.body)}`);
     assert.equal(r.body.advance, true);
   }
-  // The narrated check: two misses → solve-together → reteach branch.
-  const miss1 = await answer(fam, sessionId, check, { choiceIndex: wrongIndex }, "c03rc-miss1");
-  assert.equal(miss1.status, 200, JSON.stringify(miss1.body));
-  assert.equal(miss1.body.result, "incorrect");
-  const miss2 = await answer(fam, sessionId, check, { choiceIndex: wrongIndex }, "c03rc-miss2", miss1.body.revealHint ? 1 : 0);
-  assert.equal(miss2.status, 200, JSON.stringify(miss2.body));
-  assert.equal(miss2.body.result, "support");
-  assert.ok(Array.isArray(miss2.body.replacementSteps) && miss2.body.replacementSteps.length > 0, "reteach branch taken");
-  const recheckId = `${check.id}~recheck`;
-  assert.ok(miss2.body.replacementSteps.some((s: Step) => s.id === recheckId), "the branch re-asks the narrated check");
+  const { state } = await storedShell(sessionId);
+  assert.equal(lesson.steps[state.stepIndex]!.id, check.id);
+  return { fam, sessionId, lesson, state, check, wrongIndex };
+}
 
+test("C03: a miss on Echo's narrated check advances unscored without a recheck", { skip: SKIP }, async () => {
+  const { fam, sessionId, lesson, state, check, wrongIndex } = await startNarratedCheck();
+  const miss = await answer(fam, sessionId, check, { choiceIndex: wrongIndex }, "c03rc-miss");
+  assert.equal(miss.status, 200, JSON.stringify(miss.body));
+  assert.equal(miss.body.result, "accepted");
+  assert.equal(miss.body.advance, true);
+  assert.equal(miss.body.validity, "unscored");
+  assert.equal(miss.body.reasonCode, "tried");
+  assert.equal(miss.body.countsTowardMastery, false);
+  assert.equal(miss.body.revealHint, null);
+  assert.equal(miss.body.revealAnotherWay, null);
+  const saved = await storedShell(sessionId);
+  assert.equal(saved.state.stepIndex, state.stepIndex + 1);
+  assert.deepEqual(saved.lesson.steps.map((s) => s.id), lesson.steps.map((s) => s.id));
+  assert.deepEqual(saved.state.reteach, state.reteach);
+  assert.equal(saved.state.masteryEst, state.masteryEst);
+  assert.equal(saved.state.stars, state.stars);
+  const attempts = saved.state.outcomes.filter((o) => o.stepId === check.id);
+  assert.deepEqual(attempts.map((o) => [o.result, o.masteryDelta, o.starsDelta]), [["accepted", 0, 0]]);
+});
+
+test("C03: a hint-free pass on Echo's narrated check is guided practice", { skip: SKIP }, async () => {
+  const { fam, sessionId, check } = await startNarratedCheck();
+  const pass = await answer(fam, sessionId, check, correctAnswerFor(check), "c03rc-pass");
+  assert.equal(pass.status, 200, JSON.stringify(pass.body));
+  assert.equal(pass.body.result, "correct");
+  const { state } = await storedShell(sessionId);
+  const outcome = state.outcomes.find((o) => o.stepId === check.id);
+  assert.equal(outcome?.hintsUsed, 0);
+  assert.equal(outcome?.practice, "guided");
+});
+
+test("C03: a resumed Echo recheck of the narrated item remains guided even without hints", { skip: SKIP }, async () => {
+  const { fam, sessionId, lesson, state: initial, check, wrongIndex } = await startNarratedCheck();
+  // Reconstruct the saved state of a pre-gentle session. The current scorer
+  // no longer produces the two misses that used to trigger this branch.
+  const now = new Date();
+  const input = { lesson, step: check, now, response: { choiceIndex: wrongIndex }, skillCode: lesson.skillCode };
+  const first = applyAnswer({
+    ...input, state: initial, clientEventId: "legacy-miss", hintsUsedThisStep: 0,
+    outcome: { result: "incorrect", masteryDelta: 0, starsDelta: 0, advance: false },
+  });
+  const second = applyAnswer({
+    ...input, state: first.state, clientEventId: "legacy-support", hintsUsedThisStep: 1,
+    outcome: { result: "support", masteryDelta: Math.round((check.masteryDelta ?? 14) / 4), starsDelta: 0, advance: true },
+  });
+  const plan = planContinuation({ lesson, step: check, now, state: second.state, result: "support" });
+  assert.ok(plan && plan.kind === "reteach");
+  const steps = [...lesson.steps.slice(0, plan.state.stepIndex), ...plan.steps];
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  const data = row.sessionData;
+  await db.update(lessonSessions).set({
+    sessionData: { ...data, lessonShell: { ...data.lessonShell, lesson: { ...lesson, steps }, state: plan.state } },
+  }).where(eq(lessonSessions.id, sessionId));
+
+  const recheckId = `${check.id}~recheck`;
   // The reteach sequence: re-model, guided rep, then the recheck — hint-free, correct.
   const { lesson: branched } = await storedShell(sessionId);
-  const recheck = branched.steps.find((s) => s.id === recheckId)!;
+  const recheck = branched.steps.find((s) => s.id === recheckId);
+  assert.ok(recheck, "the branch re-asks the narrated check");
   // choice-shuffle/v1 may serve the recheck's options in another order: the item is the same set.
   const optionSet = (choices: unknown) => ((choices as unknown[]) ?? []).map((c) => JSON.stringify(c)).sort();
   assert.deepEqual(optionSet(recheck.choices), optionSet(check.choices), "the recheck is the same keyed item");
-  for (const step of branched.steps.slice(branched.steps.indexOf(check) + 1)) {
+  for (const step of branched.steps.slice(plan.state.stepIndex)) {
     const r = await answer(fam, sessionId, step, correctAnswerFor(step), `c03rc-${step.id}`);
     assert.equal(r.status, 200, `${step.id}: ${JSON.stringify(r.body)}`);
     assert.equal(r.body.advance, true, `${step.id} advances`);

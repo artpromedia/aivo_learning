@@ -1,6 +1,7 @@
+import Institutions from "@/components/gate3/Institutions";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { getTranslations, getLocale } from "next-intl/server";
+import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
 import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { INTAKE_FORM_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { IntakeForm } from "@/components/marketing/intake/IntakeForm";
@@ -55,7 +56,9 @@ async function EnquiryBand() {
   );
 }
 
-export default function PartnerEnquiryPage() {
+export default async function PartnerEnquiryPage() {
+  const locale = await getLocale();
+  if (locale === "en") return <><GtmStructuredData ns="enquiry" path="/partners/enquiry" /><Institutions path="/partners/enquiry" locale={locale} /></>;
   return (
     <InnerPage ns="enquiry" path="/partners/enquiry" audience="partner" surface="dark">
       <EnquiryBand />

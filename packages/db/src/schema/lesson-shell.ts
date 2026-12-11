@@ -14,6 +14,7 @@
  *    rendered by parent / teacher / caregiver / therapist / district
  *    dashboards, exactly one per completed session.
  */
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -39,7 +40,9 @@ export const lessonShellEvents = pgTable(
     stepId: text("step_id"),
     payload: jsonb("payload").notNull().default({}),
     clientEventId: text("client_event_id"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    // The existing timestamp column is decoded as UTC. Stamp new events using
+    // the database clock in UTC even when the connection uses a local zone.
+    createdAt: timestamp("created_at").notNull().defaultNow().$defaultFn(() => sql`CURRENT_TIMESTAMP AT TIME ZONE 'UTC'`),
   },
   (t) => ({
     sessionIdx: index("lesson_shell_events_session_idx").on(t.lessonSessionId, t.createdAt),

@@ -5,7 +5,7 @@
  * back, not by trusting the response.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   iepIngestionItems,
   iepIngestions,
@@ -254,8 +254,29 @@ describe("canonical draft authoring", () => {
     const adopt = () => post(s, identity, "/api/iep/imports", { documentRef: ingestion!.id, versionId });
     expect((await confirm(caseManager.token)).statusCode).toBe(403);
     expect((await confirm()).statusCode).toBe(409);
-    await s.db.update(iepIngestionItems).set({ decision: "amended", editedText: "Family-reviewed reading goal", decidedBy: guardian.id }).where(eq(iepIngestionItems.id, item!.id));
-    const saved = await confirm();
+    await s.db.update(iepIngestionItems).set({ decision: "accepted", decidedBy: guardian.id })
+      .where(eq(iepIngestionItems.id, item!.id));
+    // A decision already holds the ingestion lock when import begins. The
+    // draft must contain the correction, never the earlier accepted wording.
+    let queued!: Promise<Awaited<ReturnType<typeof confirm>>>;
+    await s.db.transaction(async (tx) => {
+      await tx.select({ id: iepIngestions.id }).from(iepIngestions)
+        .where(eq(iepIngestions.id, ingestion!.id)).for("update");
+      await tx.update(iepIngestionItems).set({ decision: "amended", editedText: "Family-reviewed reading goal", decidedBy: guardian.id })
+        .where(eq(iepIngestionItems.id, item!.id));
+      queued = Promise.resolve(confirm());
+      const deadline = Date.now() + 10_000;
+      do {
+        const waiting = await tx.execute(sql`
+          SELECT 1 FROM pg_catalog.pg_locks
+           WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+           LIMIT 1`);
+        if (waiting.length) return;
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      } while (Date.now() < deadline);
+      throw new Error("The private import did not wait for the review lock");
+    });
+    const saved = await queued;
     expect(saved.statusCode, saved.body).toBe(201);
     const draft = saved.json().draft;
     expect(draft).toMatchObject({ body: "Family-reviewed reading goal", visibility: "private_family", sharedRequestId: null });

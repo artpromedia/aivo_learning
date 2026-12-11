@@ -41,8 +41,11 @@ import {
  *     (constructed-response/v1) and submits its response in `work`. Absent
  *     or false: a scored lesson version whose checks are evidence forms is
  *     never selected for this client; it is served the earlier version.
+ *   - `generated_actions`: accessible item ordering, grouped placements
+ *     and symbol responses to generated prompts, including switch scanning.
+ *     This declaration does not verify delivery of any accommodation.
  */
-export const CLIENT_RENDERER_CAPABILITIES = ["evidence_form"] as const;
+export const CLIENT_RENDERER_CAPABILITIES = ["evidence_form", "generated_actions"] as const;
 export type ClientRendererCapability = (typeof CLIENT_RENDERER_CAPABILITIES)[number];
 
 /** Capabilities a client may declare on prepare/reconcile (absent = undeclared). */

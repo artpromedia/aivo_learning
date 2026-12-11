@@ -26,6 +26,8 @@ export function booleanFromEnv(name: string, defaultValue: boolean): boolean {
 }
 
 export const ENTERPRISE_FLAG_ENV_VARS = {
+  learnerExperienceV2: "AIVO_FEATURE_LEARNER_EXPERIENCE_V2",
+  adultExperienceV2: "AIVO_FEATURE_ADULT_EXPERIENCE_V2",
   learnerStageV1: "AIVO_FEATURE_LEARNER_STAGE_V1",
   problemSessionLedger: "AIVO_FEATURE_PROBLEM_SESSION_LEDGER",
   tutorSurfaceProtocol: "AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL",
@@ -68,6 +70,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   curriculumTargetV2: "AIVO_FEATURE_CURRICULUM_TARGET_V2",
   whyLessonPanel: "AIVO_FEATURE_WHY_LESSON_PANEL",
   holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
+  orgAdminV2: "AIVO_FEATURE_ORG_ADMIN_V2",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
   teacherTeachingPreview: "AIVO_FEATURE_TEACHER_TEACHING_PREVIEW",
@@ -239,6 +242,8 @@ export function resolveEnterpriseFlags(
     : {},
 ): EnterpriseFeatureFlags {
   return applyKillSwitches(source, {
+    learnerExperienceV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerExperienceV2, false),
+    adultExperienceV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.adultExperienceV2, false),
     learnerStageV1: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerStageV1, false),
     problemSessionLedger: readBooleanFromSource(
       source,
@@ -399,6 +404,7 @@ export function resolveEnterpriseFlags(
     ),
     whyLessonPanel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel, false),
     holidayPlans: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.holidayPlans, false),
+    orgAdminV2: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.orgAdminV2, false),
     districtReadinessCenter: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
@@ -631,7 +637,27 @@ export interface FlagMeta {
   defaultValue: boolean;
 }
 
+const adultExperience = "adultExperienceV2" as const;
+
 export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
+  learnerExperienceV2: {
+    key: "learnerExperienceV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.learnerExperienceV2,
+    label: "Learner experience v2",
+    description: "Use the age-respectful learner experience and grade-free Studio task projection.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  adultExperienceV2: {
+    key: adultExperience,
+    envVar: ENTERPRISE_FLAG_ENV_VARS[adultExperience],
+    label: "Adult experience v2",
+    description: "Use the shared adult experience with the existing server access rules.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
   learnerStageV1: {
     key: "learnerStageV1",
     envVar: ENTERPRISE_FLAG_ENV_VARS.learnerStageV1,
@@ -954,6 +980,15 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "Parent-approved break-learning plans: hub eligibility card, creation wizard, active daily plan, replan, and the learner's holiday launch card. OFF → the surfaces are absent (never dead buttons); server-side drafts persist untouched and active plans keep serving until their effective end per rollout notes.",
     surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  orgAdminV2: {
+    key: "orgAdminV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.orgAdminV2,
+    label: "District and school administration workspace",
+    description: "Use the new customer administration shell, Home and section pages for verified districts and schools. Leave disabled to retain the existing console.",
+    surface: "enterprise",
     riskBand: "medium",
     defaultValue: false,
   },

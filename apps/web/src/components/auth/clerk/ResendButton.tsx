@@ -4,8 +4,8 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Resend-code button with countdown (design contract §4 + §6). While counting
- * down it is disabled and shows the remaining time; readiness is announced to
+ * Keep the fixed eligibility window in words without ticking once per second
+ * in the UI. The existing readiness transition still announces availability to
  * screen readers via a polite live region (localized `readyAnnouncement`).
  */
 export function ResendButton({
@@ -21,7 +21,7 @@ export function ResendButton({
   seconds: number;
   onResend: () => void | Promise<void>;
   disabled?: boolean;
-  /** Localized countdown label for N remaining seconds, e.g. "Resend code in 0:29". */
+  /** Localized explanation of the full resend interval. */
   renderCountdown: (remaining: number) => React.ReactNode;
   /** Localized ready label, e.g. "Resend code". */
   readyLabel: React.ReactNode;
@@ -63,7 +63,7 @@ export function ResendButton({
             : "cursor-default text-muted-faint",
         )}
       >
-        {ready ? readyLabel : renderCountdown(remaining)}
+        {ready ? readyLabel : renderCountdown(seconds)}
       </button>
       <span aria-live="polite" className="sr-only">
         {announced ? readyAnnouncement : ""}

@@ -1390,10 +1390,10 @@
     },
     "verify": {
       "checkInboxTitle": "Check your inbox",
-      "checkInboxBody": "We sent a verification link to your email. Click it to finish setting up your account.",
-      "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
+      "checkInboxBody": "Check your inbox for a verification link. If you already have an account, sign in.",
+      "checkInboxBodyWith": "Check {email} for a verification link. If you already have an account, sign in.",
       "resend": "Resend the email",
-      "resent": "Email sent — check your inbox",
+      "resent": "Request received. Check your inbox.",
       "resendFailed": "We couldn’t send the email. Please try again in a moment.",
       "verifyingTitle": "Verifying…",
       "verifyingBody": "Hang on — we're confirming your email.",
@@ -5549,7 +5549,7 @@
         "browserLock": {
           "label": "In-app lesson lock in the browser",
           "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "strict": "Strict — leaving through the lesson needs a grown-up; can't stop the tab from closing, and alerts you if they leave"
         }
       },
       "history": {
@@ -5561,7 +5561,8 @@
           "released": "Released by an adult",
           "overridden": "Released by an adult",
           "expired": "Time completed",
-          "recovery": "Adult needed to finish unlocking"
+          "recovery": "Adult needed to finish unlocking",
+          "superseded": "Replaced by a newer lesson"
         }
       },
       "privacy": {
@@ -5656,7 +5657,16 @@
         },
         "unlock": "Unlock now",
         "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "none": "No browser lesson sessions.",
+        "presence": {
+          "inLesson": "In the lesson now",
+          "lastSeen": "Last seen {minutes, plural, one {# minute} other {# minutes}} ago",
+          "left": "Left the lesson {minutes, plural, one {# minute} other {# minutes}} ago"
+        },
+        "historyTitle": "Recent browser sessions",
+        "historyOutcome": {
+          "exited": "Ended"
+        }
       },
       "reason": {
         "rollout": "Focus isn't available for your school yet.",
@@ -9589,7 +9599,7 @@
         "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own Aivo app.",
         "saveExit": "Save and exit",
         "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "strictBody": "Leaving through this lesson needs a grown-up to unlock it. It can't stop the tab from closing or the browser from being left, and your grown-up is told if you leave. Your work saves as you go.",
         "askUnlock": "Ask a grown-up to unlock",
         "unlockRequested": "We let your grown-up know. Keep going while you wait.",
         "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
@@ -24961,7 +24971,7 @@
         "resend": "Resend",
         "signupError": "We couldn't create your account. Please try again.",
         "checkEmailTitle": "Check your email",
-        "signupSentSub": "We sent a verification link to {email}. Verify your email, then sign in here to set up your learner.",
+        "signupSentSub": "Check {email} for a verification link. If you already have an account, sign in.",
         "createAccountTitle": "Create your account",
         "createAccountSub": "One account for your whole family — you'll add your learner next.",
         "nameLabel": "Your name",
@@ -33428,6 +33438,15 @@
     "skillUpdated": "Updated"
   },
   "continuity": {
+    "sectionsLabel": "Learner sections",
+    "receiptOutcomes": {
+      "applied": "Applied",
+      "skipped_already_applied": "Already applied",
+      "compensated": "Reversed",
+      "not_compensable": "Cannot be reversed",
+      "failed": "Failed"
+    },
+    "externalUnavailable": "Service unavailable",
     "overview": {
       "title": "Learner continuity",
       "entryLink": "School and payment continuity",

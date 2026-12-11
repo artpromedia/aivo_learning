@@ -69,7 +69,7 @@ describe("TeacherHomeV2 pending task response", () => {
     expect(screen.queryByText(en.teacher.home.inbox.sourcesUnavailable)).toBeNull();
   });
 
-  it("keeps cached tasks visible and the retry busy until a failed continuation recovers", async () => {
+  it.each(["available", "no_producer"] as const)("keeps cached tasks visible until recovery with class coverage %s", async (classVerdict) => {
     const task = (id: string, subjectId: string, quiz: string): RoleTask => ({
       id,
       kind: "grading_due",
@@ -115,7 +115,7 @@ describe("TeacherHomeV2 pending task response", () => {
         },
         {
           kind: "class_starting_soon",
-          verdict: "no_producer",
+          verdict: classVerdict,
           complete: true,
           totalCount: 0,
           nextCursor: null,
@@ -191,7 +191,14 @@ describe("TeacherHomeV2 pending task response", () => {
       releaseHeldPage({ status: "success", data: recoveredFeed });
     });
 
-    expect(await screen.findByText("2 tasks")).toBeTruthy();
-    expect(screen.queryByText("2 shown · more may exist")).toBeNull();
+    expect(await screen.findByText("Learner One · Reading quiz needs grading")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.common.actions.retrying })).toBeNull();
+    expect(screen.queryByText(en.teacher.home.inbox.sourcesUnavailable)).toBeNull();
+    // The grading page recovered, but a missing schedule producer still
+    // prevents the inbox from claiming an exact total across all sources.
+    const exact = "2 tasks";
+    const partial = "2 shown · more may exist";
+    expect(screen.getByText(classVerdict === "available" ? exact : partial)).toBeTruthy();
+    expect(screen.queryByText(classVerdict === "available" ? partial : exact)).toBeNull();
   });
 });

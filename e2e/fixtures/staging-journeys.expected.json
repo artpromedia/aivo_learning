@@ -25,6 +25,7 @@
         "marketing-collector.spec.ts::receipt: a catalogued synthetic event is accepted by the running build",
         "marketing-collector.spec.ts::aggregation: /api/health counts the accepted event on the exact deployed commit",
         "marketing-collector.spec.ts::rejection: an invalid enum is refused with a constant reason and no echo of the value",
+        "parent-write-journeys.spec.ts::parent continuity opens the live school links and request history without writing",
         "parent-write-journeys.spec.ts::adaptive baseline start persists a session and serves a render-safe item",
         "parent-write-journeys.spec.ts::respond writes server-side and a FRESH start resumes the same run",
         "parent-write-journeys.spec.ts::cross-tenant learner access fails closed for an authenticated parent",

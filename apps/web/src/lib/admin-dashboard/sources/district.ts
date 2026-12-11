@@ -28,6 +28,7 @@ import {
 import { createCounter, createLogger } from "@aivo/observability";
 import type { DistrictOverview, OverviewSourceEnvelope, DistrictIepSummary } from "@/lib/api";
 import type { SessionData } from "@/lib/auth/session";
+import { canonicalDistrictSummary } from "./overview-validation";
 import { readService, failedSource, type ServiceReadFailed } from "./server";
 
 const contractLog = createLogger("admin-dashboard-district-contract");
@@ -178,7 +179,10 @@ export async function readDistrictSources(
           customerSafeCategory: DISTRICT_SOURCE_CATEGORY[key],
         }) as never;
       }
-    } else if (!(overviewValidation ??= validateDistrictOverview(overviewRead.body)).ok) {
+    } else if (
+      !(overviewValidation = validateDistrictOverview(overviewRead.body)).ok ||
+      overviewValidation.overview.districtId !== tenantId
+    ) {
       // Response-contract validation BEFORE projection (P0-E): a shape break
       // is a `contract_mismatch` — its own class, never a generic network
       // outage, never retryable. Mismatch details (dot-paths + codes only,
@@ -190,7 +194,7 @@ export async function readDistrictSources(
         request_id: overviewRead.requestId,
         trace_id: overviewRead.traceId,
         contract_version: overviewRead.contractVersion ?? null,
-        mismatches: overviewValidation.ok ? [] : overviewValidation.mismatches,
+        mismatches: overviewValidation.ok ? ["districtId: mismatch"] : overviewValidation.mismatches,
       });
       const mismatch: ServiceReadFailed = {
         kind: "failed",
@@ -379,7 +383,21 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
           customerSafeCategory: "iep_compliance",
         });
       }
-      const { summary, suppressed } = mapCanonicalDistrictIepSummary(read.body);
+      const parsed = canonicalDistrictSummary.safeParse(read.body);
+      if (!parsed.success || parsed.data.districtId !== actor.tenantId) {
+        return {
+          state: "unavailable",
+          data: null,
+          source: "iep-svc · district summary",
+          readAt,
+          reasonCode: "contract_mismatch",
+          retryable: false,
+          scope,
+          customerSafeCategory: "iep_compliance",
+          supportReference: supportReferenceFromRequestId(read.requestId),
+        };
+      }
+      const { summary, suppressed } = mapCanonicalDistrictIepSummary(parsed.data);
       if (suppressed.length > 0) {
         // Cohort-suppressed aggregates: an honest partial, never numbers.
         return {

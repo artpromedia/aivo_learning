@@ -79,8 +79,8 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
   // makes): it carries the requester's note, and its absence is the server
   // truth that the request is no longer this viewer's to answer.
   const received = useData<TaskRequestRecord[]>(
-    () => (focusRequestId ? api.listTaskRequests("received") : present<TaskRequestRecord[]>([])),
-    [focusRequestId],
+    () => api.listTaskRequests("received"),
+    [focusRequestId, learnerScope, allLearners],
     [],
   );
 
@@ -120,12 +120,21 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
     focusRequestId && received.status === "success"
       ? ((received.data ?? []).find((r) => String(r.id) === focusRequestId) ?? null)
       : null;
-  const focusMissing =
-    focusRequestId !== null && received.status === "success" && focusedRequest === null;
-  const sharedToday = tasksOfKind(data, "shared_assignment_today");
-  const upcoming = tasksOfKind(data, "upcoming_session");
+  const focusMissing = focusRequestId !== null && received.status === "success" &&
+    (!focusedRequest || focusedRequest.kind !== "observation_requested" ||
+      focusedRequest.status === "WITHDRAWN" || focusedRequest.status === "COMPLETED" ||
+      (learnerScope && focusedRequest.learnerId !== learnerScope));
+  const availableAsks = (observationAsks ?? []).flatMap(task => {
+    const row = received.status === "success" && received.data?.find(r =>
+      r.id === task.subjectId && r.learnerId === task.learnerId && r.kind === "observation_requested" &&
+      (r.status === "REQUESTED" || r.status === "EXPIRED"));
+    return row && !focusMissing ? [{ task, row }] : [];
+  });
+  const hideOtherTasks = Boolean(focusRequestId && (received.status !== "success" || focusMissing));
+  const sharedToday = hideOtherTasks ? [] : tasksOfKind(data, "shared_assignment_today");
+  const upcoming = hideOtherTasks ? [] : tasksOfKind(data, "upcoming_session");
   const anyTasks =
-    (observationAsks?.length ?? 0) + (sharedToday?.length ?? 0) + (upcoming?.length ?? 0) > 0;
+    availableAsks.length + (sharedToday?.length ?? 0) + (upcoming?.length ?? 0) > 0;
 
   return (
     <View style={{ maxWidth: tablet ? 640 : undefined, width: "100%" }}>
@@ -159,7 +168,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {!anyTasks && !hasUnreadableKinds(data) && !focusMissing ? (
+      {!anyTasks && !hasUnreadableKinds(data) && !focusMissing && received.status === "success" ? (
         <View style={[s.card]}>
           <Text style={s.cardHead}>{t("emptyTitle")}</Text>
           <Text style={s.cardBody}>{t("emptyBody")}</Text>
@@ -167,11 +176,16 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <View style={{ gap: 12 }}>
-        {(observationAsks ?? []).map((task) => (
+        {received.status === "loading" && (focusRequestId || observationAsks?.length) ? <MobileState kind="loading" /> : null}
+        {received.status === "error" && (focusRequestId || observationAsks?.length) ? (
+          <MobileState kind="unavailable" onRetry={received.reload} />
+        ) : null}
+        {availableAsks.map(({ task, row }) => (
           <ObservationRequestCard
             key={task.id}
             task={task}
-            note={task.subjectId === focusRequestId ? (focusedRequest?.note ?? null) : null}
+            request={row}
+            onReload={received.reload}
             onDone={feed.reload}
           />
         ))}
@@ -230,7 +244,11 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
  * successful save completes the request. A failed completion after a saved
  * observation says so honestly instead of pretending the card is done.
  */
-function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?: string | null; onDone: () => void }) {
+function ObservationRequestCard({ task, request, onReload, onDone }: {
+  task: RoleTask; request: TaskRequestRecord; onReload: () => void; onDone: () => void;
+}) {
+  const note = request.note;
+  const reserved = request.completionEvidenceKind === "observation" ? request.completionEvidenceId : null;
   const t = useTranslations("mobile.pages.caregiverTasks");
   const [notes, setNotes] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -241,6 +259,7 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
   // retry never creates a second observation).
   const savedObservationId = React.useRef<string | null>(null);
   const inFlight = React.useRef(false);
+  const retrying = Boolean(reserved || phase === "saved_not_completed");
 
   const completeWithEvidence = async (observationId: string) => {
     const completed = await api.completeTaskRequest(task.subjectId!, {
@@ -254,6 +273,7 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
     } else {
       // The observation IS saved; only clearing the card failed.
       setPhase("saved_not_completed");
+      onReload();
     }
   };
 
@@ -264,20 +284,25 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
     setPhase("idle");
     try {
       // Retry path: the response is already saved — retry ONLY the completion.
-      if (savedObservationId.current) {
-        await completeWithEvidence(savedObservationId.current);
+      const evidence = savedObservationId.current ?? reserved;
+      if (evidence) {
+        await completeWithEvidence(evidence);
         return;
       }
       if (notes.trim().length === 0) return;
-      const saved = await api.createObservation({ learnerId: task.learnerId, notes: notes.trim() });
+      const saved = await api.createObservation({
+        learnerId: task.learnerId, notes: notes.trim(), taskRequestId: task.subjectId,
+      });
       if (saved.status !== "success" || !saved.data?.id) {
         setPhase("failed");
+        onReload();
         return;
       }
       savedObservationId.current = String(saved.data.id);
       await completeWithEvidence(savedObservationId.current);
     } catch {
-      setPhase("failed");
+      setPhase(savedObservationId.current || reserved ? "saved_not_completed" : "failed");
+      onReload();
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -305,6 +330,7 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
         label={t("observationLead")}
         value={notes}
         onChangeText={setNotes}
+        editable={!busy && !retrying}
         multiline
         numberOfLines={4}
         placeholder={t("observationPlaceholder")}
@@ -312,21 +338,21 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
         style={s.input}
         accessibilityLabel={t("observationLead")}
       />
-      {phase === "failed" ? <Text style={s.errorText}>{t("saveFailed")}</Text> : null}
-      {phase === "saved_not_completed" ? (
+      {phase === "failed" && !retrying ? <Text style={s.errorText}>{t("saveFailed")}</Text> : null}
+      {retrying ? (
         <Text style={s.errorText}>{t("savedNotCompleted")}</Text>
       ) : null}
       <Pressable
         onPress={() => void respond()}
-        disabled={busy || (phase !== "saved_not_completed" && notes.trim().length === 0)}
+        disabled={busy || (!retrying && notes.trim().length === 0)}
         accessibilityRole="button"
-        accessibilityState={{ disabled: busy || (phase !== "saved_not_completed" && notes.trim().length === 0) }}
-        style={[s.primaryBtn, (busy || (phase !== "saved_not_completed" && notes.trim().length === 0)) && s.primaryBtnDisabled]}
+        accessibilityState={{ disabled: busy || (!retrying && notes.trim().length === 0) }}
+        style={[s.primaryBtn, (busy || (!retrying && notes.trim().length === 0)) && s.primaryBtnDisabled]}
       >
         <Text style={s.primaryBtnText}>
           {busy
             ? t("sending")
-            : phase === "saved_not_completed"
+            : retrying
               ? t("retryCompletion")
               : t("sendObservation")}
         </Text>

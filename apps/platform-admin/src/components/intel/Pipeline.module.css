@@ -1,0 +1,180 @@
+.root, .evidence, .gap {
+  min-inline-size: 0;
+  color: var(--cp-ink);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.title {
+  font-size: clamp(2.15rem, 5vw, 3.4rem);
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  margin-block-end: .7rem;
+}
+.tabs, .stages, .hero a, .step span, .tabs a, .meta {
+  display: flex;
+  align-items: center;
+}
+.tabs {
+  gap: .5rem;
+  border-block-end: 1px solid var(--cp-rule);
+  margin-block-end: 1.3rem;
+  flex-wrap: wrap;
+}
+.tabs a, .hero a, .step button, .summary summary {
+  min-block-size: 44px;
+  padding: .6rem .8rem;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+  gap: .55rem;
+  text-align: start;
+}
+.tabs a { color: var(--cp-quiet); border-block-end: 3px solid transparent; }
+.tabs a[aria-current] { color: var(--cp-ink); border-color: currentColor; }
+.tabs a:hover, .step button:hover, .hero a:hover { text-decoration: underline; }
+.root :is(a,button,summary):focus-visible, .tabs a:focus-visible, .step button:target {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(10,minmax(0,1fr));
+  align-items: stretch;
+  border: 1px solid var(--cp-rule);
+  border-radius: .65rem;
+  background: var(--cp-canvas);
+}
+.step {
+  text-align: center;
+  position: relative;
+  padding: .5rem .35rem;
+  border-block-end: 3px solid transparent;
+  font-size: .88rem;
+}
+.step button {
+  display: flex;
+  flex-direction: column;
+  padding: .15rem;
+  align-items: center;
+  text-align: center;
+  inline-size: 100%;
+  scroll-margin-block-start: 9rem;
+}
+.step span {
+  position: relative;
+  z-index: 1;
+  inline-size: 44px;
+  block-size: 44px;
+  justify-content: center;
+  border: 1px solid currentColor;
+  background: var(--cp-canvas);
+  border-radius: 50%;
+}
+.step:not(:last-child)::before {
+  content: "";
+  border-block-start: 1px solid var(--cp-rule);
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  inset-block-start: 2.05rem;
+}
+.step[data-current="true"] { border-block-end-color: currentColor; }
+.step[data-current="true"] span { background: var(--cp-ink); color: var(--cp-canvas); }
+.step strong { font-size: 1.5rem; display: block; }
+.step small, .summary, .meta { color: var(--cp-quiet); font-size: .8rem; }
+.summary { margin-block-end: 1rem; }
+.summary summary { padding-inline: 0; font-weight: 500; }
+.summary summary span { text-decoration: underline; color: var(--cp-ink); margin-inline-start: .6rem; }
+.hero {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 2rem;
+  align-items: center;
+  background: var(--cp-ink);
+  color: var(--cp-canvas);
+  padding: clamp(1.2rem, 3vw, 2.25rem);
+  border-radius: .65rem;
+  min-block-size: 18rem;
+}
+.hero > :only-child { grid-column: 1 / -1; }
+.hero h2 {
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-block: .75rem 1rem;
+}
+.hero p { max-inline-size: 65ch; line-height: 1.6; font-size: .925rem; }
+.hero .caption { font: .8rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; }
+.hero a {
+  width: fit-content;
+  max-inline-size: 100%;
+  margin-block-start: 1.3rem;
+  background: var(--cp-canvas);
+  color: var(--cp-ink);
+  border-radius: .35rem;
+}
+.hero a:focus-visible { outline-color: var(--cp-canvas); }
+.diagram {
+  display: grid;
+  grid-template-columns: 30% 23% 47%;
+  align-items: center;
+  background-image: radial-gradient(#8886 1px, transparent 1px);
+  background-size: 17px 17px;
+}
+.disc {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: .8rem;
+  font-size: .8rem;
+  text-align: center;
+  border: 1px solid currentColor;
+  background: var(--cp-ink);
+  outline: 1px dashed currentColor;
+  outline-offset: 6px;
+  gap: .4rem;
+}
+.disc bdi { max-inline-size: 14ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; inline-size: 100%; }
+.paths { width: 100%; height: 100%; stroke: currentColor; fill: none; }
+.root:dir(rtl) .paths, .hero a:dir(rtl) svg { transform: scaleX(-1); }
+.diagram dl { display: grid; grid-template-rows: repeat(3,1fr); min-height: 16rem; }
+.diagram dl div {
+  align-self: center;
+  border: 1px solid var(--cp-quiet);
+  border-radius: .45rem;
+  padding: .65rem;
+  background: var(--cp-ink);
+}
+.diagram dt { font-size: .76rem; text-transform: uppercase; }
+.diagram dd { font-weight: 650; }
+.gap, .evidence { margin-block: 1.25rem; }
+.gap { border-inline-start: 3px solid currentColor; padding: 1rem; }
+.gap code { font-size: .82rem; }
+.evidence h2 { font-size: 1.35rem; font-weight: 700; }
+.meta { gap: .35rem; margin-block: .4rem .8rem; flex-wrap: wrap; }
+.grid { width: 100%; table-layout: fixed; border-collapse: collapse; color: var(--cp-ink); }
+.grid :is(td,th) { padding: .7rem; height: 44px; border-block-end: 1px solid var(--cp-rule); text-align: start; font-size: .9rem; }
+@container (max-width: 65rem) {
+  .stages { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .step:nth-child(5n)::before { display: none; }
+}
+@container (max-width: 48rem) {
+  .hero { grid-template-columns: 1fr; gap: 1rem; }
+  .diagram { display: block; background: none; }
+  .diagram dl { min-height: 0; gap: .6rem; }
+  .paths, .disc, .step::before { display: none; }
+  .stages { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .step { padding: .3rem; }
+  .step strong { display: inline; font-size: .95rem; margin-inline-end: .35rem; }
+  .grid, .grid tbody, .grid tr, .grid th, .grid td { display: block; height: auto; }
+  .grid thead { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
+  .grid tr { min-height: 44px; padding-block: .5rem; }
+  .grid td[data-label] { display: grid; grid-template-columns: 40% minmax(0,1fr); gap: .5rem; min-height: 44px; }
+  .grid td::before { content: attr(data-label); color: var(--cp-quiet); }
+}
+@media (forced-colors: active) {
+  .step[data-current="true"] button { text-decoration: underline; }
+}

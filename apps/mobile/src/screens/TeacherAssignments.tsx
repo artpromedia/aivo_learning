@@ -90,6 +90,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
   const [busy, setBusy] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
 
+  const [editVersion, setEditVersion] = React.useState<string>();
   const [editId, setEditId] = React.useState<string | null>(null);
   const [editName, setEditName] = React.useState("");
   const [editWeight, setEditWeight] = React.useState("1");
@@ -136,6 +137,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
   };
 
   const startEdit = (c: GradeCategory) => {
+    setEditVersion(c.updatedAt);
     setEditId(c.id); setEditName(c.name); setEditWeight(String(c.weight)); setEditTouched(false); setConfirmId(null); setErr(null);
   };
 
@@ -150,7 +152,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
     }
     setBusy(`save:${id}`);
     setErr(null);
-    const res = await api.updateGradeCategory(id, { name: editName.trim(), weight: editWeightNum });
+    const res = await api.updateGradeCategory(id, { name: editName.trim(), weight: editWeightNum }, { ifMatch: editVersion });
     setBusy(null);
     if (res.status === "success") { setEditId(null); onChanged(); }
     else setErr(errorText(res.error, tv("saveFailed")));
@@ -483,7 +485,7 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
     setBusy(true);
     setErr(null);
     const input = { title: title.trim(), categoryId: catId || null, maxPoints: maxNum, dueDate: due.iso };
-    const res = initial ? await api.updateGradeAssignment(initial.id, input) : await api.createGradeAssignment(input);
+    const res = initial ? await api.updateGradeAssignment(initial.id, input, { ifMatch: initial.updatedAt }) : await api.createGradeAssignment(input);
     setBusy(false);
     if (res.status === "success") onDone();
     else setErr(errorText(res.error, tv("saveFailed")));
@@ -586,7 +588,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
   const tv = useTranslations("common.validation");
   const tact = useTranslations("mobile.actions");
 
-  const scores = useData<{ assignment: { id: string; title: string; maxPoints: number }; scores: GradeScoreRow[] }>(
+  const scores = useData<{ assignment: { id: string; title: string; maxPoints: number; scoreVersion?: string }; scores: GradeScoreRow[] }>(
     () => api.getAssignmentScores(assignment.id),
     [assignment.id],
     { assignment: { id: assignment.id, title: assignment.title, maxPoints: assignment.maxPoints }, scores: [] },
@@ -640,18 +642,18 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
   };
 
   const save = async () => {
-    if (saving || invalid || scores.status !== "success") return;
+    if (saving || invalid || scores.status !== "success" || rows.some((row) => !draft[row.learnerId])) return;
     setSaving(true);
     setSaveErr(null);
     const payload = rows.map((row) => {
       const d = draft[row.learnerId] ?? { points: "", notes: "" };
       const raw = d.points.trim();
       const notes = d.notes.trim();
-      return { learnerId: row.learnerId, pointsEarned: raw === "" ? null : Number(raw), notes: notes === "" ? undefined : notes };
+      return { learnerId: row.learnerId, pointsEarned: raw === "" ? null : Number(raw), notes: notes === "" ? null : notes };
     });
-    const res = await api.saveAssignmentScores(assignment.id, payload);
+    const res = await api.saveAssignmentScores(assignment.id, payload, { ifMatch: scores.data?.assignment.scoreVersion });
     setSaving(false);
-    if (res.status === "success") {
+    if (res.status === "success" && res.data?.saved === payload.length) {
       // Server-confirmed: surface the count the SERVER reports as written,
       // then refresh the rows and the computed gradebook.
       setSavedInfo(t("savedCount", { count: res.data?.saved ?? 0 }));

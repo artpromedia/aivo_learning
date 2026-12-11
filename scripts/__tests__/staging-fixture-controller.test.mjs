@@ -253,6 +253,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     guardianConsentGrant: [],
     teamEntitlements: [],
     focusEntitlement: [],
+    lessonReserveDepth: [],
     entryCheckReset: [],
   };
 
@@ -851,6 +852,12 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         calls.focusEntitlement.push({ ...input });
         state.focusGranted.add(input.learnerId);
         return { granted: true, decision: "enterprise_contract", source: "contract" };
+      },
+      async lessonReserveDepth(input) {
+        calls.lessonReserveDepth.push({ ...input });
+        // A waited read sees what the refill produced; a plain read sees the store as it is.
+        const depth = input.atLeast === undefined ? state.reserveDepth : state.reserveDepthAfterRefill ?? state.reserveDepth;
+        return { readyLessons: depth ?? 2 };
       },
       async entryCheckReset(input) {
         calls.entryCheckReset.push({ ...input });
@@ -6751,7 +6758,7 @@ test("verify never calls fixture writes, including notification creation and dep
   calls.notification.length = 0;
   const writes = [];
   for (const name of Object.keys(api.fixtures)) {
-    if (name === "previewInvite") continue;
+    if (name === "previewInvite" || name === "lessonReserveDepth") continue; // the two fixture READS
     api.fixtures[name] = async () => {
       writes.push(name);
       throw new Error(`verify must not call ${name}`);
@@ -6823,7 +6830,8 @@ const CONTROLLER_READ_OPS = {
   iep: ["authorableLearners", "openDraft"],
   // The REAL product preview route (GET /api/auth/invite/:token) — the only
   // member of the fixtures group that is not a /api/__test__ write.
-  fixtures: ["previewInvite"],
+  // lessonReserveDepth counts ready reserve rows (learning-svc answers counts only and writes nothing).
+  fixtures: ["previewInvite", "lessonReserveDepth"],
   // The run's own best-effort audit record (POST /api/audit): it describes the
   // controller run and is not fixture state.
   audit: ["post"],
@@ -7653,6 +7661,7 @@ const WEB_LANE_ALIASES = [
   "billing.pro_upgrade_subject",
   "brain.approved",
   "session.completed_alpha",
+  "lesson.servable",
   "notification.destination_rows",
   "focus.entitlement",
   "invite.identity_new_account",
@@ -8669,7 +8678,7 @@ test("learner.iep_canonical: a chooser that does not offer the learner fails pre
 });
 
 // ── D3 (Deploy — Staging #1282): the web lane's Clerk test recipient ────────
-const CLERK_COLLAB_EMAIL = derive(PARENT_EMAIL, "e2e-collab+clerk_test");
+const CLERK_COLLAB_EMAIL = "e2e-clerk-collab-8fecbfa1c523e401+clerk_test@aivolearning.com";
 const CLERK_COLLAB_ONLY = ["parent.primary", "learner.collaboration", "invite.collaboration_existing_account"];
 const clerkCollabEnv = (extra = {}) => plantedEnv({ E2E_STAGING_COLLAB_CLERK_TEST: "1", ...extra });
 /** A fake clerk-state read: the seeded account in one tenant whose door is `door`. */
@@ -8817,4 +8826,143 @@ test("D3: without the opt-in the recipient address and behaviour are unchanged",
   assert.equal(entry.resolvedIds.recipientEmail, COLLAB_EMAIL);
   assert.equal(entry.resolvedIds.recipientClerkTestAddress, undefined);
   assert.equal(calls.seedAccount.filter((input) => input.email.includes("+clerk_test")).length, 0);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// lesson.servable: a reviewed lesson is stocked before a journey opens one
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("lesson.servable: a stocked reserve verifies without opening a lesson and publishes the tutor slug", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 3 } } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-1", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.tutorSlug, "nova");
+  assert.equal(entry.action, "reused");
+  assert.deepEqual(calls.lessonReserveDepth.map((c) => c.atLeast), [undefined], "one plain read, no wait");
+  assert.equal(calls.lessonShellPrepare.filter((c) => c.tutorSlug === "nova").length, calls.lessonShellComplete.length, "no lesson was opened for the reserve");
+  assert.deepEqual(result.blockingFailures, []);
+});
+
+test("lesson.servable: an empty reserve is refilled through one ordinary lesson start, then waited on (staging 1269 to 1286)", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 2 } } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const first = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-2", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(first.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "reset");
+  const waited = calls.lessonReserveDepth.at(-1);
+  assert.equal(waited.atLeast, 2);
+  assert.equal(waited.waitSeconds, 360);
+  const opened = calls.lessonShellPrepare.at(-1);
+  assert.deepEqual({ tutorSlug: opened.tutorSlug, mode: opened.mode, startFresh: opened.startFresh }, { tutorSlug: "nova", mode: "lesson", startFresh: true });
+});
+
+test("lesson.servable: a reserve that stays below the floor fails the alias by name, with the lesson start's own refusal", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 1 } } });
+  const realPrepare = api.lessonShell.prepare;
+  let armed = false;
+  api.lessonShell.prepare = async (session, input) => {
+    // session.completed_alpha's own start succeeds; the reserve start is refused.
+    if (!armed) return realPrepare(session, input);
+    throw new Error("lesson-shell prepare refused: HTTP 503 lesson_gate_failed failedGates=objective_drift");
+  };
+  const realDepth = api.fixtures.lessonReserveDepth;
+  api.fixtures.lessonReserveDepth = async (input) => {
+    armed = true;
+    return realDepth(input);
+  };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-3", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(result.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /holds 1 reviewed lesson\(s\) for tutor "nova", below the floor of 2/);
+  assert.match(entry.verification.detail, /lesson_gate_failed failedGates=objective_drift/);
+  assert.match(entry.verification.detail, /the lesson pipeline's outcome, not the journey's/);
+  assert.ok(result.blockingFailures.some((failure) => failure.alias === "lesson.servable"));
+});
+
+test("lesson.servable: a read-only verb and a mutating verb without the progress lease never open a lesson", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { reserveDepth: 0, reserveDepthAfterRefill: 2 } } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  await runController(...opts("converge", api, { env, platform: "web", namespace: "web-515151-4", only: WEB_LANE_ALIASES.filter((a) => a !== "lesson.servable") }));
+  const before = calls.lessonShellPrepare.length;
+  const verify = await runController(...opts("verify", api, { env, platform: "web", namespace: "web-515151-4", only: WEB_LANE_ALIASES }));
+  const entry = entryOf(verify.manifest, "lesson.servable");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /verb=verify does not request a refill/);
+  assert.equal(calls.lessonShellPrepare.length, before, "verify writes nothing");
+});
+
+test("D3: the leased web recipient is eligible for the existing Clerk fixture import, and accepts only once", async (t) => {
+  const { ensureClerkFixtureUser } = await import("../../e2e/utils/clerk-fixture-users.ts");
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true, enforceCaregiverSeats: true } });
+  api.fixtures.clerkAccountPosture = async (email) => {
+    const { userId, tenantId } = state.accounts.get(email);
+    return { users: [{ userId, tenantId, deactivated: false }], tenants: [{ id: tenantId, authProvider: "dual" }] };
+  };
+  const env = clerkCollabEnv({ E2E_CLERK_TEST_EMAIL_DOMAIN: "example.test" });
+  const origin = await runController(...opts("converge", api, { env, only: CLERK_COLLAB_ONLY }));
+  const renewed = await runController(...opts("renew", api, { env, only: ["invite.collaboration_existing_account"] }));
+  const alias = "invite.collaboration_existing_account";
+  const ids = entryOf(renewed.manifest, alias).resolvedIds;
+  assert.equal(ids.recipientEmail, entryOf(origin.manifest, alias).resolvedIds.recipientEmail);
+  assert.equal(ids.recipientUserId, entryOf(origin.manifest, alias).resolvedIds.recipientUserId);
+  assert.notEqual(ids.invitationId, entryOf(origin.manifest, alias).resolvedIds.invitationId);
+
+  // The controller seeds the Aivo account. The Clerk development instance
+  // may still have no such identifier. Exercise the real import guard offline.
+  const methods = [];
+  const previous = process.env.CLERK_SECRET_KEY;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    methods.push(init.method ?? "GET");
+    assert.equal(url.pathname, "/v1/users");
+    if (!init.method) {
+      assert.equal(url.searchParams.get("email_address"), ids.recipientEmail);
+      return Response.json([]);
+    }
+    assert.deepEqual(JSON.parse(init.body).email_address, [ids.recipientEmail]);
+    return Response.json({}, { status: 201 });
+  });
+  try {
+    process.env.CLERK_SECRET_KEY = "sk_test_offline_unit_only";
+    assert.equal(await ensureClerkFixtureUser(ids.recipientEmail, env.E2E_CLERK_TEST_EMAIL_DOMAIN), "created");
+    assert.deepEqual(methods, ["GET", "POST"]);
+    assert.equal(await ensureClerkFixtureUser(derive(PARENT_EMAIL, "e2e-collab+clerk_test"), "example.com"), "not-a-fixture-address");
+    assert.equal(await ensureClerkFixtureUser("e2e-clerk-boot-run+clerk_test@example.test", "example.test"), "not-a-fixture-address");
+    assert.equal(methods.length, 2);
+  } finally {
+    if (previous === undefined) delete process.env.CLERK_SECRET_KEY;
+    else process.env.CLERK_SECRET_KEY = previous;
+  }
+
+  const invitation = state.invites.find((row) => row.id === ids.invitationId);
+  const token = renewed.leasedSecrets.MAESTRO_COLLAB_INVITE_TOKEN;
+  const accept = (userId) => api.family.acceptAccessInvitation({ userId }, ids.invitationId, token);
+  await assert.rejects(accept("other-account"), /HTTP 403/);
+  assert.equal(invitation.status, "PENDING");
+  assert.equal(invitation.recipientUserId, ids.recipientUserId);
+  await accept(ids.recipientUserId);
+  await assert.rejects(accept(ids.recipientUserId), /HTTP 409/);
+  assert.equal(state.grants.filter((row) => row.id === invitation.grantId).length, 1);
+});
+
+test("D3: rotating the former derived Clerk fixture never takes another recipient's grant or invitation", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  attachClerkPosture(api, calls, "dual");
+  const env = clerkCollabEnv();
+  const first = await runController(...opts("converge", api, { env, only: CLERK_COLLAB_ONLY }));
+  const learnerId = entryOf(first.manifest, "learner.collaboration").resolvedIds.learnerId;
+  const former = staleLease("prior-clerk", derive(PARENT_EMAIL, "e2e-collab+clerk_test"));
+  const other = staleLease("another", "someone+e2e-collab+clerk_test@example.test");
+  for (const { invite, grant } of [former, other]) {
+    state.invites.push({ ...invite, learnerId }, { ...invite, id: invite.id + "-pending", learnerId, status: "PENDING", grantId: null });
+    state.grants.push({ ...grant, learnerId });
+  }
+  const result = await runController(...opts("renew", api, { env, only: ["invite.collaboration_existing_account"] }));
+  assert.equal(entryOf(result.manifest, "invite.collaboration_existing_account").verification.status, "verified");
+  assert.deepEqual(calls.revokeGrant, [former.grant.id]);
+  assert.ok(calls.removeInvite.includes(former.invite.id + "-pending"));
+  assert.ok(!calls.removeInvite.includes(other.invite.id + "-pending"));
 });

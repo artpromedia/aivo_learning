@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -15,6 +18,10 @@ import { SourcesClient } from "./SourcesClient";
 export default async function IntelSourcesPage() {
   const t = await getTranslations("platformB.intelPages");
   const view = await requireConsole("intel-sources");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("sources")) {
+    return <RestrictedStage view={view} stage="sources" />;
+  }
   const canManage = mayManage(view, "intel-sources");
   const [sources, cards] = await Promise.all([getIntelSources(), getIntelSourceCards()]);
   const rows = sources.data ?? [];
@@ -23,6 +30,7 @@ export default async function IntelSourcesPage() {
 
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="sources" />}
       <PageHeader
         title={t("sources.title")}
         subtitle={t("sources.subtitle")}

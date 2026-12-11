@@ -120,6 +120,8 @@ export interface LicensesCardsClientProps {
   operatorEmail?: string;
   /** Server-computed instant for attention codes (avoids a client/server clock mismatch). */
   nowIso: string;
+  allowDecision?: boolean;
+  allowRevocation?: boolean;
 }
 
 export function LicensesCardsClient(props: LicensesCardsClientProps) {
@@ -141,6 +143,8 @@ function CardsInner({
   operatorName,
   operatorEmail,
   nowIso,
+  allowDecision = true,
+  allowRevocation = true,
 }: LicensesCardsClientProps) {
   const common = useTranslations("platformB.common");
   const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
@@ -462,7 +466,7 @@ function CardsInner({
                         </IntelBadge>
                       ) : (
                         <div className="flex flex-col items-start gap-1.5">
-                          {chooserFor === c.cardId ? (
+                          {!allowDecision ? null : chooserFor === c.cardId ? (
                             <div className="flex max-w-[260px] flex-wrap gap-1">
                               {SOURCE_CARD_CLASSIFICATIONS.map((cls) => (
                                 <button
@@ -494,7 +498,7 @@ function CardsInner({
                               {t("decideButton")}
                             </GatedButton>
                           )}
-                          <GatedButton
+                          {allowRevocation && <GatedButton
                             role={intelRole}
                             capability="license.decide"
                             variant="danger"
@@ -503,7 +507,7 @@ function CardsInner({
                             onClick={() => confirmRevoke(c)}
                           >
                             {t("revokeButton")}
-                          </GatedButton>
+                          </GatedButton>}
                         </div>
                       )}
                     </td>

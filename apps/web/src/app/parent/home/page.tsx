@@ -1,3 +1,5 @@
+import { GuardianPinReset } from "@/components/auth/GuardianPinReset";
+import { accessEntryEnabled } from "@/lib/auth/access-entry";
 import { getTranslations } from "next-intl/server";
 import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import { PreparationInvites } from "@/components/prelearner/PreparationInvites";
@@ -36,9 +38,12 @@ async function resolveFirstName(session: SessionData): Promise<string | null> {
   return displayName?.split(/\s+/)[0] ?? null;
 }
 
-export default async function ParentHomePage() {
+export default async function ParentHomePage({ searchParams }: { searchParams?: Promise<{ pinReset?: string }> } = {}) {
   const session = await getSession();
   if (!session) redirect("/signin");
+  if (session.role === "parent" && accessEntryEnabled() && (await searchParams)?.pinReset === "1") {
+    return <GuardianPinReset />;
+  }
   const [firstName, tWorkspace] = await Promise.all([
     resolveFirstName(session),
     getTranslations("adultWorkspace.entry"),
@@ -50,7 +55,9 @@ export default async function ParentHomePage() {
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
       <ContextRestoredNote adultUserId={session.userId} />
-      <AdultWorkspaceEntry route={{ screen: "AC1" }}>{tWorkspace("chooseLearner")}</AdultWorkspaceEntry>
+      <AdultWorkspaceEntry route={{ screen: "AC1" }} prominent={flags.adultExperienceV2}>
+        {tWorkspace("chooseLearner")}
+      </AdultWorkspaceEntry>
       <PreparationInvites />
       <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
     </>

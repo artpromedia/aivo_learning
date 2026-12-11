@@ -1,7 +1,8 @@
+import { ACCESS, access } from "@mobile/components/auth/accessStyles";
 import * as React from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "../ApprovedType";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 
 /**
  * One-time-code entry (design contract §4 `OtpInput`, §6 a11y).
@@ -40,6 +41,7 @@ export function OtpInput({
   testID?: string;
 }) {
   const inputRef = React.useRef<TextInput>(null);
+  const [focused, setFocused] = React.useState(false);
   const lastCompleted = React.useRef<string | null>(null);
 
   const handleChange = (raw: string) => {
@@ -68,7 +70,7 @@ export function OtpInput({
     <View testID={testID}>
       <Pressable
         onPress={() => inputRef.current?.focus()}
-        style={s.row}
+        style={[s.row, focused && access.focus, error && s.cellError]}
         // The cells are a visual echo of the ONE real input — never their own
         // focus targets (§6: "never 6 tab stops").
         importantForAccessibility="no-hide-descendants"
@@ -80,7 +82,6 @@ export function OtpInput({
             style={[
               s.cell,
               value.length === i && !disabled && s.cellActive,
-              error && s.cellError,
             ]}
           >
             <Text style={s.cellText}>{value[i] ?? ""}</Text>
@@ -91,6 +92,8 @@ export function OtpInput({
         ref={inputRef}
         value={value}
         onChangeText={handleChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         keyboardType="number-pad"
         // A paste can arrive with separators; the filter trims it, so allow
         // headroom beyond `length` before filtering.
@@ -109,19 +112,17 @@ export function OtpInput({
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: "row", gap: 9, justifyContent: "center", marginBottom: 6 },
-  cell: {
-    width: 46,
-    height: 56,
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    borderColor: C.slateBorder,
-    backgroundColor: C.slateSurface,
-    alignItems: "center",
-    justifyContent: "center",
+  row: {
+    direction: "ltr", flexDirection: "row", justifyContent: "center", marginBottom: 6,
+    borderWidth: 1.5, borderRadius: ACCESS.fieldRadius, borderColor: C.strokeStrong,
+    backgroundColor: ACCESS.surface, paddingHorizontal: 6,
   },
-  cellActive: { borderColor: C.primary, backgroundColor: C.card },
+  cell: {
+    flex: 1, minWidth: 0, maxWidth: 46, minHeight: 56,
+    alignItems: "center", justifyContent: "center",
+  },
+  cellActive: { backgroundColor: ACCESS.tint, borderRadius: ACCESS.fieldRadius },
   cellError: { borderColor: C.dangerInk },
-  cellText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
+  cellText: { fontFamily: FONT.adultBold, fontSize: 24, color: ACCESS.ink },
   hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

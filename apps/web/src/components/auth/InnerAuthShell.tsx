@@ -19,13 +19,13 @@ export function InnerAuthShell({
   learner?: boolean;
 }) {
   return (
-    <div className={`${styles.surface} ${learner ? styles.learner : ""} ${className ?? ""}`}>
-      <div className={styles.grid}>
-        <main id="main-content" className={styles.card}>
-          {brand && <div className={styles.brand}><AivoLogo className="h-12 w-auto" /></div>}
+    <div className={`aivo-access ${styles.surface} ${learner ? "aivo-access-learner" : ""} ${className ?? ""}`}>
+      <div className="aivo-access-grid">
+        <main id="main-content" className="aivo-access-card">
+          {brand && <div className="aivo-access-brand mb-5 flex justify-center"><AivoLogo className="h-12 w-auto" /></div>}
           {children}
         </main>
-        {aside && <aside className={styles.aside}>{aside}</aside>}
+        {aside && <aside className="aivo-access-trust">{aside}</aside>}
       </div>
     </div>
   );

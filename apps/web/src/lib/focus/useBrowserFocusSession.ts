@@ -29,6 +29,7 @@
 import * as React from "react";
 import { isFocusReleaseRole, type FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
+import { apiUrl } from "@/lib/api/wire/base";
 import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
 import type { LearnerFocusView, WebFocusSessionSnapshot } from "./guard";
 import { requestLearnerFocusRefresh } from "./focusView";
@@ -213,6 +214,7 @@ export function useBrowserFocusSession(input: {
     void start();
 
     // One owner per activity: the newest tab claims it; older tabs settle.
+    let conflictedLocal = false;
     let channel: BroadcastChannel | null = null;
     try {
       channel = new BroadcastChannel(CHANNEL);
@@ -221,6 +223,7 @@ export function useBrowserFocusSession(input: {
         const data = event.data as { kind?: string; sessionRef?: string; contextId?: string } | null;
         if (!alive || !data || data.kind !== "claim") return;
         if (data.sessionRef !== sessionRef || data.contextId === contextId) return;
+        conflictedLocal = true;
         setConflicted(true);
         const mine = sessionRef_.current;
         if (mine && mine.state === "active") {
@@ -242,10 +245,21 @@ export function useBrowserFocusSession(input: {
     const onWake = () => {
       if (document.visibilityState === "visible") void reconcile();
     };
+    const onPageHide = () => {
+      if (conflictedLocal) return;
+      const current = sessionRef_.current;
+      if (!current || current.state !== "active") return;
+      if (typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") return;
+      const url = apiUrl(`/api/learn/focus/browser-session/${encodeURIComponent(current.id)}/left`);
+      const payload = JSON.stringify({ learnerId, browserContextId: contextId });
+      const body = typeof Blob !== "undefined" ? new Blob([payload], { type: "application/json" }) : payload;
+      navigator.sendBeacon(url, body);
+    };
     const interval = setInterval(onWake, RECONCILE_MS);
     document.addEventListener("visibilitychange", onWake);
     window.addEventListener("pageshow", onWake);
     window.addEventListener("online", onWake);
+    window.addEventListener("pagehide", onPageHide);
 
     // Absolute-deadline wake: at the server deadline, ask the server (which
     // lazily expires) rather than declaring anything locally.
@@ -268,6 +282,7 @@ export function useBrowserFocusSession(input: {
       document.removeEventListener("visibilitychange", onWake);
       window.removeEventListener("pageshow", onWake);
       window.removeEventListener("online", onWake);
+      window.removeEventListener("pagehide", onPageHide);
       channel?.close();
     };
   }, [active, learnerId, sessionRef, sessionType, adopt, reconcile, isCurrent]);

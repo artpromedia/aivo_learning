@@ -40,6 +40,8 @@ describe("resolveEnterpriseFlags", () => {
   it("defaults every enterprise flag to false when env is empty", () => {
     const flags = resolveEnterpriseFlags({});
     expect(flags).toEqual({
+      learnerExperienceV2: false,
+      adultExperienceV2: false,
       learnerStageV1: false,
       problemSessionLedger: false,
       tutorSurfaceProtocol: false,
@@ -100,6 +102,7 @@ describe("resolveEnterpriseFlags", () => {
       holidayLearningAssistant: false,
       // ADR 0024 dual-model routing: dark until the pool ladders are signed.
       dualModelRouting: false,
+      orgAdminV2: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       teacherTeachingPreview: true,

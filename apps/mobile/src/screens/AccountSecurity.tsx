@@ -1,3 +1,6 @@
+import { AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { AccessPasswordField } from "@mobile/components/auth/AccessPasswordField";
+import { Platform, View } from "react-native";
 import * as React from "react";
 import { useAuth, useUser } from "@clerk/expo";
 import { Text } from "@mobile/components/ApprovedType";
@@ -70,35 +73,35 @@ export function AccountSecurity() {
     try { await work(); } catch { setMessage(t("retryInvite")); }
     finally { locked.current = false; setBusy(false); }
   };
-  const button = (label: string, action: () => Promise<void>, disabled = false) =>
-    <MobileButton label={label} variant="outline" disabled={busy || disabled} onPress={() => void run(action)} />;
+  const button = (label: string, action: () => Promise<void>, disabled = false, primary = false) =>
+    <MobileButton label={label} busy={busy} variant={primary ? "primary" : "outline"} disabled={busy || disabled} onPress={() => void run(action)} />;
   if (!user || role === "learner") return null;
-  return <>
+  return <AccessSurface.Provider value><View style={access.section}>
     {button(security("changePassword"), async () => { setPasswordOpen(!passwordOpen); setCurrentPassword(""); setNewPassword(""); })}
     {passwordOpen && <>
-      {user.passwordEnabled && <MobileField label={pass("current")} secureTextEntry textContentType="password" autoComplete="current-password" value={currentPassword} onChangeText={setCurrentPassword} />}
-      <MobileField label={t("newPassword")} secureTextEntry textContentType="newPassword" autoComplete="new-password" value={newPassword} onChangeText={setNewPassword} />
+      {user.passwordEnabled && <AccessPasswordField label={pass("current")} purpose="current" value={currentPassword} onChangeText={setCurrentPassword} />}
+      <AccessPasswordField label={t("newPassword")} value={newPassword} onChangeText={setNewPassword} />
       {button(t("save"), async () => {
         try { await user.updatePassword({ ...(user.passwordEnabled ? {currentPassword} : {}), newPassword, signOutOfOtherSessions: true }); }
         catch { setMessage(pass("failed")); return; }
         setCurrentPassword(""); setNewPassword(""); setPasswordOpen(false); setMessage(pass("updated"));
-      }, !newPassword || (user.passwordEnabled && !currentPassword))}
+      }, !newPassword || (user.passwordEnabled && !currentPassword), true)}
     </>}
     {button(t("manageSecurity"), async () => { await WebBrowser.openBrowserAsync(apiUrl("/account/security")); })}
     {button(t("recoveryPhone"), async () => { if (!open) await request("read"); setOpen(!open); })}
     {open && <>
-      <Text>{t("phoneDescription")}</Text>
-      {Boolean(ending) && <Text>{t("phoneEnding", { ending })}</Text>}
+      <Text style={access.body}>{t("phoneDescription")}</Text>
+      {Boolean(ending) && <Text style={access.note}>{t("phoneEnding", { ending })}</Text>}
       {pending ? <AccountStepUp level={proofLevel} onCancel={() => setPending(null)} onVerified={async () => {
         const op = pending; setPending(null); await run(() => request(op, false));
       }} /> : challenge ? <>
-        <MobileField label={t("phoneCode")} value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" />
-        {button(t("verifyPhone"), () => request("confirm"), !code)}
+        <MobileField label={t("phoneCode")} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete={Platform.OS === "android" ? "sms-otp" : "one-time-code"} textContentType="oneTimeCode" />
+        {button(t("verifyPhone"), () => request("confirm"), !code, true)}
       </> : <>
         {available ? <>
-          <MobileField label={t("intlPhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" placeholder="+1 202 555 0108" />
-          {button(t("sendCode"), () => request("send"), !recoveryPhoneNumber(phone))}
-        </> : <Text>{t("phoneUnavailable")}</Text>}
+          <MobileField label={t("intlPhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="+1 202 555 0108" />
+          {button(t("sendCode"), () => request("send"), !recoveryPhoneNumber(phone), true)}
+        </> : <Text style={access.note}>{t("phoneUnavailable")}</Text>}
         {Boolean(ending) && button(t("removePhone"), () => request("remove"))}
       </>}
       <MobileButton label={t("back")} variant="outline" disabled={busy} onPress={() => { setOpen(false); setPending(null); setChallenge(null); setPhone(""); setCode(""); setMessage(""); }} />
@@ -109,6 +112,6 @@ export function AccountSecurity() {
       {button(t("pair"), async () => setMessage(t(await pairFamilyDevice(currentUser.userId) ? "paired" : "noProfiles")))}
       {button(t("unpair"), async () => { await unpairFamilyDevice(); setMessage(t("unpaired")); })}
     </>}
-    {Boolean(message) && <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text>}
-  </>;
+    {Boolean(message) && <Text style={access.note} accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text>}
+  </View></AccessSurface.Provider>;
 }

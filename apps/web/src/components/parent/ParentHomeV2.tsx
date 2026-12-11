@@ -202,6 +202,7 @@ function ParentHomeV2Content({
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
   const tTutors = useTranslations("tutors");
+  const tParentNav = useTranslations("parent.nav");
   const locale = useLocale();
   const id = learner.id;
 
@@ -424,7 +425,7 @@ function ParentHomeV2Content({
         <PriorityInbox
           role="parent"
           tasks={inboxTasks}
-          allTasksHref="/parent/notifications"
+          allTasksLink={{ href: "/parent/notifications", label: tParentNav("notifications") }}
           degraded={
             failedTaskSources.length > 0
               ? { message: t("inbox.sourcesUnavailable"), onRetry: retryTaskSources }

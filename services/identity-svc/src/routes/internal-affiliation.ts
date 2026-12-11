@@ -2,7 +2,7 @@
  * F2 — service-internal affiliation write (abc-design §F2).
  *
  *   POST /api/curriculum/internal/learners/:learnerId/affiliation
- *     { transitionId, schoolId|null, externalSchool|null }
+ *     { transitionId, schoolId?: string|null, externalSchool|null }
  *
  * family-svc commits a guardian-authorised `family_to_school_link` (and the
  * affiliation leg of a `school_change`) continuity transition and calls this
@@ -19,12 +19,13 @@
  *   - the school must belong to the learner's tenant (else 422);
  *   - idempotent per transitionId — a replay returns the prior result with
  *     no new history/audit rows (transitionId is recorded in the history
- *     evidence, same convention as the human PATCH's idempotency key);
+ *     evidence). A different command under the same ID receives 409;
  *   - every write is audited (LEARNER_AFFILIATION_UPDATED with the
  *     transition id as the source).
  */
+import { isDeepStrictEqual } from "node:util";
 import type { FastifyInstance } from "fastify";
-import { desc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
@@ -39,6 +40,7 @@ import {
 } from "./affiliation.js";
 
 const AFFILIATION_SERVICE_CALLERS = new Set(["family-svc"]);
+const TRANSITION_SOURCE = "family_to_school_link";
 
 export function registerInternalAffiliationRoutes(app: FastifyInstance): void {
   const db = (app as any).db;
@@ -75,7 +77,8 @@ export function registerInternalAffiliationRoutes(app: FastifyInstance): void {
       | { kind: "not_found" }
       | { kind: "tenant_mismatch" }
       | { kind: "invalid_school" }
-      | { kind: "replayed"; learner: Record<string, any> }
+      | { kind: "conflict" }
+      | { kind: "replayed"; affiliation: Record<string, unknown> }
       | { kind: "written"; updated: Record<string, any> };
 
     const outcome = await db.transaction(async (tx: any): Promise<Outcome> => {
@@ -85,34 +88,43 @@ export function registerInternalAffiliationRoutes(app: FastifyInstance): void {
       // learner outside it.
       if (learner.tenantId !== service.tenantId) return { kind: "tenant_mismatch" };
 
-      // Idempotent per transitionId: the transition id is stamped on the
-      // history row it produced — a redelivery answers the prior result.
+      // Look up the original receipt while holding the learner lock. A delivery
+      // can arrive after any number of later changes, including a school move.
+      const externalSchool = normalizeExternalSchool(body.externalSchool);
+      const schoolIdProvided = body.schoolId !== undefined;
       const [prior] = await tx
-        .select({ next: learnerAffiliationHistory.next })
+        .select({ next: learnerAffiliationHistory.next, evidence: learnerAffiliationHistory.evidence })
         .from(learnerAffiliationHistory)
-        .where(eq(learnerAffiliationHistory.learnerId, learnerId))
-        .orderBy(desc(learnerAffiliationHistory.createdAt))
+        .where(and(
+          eq(learnerAffiliationHistory.learnerId, learnerId),
+          sql`${learnerAffiliationHistory.evidence} @> ${JSON.stringify({ transitionId, caller: service.serviceName, source: TRANSITION_SOURCE })}::jsonb`,
+          // Human PATCH histories can include caller-supplied evidence but always
+          // carry their own server-written material request fingerprint.
+          sql`not (${learnerAffiliationHistory.evidence} ? 'requestFingerprint')`,
+        ))
+        .orderBy(asc(learnerAffiliationHistory.createdAt), asc(learnerAffiliationHistory.id))
         .limit(1);
-      const priorEvidenceTransition = prior?.next && typeof prior.next === "object" ? null : null;
-      void priorEvidenceTransition;
-      const priorRows = await tx
-        .select()
-        .from(learnerAffiliationHistory)
-        .where(eq(learnerAffiliationHistory.learnerId, learnerId))
-        .orderBy(desc(learnerAffiliationHistory.createdAt))
-        .limit(5);
-      const already = priorRows.find(
-        (h: any) =>
-          h.evidence && typeof h.evidence === "object" &&
-          (h.evidence as Record<string, unknown>).transitionId === transitionId,
-      );
-      if (already) return { kind: "replayed", learner };
+      if (prior) {
+        // History written before schoolIdProvided existed can still bind any
+        // explicit school and the external description to the saved result.
+        const requestedSchoolId = body.schoolId === "" || body.schoolId == null
+          ? null : String(body.schoolId).toLowerCase();
+        const originalSchoolIdProvided = prior.evidence.schoolIdProvided;
+        if (
+          (typeof originalSchoolIdProvided === "boolean" && originalSchoolIdProvided !== schoolIdProvided) ||
+          (schoolIdProvided && requestedSchoolId !== prior.next.schoolId) ||
+          !isDeepStrictEqual(externalSchool, prior.next.externalSchool)
+        ) {
+          return { kind: "conflict" };
+        }
+        return { kind: "replayed", affiliation: prior.next };
+      }
 
       const resolved = await resolveTenantSchoolId(tx, learner.tenantId, body.schoolId);
       if (resolved === "invalid_school") return { kind: "invalid_school" };
-      const schoolId = resolved === undefined ? null : resolved;
-      const externalSchool =
-        body.externalSchool !== undefined ? normalizeExternalSchool(body.externalSchool) : null;
+      // An external programme can update the external description without
+      // replacing the learner's existing home-tenant school binding.
+      const schoolId = resolved === undefined ? learner.schoolId : resolved;
 
       const previous = affiliationSnapshot(learner);
       const now = new Date();
@@ -134,7 +146,8 @@ export function registerInternalAffiliationRoutes(app: FastifyInstance): void {
         next: affiliationSnapshot(updated),
         evidence: {
           transitionId,
-          source: "family_to_school_link",
+          source: TRANSITION_SOURCE,
+          schoolIdProvided,
           caller: service.serviceName,
         },
       });
@@ -164,8 +177,10 @@ export function registerInternalAffiliationRoutes(app: FastifyInstance): void {
         return reply.status(403).send({ error: "Service tenant does not match the learner tenant", code: "TENANT_MISMATCH" });
       case "invalid_school":
         return reply.status(422).send({ error: "school_not_in_learner_tenant" });
+      case "conflict":
+        return reply.status(409).send({ error: "idempotency_conflict" });
       case "replayed":
-        return { learnerId, affiliation: affiliationSnapshot(outcome.learner), replayed: true };
+        return { learnerId, affiliation: outcome.affiliation, replayed: true };
       case "written":
         return { learnerId, affiliation: affiliationSnapshot(outcome.updated), replayed: false };
     }

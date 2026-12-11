@@ -17,7 +17,16 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedIepVersions, spedSignatures, spedTeamMemberships, type Database } from "@aivo/db";
+import {
+  learnerAccessGrants,
+  learnerParents,
+  learners,
+  spedIepPlans,
+  spedIepVersions,
+  spedSignatures,
+  spedTeamMemberships,
+  type Database,
+} from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
@@ -134,7 +143,68 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       }
       const stepUpVerified = stepUp.status === "verified";
 
-      const signature = await db.transaction(async (tx) => {
+      const capture = await db.transaction(async (tx) => {
+        // Identity verification can take seconds. Do not hold database locks
+        // across that call, but never capture on the pre-verification snapshot.
+        // Follow the consent/activation lock order: version before plan.
+        const [held] = await tx
+          .select({ state: spedIepVersions.state, contentHash: spedIepVersions.contentHash })
+          .from(spedIepVersions)
+          .where(and(
+            eq(spedIepVersions.id, versionId),
+            eq(spedIepVersions.tenantId, version.tenantId),
+            eq(spedIepVersions.learnerId, version.learnerId),
+            eq(spedIepVersions.planId, version.planId),
+          ))
+          .for("share");
+        if (!held) return { code: "missing" } as const;
+        const closed = versionNotSignableReason(held.state);
+        if (closed) return { code: "version_not_signable", reason: closed, versionState: held.state } as const;
+        if (versionHashMismatch(body.versionHash, held.contentHash)) {
+          return { code: "version_hash_mismatch", reason: "version_hash_mismatch" } as const;
+        }
+
+        // Hold the sources of signing authority until the signature and
+        // outbox event commit. A parent may hold a direct, seat or grant link.
+        const [learner] = await tx.select({ released: learners.districtReleasedAt }).from(learners)
+          .where(and(eq(learners.id, version.learnerId), eq(learners.tenantId, version.tenantId)))
+          .for("share");
+        if (!learner) return { code: "missing" } as const;
+        let currentBasis: string | null = null;
+        if (isGuardianSigner) {
+          await tx.select({ id: spedIepPlans.id }).from(spedIepPlans)
+            .where(and(eq(spedIepPlans.tenantId, version.tenantId), eq(spedIepPlans.learnerId, version.learnerId)))
+            .for("share");
+          await tx.select({ id: learnerParents.id }).from(learnerParents)
+            .where(and(eq(learnerParents.learnerId, version.learnerId), eq(learnerParents.userId, claims.sub)))
+            .for("share");
+          await tx.select({ id: learnerAccessGrants.id }).from(learnerAccessGrants)
+            .where(and(eq(learnerAccessGrants.learnerId, version.learnerId), eq(learnerAccessGrants.userId, claims.sub)))
+            .for("share");
+          const { rightsTransferred } = await resolveConsentDecisionAuthority(tx, version);
+          const current = await resolveIepLearnerAccess(tx as unknown as Database, claims, version.learnerId, { planId: version.planId });
+          if (current.allow && familySigningRelationship(current.relationships, rightsTransferred) === "guardian") {
+            currentBasis = guardianAuthorityBasis();
+          }
+        } else {
+          const active = await tx
+            .select({ role: spedTeamMemberships.role, relationshipBasis: spedTeamMemberships.relationshipBasis, expiresAt: spedTeamMemberships.expiresAt })
+            .from(spedTeamMemberships)
+            .where(and(
+              eq(spedTeamMemberships.tenantId, version.tenantId),
+              eq(spedTeamMemberships.learnerId, version.learnerId),
+              eq(spedTeamMemberships.planId, version.planId),
+              eq(spedTeamMemberships.personId, claims.sub),
+              eq(spedTeamMemberships.role, body.signerRole),
+              eq(spedTeamMemberships.state, "active"),
+            ))
+            .for("share");
+          if (!learner.released || body.signerRole === "eligible_student") {
+            currentBasis = resolveTeamAuthorityBasis(body.signerRole, active.filter((m) => !m.expiresAt || m.expiresAt.getTime() > Date.now()));
+          }
+        }
+        if (!currentBasis) return { code: "no_signing_authority", reason: "no_signing_authority" } as const;
+
         const [row] = await tx
           .insert(spedSignatures)
           .values({
@@ -144,10 +214,10 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
             learnerId: version.learnerId,
             planId: version.planId,
             versionId,
-            versionHash: version.contentHash,
+            versionHash: held.contentHash,
             signerPersonId: claims.sub,
             signerRole: body.signerRole,
-            authorityBasis,
+            authorityBasis: currentBasis,
             intent: body.intent,
             consentEstablishing: body.consentEstablishing ?? false,
             signedText: body.signedText,
@@ -174,9 +244,21 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
           correlationId: req.id,
           payload: { signatureId: row!.id, versionId, signerRole: body.signerRole, intent: body.intent, consentEstablishing: row!.consentEstablishing },
         });
-        return row!;
+        return { signature: row! };
       });
 
+      if ("code" in capture) {
+        if (capture.code === "missing") return reply.status(404).send({ error: "Not found" });
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: capture.reason } });
+        if (capture.code === "no_signing_authority") {
+          return reply.status(403).send({ error: "No active authority for the requested signing role.", code: capture.code });
+        }
+        if (capture.code === "version_not_signable") {
+          return reply.status(409).send({ error: "This version is no longer open for signature.", code: capture.code, versionState: capture.versionState });
+        }
+        return reply.status(409).send({ error: "The version's content has changed since it was presented for signature.", code: capture.code });
+      }
+      const { signature } = capture;
       await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole, signatureKind: body.signatureKind, stepUpVerified, ...(stepUp.status === "verified" && stepUp.jti ? { stepUpGrantId: stepUp.jti } : {}), ...(body.stepUpVerified && !stepUpVerified ? { stepUpAssertionDiscarded: true } : {}) } });
 
       // A captured signature may be exactly what a `waiting_signatures`

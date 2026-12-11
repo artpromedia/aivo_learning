@@ -43,6 +43,7 @@ vi.mock("next-intl", () => {
 import {
   continuityErrorKey,
   ParentContinuityDetailView,
+  ParentContinuityOverviewView,
   ParentContinuityDraftView,
   pollContinuityUntilTerminal,
 } from "./Continuity";
@@ -81,7 +82,7 @@ const envelope = (overrides: Record<string, unknown> = {}) => ({
       irreversibleExternal: ["billing"],
     },
     previewVersion: 7,
-    requiredDecisions: [],
+    requiredDecisions: [{ party: "source_guardian" }],
     version: 3,
     requestedBy: "guardian-1",
     requestedByRole: "parent",
@@ -222,6 +223,30 @@ describe("guardian continuity", () => {
     expect(host!.textContent).not.toContain("School lookup is unavailable");
   });
 
+  it("navigates directory results with the keyboard and restores focus when changing the selection", async () => {
+    api.searchContinuityDestinations.mockResolvedValue(success(directory));
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
+    await flush(); await type("Harbor");
+    const options = Array.from(host!.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+    await act(async () => { options[0].focus(); options[0].dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true })); });
+    expect(document.activeElement).toBe(options[1]);
+    expect(options[1].tabIndex).toBe(0);
+    await act(async () => options[1].click());
+    expect(document.activeElement?.textContent).toBe("Selected destination");
+    await act(async () => Array.from(host!.querySelectorAll("button")).find(b => b.textContent === "Change destination")!.click());
+    expect(document.activeElement).toBe(host!.querySelector('input[type="search"]'));
+  });
+
+  it("ignores an earlier directory response after the search is cleared", async () => {
+    let settleSearch!: (value: ReturnType<typeof success>) => void;
+    api.searchContinuityDestinations.mockReturnValue(new Promise(resolve => { settleSearch = resolve; }));
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
+    await flush(); await type("Harbor"); await type("");
+    await act(async () => settleSearch(success(directory)));
+    expect(host!.querySelector('[role="option"]')).toBeNull();
+    expect(host!.textContent).toContain("Type at least 2 characters");
+  });
+
   it("school-link draft renders the honest unavailable state only when the service refuses, and never drafts", async () => {
     api.searchContinuityDestinations.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
     render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
@@ -278,5 +303,105 @@ describe("guardian continuity", () => {
     );
     expect(result.status).toBe("success");
     expect(api.getContinuityTransition).not.toHaveBeenCalled();
+  });
+});
+
+describe("continuity workspace recovery", () => {
+  it("keeps the permitted history visible while only the school-link lookup is down", async () => {
+    api.listContinuityLinks.mockResolvedValue({ status: "error", error: { code: "SVC_503" } });
+    render(<ParentContinuityOverviewView learnerId="learner-1" />);
+    await flush();
+    expect(host!.querySelector("main, h1")).toBeNull(); // The learner shell owns these.
+    expect(host!.textContent).toContain("There are no continuity requests yet.");
+    expect(host!.textContent).not.toContain("There is no active school link to end.");
+    expect(host!.querySelector('[href$="kind=school_programme_exit"]')).toBeNull();
+    expect(host!.querySelector('[href$="kind=payer_change"]')).not.toBeNull();
+  });
+
+  it("shows the active request instead of offering a second draft, and hides history from other learners", async () => {
+    api.listContinuityTransitions.mockResolvedValueOnce(success({ transitions: [envelope()] }));
+    render(<ParentContinuityOverviewView learnerId="learner-1" />);
+    await flush();
+    expect(host!.textContent).toContain("Open request");
+    expect(host!.querySelector('[href*="/new?kind="]')).toBeNull();
+    api.listContinuityTransitions.mockResolvedValue(success({ transitions: [envelope()] }));
+    await act(async () => root!.render(<ParentContinuityOverviewView learnerId="different-learner" />));
+    await flush();
+    expect(host!.textContent).not.toContain("Open request");
+    expect(host!.textContent).toContain("You do not have access");
+    expect(host!.querySelector('[href*="transition-1"]')).toBeNull();
+  });
+
+  it("removes the old preview when reloading after approval or consent access has been revoked", async () => {
+    api.getContinuityTransition.mockResolvedValueOnce(success(envelope()))
+      .mockResolvedValueOnce({ status: "error", error: { code: "SVC_403" } });
+    api.decideContinuityTransition.mockResolvedValue({ status: "error", error: { code: "STALE_VERSION" } });
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    const button = (label: string) => Array.from(host!.querySelectorAll("button")).find(b => b.textContent === label);
+    await act(async () => button("Approve this preview")!.click());
+    expect(button("Approve this preview")?.disabled).toBe(true);
+    await act(async () => button("Reload latest")!.click());
+    await flush();
+    expect(host!.textContent).toContain("You do not have access");
+    expect(host!.textContent).not.toContain("Payment responsibility");
+    expect(button("Approve this preview")).toBeUndefined();
+    expect(api.decideContinuityTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects an out-of-scope detail response instead of rendering its controls", async () => {
+    api.getContinuityTransition.mockResolvedValue(success(envelope({ learnerId: "elsewhere" })));
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    expect(host!.textContent).toContain("You do not have access");
+    expect(host!.textContent).not.toContain("Approve this preview");
+  });
+
+  it("never offers approve or commit from an empty preview reported with a positive version", async () => {
+    api.getContinuityTransition.mockResolvedValue(success(envelope({ preview: {}, status: "authorized" })));
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    expect(host!.textContent).not.toContain("Continue with approved request");
+    expect(host!.textContent).not.toContain("Approve this preview");
+    expect(api.commitContinuityTransition).not.toHaveBeenCalled();
+  });
+
+  it("reuses an uncertain request key but changes it when the selected source link changes", async () => {
+    api.listContinuityLinks.mockResolvedValue(success(["one", "two"].map(id => ({
+      id, learnerId: "learner-1", linkedTenantId: id, status: "active", scope: [], createdAt: "2026-01-01T00:00:00Z",
+    }))));
+    api.createContinuityTransition.mockResolvedValue({ status: "error", error: { code: "SVC_503" } });
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="school_programme_exit" />);
+    await flush();
+    const choose = async (value: string) => {
+      const select = host!.querySelector("select")!;
+      await act(async () => { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
+    const submit = async () => {
+      const button = Array.from(host!.querySelectorAll("button")).find(b => b.textContent === "Create draft")!;
+      await act(async () => button.click());
+    };
+    await choose("one"); await submit(); await submit(); await choose("two"); await submit();
+    const [first, retry, edited] = api.createContinuityTransition.mock.calls.map(([row]) => row);
+    expect(retry.idempotencyKey).toBe(first.idempotencyKey);
+    expect(edited.idempotencyKey).not.toBe(first.idempotencyKey);
+    expect(edited.destinationTenantId).toBe("two");
+  });
+});
+
+describe("continuity guardian decision scope", () => {
+  it.each([
+    [[], [], false],
+    [[{ party: "destination_admin" }], [], false],
+    [[{ party: "source_guardian", satisfiedBy: "second_guardian" }], [], false],
+    [[{ party: "source_guardian" }], [{ party: "source_guardian", previewVersion: 7 }], false],
+    [[{ party: "source_admin", alternatives: ["source_guardian"] }], [{ party: "source_guardian", previewVersion: 6 }], true],
+  ] as const)("offers the guardian decision only when required on this preview", async (requiredDecisions, decisions, expected) => {
+    api.getContinuityTransition.mockResolvedValue(success({ ...envelope({ requiredDecisions, status: "awaiting_decisions" }), decisions }));
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    const buttons = Array.from(host!.querySelectorAll("button")).map(b => b.textContent);
+    expect(buttons.includes("Approve this preview")).toBe(expected);
+    expect(buttons.includes("Reject this request")).toBe(expected);
   });
 });

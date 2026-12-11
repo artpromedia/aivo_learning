@@ -66,14 +66,15 @@ export function FieldCapabilityList({ lens }: { lens: BrainLens }) {
  * 409 reauthorization_failed surfaced after an offline flush — keep or
  * discard the device copy. "Not sent — your access changed." (§19).
  */
-export function RejectedQueuedWriteBanner({ learnerName, onKeep, onDiscard }: {
+export function RejectedQueuedWriteBanner({ learnerName, failureMessage, onKeep, onDiscard }: {
+  failureMessage?: string;
   learnerName: string; date: string; onKeep: () => void; onDiscard: () => void;
 }) {
   const t = useTranslations("lens");
   return (
     <View testID="rejected-queued-write" style={s.rejected}>
-      <Text style={s.rejectedTitle}>{t("queuedRejected.title", { learner: learnerName })}</Text>
-      <Text style={s.rejectedBody}>{t("queuedRejected.body", { learner: learnerName })}</Text>
+      <Text style={s.rejectedTitle}>{failureMessage ?? t("queuedRejected.title", { learner: learnerName })}</Text>
+      {!failureMessage ? <Text style={s.rejectedBody}>{t("queuedRejected.body", { learner: learnerName })}</Text> : null}
       <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
         <Pressable onPress={onKeep} accessibilityRole="button" style={s.keepBtn}><Text style={s.keepText}>{t("queuedRejected.keep")}</Text></Pressable>
         <Pressable onPress={onDiscard} accessibilityRole="button" style={s.discardBtn}><Text style={s.discardText}>{t("queuedRejected.discard")}</Text></Pressable>

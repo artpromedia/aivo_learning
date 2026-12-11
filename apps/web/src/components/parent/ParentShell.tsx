@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "@/components/shell/ResponsiveNavigation";
@@ -15,12 +16,25 @@ import { ThirdPartyAiConsentPrompt } from "./privacy/ThirdPartyAiConsentPrompt";
  * Navigation now comes from the shared registry-driven `ResponsiveNavigation`
  * (sidebar ≥1024px, 88px rail on tablets, labeled bottom tabs on phones).
  */
-export function ParentShell({ user, children }: { user: User; children: React.ReactNode }) {
-  return (
+export function ParentShell({ user, children, accessV2 = false }: { user: User; children: React.ReactNode; accessV2?: boolean }) {
+  const shell = (
     <ParentLearnerProvider parentId={user.id}>
       <ParentChrome user={user}>{children}</ParentChrome>
     </ParentLearnerProvider>
   );
+  return accessV2 ? <ParentAccessFrame shell={shell}>{children}</ParentAccessFrame> : shell;
+}
+
+function ParentAccessFrame({ shell, children }: { shell: React.ReactNode; children: React.ReactNode }) {
+  const path = usePathname();
+  const query = useSearchParams();
+  // ParentLayout still verifies the role. Keep the usual navigation, active
+  // learner, and dashboard out of the device handoff until it has ended.
+  if (path?.replace(/\/$/, "").endsWith("/parent/home") && query?.get("pinReset") === "1") {
+    return <main id="main" className="aivo-access aivo-access-stage justify-center p-4">{children}</main>;
+  }
+
+  return <>{shell}</>;
 }
 
 function ParentChrome({ user, children }: { user: User; children: React.ReactNode }) {

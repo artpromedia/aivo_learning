@@ -23,7 +23,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ intake
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
     const rejected = await rejectLocalHomeworkIntake(db, { tenantId: auth.actor.tenantId, intakeId });
-    if (!rejected) return fail("NOT_FOUND", "Homework intake not found", 404);
+    if (!rejected) return fail("intake_not_pending", "This homework choice has already been made.", 409);
     return ok({ intakeId: rejected.intakeId, status: rejected.status });
   });
 }

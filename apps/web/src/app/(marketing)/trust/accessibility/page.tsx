@@ -1,3 +1,4 @@
+import { LegalDocumentPage } from "@/components/marketing/inner/LegalDocumentPage";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
@@ -41,6 +42,7 @@ export default function TrustAccessibilityPage() {
   return (
     <InnerPage ns="trustAccessibility" path="/trust/accessibility" audience="trust" surface="dark">
       <AcrRow />
+      <div id="statement"><LegalDocumentPage pageKey="accessibility" embedded /></div>
     </InnerPage>
   );
 }

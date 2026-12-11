@@ -30,6 +30,9 @@ vi.mock("next-intl", () => {
 });
 
 import { GuardInterceptCard } from "./GuardInterceptCard";
+import { browserGuardSnapshot } from "@/lib/focus/useBrowserFocusSession";
+import { guardDecision } from "@/lib/focus/guard";
+import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
 
 const guardCopy = (enMessages as { learner: { focus: { guard: Record<string, string> } } }).learner.focus.guard;
 
@@ -119,5 +122,94 @@ describe("GuardInterceptCard", () => {
     const heading = document.body.querySelector("h2")!;
     expect(heading.textContent).toBe(guardCopy.title);
     expect(heading.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("strict mode copy matches tab-level enforcement and never claims the lesson stays open (A-5)", () => {
+    render(
+      <GuardInterceptCard
+        open
+        mode="strict"
+        onKeepGoing={() => {}}
+        onAskUnlock={async () => ({ notified: true, throttled: false })}
+      />,
+    );
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const text = (dialog.textContent ?? "").toLowerCase();
+    expect(text).not.toContain("stays open");
+    expect(text).toContain("can't stop the tab from closing");
+    expect(text).toContain("grown-up");
+    expect(text).toContain("told");
+
+    const policyStrict = (
+      enMessages as { parent: { focus: { policy: { browserLock: { strict: string } } } } }
+    ).parent.focus.policy.browserLock.strict.toLowerCase();
+    expect(policyStrict).not.toContain("stays open");
+    expect(policyStrict).toContain("can't stop the tab from closing");
+    expect(policyStrict).toContain("grown-up");
+  });
+
+  it("tears down the dialog and backdrop with no reload when an adult release settles the session on reconcile (A-6)", async () => {
+    const baseSession: BrowserFocusSessionViewWire = {
+      id: "bfs-a6-1",
+      learnerId: "liam",
+      operationId: "op-a6-1",
+      browserContextId: "ctx-a6-1",
+      sessionType: "tutor_lesson",
+      sessionRef: "lesson-a6-1",
+      scope: "tab",
+      state: "active",
+      outcome: null,
+      releaseReason: null,
+      lockMode: "strict",
+      releaseRequestedAt: null,
+      releasedBy: null,
+      startedAt: new Date(Date.now() - 30_000).toISOString(),
+      localDeadline: new Date(Date.now() + 30 * 60_000).toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      settledAt: null,
+    };
+
+    const renderForSession = (session: BrowserFocusSessionViewWire) => {
+      const open = guardDecision(browserGuardSnapshot(session)).block;
+      act(() =>
+        root!.render(
+          <GuardInterceptCard
+            open={open}
+            mode={session.lockMode}
+            onKeepGoing={() => {}}
+            onAskUnlock={async () => ({ notified: true, throttled: false })}
+          />,
+        ),
+      );
+    };
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    // Active strict session with card open and learner having asked a grown-up to unlock.
+    renderForSession(baseSession);
+    expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
+    click(document.body.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
+    await act(async () => {});
+    expect(document.body.querySelector('[role="status"]')?.textContent).toContain("We let your grown-up know");
+
+    // Reconcile adopts the adult-released session: dialog and backdrop disappear immediately, no reload.
+    renderForSession({
+      ...baseSession,
+      state: "settled",
+      outcome: "released",
+      releaseReason: "adult_release",
+      releasedBy: { actorId: "ppl-sarah", role: "parent" },
+      settledAt: new Date().toISOString(),
+    });
+    expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelector('button[aria-hidden="true"]')).toBeNull();
+
+    // If opened again later for a fresh active session, the previous unlock-requested status is cleared.
+    renderForSession({ ...baseSession, id: "bfs-a6-2" });
+    expect(document.body.querySelector('[data-testid="focus-guard-card"]')).toBeTruthy();
+    expect(document.body.querySelector('[role="status"]')?.textContent).toBe("");
   });
 });

@@ -1,3 +1,6 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { PipelineHeader, RestrictedStage } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -13,6 +16,10 @@ import { SyncRunsClient } from "./SyncRunsClient";
  */
 export default async function IntelSyncPage() {
   const view = await requireConsole("intel-sync");
+  const enabled = controlPlaneEnabled();
+  if (enabled && !intelAccess(view).canSummarize("sync")) {
+    return <RestrictedStage view={view} stage="sync" />;
+  }
   const canManage = mayManage(view, "intel-sync");
   const [runs, sources] = await Promise.all([getIntelSyncRuns(200), getIntelSources()]);
   const rows = runs.data ?? [];
@@ -30,6 +37,7 @@ export default async function IntelSyncPage() {
   const ts = await getTranslations("platformB.intelPages.sync");
   return (
     <>
+      {enabled && <PipelineHeader view={view} selected="sync" />}
       <PageHeader
         title={ts("title")}
         subtitle={ts("subtitle")}

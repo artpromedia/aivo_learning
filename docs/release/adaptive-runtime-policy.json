@@ -126,13 +126,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:161",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:161",
      "value": "false"
     }
    ]
@@ -211,13 +211,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:129",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:129",
      "value": "false"
     }
    ]
@@ -242,13 +242,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:130",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:130",
      "value": "false"
     }
    ]
@@ -273,13 +273,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:131",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:131",
      "value": "false"
     }
    ]

@@ -76,6 +76,16 @@ canonical contract. Omitting that alias leaves subject mutation unauthorized
 and the readiness gate correctly fails; do not bypass the postcondition. The
 web subset does NOT select `lesson_tutor.content_qualified`: no web journey
 taps a tutor card, and the lesson-content gate belongs to the lanes that do.
+The web subset DOES select `lesson.servable`: the Focus journeys open two
+fresh lessons, and staging serves generated lessons only. The alias reads how
+many reviewed lessons learner alpha's reserve holds for the lesson tutor
+(learning-svc `POST /api/__test__/lesson-reserve-depth`, counts only). Below
+the floor of 2, a mutating verb that holds `learner.alpha.progress` opens one
+lesson through the ordinary prepare, which asks learning-svc to refill the
+reserve for that plan, and waits up to 6 minutes. It never writes a reserve
+row: a row exists only after the served-lesson gate passed it. **Rule:** a
+journey that opens a generated lesson selects this alias and reads
+`resolvedIds.tutorSlug` from the manifest; it does not hardcode a tutor.
 The deployment maps `MAESTRO_PARENT_*` into `E2E_STAGING_PARENT_*` for these
 journeys. The standalone provisioning workflow instead uses its
 `E2E_STAGING_PARENT_*` secrets directly, so it is not a reset for the same

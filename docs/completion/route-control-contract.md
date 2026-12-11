@@ -9,17 +9,17 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 403 | 308 | 777 |
-| apps/platform-admin | 84 | 19 | 707 |
-| apps/help-center | 15 | 11 | 70 |
+| apps/web | 406 | 309 | 794 |
+| apps/platform-admin | 84 | 19 | 708 |
+| apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **502 + 119 screens** | **338** | **1856** |
+| **Repo** | **507 + 119 screens** | **339** | **1874** |
 
 ## apps/web
 
 | Route | Persona | Controls (wire → store) |
 |---|---|---|
-| `/` | public | — |
+| `/` | public | fetchSchoolStaffPage (service → services/identity-svc)<br>getMyWorkspaces (service → services/identity-svc)<br>listBrainTasks (service → services/comms-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>markBrainTaskRead (service → services/comms-svc)<br>switchWorkspace (next-local → web-bff) |
 | `/about` | public | — |
 | `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
@@ -98,11 +98,12 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
 | `/admin/sponsor` | org_admin | — |
 | `/admin/sponsor/facilitators` | org_admin | — |
+| `/admin/workspace/[section]` | org_admin | — |
 | `/adult-workspace` | any_authenticated | — |
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/thank-you` | public | — |
-| `/assessment-request/[token]` | public | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
+| `/assessment-request/[token]` | public | confirmAffiliation (service → services/identity-svc)<br>createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
 | `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
 | `/blog/[slug]` | public | — |
@@ -135,7 +136,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/design-system/adaptive-approvals` | internal | — |
 | `/design-system/approved-family/[page]` | internal | — |
 | `/design-system/learning-patterns` | internal | — |
-| `/discovery-preparation/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
+| `/discovery-preparation/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
 | `/discovery/[learnerId]` | staff | — |
 | `/district-access` | public | — |
 | `/educators` | public | — |
@@ -148,7 +149,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/families/recover` | public | — |
 | `/families/welcome-back` | public | — |
 | `/family` | parent | — |
-| `/family-experiences` | public | — |
+| `/family-experiences` | public | fetchSchoolStaffPage (service → services/identity-svc)<br>getMyWorkspaces (service → services/identity-svc)<br>listBrainTasks (service → services/comms-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>markBrainTaskRead (service → services/comms-svc)<br>switchWorkspace (next-local → web-bff) |
 | `/family/[learnerId]` | parent | — |
 | `/family/[learnerId]/consent` | parent | — |
 | `/family/[learnerId]/consent/decline` | parent | — |
@@ -225,12 +226,13 @@ this contract — drift means an unreviewed surface shipped.
 | `/learners/[learnerId]/iep/evidence` | staff | — |
 | `/learners/[learnerId]/iep/goals/[goalId]` | staff | — |
 | `/learners/[learnerId]/iep/goals/[goalId]/plan` | staff | — |
-| `/learners/[learnerId]/iep/ingestion` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
+| `/learners/[learnerId]/iep/ingestion` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff) |
 | `/learners/[learnerId]/iep/meetings/[id]` | staff | — |
 | `/learners/[learnerId]/iep/notices/[id]` | staff | — |
 | `/learners/[learnerId]/iep/readiness` | staff | evaluateIepReadiness (next-local → web-bff)<br>getIepReadiness (next-local → web-bff)<br>listIepGenerations (next-local → web-bff)<br>retryIepGeneration (next-local → web-bff)<br>waiveIepRequirement (next-local → web-bff) |
 | `/learners/[learnerId]/iep/recommendations/[id]` | staff | — |
 | `/learners/[learnerId]/progress` | staff | auditLog (next-local → web-bff)<br>exportTrace (next-local → web-bff)<br>flagDecision (next-local → web-bff)<br>getLearnerBkt (next-local → web-bff)<br>getLearnerProgress (service → services/learning-svc)<br>overrideDecision (next-local → web-bff) |
+| `/legal` | public | — |
 | `/legal/coppa` | public | — |
 | `/legal/ferpa` | public | — |
 | `/legal/privacy` | public | — |
@@ -248,7 +250,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/create-pin` | parent | addDeviceLearnerProfile (next-local → web-bff)<br>setLearnerPin (next-local → web-bff) |
 | `/onboarding/learner/new` | parent | createLearner (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
 | `/onboarding/learner/school` | parent | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
-| `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
+| `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff) |
 | `/onboarding/pin-gate` | parent | listLearnersForParent (service → services/family-svc)<br>requestPinHelp (service → services/family-svc) |
 | `/onboarding/plan` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc) |
 | `/onboarding/setup` | parent | — |
@@ -352,7 +354,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/staff/iep/[learnerId]/readiness` | staff | evaluateIepReadiness (next-local → web-bff)<br>getIepReadiness (next-local → web-bff)<br>listIepGenerations (next-local → web-bff)<br>retryIepGeneration (next-local → web-bff)<br>waiveIepRequirement (next-local → web-bff) |
 | `/staff/iep/[learnerId]/signatures` | staff | — |
 | `/staff/iep/[learnerId]/versions/compare` | staff | — |
-| `/staff/iep/import/[reviewId]` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff)<br>getIepIngestion (next-local → web-bff) |
+| `/staff/iep/import/[reviewId]` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>getIepIngestion (next-local → web-bff) |
 | `/staff/iep/new` | staff | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff) |
 | `/staff/me/caseload` | staff | — |
 | `/staff/me/caseload/[learnerId]/brain` | staff | — |
@@ -416,6 +418,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/trust/evidence` | public | — |
 | `/trust/privacy-child-data` | public | — |
 | `/trust/security` | public | — |
+| `/trust/subprocessors` | public | — |
 | `/tutors` | public | — |
 | `/tutors/[slug]` | public | — |
 | `/verify-email` | public | — |
@@ -467,7 +470,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/integrations/providers/[id]` | operator | — |
 | `/platform/intel` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
 | `/platform/intel/adaptive-health` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
-| `/platform/intel/alerts` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getAuditEvents (server-read → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
+| `/platform/intel/alerts` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getAuditEvents (server-read → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readAuditSource (server-read → services/admin-svc) |
 | `/platform/intel/campaigns` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
 | `/platform/intel/campaigns/[campaignId]` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
 | `/platform/intel/capabilities` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSeatRows (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
@@ -550,7 +553,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/contact` | public | /api/support/attachments (next-local → help-center-app)<br>/api/support/attachments/* (next-local → help-center-app)<br>/api/support/requests (next-local → help-center-app) |
 | `/contact/success` | public | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
 | `/e2e-render-error` | public | — |
+| `/privacy` | public | — |
 | `/requests/[requestId]` | authed_owner | createAttachment (server-lib → object-storage)<br>createSupportRequest (server-lib → help-center-db)<br>deleteUnassociatedAttachment (server-lib → object-storage)<br>getOwnSupportRequest (server-lib → help-center-db)<br>getRequestForConfirmation (server-lib → help-center-db)<br>listDrafts (server-lib → help-center-db)<br>recordFeedback (server-lib → help-center-db)<br>recordSearchFailure (server-lib → help-center-db) |
+| `/safety` | public | — |
 | `/search` | public | /api/search (next-local → help-center-app)<br>/api/search/failure (next-local → help-center-app) |
 | `/status` | public | — |
 

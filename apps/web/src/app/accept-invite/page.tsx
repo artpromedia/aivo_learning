@@ -85,15 +85,15 @@ export default async function AcceptInvitePage({
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
           <InviteGate>
-            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-panel border border-default bg-card p-8 text-start">
-              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
-              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
+            <div data-testid="invite-wrong-account" className="aivo-access aivo-access-card mx-auto mt-12 text-center [overflow-wrap:anywhere]">
+              <h1 className="aivo-access-heading text-center">{teamAccept("wrongAccountTitle")}</h1>
+              <p className="aivo-access-lede mt-3">
                 {teamAccept("wrongAccountBody", {
                   invited: preview.invite.email,
                   current: user.email,
                 })}
               </p>
-              <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="mt-5 inline-flex h-12 items-center justify-center rounded-input bg-action px-5 font-extrabold text-white">
+              <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="aivo-access-primary mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3">
                 {teamAccept("wrongAccountCta")}
               </a>
             </div>

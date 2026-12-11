@@ -149,14 +149,29 @@ export function IntakeForm({
   kind,
   fallbackEmail,
   subjectLine,
+  initialDraft,
+  review,
 }: {
   kind: EnquiryKind;
   /** Where the visitor writes when the pipeline is unavailable — the only mailto on the page. */
   fallbackEmail: string;
   subjectLine: string;
+  initialDraft?: Pick<Draft, "role" | "message">;
+  review?: { button: string; title: string; edit: string };
 }) {
   const t = useTranslations(NS[kind]);
-  const [draft, setDraft] = React.useState<Draft>(EMPTY);
+  const [draft, setDraft] = React.useState<Draft>(() => ({ ...EMPTY, ...initialDraft }));
+  const [reviewing, setReviewing] = React.useState(false);
+  const reviewRef = React.useRef<HTMLDivElement>(null);
+  const editRef = React.useRef<HTMLInputElement>(null);
+  const editing = React.useRef(false);
+  React.useEffect(() => {
+    if (reviewing) reviewRef.current?.focus();
+    else if (editing.current) {
+      editing.current = false;
+      editRef.current?.focus();
+    }
+  }, [reviewing]);
   const [errors, setErrors] = React.useState<Errors>({});
   const [invalidSubmitCount, setInvalidSubmitCount] = React.useState(0);
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" });
@@ -423,8 +438,40 @@ export function IntakeForm({
       setInvalidSubmitCount((count) => count + 1);
       return;
     }
+    // First requests may require review. The existing recovery controls
+    // continue to retry the same validated draft and idempotency key.
+    if (review && phase.kind === "idle") {
+      setErrors({});
+      setReviewing(true);
+      return;
+    }
     void submit();
   };
+
+  if (reviewing && review) {
+    return (
+      <div ref={reviewRef} tabIndex={-1} aria-labelledby="review-title" role="region">
+        <h3 id="review-title">{review.title}</h3>
+        <dl>
+          {FIELD_ORDER.map((field) => draft[field].trim() && (
+            <React.Fragment key={field}>
+              <dt>{t(`fields.${field}`)}</dt>
+              <dd dir="auto">{field === "role" ? t(`roles.${draft.role}`) : draft[field].trim()}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+        <p>{t("noLearnerRecords")}</p>
+        <button type="button" className={PRIMARY} onClick={() => {
+          setReviewing(false);
+          void submit();
+        }}>{t("submit")}</button>
+        <button type="button" className={SECONDARY} onClick={() => {
+          editing.current = true;
+          setReviewing(false);
+        }}>{review.edit}</button>
+      </div>
+    );
+  }
 
   return (
     <div data-testid="intake-form" data-kind={kind} data-phase={phase.kind} className="rounded-card border border-default bg-card p-6">
@@ -458,6 +505,7 @@ export function IntakeForm({
           <label htmlFor="intake-name" className={LABEL}>{t("fields.name")}</label>
           <input
             id="intake-name"
+            ref={editRef}
             name="name"
             type="text"
             autoComplete="name"
@@ -650,7 +698,7 @@ export function IntakeForm({
               {t("sending")}
             </>
           ) : (
-            t("submit")
+            review && phase.kind === "idle" ? review.button : t("submit")
           )}
         </button>
       </form>

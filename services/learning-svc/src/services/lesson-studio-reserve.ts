@@ -360,6 +360,7 @@ async function reserveGateReceipts(
       practiceStepIndexes: (input.assignment.plan as { practiceStepIndexes?: number[] } | null)?.practiceStepIndexes ?? [],
     },
     targetObjective: (input.assignment.objective as StudioObjective).text ?? input.stored.lesson.title,
+    studioAudience: input.resolved.context?.audienceBand,
     targetGrade: String(input.resolved.plan.grade),
     deliveryLevel: input.resolved.server.readingLevel,
     locale: input.resolved.server.locale,

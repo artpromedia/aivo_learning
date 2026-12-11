@@ -27,7 +27,7 @@
     "invited": "لديك دعوة",
     "inviteRole": "تلقيت دعوة بصفتك {role}.",
     "inviter": "دعوة من AIVO",
-    "acceptInvite": "تسجيل الدخول لقبول الدعوة",
+    "acceptInvite": "القبول باستخدام رمز البريد الإلكتروني",
     "setupInvite": "إعداد الحساب الذي دُعيت إليه",
     "wrongInvite": "استخدم البريد الإلكتروني المبيّن في هذه الدعوة.",
     "inviteUnavailable": "تعذّر فتح الدعوة. اطلب رابطًا جديدًا من الشخص الذي دعاك.",
@@ -85,7 +85,13 @@
     "entryHelp": "هل تحتاج إلى مساعدة في استعادة الوصول؟",
     "or": "أو",
     "manageSecurity": "إدارة طرق تسجيل الدخول في المتصفح",
-    "pinLockedUntil": "اطلب المساعدة من شخص بالغ. حاول مجددًا بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}."
+    "pinLockedUntil": "اطلب المساعدة من شخص بالغ. حاول مجددًا بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+    "learnerPin": "رمز المتعلم",
+    "showPin": "عرض الرمز",
+    "hidePin": "إخفاء الرمز",
+    "loadingProfiles": "جارٍ تحميل المتعلمين…",
+    "resendWait": "يمكنك طلب رمز آخر بعد ٣٠ ثانية.",
+    "verifyInvite": "أدخل الرمز المُرسل إلى {email} لقبول هذه الدعوة."
   },
   "de": {
     "signIn": "Bei AIVO anmelden",
@@ -115,7 +121,7 @@
     "invited": "Du hast eine Einladung",
     "inviteRole": "Deine Rolle laut Einladung: {role}.",
     "inviter": "Einladung zu AIVO",
-    "acceptInvite": "Zum Annehmen anmelden",
+    "acceptInvite": "Mit E-Mail-Code annehmen",
     "setupInvite": "Eingeladenes Konto einrichten",
     "wrongInvite": "Verwende die E-Mail-Adresse, die in dieser Einladung steht.",
     "inviteUnavailable": "Diese Einladung lässt sich nicht öffnen. Bitte die Person, die dich eingeladen hat, um einen neuen Link.",
@@ -173,7 +179,13 @@
     "entryHelp": "Brauchst du Hilfe, um wieder auf dein Konto zuzugreifen?",
     "or": "oder",
     "manageSecurity": "Anmeldemethoden im Browser verwalten",
-    "pinLockedUntil": "Bitte einen Erwachsenen um Hilfe. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal."
+    "pinLockedUntil": "Bitte einen Erwachsenen um Hilfe. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal.",
+    "learnerPin": "Lernenden-PIN",
+    "showPin": "PIN anzeigen",
+    "hidePin": "PIN verbergen",
+    "loadingProfiles": "Lernende werden geladen…",
+    "resendWait": "Nach 30 Sekunden kannst du einen neuen Code anfordern.",
+    "verifyInvite": "Gib den an {email} gesendeten Code ein, um diese Einladung anzunehmen."
   },
   "en": {
     "signIn": "Sign in to AIVO",
@@ -203,7 +215,7 @@
     "invited": "You’re invited",
     "inviteRole": "You were invited as {role}.",
     "inviter": "AIVO invitation",
-    "acceptInvite": "Sign in to accept",
+    "acceptInvite": "Accept by email code",
     "setupInvite": "Set up my invited account",
     "wrongInvite": "Use the email shown on this invitation.",
     "inviteUnavailable": "This invitation can’t be opened. Ask the person who invited you for a new link.",
@@ -261,7 +273,13 @@
     "entryHelp": "Need help getting back in?",
     "or": "or",
     "manageSecurity": "Manage sign-in methods in your browser",
-    "pinLockedUntil": "Ask a grown-up for help. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+    "pinLockedUntil": "Ask a grown-up for help. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "learnerPin": "Learner PIN",
+    "showPin": "Show PIN",
+    "hidePin": "Hide PIN",
+    "loadingProfiles": "Loading learners…",
+    "resendWait": "You can request another code after 30 seconds.",
+    "verifyInvite": "Enter the code sent to {email} to accept this invitation."
   },
   "es": {
     "signIn": "Iniciar sesión en AIVO",
@@ -291,7 +309,7 @@
     "invited": "Tienes una invitación",
     "inviteRole": "Te invitaron con el rol de {role}.",
     "inviter": "Invitación de AIVO",
-    "acceptInvite": "Iniciar sesión para aceptar",
+    "acceptInvite": "Aceptar con un código por correo",
     "setupInvite": "Configurar la cuenta de mi invitación",
     "wrongInvite": "Usa el correo electrónico que aparece en esta invitación.",
     "inviteUnavailable": "No se puede abrir esta invitación. Pide un enlace nuevo a la persona que te invitó.",
@@ -349,7 +367,13 @@
     "entryHelp": "¿Necesitas ayuda para volver a entrar?",
     "or": "o",
     "manageSecurity": "Administrar los métodos de inicio de sesión en el navegador",
-    "pinLockedUntil": "Pídele ayuda a un adulto. Vuelve a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}."
+    "pinLockedUntil": "Pídele ayuda a un adulto. Vuelve a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}.",
+    "learnerPin": "PIN del estudiante",
+    "showPin": "Mostrar PIN",
+    "hidePin": "Ocultar PIN",
+    "loadingProfiles": "Cargando estudiantes…",
+    "resendWait": "Puedes solicitar otro código después de 30 segundos.",
+    "verifyInvite": "Introduce el código enviado a {email} para aceptar esta invitación."
   },
   "fr": {
     "signIn": "Se connecter à AIVO",
@@ -379,7 +403,7 @@
     "invited": "Vous avez reçu une invitation",
     "inviteRole": "Rôle indiqué dans votre invitation : {role}.",
     "inviter": "Invitation AIVO",
-    "acceptInvite": "Se connecter pour accepter",
+    "acceptInvite": "Accepter avec un code par e-mail",
     "setupInvite": "Configurer le compte associé à mon invitation",
     "wrongInvite": "Utilisez l’adresse e-mail indiquée dans cette invitation.",
     "inviteUnavailable": "Impossible d’ouvrir cette invitation. Demandez un nouveau lien à la personne qui vous a invité.",
@@ -437,7 +461,13 @@
     "entryHelp": "Besoin d’aide pour accéder à votre compte ?",
     "or": "ou",
     "manageSecurity": "Gérer les méthodes de connexion dans le navigateur",
-    "pinLockedUntil": "Demande de l’aide à un adulte. Réessaie dans {minutes, plural, one {# minute} other {# minutes}}."
+    "pinLockedUntil": "Demande de l’aide à un adulte. Réessaie dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "learnerPin": "Code PIN de l’élève",
+    "showPin": "Afficher le PIN",
+    "hidePin": "Masquer le PIN",
+    "loadingProfiles": "Chargement des élèves…",
+    "resendWait": "Vous pouvez demander un autre code après 30 secondes.",
+    "verifyInvite": "Saisissez le code envoyé à {email} pour accepter cette invitation."
   },
   "hi": {
     "signIn": "AIVO में साइन इन करें",
@@ -467,7 +497,7 @@
     "invited": "आपको निमंत्रण मिला है",
     "inviteRole": "निमंत्रण में आपकी भूमिका {role} है।",
     "inviter": "AIVO का निमंत्रण",
-    "acceptInvite": "स्वीकार करने के लिए साइन इन करें",
+    "acceptInvite": "ईमेल कोड से स्वीकार करें",
     "setupInvite": "निमंत्रण से अपना खाता सेट करें",
     "wrongInvite": "इस निमंत्रण में दिया गया ईमेल पता इस्तेमाल करें।",
     "inviteUnavailable": "यह निमंत्रण खुल नहीं रहा है। निमंत्रण भेजने वाले व्यक्ति से नया लिंक माँगें।",
@@ -525,7 +555,13 @@
     "entryHelp": "खाता दोबारा खोलने में मदद चाहिए?",
     "or": "या",
     "manageSecurity": "ब्राउज़र में साइन इन करने के तरीके प्रबंधित करें",
-    "pinLockedUntil": "किसी बड़े से मदद लें। {minutes, number} मिनट बाद फिर कोशिश करें।"
+    "pinLockedUntil": "किसी बड़े से मदद लें। {minutes, number} मिनट बाद फिर कोशिश करें।",
+    "learnerPin": "विद्यार्थी का पिन",
+    "showPin": "पिन दिखाएँ",
+    "hidePin": "पिन छिपाएँ",
+    "loadingProfiles": "विद्यार्थियों की सूची लोड हो रही है…",
+    "resendWait": "आप 30 सेकंड बाद दूसरा कोड माँग सकते हैं।",
+    "verifyInvite": "यह आमंत्रण स्वीकार करने के लिए {email} पर भेजा गया कोड दर्ज करें।"
   },
   "ja": {
     "signIn": "AIVO にサインイン",
@@ -555,7 +591,7 @@
     "invited": "招待が届いています",
     "inviteRole": "招待で指定された役割は「{role}」です。",
     "inviter": "AIVO への招待",
-    "acceptInvite": "ログインして招待を受ける",
+    "acceptInvite": "メールのコードで承諾する",
     "setupInvite": "招待されたアカウントを設定",
     "wrongInvite": "招待に記載されたメールアドレスを使用してください。",
     "inviteUnavailable": "この招待は開けません。招待した方に新しいリンクを依頼してください。",
@@ -613,7 +649,13 @@
     "entryHelp": "アカウントに戻るためのヘルプ",
     "or": "または",
     "manageSecurity": "ブラウザでログイン方法を管理",
-    "pinLockedUntil": "大人に相談してね。{minutes, number}分後にもう一度試してね。"
+    "pinLockedUntil": "大人に相談してね。{minutes, number}分後にもう一度試してね。",
+    "learnerPin": "学習者の暗証番号",
+    "showPin": "番号を表示",
+    "hidePin": "番号を隠す",
+    "loadingProfiles": "学習者を読み込んでいます…",
+    "resendWait": "30秒後に別のコードをリクエストできます。",
+    "verifyInvite": "この招待を承諾するには、{email} に送信されたコードを入力してください。"
   },
   "ko": {
     "signIn": "AIVO에 로그인",
@@ -643,7 +685,7 @@
     "invited": "초대를 받았습니다",
     "inviteRole": "초대장에 지정된 역할은 {role}입니다.",
     "inviter": "AIVO 초대장",
-    "acceptInvite": "로그인하여 초대 수락",
+    "acceptInvite": "이메일 코드로 수락",
     "setupInvite": "초대받은 계정 설정",
     "wrongInvite": "초대장에 표시된 이메일 주소를 사용하세요.",
     "inviteUnavailable": "초대장을 열 수 없습니다. 초대한 사람에게 새 링크를 요청하세요.",
@@ -701,7 +743,13 @@
     "entryHelp": "계정에 다시 로그인하는 데 도움이 필요하신가요?",
     "or": "또는",
     "manageSecurity": "브라우저에서 로그인 방법 관리",
-    "pinLockedUntil": "어른에게 도움을 요청하고 {minutes, number}분 뒤에 다시 해 보세요."
+    "pinLockedUntil": "어른에게 도움을 요청하고 {minutes, number}분 뒤에 다시 해 보세요.",
+    "learnerPin": "학습자 PIN",
+    "showPin": "PIN 표시",
+    "hidePin": "PIN 숨기기",
+    "loadingProfiles": "학습자를 불러오는 중…",
+    "resendWait": "30초 후에 새 코드를 요청할 수 있습니다.",
+    "verifyInvite": "이 초대를 수락하려면 {email} 주소로 전송된 코드를 입력하세요."
   },
   "pt": {
     "signIn": "Entrar no AIVO",
@@ -731,7 +779,7 @@
     "invited": "Você recebeu um convite",
     "inviteRole": "Função indicada no convite: {role}.",
     "inviter": "Convite da AIVO",
-    "acceptInvite": "Entrar para aceitar",
+    "acceptInvite": "Aceitar com código por e-mail",
     "setupInvite": "Configurar a conta do meu convite",
     "wrongInvite": "Use o e-mail que aparece neste convite.",
     "inviteUnavailable": "Não foi possível abrir este convite. Peça um novo link a quem enviou o convite.",
@@ -789,7 +837,13 @@
     "entryHelp": "Precisa de ajuda para entrar de novo?",
     "or": "ou",
     "manageSecurity": "Gerenciar os métodos de login no navegador",
-    "pinLockedUntil": "Peça ajuda a um adulto. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}."
+    "pinLockedUntil": "Peça ajuda a um adulto. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}.",
+    "learnerPin": "PIN do estudante",
+    "showPin": "Mostrar PIN",
+    "hidePin": "Ocultar PIN",
+    "loadingProfiles": "Carregando estudantes…",
+    "resendWait": "Você pode solicitar outro código após 30 segundos.",
+    "verifyInvite": "Digite o código enviado para {email} para aceitar este convite."
   },
   "zh": {
     "signIn": "登录 AIVO",
@@ -819,7 +873,7 @@
     "invited": "您收到了一份邀请",
     "inviteRole": "邀请为您指定的角色是{role}。",
     "inviter": "AIVO 邀请",
-    "acceptInvite": "登录并接受邀请",
+    "acceptInvite": "通过邮件验证码接受邀请",
     "setupInvite": "设置受邀账户",
     "wrongInvite": "请使用此邀请中显示的邮箱地址。",
     "inviteUnavailable": "无法打开此邀请。请联系邀请人索取新链接。",
@@ -877,6 +931,12 @@
     "entryHelp": "重新登录遇到困难？",
     "or": "或",
     "manageSecurity": "在浏览器中管理登录方式",
-    "pinLockedUntil": "请找大人帮忙，{minutes, number} 分钟后再试。"
+    "pinLockedUntil": "请找大人帮忙，{minutes, number} 分钟后再试。",
+    "learnerPin": "学习者 PIN 码",
+    "showPin": "显示 PIN 码",
+    "hidePin": "隐藏 PIN 码",
+    "loadingProfiles": "正在加载学习者…",
+    "resendWait": "30 秒后可以重新请求验证码。",
+    "verifyInvite": "输入发送至 {email} 的验证码，即可接受此邀请。"
   }
 }

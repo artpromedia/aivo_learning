@@ -155,11 +155,16 @@ export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) 
 }
 
 export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLearningId: string; enabled?: boolean }) {
+  // A new session needs its own learner confirmation and independently loaded summary.
+  return <SessionContent key={JSON.stringify([coLearningId, enabled])} coLearningId={coLearningId} enabled={enabled} />;
+}
+
+function SessionContent({ coLearningId, enabled }: { coLearningId: string; enabled: boolean }) {
   const t = useTranslations("learningExperience.coLearning");
   const router = useRouter();
   const { status: learnersStatus, learners } = useParentLearners();
   const [session, setSession] = React.useState<AdultCoLearningStatus | null>(null);
-  const [confirmed, setConfirmed] = React.useState(false);
+  const [confirmedLearner, setConfirmedLearner] = React.useState<string | null>(null);
   const [coach, setCoach] = React.useState<CoachView | null>(null);
   const [debrief, setDebrief] = React.useState<Debrief | null>(null);
   const [error, setError] = React.useState("");
@@ -174,6 +179,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
   const linkedLearner = session && learnersStatus === "success"
     ? learners.find((learner) => learner.id === session.learnerId)
     : undefined;
+  const confirmed = !!linkedLearner && linkedLearner.id === confirmedLearner && !closed;
   const learnerIsNotLinked = learnersStatus === "success" && !linkedLearner;
   const learnerName = linkedLearner
     ? [linkedLearner.firstName, linkedLearner.lastName].filter(Boolean).join(" ")
@@ -196,7 +202,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
       handleFailure(result, SESSION_ERROR_COPY);
       return;
     }
-    if (!adultStatus(result.data)) {
+    if (!adultStatus(result.data) || result.data.sessionId !== coLearningId) {
       setClosed(true);
       setError(t("sessionUnavailable"));
       return;
@@ -210,7 +216,9 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
     if (!enabled) return;
     const result = await getCoLearningCoach(coLearningId);
     if (hasData(result)) {
-      setCoach(result.data);
+      const next = result.data;
+      if (next.sessionId !== coLearningId || next.status !== "active") setCoach(null);
+      else setCoach((prior) => !prior || next.version >= prior.version ? next : prior);
       return;
     }
     handleFailure(result, SESSION_ERROR_COPY);
@@ -220,10 +228,10 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
 
   React.useEffect(() => {
     if (!enabled) return;
-    if (!session || !["invited", "active"].includes(session.status)) return;
+    if (closed || !session || !["invited", "active", "paused", "handed_back"].includes(session.status)) return;
     const timer = window.setInterval(() => { void refreshSession(); }, 5000);
     return () => window.clearInterval(timer);
-  }, [enabled, refreshSession, session?.status]);
+  }, [enabled, closed, refreshSession, session?.status]);
 
   React.useEffect(() => {
     if (!enabled) return;
@@ -249,12 +257,15 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
   }, [coLearningId, confirmed, handleFailure, session?.status]);
 
   React.useEffect(() => {
-    if (session?.status !== "ended" || debrief || !session.debriefAvailable) return;
+    if (closed || !enabled || session?.status !== "ended" || debrief || !session.debriefAvailable) return;
+    let active = true;
     void getCoLearningDebrief(coLearningId).then((result) => {
-      if (hasData(result)) setDebrief(result.data);
+      if (!active) return;
+      if (hasData(result) && result.data.sessionId === coLearningId) setDebrief(result.data);
       else handleFailure(result, SESSION_ERROR_COPY);
     });
-  }, [coLearningId, debrief, handleFailure, session?.debriefAvailable, session?.status]);
+    return () => { active = false; };
+  }, [closed, enabled, coLearningId, debrief, handleFailure, session?.debriefAvailable, session?.status]);
 
   async function submitAction(action: CoachView["options"][number]["action"]) {
     if (!coach || actionBusy) return;
@@ -320,13 +331,15 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
       handleFailure(result, SESSION_ERROR_COPY);
       return;
     }
-    if ("status" in result.data && adultStatus(result.data)) {
-      setSession(result.data);
-      if ("debrief" in result.data && result.data.debrief) setDebrief(result.data.debrief);
+    if (!adultStatus(result.data) || result.data.sessionId !== coLearningId) {
+      setError(t("sessionUnavailable"));
+      return;
     }
-    if (!debrief) {
-      const followUp = await getCoLearningDebrief(coLearningId);
-      if (hasData(followUp)) setDebrief(followUp.data);
+    setSession(result.data);
+    setCoach(null);
+    // If the response omits a saved summary, the same read used on resume will fetch it.
+    if ("debrief" in result.data && result.data.debrief?.sessionId === coLearningId) {
+      setDebrief(result.data.debrief);
     }
   }
 
@@ -356,7 +369,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
     return (
       <main className="mx-auto max-w-xl space-y-4 p-5">
         <h1 className="text-2xl font-black">{t(`states.${session.status === "cancelled" ? "ended" : session.status}`)}</h1>
-        {session.status === "ended" && debrief ? <DebriefView debrief={debrief} /> : <p>{t(`recovery.${session.status === "cancelled" ? "ended" : session.status}`)}</p>}
+        {session.status === "ended" && session.debriefAvailable && debrief ? <DebriefView debrief={debrief} /> : <p>{t(`recovery.${session.status === "cancelled" ? "ended" : session.status}`)}</p>}
         <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link>
       </main>
     );
@@ -384,7 +397,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
         {linkedLearner && session.lesson?.goal.whyItMatters ? <p><strong>{t("lessonWhyItMattersLabel")}</strong> {session.lesson.goal.whyItMatters}</p> : null}
         {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
         <div className="flex flex-wrap gap-3">
-          {linkedLearner ? <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-chip bg-action px-4 font-bold text-action-fg hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("confirm")}</button> : null}
+          {linkedLearner ? <button type="button" onClick={() => setConfirmedLearner(linkedLearner.id)} className="min-h-11 rounded-chip bg-action px-4 font-bold text-action-fg hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("confirm")}</button> : null}
           {learnerIsNotLinked ? <button type="button" onClick={() => void wrongLearner()} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button> : null}
           {learnersStatus === "error" ? <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link> : null}
         </div>

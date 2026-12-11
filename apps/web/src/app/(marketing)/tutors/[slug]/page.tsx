@@ -1,3 +1,4 @@
+import Platform from "@/components/gate3/Platform";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -91,6 +92,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
     }),
   ];
 
+  if (locale === "en") return <><JsonLd graph={graph} /><Platform path={path} locale={locale} /></>;
   return (
     <>
       <JsonLd graph={graph} />

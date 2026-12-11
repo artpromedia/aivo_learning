@@ -44,7 +44,6 @@ import {
   adaptiveBaselineSessions,
   accessBarrierEvents,
   enqueueAdaptiveEvent,
-  teacherAssessments,
 } from "@aivo/db";
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { normalizeResponseTimeMs, SKIP_STREAK_STOP, trailingSkipStreak, type BaselineState } from "@aivo/adaptive-baseline";
@@ -65,7 +64,7 @@ import {
 } from "../services/baseline-readiness.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import {
@@ -145,6 +144,7 @@ import {
   presentationOnly,
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
+import { loadDiscoveryOpening } from "../services/discovery-opening-evidence.js";
 import { parseGrade, PREK_GRADE } from "../services/baseline-bank-readiness.js";
 import { completePrekObservationalBaseline } from "../services/prek-observational.js";
 import { adultCapabilityReport, isAdultGradeBand } from "../services/adult-capability.js";
@@ -937,9 +937,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // CARE-TEAM READINESS GATE (ADR 0014 Decision 3). Evaluated AFTER the
       // resume short-circuit (a run that already started is governed by its
       // PINNED policy, so resuming stays allowed) and BEFORE any session row
-      // exists. strict startGate + !canStart ⇒ typed 409 with the full
-      // readiness projection, a persisted snapshot of the refusal, and NO
-      // session row. advisory startGate lists blockers but never blocks.
+      // exists. The resolver applies advisory policy and mandatory inputs.
+      // A refusal returns the full projection, persists a snapshot and
+      // creates no session row.
       // ─────────────────────────────────────────────────────────────────
       const loadedReadiness = await loadBaselineReadiness(db, { learnerId: learner.id });
       // OPTIONAL PREPARATION (owner decision). A completed preparation round
@@ -989,7 +989,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         });
       }
 
-      if (readinessCtx.set.startGate === "strict" && !readinessCtx.readiness.canStart) {
+      if (!readinessCtx.readiness.canStart) {
         for (const b of readinessCtx.readiness.blockers) {
           baselineReadinessBlockedTotal.increment(1, { reason: b.code });
         }
@@ -1020,11 +1020,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         });
       }
 
-      // The ENROLLED grade (server record) wins over a client-supplied band:
-      // with grade-window selection and grade-derived priors live, the band is
-      // now a measurement-adjacent input, and a caller must not be able to
-      // shift a learner's item window by sending a different grade. The body
-      // field remains only as a fallback for genuinely ungraded learners.
+      // A request cannot supply enrollment or move the reviewed bank window.
+      // Keep the ungraded bank policy when the school/family record is absent.
       // Four-area Discovery: NEW sessions pin `selectionVersion: "discovery-v1"`
       // when the rollout knob is on (contract §1.9). The `bankVersion` is pinned
       // below once the snapshot resolves it, so respond/finalize rebuild the
@@ -1032,7 +1029,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // and replays byte-identically.
       const isDiscovery = discoverySectionsEnabled();
       const bankParams: BankParams = {
-        gradeBand: learner.gradeLevel ?? body.gradeBand ?? null,
+        gradeBand: learner.gradeLevel ?? null,
         countPerSubject: 6,
         ...(isDiscovery ? { selectionVersion: "discovery-v1" as const } : {}),
       };
@@ -1245,76 +1242,6 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       });
       snapshot = applyPlacementLanguage(snapshot, bankParams.placementLanguage);
 
-      // θ SEED — SERVER-SIDE ONLY.
-      //
-      // `priorTheta` used to be read straight off the request body and fed into
-      // the run's starting theta. The runner walks theta from that seed
-      // (packages/adaptive-baseline: `theta: opts.priorTheta ?? 0`, then a plain
-      // SGD update per response with no shrinkage), so ANY caller holding a
-      // learner or parent JWT could set the learner's starting ability estimate
-      // and materially bias the committed placement — in a route whose own
-      // header promises the client supplies no measurement input.
-      //
-      // The seed now comes only from the learner's own prior server-measured
-      // placement, matching the re-baseline pattern in learner-profile.ts.
-      // Absent a prior baseline it stays undefined and the run starts at 0.
-      let priorTheta: number | undefined;
-      let seedSource: "prior_measurement" | "enrolled_grade" | "teacher_reported_grade" | "none" =
-        "none";
-      const [profileRow] = await db
-        .select({ thetaPlacement: learnerProfiles.thetaPlacement })
-        .from(learnerProfiles)
-        .where(eq(learnerProfiles.learnerId, learner.id))
-        .limit(1);
-      if (profileRow && Number.isFinite(profileRow.thetaPlacement)) {
-        priorTheta = profileRow.thetaPlacement;
-        seedSource = "prior_measurement";
-      } else {
-        // No prior measurement → seed from the ENROLLED grade on the bank's
-        // difficulty ladder (b ≈ (grade-4)·0.55), so a 10th grader's first
-        // items are grade-appropriate instead of θ=0 (≈ grade 4). This is a
-        // STARTING HYPOTHESIS from a server-held enrollment record — standard
-        // CAT practice, not a measurement input: the estimate walks freely
-        // from it and the learner's responses alone determine the placement.
-        //
-        // BD-2 item 5: the TEACHER-REPORTED grade (the latest completed
-        // teacher assessment's gradeLevel) is the SECOND hypothesis — used
-        // only when the enrolled grade is absent/unparseable, and like the
-        // enrolled grade it seeds the starting point only, never a
-        // measurement. Which hypothesis seeded the run is logged.
-        let grade = parseGrade(bankParams.gradeBand);
-        if (grade !== null) {
-          seedSource = "enrolled_grade";
-        } else if (!prepared) {
-          // A source-scoped run reads no child-wide adult report, so it keeps
-          // the neutral starting estimate instead.
-          const [teacherRow] = await db
-            .select({ gradeLevel: teacherAssessments.gradeLevel })
-            .from(teacherAssessments)
-            .where(
-              and(
-                eq(teacherAssessments.learnerId, learner.id),
-                isNotNull(teacherAssessments.completedAt),
-                isNotNull(teacherAssessments.gradeLevel),
-              ),
-            )
-            .orderBy(desc(teacherAssessments.completedAt))
-            .limit(1);
-          const teacherGrade = parseGrade(teacherRow?.gradeLevel ?? null);
-          if (teacherGrade !== null) {
-            grade = teacherGrade;
-            seedSource = "teacher_reported_grade";
-          }
-        }
-        if (grade !== null) {
-          priorTheta = Math.max(-2.5, Math.min(3.5, (grade - 4) * 0.55));
-        }
-      }
-      assessmentRouteLog.logger.info(
-        { learner_id: learner.id, seed_source: seedSource },
-        "baseline_start_theta_seed_source",
-      );
-
       // ACCESS PREFERENCES — presentation only, never a measurement input.
       // A learner who asked for read-aloud is a light-reading learner for item
       // SELECTION purposes (the runner's lightReading tie-break), which is the
@@ -1405,6 +1332,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         accessPreferences?.readAloud === "onRequest" ||
         (accessPreferences?.readAloud === undefined && accessContext.requiresReadAloud);
 
+      // Only prior server measurement or verified enrollment may seed theta.
+      const opening = await loadDiscoveryOpening(db, learner, accessContext, !!prepared || !!body.preparation);
+      const { firstActivityByDomain, enrolled } = opening;
+      const priorTheta = opening.priorTheta ?? (enrolled === undefined
+        ? undefined : Math.max(-2.5, Math.min(3.5, (enrolled - 4) * 0.55)));
+      const seedSource = opening.priorTheta !== undefined ? "prior_measurement"
+        : enrolled !== undefined ? "enrolled_grade" : "none";
+      assessmentRouteLog.logger.info(
+        { learner_id: learner.id, seed_source: seedSource },
+        "baseline_start_theta_seed_source",
+      );
+
       // Four-area Discovery opens ONE bundle with per-section runs; a legacy
       // start opens the single run. Both yield the same top-level persist fields
       // (`run`/`bankRef`/`itemsAnswered`) plus the render-safe first item, so the
@@ -1418,6 +1357,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           snapshot,
           bp: DISCOVERY_COVERAGE_BLUEPRINT_V1,
           priorTheta,
+          firstActivityByDomain,
           readingDifficulty,
           exposureSeed,
         });
@@ -1428,6 +1368,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         const r = startServerSession({
           snapshot,
           priorTheta,
+          firstActivityByDomain,
           readingDifficulty,
           // GL-A5-2: one exposure seed per run, persisted with the session so
           // resume replays identically while runs spread item exposure.

@@ -1,3 +1,5 @@
+import { orgAdminContext } from "@/lib/admin/org-admin-v2";
+import { OrgHome } from "@/components/admin/v2/home/Home";
 import { LaunchEntry } from "@/components/district-launch/LaunchEntry";
 import { redirect } from "next/navigation";
 import { isCustomerAdminRole, parseAcademicPeriod } from "@aivo/admin-contracts";
@@ -59,12 +61,15 @@ export default async function AdminOverviewPage({
 
   // District/sponsor admins additionally get the compliance methodology
   // drawer (SPEC §12) — the truthful "why there is no score yet" record.
+  const context = await orgAdminContext();
+  const Dashboard = context && context.session.role === vm.role &&
+    context.session.tenantId === vm.scope.tenantId ? OrgHome : AdminDashboardShell;
   return (
-    <AdminDashboardShell vm={vm}>
+    <Dashboard vm={vm}>
       {vm.role === "district_admin" && <DistrictFirstRunChecklist />}
       {vm.role === "district_admin" && <LaunchEntry area="district" />}
       {vm.role === "school_admin" && !!vm.scope.schoolId && <LaunchEntry area="school" school={vm.scope.schoolId} />}
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
-    </AdminDashboardShell>
+    </Dashboard>
   );
 }

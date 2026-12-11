@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { MailOpen, UserRoundCheck, MailWarning } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
 import { signOutAction } from "@/lib/auth/actions";
@@ -14,7 +15,8 @@ import { PrivilegedVerification } from "./PrivilegedVerification";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { Banner } from "./Banner";
 import { AuthCard } from "./AuthCard";
-import { BrandHeader } from "./BrandHeader";
+import { AivoLogo } from "@/components/brand/AivoLogo";
+import { maskEmail, emailDomainTail } from "./mask";
 import { FocusHeading } from "./FocusHeading";
 
 type Invitation = {
@@ -26,18 +28,44 @@ type Invitation = {
   organizationName?: string | null;
 };
 type Failure = "expired" | "unknown" | "rate_limited" | "server_error";
-export function AccessInvitation({
-  token,
-  revision,
-  capabilities,
-}: {
+function SignedInAddress({ userId }: { userId: string }) {
+  const { user } = useUser();
+  const t = useTranslations("auth");
+  const address = user?.id === userId ? user.primaryEmailAddress?.emailAddress : null;
+  if (!address) return null;
+  return (
+    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+      <dt className="text-muted">{t("access.signedInAccount")}</dt>
+      <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
+        <bdi aria-hidden dir="ltr">{maskEmail(address)}</bdi>
+        <span className="sr-only">{t("security.srEmail", { domain: emailDomainTail(address) })}</span>
+      </dd>
+    </div>
+  );
+}
+
+type InvitationProps = {
   token: string | null;
   revision?: string;
   capabilities: AuthCapabilities;
-}) {
+};
+
+export function AccessInvitation(props: InvitationProps) {
+  // A response from an earlier link must never replace the next review.
+  return <InvitationReview key={JSON.stringify([props.token, props.revision])} {...props} />;
+}
+
+function InvitationReview({
+  token,
+  revision,
+  capabilities,
+}: InvitationProps) {
   const t = useTranslations("auth");
   const router = useRouter();
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, userId } = useAuth();
+  const [mismatch, setMismatch] = React.useState(false);
+  const [delayed, setDelayed] = React.useState(false);
+  React.useEffect(() => { setMismatch(false); }, [userId, isSignedIn]);
   const [invite, setInvite] = React.useState<Invitation | null>(null);
   const [error, setError] = React.useState<Failure | null>(null);
   const [choice, setChoice] = React.useState<"existing" | "new" | null>(null);
@@ -84,7 +112,7 @@ export function AccessInvitation({
         }
         const data = await r.json();
         if (abort.signal.aborted) return;
-        if (typeof data.email !== "string" || !data.email || typeof data.contextId !== "string") {
+        if (typeof data.email !== "string" || !data.email || typeof data.contextId !== "string" || !data.contextId || typeof data.role !== "string") {
           setError("server_error");
           return;
         }
@@ -97,7 +125,18 @@ export function AccessInvitation({
     return () => abort.abort();
   }, [token, revision, retry, router]);
 
-  const rawRole = invite?.role.toLowerCase();
+  // Give a stalled provider or invitation lookup a way out. Never resend
+  // an acceptance or show recipient details while identity is unresolved.
+  React.useEffect(() => {
+    if (error || (invite && isLoaded)) {
+      setDelayed(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setDelayed(true), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [error, invite, isLoaded]);
+
+  const rawRole = invite?.role?.toLowerCase();
   const roleLabels: Record<string, string> = {
     co_parent: "parent",
     second_parent: "parent",
@@ -159,7 +198,8 @@ export function AccessInvitation({
         return;
       }
       if (r.status === 410) setError("expired");
-      else setAcceptError(r.status === 403 ? t("invite.mismatchBody") : t("invite.error"));
+      else if (r.status === 403 && body?.error === "identity_mismatch") setMismatch(true);
+      else setAcceptError(t("invite.error"));
     } catch {
       setAcceptError(t("access.service"));
     } finally {
@@ -167,13 +207,15 @@ export function AccessInvitation({
     }
   }
 
+  const wrongAccount = isSignedIn && mismatch;
+  const waiting = !invite || !isLoaded;
   return (
-    <main className="auth-stage min-h-screen px-4 py-7">
-      <div className="mx-auto flex max-w-lg justify-end">
+    <main className="aivo-access aivo-access-stage">
+      <header className="aivo-access-header">
+        <AivoLogo className="h-auto" />
         <AuthLanguageControl />
-      </div>
-      <div className="mx-auto mt-5 max-w-[440px] space-y-5">
-        <BrandHeader />
+      </header>
+      <div className="aivo-access-content">
         <AuthCard>
           {accepted ? (
             <ExchangeRunner invitationDestination={resourcePath} />
@@ -184,19 +226,31 @@ export function AccessInvitation({
                 void accept();
               }}
             />
-          ) : error ? (
-            error === "server_error" || error === "rate_limited" ? (
-              <div className="space-y-4">
-                <Banner tone="warn">
-                  {error === "rate_limited" ? t("code.rate") : t("access.service")}
-                </Banner>
-                <Button onClick={() => setRetry((n) => n + 1)}>{t("exchange.retry")}</Button>
+          ) : error === "expired" || error === "unknown" ? (
+            <InviteUnavailable reason={error} token={null} embedded />
+          ) : error || (waiting && delayed) ? (
+            <div className="space-y-4">
+              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+                <MailWarning aria-hidden className="size-7" />
               </div>
-            ) : (
-              <InviteUnavailable reason={error} token={null} />
-            )
+              <FocusHeading className="aivo-access-heading text-center">{t("access.invitePaused")}</FocusHeading>
+              <Banner tone="warn">{error === "rate_limited" ? t("code.rate") : t("access.service")}</Banner>
+              <Button
+                fullWidth
+                className="aivo-access-primary py-3"
+                onClick={() => {
+                  if (delayed) window.location.reload();
+                  else setRetry((n) => n + 1);
+                }}
+              >
+                {t("exchange.retry")}
+              </Button>
+            </div>
           ) : !invite || !isLoaded ? (
-            <p role="status">{t("exchange.loadingTitle")}</p>
+            <div className="space-y-4 text-center">
+              <MailOpen className="mx-auto size-9 text-primary" aria-hidden />
+              <p role="status" className="aivo-access-status">{t("exchange.loadingTitle")}</p>
+            </div>
           ) : choice && !isSignedIn ? (
             <AccessEntry
               key={choice}
@@ -206,36 +260,66 @@ export function AccessInvitation({
             />
           ) : (
             <div className="space-y-4">
-              <FocusHeading className="font-heading text-3xl font-bold">
-                {t("invite.title")}
+              <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+                {wrongAccount ? <UserRoundCheck className="size-7" aria-hidden /> : <MailOpen className="size-7" aria-hidden />}
+              </div>
+              <FocusHeading key={wrongAccount ? "switch" : "review"} className="aivo-access-heading text-center">
+                {wrongAccount ? t("invite.mismatchTitle") : t("invite.title")}
               </FocusHeading>
-              {invite.organizationName && (
-                <p>{t("access.inviteScope", { scope: invite.organizationName })}</p>
+              {wrongAccount && <Banner tone="warn">{t("invite.mismatchBody")}</Banner>}
+              {!wrongAccount && invite.organizationName && (
+                <p className="aivo-access-lede text-center [overflow-wrap:anywhere]">
+                  {t("access.inviteScope", { scope: invite.organizationName })}
+                </p>
               )}
-              {roleLabel && <p>{roleLabel}</p>}
-              {invite.inviterName && <p className="text-muted">{invite.inviterName}</p>}
-              <p className="break-all">
-                <bdi dir="ltr">{invite.email}</bdi>
-              </p>
+              <dl className="divide-y divide-default rounded-input bg-primary/5 px-4 py-1 text-start">
+                {wrongAccount && userId && <SignedInAddress userId={userId} />}
+                {!wrongAccount && invite.inviterName && (
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                    <dt className="text-muted">{t("access.invitedBy")}</dt>
+                    <dd className="min-w-0 font-bold [overflow-wrap:anywhere]" dir="auto">{invite.inviterName}</dd>
+                  </div>
+                )}
+                {roleLabel && (
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                    <dt className="text-muted">{t("access.invitationRole")}</dt>
+                    <dd className="font-bold">{roleLabel}</dd>
+                  </div>
+                )}
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
+                  <dt className="text-muted">{wrongAccount ? t("access.invitedAccount") : t("password.emailLabel")}</dt>
+                  <dd className="min-w-0 font-bold [overflow-wrap:anywhere]">
+                    <p><bdi dir="ltr">{invite.email}</bdi></p>
+                  </dd>
+                </div>
+              </dl>
               {acceptError && <Banner tone="error">{acceptError}</Banner>}
               {isSignedIn ? (
                 <>
-                  <Button fullWidth onClick={() => void accept()} loading={busy}>
-                    {t("access.acceptInvite")}
-                  </Button>
+                  {!wrongAccount && (
+                    <Button fullWidth className="aivo-access-primary py-3" onClick={() => void accept()} loading={busy}>
+                      {t("access.acceptInvite")}
+                    </Button>
+                  )}
                   <form action={signOutAction}>
                     <input type="hidden" name="accessInviteReturn" value="1" />
-                    <Button fullWidth variant="ghost" type="submit">
+                    <Button
+                      key={wrongAccount ? "switch-required" : "switch-optional"}
+                      fullWidth
+                      className={wrongAccount ? "aivo-access-primary py-3" : "aivo-access-secondary"}
+                      variant={wrongAccount ? "primary" : "ghost"}
+                      type="submit"
+                    >
                       {t("invite.switchAccount")}
                     </Button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Button fullWidth onClick={() => setChoice("existing")}>
+                  <Button fullWidth className="aivo-access-primary py-3" onClick={() => setChoice("existing")}>
                     {t("password.cta")}
                   </Button>
-                  <Button fullWidth variant="secondary" onClick={() => setChoice("new")}>
+                  <Button fullWidth className="aivo-access-secondary" variant="secondary" onClick={() => setChoice("new")}>
                     {t("access.inviteSetup")}
                   </Button>
                 </>

@@ -1,0 +1,174 @@
+.split,
+.aside {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  min-width: 0;
+}
+.split {
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  background: var(--card);
+  color: var(--org-ink, var(--ink));
+  border: 1px solid var(--org-line, var(--access-line));
+  border-radius: 1rem;
+  padding: 1.125rem;
+  overflow-wrap: anywhere;
+}
+.card :is(h2, h3) {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0;
+}
+.card p,
+.meta {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--org-muted, var(--access-muted));
+  margin: 0;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.card strong {
+  padding: 0.2rem 0.65rem;
+  border-radius: 1rem;
+  align-self: flex-start;
+  background: var(--session-offline-bg);
+  color: var(--session-offline-fg);
+  font-size: 0.875rem;
+}
+.card :is(a, button) {
+  color: var(--org-action, var(--action-bg));
+  font-weight: 800;
+  min-height: 44px;
+  cursor: pointer;
+}
+.card a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  text-decoration: underline;
+}
+.card button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.card :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.card input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--org-muted, var(--access-muted));
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+}
+.scroll {
+  overflow: auto;
+  max-height: 62vh;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: start;
+}
+.scroll caption {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.scroll :is(td, th) {
+  text-align: start;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--org-line, var(--access-line));
+  min-width: 7rem;
+}
+.scroll thead th {
+  background: var(--org-tint, var(--admin-workspace-surface));
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  resize: horizontal;
+  overflow: auto;
+}
+.scroll th button {
+  color: inherit;
+  text-align: start;
+}
+.scroll td button {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.scroll td span {
+  font-size: 0.85rem;
+}
+.scroll meter {
+  min-width: 2rem;
+  width: 100%;
+  max-width: 7rem;
+  height: 1.15rem;
+}
+.scroll meter::-webkit-meter-optimum-value {
+  background: var(--org-action, var(--action-bg));
+}
+.scroll td:last-child meter::-webkit-meter-optimum-value {
+  background: repeating-linear-gradient(
+    120deg,
+    var(--admin-status-success-fg) 0 5px,
+    var(--admin-status-success) 5px 7px
+  );
+}
+.scroll meter::-moz-meter-bar {
+  background: var(--org-action, var(--action-bg));
+}
+.scroll td:last-child meter::-moz-meter-bar {
+  background: var(--admin-status-success-fg);
+}
+.card dialog {
+  margin: auto;
+  border: 1px solid var(--org-line, var(--access-line));
+  background: var(--card);
+  color: inherit;
+  border-radius: 1rem;
+  padding: 1.3rem;
+  max-width: min(92vw, 30rem);
+}
+.card dialog::backdrop {
+  background: rgb(var(--ink-rgb) / 40%);
+}
+.card dialog p {
+  margin: 0.85rem 0;
+}
+@media (max-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .scroll meter {
+    display: none;
+  }
+}

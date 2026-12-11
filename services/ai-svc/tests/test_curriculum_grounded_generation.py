@@ -281,6 +281,9 @@ class TestInstructionContractRole:
         assert "the DESTINATION; do NOT teach it in this lesson" in section
         assert "Teach the BRIDGE skill above" in section
         assert "never state or imply that the class objective itself was taught" in section
+        # Staging run 1286: a bridge lesson's stated objective named only the
+        # destination's concept and the served-lesson gate refused it for drift.
+        assert "`objective` field must name the BRIDGE skill this lesson teaches" in section
         # The ordinary "teach THE objective" directive must not survive: that is
         # exactly the instruction that turns a bridge into the class objective.
         assert "Teach THE objective(s) above" not in section
@@ -299,6 +302,7 @@ class TestInstructionContractRole:
         section = _grounding_section(system_prompt)
         assert "Lesson role: PRACTICE ONLY" in section
         assert 'Practice skill to teach in THIS lesson: "Add within 100"' in section
+        assert "`objective` field must name the PRACTICE skill this lesson teaches" in section
         assert WHOLE_NUMBER_OBJECTIVE not in section
         assert "Use bar models" not in section
         assert "Term 2 syllabus" not in section

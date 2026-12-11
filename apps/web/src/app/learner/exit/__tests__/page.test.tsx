@@ -126,11 +126,11 @@ describe("learner exit screen", () => {
     expect(label.toLowerCase()).toContain("learner session");
     expect(label.toLowerCase()).not.toContain("sign out");
 
-    // Board 4g: the CTA is a 54px target and the back link stays reachable.
-    expect(String(cta.props.className)).toContain("min-h-[54px]");
+    // Both learner controls use the 64 px target (Tailwind spacing 16).
+    expect(String(cta.props.className).split(/\s+/)).toContain("min-h-16");
     const back = all.find((n) => n.props.href === "/learner")!;
     expect(back).toBeDefined();
-    expect(String(back.props.className)).toContain("min-h-[44px]");
+    expect(String(back.props.className).split(/\s+/)).toContain("min-h-16");
   });
 
   it("says what happens to the work without claiming a sync it cannot see", async () => {

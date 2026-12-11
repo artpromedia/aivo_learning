@@ -523,7 +523,7 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
         blockers.push(parity.blocker);
         continue;
       }
-      if (await hasLegacyIepDrift(db, tenantId, parity.at, run)) {
+      if (await hasLegacyIepDrift(db, tenantId, parity.at, run, parity.sourceDigest)) {
         blockers.push(`stale_parity_source_changed:${run.id}`);
       }
     }

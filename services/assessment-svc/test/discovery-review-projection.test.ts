@@ -26,7 +26,8 @@ test("a reviewer can change only their own preference contribution",()=>{
   assert.equal(reviewContext(changed,parent,"parent",false).canCorrect,false);
 });
 function sample(id:string,strand:string,credit:number|null,status:string,independent:boolean):ScoredServing {
-  return {issue:{activity:{id,domain:"English language arts",strand},gradeBand:"3",section:"ela.reading"},
+  return {issue:{activity:{id,domain:"English language arts",strand,supports:[]},gradeBand:"3",section:"ela.reading",
+    evidenceScope:"reviewed",calibrationVersion:"reviewed-1",supportedRetest:false},
     score:{credit,status,independent,eligibleForPlacement:independent}} as ScoredServing;
 }
 test("all administered strands survive and an authored item grade cannot produce a measured grade",()=>{
@@ -37,4 +38,13 @@ test("all administered strands survive and an authored item grade cannot produce
   assert.deepEqual(rows[0]!.sourceRefs,["a","b"]);
   assert.deepEqual(rows,buildDiscoveryRows([sample("a","Reading",1,"scored",true),sample("b","Reading",1,"scored",true),
     sample("c","Writing",null,"review_required",false),sample("d","Listening",null,"insufficient",false)]));
+});
+
+test("unverified calibration cannot establish an instructional start", () => {
+  const attempts = ["a", "b"].map(id => sample(id, "Reading", 1, "scored", true));
+  const rows = buildDiscoveryRows(attempts.map(({ issue, score }) => ({
+    issue: { ...issue, calibrationVersion: "provisional-1" }, score,
+  })));
+  assert.equal(rows[0]!.status, "provisional");
+  assert.doesNotMatch(rows[0]!.result, /Grade 3 practice/);
 });

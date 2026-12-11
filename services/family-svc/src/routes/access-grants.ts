@@ -52,6 +52,7 @@ import {
 } from "@aivo/security";
 import {
   toCollaborationLimitError,
+  normalizeRelationshipSource,
   type RelationshipSource,
 } from "@aivo/billing-entitlements";
 import {
@@ -1179,15 +1180,35 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     }
     const tok = newToken();
     const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-    await db
-      .update(accessInvitations)
-      .set({
-        tokenHash: tok.hash,
-        publicRef: tok.publicRef,
-        expiresAt,
-        updatedAt: new Date(),
-      })
-      .where(eq(accessInvitations.id, id));
+    // PENDING can survive its expiry timestamp. Reclaim capacity under
+    // the same lock as a new invite before rotating or sending the link.
+    const role = collaborationRoleForRelationship(invite.relationship);
+    if (!role) return reply.code(409).send({ error: "Unsupported invitation relationship" });
+    try {
+      const [rotated] = await withSeatReservation(
+        db, invite.tenantId, invite.learnerId, role,
+        ({ tx }) => tx
+          .update(accessInvitations)
+          .set({ tokenHash: tok.hash, publicRef: tok.publicRef, expiresAt, updatedAt: new Date() })
+          .where(and(eq(accessInvitations.id, id), eq(accessInvitations.status, "PENDING")))
+          .returning({ id: accessInvitations.id }),
+        {
+          source: normalizeRelationshipSource(invite.invitationSource),
+          action: "invite",
+          userId: claims.sub,
+          excludeId: id,
+          excludeIdentity: { userId: invite.recipientUserId, email: invite.recipientEmail },
+        },
+      );
+      if (!rotated) return reply.code(409).send({ error: "Invitation is no longer pending" });
+    } catch (e) {
+      if (!(e instanceof SeatLimitError)) throw e;
+      return reply.code(409).send({
+        error: "Invitation limit reached for this learner's plan.",
+        ...toCollaborationLimitError(e.entitlement),
+        entitlement: e.entitlement,
+      });
+    }
 
     // Re-dispatch the invite email with the rotated token — a resend whose
     // email silently never goes out is exactly the gap being fixed.

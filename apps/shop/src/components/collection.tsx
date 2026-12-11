@@ -1,14 +1,104 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
-import {useSearchParams} from 'next/navigation';
-import {categories,Category,products} from '@/lib/catalog';
-import {ProductCard} from './product-card';
-import {Icon} from './icons';
-export function Collection(){const [category,setCategory]=useState<Category>('All');const [query,setQuery]=useState('');const [sort,setSort]=useState('featured');const [search,setSearch]=useState(false);const params=useSearchParams();
- const paramString=params.toString();
- useEffect(()=>{const current=new URLSearchParams(paramString);const c=current.get('category');setCategory(categories.includes(c as Category)?c as Category:'All');setSearch(current.has('search'));setQuery('');},[paramString]);
- const changeCategory=(c:Category)=>{setCategory(c);const u=new URL(window.location.href);c==='All'?u.searchParams.delete('category'):u.searchParams.set('category',c);window.history.replaceState(null,'',u);};
- const filtered=useMemo(()=>{const featured=['create','vest','school','crayons','harness','paint','writing'];const ordered=[...products].sort((a,b)=>(featured.includes(a.id)?featured.indexOf(a.id):99)-(featured.includes(b.id)?featured.indexOf(b.id):99));const list=ordered.filter(p=>(category==='All'||p.category===category)&&`${p.name} ${p.category} ${p.subtitle}`.toLowerCase().includes(query.toLowerCase()));return sort==='price-up'?list.sort((a,b)=>a.price-b.price):sort==='price-down'?list.sort((a,b)=>b.price-a.price):list;},[category,query,sort]);
- const [showAll,setShowAll]=useState(false);const shown=category==='All'&&!query&&!showAll?filtered.slice(0,8):filtered;
- return <section className="collection container" id="collection"><div className="section-heading"><div><span className="eyebrow">THE AIVO COLLECTION</span><h2>Find their everyday favourites.</h2></div><button className="text-button" onClick={()=>{setSearch(!search);if(search)setQuery('');}}><Icon name="search"/> Search collection</button></div><div className="collection-toolbar"><div className="category-tabs" aria-label="Product categories">{categories.map(c=><button key={c} className={category===c?'selected':''} aria-pressed={category===c} onClick={()=>changeCategory(c)}>{c==='All'?'All products':c}</button>)}</div><label className="sort-control"><span className="sr-only">Sort products</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="price-up">Price: low to high</option><option value="price-down">Price: high to low</option></select></label></div>{search&&<div className="search-row"><Icon name="search"/><input autoFocus type="search" aria-label="Search products" placeholder="Search backpacks, pencils, comfort…" value={query} onChange={e=>setQuery(e.target.value)}/><button className="text-button" onClick={()=>{setQuery('');setSearch(false);}}>Close</button></div>}<p className="result-count" aria-live="polite">{filtered.length} products{query?` for “${query}”`:''}</p><div className="product-grid">{shown.map(p=><ProductCard key={p.id} product={p}/>)}</div>{!filtered.length&&<div className="empty-state"><h3>A fresh place to start.</h3><p>Try a different search or explore the full collection.</p><button className="button" onClick={()=>{setQuery('');changeCategory('All');}}>View all products</button></div>}{shown.length<filtered.length&&<div className="load-more"><button className="button button-outline" onClick={()=>setShowAll(true)}>Explore all {products.length} products <Icon name="arrow"/></button></div>}</section>
+
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { products, categories, type Category } from '@/lib/catalog';
+import { ProductCard } from './product-card';
+
+// Display order is independent of product IDs, pricing and variant definitions.
+const featured = [
+  'create',
+  'school',
+  'vest',
+  'crayons',
+  'coloured-pencils',
+  'compact',
+  'paint',
+  'pencils',
+  'pens',
+  'writing',
+  'vest-connect',
+  'harness',
+  'hybrid',
+  'hybrid-connect',
+];
+const rank = (id: string) => (featured.includes(id) ? featured.indexOf(id) : featured.length);
+const tabs: Category[] = ['All', 'Art & Writing', 'Backpacks', 'Comfort & Walking'];
+
+export function Collection() {
+  const params = useSearchParams();
+  const category = categories.find((c) => c === params.get('category')) ?? 'All';
+  const searchValue = params.get('search');
+  const [query, setQuery] = useState(searchValue && searchValue !== 'true' ? searchValue : '');
+  const [sort, setSort] = useState('featured');
+  const term = query.trim().toLowerCase();
+  const filtered = products
+    .filter(
+      (p) =>
+        (category === 'All' || p.category === category) &&
+        [p.name, p.subtitle, p.category].join(' ').toLowerCase().includes(term),
+    )
+    .sort((a, b) =>
+      sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : rank(a.id) - rank(b.id),
+    );
+
+  function chooseCategory(value: Category, clear = false) {
+    const url = new URL(window.location.href);
+    if (value === 'All') url.searchParams.delete('category');
+    else url.searchParams.set('category', value);
+    if (clear) {
+      url.searchParams.delete('search');
+      setQuery('');
+    }
+    url.hash = 'collection';
+    window.history.replaceState(null, '', url);
+  }
+  return (
+    <section className="store-frame store-results" id="collection" aria-labelledby="collection-heading">
+      <h2 id="collection-heading">Search the collection</h2>
+      <div className="store-search">
+        <input
+          type="search"
+          aria-label="Search products"
+          placeholder="Try pencils or bags"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <button type="button" className="store-link" onClick={() => chooseCategory(category, true)}>
+          Clear
+        </button>
+      </div>
+      <div className="store-pills" role="group" aria-label="Product categories">
+        {tabs.map((c) => (
+          <button key={c} type="button" aria-pressed={category === c} onClick={() => chooseCategory(c)}>
+            {c === 'All' ? 'All items' : c}
+          </button>
+        ))}
+      </div>
+      <div className="store-sort">
+        <span role="status">
+          {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
+        </span>
+        <select value={sort} aria-label="Sort products" onChange={(e) => setSort(e.target.value)}>
+          <option value="featured">Featured</option>
+          <option value="low">Lowest price</option>
+          <option value="high">Highest price</option>
+        </select>
+      </div>
+      <div className="store-grid">
+        {filtered.map((product) => (
+          <ProductCard product={product} key={product.id} />
+        ))}
+      </div>
+      {filtered.length === 0 && (
+        <div className="store-support">
+          <h3>No matches</h3>
+          <p>Try a different search or explore the full collection.</p>
+          <button className="button" type="button" onClick={() => chooseCategory('All', true)}>
+            View all products
+          </button>
+        </div>
+      )}
+    </section>
+  );
 }

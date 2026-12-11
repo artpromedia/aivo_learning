@@ -1,4 +1,5 @@
 import * as React from "react";
+import { matchesHomeworkConfirmation } from "@/lib/api/homework-confirmation-match";
 import { View, Pressable, ActivityIndicator, Image, Linking, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
@@ -90,6 +91,20 @@ const homeworkHeadingSize = (size: number): 18 | 22 => size >= 23 ? 22 : 18;
 const homeworkActionSize = (size: number): 16 | 18 => size >= 17 ? 18 : 16;
 
 export function Homework({ tablet }: { tablet?: boolean }) {
+  const learnerId = useSessionUserId();
+  const { intent } = useApp();
+  const assignmentId = intent?.screen === "homework" ? intent.query.assignmentId ?? intent.params.assignmentId : null;
+  return <HomeworkCapture key={JSON.stringify([learnerId, assignmentId])} learnerId={learnerId} tablet={tablet} />;
+}
+
+function HomeworkCapture({ learnerId, tablet }: { learnerId: string; tablet: boolean | undefined }) {
+  // The keyed view clears drafts and held photos on a learner switch.
+  // Outstanding uploads may still finish, but must not navigate the new view.
+  const active = React.useRef(true);
+  React.useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const app = useApp();
   const { navigate, setScreen: setAppScreen } = app;
   const homeworkIntent = app.intent?.screen === "homework" ? app.intent : null;
@@ -101,7 +116,6 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const tFull = useTranslations();
   const { locale } = useLocale();
   const errorText = useErrorText();
-  const learnerId = useSessionUserId();
   const ta = useTranslations("homeworkHelperAvailability.intake");
   // LJ-D4 (E2E-02): photos are offered only once tutor-svc said they can be
   // read now. While the read loads, or when it fails, there is no camera or
@@ -371,7 +385,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       existingKey?: string,
       sourceFile?: { name: string; uri: string },
     ) => {
-      if (!base64 || busyRef.current) return;
+      if (!base64 || busyRef.current || confirmingDetectedRef.current || !active.current) return;
       const held = {
         base64,
         mimeType: mimeType ?? "image/jpeg",
@@ -382,10 +396,16 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       setInlineError(null);
       busyRef.current = true;
       setScreen({ kind: "processing" });
-      const next = await upload(held);
-      busyRef.current = false;
-      if (next.kind === "capture") setInlineError(t("uploadError"));
-      setScreen(next);
+      try {
+        const next = await upload(held);
+        if (next.kind === "capture") setInlineError(t("uploadError"));
+        setScreen(next);
+      } catch {
+        setInlineError(t("uploadError"));
+        setScreen({ kind: "capture" });
+      } finally {
+        busyRef.current = false;
+      }
     },
     [t, upload],
   );
@@ -451,15 +471,24 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   /* ---------------- typed / subject chip → local intake ---------------- */
 
   const detect = async (subject?: string) => {
-    if (detecting) return;
+    if (detecting || busyRef.current || confirmingDetectedRef.current) return;
+    busyRef.current = true;
     setDetecting(true);
     setInlineError(null);
-    const result = await lessonShellHomeworkIntake({
-      learnerId,
-      ...(subject ? { subject } : {}),
-      ...(text.trim() ? { text: text.trim() } : {}),
-    });
-    setDetecting(false);
+    let result: Awaited<ReturnType<typeof lessonShellHomeworkIntake>>;
+    try {
+      result = await lessonShellHomeworkIntake({
+        learnerId,
+        ...(subject ? { subject } : {}),
+        ...(text.trim() ? { text: text.trim() } : {}),
+      });
+    } catch {
+      setInlineError(errorText(null, t("uploadError")));
+      return;
+    } finally {
+      busyRef.current = false;
+      setDetecting(false);
+    }
     const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
     if (discovery) {
       discoveryRetryRef.current = () => void detect(subject);
@@ -749,12 +778,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             }
           }
         }
-        if (!assignment.correction) {
-          openWorkspace(assignment.id, confirmedItemsForNavigation);
-          navigated = true;
-          return;
-        }
       }
+      if (!active.current) return;
       if (!assignment.correction) {
         openWorkspace(assignment.id, confirmedItemsForNavigation);
         navigated = true;
@@ -764,13 +789,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       // Only route directly to TutorStage when subject changed away from uploaded worksheet workspace;
       // if question wording was corrected without a missing intakeId, confirm intakeId before staging.
       const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      if (!active.current) return;
       const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
       if (discovery) {
         discoveryRetryRef.current = () => void confirmUploadReview(assignment);
         setDiscoveryGate(discovery);
         return;
       }
-      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+      if (confirmed.status !== "success" || !matchesHomeworkConfirmation(confirmed.data, correction)) {
         setInlineError(errorText(confirmed.error, t("uploadError")));
         return;
       }
@@ -817,7 +843,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   const startShell = async () => {
-    if (!detected || confirmingDetectedRef.current) return;
+    if (!detected || confirmingDetectedRef.current || busyRef.current || !active.current) return;
     // MHW-02 / D05: NEVER navigate to a bare /learner/stage/<tutor>?mode=homework
     // URL without a confirmed intakeId —TutorStage rejects missing intakeId with 400.
     if (!detected.intakeId) {
@@ -826,16 +852,18 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
     confirmingDetectedRef.current = true;
     setConfirmingDetected(true);
+    setInlineError(null);
     let navigated = false;
     try {
       const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (!active.current) return;
       const discovery = confirmed.status === "error" ? discoveryFailure(confirmed.error) : null;
       if (discovery) {
         discoveryRetryRef.current = () => void startShell();
         setDiscoveryGate(discovery);
         return;
       }
-      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+      if (confirmed.status !== "success" || !matchesHomeworkConfirmation(confirmed.data, detected)) {
         setInlineError(errorText(confirmed.error, t("uploadError")));
         return;
       }
@@ -922,7 +950,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         ref={textRef}
         value={text}
         onChangeText={setText}
-        editable={!detecting}
+        editable={!detecting && !confirmingDetected}
         placeholder=""
         placeholderTextColor={C.warmInkFaint}
         accessibilityLabel={t("describePlaceholder")}
@@ -933,10 +961,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       </View>
       <Pressable
         onPress={() => void detect()}
-        disabled={detecting || !text.trim()}
+        disabled={detecting || confirmingDetected || !text.trim()}
         accessibilityRole="button"
         accessibilityLabel={t("looksRight")}
-        accessibilityState={{ disabled: detecting || !text.trim() }}
+        accessibilityState={{ disabled: detecting || confirmingDetected || !text.trim() }}
         testID="homework-typed-send"
         style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
       >
@@ -1197,7 +1225,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   <Pressable
                     key={option.id}
                     onPress={option.onPress}
-                    disabled={detecting}
+                    disabled={detecting || confirmingDetected}
                     accessibilityRole="button"
                     testID={`homework-opt-${option.id}`}
                     style={[s.optionCard, detecting && s.dim]}
@@ -1225,7 +1253,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                 <Pressable
                   key={chip.key}
                   onPress={() => void detect(chip.key)}
-                  disabled={detecting}
+                  disabled={detecting || confirmingDetected}
                   accessibilityRole="button"
                   testID={`homework-chip-${chip.key}`}
                   style={[s.subjectChip, detecting && s.dim]}
@@ -1328,12 +1356,15 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                     <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("looksRight")}</Text>
                   </LinearGradient>
                 </Pressable>
-                <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
+                <Pressable disabled={confirmingDetected} onPress={() => {
+                  if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
+                  setDetected(null);
+                }} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
                   <Text style={s.softBtnText}>{t("changeSubject")}</Text>
                 </Pressable>
                 {detected.taskText && pres.showTypedPath ? (
                   <Pressable
-                    testID="homework-intake-fix-question"
+                    testID="homework-intake-fix-question" disabled={confirmingDetected}
                     accessibilityRole="button"
                     onPress={() => {
                       if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
@@ -1346,7 +1377,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                     <Text style={s.softBtnText}>{t("fixQuestion")}</Text>
                   </Pressable>
                 ) : null}
-                <Pressable testID="objective-not-this" accessibilityRole="button" onPress={() => {
+                <Pressable testID="objective-not-this" disabled={confirmingDetected} accessibilityRole="button" onPress={() => {
                   if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
                   setDetected(null);
                 }} style={{ minHeight: 44, justifyContent: "center" }}>

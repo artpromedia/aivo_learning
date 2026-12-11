@@ -7,6 +7,7 @@ import {
 } from "@aivo/scoring";
 import type { DiscoveryGradeMeasurement, DiscoveryResultsRow } from "@aivo/aivo-intelligence-contracts";
 import type { ScoredServing } from "./discovery-result-builder.js";
+import { hasReviewedCalibration } from "./discovery-placement-eligibility.js";
 
 type Subject = DiscoveryGradeMeasurement["subjectKey"];
 const subjectFor = {math:"math","ela.reading":"reading","ela.writing":"writing"} as const;
@@ -29,7 +30,7 @@ function reviewedItems(value:unknown):Map<string,{skill:string;calibration:strin
     if (!row || typeof row !== "object" || Array.isArray(row) ||
         Object.keys(row).some(key=>!["itemId","skill","calibration"].includes(key)) ||
         ![row.itemId,row.skill,row.calibration].every(s=>typeof s==="string" && s.trim().length>0 && s.length<=256) ||
-        /^(?:uncalibrated|provisional|seed)(?:$|[-/:_])/i.test(row.calibration) || byItem.has(row.itemId)) return null;
+        !hasReviewedCalibration(row.calibration) || byItem.has(row.itemId)) return null;
     byItem.set(row.itemId,{skill:row.skill,calibration:row.calibration});
   }
   return byItem;

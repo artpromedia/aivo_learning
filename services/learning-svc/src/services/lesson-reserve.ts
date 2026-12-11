@@ -1707,7 +1707,8 @@ export interface TutorReserveDepth {
  * A lesson-shell row whose generated script was retired, or left the
  * reserve, is not counted: prepare's claim never serves it
  * (`matchPredicate`), and before the sweep withdrew it the hub called the
- * tutor ready while prepare answered 503.
+ * tutor ready while prepare answered 503. The same applies to stock with
+ * no review receipt when serving requires one. This read never claims it.
  */
 export async function reserveDepthByTutor(db: any, input: { tenantId: string; learnerId: string; profileRevision: string }): Promise<Map<string, TutorReserveDepth>> {
   return withReserveTenantContext(db, input.tenantId, async (tx) => {
@@ -1719,6 +1720,7 @@ export async function reserveDepthByTutor(db: any, input: { tenantId: string; le
          AND state = 'ready' AND expires_at > now() AND profile_revision = ${input.profileRevision}
          AND (format <> 'lesson_shell' OR (prompt_version = ${LESSON_PROMPT_VERSION} AND model_policy_version = ${MODEL_POLICY_VERSION}
               AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}
+              ${unifiedEnvelopeGatesEnabled() ? sql`AND ${hasStoredShellReview(sql`quality_gate_result`)}` : sql``}
               AND NOT EXISTS (
                 SELECT 1 FROM generated_lesson_scripts g
                  WHERE g.id::text = lesson_reserve_items.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve'))))

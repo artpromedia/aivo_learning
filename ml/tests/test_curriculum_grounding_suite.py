@@ -22,7 +22,7 @@ _REFERENCE = "An added quantity increases a total. A digit's position gives its 
 _ASSETS = EvalAssets(curriculum_references=(_REFERENCE,))
 _SUITE = EDU_EVAL_SUITE_CURRICULUM
 #: The registered version that carries the current evaluator digest.
-_CURRENT = "edu-eval/2.1.1"
+_CURRENT = "edu-eval/2.1.3"
 
 _LESSONS = {
     "bound-fraction-comparison": {
@@ -94,20 +94,26 @@ def test_new_suite_adds_six_contract_probes_and_keeps_published_checks():
     assert record["suiteDigest"] == _SUITE.digest()
     assert set(CURRICULUM_EVALUATOR_FILES) <= record["evaluatorFiles"].keys()
 
-    # learner_history.py and prompt_builder.py changed after 2.1.0 was
-    # registered (lesson-video CC14 sends the mastery band), so the CLI
-    # registered the derived edu-eval/2.1.1: the same probes and thresholds,
-    # the new evaluator digest. 2.1.0 is superseded, never edited.
+    # The mastery-band change (2.1.1), accessible-action prompts (2.1.2) and the
+    # bridge/practice objective-field sentence (2.1.3) changed evaluator code
+    # while keeping the original probes and thresholds.
+    previous = _SUITE.version
+    for version in ("edu-eval/2.1.1", "edu-eval/2.1.2", _CURRENT):
+        derived = get_suite(version)
+        entry = registry.suites[version]
+        assert entry["derivedFromCodeSuite"] == _SUITE.version
+        assert entry["supersedes"] == previous
+        assert registry.effective_status(previous) == "superseded"
+        assert derived.probes == _SUITE.probes and derived.thresholds == _SUITE.thresholds
+        assert entry["signature"] is None
+        assert entry["signingStatus"].startswith("unsigned:")
+        assert entry["suiteDigest"] == derived.digest()
+        assert set(CURRICULUM_EVALUATOR_FILES) <= entry["evaluatorFiles"].keys()
+        previous = version
+
+    assert registry.effective_status(_CURRENT) == "registered"
     current = get_suite(_CURRENT)
     current_record = registry.suites[_CURRENT]
-    assert current_record["derivedFromCodeSuite"] == _SUITE.version
-    assert current_record["supersedes"] == _SUITE.version
-    assert current.probes == _SUITE.probes and current.thresholds == _SUITE.thresholds
-    assert current_record["signature"] is None
-    assert current_record["signingStatus"].startswith("unsigned:")
-    assert registry.effective_status(_SUITE.version) == "superseded"
-    assert current_record["suiteDigest"] == current.digest()
-    assert set(CURRICULUM_EVALUATOR_FILES) <= current_record["evaluatorFiles"].keys()
     if sys.version_info[:2] == (3, 11):
         fresh = edu_eval_suite_record(current, registered_at=current_record["registeredAtUtc"])
         assert current_record["evaluatorDigest"] == fresh["evaluatorDigest"]

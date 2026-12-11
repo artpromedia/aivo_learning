@@ -1,5 +1,27 @@
 {
   "help": {
+    "discover": {
+      "hero": "What can we <em>help with?</em>",
+      "intro": "Search for an answer or browse a topic. If you’re a learner, ask a trusted adult to help.",
+      "example": "Try billing or sign-in",
+      "hint": "Use keywords only. Leave out names and account details.",
+      "reset": "Clear filters",
+      "total": "Articles · {count}",
+      "parent": "Parent or guardian",
+      "learner": "Learner with an adult",
+      "teacher": "Teacher",
+      "therapist": "Therapist",
+      "caregiver": "Caregiver",
+      "school_admin": "School administrator",
+      "district_admin": "District administrator",
+      "sped_lead": "Special education lead",
+      "privacy": "Privacy",
+      "safety": "Learner safety",
+      "security": "Account security",
+      "adult": "Ask a trusted adult for help. Do not share learner names, photos or records.",
+      "privacyHelp": "If you see someone else’s data, stop viewing it. Email the privacy team without attachments and ask how to share details securely.",
+      "safetyHelp": "In immediate danger, contact local emergency services now. Pause the activity and tell a trusted adult. For school activities, follow the school’s safety procedures."
+    },
     "meta": {
       "title": "Aivo Help Center",
       "homeTitle": "Aivo Help Center — How can we help?",

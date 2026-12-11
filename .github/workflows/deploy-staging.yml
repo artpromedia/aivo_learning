@@ -792,6 +792,12 @@ jobs:
       # without this one red core journey left all twenty "missing" (run
       # 47952930020 attempt 2 lost the Focus strict-lock evidence to two
       # sign-in selectors). The job is red either way.
+      #
+      # lesson.servable stocks learner.alpha's reserve with reviewed lessons
+      # before the Focus journeys open one. Runs 1269 to 1286 reported the
+      # fixtures READY and then lost the five Focus journeys to a refused
+      # lesson. A reserve that cannot be stocked now fails this step by name,
+      # with the lesson pipeline's own refusal, and the journeys still run.
       - name: Converge the journey fixture manifest (web lane)
         id: fixture_converge
         if: ${{ !cancelled() }}
@@ -819,7 +825,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "web-${{ github.run_id }}-${{ github.run_attempt }}" \
             --platform web \
-            --only parent.primary,learner.alpha,learner.collaboration,billing.pro_upgrade_subject,brain.approved,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
+            --only parent.primary,learner.alpha,learner.collaboration,billing.pro_upgrade_subject,brain.approved,session.completed_alpha,lesson.servable,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
             --release-sha "$RELEASE_SHA" \
             --lease-wait-seconds 1200 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \

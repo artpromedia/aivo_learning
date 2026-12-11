@@ -5,6 +5,7 @@
  *
  * Canonical writes remain exclusively inside `services/iep-svc` (`CANONICAL_OWNERSHIP.md`).
  */
+import { createHash } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { loadEffectiveIepVersion } from "./iep-effective-version.js";
 import {
@@ -62,47 +63,71 @@ export async function migrationOwnershipDigest(db: Pick<import("./index.js").Dat
 /** Both readiness gates require the same scope-aware rehearsal receipt. */
 export async function verifyMigrationParityReceipt(db: Pick<import("./index.js").Database, "execute">, run: {
   id: string; tenantId: string; reconciliationReportRef: string | null;
-}): Promise<{ at: Date } | { blocker: string }> {
+}): Promise<{ at: Date; sourceDigest?: string } | { blocker: string }> {
   const ref = run.reconciliationReportRef;
   if (!ref) return { blocker: `parity_not_run:${run.id}` };
   if (!ref.startsWith("parity:clean:0:")) return { blocker: `parity_drift:${run.id}` };
-  const [timestamp, digest] = ref.slice("parity:clean:0:".length).split("|ownership-v1=");
+  const [timestamp, binding = "", ...duplicate] = ref.slice("parity:clean:0:".length).split("|ownership-v1=");
+  const [digest, sourceDigest, ...extra] = binding.split("|source-v1=");
+  if (duplicate.length || extra.length || (sourceDigest !== undefined && !/^[0-9a-f]{64}$/.test(sourceDigest))) return { blocker: `parity_drift:${run.id}` };
   const at = new Date(timestamp ?? "");
   if (Number.isNaN(at.getTime())) return { blocker: `invalid_parity_timestamp:${run.id}` };
   // An older rehearsal never compared the owning learner, plan or version.
   if (!digest) return { blocker: `ownership_parity_required:${run.id}` };
   if (digest !== await migrationOwnershipDigest(db, run.tenantId, run.id)) return { blocker: `parity_drift:${run.id}` };
-  return { at };
+  return { at, sourceDigest };
 }
 
-/** Detect post-parity edits and changes in the number of rows covered by the
- * platform snapshot. In particular, deleting a child row leaves no timestamp
- * to compare. Compare the snapshot and both readiness gates on the same scope. */
+// All six source tables use timestamp without time zone. Application writes use
+// UTC, while an older database default may have recorded local wall time. Bind
+// the actual rows to the parity check so an edit with an older-looking clock
+// or a same-count replacement still invalidates that evidence.
+async function legacyIepState(db: Pick<import("./index.js").Database, "execute">, tenantId: string, parityAt: Date) {
+  const at = parityAt.toISOString();
+  const counts = await db.execute<{ name: string; rows: number; changed: boolean; digest: string }>(sql`
+    WITH cohort AS (SELECT id FROM learners WHERE tenant_id = ${tenantId}::uuid),
+    profiles AS (SELECT p.* FROM iep_profiles p JOIN cohort c ON c.id = p.learner_id),
+    source_rows(name, id, modified_at, content) AS (
+      SELECT 'iep_profiles', p.id, p.updated_at, to_jsonb(p) FROM profiles p
+      UNION ALL SELECT 'iep_goals', g.id, g.updated_at, to_jsonb(g) FROM iep_goals g JOIN cohort c ON c.id = g.learner_id
+      UNION ALL SELECT 'iep_present_levels', l.id, l.updated_at, to_jsonb(l) FROM iep_present_levels l JOIN profiles p ON p.id = l.iep_profile_id
+      UNION ALL SELECT 'iep_services', s.id, s.updated_at, to_jsonb(s) FROM iep_services s JOIN profiles p ON p.id = s.iep_profile_id
+      UNION ALL SELECT 'iep_signatures', s.id, s.signed_at, to_jsonb(s) FROM iep_signatures s JOIN profiles p ON p.id = s.iep_profile_id
+      UNION ALL SELECT 'iep_records', r.id, greatest(r.updated_at, r.created_at), to_jsonb(r) FROM iep_records r JOIN cohort c ON c.id = r.learner_id
+    ), row_checks AS (
+      SELECT name, id,
+        (modified_at > ${at}::timestamptz OR modified_at > (${at}::timestamptz AT TIME ZONE 'UTC')) AS changed,
+        -- Drizzle round-trips creation times as millisecond-resolution Dates.
+        sha256(convert_to(jsonb_build_array(content - 'updated_at' - 'created_at',
+          date_trunc('milliseconds', (content ->> 'created_at')::timestamp),
+          CASE WHEN modified_at > (${at}::timestamptz AT TIME ZONE 'UTC') THEN modified_at END
+        )::text, 'UTF8')) AS digest
+      FROM source_rows
+    )
+    SELECT name, count(*)::int AS rows, bool_or(changed) AS changed,
+      encode(sha256(string_agg(digest, ''::bytea ORDER BY id)), 'hex') AS digest
+    FROM row_checks GROUP BY name ORDER BY name COLLATE "C"
+  `);
+  const digest = createHash("sha256").update(JSON.stringify(counts.map(r => [r.name, r.rows, r.digest]))).digest("hex");
+  return { counts, digest };
+}
+
+/** Persist only a fingerprint in the receipt. No learner records leave the database. */
+export async function legacyIepSourceDigest(db: Pick<import("./index.js").Database, "execute">, tenantId: string, at: Date) {
+  return (await legacyIepState(db, tenantId, at)).digest;
+}
+
 export async function hasLegacyIepDrift(
   db: Pick<import("./index.js").Database, "execute">,
   tenantId: string,
   parityAt: Date,
   run: { sourceSystem: string; sourceFiles: unknown },
+  sourceDigest?: string,
 ): Promise<boolean> {
-  const counts = await db.execute<{
-    name: string;
-    rows: number;
-    changed: boolean;
-  }>(sql`
-    WITH cohort AS (SELECT id FROM learners WHERE tenant_id = ${tenantId}::uuid),
-    profiles AS (SELECT p.id, p.updated_at FROM iep_profiles p JOIN cohort c ON c.id = p.learner_id),
-    source_rows AS (
-      SELECT 'iep_profiles' AS name, updated_at AS modified_at FROM profiles
-      UNION ALL SELECT 'iep_goals', g.updated_at FROM iep_goals g JOIN cohort c ON c.id = g.learner_id
-      UNION ALL SELECT 'iep_present_levels', l.updated_at FROM iep_present_levels l JOIN profiles p ON p.id = l.iep_profile_id
-      UNION ALL SELECT 'iep_services', s.updated_at FROM iep_services s JOIN profiles p ON p.id = s.iep_profile_id
-      UNION ALL SELECT 'iep_signatures', s.signed_at FROM iep_signatures s JOIN profiles p ON p.id = s.iep_profile_id
-      UNION ALL SELECT 'iep_records', greatest(r.updated_at, r.created_at) FROM iep_records r JOIN cohort c ON c.id = r.learner_id
-    )
-    SELECT name, count(*)::int AS rows, bool_or(modified_at > ${parityAt.toISOString()}::timestamptz) AS changed
-    FROM source_rows GROUP BY name
-  `);
-  if (counts.some(({ changed }) => changed)) return true;
+  const { counts, digest } = await legacyIepState(db, tenantId, parityAt);
+  // Older ownership-only receipts have no source snapshot. Keep their timestamp
+  // and inventory guards and fail closed on an ambiguous clock until parity is rerun.
+  if (sourceDigest ? sourceDigest !== digest : counts.some(({ changed }) => changed)) return true;
   if (run.sourceSystem !== "aivo_platform_legacy_iep" || !Array.isArray(run.sourceFiles)) return false;
 
   const observed = new Map(counts.map(({ name, rows }) => [name, rows]));
@@ -190,7 +215,7 @@ export async function verifyCanonicalIepCutoverReadiness(
         blockers.push(parity.blocker);
         continue;
       }
-      if (await hasLegacyIepDrift(d, tenantId, parity.at, run)) {
+      if (await hasLegacyIepDrift(d, tenantId, parity.at, run, parity.sourceDigest)) {
         blockers.push(`stale_parity_source_changed:${run.id}`);
       }
     }

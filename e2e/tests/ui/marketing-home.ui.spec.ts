@@ -42,52 +42,65 @@ test.describe("homepage — GTM guardrails", () => {
     }
   });
 
-  test("fraction controls update the models, comparison and answer", async ({ page }) => {
+  test("the retired how-it-works address lands on the tour and its guided lesson responds", async ({ page }) => {
+    // The fraction-strip demo that lived on /how-it-works was replaced by the
+    // guided lesson dialog; the address is a permanent redirect to the tour.
+    // The full six-step lesson is exercised in gate3-marketing.ui.spec.ts; this
+    // keeps the rule that the page's demo controls change what the page shows.
     await page.goto("/how-it-works");
     await dismissConsent(page);
-    const models = page.locator("[data-model]");
-    await expect(models).toHaveCount(3);
-    for (const model of await models.all()) {
-      const count = Number(await model.getAttribute("data-count"));
-      await model.locator('[data-delta="-1"]').click();
-      await expect(model).toHaveAttribute("data-count", String(count - 1));
-      await model.locator('[data-delta="1"]').click();
-      await expect(model).toHaveAttribute("data-count", String(count));
-    }
-    const twelfths = page.locator("#show-twelfths");
-    await twelfths.click();
-    await expect(twelfths).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator('[data-compare="quarters"]')).toHaveAttribute("alt", /9 of 12/);
-    for (const answer of await page.locator("[data-answer]").all()) {
-      await answer.click();
-      await expect(answer).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(".result")).not.toBeEmpty();
-    }
+    expect(new URL(page.url()).pathname).toBe("/platform/tour");
+    const launch = page.getByRole("main").getByRole("button", { name: "Try a lesson", exact: true }).first();
+    const lesson = page.getByRole("dialog");
+    await expect(async () => {
+      if (!(await lesson.isVisible())) await launch.click();
+      await expect(lesson).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    const check = lesson.getByRole("button", { name: "Check", exact: true });
+    await expect(check).toBeDisabled();
+    const choice = lesson.getByRole("button", { name: "3 parts", exact: true });
+    await choice.click();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    await check.click();
+    await expect(lesson.getByRole("status")).not.toBeEmpty();
   });
 
-  test("pilot views and every case chart switch their visible content", async ({ page }) => {
+  test("pilot views and every example chart switch their visible content", async ({ page }) => {
     await page.goto("/family-experiences");
     await dismissConsent(page);
-    const browser = page.locator(".pilot-browser");
-    const cases = browser.locator(".case-file");
+    const main = page.getByRole("main");
+    const button = (name: string | RegExp) => main.getByRole("button", { name, exact: true });
+    // The chart is drawn as bars or as a radar, never both; each holds an svg.
+    const plots = main.locator("section", { has: page.getByRole("button", { name: "Radar", exact: true }) }).last();
+    const switchCharts = async () => {
+      await button("Bars").click();
+      await expect(button("Bars")).toHaveAttribute("aria-pressed", "true");
+      await expect(plots.locator("svg rect").first()).toBeVisible();
+      await expect(plots.locator("svg polygon")).toHaveCount(0);
+      await button("Radar").click();
+      await expect(button("Radar")).toHaveAttribute("aria-pressed", "true");
+      await expect(plots.locator("svg polygon").first()).toBeVisible();
+      await expect(plots.locator("svg rect")).toHaveCount(0);
+    };
+
+    const featured = button(/^Featured examples \(\d+\)$/);
+    await expect(async () => {
+      if ((await featured.getAttribute("aria-pressed")) !== "true") await featured.click();
+      await expect(main.locator("#example-reports")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    const cases = main.locator("#example-reports").getByRole("button");
     await expect(cases).toHaveCount(6);
     for (const item of await cases.all()) {
-      await item.locator(":scope > summary").click();
-      const panel = item.locator("[data-case]");
-      await panel.locator('[data-chart="bars"]').click();
-      await expect(panel.locator('[data-plot="bars"]')).toBeVisible();
-      await panel.locator('[data-chart="radar"]').click();
-      await expect(panel.locator('[data-plot="radar"]')).toBeVisible();
+      await item.click();
+      await expect(item).toHaveAttribute("aria-pressed", "true");
+      await expect(main.locator("#pilot-averages")).toHaveCount(0);
+      await switchCharts();
     }
-    await browser.locator('[data-pilot-view="cohort"]').click();
-    const cohort = browser.locator('[data-case="cohort"]');
-    await expect(cohort).toBeVisible();
-    await cohort.locator('[data-chart="bars"]').click();
-    await expect(cohort.locator('[data-plot="bars"]')).toBeVisible();
-    await cohort.locator('[data-chart="radar"]').click();
-    await expect(cohort.locator('[data-plot="radar"]')).toBeVisible();
-    await browser.locator('[data-pilot-view="cases"]').click();
-    await expect(browser.locator("#pilot-cases")).toBeVisible();
+    await button("Cohort overview").click();
+    await expect(main.locator("#pilot-averages")).toBeVisible();
+    await switchCharts();
+    await featured.click();
+    await expect(main.locator("#example-reports")).toBeVisible();
   });
 
   test("hero states the category, not the tutor count, and excludes Aivo Pad", async ({ page }) => {
@@ -100,7 +113,7 @@ test.describe("homepage — GTM guardrails", () => {
     await expect(h1).toHaveText(/learning that starts with your child/i);
 
     // Category eyebrow present.
-    await expect(hero).toContainText(/adaptive learning tailored to each learner/i);
+    await expect(hero).toContainText(/adaptive learning for every stage/i);
 
     // Hard failures: hero must not lead with hardware or a tutor count.
     await expect(hero).not.toContainText(/aivo pad/i);
@@ -110,11 +123,11 @@ test.describe("homepage — GTM guardrails", () => {
   test("header never shows three equally dominant CTAs", async ({ page }) => {
     await page.goto("/");
     const header = page.getByRole("banner");
-    // Exactly one primary CTA in the header at any path state. The redesign
-    // dropped gradient buttons (design/proposal.md §5), so the guardrail selects
-    // the stable `data-cta="primary"` hook instead of a color utility.
-    const primaries = header.locator(".navright .btn");
+    // Exactly one primary CTA in the header at any path state, selected by the
+    // stable `data-cta="primary"` hook rather than a class or a color utility.
+    const primaries = header.locator('[data-cta="primary"]');
     await expect(primaries).toHaveCount(1);
+    await expect(primaries).toBeVisible();
   });
 
   test("the audience links route to the family and institution pages and the header primary stays Start free", async ({ page }) => {
@@ -126,12 +139,15 @@ test.describe("homepage — GTM guardrails", () => {
     await page.goto("/");
     await dismissConsent(page);
 
-    const links = page.getByRole("navigation", { name: "Find your path" }).getByRole("link");
-    await expect(links).toHaveCount(3);
-    await expect(links.nth(0)).toHaveAttribute("href", "/how-it-works#discovery");
-    await expect(links.nth(1)).toHaveAttribute("href", "/how-it-works#lesson");
-    await expect(links.nth(2)).toHaveAttribute("href", "/educators");
-    await expect(page.getByRole("banner").locator(".navright .btn")).toHaveText(/^\s*start free\s*$/i);
+    // The path row holds a family link, the guided-lesson button for learners
+    // and a schools link; none of them re-weights the header.
+    const paths = page.getByRole("main").getByRole("navigation", { name: "Explore Aivo" });
+    const links = paths.getByRole("link");
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveAttribute("href", "/families");
+    await expect(links.nth(1)).toHaveAttribute("href", "/institutions/schools-districts");
+    await expect(paths.getByRole("button")).toHaveCount(1);
+    await expect(page.getByRole("banner").locator('[data-cta="primary"]')).toHaveText(/^\s*start free\s*$/i);
   });
 
   test("no assurance renders as complete while flags sit at defaults", async ({ page }) => {
@@ -152,7 +168,14 @@ test.describe("homepage — GTM guardrails", () => {
 
   test("retired terminology is absent from the rendered page", async ({ page }) => {
     await page.goto("/");
-    const body = await page.locator("body").innerText();
+    // Editorial copy only. A sentence rendered verbatim from the public claims
+    // registry (`data-record`) is governed there: the registry, not this page,
+    // decides its wording, and `pnpm audit:public-claims` checks it.
+    const body = await page.locator("body").evaluate((root) => {
+      const copy = root.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("[data-record], script, style").forEach((node) => node.remove());
+      return copy.textContent ?? "";
+    });
     for (const term of ["brain clone", "virtual brain", "cloud coach", "iep generator", "wedge", "first week"]) {
       expect(body.toLowerCase(), `retired term present: ${term}`).not.toContain(term);
     }
@@ -162,12 +185,18 @@ test.describe("homepage — GTM guardrails", () => {
     const calls: string[] = [];
     await page.route("**/*", (route) => {
       const url = route.request().url();
+      // The app's own compiled bundles are code, not events: a chunk named after
+      // a lesson "teaching-segment" module is not a call to an analytics vendor.
+      if (new URL(url).pathname.startsWith("/_next/")) return route.continue();
       if (/analytics|collect|track|segment|posthog|amplitude/i.test(url)) calls.push(url);
       return route.continue();
     });
     await page.goto("/");
-    // The audience paths are links in the redesign (ChoosePathSection), not buttons.
-    await page.getByRole("navigation", { name: "Find your path" }).getByRole("link", { name: /educators/i }).click({ trial: true });
+    await page
+      .getByRole("main")
+      .getByRole("navigation", { name: "Explore Aivo" })
+      .getByRole("link", { name: /educators/i })
+      .click({ trial: true });
     expect(calls, `analytics fired before consent: ${calls.join(", ")}`).toHaveLength(0);
   });
 });
@@ -198,12 +227,15 @@ test.describe("homepage — accessibility", () => {
     await dismissConsent(page);
 
     const trigger = page.getByRole("button", { name: /^menu$/i });
-    await trigger.click();
-    const nav = page.locator("#primary-nav");
-    await expect(nav).toBeVisible();
+    const nav = page.locator("#public-nav");
+    // A click that lands before hydration is dropped, so open-and-verify retries as a unit.
+    await expect(async () => {
+      if (!(await nav.isVisible())) await trigger.click();
+      await expect(nav).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     await trigger.focus();
     await page.keyboard.press("Tab");
-    await expect(nav.getByRole("link", { name: "How Aivo works" })).toBeFocused();
+    await expect(nav.locator("button[data-group]").first()).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(nav).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -214,7 +246,7 @@ test.describe("homepage — accessibility", () => {
     await page.goto("/");
     await dismissConsent(page);
     const trigger = page.getByRole("button", { name: /^menu$/i });
-    const nav = page.locator("#primary-nav");
+    const nav = page.locator("#public-nav");
     await expect(async () => {
       if (!(await nav.isVisible())) await trigger.click();
       await expect(nav).toBeVisible({ timeout: 2_000 });

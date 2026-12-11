@@ -1,3 +1,4 @@
+import { enterpriseFeatureFlags } from "@aivo/feature-flags";
 /**
  * P4 (D01 handoff) — `representation.v1`:
  *
@@ -39,9 +40,9 @@ import { lessonRepresentationRequests, lessonSessions } from "@aivo/db";
 import {
   adaptiveLedgerOf,
   effectiveScaffolds,
-  projectStepForClient,
   type Step,
 } from "@aivo/lesson-shell";
+import { representationSteps } from "../services/representation-step.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
@@ -649,15 +650,12 @@ export function registerLessonRepresentationRoutes(
         return failWith(terminal, outcome.code, outcome.retryable, outcome.alternatives);
       }
 
-      // The server-held replacement step: SAME identity, choices, scoring and
-      // tail — only the presentation changes. Never answer-bearing on the
-      // wire: the delivery carries the client projection.
-      const serverStep: Step = {
-        ...(resolved.step as Step),
-        prompt: outcome.presentation.prompt,
-        ...(outcome.presentation.visual ? { visual: outcome.presentation.visual as Step["visual"] } : {}),
-        readAloud: outcome.presentation.narration.text,
-      };
+      const { serverStep, replacementStep } = representationSteps(
+        resolved.step,
+        outcome.presentation,
+        scope.shell.renderProfile,
+        enterpriseFeatureFlags.learnerExperienceV2,
+      );
       const delivery = {
         revisionId: randomUUID(),
         representationId: randomUUID(),
@@ -665,7 +663,7 @@ export function registerLessonRepresentationRoutes(
         objectiveId: (scope.shell.lesson as { skillCode?: string }).skillCode ?? resolved.binding.objectiveDigest,
         stepIndex: resolved.stepIndex,
         stepBinding: resolved.binding,
-        replacementStep: projectStepForClient(serverStep),
+        replacementStep,
         media: mediaFor(serverStep, outcome.presentation.narration.text),
       };
       const updated = await finish({

@@ -56,7 +56,7 @@ export default async function AcceptInvitePage({
     // the identity match server-side; mismatch offers sign-out/switch-account
     // and NEVER mutates the invitation.
     return (
-      <main className={`${styles.surface} auth-stage min-h-screen px-4 py-6 sm:py-10`}>
+      <main className={`${styles.surface} aivo-access auth-stage min-h-screen px-4 py-6 sm:py-10`}>
         {/* This route lives OUTSIDE the (auth) group, so it mounts the auth-zone language
             control itself. A change re-renders in place; the invitation token in the path
             and the session both survive. */}

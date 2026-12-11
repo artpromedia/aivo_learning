@@ -194,6 +194,15 @@ export interface LearnerFocusSessionWire {
   devices?: RemoteFocusDeviceWire[];
 }
 
+/** Server-derived tab presence for an active browser Focus session. */
+export type BrowserFocusPresenceState = "in_lesson" | "last_seen" | "left";
+
+export interface BrowserFocusPresenceWire {
+  state: BrowserFocusPresenceState;
+  /** ISO timestamp anchored to this state (leftAt when left via pagehide, else lastSeenAt). */
+  sinceAt: string;
+}
+
 /** POST /api/learn/focus/browser-session responses. */
 export interface BrowserFocusSessionViewWire {
   id: string;
@@ -204,7 +213,7 @@ export interface BrowserFocusSessionViewWire {
   sessionRef: string;
   scope: "tab";
   state: "active" | "settled";
-  outcome: "completed" | "released" | "expired" | null;
+  outcome: "completed" | "released" | "expired" | "superseded" | null;
   releaseReason: string | null;
   lockMode: "save_and_exit" | "strict";
   releaseRequestedAt: string | null;
@@ -212,5 +221,9 @@ export interface BrowserFocusSessionViewWire {
   startedAt: string;
   localDeadline: string;
   lastSeenAt: string;
+  /** When the tab reported leaving via pagehide; cleared on the next same-context reconcile. */
+  leftAt?: string | null;
+  /** Server-derived presence state for active sessions; null when settled. */
+  presence?: BrowserFocusPresenceWire | null;
   settledAt: string | null;
 }

@@ -119,3 +119,54 @@ test("the pre-existing readiness gate still refuses a missing required input, wi
   assert.equal(body.readiness?.canStart, false, "the 409 carries the readiness projection again");
   assert.deepEqual(await fx.sessionsOf(learnerId), [], "a refused start opens no run");
 });
+
+test("advisory Discovery refuses an incomplete primary assessment across all entry paths", { skip: SKIP }, async (t) => {
+  const { learnerId } = await fx.seedLearner();
+  // An older completed row can still lack a required access field. This also
+  // gets past the legacy chapter route's completedAt-only preliminary check.
+  await fx.db.execute(sql`UPDATE parent_assessments SET response_method = NULL WHERE learner_id = ${learnerId}`);
+  const headers = { authorization: `Bearer ${fx.parentToken}` };
+  const policy = await fx.app.inject({
+    method: "PUT",
+    url: `/api/assessments/baseline/${learnerId}/requirements`,
+    headers,
+    payload: { requirements: [], startGate: "advisory" },
+  });
+  assert.equal(policy.statusCode, 200, policy.body);
+  assert.equal(policy.json().requirementSet.startGate, "advisory");
+  const cycleId = await openRound(learnerId, "family", fx.parentId);
+  const teacher = await fx.addUser("TEACHER");
+  await openRound(learnerId, "district", teacher.id);
+
+  const baseline = await fx.start(learnerId, fx.parentToken);
+  assert.equal(baseline.statusCode, 409, baseline.body);
+  assert.equal(baseline.json().code, "baseline_prerequisites_incomplete");
+  assert.equal(baseline.json().readiness.canStart, false);
+  // Exercise the alternate player itself. With canonical writes enabled,
+  // this endpoint routes the client back to the baseline tested above.
+  const prior = process.env.AIVO_BRAIN_CANONICAL_WRITES;
+  t.after(() => {
+    if (prior === undefined) delete process.env.AIVO_BRAIN_CANONICAL_WRITES;
+    else process.env.AIVO_BRAIN_CANONICAL_WRITES = prior;
+  });
+  process.env.AIVO_BRAIN_CANONICAL_WRITES = "false";
+  const discovery = await fx.app.inject({
+    method: "POST",
+    url: `/api/discovery/${learnerId}/start`,
+    headers,
+    payload: { preparationSource: "family", preparationCycle: cycleId },
+  });
+  assert.equal(discovery.statusCode, 409, discovery.body);
+  assert.equal(discovery.json().reason, "conflict");
+  const chapter = await fx.app.inject({
+    method: "POST",
+    url: `/api/assessments/learner/discovery/${learnerId}/chapter`,
+    headers,
+    payload: { chapter: {} },
+  });
+  assert.equal(chapter.statusCode, 409, chapter.body);
+  assert.equal(chapter.json().code, "baseline_prerequisites_incomplete");
+  assert.equal(await roundStarted(cycleId), null);
+  assert.deepEqual(await fx.sessionsOf(learnerId), []);
+  assert.deepEqual(await fx.rows(sql`SELECT id FROM discovery_player_runs WHERE learner_id = ${learnerId}`), []);
+});

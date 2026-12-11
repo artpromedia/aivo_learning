@@ -1,3 +1,5 @@
+import { AccessSurface, access } from "@mobile/components/auth/accessStyles";
+import { AccessPasswordField } from "@mobile/components/auth/AccessPasswordField";
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
@@ -31,16 +33,31 @@ async function postAuth(
       | {
           status?: string;
           ok?: boolean;
-          error?: { message?: string; details?: string[]; minLength?: number } | string;
+          data?: { next?: string };
+          error?: { code?: string; message?: string; details?: string[]; minLength?: number } | string;
           reasons?: string[];
           minLength?: number;
         }
       | null;
-    if (res.ok && json && !json.error && (json.status === "success" || json.status === undefined)) {
+    const err = json?.error;
+    if (path === "/api/auth/register") {
+      // During a rolling deployment the previous gateway can still return
+      // EMAIL_TAKEN or a success envelope without a next step. Neither is
+      // a session. Keep unrelated conflicts and malformed replies as errors.
+      const accepted = res.ok && !err && json?.status === "success" &&
+        (json.data?.next === "check_email" || json.data?.next === undefined);
+      const duplicate = res.status === 409 && typeof err === "object" &&
+        err?.code === "EMAIL_TAKEN" && err.message === "Email already registered";
+      if (accepted || duplicate) return { ok: true, message: null };
+    } else if (res.ok && json && !err && (
+      (json.ok === true && json.status === undefined) ||
+      (json.status === "success" && (json.ok === undefined || json.ok === true))
+    )) {
       return { ok: true, message: null };
     }
-    const err = json?.error;
-    const message = (typeof err === "string" ? err : err?.message) ?? null;
+    const detail = typeof err === "string" ? err : err?.message;
+    const message = res.status < 500 || res.status === undefined
+      ? (typeof detail === "string" ? detail : null) : null;
     const reasons = (typeof err === "object" && err !== null ? err.details : undefined) ?? json?.reasons;
     const minLength = (typeof err === "object" && err !== null ? err.minLength : undefined) ?? json?.minLength;
     return {
@@ -56,23 +73,23 @@ async function postAuth(
 
 /** Shared form structure for the legacy auth helpers. */
 function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
-  title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children: React.ReactNode;
+  title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children?: React.ReactNode;
 }) {
   const t = useTranslations("mobile.pages.authScreens");
   return (
-    <View style={s.page}>
-      <MobileHeader title={title} subtitle={sub} brand />
-      <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={SPACE.lg}>
-        <MobileCard style={s.card} testID={testID}>
+    <AccessSurface.Provider value>
+      <KeyboardAwareScrollView contentContainerStyle={access.scroll} style={access.page} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={SPACE.lg}>
+        <MobileCard style={access.card} testID={testID}>
+          <MobileHeader title={title} subtitle={sub} brand />
           {children}
-          <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant="outline" />
+          <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant={children === undefined ? "primary" : "outline"} />
           <View style={s.secure}>
             <Icon name="shield" size={18} color={C.actionBg} />
             <Text style={s.secureText}>{t("secureFooter")}</Text>
           </View>
         </MobileCard>
       </KeyboardAwareScrollView>
-    </View>
+    </AccessSurface.Provider>
   );
 }
 
@@ -207,7 +224,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
                 </View>
               ))}
             </Pressable>
-            <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
+            <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={10}
               autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
               style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
           </>
@@ -232,9 +249,8 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   );
 }
 
-/** Sign up — registers the account for real (identity-svc via /api/auth/register).
- *  Registration sends a verification email and does NOT auto-sign-in (web parity:
- *  SignupForm → /verify-email), so success here shows the check-your-email state. */
+/** Legacy registration shows the same receipt for new and existing addresses.
+ *  Verification and sign-in remain separate from registration. */
 export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.authScreens");
   const tPolicy = useTranslations("auth.passwordPolicy");
@@ -242,7 +258,7 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
   const [email, setEmail] = React.useState("");
   const [pw, setPw] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
+  const [sentTo, setSentTo] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= PASSWORD_MIN_LENGTH;
 
@@ -258,18 +274,21 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
     }
     setBusy(true);
     setError(null);
-    const r = await postAuth("/api/auth/register", { name: name.trim(), email: email.trim(), password: pw, role: "PARENT" });
+    const address = email.trim();
+    const r = await postAuth("/api/auth/register", { name: name.trim(), email: address, password: pw, role: "PARENT" });
     setBusy(false);
-    if (r.ok) setSent(true);
-    else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("signupError"));
+    if (r.ok) {
+      setPw("");
+      setSentTo(address);
+    } else {
+      setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? t("signupError"));
+    }
   };
 
-  if (sent) {
+  if (sentTo) {
     return (
       <MobileThemeProvider tone="adult">
-        <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone} testID="auth-signup-screen">
-          <Cta label={t("backToSignIn")} onPress={onDone} />
-        </AuthCard>
+        <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: sentTo })} onBack={onDone} testID="auth-signup-screen" />
       </MobileThemeProvider>
     );
   }
@@ -277,8 +296,8 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack} testID="auth-signup-screen">
         <MobileField label={t("nameLabel")} value={name} onChangeText={setName} placeholder={t("namePlaceholder")} testID="auth-signup-name" />
-        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" testID="auth-signup-email" />
-        <MobileField label={t("passwordLabel")} value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} hint={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} secureTextEntry testID="auth-signup-password" />
+        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} autoComplete="email" textContentType="emailAddress" autoCapitalize="none" keyboardType="email-address" testID="auth-signup-email" />
+        <AccessPasswordField label={t("passwordLabel")} value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} hint={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} testID="auth-signup-password" />
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} loading={busy} testID="auth-signup-submit" />
       </AuthCard>
@@ -319,7 +338,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack} testID="auth-forgot-screen">
         <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")}
-          autoCapitalize="none" keyboardType="email-address" testID="auth-forgot-email" />
+          autoComplete="email" textContentType="emailAddress" autoCapitalize="none" keyboardType="email-address" testID="auth-forgot-email" />
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} loading={busy} testID="auth-forgot-submit" />
       </AuthCard>
@@ -330,7 +349,18 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
 /** A4 · Reset password — redeems a single-use reset token (from the emailed
  *  deep link) against /api/auth/reset-password. identity-svc validates the
  *  token, applies password policy, and revokes live sessions. */
-export function ResetPassword({ token, onDone, onBack }: { token: string; onDone: () => void; onBack: () => void }) {
+type ResetProps = { token: string; onDone: () => void; onBack: () => void };
+export function ResetPassword(props: ResetProps) {
+  return <ResetForm key={props.token} {...props} />;
+}
+
+function ResetForm({ token, onDone, onBack }: ResetProps) {
+  const active = React.useRef(false);
+  const pending = React.useRef(false);
+  React.useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const t = useTranslations("mobile.pages.authScreens");
   const tPolicy = useTranslations("auth.passwordPolicy");
   const [pw, setPw] = React.useState("");
@@ -341,7 +371,7 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   const match = pw.length > 0 && pw === confirm;
 
   const submit = async () => {
-    if (busy || !(strong && match)) return;
+    if (pending.current || busy || !(strong && match)) return;
     const pre = precheckPassword(pw, {});
     if (!pre.ok) {
       setError(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("resetError"));
@@ -349,7 +379,10 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
     }
     setBusy(true);
     setError(null);
+    pending.current = true;
     const r = await postAuth("/api/auth/reset-password", { token, newPassword: pw });
+    pending.current = false;
+    if (!active.current) return;
     setBusy(false);
     if (r.ok) onDone();
     else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("resetError"));
@@ -358,9 +391,9 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   return (
     <MobileThemeProvider tone="adult">
       <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")} testID="auth-reset-screen">
-        <MobileField label={t("newPasswordLabel")} value={pw} onChangeText={setPw} placeholder="••••••••" secureTextEntry testID="auth-reset-password" />
+        <AccessPasswordField label={t("newPasswordLabel")} value={pw} onChangeText={setPw} placeholder="••••••••" testID="auth-reset-password" />
         <Text style={[s.hint, { color: strong ? C.actionBg : C.muted }]}>{strong ? t("strongEnough") : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
-        <MobileField label={t("confirmPasswordLabel")} value={confirm} onChangeText={setConfirm} placeholder="••••••••" secureTextEntry testID="auth-reset-confirm" />
+        <AccessPasswordField label={t("confirmPasswordLabel")} value={confirm} onChangeText={setConfirm} placeholder="••••••••" testID="auth-reset-confirm" />
         {confirm.length > 0 && !match ? <Text style={s.hint}>{t("passwordsDontMatch")}</Text> : null}
         {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
         <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} loading={busy} testID="auth-reset-submit" />
@@ -370,21 +403,18 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: C.bg },
-  scroll: { flexGrow: 1, justifyContent: "center", padding: SPACE.lg, paddingBottom: SPACE.xl },
-  card: { maxWidth: 520, width: "100%", alignSelf: "center" },
-  hint: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
-  codeRow: { minHeight: TARGET.min, flexDirection: "row", gap: SPACE.sm, justifyContent: "center", marginBottom: SPACE.sm },
+  hint: { fontFamily: FONT.adult, fontSize: 14, color: C.muted },
+  codeRow: { direction: "ltr", minHeight: TARGET.min, flexDirection: "row", gap: SPACE.sm, justifyContent: "center", marginBottom: SPACE.sm },
   codeCell: { flex: 1, maxWidth: 56, minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   codeCellActive: { borderColor: C.actionBg },
   codeText: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
   recoveryInput: { minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, textAlign: "center", fontFamily: FONT.heading, fontSize: 18, letterSpacing: 2, color: C.ink },
-  mfaError: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.dangerInk },
-  mfaNotice: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.actionBg },
+  mfaError: { fontFamily: FONT.adultBold, fontSize: 14, color: C.dangerInk },
+  mfaNotice: { fontFamily: FONT.adultBold, fontSize: 14, color: C.actionBg },
   linkRow: { minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingVertical: SPACE.sm },
-  linkText: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textAlign: "center" },
-  linkAccent: { fontFamily: FONT.bodyBold, color: C.actionBg },
+  linkText: { fontFamily: FONT.adult, fontSize: 14, color: C.muted, textAlign: "center" },
+  linkAccent: { fontFamily: FONT.adultBold, color: C.actionBg },
   secure: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, paddingTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.border },
-  secureText: { flex: 1, fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted },
+  secureText: { flex: 1, fontFamily: FONT.adult, fontSize: 12, color: C.muted },
 });

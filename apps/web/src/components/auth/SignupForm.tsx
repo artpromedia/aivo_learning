@@ -13,6 +13,7 @@ import { rememberSignupPlan, rememberSignupTrialIntent, type SignupPlanId } from
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
+import { registrationReturnTo, registrationSignIn } from "./registrationLinks";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type SignupRole = "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "DISTRICT_ADMIN";
@@ -31,6 +32,7 @@ function planMonthlyPrice(plan: SignupPlanId): string {
 
 export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: SignupPlanId }) {
   const t = useTranslations("auth.signup");
+  const tAccess = useTranslations("auth.access");
   const tPolicy = useTranslations("auth.passwordPolicy");
   const router = useRouter();
   const [role, setRole] = React.useState<SignupRole>("PARENT");
@@ -42,6 +44,8 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
 
   // The plan selection is a parent-flow concept; other roles ignore it.
   const planForRole = role === "PARENT" ? plan : undefined;
+  const effectiveReturnTo = registrationReturnTo(returnTo) ??
+    (planForRole ? `/onboarding/learner/new?plan=${planForRole}` : undefined);
 
   // Persist the choice so onboarding preselects it even if the returnTo query
   // is lost along the verify-email → sign-in hops (same-tab journeys).
@@ -79,20 +83,15 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role }),
       });
       const body = (await res.json().catch(() => null)) as
-        | { status: "success"; data?: { userId?: string } }
-        | { status: "error"; error?: { message?: string; details?: string[]; minLength?: number } }
+        | { status: "success"; data?: { next?: "check_email" } }
+        | { status: "error"; error?: { details?: string[]; minLength?: number } }
         | null;
-      if (!res.ok || !body || body.status !== "success") {
+      if (!res.ok || body?.status !== "success" || body.data?.next !== "check_email") {
         const errBody = body && body.status === "error" ? body.error : null;
         const reasonText = passwordPolicyMessage(tPolicy, errBody?.details, errBody?.minLength ?? minLen);
-        setErr(reasonText ?? errBody?.message ?? t("error"));
+        setErr(reasonText ?? t("error"));
         return;
       }
-      // Carry the plan through the post-signup redirect chain: verify-email →
-      // sign-in → returnTo. With no explicit returnTo, a plan-carrying parent
-      // lands directly in onboarding with the plan preselected.
-      const effectiveReturnTo =
-        returnTo ?? (planForRole ? `/onboarding/learner/new?plan=${planForRole}` : undefined);
       router.push(
         `/verify-email?email=${encodeURIComponent(email.trim())}${effectiveReturnTo ? `&returnTo=${encodeURIComponent(effectiveReturnTo)}` : ""}`,
       );
@@ -108,8 +107,8 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
       <div className="mb-4 flex justify-center">
         <AivoLogo className="h-[46px] w-auto" />
       </div>
-      <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-6 mt-1.5 text-center text-base text-muted">{t("subtitle")}</p>
+      <h1 className="aivo-access-heading text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+      <p className="aivo-access-lede mb-6 mt-1.5 text-center text-base text-muted">{t("subtitle")}</p>
 
       {planForRole && (
         <div className="mb-5 rounded-input border border-primary/25 bg-primary/5 px-4 py-3">
@@ -131,6 +130,8 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         <Input
           id="su-name"
           name="name"
+          autoComplete="name"
+          containerClassName="aivo-access-field"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t("fullNamePh")}
@@ -142,17 +143,34 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         <Input
           id="su-email"
           name="email"
+          autoComplete="email"
+          containerClassName="aivo-access-field"
+          aria-describedby="su-email-help"
           type="email"
+          inputMode="email"
+          dir="ltr"
+          autoCapitalize="none"
+          spellCheck={false}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t("emailPh")}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-sm text-muted">{t("emailHelp")}</p>
+        <p id="su-email-help" className="mb-4 mt-1.5 text-sm text-muted">{t("emailHelp")}</p>
 
         <Label htmlFor="su-password">{t("password")}</Label>
-        <PasswordInput id="su-password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-        <p className="mb-4 mt-1.5 text-sm text-muted">{tPolicy("hint", { min: minLen })}</p>
+        <PasswordInput
+          id="su-password"
+          name="password"
+          showLabel={tAccess("showPassword")}
+          hideLabel={tAccess("hidePassword")}
+          aria-describedby="su-password-help"
+          containerClassName="aivo-access-field"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+        />
+        <p id="su-password-help" className="mb-4 mt-1.5 text-sm text-muted">{tPolicy("hint", { min: minLen })}</p>
 
         <RoleSelect
           label={t("iam")}
@@ -168,17 +186,17 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         />
 
         {err && (
-          <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{err}</p>
+          <p role="alert" className="aivo-access-alert mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{err}</p>
         )}
 
-        <Button type="submit" size="lg" shape="rounded" fullWidth loading={busy} disabled={busy}>
+        <Button type="submit" className="aivo-access-primary" size="lg" shape="rounded" fullWidth loading={busy} disabled={busy}>
           {t("create")}
         </Button>
       </form>
 
       <p className="mt-5 text-center text-sm text-muted">
         {t("haveAccount")}{" "}
-        <Link href="/signin" className="font-extrabold text-primary hover:underline">
+        <Link href={registrationSignIn(effectiveReturnTo)} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {t("signin")}
         </Link>
       </p>

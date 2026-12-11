@@ -16,10 +16,11 @@ export function classifyResolvedInvitation(
     : "pending";
 }
 
-export type AcceptFailureState = "consumed" | "expired" | "verification_required" | "wrong_account" | "seat_limit" | "failed";
+export type AcceptFailureState = "consumed" | "expired" | "verification_required" | "sign_in_required" | "wrong_account" | "seat_limit" | "failed";
 
 export function acceptFailureState(error: unknown): AcceptFailureState {
-  const code = (error as { code?: unknown } | null)?.code;
+  const { code, status } = (error as { code?: unknown; status?: unknown } | null) ?? {};
+  if (status === 403 && code === "verified_invitation_required") return "sign_in_required";
   if (code === "policy.denied_already_consumed") return "consumed";
   if (code === "policy.denied_status_expired") return "expired";
   // Same denial taxonomy as web (apps/web/src/lib/invites/reason.ts).
@@ -43,7 +44,7 @@ export function compositeFailureState(
   status: number | null,
 ): AcceptFailureState {
   const code = (error?.details as { code?: unknown } | null | undefined)?.code;
-  const typed = acceptFailureState({ code });
+  const typed = acceptFailureState({ code, status });
   if (typed !== "failed") return typed;
   return status === 409 ? "consumed" : "failed";
 }

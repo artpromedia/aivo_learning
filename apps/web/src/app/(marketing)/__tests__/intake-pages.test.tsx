@@ -45,7 +45,12 @@ const translator = (ns: string) => {
   return t;
 };
 vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: (ns: string) => translator(ns) }));
-vi.mock("next-intl/server", () => ({ getLocale: async () => "en", getTranslations: async (ns: string) => translator(ns) }));
+// English renders the redesigned Institutions surface; every other locale keeps
+// the catalog-driven page. The translator reads the English catalog either
+// way, so "fr" here selects the catalog-driven LAYOUT, not French copy.
+const active = vi.hoisted(() => ({ locale: "fr" }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => active.locale, getTranslations: async (ns: string) => translator(ns) }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn(), getConsent: vi.fn(() => null), setConsent: vi.fn() }));
 vi.mock("@/lib/api", () => ({ submitEnquiry: vi.fn() }));
@@ -89,7 +94,10 @@ const intakeBand = (out: string) => between(out, 'id="intake"', "</section>");
 const hero = (out: string) => out.slice(0, out.indexOf('id="intake"'));
 
 const trackMock = vi.mocked(track);
-beforeEach(() => trackMock.mockReset());
+beforeEach(() => {
+  trackMock.mockReset();
+  active.locale = "fr";
+});
 
 const cta = enMessages.marketing.cta;
 const discovery = enMessages.marketing.gtm.discovery;
@@ -99,7 +107,7 @@ const enquiry = enMessages.marketing.gtm.enquiry;
 
 describe("/institutions/discovery (rendered)", () => {
   it("mounts the discovery intake inside #intake beside the come-prepared steps and the honesty lines", async () => {
-    const out = await html(DiscoveryPage());
+    const out = await html(await DiscoveryPage());
     const band = intakeBand(out);
     expect(band).toContain('data-testid="intake-form"');
     expect(band).toContain('data-kind="discovery"');
@@ -121,7 +129,7 @@ describe("/institutions/discovery (rendered)", () => {
   });
 
   it("the primary CTA row targets #intake on-page and no mailto is an action", async () => {
-    const out = await html(DiscoveryPage());
+    const out = await html(await DiscoveryPage());
     const heroHtml = hero(out);
     expect(heroHtml).toContain(`href="#intake"`);
     expect(between(heroHtml, 'href="#intake"', "</a>")).toContain(cta.bookDiscoveryCall);
@@ -136,7 +144,7 @@ describe("/institutions/discovery (rendered)", () => {
 
 describe("/partners/enquiry (rendered)", () => {
   it("mounts the partner intake inside #intake beside the what-to-include card and the confirmation note", async () => {
-    const out = await html(PartnerEnquiryPage());
+    const out = await html(await PartnerEnquiryPage());
     const band = intakeBand(out);
     expect(band).toContain('data-testid="intake-form"');
     expect(band).toContain('data-kind="partner"');
@@ -151,7 +159,7 @@ describe("/partners/enquiry (rendered)", () => {
   });
 
   it("the primary CTA row targets #intake on-page and no mailto is an action", async () => {
-    const out = await html(PartnerEnquiryPage());
+    const out = await html(await PartnerEnquiryPage());
     const heroHtml = hero(out);
     expect(heroHtml).toContain(`href="#intake"`);
     expect(between(heroHtml, 'href="#intake"', "</a>")).toContain(cta.explorePartnership);
@@ -190,7 +198,7 @@ describe("intake pages (mounted)", () => {
     });
 
   it("discovery: the island hydrates inside #intake, the hero CTA points at it, first focus starts the institutional form", async () => {
-    const c = await mount(DiscoveryPage());
+    const c = await mount(await DiscoveryPage());
     const band = c.querySelector("#intake")!;
     expect(band.querySelector('[data-testid="intake-form"][data-kind="discovery"]')).toBeTruthy();
     expect(band.querySelector('form button[type="submit"]')?.textContent).toContain(discovery.intake.submit);
@@ -201,11 +209,51 @@ describe("intake pages (mounted)", () => {
   });
 
   it("partner: the island hydrates inside #intake and raises no event", async () => {
-    const c = await mount(PartnerEnquiryPage());
+    const c = await mount(await PartnerEnquiryPage());
     expect(c.querySelector('#intake [data-testid="intake-form"][data-kind="partner"]')).toBeTruthy();
     expect(c.querySelector('a[href="#intake"]')?.textContent).toContain(cta.explorePartnership);
     await focusName(c);
     expect(trackMock).not.toHaveBeenCalled();
+  });
+});
+
+/* ------------------------------------------------ English (redesigned) */
+
+describe("intake pages in English (redesigned Institutions surface)", () => {
+  let container: HTMLDivElement | null = null;
+  let root: Root | null = null;
+  afterEach(() => {
+    if (root) act(() => root!.unmount());
+    container?.remove();
+    root = null;
+    container = null;
+  });
+  async function mountEnglish(page: () => Promise<React.ReactElement>) {
+    active.locale = "en";
+    const tree = await resolveAsync(await page());
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root!.render(fragmentOf(tree)));
+    return container;
+  }
+
+  it("partner enquiry: the same intake form mounts inside #intake, with structured data and no mailto action", async () => {
+    const c = await mountEnglish(PartnerEnquiryPage);
+    await vi.waitFor(() => expect(c.querySelector('#intake [data-testid="intake-form"][data-kind="partner"]')).toBeTruthy());
+    expect(c.querySelectorAll("h1").length).toBe(1);
+    expect(c.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(c.querySelectorAll('script[type="application/ld+json"]').length).toBe(1);
+    expect(c.textContent).toContain(enquiry.intake.noLearnerRecords);
+    expect(c.querySelector('#intake input[name*="learner" i], #intake input[name*="child" i], #intake input[name*="student" i]')).toBeNull();
+  });
+
+  it("discovery: one h1, an #intake section, structured data and no mailto action", async () => {
+    const c = await mountEnglish(DiscoveryPage);
+    expect(c.querySelector("#intake")).toBeTruthy();
+    expect(c.querySelectorAll("h1").length).toBe(1);
+    expect(c.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(c.querySelectorAll('script[type="application/ld+json"]').length).toBe(1);
   });
 });
 

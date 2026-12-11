@@ -1,3 +1,8 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
+import { intelAccess } from "@/lib/platform-api/intel-access";
+import { alertEvidence, evidence } from "@/lib/platform-api/intel-pipeline";
+import { readAuditSource } from "@/lib/platform-api/server";
+import { PipelineHeader, IntelGap, EvidenceTable } from "@/components/intel/Pipeline";
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -21,6 +26,23 @@ import { AlertsClient } from "./AlertsClient";
  */
 export default async function IntelAlertsPage() {
   const view = await requireConsole("intel-alerts");
+  const enabled = controlPlaneEnabled();
+  if (enabled) {
+    const access = intelAccess(view);
+    const t = await getTranslations("platformB.pipeline");
+    const recent = await getTranslations("platformOverview");
+    const [alerts, audit] = await Promise.all([
+      access.licenses ? alertEvidence() : null,
+      access.audit ? readAuditSource() : null,
+    ]);
+    return <>
+      <PipelineHeader view={view} selected="alerts" />
+      <h1>{t("alerts")}</h1>
+      {alerts ? <EvidenceTable title={t("alerts")} read={alerts}/> : <IntelGap kind="permission_limited"/>}
+      {audit && <EvidenceTable title={recent("recentActivity")} read={evidence(audit,
+        ["since","actor","state"], (rows) => rows.map((r) => [r.action,r.occurredAt,r.actor,r.outcome]))}/>}
+    </>;
+  }
   const canManage = mayManage(view, "intel-alerts");
   const [stale, licenses, runs, audit] = await Promise.all([
     getIntelStale(),

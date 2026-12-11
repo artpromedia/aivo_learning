@@ -26,7 +26,7 @@ import { answerPinsSchema } from "./support-wire.js";
 import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-work.js";
 import { homeworkStepSchema, type HomeworkEvidenceReceipt } from "./homework-step.js";
 import { studioPracticeTurnSchema, type PracticeTurnVerdict } from "./studio-practice-turn.js";
-import { stepActivitySchema, studioTaskV1Schema, type ClientStepActivity } from "./generated-activity-contract.js";
+import { stepActivitySchema, studioTaskV1Schema, type ClientStudioTask, type ClientStepActivity } from "./generated-activity-contract.js";
 import { evidenceFormSchema } from "./constructed-response.js";
 import { studioSubmissionSchema } from "./studio-response.js";
 import type { WorkEvidenceReceipt } from "./work-evidence.js";
@@ -756,7 +756,8 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "rubricReview" | "activity" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "subjectCheck" | "rubricReview" | "activity" | "studioTask" | StepServerHeldCopyField> & {
+  studioTask?: ClientStudioTask;
   /** Input format only. The checker, target answer and rubric stay on the server. */
   subjectResponseKind?: SubjectCheckSpec["kind"];
   /** generated-activity/v1 without its server-held rubric. */
@@ -1438,7 +1439,7 @@ export interface LessonGateRefusal {
    * `whole_number_operations`). They tell a lesson that taught another
    * concept from a check that misread the wording.
    */
-  objectiveDrift?: { contractFamilies: string[]; lessonFamilies: string[] } | null;
+  objectiveDrift?: { contractFamilies: string[]; lessonFamilies: string[]; lessonRole?: "target" | "bridge" | "practice" } | null;
   /** Present on a refusal stored for, or replayed from, a durable prepare operation. */
   operationState?: "refused";
   operationKey?: string;

@@ -21,6 +21,8 @@ import { activityProfileFor, type GenerationLearnerContext } from "./generation-
 
 /** The cell fields the plan reads. A subset of `LeveledCell`, kept structural to avoid an import cycle. */
 export interface ActivityPlanCell {
+  /** Set only for renderers that declared the complete accessible controls. */
+  accessibleActions?: true;
   tutorSlug: string;
   skillCode: string;
   topic: string;
@@ -74,6 +76,7 @@ function objectiveTextsFor(cell: ActivityPlanCell): Array<string | null> {
  */
 export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: number } = {}): LessonActivityPlan {
   return planLessonActivities({
+    accessibleActions: cell.accessibleActions === true,
     tutorSlug: cell.tutorSlug,
     gradeTarget: cell.gradeTarget,
     deliveryLevel: cell.deliveryLevel,

@@ -130,8 +130,10 @@ export interface ScreenProps {
   playAudio?: (uri: string) => void | Promise<void>;
   stopAudio?: () => void;
 }
+// Generated work surfaces need the task, never a learner's placement.
+export type WorkspaceStudio = Omit<Studio, 'grade'>;
 export interface SurfaceProps {
-  studio: Studio;
+  studio: WorkspaceStudio;
   work: Work;
   onChange: (work: Work) => void;
 }

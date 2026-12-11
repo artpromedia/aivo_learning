@@ -4,7 +4,7 @@
  *
  * Covers:
  *  - HWI-02: Local durable homework intake lifecycle (pending -> confirmed -> prepare resolution,
- *            rejection invalidation, and cross-learner isolation) on real PGlite.
+ *            pending-only rejection, and cross-learner isolation) on real PGlite.
  *  - HWI-01 / HWI-04 / HWF-01: 16 canonical homework experiences across all 14 canonical TutorKeys
  *            with answer-withholding parallel models and Reading/Writing & Life-Skills/EF disambiguation.
  *  - HWF-06 / HW21: Scoped homework scratchpad & progress localStorage purging on sign-out and learner switch.
@@ -115,16 +115,26 @@ describe("Homework Teaching Studio — Local Intake, 16-Domain Catalog & Storage
     });
     expect(wrongLearner).toEqual({ kind: "not_local" });
 
-    // Rejecting invalidates confirmation ("Fix my question")
-    const rejected = await rejectLocalHomeworkIntake(db, { tenantId, intakeId });
-    expect(rejected).toEqual({ intakeId, learnerId: learnerA, status: "rejected" });
+    // A delayed rejection cannot undo an already confirmed question.
+    expect(await rejectLocalHomeworkIntake(db, { tenantId, intakeId })).toBeNull();
+    expect(await resolveConfirmedLocalHomeworkIntake(db, {
+      tenantId, learnerId: learnerA, intakeId,
+    })).toEqual(resolved);
 
-    const afterReject = await resolveConfirmedLocalHomeworkIntake(db, {
+    // "Fix my question" can still discard a separate pending intake.
+    const { intakeId: pendingId } = await createLocalHomeworkIntake(db, {
       tenantId,
       learnerId: learnerA,
-      intakeId,
+      tutorSlug: "spark",
+      detectedSubject: "Science",
+      confidence: "keyword",
+      taskText: "Which elements are in iron oxide?",
     });
-    expect(afterReject).toEqual({ kind: "unconfirmed" });
+    const rejected = await rejectLocalHomeworkIntake(db, { tenantId, intakeId: pendingId });
+    expect(rejected).toEqual({ intakeId: pendingId, learnerId: learnerA, status: "rejected" });
+    expect(await resolveConfirmedLocalHomeworkIntake(db, {
+      tenantId, learnerId: learnerA, intakeId: pendingId,
+    })).toEqual({ kind: "unconfirmed" });
   });
 
   it("HWI-01 & HWI-04: defines all 16 canonical domain experiences across all 14 canonical TutorKeys", () => {

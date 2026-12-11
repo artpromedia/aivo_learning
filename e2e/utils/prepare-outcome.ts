@@ -41,6 +41,8 @@ export interface PrepareEnvelope {
   status?: string;
   /** The prepare operation's own state: `pending`, `ready`, `refused`, `expired` or `not_found`. */
   operationState?: string;
+  operationKey?: string;
+  retryable?: boolean;
   sessionId?: string;
   stateContext?: { reason?: string; planId?: string; subject?: string } | null;
   resume?: { sessionId?: string } | null;
@@ -63,7 +65,7 @@ export interface PrepareEnvelope {
   verdictOutcome?: unknown;
   verdictSource?: unknown;
   /** With `objective_drift`: the concept family keys the check read on each side. */
-  objectiveDrift?: { contractFamilies?: unknown; lessonFamilies?: unknown } | null;
+  objectiveDrift?: { contractFamilies?: unknown; lessonFamilies?: unknown; lessonRole?: unknown } | null;
 }
 
 /**
@@ -166,6 +168,7 @@ export interface PrepareOutcomeTimeouts {
  *
  * The POST's answer is the outcome unless it says `preparing` or is HTTP
  * 504; then the outcome is the first reconcile read that is not pending. A
+ * confirmed retryable expiry may lead to one same-key restart. A
  * reconcile read with no observed POST answer (the stage gave up on a silent
  * POST) counts the same way. Rejects, naming how far the prepare got, when no
  * outcome arrives in time or the page closes first.
@@ -178,6 +181,7 @@ export function nextPrepareOutcome(page: Page, timeouts: PrepareOutcomeTimeouts 
     let lastPending: PrepareObservation | null = null;
     let ambiguousWrite: PrepareObservation | null = null;
     let reconciling = false;
+    let recoveryKey: string | null = null;
     let done = false;
     let chain: Promise<void> = Promise.resolve();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -213,6 +217,26 @@ export function nextPrepareOutcome(page: Page, timeouts: PrepareOutcomeTimeouts 
       if (done) return;
       const observed = await observePrepare(response);
       if (done) return;
+      const body = observed.envelope;
+      if (recoveryKey !== null) {
+        if (observed.authority !== "learning-svc" ||
+            response.request().headers()["idempotency-key"] !== recoveryKey ||
+            (body?.operationKey !== undefined && body.operationKey !== recoveryKey)) {
+          finish(() => reject(new Error("lesson prepare changed operation during expiry recovery")));
+          return;
+        }
+      } else if (observed.authority === "learning-svc" && observed.reconciled && observed.httpStatus === 200 &&
+                 body?.status === "expired" && body.operationState === "expired" &&
+                 body.code === "prepare_operation_expired" && body.retryable === true && !body.sessionId &&
+                 body.operationKey && body.operationKey === response.request().headers()["idempotency-key"] &&
+                 (!lastPending?.envelope?.operationKey || lastPending.envelope.operationKey === body.operationKey)) {
+        // Observe only the application's single same-key retry. No request
+        // is sent by this helper and a second expiry is a terminal failure.
+        recoveryKey = body.operationKey;
+        reconciling = false;
+        deadline(answerTimeoutMs, () => "the stage did not recover its expired lesson prepare");
+        return;
+      }
       if (isAmbiguousWrite(observed)) {
         ambiguousWrite = observed;
         followReconcile(observed);

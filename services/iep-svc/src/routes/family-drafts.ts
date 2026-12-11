@@ -12,7 +12,7 @@
  *     authoritative routed `sped_family_requests` row ONLY once an eligible
  *     school IEP plan and authorization exist.
  */
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
@@ -167,33 +167,47 @@ export function registerFamilyDraftRoutes(app: FastifyInstance, db: Database): v
     const { ingestionId } = req.body as { ingestionId: string };
     const family = await familyRelationship(db, claims, learnerId, tenantId);
     if (!family?.relationship) return reply.code(403).send({ code: "family_draft_owner_required", error: "Family access required" });
-    const [source] = await db.select({
-      title: iepIngestions.sourceFileName, scan: iepSourceDocuments.scanStatus, deleted: iepSourceDocuments.deletedAt,
-    }).from(iepIngestions).innerJoin(iepSourceDocuments, eq(iepSourceDocuments.id, iepIngestions.sourceDocumentId))
-      .where(and(eq(iepIngestions.id, ingestionId), eq(iepIngestions.tenantId, tenantId), eq(iepIngestions.learnerId, learnerId),
-        eq(iepIngestions.createdBy, claims.sub), eq(iepSourceDocuments.uploadedBy, claims.sub),
-        eq(iepSourceDocuments.tenantId, tenantId), eq(iepSourceDocuments.learnerId, learnerId),
-        eq(iepSourceDocuments.privateFamily, true), eq(iepSourceDocuments.extractionStatus, "complete")));
-    if (!source) return reply.code(404).send({ error: "Upload not found" });
-    const items = await db.select().from(iepIngestionItems).where(and(eq(iepIngestionItems.tenantId, tenantId), eq(iepIngestionItems.ingestionId, ingestionId)));
-    const review = familyUploadReview(items);
-    if (!review) return reply.code(409).send({ code: "review_incomplete", error: "Review each item and accept at least one." });
-    const clientDraftId = `import:${ingestionId}:${review.hash.slice(0, 48)}`;
-    const { row, created } = await db.transaction(async (tx) => {
-      await tx.select({ id: iepIngestions.id }).from(iepIngestions).where(eq(iepIngestions.id, ingestionId)).for("update");
+    const result = await db.transaction(async (tx) => {
+      // Match the assessment service's lock order. Re-read the source and
+      // decisions only after any concurrent reviewer has finished.
+      const [ingestion] = await tx.select({
+        sourceId: iepIngestions.sourceDocumentId, title: iepIngestions.sourceFileName,
+      }).from(iepIngestions)
+        .where(and(eq(iepIngestions.id, ingestionId), eq(iepIngestions.tenantId, tenantId),
+          eq(iepIngestions.learnerId, learnerId), eq(iepIngestions.createdBy, claims.sub)))
+        .for("update");
+      if (!ingestion) return { code: "not_found" } as const;
+      const [source] = await tx.select({
+        scan: iepSourceDocuments.scanStatus, deleted: iepSourceDocuments.deletedAt,
+      }).from(iepSourceDocuments)
+        .where(and(eq(iepSourceDocuments.id, ingestion.sourceId), eq(iepSourceDocuments.uploadedBy, claims.sub),
+          eq(iepSourceDocuments.tenantId, tenantId), eq(iepSourceDocuments.learnerId, learnerId),
+          eq(iepSourceDocuments.privateFamily, true), eq(iepSourceDocuments.extractionStatus, "complete")));
+      if (!source) return { code: "not_found" } as const;
+      const items = await tx.select().from(iepIngestionItems)
+        .where(and(eq(iepIngestionItems.tenantId, tenantId), eq(iepIngestionItems.ingestionId, ingestionId)))
+        .orderBy(asc(iepIngestionItems.id)).for("update");
+      const review = familyUploadReview(items);
+      if (!review) return { code: "review_incomplete" } as const;
+      const clientDraftId = `import:${ingestionId}:${review.hash.slice(0, 48)}`;
       const [existing] = await tx.select().from(spedFamilyDrafts).where(and(eq(spedFamilyDrafts.tenantId, tenantId),
         eq(spedFamilyDrafts.learnerId, learnerId), eq(spedFamilyDrafts.ownerPersonId, claims.sub), eq(spedFamilyDrafts.clientDraftId, clientDraftId)));
       if (existing) return { row: !existing.deletedAt && existing.sourceReviewHash === review.hash ? existing : null, created: false };
       if (source.deleted || source.scan !== "clean") return { row: null, created: false };
       const [row] = await tx.insert(spedFamilyDrafts).values({
         tenantId, learnerId, ownerPersonId: claims.sub, ownerRelationship: family.relationship!,
-        kind: "meeting_note", topic: "child", title: source.title.slice(0, 200), body: review.body,
+        kind: "meeting_note", topic: "child", title: ingestion.title.slice(0, 200), body: review.body,
         sourceIngestionId: ingestionId, sourceReviewHash: review.hash, clientDraftId,
         retentionUntil: new Date(Date.now() + 365 * 86_400_000),
       }).onConflictDoNothing().returning();
       if (row) await tx.update(iepIngestions).set({ status: "done", updatedAt: new Date() }).where(eq(iepIngestions.id, ingestionId));
       return { row, created: Boolean(row) };
     });
+    if ("code" in result) {
+      if (result.code === "not_found") return reply.code(404).send({ error: "Upload not found" });
+      return reply.code(409).send({ code: result.code, error: "Review each item and accept at least one." });
+    }
+    const { row, created } = result;
     if (!row) return reply.code(409).send({ code: "draft_changed", error: "This copy was edited or deleted. Review the upload again." });
     if (created) await emitIepAudit({ db, request: req, eventType: "IEP_FAMILY_DRAFT_SAVED", tenantId, learnerId,
       resourceId: row.id, resourceType: "sped_family_draft", details: { ingestionId, version: row.version } });

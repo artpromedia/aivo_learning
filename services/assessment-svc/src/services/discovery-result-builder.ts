@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { DiscoveryResultsRow } from "@aivo/aivo-intelligence-contracts";
-import type { DiscoveryIssue, DiscoveryScore } from "./discovery-studio-engine.js";
+import type { DiscoveryIssue, DiscoveryScore } from "./discovery-studio-scoring.js";
+import { isIndependentPlacementEvidence } from "./discovery-placement-eligibility.js";
 
 export interface ScoredServing { issue: DiscoveryIssue; score: DiscoveryScore }
 
@@ -13,15 +14,15 @@ export function buildDiscoveryRows(history: readonly ScoredServing[]): Discovery
   const groups = new Map<string, ScoredServing[]>();
   for (const item of history) {
     const { domain, strand } = item.issue.activity;
-    const key = JSON.stringify([domain, strand]);
+    // Reading and writing can share both the ELA domain and a bank strand label.
+    const key = JSON.stringify([item.issue.section, domain, strand]);
     const group = groups.get(key) ?? [];
     group.push(item);
     groups.set(key, group);
   }
   return Array.from(groups, ([identity, items]) => {
     const { domain, strand } = items[0]!.issue.activity;
-    const reviewed = items.filter(({ issue, score }) =>
-      issue.section !== "sel" && score.status === "scored" && score.independent && score.eligibleForPlacement);
+    const reviewed = items.filter(isIndependentPlacementEvidence);
     const independentCount = reviewed.length;
     const correct = reviewed.filter(({ score }) => score.credit === 1);
     // An authored item grade can identify material for instruction. It cannot
@@ -67,7 +68,7 @@ export function candidateEvidence(history: readonly ScoredServing[]) {
   return history.map(({ issue, score }) => ({
     domain: issue.activity.domain, strand: issue.activity.strand, itemId: issue.activity.id,
     gradeBand: issue.gradeBand, correct: score.credit == null ? null : score.credit === 1,
-    eligibleForPlacement: score.status === "scored" && score.independent && score.eligibleForPlacement,
+    eligibleForPlacement: isIndependentPlacementEvidence({ issue, score }),
     bankItemId: issue.bankItemId, bankVersion: issue.bankVersion, bankHash: issue.bankHash,
   }));
 }

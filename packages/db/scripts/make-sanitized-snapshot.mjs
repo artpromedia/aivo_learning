@@ -109,7 +109,7 @@ export async function buildSanitizedSnapshot(args) {
     assertThrowawayDbName(name);
     if (args.recreate) await recreateDatabase(withDb(url, "postgres"), name);
     const folder = truncatedJournalFolder(sys.journalDir, plan.baseline);
-    await migrateWithDrizzle(url, folder);
+    await migrateWithDrizzle(url, folder, args.system);
     adapter = await createAdapter({ url });
   }
 

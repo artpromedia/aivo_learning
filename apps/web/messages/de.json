@@ -1132,10 +1132,10 @@
     },
     "verify": {
       "checkInboxTitle": "Prüfen Sie Ihren Posteingang",
-      "checkInboxBody": "Wir haben einen Bestätigungslink an Ihre E-Mail gesendet. Klicken Sie darauf, um die Einrichtung Ihres Kontos abzuschließen.",
-      "checkInboxBodyWith": "Wir haben einen Bestätigungslink an {email} gesendet. Klicken Sie darauf, um die Einrichtung Ihres Kontos abzuschließen.",
+      "checkInboxBody": "Sieh in deinem Posteingang nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
+      "checkInboxBodyWith": "Sieh im Posteingang von {email} nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
       "resend": "E-Mail erneut senden",
-      "resent": "E-Mail gesendet – prüfen Sie Ihren Posteingang",
+      "resent": "Anfrage erhalten. Sieh in deinem Posteingang nach.",
       "resendFailed": "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.",
       "verifyingTitle": "Wird verifiziert …",
       "verifyingBody": "Einen Moment – wir bestätigen Ihre E-Mail.",
@@ -5493,7 +5493,7 @@
         "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen Aivo-App beenden.",
         "saveExit": "Speichern und verlassen",
         "strictTitle": "Schließen wir diese Aktivität ab",
-        "strictBody": "Diese Lektion bleibt in diesem Tab geöffnet, bis du sie abschließt oder ein Erwachsener sie entsperrt. Deine Arbeit wird unterwegs gespeichert.",
+        "strictBody": "Zum Verlassen über diese Lektion muss ein Erwachsener sie entsperren. Es kann weder das Schließen des Tabs noch das Verlassen des Browsers verhindern, und dein Erwachsener wird benachrichtigt, wenn du gehst. Deine Arbeit wird unterwegs gespeichert.",
         "askUnlock": "Einen Erwachsenen um Entsperren bitten",
         "unlockRequested": "Dein Erwachsener wurde informiert. Arbeite weiter, während du wartest.",
         "unlockFailed": "Dein Erwachsener konnte nicht erreicht werden. Versuch es noch einmal oder nutze die Nothilfe."
@@ -9347,7 +9347,7 @@
         "browserLock": {
           "label": "In-App-Lektionssperre im Browser",
           "saveExit": "Normal: jederzeit speichern und verlassen",
-          "strict": "Streng: abschließen oder von einem Erwachsenen entsperren lassen"
+          "strict": "Streng — Verlassen über die Lektion erfordert einen Erwachsenen; kann das Schließen des Tabs nicht verhindern und benachrichtigt Sie beim Verlassen"
         }
       },
       "history": {
@@ -9359,7 +9359,8 @@
           "released": "Von einem Erwachsenen freigegeben",
           "overridden": "Von einem Erwachsenen freigegeben",
           "expired": "Zeit erreicht",
-          "recovery": "Ein Erwachsener muss die Freigabe abschließen"
+          "recovery": "Ein Erwachsener muss die Freigabe abschließen",
+          "superseded": "Durch eine neuere Lektion ersetzt"
         }
       },
       "privacy": {
@@ -9454,7 +9455,16 @@
         },
         "unlock": "Jetzt entsperren",
         "loading": "Browser-Focus-Sitzungen werden geladen …",
-        "none": "Keine Browser-Lektionssitzungen."
+        "none": "Keine Browser-Lektionssitzungen.",
+        "presence": {
+          "inLesson": "Gerade in der Lektion",
+          "lastSeen": "Zuletzt gesehen vor {minutes, plural, one {# Minute} other {# Minuten}}",
+          "left": "Lektion verlassen vor {minutes, plural, one {# Minute} other {# Minuten}}"
+        },
+        "historyTitle": "Letzte Browser-Sitzungen",
+        "historyOutcome": {
+          "exited": "Beendet"
+        }
       },
       "reason": {
         "rollout": "Focus ist für deine Schule noch nicht verfügbar.",
@@ -23712,7 +23722,7 @@
         "resend": "Erneut senden",
         "signupError": "Wir konnten dein Konto nicht erstellen. Bitte versuche es erneut.",
         "checkEmailTitle": "Sieh in deinem E-Mail-Postfach nach",
-        "signupSentSub": "Wir haben einen Bestätigungslink an {email} gesendet. Bestätige deine E-Mail und melde dich dann hier an, um deinen Lernenden einzurichten.",
+        "signupSentSub": "Sieh im Posteingang von {email} nach einem Bestätigungslink. Wenn du schon ein Konto hast, melde dich an.",
         "createAccountTitle": "Erstelle dein Konto",
         "createAccountSub": "Ein Konto für deine ganze Familie — deinen Lernenden fügst du als Nächstes hinzu.",
         "nameLabel": "Dein Name",
@@ -33376,6 +33386,15 @@
     "skillUpdated": "Aktualisiert"
   },
   "continuity": {
+    "sectionsLabel": "Bereiche des Lernprofils",
+    "receiptOutcomes": {
+      "applied": "Angewendet",
+      "skipped_already_applied": "Bereits angewendet",
+      "compensated": "Rückgängig gemacht",
+      "not_compensable": "Nicht rückgängig zu machen",
+      "failed": "Fehlgeschlagen"
+    },
+    "externalUnavailable": "Dienst nicht verfügbar",
     "overview": {
       "title": "Kontinuität für Lernende",
       "entryLink": "Schul- und Zahlungskontinuität",

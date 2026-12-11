@@ -258,3 +258,95 @@ test.describe("SRE-05 / SUP-05 — no ordinary platform access to the customer a
     });
   }
 });
+
+// Opt in with approved, signed-in English test accounts for a tenant with
+// orgAdminV2 enabled. The ordinary web-only lane has no identity service and
+// cannot supply verified memberships. Never send locally minted sessions to a
+// deployment. Use --grep "orgAdminV2 keyboard" to select these read-only tests.
+const districtState = process.env.E2E_DISTRICT_ADMIN_STORAGE_STATE;
+const schoolState = process.env.E2E_SCHOOL_ADMIN_STORAGE_STATE;
+
+if (districtState && schoolState) {
+  // These worker options apply only when explicitly running fixture-backed
+  // checks. Do not retain directory or account data in test artifacts.
+  test.use({ trace: "off", video: "off", screenshot: "off" });
+
+  test.describe("orgAdminV2 keyboard", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    async function reach(page: Page, target: import("@playwright/test").Locator) {
+      await expect(target).toBeVisible();
+      for (let step = 0; step < 180; step++) {
+        if (await target.evaluate(el => el === document.activeElement)) return;
+        await page.keyboard.press("Tab");
+      }
+      await expect(target, "Reachable using Tab alone").toBeFocused({ timeout: 500 });
+    }
+
+    const entries = [
+      ["J1", "Guided launch", "setup", "/admin/district/launch/da2", ""],
+      ["J2", "School learner import", "people", "/admin/school/import", ""],
+      ["J3", "Consent gaps", "people", "/admin/district/families", "Consent for AI services"],
+      ["J4", "Plan deadlines", "special-education", "/admin/district/iep", "Assign follow-up"],
+      ["J5", "Accommodation delivery", "special-education", "/admin/district/sped", "Classroom supports"],
+      ["J6", "Parent data requests", "safety", "/admin/district/exports", "Parent data request"],
+      ["J7", "Safeguarding access", "safety", "/admin/school/safeguarding-access", ""],
+      ["J8", "Lesson corrections", "safety", "/admin/district/corrections", ""],
+      ["J9", "Overnight sync", "setup", "/admin/district/integrations", "Repair roster sync"],
+      ["J10", "Year end", "safety", "/admin/compliance/transition", "Year end"],
+    ] as const;
+
+    for (const [id, name, section, target, limitation] of entries) {
+      test.describe(`${id} ${name}`, () => {
+        test.use({ storageState: target.startsWith("/admin/school/") ? schoolState : districtState });
+        test("reaches the authorized entry and states any unavailable operation", async ({ page }) => {
+          await page.goto("/admin");
+          const shell = page.locator("[data-org-admin-v2]");
+          await expect(shell, "Customer tenant must have orgAdminV2 enabled").toBeVisible();
+          const path = "/admin/workspace/" + section;
+          await reach(page, shell.locator(`[data-e2e="admin-rail"] a[href="${path}"]`));
+          await page.keyboard.press("Enter");
+          await expect(page).toHaveURL(url => url.pathname === path);
+          const main = shell.locator("main#main");
+          await expect(main.getByRole("heading", { level: 1 }).first()).toBeVisible();
+          // Only focus the operation link. Never submit, launch a job, send
+          // notices, export a record, or change an access grant in this suite.
+          const link = main.locator(`ul a[href="${target}"],ul a[href^="${target}?"]`).first();
+          await reach(page, link);
+          await expect(link).toBeFocused();
+          if (target.startsWith("/admin/school/")) {
+            expect(await link.evaluate(el => new URL((el as HTMLAnchorElement).href).searchParams.has("school"))).toBe(true);
+          }
+          if (limitation) {
+            const limits = main.getByRole("complementary", { name: "Unavailable", exact: true });
+            await expect(limits).toBeVisible();
+            const entries = limits.getByRole("listitem");
+            await expect(entries).toContainText([limitation]);
+            expect(await entries.allInnerTexts()).toContain(limitation);
+          }
+          if (id === "J1") {
+            const launch = main.locator("details").filter({ has: page.locator("summary", { hasText: "Guided launch" }) });
+            await reach(page, launch.locator("summary"));
+            await page.keyboard.press("Enter");
+            await expect(launch.locator("ol a")).toHaveCount(8);
+            await expect(launch.locator("ol a").first()).toBeVisible();
+          }
+        });
+      });
+    }
+
+    test.describe("J11 District briefing", () => {
+      test.use({ storageState: districtState });
+      test("expands the four answers and reaches the learning source", async ({ page }) => {
+        await page.goto("/admin");
+        const briefing = page.locator("[data-org-admin-v2] main details").filter({
+          has: page.locator("summary", { hasText: "District briefing" }),
+        });
+        await reach(page, briefing.locator("summary").first());
+        await page.keyboard.press("Enter");
+        await expect(briefing.locator("h3:visible")).toHaveCount(4);
+        await reach(page, briefing.locator('a[href="/admin/district/analytics"]').first());
+      });
+    });
+  });
+}

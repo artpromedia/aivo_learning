@@ -610,6 +610,25 @@ test("a passed reserve candidate is claimable while the rest of the fill is pend
   }
 });
 
+test("enforced review hides unreviewed reserve titles from the hub and alternate tutor offers", { skip: SKIP, timeout: 30_000 }, async () => {
+  const fam = await seedLearner();
+  const filled = await fill(fam);
+  assert.equal(filled.filled, 5);
+  const before = await items(fam);
+  const scope = { tenantId: fam.tenantId, learnerId: fam.learnerId, profileRevision: before[0].profile_revision };
+  const depth = () => reserve.reserveDepthByTutor(h.db, scope);
+  const offers = () => reserve.readyTutorsFor(h.db, { ...scope, excludeTutorSlug: "spark", subjectOf: (slug) => slug === TUTOR ? "Math" : null });
+  assert.equal((await depth()).get(TUTOR)?.readyLessons, 5);
+  assert.ok((await offers()).some((offer) => offer.tutorSlug === TUTOR && offer.nextLessonTitle));
+
+  enableReserveReview();
+  assert.equal((await depth()).has(TUTOR), false);
+  assert.equal((await offers()).some((offer) => offer.tutorSlug === TUTOR), false);
+  assert.equal((await items(fam)).filter((row) => row.state === "ready").length, 5, "a readiness read must not mutate the reserve");
+  assert.equal(await sessionCount(h, fam.learnerId), 0);
+  assert.equal(reviewCalls.length, 0);
+});
+
 test("enforced reserve claims invalidate legacy rows with no review receipt", { skip: SKIP, timeout: 30_000 }, async () => {
   const fam = await seedLearner();
   const filled = await fill(fam);

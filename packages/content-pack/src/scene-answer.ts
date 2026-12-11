@@ -13,6 +13,7 @@ import { interpretNumeric, type NumeralLocaleContext } from "./numeric-interpret
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 import { validProofOrder } from "./math-workbench.js";
 import { deriveBandValues, isP4ActivityKind } from "./science-engine.js";
+export { deriveBandValues } from "./science-engine.js";
 export { interpretNumeric } from "./numeric-interpretation.js";
 export type { NumericGrammar, NumericInterpretation, NumeralLocaleContext } from "./numeric-interpretation.js";
 

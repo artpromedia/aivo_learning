@@ -32,7 +32,8 @@
  * (lib/policy.ts) applies the same tombstone rules as `resolveTeacherLink`,
  * so the roster and the per-learner reads are one decision.
  */
-import { asc, and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { activeClassEnrollment } from "./active-class-enrollment.js";
+import { asc, and, eq, inArray, sql } from "drizzle-orm";
 import {
   brainStates,
   classroomEnrollments,
@@ -135,7 +136,12 @@ export async function loadRosterFacts(
       .select({ learnerId: classroomEnrollments.learnerId })
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-      .where(and(eq(classrooms.teacherId, teacherUserId), isNull(classroomEnrollments.removedAt))),
+      .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+      .where(and(
+        eq(classrooms.teacherId, teacherUserId),
+        user.tenantId ? eq(classrooms.tenantId, user.tenantId) : undefined,
+        activeClassEnrollment(),
+      )),
   ]);
 
   const invitedIds = new Set<string>(invited);

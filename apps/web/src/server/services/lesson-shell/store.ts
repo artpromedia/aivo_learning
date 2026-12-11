@@ -1,3 +1,4 @@
+import { enterpriseFeatureFlags } from "@aivo/feature-flags";
 /**
  * Adaptive Lesson Shell — web-local (in-process PGlite) runtime store.
  *
@@ -20,7 +21,7 @@
  * Every scoring/state transition goes through the shared engine's pure
  * functions so web and service backends behave identically.
  */
-import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   LEARNER_STAGE_CAPABILITIES,
   composeLesson,
@@ -30,7 +31,7 @@ import {
   initShellState,
   isResumable,
   RESUME_WINDOW_DAYS,
-  projectLessonForClient,
+  learnerProjectors,
   resumeShell,
   revealFor,
   selectLesson,
@@ -741,7 +742,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         sessionId: row.id,
         learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
         planVersion: resumed.state.adaptive?.planVersion ?? 0,
-        lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
+        lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(resumed.lesson, resumed.renderProfile),
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
         shellState: pickShellState(resumed.state),
@@ -1046,7 +1047,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     ...(todayBinding ? { todayBinding } : {}),
     learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
     planVersion: shellState.adaptive?.planVersion ?? 0,
-    lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
+    lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(composed.lesson, adaptation.renderProfile),
     stepIndex: 0,
     renderProfile: adaptation.renderProfile,
     shellState: pickShellState(shellState),
@@ -1265,6 +1266,16 @@ export async function getLocalHomeworkIntake(
   return row ?? null;
 }
 
+// A confirmed question is immutable. The next check or correction gets a
+// new intake. Applying the pending guard in SQL also covers simultaneous taps.
+function pendingHomeworkIntake(row: s.WebLessonShellEvent) {
+  const events = s.webLessonShellEvents;
+  return and(
+    eq(events.id, row.id), eq(events.tenantId, row.tenantId), eq(events.learnerId, row.learnerId),
+    eq(events.eventType, "homework_intake"), sql`${events.payload}->>'status' = 'pending'`,
+  );
+}
+
 export async function confirmLocalHomeworkIntake(
   db: Db,
   args: {
@@ -1282,21 +1293,18 @@ export async function confirmLocalHomeworkIntake(
   const row = await getLocalHomeworkIntake(db, { tenantId: args.tenantId, intakeId: args.intakeId });
   if (!row) return null;
   const prev = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
-  const taskText = typeof prev.taskText === "string" ? prev.taskText : null;
-  const mergedObjective =
-    args.objective ??
-    (prev.confirmedObjective && typeof prev.confirmedObjective === "object"
-      ? (prev.confirmedObjective as Record<string, unknown>)
-      : taskText
-        ? { objectiveText: taskText }
-        : null);
-  const tutorSlug =
-    typeof args.objective?.tutorSlug === "string"
-      ? args.objective.tutorSlug
-      : typeof prev.tutorSlug === "string"
-        ? prev.tutorSlug
-        : row.tutorSlug || null;
-  await db
+  // Mirror learning-svc. A stated title or question is content. The
+  // client cannot supply a tutor, standards or an instructional policy.
+  const clean = (value: unknown, max: number) => typeof value === "string"
+    ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max)
+    : "";
+  const title = clean(args.objective?.title, 200);
+  const taskText = clean(args.objective?.objectiveText, 4000) || (typeof prev.taskText === "string" ? prev.taskText : "");
+  const mergedObjective = title || taskText
+    ? { ...(title ? { title } : {}), ...(taskText ? { objectiveText: taskText } : {}) }
+    : null;
+  const tutorSlug = row.tutorSlug || null;
+  const [changed] = await db
     .update(s.webLessonShellEvents)
     .set({
       payload: {
@@ -1307,7 +1315,9 @@ export async function confirmLocalHomeworkIntake(
         confirmedAt: new Date().toISOString(),
       },
     })
-    .where(eq(s.webLessonShellEvents.id, row.id));
+    .where(pendingHomeworkIntake(row))
+    .returning({ id: s.webLessonShellEvents.id });
+  if (!changed) return null;
   return {
     intakeId: row.id,
     learnerId: row.learnerId,
@@ -1324,7 +1334,7 @@ export async function rejectLocalHomeworkIntake(
   const row = await getLocalHomeworkIntake(db, { tenantId: args.tenantId, intakeId: args.intakeId });
   if (!row) return null;
   const prev = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
-  await db
+  const [changed] = await db
     .update(s.webLessonShellEvents)
     .set({
       payload: {
@@ -1333,7 +1343,9 @@ export async function rejectLocalHomeworkIntake(
         rejectedAt: new Date().toISOString(),
       },
     })
-    .where(eq(s.webLessonShellEvents.id, row.id));
+    .where(pendingHomeworkIntake(row))
+    .returning({ id: s.webLessonShellEvents.id });
+  if (!changed) return null;
   return { intakeId: row.id, learnerId: row.learnerId, status: "rejected" };
 }
 
