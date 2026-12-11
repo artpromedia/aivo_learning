@@ -32,7 +32,9 @@ export const POLICY_SHA = sha256Hex(POLICY_BYTES);
 export const policy = () => JSON.parse(POLICY_BYTES.toString("utf8"));
 /** The committed release scope file (production-release-scope.json) — its model block is the release's model scope. */
 export const SCOPE_PATH = join(REPO_ROOT, "scripts", "ci", "production-release-scope.json");
-export const committedScopeFile = () => JSON.parse(readFileSync(SCOPE_PATH, "utf8"));
+// Fixtures model a FULL release: a live not-applicable waiver in the committed
+// file (an ops decision) must not change unrelated scenarios.
+export const committedScopeFile = () => ({ ...JSON.parse(readFileSync(SCOPE_PATH, "utf8")), notApplicable: {} });
 export const committedModel = () => committedScopeFile().model;
 
 export const SHA = "3f2a9c1d".repeat(5);
