@@ -509,6 +509,14 @@
         "openIncident": "创建安全事件",
         "generateKey": "生成 API 密钥",
         "reviewPadDeposits": "审核 Pad 订金"
+      },
+      "records": {
+        "find": "搜索记录",
+        "more": "下一页记录",
+        "pending": "正在搜索记录…",
+        "empty": "未找到匹配的记录。",
+        "failure": "搜索暂不可用，请重试。",
+        "limited": "无法核实部分记录。"
       }
     },
     "nav": {

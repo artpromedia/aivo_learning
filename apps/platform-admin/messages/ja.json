@@ -509,6 +509,14 @@
         "openIncident": "セキュリティインシデントを起票",
         "generateKey": "APIキーを生成",
         "reviewPadDeposits": "Padの予約金を確認"
+      },
+      "records": {
+        "find": "レコードを検索",
+        "more": "次のレコード",
+        "pending": "レコードを検索中…",
+        "empty": "一致するレコードはありません。",
+        "failure": "検索できません。もう一度お試しください。",
+        "limited": "一部のレコードを確認できませんでした。"
       }
     },
     "nav": {

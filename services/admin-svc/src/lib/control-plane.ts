@@ -44,3 +44,21 @@ export function verifyCursor(token: string): unknown | null {
     return null;
   }
 }
+
+// B1 and B3 require the *same* signed identity and session under both policies.
+// No fallback to an assignment inferred from the platform role, email, or subject alone.
+export async function controlAssignment(req: FastifyRequest) {
+  const actor = controlActor(req);
+  const claims = (req as FastifyRequest & { user?: Record<string, unknown> }).user;
+  const base = process.env.IDENTITY_SVC_URL;
+  if (!base || typeof claims?.sid !== "string" || !claims.sid || actor.tenantId) return null;
+  const { fetchWorkforceContext, STAFF_POLICY_VERSION } = await import("@aivo/security");
+  const context = await fetchWorkforceContext(req.headers.authorization, base).catch(() => null);
+  if (!context) return null;
+  const { principal, assignment } = context;
+  if (principal.staffId !== actor.sub || principal.sessionId !== claims.sid ||
+      principal.policyVersion !== STAFF_POLICY_VERSION || principal.phishingResistant !== true ||
+      !Number.isSafeInteger(principal.epoch) || principal.epoch !== assignment.currentEpoch ||
+      !Number.isFinite(principal.expiresAtMs) || principal.expiresAtMs <= Date.now()) return null;
+  return { id: assignment.id, epoch: assignment.currentEpoch, staffId: principal.staffId, context };
+}

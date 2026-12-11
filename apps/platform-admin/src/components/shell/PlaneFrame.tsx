@@ -23,6 +23,7 @@ const icons = {
 };
 type FrameProps = {
   navigation: PlaneNavigation;
+  searchKinds?: readonly ("tenant" | "case")[];
   env: PlatformEnv;
   region?: string;
   operator: { name: string; email: string; role: string; initials: string };
@@ -87,7 +88,7 @@ function Disclosure({ summary, label, children }: { summary: ReactNode; label: s
   </details>;
 }
 
-export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, observedAt, language, sessionBand, children }: FrameProps) {
+export function PlaneFrame({ navigation, searchKinds, env, region, operator, stepUpUntil, observedAt, language, sessionBand, children }: FrameProps) {
   const t = useTranslations("shell");
   const path = usePathname();
   const { groups, settings } = navigation;
@@ -265,7 +266,7 @@ export function PlaneFrame({ navigation, env, region, operator, stepUpUntil, obs
         <button type="button" className="flex-1" aria-label={t("drawer.close")} onClick={closeDrawer} />
       </div>}
       {palette && <div className={styles.palette}>
-        <CommandPalette groups={paletteGroups} actions={navigation.actions} recordNotice={t("controlPlane.noRecords")} onClose={() => setPalette(false)} />
+        <CommandPalette groups={paletteGroups} actions={navigation.actions} recordKinds={searchKinds} recordNotice={searchKinds?.length ? undefined : t("controlPlane.noRecords")} onClose={() => setPalette(false)} />
       </div>}
     </div>
   );

@@ -450,6 +450,7 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   // ── Platform permission / operator-role governed routes ───────────────────
   "GET /api/admin-svc/platform/notifications": perm("platform.platform-notifications", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/tenants/:tenantId/summary": perm("platform.platform-tenant-summary", "read", Permission.TenantRead),
+  "POST /api/staff/v1/search": perm("platform.platform-search", "read", Permission.PlatformRead),
   "GET /api/admin-svc/stats": perm("platform.stats", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/usage-trends": perm("platform.usage-trends", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/system-health": perm("platform.system-health", "read", Permission.PlatformRead),

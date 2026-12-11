@@ -509,6 +509,14 @@
         "openIncident": "Open security incident",
         "generateKey": "Generate API key",
         "reviewPadDeposits": "Review Pad deposits"
+      },
+      "records": {
+        "find": "Search records",
+        "more": "Next records",
+        "pending": "Searching records…",
+        "empty": "No matching records.",
+        "failure": "Record search is unavailable. Try again.",
+        "limited": "Some records could not be checked."
       }
     },
     "nav": {
