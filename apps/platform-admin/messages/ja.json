@@ -8435,6 +8435,16 @@
       "normal": "標準",
       "high": "高",
       "urgent": "緊急"
+    },
+    "ownView": {
+      "title": "自分のサポートセッション",
+      "reference": "セッション ID",
+      "read": "確認",
+      "loading": "確認中…",
+      "permission_limited": "担当外または権限の期限切れです。",
+      "unavailable": "読み取れません。",
+      "active": "読み取り専用の期限",
+      "blocked": "開始と受領記録の確認には検証済みの権限と関連する証跡が必要です。"
     }
   }
 }

@@ -26,7 +26,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
     const flagInventory = enabled && ["PLATFORM_ADMIN","ENGINEERING","DEVOPS"].includes(workforce.role)
       ? await (await import("@/components/workforce/FlagInventory")).flagInventoryPanel(workforce) : undefined;
     return (
-      <ScopedClientMessages namespaces={enabled ? ["configWork", "operationReceipt", "controlRecords", ...(access?.learner ? ["assignedLearner"] : [])] : ["configWork", "operationReceipt"]}>
+      <ScopedClientMessages namespaces={enabled ? ["configWork", "operationReceipt", "controlRecords", ...(access?.learner ? ["assignedLearner"] : []), ...(access?.status ? ["ownView"] : [])] : ["configWork", "operationReceipt"]}>
         <WorkforceConsole controlRecords={enabled} caseAccess={access} flagInventory={flagInventory} />
       </ScopedClientMessages>
     );

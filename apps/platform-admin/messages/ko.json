@@ -8435,6 +8435,16 @@
       "normal": "보통",
       "high": "높음",
       "urgent": "긴급"
+    },
+    "ownView": {
+      "title": "내 지원 세션",
+      "reference": "세션 ID",
+      "read": "확인",
+      "loading": "확인 중…",
+      "permission_limited": "배정되지 않았거나 권한이 만료되었습니다.",
+      "unavailable": "조회할 수 없습니다.",
+      "active": "읽기 전용 만료 시각",
+      "blocked": "시작 및 사례 기록 조회에는 검증된 권한과 연결된 증거가 필요합니다."
     }
   }
 }

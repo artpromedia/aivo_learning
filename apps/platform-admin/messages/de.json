@@ -8435,6 +8435,16 @@
       "normal": "Standard",
       "high": "Hoch",
       "urgent": "Dringend"
+    },
+    "ownView": {
+      "title": "Meine Supportsitzung",
+      "reference": "Sitzungs-ID",
+      "read": "Prüfen",
+      "loading": "Prüfung läuft…",
+      "permission_limited": "Keine passende Zuweisung oder Zugriff abgelaufen.",
+      "unavailable": "Abruf nicht möglich.",
+      "active": "Nur Lesezugriff bis",
+      "blocked": "Sitzungsstart und Fallbelege erfordern eine bestätigte Berechtigung und verknüpfte Nachweise."
     }
   }
 }

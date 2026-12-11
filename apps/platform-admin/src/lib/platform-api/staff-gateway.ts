@@ -1,8 +1,8 @@
-import { platformCaseContextSchema, type DeclaredStaffRoute } from "@aivo/admin-contracts";
+import { platformCaseContextSchema, platformViewProjectionSchema, type DeclaredStaffRoute } from "@aivo/admin-contracts";
 
 /** Only installed owners may receive a human bearer. Destination redemption is machine-only. */
 const owners = Object.freeze({
-  IDENTITY_SVC_URL: new Set(["API001","API002","API009","API010","API014","API015","API016","API017","API018","API019","API020","API021","API022","API029","API030","API031","API074","API085","API086","API011","API081","API092","API093","API098","API099","API100","API101","API102"]),
+  IDENTITY_SVC_URL: new Set(["API001","API002","API009","API010","API014","API015","API016","API017","API018","API019","API020","API021","API022","API029","API030","API031","API074","API085","API086","API011","API081","API092","API093","API098","API099","API100","API101","API102","API080"]),
   DATA_GOVERNANCE_SVC_URL: new Set(["API060","API061","API091","API069"]),
   ADMIN_SVC_URL: new Set(["API064","API065","API066","API094","API095"]),
   AUDIT_SVC_URL: new Set(["API026","API027","API028"]),
@@ -84,7 +84,8 @@ function marketingMetadata(method:string, segments:string[], v:unknown):boolean 
 export async function proxyStaffRequest(req: Request, segments: string[], tools: StaffGatewayTools): Promise<Response> {
   const owner=staffGatewayOwner(req.method,segments,tools.contracts);
   const context = segments[0] === "support" && segments.at(-1) === "context";
-  if (!owner || ((context) && process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 !== "true"))
+  const status = segments[0] === "support" && segments.at(-1) === "projection";
+  if (!owner || ((context || status) && process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 !== "true"))
     return denied(404,"unknown_staff_operation");
   // Also protect handlers called directly with a signed console cookie.
   if (req.method!=="GET") {
@@ -123,22 +124,23 @@ export async function proxyStaffRequest(req: Request, segments: string[], tools:
   }
   try {
     const response=await tools.fetchOwner(target,{method:req.method,headers,body,redirect:"error",cache:"no-store",
-      signal:AbortSignal.any([req.signal,AbortSignal.timeout(context ? 1500 : 30_000)])});
+      signal:AbortSignal.any([req.signal,AbortSignal.timeout(context || status ? 1500 : 30_000)])});
     if(response.status>=300 && response.status<400) return denied(502,"unexpected_owner_redirect");
     const type=response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
     if(response.body && (!type || !["application/json","application/problem+json","application/pdf","text/csv"].includes(type)))
       return denied(502,"unexpected_owner_content_type");
-    if (context) {
+    if (context || status) {
       if (!response.ok || type !== "application/json") return denied(response.ok ? 502 : response.status,"support_read_unavailable");
       const bytes=await readBounded(response);
       if (!bytes) return denied(502,"invalid_support_response");
       const data:unknown=JSON.parse(new TextDecoder().decode(bytes));
-      const valid=platformCaseContextSchema.safeParse(data);
+      const valid=context ? platformCaseContextSchema.safeParse(data) : platformViewProjectionSchema.safeParse(data);
       if (!valid.success || valid.data.source !== "identity-svc" || valid.data.state !== "ok" ||
           !valid.data.data || valid.data.reasonCode !== null) return denied(502,"invalid_support_response");
       const payload=valid.data.data;
-      if (payload.items.length !== 1 || payload.nextCursor !== null ||
-          payload.items[0].caseRef !== segments[2].toLowerCase())
+      if ("items" in payload ? payload.items.length !== 1 || payload.nextCursor !== null ||
+          payload.items[0].caseRef !== segments[2].toLowerCase() :
+          payload.state !== "active" || Date.parse(payload.expiresAt) <= Date.now())
         return denied(502,"invalid_support_response");
       return Response.json(valid.data,{headers:{"cache-control":"private, no-store","x-content-type-options":"nosniff"}});
     }
