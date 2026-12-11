@@ -8469,6 +8469,14 @@
       "ref": "引用",
       "reset": "首页",
       "more": "下一页"
+    },
+    "pipelineSummary": {
+      "coverage": "覆盖范围与来源",
+      "critical": "严重",
+      "high": "高",
+      "medium": "中",
+      "info": "信息",
+      "clear": "无警报"
     }
   }
 }

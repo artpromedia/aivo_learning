@@ -458,6 +458,7 @@ export const OWNER_ROUTE_POLICIES: Readonly<Record<string, OwnerRoutePolicy>> = 
   "POST /api/staff/v1/me/workspace": perm("platform.private-workspace", "write", Permission.PlatformRead),
   "GET /api/admin-svc/platform/intel/policy": perm("platform.intel-policy", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/intel/evaluation-registry": perm("platform.intel-evaluation", "read", Permission.PlatformRead),
+  "GET /api/admin-svc/platform/intel/pipeline": perm("platform.intel-pipeline", "read", Permission.PlatformRead),
   "GET /api/admin-svc/stats": perm("platform.stats", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/usage-trends": perm("platform.usage-trends", "read", Permission.PlatformRead),
   "GET /api/admin-svc/platform/system-health": perm("platform.system-health", "read", Permission.PlatformRead),

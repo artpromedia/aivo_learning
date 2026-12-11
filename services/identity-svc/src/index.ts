@@ -61,6 +61,7 @@ import { registerDistrictInvitationRoutes } from "./routes/district-invitations.
 import { registerDistrictCurriculumRoutes } from "./routes/district-curriculum.js";
 import { registerDistrictCurriculumLibraryRoutes } from "./routes/district-curriculum-library.js";
 import { registerPlatformCurriculumSourceRoutes } from "./routes/platform-curriculum-sources.js";
+import { registerIntelCurriculumSummary } from "./routes/intel-curriculum-summary.js";
 import { registerPlatformCurriculumSyncRoutes } from "./routes/platform-curriculum-sync.js";
 import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
@@ -519,6 +520,7 @@ export async function buildApp() {
   await registerDistrictCurriculumLibraryRoutes(app);
   await registerPlatformCurriculumSourceRoutes(app);
   await registerPlatformCurriculumSyncRoutes(app);
+  if (process.env.AIVO_PLATFORM_CONTROL_PLANE_V2 === "true") await registerIntelCurriculumSummary(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);

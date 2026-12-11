@@ -8469,6 +8469,14 @@
       "ref": "参照",
       "reset": "最初のページ",
       "more": "次のページ"
+    },
+    "pipelineSummary": {
+      "coverage": "対象範囲と情報源",
+      "critical": "重大",
+      "high": "高",
+      "medium": "中",
+      "info": "情報",
+      "clear": "警告なし"
     }
   }
 }
