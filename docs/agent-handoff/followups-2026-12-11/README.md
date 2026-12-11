@@ -53,8 +53,27 @@ F-3 needs a policy decision first, then it is ordinary code work.
 - **O-6:** product approved leaving Focus out; legal and accessibility
   ratified it. The record still needs the three approver names, the
   `approvalRef` link and the `approvedAt` date before L-F1 can write it.
-- **O-7:** the operator is running the read-back now. Waiting for the filled
-  record.
+- **O-7:** answered and run on 2026-12-11. The F-2 result is in
+  `lead-status.md`.
+  - **Operator:** the Copilot agent, on the owner's authorization, through
+    the aivo-app1 bastion.
+  - **Kube context:** `default` on aivo-app1 (`/etc/rancher/k3s/k3s.yaml`),
+    namespace `aivo-prod`. One k3s cluster holds both `aivo-prod` and
+    `aivo-staging`, so the namespace is what selects production.
+  - **Read-only database login:** `aivo_focus_readback` on db1, database
+    `aivo`. It was created for O-7 with:
+    - column SELECT only on `district_settings(tenant_id, feature_overrides)`
+      and `tenants(id, type)`;
+    - `default_transaction_read_only=on`, `statement_timeout=30s`,
+      `CONNECTION LIMIT 2`, no superuser, BYPASSRLS, replication or inherit;
+    - one `pg_hba` line allowing it only from aivo-app1 (`10.0.0.2/32`).
+
+    Its URL is kept only in Vault at `secret/aivo-prod/focus-readback`,
+    field `FOCUS_READBACK_DATABASE_URL`.
+  - **Output:** kept off-repo on aivo-app1 in
+    `/var/lib/aivo/evidence/focus-readback/` (root, mode 0600): the JSON, the
+    exit code and the filled record. Only the JSON's sha256 and the judgement
+    are committed.
 - **O-8:** option **A**.
 - **O-9:** **no**. Branch certification stays limited to `claude/**`.
 
