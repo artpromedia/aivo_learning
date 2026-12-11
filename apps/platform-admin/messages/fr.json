@@ -8456,6 +8456,14 @@
       "remove": "Supprimer la vue",
       "failed": "La modification n’a pas pu être confirmée. Rechargez avant de réessayer.",
       "readonly": "Vous seul pouvez ouvrir ces vues. Un droit d’écriture personnel est requis pour les modifier."
+    },
+    "policyProof": {
+      "purpose": "Les deux responsables doivent vérifier le même déploiement avant tout affichage.",
+      "specification": "Ces règles précisent les limites requises. Leur application nécessite des preuves distinctes.",
+      "revision": "Révision",
+      "mode": "Mode actif",
+      "decision": "Décision",
+      "verifiedAt": "Vérifié le"
     }
   }
 }

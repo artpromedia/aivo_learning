@@ -8456,6 +8456,14 @@
       "remove": "Ansicht entfernen",
       "failed": "Die Änderung konnte nicht bestätigt werden. Laden Sie die Seite vor einem erneuten Versuch neu.",
       "readonly": "Nur Sie können diese Ansichten öffnen. Zum Ändern benötigen Sie ein persönliches Schreibrecht."
+    },
+    "policyProof": {
+      "purpose": "Beide Verantwortlichen müssen dieselbe Bereitstellung bestätigen, bevor Richtlinien angezeigt werden.",
+      "specification": "Diese Regeln legen die Grenzen fest. Ihre Einhaltung erfordert gesonderte Nachweise.",
+      "revision": "Versionsstand",
+      "mode": "Modus",
+      "decision": "Entscheidung",
+      "verifiedAt": "Geprüft am"
     }
   }
 }

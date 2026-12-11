@@ -51,6 +51,7 @@ export const adminRouteReview = {
   "DELETE /api/staff/v1/me/saved-views/:viewId": "platformPermission",
   "GET /api/staff/v1/me/workspace": "platformPermission",
   "POST /api/staff/v1/me/workspace": "platformPermission",
+  "GET /api/admin-svc/platform/intel/policy": "platformPermission",
   "GET /api/admin-svc/activity": "platformPermission",
   "POST /api/admin-svc/ai/playground": "platformPermission",
   "GET /api/admin-svc/api-keys": "platformCapability",

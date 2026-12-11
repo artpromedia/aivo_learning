@@ -8456,6 +8456,14 @@
       "remove": "Eliminar vista",
       "failed": "No se pudo confirmar el cambio. Recargue la página antes de volver a intentarlo.",
       "readonly": "Solo usted puede abrir estas vistas. Para cambiarlas necesita un permiso personal de escritura."
+    },
+    "policyProof": {
+      "purpose": "Ambos responsables deben verificar el mismo despliegue antes de mostrar las políticas.",
+      "specification": "Estas reglas describen los límites exigidos. Su aplicación requiere pruebas adicionales.",
+      "revision": "Revisión",
+      "mode": "Modo",
+      "decision": "Decisión",
+      "verifiedAt": "Verificado el"
     }
   }
 }

@@ -8456,6 +8456,14 @@
       "remove": "Remove view",
       "failed": "The change could not be confirmed. Reload before trying again.",
       "readonly": "Only you can open these views. A personal write grant is required to change them."
+    },
+    "policyProof": {
+      "purpose": "Both owners must verify the same deployment before either policy is shown.",
+      "specification": "These rules describe the required limits. Live enforcement needs separate evidence.",
+      "revision": "Revision",
+      "mode": "Mode",
+      "decision": "Decision",
+      "verifiedAt": "Verified at"
     }
   }
 }
