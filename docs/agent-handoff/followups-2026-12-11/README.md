@@ -27,7 +27,7 @@ F-3 needs a policy decision first, then it is ordinary code work.
 | Owner | You | Decisions O-6 to O-9 below; asks the approvers and the operator | |
 
 - **Integration branch:** `integration/followups-2026-12-11`, cut from `main`
-  at `af0b8e18` or later. Collaborators commit only there. The lead pulls,
+  at `af0b8e18` plus this guide. Collaborators commit only there. The lead pulls,
   verifies and opens one PR to `main`.
 - **Commit trailer:** every collaborator commit names its item, for example
   `Lane: devin (D-1)`.
@@ -48,8 +48,9 @@ F-3 needs a policy decision first, then it is ordinary code work.
 | O-8 | Which option fixes the gate: A, B or C (see F-3)? | F-3 code |
 | O-9 | Should branches other than `claude/**` (Devin's, Antigravity's) be able to earn a staging certification? Today only `claude/**` can. | F-3 scope |
 
-The lead recommends **A** for O-8 and **no** for O-9 until the HMAC key
-question in F-3 is settled.
+**Answered:** O-8 = **A** (owner, 2026-12-11). O-6, O-7 and O-9 are open.
+Until O-9 is answered, branch certification stays limited to `claude/**`.
+The lead recommends no for O-9 until the HMAC key question in F-3 is settled.
 
 ---
 
@@ -271,7 +272,7 @@ notes the verdict key is readable on `claude/**` runs, which is why it is not
 scoped to a main-only Environment. Option A widens branch certification, so a
 security owner should look at that note before O-9 is answered yes.
 
-### Tasks (after O-8 = A)
+### Tasks (O-8 = A)
 
 **A-1 (Antigravity): tests first.** In
 `scripts/ci/__tests__/verify-candidate-evidence.test.mjs` add:
