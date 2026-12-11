@@ -8435,6 +8435,16 @@
       "normal": "Normale",
       "high": "Haute",
       "urgent": "Prioritaire"
+    },
+    "ownView": {
+      "title": "Ma session d’assistance",
+      "reference": "Identifiant de session",
+      "read": "Consulter",
+      "loading": "Consultation…",
+      "permission_limited": "Aucune affectation valide ou accès expiré.",
+      "unavailable": "Lecture indisponible.",
+      "active": "Lecture seule jusqu’au",
+      "blocked": "Le démarrage et les reçus exigent une autorisation vérifiée et des preuves associées."
     }
   }
 }

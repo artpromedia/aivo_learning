@@ -20,6 +20,8 @@ export async function caseAccess(session: PlatformSession): Promise<CaseAccess |
     const permissions=c.assignment.permissions;
     const learner=permissions.includes("learners.view") && claims.permissions.includes(Permission.LearnerRead)
       && Date.now() - c.principal.mfaAtMs < 300000;
-    if (learner) return {assignment:c.assignment.id,epoch:c.principal.epoch,learner};
+    const status=session.role==="SUPPORT" && claims.permissions.includes(Permission.ImpersonationStart)
+      && permissions.includes("viewAs.view") && permissions.includes("viewAs.create");
+    if (learner || status) return {assignment:c.assignment.id,epoch:c.principal.epoch,learner,status};
   } catch { return undefined; }
 }

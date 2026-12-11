@@ -415,6 +415,7 @@ export function WorkforceConsole({
               caseAccess?.assignment === me.assignment.id && caseAccess.epoch === me.principal.epoch &&
               me.permissions.includes("supportCases.view") && <>
                 {caseAccess.learner && me.permissions.includes("learners.view") && <CaseLookup learner />}
+                {caseAccess.status && me.permissions.includes("viewAs.view") && me.permissions.includes("viewAs.create") && <CaseLookup learner={false} />}
               </>}
           </div>
         </div>

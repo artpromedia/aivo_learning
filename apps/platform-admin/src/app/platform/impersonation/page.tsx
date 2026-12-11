@@ -1,3 +1,4 @@
+import { controlPlaneEnabled } from "@/lib/control-plane";
 import Link from "next/link";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
@@ -34,7 +35,7 @@ export default async function ImpersonationPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          canManage ? (
+          canManage && controlPlaneEnabled() ? null : canManage ? (
             // Starting a session requires choosing a subject (tenant or learner);
             // the audited, step-up-gated start flow lives in the Tenants / Learners
             // drawers. Route the admin there instead of shipping an inert button.
