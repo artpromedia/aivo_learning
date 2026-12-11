@@ -8456,6 +8456,14 @@
       "remove": "Remover visualização",
       "failed": "Não foi possível confirmar a alteração. Recarregue antes de tentar novamente.",
       "readonly": "Só você pode abrir essas visualizações. É necessária uma permissão pessoal de gravação para alterá-las."
+    },
+    "policyProof": {
+      "purpose": "Ambos os responsáveis devem verificar a mesma implantação antes da exibição das políticas.",
+      "specification": "As regras descrevem os limites exigidos. Sua aplicação requer evidências separadas.",
+      "revision": "Revisão",
+      "mode": "Modo",
+      "decision": "Decisão",
+      "verifiedAt": "Verificado em"
     }
   }
 }

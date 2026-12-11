@@ -8456,6 +8456,14 @@
       "remove": "删除视图",
       "failed": "未能确认更改，请刷新后重试。",
       "readonly": "只有你可以打开这些视图。更改视图需要个人写入权限。"
+    },
+    "policyProof": {
+      "purpose": "双方负责人须先验证同一部署，才能显示策略。",
+      "specification": "这些规则说明所需限制。实际执行情况需要另行验证。",
+      "revision": "修订版",
+      "mode": "模式",
+      "decision": "决策",
+      "verifiedAt": "验证时间"
     }
   }
 }
