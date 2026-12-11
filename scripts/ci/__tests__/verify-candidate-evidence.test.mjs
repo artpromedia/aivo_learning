@@ -3268,3 +3268,109 @@ describe("--wait-pending-minutes: which HOLDs are observed again", () => {
     assert.equal(holdIsRetryable(undefined), false);
   });
 });
+
+describe("staging-certification branch CI event overrides (F-3 option A)", () => {
+  test("requiredEvidence(policy, 'staging-certification') gives ci and db-certification events [push, workflow_dispatch] and branches [main, claude/**]", () => {
+    const defs = requiredEvidence(F.policy(), "staging-certification");
+    for (const id of ["ci", "db-certification"]) {
+      const def = defs.find((d) => d.id === id);
+      assert.ok(def, `staging-certification must require ${id}`);
+      assert.deepEqual(def.events, ["push", "workflow_dispatch"], `${id} events`);
+      assert.deepEqual(def.branches, ["main", "claude/**"], `${id} branches`);
+    }
+  });
+
+  test("production phases keep ci and db-certification restricted to push on main", () => {
+    for (const phase of ["pre-mutation", "post-rollout", "production-migration", "mobile-ota"]) {
+      const defs = requiredEvidence(F.policy(), phase);
+      for (const id of ["ci", "db-certification"]) {
+        const def = defs.find((d) => d.id === id);
+        assert.ok(def, `${phase} must require ${id}`);
+        assert.deepEqual(def.events, ["push"], `${phase} ${id} events`);
+        assert.deepEqual(def.branches, ["main"], `${phase} ${id} branches`);
+      }
+    }
+  });
+
+  test("staging-certification reaches PHASE_PASS for a green workflow_dispatch CI run on claude/x", () => {
+    const snapshot = F.completeSnapshot("staging-certification", {
+      mutate: (_def, runs) => {
+        for (const r of runs) {
+          r.event = "workflow_dispatch";
+          r.headBranch = "claude/x";
+        }
+        return runs;
+      },
+    });
+    const v = evaluate({
+      phase: "staging-certification",
+      cand: { sha: F.SHA, images: [] },
+      snapshot,
+      evaluator: F.evaluatorFor("staging-certification", F.CURRENT_RUN.id, { ref: "refs/heads/claude/x" }),
+    });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    assert.deepEqual(v.reasons, []);
+    assert.equal(v.environment, "staging");
+  });
+
+  test("staging-certification HOLDs with identity-event-mismatch for a pull_request run on claude/x", () => {
+    const snapshot = F.completeSnapshot("staging-certification", {
+      mutate: (_def, runs) => {
+        for (const r of runs) {
+          r.event = "pull_request";
+          r.headBranch = "claude/x";
+        }
+        return runs;
+      },
+    });
+    const v = evaluate({
+      phase: "staging-certification",
+      cand: { sha: F.SHA, images: [] },
+      snapshot,
+      evaluator: F.evaluatorFor("staging-certification", F.CURRENT_RUN.id, { ref: "refs/heads/claude/x" }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "ci:evidence-missing");
+    has(v, "ci:identity-event-mismatch");
+    has(v, "db-certification:evidence-missing");
+    has(v, "db-certification:identity-event-mismatch");
+    assert.ok(!codes(v).includes("ci:identity-branch-mismatch"), JSON.stringify(codes(v)));
+    assert.ok(!codes(v).includes("db-certification:identity-branch-mismatch"), JSON.stringify(codes(v)));
+  });
+
+  test("pre-mutation HOLDs for a workflow_dispatch CI run on main (event mismatch) and for a push CI run on claude/x (branch mismatch)", () => {
+    const mutateCiRuns = (patch) => (def, runs) => {
+      if (def.id !== "ci" && def.id !== "db-certification") return runs;
+      for (const r of runs) Object.assign(r, patch);
+      return runs;
+    };
+
+    const dispatchOnMain = evaluate({
+      phase: "pre-mutation",
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateCiRuns({ event: "workflow_dispatch", headBranch: "main" }),
+      }),
+    });
+    assert.equal(dispatchOnMain.decision, DECISION.HOLD);
+    has(dispatchOnMain, "ci:evidence-missing");
+    has(dispatchOnMain, "ci:identity-event-mismatch");
+    has(dispatchOnMain, "db-certification:evidence-missing");
+    has(dispatchOnMain, "db-certification:identity-event-mismatch");
+    assert.ok(!codes(dispatchOnMain).includes("ci:identity-branch-mismatch"), JSON.stringify(codes(dispatchOnMain)));
+    assert.ok(!codes(dispatchOnMain).includes("db-certification:identity-branch-mismatch"), JSON.stringify(codes(dispatchOnMain)));
+
+    const pushOnBranch = evaluate({
+      phase: "pre-mutation",
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateCiRuns({ event: "push", headBranch: "claude/x" }),
+      }),
+    });
+    assert.equal(pushOnBranch.decision, DECISION.HOLD);
+    has(pushOnBranch, "ci:evidence-missing");
+    has(pushOnBranch, "ci:identity-branch-mismatch");
+    has(pushOnBranch, "db-certification:evidence-missing");
+    has(pushOnBranch, "db-certification:identity-branch-mismatch");
+    assert.ok(!codes(pushOnBranch).includes("ci:identity-event-mismatch"), JSON.stringify(codes(pushOnBranch)));
+    assert.ok(!codes(pushOnBranch).includes("db-certification:identity-event-mismatch"), JSON.stringify(codes(pushOnBranch)));
+  });
+});
