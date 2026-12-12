@@ -340,6 +340,21 @@ ALLOWED_KEYS: frozenset[str] = frozenset(
         "pipelineversion",
         "experiment_id",
         "experimentid",
+        # responsible_ai_denied (services/responsible_ai_client.log_denial):
+        # every value is checked against DENIAL_CODE_RE (^[A-Za-z0-9_.:-]{1,64}$)
+        # at the emission site, and context_type is the evaluator's closed
+        # ContextType vocabulary. Free-text subjects/topics are omitted there,
+        # never logged under these keys.
+        "context_type",
+        "contexttype",
+        "subject_code",
+        "subjectcode",
+        "topic_code",
+        "topiccode",
+        "violation_codes",
+        "violationcodes",
+        "violation_severities",
+        "violationseverities",
     }
 )
 

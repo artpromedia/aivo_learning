@@ -6,7 +6,8 @@
  *     (unknown source modes are bucketed as "unknown", never fragmented);
  *   • lesson_generation_failure_total{gate} increments on every typed
  *     failure path of resolveLeveledTemplate (flag_off, ai_unreachable,
- *     quality_gate_failed, invalid_json, schema_invalid, cached_invalid);
+ *     quality_gate_failed, invalid_json, schema_invalid, cached_invalid,
+ *     safety_denied, safety_unavailable);
  *   • lesson_authored_fallback_total{reason} via recordAuthoredFallback;
  *   • lesson_generation_latency_seconds records exactly one observation per
  *     ai-svc generation attempt — cache hits record nothing.
@@ -58,8 +59,9 @@ function makeStore(overrides: Partial<ScriptStore> = {}): ScriptStore {
   };
 }
 
-function makeGenerate(opts: { passed?: boolean; throws?: boolean; content?: string } = {}) {
+function makeGenerate(opts: { passed?: boolean; throws?: boolean | string; content?: string } = {}) {
   return (async () => {
+    if (typeof opts.throws === "string") throw new Error(opts.throws);
     if (opts.throws) throw new Error("ECONNREFUSED");
     return {
       content: opts.content ?? JSON.stringify(VALID_LESSON),
@@ -134,6 +136,14 @@ test("resolver failures increment lesson_generation_failure_total{gate} per type
   await resolveLeveledTemplate(makeStore(), CELL, LOG, makeGenerate({ throws: true }));
   // quality_gate_failed
   await resolveLeveledTemplate(makeStore(), CELL, LOG, makeGenerate({ passed: false }));
+  // safety_denied / safety_unavailable (ai-svc 503 with a responsible-AI code)
+  await resolveLeveledTemplate(
+    makeStore(), CELL, LOG,
+    makeGenerate({ throws: 'ai-svc returned 503: {"error":{"code":"safety_denied","violations":[{"code":"r1","severity":"critical"}]}}' }),
+  );
+  await resolveLeveledTemplate(
+    makeStore(), CELL, LOG, makeGenerate({ throws: 'ai-svc returned 503: {"error":{"code":"safety_unavailable"}}' }),
+  );
   // invalid_json
   await resolveLeveledTemplate(makeStore(), CELL, LOG, makeGenerate({ content: "not json {" }));
   // schema_invalid
@@ -159,6 +169,7 @@ test("resolver failures increment lesson_generation_failure_total{gate} per type
   for (const gate of [
     "ai_unreachable", "quality_gate_failed", "invalid_json",
     "schema_invalid", "flag_off", "cached_invalid",
+    "safety_denied", "safety_unavailable",
   ]) {
     const delta =
       metricValue(after, "lesson_generation_failure_total", { gate }) -

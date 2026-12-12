@@ -53,6 +53,7 @@ import {
   curriculumSupersededPublicationCandidates,
   CURRICULUM_FIXTURE_FILENAME,
   CURRICULUM_DOCUMENT_DELETE_LIMIT,
+  lessonStartRefusal,
 } from "../ops/staging-fixture-controller-core.mts";
 import {
   buildFixturesApi,
@@ -9032,4 +9033,71 @@ test("D3: rotating the former derived Clerk fixture never takes another recipien
   assert.deepEqual(calls.revokeGrant, [former.grant.id]);
   assert.ok(calls.removeInvite.includes(former.invite.id + "-pending"));
   assert.ok(!calls.removeInvite.includes(other.invite.id + "-pending"));
+});
+
+test("a lesson_generation_unavailable refusal keeps generationFailure codes and lesson.servable prints them", () => {
+  // Staging run 48853854550 failed lesson.servable with only
+  // "last refusal: lesson_generation_unavailable"; the 503 also carried
+  // reason and generationFailure, which were dropped.
+  const body = {
+    code: "lesson_generation_unavailable",
+    retryable: true,
+    state: "preparing",
+    reason: "schema_invalid",
+    generationFailure: { stage: "activity", path: "steps.3.choices", gates: ["readability-heuristic", "The learner Ada", 7] },
+  };
+  const parsed = parsePrepareRefusal(body);
+  assert.equal(parsed.generationStage, "activity");
+  assert.equal(parsed.generationPath, "steps.3.choices");
+  assert.deepEqual(parsed.generationGates, ["readability-heuristic"], "free text and non-strings are dropped");
+  assert.match(describePrepareRefusal(parsed), /reason: schema_invalid \(preparing\); failed at: activity steps\.3\.choices; generation gates: readability-heuristic/);
+
+  const err = new PrepareRefusedError("HTTP 503 lesson_generation_unavailable [requestId=fxc-prep-1]", {
+    httpStatus: 503,
+    code: "lesson_generation_unavailable",
+    failedGates: [],
+    diagnosis: parsed,
+  });
+  assert.equal(
+    lessonStartRefusal(err),
+    "lesson_generation_unavailable reason=schema_invalid stage=activity path=steps.3.choices gates=readability-heuristic [requestId=fxc-prep-1]",
+  );
+
+  // A body without generationFailure, and an error without a diagnosis, keep the old shape.
+  const bare = parsePrepareRefusal({ code: "lesson_generation_unavailable", reason: "no_generated_lesson" });
+  assert.equal(bare.generationStage, null);
+  assert.deepEqual(bare.generationGates, []);
+  const old = Object.assign(new Error("HTTP 503 lesson_generation_unavailable"), { code: "lesson_generation_unavailable", failedGates: ["objective_drift"] });
+  assert.equal(lessonStartRefusal(old), "lesson_generation_unavailable objective_drift");
+  const withReason = new PrepareRefusedError("HTTP 503 x", { httpStatus: 503, code: "lesson_generation_unavailable", failedGates: [], diagnosis: bare });
+  assert.equal(lessonStartRefusal(withReason), "lesson_generation_unavailable reason=no_generated_lesson");
+  assert.deepEqual(bare.generationSafety, []);
+
+  // Staging run 48853854550: 11 ai-svc 503 safety_denied answers read as
+  // ai_unreachable, with no way to see which responsible-AI rule fired.
+  const denied = parsePrepareRefusal({
+    code: "lesson_generation_unavailable",
+    retryable: true,
+    state: "preparing",
+    reason: "safety_denied",
+    generationFailure: { safety: ["age_inappropriate_content", "The learner Ada wrote", 9, "rai.rule:7", "age_inappropriate_content"] },
+  });
+  assert.deepEqual(denied.generationSafety, ["age_inappropriate_content", "rai.rule:7"], "codes only, deduplicated");
+  assert.match(describePrepareRefusal(denied), /reason: safety_denied \(preparing\); safety: age_inappropriate_content, rai\.rule:7/);
+  assert.match(prepareRefusalHint([], denied), /responsible-AI review refused the generated draft/);
+  const deniedErr = new PrepareRefusedError("HTTP 503 x [requestId=fxc-prep-2]", {
+    httpStatus: 503,
+    code: "lesson_generation_unavailable",
+    failedGates: [],
+    diagnosis: denied,
+  });
+  assert.equal(
+    lessonStartRefusal(deniedErr),
+    "lesson_generation_unavailable reason=safety_denied safety=age_inappropriate_content,rai.rule:7 [requestId=fxc-prep-2]",
+  );
+  const manyCodes = parsePrepareRefusal({ reason: "safety_denied", generationFailure: { safety: Array.from({ length: 20 }, (_, i) => `r${i}`) } });
+  assert.equal(manyCodes.generationSafety.length, 8, "bounded in count");
+  const unavailable = parsePrepareRefusal({ code: "lesson_generation_unavailable", state: "preparing", reason: "safety_unavailable" });
+  assert.deepEqual(unavailable.generationSafety, []);
+  assert.match(prepareRefusalHint([], unavailable), /could not run the responsible-AI review/);
 });

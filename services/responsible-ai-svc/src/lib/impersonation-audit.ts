@@ -7,6 +7,7 @@
  * log only, never block the request.
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
+import { auditServiceHeaders } from "./audit-transport.js";
 import type { ImpersonatedRequestAuditEvent } from "@aivo/enterprise-core";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
@@ -37,7 +38,7 @@ export function emitImpersonationRequestAudit(event: ImpersonatedRequestAuditEve
   const timer = setTimeout(() => controller.abort(), 1500);
   fetch(`${AUDIT_SVC_URL}/api/audit-events`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-service-token": serviceToken() },
+    headers: auditServiceHeaders(serviceToken()),
     body: JSON.stringify(payload),
     signal: controller.signal,
   })
