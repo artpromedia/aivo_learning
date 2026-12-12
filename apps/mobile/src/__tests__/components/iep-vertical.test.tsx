@@ -312,7 +312,9 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
     expect(mode).toBe("save");
     // It stays on the wizard until the person has read what was not saved.
     expect(screen.queryByText("probe:iep-living:l-none")).toBeNull();
-    fireEvent.press(screen.getByText("Open the IEP"));
+    // iep-lifecycle.yaml taps this id to leave the wizard for the Living-IEP hub.
+    expect(screen.getByText("Open the IEP")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("iep-create-canonical-continue"));
     await waitFor(() => expect(screen.getByText("probe:iep-living:l-none")).toBeTruthy());
   });
 

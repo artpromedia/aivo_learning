@@ -141,7 +141,7 @@ const NEVER_SWEPT = new Set(["learners", "users", "tenants"]);
  * before parents, and return the per-table counts. Cycles and depth are
  * bounded; a row this cannot reach still fails the caller's final delete.
  */
-async function sweepDependents(
+export async function sweepDependents(
   tx: SqlRunner,
   schema: string,
   table: string,
@@ -171,6 +171,17 @@ async function sweepDependents(
         )) as Array<{ k: unknown }>;
         await sweepDependents(tx, e.childSchema, e.childTable, col, rows.map((r) => r.k), all, nextPath, counts);
       }
+      // Delete only where a row exists. Postgres checks the DELETE privilege
+      // even when no row matches, and some tables reference learners but are
+      // never deleted by the runtime role (0499 learner_intervener_assignments
+      // grants SELECT, INSERT and a column UPDATE only). A blind DELETE on such
+      // a table refused every E2E learner removal with 42501 although the
+      // learner had no row there. A table that does hold a row for the learner
+      // is still deleted from, and a refusal there is reported as before.
+      const present = (await tx.execute(
+        sql`select 1 as present from ${child} where ${refCol} in (${inList(chunk)}) limit 1`,
+      )) as Array<{ present: unknown }>;
+      if (present.length === 0) continue;
       const res = (await tx.execute(sql`delete from ${child} where ${refCol} in (${inList(chunk)})`)) as { count?: number };
       if (res.count) counts[e.childTable] = (counts[e.childTable] ?? 0) + res.count;
     }

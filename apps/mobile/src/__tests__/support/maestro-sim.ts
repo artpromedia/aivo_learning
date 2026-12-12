@@ -22,7 +22,7 @@
  * model and compares walks under the same rules. Only a device proves the
  * screen model.
  */
-export type Selector = { id?: string; text?: string; enabled?: boolean; selected?: boolean; below?: Selector; above?: Selector };
+export type Selector = { id?: string; text?: string; enabled?: boolean; selected?: boolean; index?: number; below?: Selector; above?: Selector };
 export type Element = { id?: string; text?: string; enabled?: boolean; selected?: boolean; y?: number };
 
 export interface Screen {
@@ -110,6 +110,7 @@ export class MaestroSim {
       ...(s.text !== undefined ? { text: this.text(s.text) } : {}),
       ...(s.enabled !== undefined ? { enabled: Boolean(s.enabled) } : {}),
       ...(s.selected !== undefined ? { selected: Boolean(s.selected) } : {}),
+      ...(s.index !== undefined ? { index: Number(s.index) } : {}),
       ...(s.below !== undefined ? { below: this.selector(s.below) } : {}),
       ...(s.above !== undefined ? { above: this.selector(s.above) } : {}),
     };
@@ -126,13 +127,14 @@ export class MaestroSim {
     if (selector.below && !belowAnchor) return null;
     const aboveAnchor = selector.above ? all.find((e) => this.matches(e, selector.above!, full)) : null;
     if (selector.above && !aboveAnchor) return null;
+    // `index` picks the n-th match in tree order, as Maestro's does.
     return (
-      all.find(
+      all.filter(
         (e) =>
           this.matches(e, selector, full) &&
           (!belowAnchor || (e.y ?? 0) > (belowAnchor.y ?? 0)) &&
           (!aboveAnchor || (e.y ?? 0) < (aboveAnchor.y ?? 0)),
-      ) ?? null
+      )[selector.index ?? 0] ?? null
     );
   }
   private matches(e: Element, s: Selector, full: (p: string, v: string | undefined) => boolean): boolean {

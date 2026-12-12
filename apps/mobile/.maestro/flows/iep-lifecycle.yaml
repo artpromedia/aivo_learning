@@ -66,12 +66,28 @@ tags:
     centerElement: true
 - tapOn:
     id: "iep-draft-saved"
+# learner.iep_canonical is a canonical-record learner (its fixture proves the
+# canonical draft opens), so persist("save") takes the canonical path: it saves
+# to the canonical draft and keeps the wizard open on the saved card, which
+# names what this screen could not save. Only the card's "Open the IEP" link
+# enters IepLiving (IepCreate.tsx; iep-vertical.test.tsx "on the canonical
+# record: saves there..."). The direct jump to IepLiving is the legacy
+# not_enabled path only.
+- scrollUntilVisible:
+    element:
+      id: "iep-create-canonical-continue"
+    direction: UP
+    timeout: 30000
+    centerElement: true
+- assertVisible:
+    id: "iep-create-canonical-saved"
+- tapOn:
+    id: "iep-create-canonical-continue"
 - extendedWaitUntil:
     visible:
       id: "iep-living-root"
     timeout: 30000
-# The current native persist("save") implementation enters IepLiving directly;
-# it has no in-app return-to-list/reopen path. The flow therefore stops on the
+# IepLiving has no in-app return-to-list/reopen path, so the flow stops on the
 # real post-save screen rather than fabricating a draft-list transition. Parent
 # review/signing remains an uncovered product path until teacher submit/reopen
 # is exposed by the native lifecycle.

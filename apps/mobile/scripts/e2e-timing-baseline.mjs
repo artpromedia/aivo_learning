@@ -172,13 +172,22 @@ export function parseJobLog(text) {
     .map((f) => finals.get(f) ?? byFlow.get(f))
     .filter((r) => r && r.seconds > 0 && r.status !== "unknown" && !retriedFlows.has(r.flow));
   const starts = flows.map((f) => f.startedAt).filter(Boolean).sort();
-  const ends = flows.map((f) => f.finishedAt).filter(Boolean).sort();
+  // Teardown starts where the LAST flow ended, sampled or not. A retried flow
+  // is left out of the duration samples, but its device time is still flow
+  // time: run 48925160766 android shard 4 ended on two retried flows, and
+  // reading the end from the sampled flows only put 14 minutes of flow time
+  // into the lane's teardown (846 s against a real 17 s).
+  const ends = [
+    ...[...finals.values()].map((f) => f.finishedAt),
+    ...[...verdicts.values()].map((v) => v.at),
+  ].filter((at) => at && Number.isFinite(toMs(at)));
+  const lastFlowEndedAt = ends.reduce((latest, at) => (latest === null || toMs(at) > toMs(latest) ? at : latest), null);
   return {
     lane: lane ?? laneFromResult,
     jobStartedAt,
     jobEndedAt,
     firstFlowStartedAt: markers[0]?.at ?? starts[0] ?? null,
-    lastFlowEndedAt: ends[ends.length - 1] ?? null,
+    lastFlowEndedAt,
     flows,
   };
 }
@@ -450,17 +459,23 @@ export const COMPOSED_FLOW_BOUNDS = {
     of: ["teacher-journey"],
     why: "the measured teacher role journey bounds the teacher weekly freshness card and web handoff",
   },
+  // Runs 48925160766 and 48926746078, Android shard 1: the teacher-journey +
+  // login-teacher bound (255 s) planned these flows at about 60% of what they
+  // take. Their measured sibling below took 430 s and 387 s, and this flow's
+  // own passing attempts took 435 s and 403 s (left out of the samples because
+  // each followed an infrastructure retry). The shard's budget ran out before
+  // its third flow in both runs.
   "teacher-curriculum-dirty-publish-blocked": {
-    of: ["teacher-journey", "login-teacher"],
-    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for opening the seeded version, editing one objective and asserting the publish gate",
+    of: ["teacher-curriculum-revision-publish"],
+    why: "the same teacher sign-in, curriculum tab and seeded-version open as the measured teacher-curriculum-revision-publish; editing one objective and asserting the publish gate replaces its save, check and publish round trips",
   },
   "teacher-curriculum-revision-publish": {
     of: ["teacher-journey", "login-teacher"],
     why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the save, check and publish round trips on the seeded version",
   },
   "teacher-curriculum-web-handoff": {
-    of: ["teacher-journey", "login-teacher"],
-    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the source view and the web handoff open/return",
+    of: ["teacher-curriculum-revision-publish"],
+    why: "the same teacher sign-in, curriculum tab and seeded-version open as the measured teacher-curriculum-revision-publish; the source view and the web handoff open/return replace its save, check and publish round trips",
   },
 };
 

@@ -198,6 +198,7 @@ export function IepCreate() {
             </Text>
           ) : null}
           <Pressable
+            testID="iep-create-canonical-continue"
             accessibilityRole="button"
             onPress={() => {
               const learner = (learners.data ?? []).find((l) => l.id === draft.learnerId);
