@@ -1028,3 +1028,31 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - Local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `k12-7-readiness-prepare-parity.integration` 6/6, `l1-generation-failure-diagnostic` 3/3, `l1-contract-concept-families` 9/9, `served-lesson-gate` 18/18, `lesson-journey-gate` 15/15, `lesson-source-provenance` 21/21, `lesson-shell-prepare-recovery.integration` 12/12, `lesson-reserve.integration` 35/35, `lesson-preparation-objective` 7/7, `lesson-metrics` 4/4, `lesson-reserve-generate` 3/3, `lesson-script-generator` 25/25.
   - `staging-fixture-controller.test.mjs` 301/301; `check-persistence-stubs` 0 findings.
 - **Still open.** The readiness rotation fix (entry of 2026-12-10 15:14) is on the lead branch only. Deploy — Staging 48917717741 on `8771b9f1` is running; gitleaks passed on this SHA.
+
+### Claude Code, 2026-12-12 07:45 UTC, main 8771b9f1: staging deploy passed; mobile E2E fails on my Studio order walk and one iOS tap, both fixed on the lead branch
+
+- **Deploy.** Deploy — Staging 48917717741 on main `8771b9f1` passed. Lanes: core 16/16, fixture 20/20 (all five `focus-browser-strict-lock` journeys ran and passed), contract 5/5, Clerk 21/21. `lesson.servable` was verified with 3 reviewed lessons at `ccss-math.4.MD.A.1`, so the `ffe20beb` responsible-AI fix holds on staging.
+- **Mobile E2E.** Run 48925160766 on `8771b9f1`. At 07:44 the iPad lane was still running; every other job had finished.
+  - Android shards: 62 of 69 passed, 5 failed, 2 not run (`teacher-curriculum-web-handoff`, `baseline-handoff`). Failed: `learner-lesson-complete`, `learner-lesson-complete-recovery`, `iep-lifecycle`, `clerk-start-methods`, `parent-curriculum-sources-plans`.
+  - iOS shards: 35 of 38 passed. Failed: `learner-lesson-complete`, `language-settings-restart-later`, `iep-lifecycle`.
+  - Device lanes: the Android small phone, Android tablet and small iPhone each failed `learner-lesson-complete` (causes below). Three tablet flows (`login-learner`, `parent-learner-switch`, `android-back-navigation`) failed twice each because the emulator's device server died (`DeviceServerDiedException`), which is infrastructure.
+- **Cause 1, mine (`57ae33c2`): the lesson walk sent a Studio order exactly as served.** On the generated order step ("These steps break 1 3/5 into fifths") the helper added the tiles in served order and sent. The server holds that as `unchanged_starter` ("This is still the starting version..."). A hold shows `feedback-accepted` with no Next and the root stays `lesson-root-step`, but the walk treated `feedback-accepted` as a verdict and required Next.
+  - Seen on the Android phone (both lesson flows), the iOS phone (last screen: `feedback-accepted`, `attempt-sync-saved`, `studio-send`, `lesson-root-step`) and the Android tablet (same screen). The small phone's first attempt reached the same step before its emulator went offline.
+  - Fixed in `edede4c5`. The helper adds the second tile first, so the served order is never sent. The three lesson flows look for Next only when the root is `lesson-root-feedback`, so after a hold the walk sends again, and after two holds the server closes the step with Next. `lesson-walk-sim` has two new tests, and each fails when its half of the fix is reverted.
+- **Cause 2, iOS only: `language-settings-restart-later` tapped the IEP tab.** The iOS branch reveals the reminder without centring. The reveal did nothing because `restart-reoffer` was already on screen at y=849–893, but that is under the tab bar, which starts at y=867. The tap at (220,871) opened the IEP learner picker, the same failure the Android branch fixed by centring. iOS cannot centre here because the Security card below loads late (run 47167137880).
+  - Fixed in `6854a97b` (`apps/mobile`, as the owner asked). One slow drag in the shell's right gutter lifts the reminder a quarter screen, then an UP reveal undoes any overshoot. A new flow-contract test pins the lift before the tap and fails without it.
+  - The account was restored to English by the flow's cleanup, so later flows were not affected.
+- **Device lanes: two lesson starts refused.** After the small phone's first attempt died at 07:12 (`device offline`), its retry at 07:13 and the small iPhone at 07:18 both showed `lesson-prepare-refusal` ("We couldn't get this lesson ready") inside the app's 145 s prepare window. The Android tablet was served a lesson at 07:23.
+  - This fits the reserve running dry: the 07:01 attempt took a stored lesson, and the refill landed about 20 minutes later. Neither phone log carries the refusal reason, and this session has no staging logs, so this is unconfirmed.
+  - No mobile lane stocks the reserve. `preflightAliasesForFlows` never asks for `lesson.servable`, and the device lanes' exclusive gate runs its preflight with `--only parent.primary`. A fix would stock `lesson.servable` in the gate once a lane holds `learner.alpha.progress`, failing by name without stopping the flows, as the staging deploy does.
+  - I have not made this change. The gate's re-entry rules and the soft-fail path can only be checked by a mobile E2E run, which needs the owner's go-ahead.
+- **Not mine, reported.**
+  - `iep-lifecycle`, both platforms: after the wizard's step 7 (Review dates), `iep-living-root is visible` is false.
+  - `clerk-start-methods`, Android only (passed on iOS): `auth-learner-mode` was not visible on the sign-in screen.
+  - `parent-curriculum-sources-plans`, Android: Math and Reading showed "Source not recognised" with the degraded banner. family-svc degrades when brain-svc `curriculum-context` does not answer within 4 s, so the product behaved as built. I cannot see why brain-svc was slow.
+- **Checks on the lead branch.** Mobile `npm test` 1597/1597; `lesson-walk-sim` 13/13; `e2e-flow-contracts` 24/24; `audit-maestro-flows` and `lint-maestro-tags` OK.
+- **Not on main.** `ccr-586d77dd-r9ib4p` is 11 commits ahead of main and 0 behind. These changes reach main only with a PR from the lead branch:
+  - `c2f0a705`: readiness rotates away from recently taught skills, as prepare does.
+  - `edede4c5`: the Studio order walk.
+  - `6854a97b`: the iOS restart reminder.
+- **Teammates.** The Codex, Devin and Antigravity branches have nothing that is not on main.
