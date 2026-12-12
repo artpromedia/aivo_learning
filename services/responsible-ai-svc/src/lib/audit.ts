@@ -9,20 +9,17 @@
  * Audit-write failures NEVER block the evaluator response — they log
  * a warn breadcrumb and return.
  */
-import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
+import {
+  auditFailureReason,
+  auditServiceHeaders,
+  safeSeverity,
+  safeViolationCodes,
+} from "./audit-transport.js";
 import { responsibleAiRouteLog } from "./route-log.js";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
-
-function serviceToken(): string {
-  const configured = process.env.INTERNAL_SERVICE_TOKEN ?? "";
-  if (configured) return configured;
-  // Production and staging never present the public dev token (X9).
-  if (isDeployedEnvironment()) return "\0PROD_TOKEN_NOT_CONFIGURED\0";
-  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
-}
 
 export type ResponsibleAiAuditEventType =
   | "RESPONSIBLE_AI_BLOCKED"
@@ -61,19 +58,22 @@ export async function emitResponsibleAiAudit(input: EmitResponsibleAiAuditInput)
   try {
     const res = await fetch(`${AUDIT_SVC_URL}/api/audit-events`, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-service-token": serviceToken(),
-      },
+      headers: auditServiceHeaders(),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
     if (!res.ok) {
+      // status + a code-shaped reason (e.g. 401 service_name_missing) and
+      // the validated violation codes / severity, so a lost audit row still
+      // leaves which rule fired in the service log. No text, no tenant id.
       responsibleAiRouteLog.logger.warn(
         {
           eventType: input.eventType,
           learnerId: input.learnerId,
           status: res.status,
+          reason: await auditFailureReason(res),
+          severity: safeSeverity(input.severity),
+          violationCodes: safeViolationCodes(input.violationCodes),
         },
         "responsible-ai-svc audit emit non-2xx",
       );
@@ -83,6 +83,8 @@ export async function emitResponsibleAiAudit(input: EmitResponsibleAiAuditInput)
       {
         eventType: input.eventType,
         learnerId: input.learnerId,
+        severity: safeSeverity(input.severity),
+        violationCodes: safeViolationCodes(input.violationCodes),
         err,
       },
       "responsible-ai-svc audit emit failed",

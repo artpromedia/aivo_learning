@@ -1554,39 +1554,47 @@ export interface LessonReserveDepth {
 }
 
 /**
- * The refusal code (and failed gates) a lesson start answered, with its
- * request id when the transport recorded one, e.g.
- * `lesson_gate_failed objective_drift [requestId=req-1]`. The request id is
- * what an operator needs to find the learning-svc log line.
+ * Why the server refused, from a PrepareRefusedError's parsed diagnosis:
+ * `reason=<code>`, `stage=<code>`, `path=<code>`, `gates=<a,b>`, `safety=<a,b>`. These are
+ * already code-shaped (parsePrepareRefusal keeps nothing else). Run
+ * 48853854550 printed only `lesson_generation_unavailable`, while the 503
+ * also named why fresh generation failed.
  */
-const REFUSAL_CAUSE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
-
-/**
- * Why a refused lesson start failed, from the transport's parsed diagnosis
- * (PrepareRefusedError.diagnosis): the server's reason and state, and for a
- * failed generation the stage, path and gate keys. Codes only; "" when the
- * diagnosis names none. Deploy 48884033891 reported only
- * `lesson_generation_unavailable` here, with the reason already parsed.
- */
-export function lessonStartRefusalCause(diagnosis: unknown): string {
-  if (!diagnosis || typeof diagnosis !== "object") return "";
-  const d = diagnosis as { reason?: unknown; state?: unknown; generationFailure?: unknown };
-  const code = (value: unknown): string | null => (typeof value === "string" && REFUSAL_CAUSE_CODE_RE.test(value) ? value : null);
-  const parts: string[] = [];
-  const reason = code(d.reason);
-  const state = code(d.state);
-  if (reason) parts.push(`reason: ${reason}${state ? ` (${state})` : ""}`);
-  const f = d.generationFailure && typeof d.generationFailure === "object" ? (d.generationFailure as Record<string, unknown>) : null;
-  if (f) {
-    const stage = code(f.stage);
-    const path = code(f.path);
-    if (stage || path) parts.push(`stage: ${stage ?? "unknown"}${path ? `@${path}` : ""}`);
-    const gates = Array.isArray(f.gates) ? f.gates.map(code).filter((g): g is string => g !== null).slice(0, 8) : [];
-    if (gates.length > 0) parts.push(`generationGates: ${gates.join(", ")}`);
+function refusalDetail(diagnosis: unknown): string[] {
+  if (!diagnosis || typeof diagnosis !== "object") return [];
+  const d = diagnosis as {
+    reason?: unknown;
+    generationStage?: unknown;
+    generationPath?: unknown;
+    generationGates?: unknown;
+    generationSafety?: unknown;
+  };
+  const out: string[] = [];
+  const code = (key: string, value: unknown) => {
+    if (typeof value === "string" && value) out.push(`${key}=${value}`);
+  };
+  code("reason", d.reason);
+  code("stage", d.generationStage);
+  code("path", d.generationPath);
+  if (Array.isArray(d.generationGates)) {
+    const gates = d.generationGates.filter((g): g is string => typeof g === "string" && g.length > 0);
+    if (gates.length > 0) out.push(`gates=${gates.join(",")}`);
   }
-  return parts.join("; ");
+  if (Array.isArray(d.generationSafety)) {
+    const safety = d.generationSafety.filter((c): c is string => typeof c === "string" && c.length > 0);
+    if (safety.length > 0) out.push(`safety=${safety.join(",")}`);
+  }
+  return out;
 }
 
+/**
+ * The refusal code (and failed gates) a lesson start answered, then the
+ * server's reason and generation failure stage when it sent them, with its
+ * request id when the transport recorded one, e.g.
+ * `lesson_gate_failed objective_drift [requestId=req-1]` or
+ * `lesson_generation_unavailable reason=schema_invalid stage=activity path=steps.3.choices`.
+ * The request id is what an operator needs to find the learning-svc log line.
+ */
 export function lessonStartRefusal(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const requestId = /\[requestId=([^\]\s]+)\]/.exec(message)?.[1] ?? null;
@@ -1594,9 +1602,7 @@ export function lessonStartRefusal(err: unknown): string {
   const e = err as { code?: unknown; failedGates?: unknown; diagnosis?: unknown } | null;
   if (e && typeof e.code === "string" && e.code) {
     const gates = Array.isArray(e.failedGates) ? e.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0) : [];
-    const cause = lessonStartRefusalCause(e.diagnosis);
-    const summary = gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code;
-    return withRequest(cause ? `${summary} (${cause})` : summary);
+    return withRequest([gates.length > 0 ? `${e.code} ${gates.join(",")}` : e.code, ...refusalDetail(e.diagnosis)].join(" "));
   }
   // The transport's own format (formatFailure): `HTTP 503 <why> (failedGates: a, b) ... [requestId=...]`.
   const m = /HTTP \d{3} ([a-z0-9_]+)(?: \(failedGates: ([a-z0-9_, ]+)\))?/.exec(message);

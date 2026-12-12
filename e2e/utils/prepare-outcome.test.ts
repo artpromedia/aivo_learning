@@ -459,4 +459,15 @@ describe("generationFailureSummary", () => {
     assert.equal(generationFailureSummary({ reason: "schema_invalid" }), null);
     assert.equal(generationFailureSummary(null), null);
   });
+
+  it("names the responsible-AI rules of a safety_denied refusal, codes only", () => {
+    assert.equal(
+      generationFailureSummary({ reason: "safety_denied", generationFailure: { safety: ["age_inappropriate_content", "a sentence", 3] } }),
+      "safety=age_inappropriate_content",
+    );
+    assert.equal(
+      generationFailureSummary({ generationFailure: { safety: Array.from({ length: 12 }, (_, i) => `rule_${i}`) } }),
+      `safety=${Array.from({ length: 8 }, (_, i) => `rule_${i}`).join(",")}`,
+    );
+  });
 });

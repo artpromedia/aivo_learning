@@ -69,9 +69,10 @@ export interface PrepareEnvelope {
   /**
    * With `lesson_generation_unavailable`: where the generation failed. The
    * parse stage and first refused path for `schema_invalid`, the failed gate
-   * keys for `grounding_gate_failed`. Codes and paths only.
+   * keys for `grounding_gate_failed`, the responsible-AI violation codes for
+   * `safety_denied`. Codes and paths only.
    */
-  generationFailure?: { stage?: unknown; path?: unknown; gates?: unknown } | null;
+  generationFailure?: { stage?: unknown; path?: unknown; gates?: unknown; safety?: unknown } | null;
 }
 
 const GENERATION_FAILURE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -97,6 +98,12 @@ export function generationFailureSummary(envelope: PrepareEnvelope | null | unde
     ? failure.gates.map(generationFailureCode).filter((gate): gate is string => gate !== null).slice(0, 8)
     : [];
   if (gates.length > 0) parts.push(`generationGates=${gates.join(",")}`);
+  // safety_denied: the responsible-AI rules that refused the draft (staging
+  // run 48853854550 refused ccss-math.4.MD.A.1 lessons with no rule named).
+  const safety = Array.isArray(failure.safety)
+    ? failure.safety.map(generationFailureCode).filter((code): code is string => code !== null).slice(0, 8)
+    : [];
+  if (safety.length > 0) parts.push(`safety=${safety.join(",")}`);
   return parts.length > 0 ? parts.join(" ") : null;
 }
 

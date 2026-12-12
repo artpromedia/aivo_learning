@@ -361,18 +361,21 @@ export interface PrepareRefusalDiagnosis {
   /** The state the server reports for the refusal (`preparing`, `paused`). */
   state: string | null;
   /**
-   * With `lesson_generation_unavailable`: where generation failed, as codes
-   * and paths only (learning-svc `generationFailure`, main 661f6d19). The
-   * parse stage and first refused path for `schema_invalid`, the failed gate
-   * keys for `grounding_gate_failed`. Null when the body named none.
+   * Where fresh generation failed, from the 503's `generationFailure`
+   * (learning-svc GenerationFailureDiagnostic): the parse stage and first
+   * refused path for `schema_invalid`, the failed grounding gates for
+   * `grounding_gate_failed`. Staging run 48853854550 refused lesson.servable
+   * with only `lesson_generation_unavailable`, because these were dropped.
    */
-  generationFailure: GenerationFailureCodes | null;
-}
-
-export interface GenerationFailureCodes {
-  stage: string | null;
-  path: string | null;
-  gates: string[];
+  generationStage?: string | null;
+  generationPath?: string | null;
+  generationGates?: string[];
+  /**
+   * `safety_denied` / `safety_unavailable`: the responsible-AI violation
+   * codes ai-svc named (`generationFailure.safety`), codes only. Staging run
+   * 48853854550 had 7 denials and no way to see which rule fired.
+   */
+  generationSafety?: string[];
 }
 
 export interface HttpTransport {
@@ -1151,26 +1154,21 @@ export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
     code: safeRefusalCode(j.code),
     reason: safeRefusalCode(j.reason),
     state: safeRefusalCode(j.state),
-    generationFailure: parseGenerationFailure(j.generationFailure),
+    ...parseGenerationFailure(j.generationFailure),
   };
 }
 
-function parseGenerationFailure(raw: unknown): GenerationFailureCodes | null {
-  if (!raw || typeof raw !== "object") return null;
-  const f = raw as Record<string, unknown>;
-  const stage = safeRefusalCode(f.stage);
-  const path = safeRefusalCode(f.path);
-  const gates = safeRefusalCodes(f.gates);
-  return stage === null && path === null && gates.length === 0 ? null : { stage, path, gates };
-}
-
-/** `stage: activity@step:s2.activity.content; generationGates: objective-alignment`, or "" when nothing was named. */
-export function describeGenerationFailure(f: GenerationFailureCodes | null): string {
-  if (!f) return "";
-  const parts: string[] = [];
-  if (f.stage || f.path) parts.push(`stage: ${f.stage ?? "unknown"}${f.path ? `@${f.path}` : ""}`);
-  if (f.gates.length > 0) parts.push(`generationGates: ${f.gates.join(", ")}`);
-  return parts.join("; ");
+/** The 503's `generationFailure`, codes only (the same bounds as every other refusal field). */
+function parseGenerationFailure(
+  raw: unknown,
+): Pick<PrepareRefusalDiagnosis, "generationStage" | "generationPath" | "generationGates" | "generationSafety"> {
+  const g = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    generationStage: safeRefusalCode(g.stage),
+    generationPath: safeRefusalCode(g.path),
+    generationGates: safeRefusalCodes(g.gates),
+    generationSafety: safeRefusalCodes(g.safety),
+  };
 }
 
 function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
@@ -1181,7 +1179,10 @@ function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
     d.verdictId !== null ||
     d.fallbacksTried.length > 0 ||
     d.reason !== null ||
-    d.generationFailure !== null
+    Boolean(d.generationStage) ||
+    Boolean(d.generationPath) ||
+    (d.generationGates?.length ?? 0) > 0 ||
+    (d.generationSafety?.length ?? 0) > 0
   );
 }
 
@@ -1195,8 +1196,11 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
   const parts: string[] = [];
   if (d.retryable !== null) parts.push(`retryable: ${d.retryable}`);
   if (d.reason) parts.push(`reason: ${d.reason}${d.state ? ` (${d.state})` : ""}`);
-  const generation = describeGenerationFailure(d.generationFailure);
-  if (generation) parts.push(generation);
+  if (d.generationStage || d.generationPath) {
+    parts.push(`failed at: ${[d.generationStage, d.generationPath].filter(Boolean).join(" ")}`);
+  }
+  if (d.generationGates && d.generationGates.length > 0) parts.push(`generation gates: ${d.generationGates.join(", ")}`);
+  if (d.generationSafety && d.generationSafety.length > 0) parts.push(`safety: ${d.generationSafety.join(", ")}`);
   if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
   if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
   if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
@@ -1265,6 +1269,16 @@ function generationUnavailableHint(reason: string | null): string | null {
     case "cached_invalid":
     case "cached_inputs_mismatch":
       return `the model's lesson failed a deterministic check (reason above), and ${NO_MATCHING_STORED_LESSON}: read learning-svc logs under the request id above for the check's detail`;
+    case "safety_denied":
+      return (
+        `ai-svc's responsible-AI review refused the generated draft (violation codes above, when ai-svc sent them), and ${NO_MATCHING_STORED_LESSON}: ` +
+        "read responsible-ai-svc's audit for the rule that fired (its audit write must succeed), then check the objective's prompt and the policy that rule enforces"
+      );
+    case "safety_unavailable":
+      return (
+        `ai-svc could not run the responsible-AI review (responsible-ai-svc unreachable or erroring), so no draft can be checked, and ${NO_MATCHING_STORED_LESSON}: ` +
+        "check responsible-ai-svc health and ai-svc's connection to it under the request id above"
+      );
     case "required_sources_missing":
       return "this lesson needs pinned source material and the request pinned none, so nothing can be generated for it: check the learner's curriculum assignment and its source material";
     case "flag_off":
@@ -2685,18 +2699,13 @@ function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[])
     contentSource: text(d.contentSource),
     fallbacksTried: d.fallbacksTried.map((item) => sanitizeDiagnosticText(item, secrets)),
     scriptRetired: d.scriptRetired,
-    // Why generation failed. Deploy 48884033891 lost these three and the
-    // report read only `lesson_generation_unavailable`.
     code: text(d.code),
     reason: text(d.reason),
     state: text(d.state),
-    generationFailure: d.generationFailure
-      ? {
-          stage: text(d.generationFailure.stage),
-          path: text(d.generationFailure.path),
-          gates: d.generationFailure.gates.map((gate) => sanitizeDiagnosticText(gate, secrets)),
-        }
-      : null,
+    generationStage: text(d.generationStage ?? null),
+    generationPath: text(d.generationPath ?? null),
+    generationGates: (d.generationGates ?? []).map((gate) => sanitizeDiagnosticText(gate, secrets)),
+    generationSafety: (d.generationSafety ?? []).map((code) => sanitizeDiagnosticText(code, secrets)),
   };
 }
 

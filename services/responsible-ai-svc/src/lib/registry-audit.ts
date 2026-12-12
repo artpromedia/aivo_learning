@@ -6,20 +6,12 @@
  * audit-svc. Like the safety evaluator emitter, audit-write failures never
  * block the response — they log a warn breadcrumb and return.
  */
-import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
+import { auditFailureReason, auditServiceHeaders } from "./audit-transport.js";
 import { responsibleAiRouteLog } from "./route-log.js";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
-
-function serviceToken(): string {
-  const configured = process.env.INTERNAL_SERVICE_TOKEN ?? "";
-  if (configured) return configured;
-  // Production and staging never present the public dev token (X9).
-  if (isDeployedEnvironment()) return "\0PROD_TOKEN_NOT_CONFIGURED\0";
-  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
-}
 
 export type RegistryAuditAction =
   | "RAI_MODEL_REGISTERED"
@@ -54,12 +46,15 @@ export async function emitRegistryAudit(
   try {
     const res = await fetch(`${AUDIT_SVC_URL}/api/audit-events`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-service-token": serviceToken() },
+      headers: auditServiceHeaders(),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
     if (!res.ok) {
-      responsibleAiRouteLog.logger.warn({ action, resourceId, status: res.status }, "rai registry audit non-2xx");
+      responsibleAiRouteLog.logger.warn(
+        { action, resourceId, status: res.status, reason: await auditFailureReason(res) },
+        "rai registry audit non-2xx",
+      );
     }
   } catch (err) {
     responsibleAiRouteLog.logger.warn(

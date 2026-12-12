@@ -9,6 +9,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import {
   classifyAccessPlan,
+  classifyAiSvcFailure,
   lessonContentHash,
   resolveLeveledTemplate,
   validateGeneratedTemplate,
@@ -221,6 +222,72 @@ test("generate throwing (ai-svc down) → ai_unreachable with detail", async () 
   assert.equal(result.outcome, "failed");
   assert.equal((result as any).reason, "ai_unreachable");
   assert.match(String((result as any).detail), /ECONNREFUSED/);
+});
+
+test("ai-svc 503 safety_denied → safety_denied with the violation codes only (staging run 48853854550)", async () => {
+  const { store } = makeStore();
+  const body = JSON.stringify({
+    error: {
+      code: "safety_denied",
+      retryable: false,
+      message: "This lesson could not be checked. Please try again later.",
+      violations: [
+        { code: "age_inappropriate_content", severity: "critical" },
+        { code: "age_inappropriate_content", severity: "critical" },
+        { code: "Two shirts cost 16 dollars", severity: "high" },
+        { code: "rai.rule:7", severity: "<script>" },
+      ],
+    },
+  });
+  const events: Array<Record<string, unknown>> = [];
+  const log = { warn: (obj: unknown) => events.push(obj as Record<string, unknown>), info: () => {} };
+  const generate = (async () => {
+    throw new Error(`ai-svc returned 503: ${body}`);
+  }) as never;
+  const result = await resolveLeveledTemplate(store, CELL, log, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "safety_denied");
+  assert.deepEqual((result as any).diagnostic, { safety: ["age_inappropriate_content", "rai.rule:7"] });
+  assert.doesNotMatch(String((result as any).detail), /could not be checked/);
+  const event = events.find((e) => e.event === "lesson_gen.safety_denied");
+  assert.ok(event, "the new reason is logged in the lesson_gen.* style");
+  assert.deepEqual(event!.safety, ["age_inappropriate_content", "rai.rule:7"]);
+  assert.deepEqual(event!.violations, [
+    { code: "age_inappropriate_content", severity: "critical" },
+    { code: "rai.rule:7", severity: null },
+  ]);
+  assert.equal("err" in event!, false, "the error body is never logged on the safety path");
+});
+
+test("ai-svc 503 safety_unavailable (FastAPI detail envelope, no violations) → safety_unavailable, no diagnostic", async () => {
+  const { store } = makeStore();
+  const body = JSON.stringify({ detail: { error: { code: "safety_unavailable", retryable: true } } });
+  const generate = (async () => {
+    throw new Error(`ai-svc returned 503: ${body}`);
+  }) as never;
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal((result as any).reason, "safety_unavailable");
+  assert.equal((result as any).diagnostic, undefined);
+});
+
+test("classifyAiSvcFailure keeps every other error ai_unreachable and bounds the codes", () => {
+  assert.equal(classifyAiSvcFailure(new Error("connect ECONNREFUSED")).reason, "ai_unreachable");
+  assert.equal(classifyAiSvcFailure(new Error("ai-svc returned 500: {\"error\":{\"code\":\"safety_denied\"}}")).reason, "ai_unreachable");
+  assert.equal(classifyAiSvcFailure(new Error("ai-svc returned 503: not json")).reason, "ai_unreachable");
+  assert.equal(classifyAiSvcFailure(new Error("ai-svc returned 503: {\"error\":{\"code\":\"model_unavailable\"}}")).reason, "ai_unreachable");
+  assert.equal(classifyAiSvcFailure(null).reason, "ai_unreachable");
+  const denied = classifyAiSvcFailure(new Error("ai-svc returned 503: {\"error\":{\"code\":\"safety_denied\"}}"));
+  assert.deepEqual(denied, { reason: "safety_denied", status: 503, safety: [], violations: [] });
+  const many = Array.from({ length: 20 }, (_, i) => ({ code: `rule_${i}`, severity: "high" }));
+  const bounded = classifyAiSvcFailure(
+    new Error(`ai-svc returned 503: ${JSON.stringify({ error: { code: "safety_denied", violations: many } })}`),
+  );
+  assert.equal(bounded.safety.length, 8);
+  assert.ok(bounded.safety.every((code) => /^[A-Za-z0-9_.:-]{1,64}$/.test(code)));
+  const tooLong = classifyAiSvcFailure(
+    new Error(`ai-svc returned 503: ${JSON.stringify({ error: { code: "safety_denied", violations: [{ code: "x".repeat(65) }] } })}`),
+  );
+  assert.deepEqual(tooLong.safety, []);
 });
 
 test("store errors degrade to a typed failure, never throw into the lesson flow", async () => {

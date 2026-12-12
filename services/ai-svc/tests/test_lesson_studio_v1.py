@@ -1422,6 +1422,41 @@ def test_the_responsible_ai_verdict_applies_as_on_every_lesson(monkeypatch):
     assert "content" not in res.json()
 
 
+def test_a_responsible_ai_denial_names_its_violation_codes(monkeypatch, caplog):
+    import logging
+
+    caplog.set_level(logging.WARNING, logger="ai-svc.responsible_ai")
+    verdict = {
+        "allowed": False,
+        "severity": "critical",
+        "violations": [
+            {
+                "code": "age_inappropriate_content",
+                "message": "quoted lesson text",
+                "evidence": "quoted",
+            },
+            {"code": "not a code", "message": "x"},
+        ],
+    }
+    client, _ = _client(monkeypatch, reply=_reply("growth-table"), rai=verdict)
+    res = client.post("/api/ai/generate", json=_body("growth-table"))
+    assert res.status_code == 503
+    error = _studio_error(res)
+    assert error["code"] == "safety_denied" and error["retryable"] is False
+    assert error["violations"] == [{"code": "age_inappropriate_content", "severity": "critical"}]
+    assert error["studio"]["violations"] == [{"path": "$", "rule": "responsible_ai"}]
+    assert "quoted lesson text" not in res.text and "quoted lesson text" not in caplog.text
+    assert caplog.text.count("responsible_ai_denied") == 1
+
+
+def test_responsible_ai_unavailable_carries_no_violations(monkeypatch):
+    monkeypatch.setattr(generate_mod, "responsible_ai_enabled", lambda: True)
+    client, _ = _client(monkeypatch, reply=_reply("growth-table"), rai=None)
+    res = client.post("/api/ai/generate", json=_body("growth-table"))
+    error = _studio_error(res)
+    assert res.status_code == 503 and error["code"] == "safety_unavailable"
+    assert "violations" not in error
+
 # ── truncation ───────────────────────────────────────────────────────────
 
 

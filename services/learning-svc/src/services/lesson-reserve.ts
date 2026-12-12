@@ -156,7 +156,14 @@ const TERMINAL_FILL_GENERATION_REASONS: ReadonlySet<LessonGenerationFailureReaso
   "flag_off",
   "required_sources_missing",
   "ai_unreachable",
+  // The evaluator is down: no draft can pass. safety_denied is about one
+  // draft and stays retryable (bounded by RESERVE_FILL_MAX_REFUSALS).
+  "safety_unavailable",
 ]);
+/** True when a generation failure ends a reserve fill instead of letting it try another draft. */
+export function isTerminalFillGenerationReason(reason: LessonGenerationFailureReason): boolean {
+  return TERMINAL_FILL_GENERATION_REASONS.has(reason);
+}
 /** A claim with no bound session after this long is released (the request died between claim and commit). */
 export const RESERVE_ABANDONED_CLAIM_MS = 10 * 60 * 1000;
 export const DEFAULT_LESSON_FRESH_DEADLINE_MS = 8000;
@@ -1481,7 +1488,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           },
         }, input.cell, learningRouteLog.logger, generate);
         if (outcome.outcome !== "generated") {
-          if (!refuseDraft(outcome.reason, !TERMINAL_FILL_GENERATION_REASONS.has(outcome.reason))) break;
+          if (!refuseDraft(outcome.reason, !isTerminalFillGenerationReason(outcome.reason))) break;
           continue;
         }
         generated = outcome;

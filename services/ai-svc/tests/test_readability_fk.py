@@ -152,3 +152,75 @@ def test_generated_lesson_requires_an_explicit_safety_pass(
     assert response.status_code == 503
     assert response.json()["detail"]["error"]["code"] == code
     assert SIMPLE not in response.text and COMPLEX not in response.text
+
+
+def _denial(*codes, severity="critical"):
+    return {
+        "allowed": False,
+        "severity": severity,
+        "violations": [
+            {"code": c, "message": f"lesson says {SIMPLE}", "evidence": SIMPLE} for c in codes
+        ],
+    }
+
+
+def _post_with_verdict(retry_client, monkeypatch, verdict, topic="Plants"):
+    async def safety(**kwargs):
+        return verdict
+
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "1")
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", safety)
+    tc, _calls = retry_client
+    return tc.post(
+        "/api/ai/generate",
+        json={
+            "subject": "Science",
+            "topic": topic,
+            "grade_target": "4",
+            "delivery_level": "2",
+            "brain_context": {"learner_id": "learner-secret-1", "tenant_id": "tenant-secret-1"},
+        },
+    )
+
+
+def test_safety_denied_names_the_violation_codes_only(retry_client, monkeypatch, caplog):
+    import json as _json
+    import logging as _logging
+
+    caplog.set_level(_logging.WARNING, logger="ai-svc.responsible_ai")
+    verdict = _denial("age_inappropriate_content", "free text with spaces", *(f"r{i}" for i in range(12)))
+    response = _post_with_verdict(retry_client, monkeypatch, verdict, topic="ccss-math.4.MD.A.1")
+    assert response.status_code == 503
+    error = response.json()["detail"]["error"]
+    assert error["code"] == "safety_denied" and error["retryable"] is False
+    assert error["message"] == "This lesson could not be checked. Please try again later."
+    assert error["violations"][0] == {"code": "age_inappropriate_content", "severity": "critical"}
+    assert len(error["violations"]) == 8
+    assert all(" " not in v["code"] for v in error["violations"])
+    for secret in (SIMPLE, COMPLEX, "learner-secret-1", "tenant-secret-1"):
+        assert secret not in response.text and secret not in caplog.text
+    events = [
+        _json.loads(r.getMessage())
+        for r in caplog.records
+        if r.name == "ai-svc.responsible_ai" and "responsible_ai_denied" in r.getMessage()
+    ]
+    assert len(events) == 1
+    assert events[0]["context_type"] == "lesson"
+    assert events[0]["topic_code"] == "ccss-math.4.MD.A.1" and events[0]["subject_code"] == "Science"
+    assert events[0]["violation_codes"][0] == "age_inappropriate_content"
+
+
+def test_safety_unavailable_is_unchanged(retry_client, monkeypatch, caplog):
+    import logging as _logging
+
+    caplog.set_level(_logging.WARNING, logger="ai-svc.responsible_ai")
+    response = _post_with_verdict(retry_client, monkeypatch, None)
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "error": {
+            "code": "safety_unavailable",
+            "retryable": True,
+            "message": "This lesson could not be checked. Please try again later.",
+        }
+    }
+    assert "responsible_ai_denied" not in caplog.text

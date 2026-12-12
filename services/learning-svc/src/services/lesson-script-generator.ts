@@ -315,7 +315,19 @@ export type LessonGenerationFailureReason =
    * allows it, the authored template is served instead, through the same
    * gate, with this as its fallbackReason. Never used under llm_required.
    */
-  | "served_gate_rejected";
+  | "served_gate_rejected"
+  /**
+   * Staging run 48853854550: ai-svc answered 503 `safety_denied` (the
+   * responsible-AI evaluator refused THIS draft). About one draft, not about
+   * reachability, so a reserve fill may try another draft.
+   */
+  | "safety_denied"
+  /**
+   * ai-svc answered 503 `safety_unavailable`: the responsible-AI evaluator
+   * could not be reached, so no draft can be checked. Terminal for a fill,
+   * like `ai_unreachable`.
+   */
+  | "safety_unavailable";
 
 export type ResolveLeveledOutcome =
   | {
@@ -368,9 +380,75 @@ export interface GenerationFailureDiagnostic {
   path?: string | null;
   /** grounding_gate_failed: the validator keys that failed. */
   gates?: string[];
+  /** safety_denied / safety_unavailable: the violation codes ai-svc named (codes only, max 8). */
+  safety?: string[];
 }
 
 const SAFE_DIAGNOSTIC_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const SAFE_SEVERITY_RE = /^[A-Za-z_]{1,16}$/;
+const MAX_SAFETY_CODES = 8;
+/** Never parse more of an ai-svc error body than this. */
+const MAX_AI_SVC_ERROR_BODY = 16_384;
+const AI_SVC_HTTP_ERROR_RE = /^ai-svc returned (\d{3}): ([\s\S]*)$/;
+
+/** How a thrown ai-svc generation call is classified (codes only, never content). */
+export interface AiSvcFailureClassification {
+  reason: "ai_unreachable" | "safety_denied" | "safety_unavailable";
+  /** HTTP status when the error was an ai-svc HTTP answer. */
+  status: number | null;
+  /** Validated violation codes, deduplicated, at most 8. */
+  safety: string[];
+  /** Validated `{code, severity}` pairs for the log (severity null when absent or unsafe). */
+  violations: Array<{ code: string; severity: string | null }>;
+}
+
+/**
+ * Classify an error thrown by `generateLessonContent`. It throws
+ * `ai-svc returned <status>: <body>` on a non-2xx answer; a 503 whose body's
+ * `error.code` (top level, or under FastAPI's `detail`) is `safety_denied`
+ * or `safety_unavailable` maps to that reason, carrying the validated codes of
+ * `error.violations` (absent is fine). Everything else is `ai_unreachable`.
+ */
+export function classifyAiSvcFailure(err: unknown): AiSvcFailureClassification {
+  const unreachable: AiSvcFailureClassification = { reason: "ai_unreachable", status: null, safety: [], violations: [] };
+  const message = err instanceof Error ? err.message : typeof err === "string" ? err : null;
+  if (!message) return unreachable;
+  const match = AI_SVC_HTTP_ERROR_RE.exec(message);
+  if (!match) return unreachable;
+  const status = Number(match[1]);
+  if (status !== 503) return { ...unreachable, status };
+  const rawBody = match[2]!;
+  if (rawBody.length > MAX_AI_SVC_ERROR_BODY) return { ...unreachable, status };
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return { ...unreachable, status };
+  }
+  const errorOf = (value: unknown): Record<string, unknown> | null => {
+    if (!value || typeof value !== "object") return null;
+    const error = (value as Record<string, unknown>).error;
+    return error && typeof error === "object" && !Array.isArray(error) ? (error as Record<string, unknown>) : null;
+  };
+  const error =
+    errorOf(body) ??
+    (body && typeof body === "object" ? errorOf((body as Record<string, unknown>).detail) : null);
+  const code = error?.code;
+  if (code !== "safety_denied" && code !== "safety_unavailable") return { ...unreachable, status };
+  const violations: AiSvcFailureClassification["violations"] = [];
+  const seen = new Set<string>();
+  const rawViolations = Array.isArray(error?.violations) ? (error!.violations as unknown[]) : [];
+  for (const raw of rawViolations.slice(0, 64)) {
+    if (violations.length >= MAX_SAFETY_CODES) break;
+    if (!raw || typeof raw !== "object") continue;
+    const v = raw as Record<string, unknown>;
+    if (typeof v.code !== "string" || !SAFE_DIAGNOSTIC_RE.test(v.code) || seen.has(v.code)) continue;
+    seen.add(v.code);
+    const severity = typeof v.severity === "string" && SAFE_SEVERITY_RE.test(v.severity) ? v.severity : null;
+    violations.push({ code: v.code, severity });
+  }
+  return { reason: code, status, safety: violations.map((v) => v.code), violations };
+}
 
 /**
  * The realizer's problem messages (packages/lesson-shell generated-activity.ts
@@ -1164,6 +1242,30 @@ export async function resolveLeveledTemplate(
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
+      const failure = classifyAiSvcFailure(err);
+      if (failure.reason !== "ai_unreachable") {
+        // ai-svc answered; responsible-AI refused or could not check the
+        // draft. Codes and severities only: the error body is not logged.
+        log.warn(
+          {
+            event: `lesson_gen.${failure.reason}`,
+            cell: templateId(cell),
+            status: failure.status,
+            safety: failure.safety,
+            violations: failure.violations,
+          },
+          failure.reason === "safety_denied"
+            ? "ai-svc refused the generated draft on responsible-AI review"
+            : "ai-svc could not run the responsible-AI review",
+        );
+        recordLessonGenerationFailure(failure.reason);
+        return {
+          outcome: "failed",
+          reason: failure.reason,
+          detail: `ai-svc ${failure.status} ${failure.reason}${failure.safety.length ? ` safety=${failure.safety.join(",")}` : ""}`,
+          ...(failure.safety.length ? { diagnostic: { safety: failure.safety } } : {}),
+        };
+      }
       log.warn(
         { event: "lesson_gen.ai_unreachable", cell: templateId(cell), err },
         "ai-svc generation call failed",
