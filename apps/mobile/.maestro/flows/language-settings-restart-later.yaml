@@ -203,6 +203,18 @@ onFlowComplete:
 # learner picker, with the account left Arabic. Centering scrolls it clear
 # of the bar on Android; on iOS the Security card directly below loads
 # sessions asynchronously, so keep centerElement Android-only with settle wait.
+#
+# iOS needs its own lift (mobile E2E run 48925160766, ios shard 2): without
+# centring the reveal is a no-op once the reminder is on screen, and the
+# reminder sat at y=787–908 with restart-reoffer at y=849–893 while the tab
+# bar starts at y=867 (shell-body-parent spans y=135–956 under it). The tap
+# at (220,871) opened the IEP tab's learner picker, the same death as the
+# Android nightly above. One slow drag in the right gutter (the shell's
+# 28 pt padding, never a control; slow so no momentum carries it) lifts the
+# reminder by a quarter of the screen. It always starts low here: either the
+# DOWN reveal just brought it in at the bottom, or it was already showing
+# about 460 pt below the centred language row, so the lift cannot push it
+# under the header. The UP reveal is a no-op unless it did.
 - runFlow:
     when:
       platform: Android
@@ -222,6 +234,16 @@ onFlowComplete:
           element:
             id: "restart-reminder"
           direction: DOWN
+          timeout: 15000
+          waitToSettleTimeoutMs: 500
+      - swipe:
+          start: "97%, 75%"
+          end: "97%, 50%"
+          duration: 1500
+      - scrollUntilVisible:
+          element:
+            id: "restart-reoffer"
+          direction: UP
           timeout: 15000
           waitToSettleTimeoutMs: 500
 # …and its re-offer button reopens the prompt.
