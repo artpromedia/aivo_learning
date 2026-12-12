@@ -1016,3 +1016,15 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `sanitizeRefusal` keeps `code`, `reason`, `state` and `generationFailure`. Leaving them out was also a type error against `PrepareRefusalDiagnosis`; scripts are not typechecked in CI.
   - Tests: three new cases in `staging-fixture-controller.test.mjs`; each fails without the change. Suite 303/303; `http-retry-policy`, `fixture-lease`, `lesson-servability`, `assert-journeys-ran` 111/111. A by-hand `tsc` on the controller shows one error fewer and none new.
   - This reaches staging only when the lead branch reaches main.
+
+### Claude Code, 2026-12-12 03:30 UTC, main 8771b9f1: the 4.MD.A.1 refusals were the responsible-AI check; my fixture change is superseded
+
+- **What landed.** Main `8771b9f1` (#595, another session) includes:
+  - `ffe20beb`: responsible-ai-svc no longer refuses measurement lessons as CRITICAL. `raw_markup_injection` read "cm < m ... km > m" as an HTML tag, and `hallucinated_profile_fact` read "We know 1 kg = 1,000 g" as a claim about the learner. That is why every 4.MD.A.1 draft came back `safety_denied` on deploys 48853854550 and 48884033891.
+  - `08857161`: learning-svc reports a safety denial as `safety_denied`, not `ai_unreachable`. `bf0575d7` and `30fc63dd` name the responsible-AI rule codes in ai-svc and in the fixture and journey output.
+  - `6eeff71e`: the fixture controller names the refusal reason and generation stage in `lesson.servable` and keeps `code`, `reason` and `state` in the diagnostics. This is the same fix as my `fee5ab00` (entry above), with a different field layout.
+- **Lead branch.** Merged main into `ccr-586d77dd-r9ib4p` (`b1e1ceea`) and took main's version of `staging-fixture-controller.mts`, `staging-fixture-controller-core.mts` and their test file, so there is one implementation. My `fee5ab00` no longer changes anything on the branch.
+  - learning-svc `tsc --noEmit` clean after rebuilding its dependencies.
+  - Local Postgres 16: `readiness-recent-rotation` 4/4, `b01-lesson-readiness-decision` 9/9, `k12-7-readiness-prepare-parity.integration` 6/6, `l1-generation-failure-diagnostic` 3/3, `l1-contract-concept-families` 9/9, `served-lesson-gate` 18/18, `lesson-journey-gate` 15/15, `lesson-source-provenance` 21/21, `lesson-shell-prepare-recovery.integration` 12/12, `lesson-reserve.integration` 35/35, `lesson-preparation-objective` 7/7, `lesson-metrics` 4/4, `lesson-reserve-generate` 3/3, `lesson-script-generator` 25/25.
+  - `staging-fixture-controller.test.mjs` 301/301; `check-persistence-stubs` 0 findings.
+- **Still open.** The readiness rotation fix (entry of 2026-12-10 15:14) is on the lead branch only. Deploy — Staging 48917717741 on `8771b9f1` is running; gitleaks passed on this SHA.
