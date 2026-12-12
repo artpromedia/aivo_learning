@@ -39,7 +39,7 @@ export interface HighRiskAuditEvent {
   ticketRef?: string | null;
   mfaAssurance: string;
   requestId: string;
-  requestContext: { ip?: string; userAgent?: string; cfAccessEmail?: string };
+  requestContext: { ip?: string; userAgent?: string };
   beforeState?: unknown;
   afterState?: unknown;
   timestamp: string;
@@ -57,7 +57,7 @@ export interface BuildAuditInput {
   targetResource: string;
   mfaAssurance: string;
   requestId: string;
-  requestContext?: { ip?: string; userAgent?: string; cfAccessEmail?: string };
+  requestContext?: { ip?: string; userAgent?: string };
   beforeState?: unknown;
   afterState?: unknown;
   result: "ok" | "blocked" | "error";

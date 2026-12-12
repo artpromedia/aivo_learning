@@ -8,13 +8,11 @@
 # Usage:
 #   PLATFORM_HOST=admin.aivolearning.com \
 #   DISTRICT_HOST=district.aivolearning.com \
-#   [ORIGIN_IP=1.2.3.4] [CF_ACCESS_TOKEN=...] \
+#   [ORIGIN_IP=1.2.3.4] \
 #   scripts/verify-platform-origin-protection.sh
 #
 # - ORIGIN_IP (optional): the raw origin/ingress IP. When set, the script proves
 #   a direct-to-origin request bypassing Cloudflare is refused.
-# - CF_ACCESS_TOKEN (optional): a valid Cf-Access service token JWT; when set the
-#   authenticated edge path is exercised too.
 # =============================================================================
 set -uo pipefail
 
@@ -42,11 +40,11 @@ check "/platform on district host → 404" "$("${CURL[@]}" "https://${DISTRICT_H
 check "/district on platform host → 404" "$("${CURL[@]}" "https://${PLATFORM_HOST}/district")" '^(404|302)$'
 check "legacy /admin/platform on district → 404" "$("${CURL[@]}" "https://${DISTRICT_HOST}/admin/platform")" '^404$'
 
-echo "== Cloudflare Access at the edge (§5) =="
-# Without an Access token, the platform app must NOT serve /platform (Access blocks
-# at the edge, or the app's CF assertion check 404s a direct hit).
+echo "== Unauthenticated access (platform session gate) =="
+# Without a platform session (Okta workforce SSO), /platform must not be served.
+# 307 is the Next.js server redirect to /login.
 code=$("${CURL[@]}" "https://${PLATFORM_HOST}/platform")
-check "/platform without Access is not 200" "$code" '^(403|404|302)$'
+check "/platform without a platform session is not 200" "$code" '^(302|303|307|401|403|404)$'
 
 echo "== Forged Host header =="
 if [[ -n "$ORIGIN_IP" ]]; then

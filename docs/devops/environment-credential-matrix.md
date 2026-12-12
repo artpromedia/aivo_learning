@@ -58,7 +58,7 @@
 | **AI providers** | Anthropic, OpenAI, Azure speech, LoRA | Vault `ai-common-secrets` | `OPENAI_API_BASE_URL` injection, transcript master key |
 | **Billing** | Stripe (test/live), prices, alt providers | Vault `secret/billing/*` | test/live key vs env mismatch |
 | **Comms** | Postmark/Mailgun email, Twilio SMS, APNs/FCM push | Vault `secret/comms/*` | live delivery from staging |
-| **Cloudflare** | API token, account/zone, Access AUD, origin TLS | GitHub secret/var + Terraform + K8s | `CF_ACCESS_AUD` (missing) |
+| **Cloudflare** | API token, account/zone, origin TLS | GitHub secret/var + Terraform + K8s | `cloudflare-origin-tls`, Authenticated Origin Pulls |
 | **Kubernetes** | kubeconfigs, GHCR pull secret | GitHub Environment secrets; K8s Secret | prod kubeconfig isolation |
 | **Observability** | Sentry, PagerDuty/Opsgenie, Slack | K8s Secrets + GitHub secrets | out-of-band paging keys |
 | **Security/compliance** | audit signing, backup/KMS, transcript & MFA encryption | Vault | audit log integrity, backup encryption |
@@ -130,7 +130,7 @@ Use distinct buckets/prefixes — `aivo-dev-*`, `aivo-staging-*`, `aivo-prod-*`:
 > Different environments must have **different callback URLs, cookie audiences,
 > WebAuthn RP IDs, and secrets**. The platform-admin control plane
 > (`admin.aivolearning.com`) is deliberately isolated (distinct session audience
-> `aivo:platform-admin`, host allowlist, Cloudflare Access) — keep it that way.
+> `aivo:platform-admin`, host allowlist, Okta workforce SSO). Keep it that way.
 
 ## 6. AI & model providers
 
@@ -190,9 +190,11 @@ secrets), set on the per-env build:**
 
 **Runtime (server-side) for web / platform-admin / help-center:** `DATABASE_URL`,
 `SUPPORT_SVC_URL`/`COMMS_SVC_URL`/`AUDIT_SVC_URL` (help-center), and the
-platform-admin isolation set: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`,
-`CF_ACCESS_ENFORCE`, `PLATFORM_SESSION_KEY`, `PLATFORM_ADMIN_ALLOWED_HOSTS`,
-`PLATFORM_SESSION_AUDIENCE`/`ISSUER`, `SENTRY_DSN`/`SENTRY_ENVIRONMENT`.
+platform-admin isolation set: `PLATFORM_SESSION_KEY`, `PLATFORM_ADMIN_ALLOWED_HOSTS`,
+`PLATFORM_SESSION_AUDIENCE`/`ISSUER`, `SENTRY_DSN`/`SENTRY_ENVIRONMENT`, and the
+Okta workforce SSO settings `PLATFORM_SSO_AUTHORIZE_URL`, `PLATFORM_SSO_TOKEN_URL`,
+`PLATFORM_SSO_CLIENT_ID`, `PLATFORM_SSO_JWKS_URL`, `PLATFORM_SSO_ISSUER`,
+`WORKFORCE_PHISHING_RESISTANT_ACR` (sign-in is the only gate in front of the app).
 
 **Runtime, public, server-read (NOT baked, NOT secret) — ConfigMap
 `aivo-app-links-env`, materialized by `reusable-deploy.yml` from GitHub
@@ -225,17 +227,15 @@ environment must travel this runtime path. Unset store URLs render nothing
 
 | Variable | Where | Notes |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | GitHub repo secret (plan) + production Environment secret (apply) | Access+Zone scope |
+| `CLOUDFLARE_API_TOKEN` | GitHub repo secret (plan) + production Environment secret (apply) | Zone edit scope (plus Access edit scope until the one apply that destroys the retired Access resources) |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Variable | same across envs |
 | `cloudflare_zone_id` | Terraform var | existing zone — never recreate |
-| `idp_id`, `platform_admin_idp_group_id` | Terraform var | Access policy for admins |
-| `CF_ACCESS_AUD` | K8s `web-platform-admin-secrets` | from `terraform output platform_admin_access_aud` — **MISSING, P0/P1** |
 | `cloudflare-origin-tls` (cert+key) | K8s Secret per ns | enable Authenticated Origin Pulls |
 
 Required hosts and their routing are in
 [`cloudflare-provisioning.md`](./cloudflare-provisioning.md) and
 [`server-inventory.md`](./server-inventory.md) §4. Confirmed split:
-`admin.aivolearning.com → web-platform-admin` (Access-gated) vs
+`admin.aivolearning.com → web-platform-admin` (Okta sign-in in the app) vs
 `district.aivolearning.com → district/school-admin app` (**not yet built**).
 
 ## 12. Kubernetes & deployment
@@ -284,6 +284,6 @@ deployment markers; extend to all deploys — see production-readiness report).
    boot). → Adopt `docs/devops/examples/settings.py`.
 4. **Stripe test/live not asserted against env.** → Add prefix assertion (done in CI
    preflight; add at service boot too).
-5. **`EVIDENCE_S3_BUCKET` and `CF_ACCESS_AUD` are required-but-unprovisioned.** → P0/P1.
+5. **`EVIDENCE_S3_BUCKET` is required-but-unprovisioned.** → P0/P1.
 6. **Staging isolation:** no evidence of separate staging DB/Redis/NATS/buckets; CI
    may share infra. → See staging recommendation (provision the 5th server).

@@ -12,24 +12,22 @@
  *      OPTIONS) must come from the console's own origin; a sibling subdomain
  *      is the same SITE and would otherwise carry the session cookie. Callers
  *      that send neither Origin nor Sec-Fetch-Site are not browsers and pass.
- *   4. Cloudflare Access enforcement (§5/§6). When enabled, the signed
- *      Cf-Access-Jwt-Assertion is cryptographically verified at the edge; a
- *      direct-to-origin request (no/invalid assertion) is refused. Health
- *      probes are exempt (they originate inside the cluster).
- *   5. Security headers + a strict CSP + noindex on every response.
+ *   4. Security headers + a strict CSP + noindex on every response.
  *
- * Before any of that, every client-sent `x-aivo-cf-*` header is dropped: the
- * edge identity a route reads is only ever the one step 4 verified.
+ * Before any of that, every client-sent `x-aivo-cf-*` header is dropped. No
+ * code sets or reads these headers; stripping them keeps a spoofed value from
+ * ever reaching a route or a backend.
+ *
+ * Sign-in is Okta workforce SSO (api/auth/sso), the only sign-in gate.
  *
  * This is defense-in-depth. It does NOT replace app authentication, app RBAC,
  * resource-level policy, or backend authorization — see requirePlatform().
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { ALLOWED_HOSTS, CF_ACCESS } from "@/lib/env";
+import { ALLOWED_HOSTS } from "@/lib/env";
 import { isHostAllowed } from "@/lib/host";
 import { isAllowedPath, isHealthPath } from "@/lib/routes";
-import { verifyCfAccess, CF_ACCESS_HEADER } from "@/lib/cf-access";
-import { CF_ACCESS_EMAIL_HEADER, sameOriginVerdict, stripEdgeIdentityHeaders } from "@/lib/security/request-gate";
+import { sameOriginVerdict, stripEdgeIdentityHeaders } from "@/lib/security/request-gate";
 
 // Strict CSP for an internal app: no third-party script/connect origins, no
 // framing, no object embedding. 'unsafe-inline' for script/style is the
@@ -73,19 +71,18 @@ function notFound(): NextResponse {
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
-  // Edge identity headers are set ONLY in step 4, from a verified Access
-  // assertion (red team 4 Nov 2026, S5). Drop any the client sent, on every
-  // path, before a route can read them: with enforcement off, or a verified
-  // identity that carries no email, a spoofed `x-aivo-cf-access-email` used
-  // to reach the handlers and their audit records unchanged.
+  // No producer of `x-aivo-cf-*` headers exists, so any such header came from
+  // the client. Drop them on every path before a route can read them (red
+  // team 4 Nov 2026, S5: a spoofed `x-aivo-cf-access-email` once reached the
+  // handlers and their audit records unchanged).
   const requestHeaders = stripEdgeIdentityHeaders(req.headers);
   const forward = () => withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
 
   // 0. Health probes originate INSIDE the cluster (kubelet readiness/liveness,
   // in-cluster smoke) with a pod-IP / cluster-DNS Host that is deliberately NOT
-  // on the public host allowlist, and carry no Cf-Access assertion. Exempt them
-  // from host + route + CF-Access enforcement so the probe reaches the health
-  // route (which returns only a non-sensitive status marker). Without this the
+  // on the public host allowlist. Exempt them from host + route checks so the
+  // probe reaches the health route (which returns only a non-sensitive status
+  // marker). Without this the
   // readiness probe 404s at host validation and the pod never becomes Ready.
   if (isHealthPath(pathname)) return forward();
 
@@ -109,18 +106,6 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     return withSecurityHeaders(
       NextResponse.json({ error: "CROSS_ORIGIN_REFUSED" }, { status: 403, headers: { "cache-control": "no-store" } }),
     );
-  }
-
-  // 4. Cloudflare Access enforcement (edge identity) — exempt health probes.
-  if (CF_ACCESS.enforce && !isHealthPath(pathname)) {
-    const assertion = req.headers.get(CF_ACCESS_HEADER);
-    const result = await verifyCfAccess(assertion);
-    if (!result.ok) {
-      // Non-disclosing: a direct-origin bypass attempt sees only a 404.
-      return notFound();
-    }
-    // Forward the verified edge identity to downstream handlers (read-only hint).
-    if (result.identity.email) requestHeaders.set(CF_ACCESS_EMAIL_HEADER, result.identity.email);
   }
 
   return forward();

@@ -352,7 +352,7 @@ env:
 # Deliberately NOT here (scoped to their own ExternalSecrets instead):
 #   PAGERDUTY_DIRECT_ROUTING_KEY / OPSGENIE_DIRECT_API_KEY -> platform-ops
 #     namespace only (infra/k8s/ops-alerts-external-monitor.yaml)
-#   CF_ACCESS_AUD / PLATFORM_SESSION_KEY -> web-platform-admin-secrets
+#   PLATFORM_SESSION_KEY -> web-platform-admin-secrets
 #     (infra/k8s/external-secrets/production/)
 externalSecrets:
   enabled: true

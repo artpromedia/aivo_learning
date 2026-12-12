@@ -4,12 +4,13 @@
 # DEDICATED ingress for the internal control plane, deliberately separate from
 # the shared public web-ingress. Origin-bypass protection (§6):
 #   - whitelist-source-range pins ingress to Cloudflare edge IP ranges, so the
-#     origin only accepts traffic that transited Cloudflare (and thus Access).
+#     origin only accepts traffic that transited the Cloudflare proxy.
 #   - WAF (ModSecurity/OWASP CRS) enabled.
 #   - Authenticated control-plane HTML/API is never cached at the edge (§15);
 #     Cloudflare cache rules must also bypass this host (see access-policy doc).
-# Cloudflare Access (edge identity) is configured at the Cloudflare layer
-# (infra/cloudflare/) — this ingress is the origin it routes to.
+# Cloudflare is the DNS/CDN proxy only; it does not gate sign-in. Okta
+# workforce SSO in the app is the only sign-in gate. Zone settings for this
+# host (cache bypass) live in infra/cloudflare/.
 #
 # Keep the Cloudflare IP ranges in sync with https://www.cloudflare.com/ips/
 # (also enforce Authenticated Origin Pulls for cryptographic origin verification;

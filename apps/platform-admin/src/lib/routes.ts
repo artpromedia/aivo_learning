@@ -17,11 +17,11 @@ const ALLOWED_EXACT = new Set(["/", "/login", "/login/mfa", "/health"]);
 const ALLOWED_PREFIXES = ["/platform", "/api"];
 
 /**
- * Probe endpoints are exempt from CF-Access enforcement AND the host allowlist:
- * kubelet probes originate inside the cluster with the pod IP as Host and no
- * Cf-Access-Jwt-Assertion. /api/ready is the readinessProbe target (F-27
- * secret gate) — without this exemption the middleware's non-disclosing 404
- * kept every pod permanently unready (staging deploy 29696111863).
+ * Probe endpoints are exempt from the host allowlist and route isolation:
+ * kubelet probes originate inside the cluster with the pod IP as Host.
+ * /api/ready is the readinessProbe target (F-27 secret gate). Without this
+ * exemption the middleware's non-disclosing 404 kept every pod permanently
+ * unready (staging deploy 29696111863).
  */
 export function isHealthPath(pathname: string): boolean {
   return pathname === "/health" || pathname === "/api/health" || pathname === "/api/ready";

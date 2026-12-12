@@ -28,7 +28,6 @@
  * Optional:
  *   PLATFORM_LOGIN_GATE_HOST       Host header override (must be allowlisted).
  *   PLATFORM_LOGIN_GATE_LABEL      Environment label for the report (staging|production).
- *   CF_ACCESS_CLIENT_ID/SECRET     Cloudflare Access service token for the public host.
  * Fixtures (dedicated synthetic accounts, TOTP-enrolled; never real people):
  *   PLATFORM_GATE_ADMIN_EMAIL / _PASSWORD / _TOTP_SECRET     role PLATFORM_ADMIN
  *   PLATFORM_GATE_SUPPORT_EMAIL / _PASSWORD / _TOTP_SECRET   role SUPPORT
@@ -286,12 +285,7 @@ async function main() {
       }
     }
   }
-  const extraHeaders = {};
-  if (process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET) {
-    extraHeaders["cf-access-client-id"] = process.env.CF_ACCESS_CLIENT_ID;
-    extraHeaders["cf-access-client-secret"] = process.env.CF_ACCESS_CLIENT_SECRET;
-  }
-  const ctx = { base, hostHeader: process.env.PLATFORM_LOGIN_GATE_HOST || undefined, extraHeaders, now: () => Date.now() };
+  const ctx = { base, hostHeader: process.env.PLATFORM_LOGIN_GATE_HOST || undefined, extraHeaders: {}, now: () => Date.now() };
   try {
     const outcome = await runGate(ctx, process.env);
     report(label, base, outcome);

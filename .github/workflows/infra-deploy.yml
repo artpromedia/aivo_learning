@@ -48,9 +48,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-      TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
-      TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
-      TF_VAR_platform_admin_emails: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_EMAILS || '[]' }}
       TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
       # Cluster-bound roots (infra/terraform/**) — cluster + Vault + MinIO
       # credentials. Empty for the Cloudflare root; the preflight below only
@@ -76,13 +73,6 @@ jobs:
               # Checked via the job-level env mapping (never expanded into the script).
               [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Required to apply."; fail=1; }
               [ -z "${TF_VAR_cloudflare_zone_id}" ] && { echo "::error title=Missing CLOUDFLARE_ZONE_ID::Required to apply."; fail=1; }
-              if ! jq -e 'type == "array" and all(.[]; type == "string" and test("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-                echo "::error title=Invalid CLOUDFLARE_PLATFORM_ADMIN_EMAILS::Must be a JSON array of non-empty email addresses."
-                fail=1
-              elif [[ -z "${TF_VAR_idp_id//[[:space:]]/}" || -z "${TF_VAR_platform_admin_idp_group_id//[[:space:]]/}" ]] && ! jq -e 'length > 0' <<< "${TF_VAR_platform_admin_emails}" >/dev/null; then
-                echo "::error title=Missing admin authentication::Set CLOUDFLARE_ACCESS_IDP_ID + CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID or CLOUDFLARE_PLATFORM_ADMIN_EMAILS."
-                fail=1
-              fi
               ;;
             infra/terraform/envs/*)
               # Hard env<->root separation: the staging root can only bind the
@@ -147,23 +137,14 @@ jobs:
           echo "::group::terraform outputs"
           terraform output || true
           echo "::endgroup::"
-          # If the module exposes the Platform Admin Access AUD, surface it. Absence
-          # is not fatal (module may not define it), but a present-but-empty value is.
-          if terraform output -raw platform_admin_access_aud >/dev/null 2>&1; then
-            aud="$(terraform output -raw platform_admin_access_aud)"
-            if [ -z "${aud}" ]; then
-              echo "::error title=Empty AUD::platform_admin_access_aud resolved empty after apply."
-              exit 1
-            fi
-            echo "platform_admin_access_aud present (set CF_ACCESS_AUD from this)."
-          fi
 
       - name: Verify configured hosts respond (best-effort, env-separated)
         env:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
-          # Production-only public host check. Cloudflare Access protects admin, so a
+          # Production-only public host check. Admin is protected by Okta sign-in in
+          # the app (unauthenticated requests redirect to sign-in), so a
           # 200/302/403/401 all prove the edge is routing; only a connection failure
           # or 5xx is a hard fail.
           if [ "${ENVIRONMENT}" != "production" ]; then

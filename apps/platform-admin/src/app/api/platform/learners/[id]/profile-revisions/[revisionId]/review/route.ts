@@ -65,7 +65,6 @@ export async function POST(
     requestContext: {
       ip: req.headers.get("x-forwarded-for") ?? undefined,
       userAgent: req.headers.get("user-agent") ?? undefined,
-      cfAccessEmail: req.headers.get("x-aivo-cf-access-email") ?? undefined,
     },
     timestamp: new Date().toISOString(),
   };

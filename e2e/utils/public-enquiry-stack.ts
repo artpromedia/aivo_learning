@@ -295,7 +295,6 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
       NEXT_DIST_DIR: distDir,
       NEXT_TSCONFIG_PATH: tsconfigName,
       NEXT_PUBLIC_PLATFORM_FIXTURES: "false",
-      CF_ACCESS_ENFORCE: "false",
       PLATFORM_ADMIN_ALLOWED_HOSTS: `127.0.0.1:${ports.platform}`,
       ADMIN_SVC_URL: adminUrl,
       PGLITE_DATA_DIR: path.join(temp, "web-db"),

@@ -3,8 +3,9 @@
 # apps/platform-admin — production image → ghcr.io/artpromedia/aivo-web-platform-admin
 # -----------------------------------------------------------------------------
 # The INTERNAL Platform Admin control plane. Deployed ONLY to
-# admin.aivolearning.com behind Cloudflare Access. This is a separate build
-# output, image, and deployment from the customer-facing apps/web (§14).
+# admin.aivolearning.com, with Okta workforce SSO as the only sign-in gate.
+# This is a separate build output, image, and deployment from the
+# customer-facing apps/web (§14).
 #
 # Build context MUST be the repo root (monorepo lockfile + workspace manifests):
 #   docker build -f apps/platform-admin/Dockerfile -t aivo-web-platform-admin .

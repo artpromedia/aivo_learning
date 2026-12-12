@@ -571,11 +571,9 @@ seed_field observability SENTRY_DSN operator required
 seed_field observability PAGERDUTY_DIRECT_ROUTING_KEY operator prod-only
 seed_field observability OPSGENIE_DIRECT_API_KEY operator prod-only
 
-# --- platform-admin (CF-004) ------------------------------------------------------------
+# --- platform-admin (ID-027) ------------------------------------------------------------
 ensure_doc platform-admin
-put_doc_metadata platform-admin "Platform/DevOps" "CF-004"
-# CF_ACCESS_AUD: terraform -chdir=infra/cloudflare output platform_admin_access_aud
-seed_field platform-admin CF_ACCESS_AUD operator prod-only
+put_doc_metadata platform-admin "Platform/DevOps" "ID-027"
 seed_field platform-admin PLATFORM_SESSION_KEY hex32 required
 
 echo

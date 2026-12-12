@@ -2,13 +2,14 @@
  * Edge request gate for the platform admin console (red team 4 Nov 2026,
  * S5 and the SEC-1 same-origin item). Edge-safe, pure, no I/O.
  *
- * 1. Edge identity headers. `x-aivo-cf-access-email` (and anything else under
- *    `x-aivo-cf-`) is ONLY ever set by the middleware, from a verified
- *    Cloudflare Access assertion. Before this, a client could send the header
- *    while enforcement was off (or when the verified identity carried no
- *    email) and the learner-profile routes stored it in audit records as if
- *    Cloudflare had vouched for it. `stripEdgeIdentityHeaders` runs on every
- *    request, before any route can read them.
+ * 1. Edge identity headers. Nothing sets or reads any `x-aivo-cf-` header any
+ *    more: the console no longer sits behind Cloudflare Access, and the actor
+ *    in every audit record comes from the verified platform session. Before
+ *    the S5 fix a client could send `x-aivo-cf-access-email` and the
+ *    learner-profile routes stored it in audit records as if Cloudflare had
+ *    vouched for it. `stripEdgeIdentityHeaders` still drops every client-sent
+ *    header under that prefix on every request, so a spoofed value can never
+ *    reach a route or a backend.
  *
  * 2. Same-origin gate for unsafe methods. The session cookie is
  *    SameSite=Strict, which keeps it off cross-SITE requests, but every host
@@ -29,7 +30,6 @@
 import { isHostAllowed } from "@/lib/host";
 
 export const EDGE_IDENTITY_HEADER_PREFIX = "x-aivo-cf-";
-export const CF_ACCESS_EMAIL_HEADER = "x-aivo-cf-access-email";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const LOCAL_DEV_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

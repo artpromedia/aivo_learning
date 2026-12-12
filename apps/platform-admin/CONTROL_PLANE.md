@@ -11,7 +11,7 @@ AIVO_PLATFORM_CONTROL_PLANE_V2=false pnpm --filter @aivo/platform-admin dev
 AIVO_PLATFORM_CONTROL_PLANE_V2=true pnpm --filter @aivo/platform-admin dev
 ```
 
-Use the local origin on port 3200. Only the exact server value `true` enables the new design. A query string or a public environment variable cannot opt in. To roll back, unset it or set it to `false` and restart. Leave Cloudflare Access, session, cookie and identity settings intact.
+Use the local origin on port 3200. Only the exact server value `true` enables the new design. A query string or a public environment variable cannot opt in. To roll back, unset it or set it to `false` and restart. Leave the Okta SSO, session, cookie and identity settings intact.
 
 ## Sign-in review
 

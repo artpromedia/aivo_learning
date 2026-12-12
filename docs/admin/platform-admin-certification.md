@@ -16,11 +16,13 @@ Legend: **AUTO** = automated test in this repo · **GATE** = CI/boundary gate ·
 ## Platform Admin access
 | Check | Status | Evidence |
 |---|---|---|
-| No Cloudflare Access → blocked at edge | CODE/MANUAL | CF Access default-deny; `cf-access.ts` app backstop |
-| User outside group denied | CODE/MANUAL | Access allow policy = group membership |
-| Approved admin passes edge | MANUAL | runbook |
+| Sign-in only through Okta workforce SSO | CODE/AUTO | `api/auth/sso/{start,callback}` (OIDC + PKCE); `staffSsoRequired` when `AIVO_AUTH_ENTRY_V2=true`; `sso.test.ts` |
+| Non-phishing-resistant sign-in refused | CODE/AUTO | `WORKFORCE_PHISHING_RESISTANT_ACR`; identity-svc `workforce-sso.ts`; `workforce-session.ts` requires `phishingResistant`; identity-svc `workforce-authority.integration.test.ts` |
+| User not assigned in Okta denied | MANUAL | Okta app assignment; runbook |
+| Pod without SSO settings not served | AUTO | `/api/ready` not-ready; `readiness.test.ts` |
 | App still requires app auth | AUTO | `requirePlatform` + `claims.test.ts` |
-| MFA required | AUTO/CODE | `validatePlatformClaims` (`mfa-required`); Access `auth_method=mfa` |
+| MFA required | AUTO/CODE | `validatePlatformClaims` (`mfa-required`) |
+| Spoofed `x-aivo-cf-*` header dropped | AUTO | middleware `stripEdgeIdentityHeaders`; `redteam-2026-11-04.test.ts` |
 | Platform admin reaches `/platform` | CODE | `platform/layout.tsx` guard |
 | District/School/SPED cannot reach `/platform` | AUTO | `claims.test.ts` (role gate) |
 | Parent/learner/teacher/caregiver/therapist cannot reach `/platform` | AUTO | `claims.test.ts` |
@@ -95,13 +97,20 @@ Legend: **AUTO** = automated test in this repo · **GATE** = CI/boundary gate ·
 - ✅ Origin-bypass + host-routing checks are now an executable script:
   `scripts/verify-platform-origin-protection.sh`.
 - ✅ Cloudflare apply is wrapped + validated: `infra/cloudflare/apply.sh`
-  (`init` → `fmt -check` → `validate` → `plan`/`apply`).
+  (`init` → `fmt -check` → `validate` → `plan`/`apply`). It now manages only
+  the cache-bypass ruleset; Cloudflare Access was removed on 2026-12-12 by
+  owner decision to use Okta only.
 
 ## Outstanding — operator-gated (require live Cloudflare credentials / cluster)
 These mutate external systems and must be run by an operator with credentials:
-1. `infra/cloudflare/apply.sh apply` against the live zone, then enable
-   Authenticated Origin Pulls for `admin.aivolearning.com`; copy the printed AUD
-   into `web-platform-admin-secrets`.
-2. Run `scripts/verify-platform-origin-protection.sh` (with `ORIGIN_IP`) from a
-   non-Cloudflare host post-deploy — the scripted form of the §6 checks.
-3. Confirm Cloudflare Access logs + application audit logs flowing in staging.
+1. `infra/cloudflare/apply.sh apply` against the live zone (this also destroys
+   any retired Access resources still in state), then enable Authenticated
+   Origin Pulls for `admin.aivolearning.com`.
+2. Add the production Okta settings (`PLATFORM_SSO_ISSUER`,
+   `PLATFORM_SSO_CLIENT_ID`, `PLATFORM_SSO_AUTHORIZE_URL`,
+   `PLATFORM_SSO_TOKEN_URL`, `PLATFORM_SSO_JWKS_URL`,
+   `WORKFORCE_PHISHING_RESISTANT_ACR`) to the production overlay ConfigMap. Until then
+   production `/api/ready` stays not-ready.
+3. Run `scripts/verify-platform-origin-protection.sh` (with `ORIGIN_IP`) from a
+   non-Cloudflare host post-deploy, the scripted form of the §6 checks.
+4. Confirm Okta sign-in events and application audit logs flowing in staging.
