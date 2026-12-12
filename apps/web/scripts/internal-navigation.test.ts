@@ -186,8 +186,9 @@ test("static internal navigation targets resolve to web routes", async () => {
     seen.add(target);
     for (const rule of aliases) {
       // A rule requiring particular headers, cookies, hosts or query values does not cover
-      // a general navigation link by itself.
-      if (rule.has?.length || rule.missing?.length) continue;
+      // a general navigation link by itself. A rule that only excludes hosts (the www
+      // canonical hosts, which links never target) still does.
+      if (rule.has?.length || rule.missing?.some((item) => item.type !== "host")) continue;
       const params = rule.match(target);
       if (!params) continue;
       const { newUrl, parsedDestination } = prepareDestination({
