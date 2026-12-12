@@ -55,4 +55,23 @@ describe("evaluateProfileAdherence", () => {
     });
     expect(violations.map((v) => v.code)).not.toContain("hallucinated_profile_fact");
   });
+
+  it("does not treat a worked example's \"we know\" math fact as a profile claim", () => {
+    for (const output of [
+      "We know 1 kg = 1,000 g. So 3 kg = 3,000 g.",
+      "Since we know there are 60 minutes in an hour, 2 hr = 120 min.",
+      JSON.stringify({ content: '{"steps":[{"prompt":"We know 1 m = 100 cm."}]}' }),
+    ]) {
+      const violations = evaluateProfileAdherence({ ...BASE, output });
+      expect(violations.map((v) => v.code), output).not.toContain("hallucinated_profile_fact");
+    }
+  });
+
+  it("still flags an undeclared \"we know\" claim about the learner", () => {
+    for (const output of ["We know you love roller coasters.", "we know that your favorite color is red.", "Brain shows you are behind in reading."]) {
+      const violations = evaluateProfileAdherence({ ...BASE, output, learnerProfileSummary: { declaredFactsInBrain: [] } });
+      expect(violations.map((v) => v.code), output).toContain("hallucinated_profile_fact");
+    }
+  });
 });
+
