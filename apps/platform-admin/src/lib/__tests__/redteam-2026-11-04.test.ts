@@ -5,9 +5,8 @@
  *          routes' `startsWith("/") && !startsWith("//")` check, and
  *          `new URL("/\\evil.example", origin)` lands on https://evil.example/.
  *   S5     a client-sent `x-aivo-cf-access-email` reached route handlers and
- *          was written into audit records. Cloudflare Access has since been
- *          removed; nothing sets or reads `x-aivo-cf-*` headers, and the
- *          middleware still drops every client-sent one.
+ *          was written into audit records whenever Cloudflare Access
+ *          enforcement was off, or on when the verified identity had no email.
  *   SEC-1  state-changing requests from another origin reached the routes; a
  *          sibling subdomain is the same SITE, so SameSite alone lets its
  *          requests carry the session cookie.
@@ -32,6 +31,7 @@ function forwarded(res: Response): { names: string[]; get: (name: string) => str
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.doUnmock("@/lib/cf-access");
   vi.doUnmock("@/lib/auth/sso");
   vi.doUnmock("@/lib/auth/session");
   vi.doUnmock("next/headers");
@@ -170,11 +170,19 @@ describe("P1 #2: the post-sign-in target stays on the console's origin", () => {
   });
 });
 
-describe("S5: a client-sent x-aivo-cf-* header never reaches a route", () => {
+describe("S5: edge identity headers come only from a verified Access assertion", () => {
   const spoofed = { host: CONSOLE, "x-aivo-cf-access-email": "ceo@aivolearning.com", "X-AIVO-CF-Anything": "x" };
 
-  async function loadMiddleware() {
+  async function loadMiddleware(opts: { enforce: boolean; verify?: () => Promise<unknown> }) {
     vi.resetModules();
+    vi.stubEnv("CF_ACCESS_ENFORCE", opts.enforce ? "true" : "false");
+    if (opts.verify) {
+      const verify = opts.verify;
+      vi.doMock("@/lib/cf-access", async (orig) => ({
+        ...((await orig()) as Record<string, unknown>),
+        verifyCfAccess: verify,
+      }));
+    }
     return (await import("@/middleware")).middleware;
   }
 
@@ -187,8 +195,8 @@ describe("S5: a client-sent x-aivo-cf-* header never reaches a route", () => {
     expect(out.get("host")).toBe(CONSOLE);
   });
 
-  it("is stripped before an API route", async () => {
-    const middleware = await loadMiddleware();
+  it("a client-sent identity header never reaches a route while enforcement is off", async () => {
+    const middleware = await loadMiddleware({ enforce: false });
     const res = await middleware(new NextRequest(`${CONSOLE_ORIGIN}/api/platform/learners/l-1/profile`, { headers: spoofed }));
     const seen = forwarded(res);
     // Without an override list the route would see the raw client headers,
@@ -199,19 +207,8 @@ describe("S5: a client-sent x-aivo-cf-* header never reaches a route", () => {
     expect(seen.get("x-aivo-cf-access-email")).toBeNull();
   });
 
-  it("is stripped before a page route", async () => {
-    const middleware = await loadMiddleware();
-    const res = await middleware(new NextRequest(`${CONSOLE_ORIGIN}/platform`, { headers: spoofed }));
-    expect(res.status).toBe(200);
-    const seen = forwarded(res);
-    expect(seen.names).toContain("host");
-    expect(seen.names).not.toContain("x-aivo-cf-access-email");
-    expect(seen.names).not.toContain("x-aivo-cf-anything");
-    expect(seen.get("x-aivo-cf-access-email")).toBeNull();
-  });
-
-  it("is stripped on health paths too", async () => {
-    const middleware = await loadMiddleware();
+  it("it is stripped on health paths too", async () => {
+    const middleware = await loadMiddleware({ enforce: false });
     const res = await middleware(
       new NextRequest("http://10.0.0.5:3000/api/health", { headers: { host: "10.0.0.5:3000", "x-aivo-cf-access-email": "x@y.z" } }),
     );
@@ -221,12 +218,30 @@ describe("S5: a client-sent x-aivo-cf-* header never reaches a route", () => {
     expect(seen.get("x-aivo-cf-access-email")).toBeNull();
   });
 
-  it("a leftover CF_ACCESS_ENFORCE=true neither gates the request nor lets the header through", async () => {
-    vi.stubEnv("CF_ACCESS_ENFORCE", "true");
-    const middleware = await loadMiddleware();
+  it("with enforcement on, the header carries the VERIFIED email, not the client's", async () => {
+    const middleware = await loadMiddleware({
+      enforce: true,
+      verify: async () => ({ ok: true, identity: { email: "operator@aivo.internal", sub: "cf-1" } }),
+    });
     const res = await middleware(new NextRequest(`${CONSOLE_ORIGIN}/platform`, { headers: spoofed }));
-    expect(res.status).toBe(200);
-    expect(forwarded(res).get("x-aivo-cf-access-email")).toBeNull();
+    const seen = forwarded(res);
+    expect(seen.get("x-aivo-cf-access-email")).toBe("operator@aivo.internal");
+    expect(seen.names).not.toContain("x-aivo-cf-anything");
+  });
+
+  it("with enforcement on and a verified identity that has no email, the client's value is still dropped", async () => {
+    const middleware = await loadMiddleware({ enforce: true, verify: async () => ({ ok: true, identity: { sub: "service-token" } }) });
+    const res = await middleware(new NextRequest(`${CONSOLE_ORIGIN}/platform`, { headers: spoofed }));
+    const seen = forwarded(res);
+    expect(seen.names).toContain("host");
+    expect(seen.names).not.toContain("x-aivo-cf-access-email");
+    expect(seen.get("x-aivo-cf-access-email")).toBeNull();
+  });
+
+  it("with enforcement on, a request without a valid assertion is still refused", async () => {
+    const middleware = await loadMiddleware({ enforce: true, verify: async () => ({ ok: false, reason: "missing" }) });
+    const res = await middleware(new NextRequest(`${CONSOLE_ORIGIN}/platform`, { headers: spoofed }));
+    expect(res.status).toBe(404);
   });
 });
 
@@ -276,6 +291,7 @@ describe("SEC-1: state-changing requests must come from the console's own origin
       init: { method?: string; headers?: Record<string, string> } = {},
     ): Promise<Response> => {
       vi.resetModules();
+      vi.stubEnv("CF_ACCESS_ENFORCE", "false");
       const { middleware } = await import("@/middleware");
       return middleware(
         new NextRequest(`${CONSOLE_ORIGIN}${path}`, {

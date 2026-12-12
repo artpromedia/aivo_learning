@@ -15,6 +15,14 @@ export const ALLOWED_HOSTS = parseAllowedHosts(
     "admin.aivolearning.com,localhost:3200,127.0.0.1:3200",
 );
 
+/** Cloudflare Access application config (edge identity layer). */
+export const CF_ACCESS = {
+  teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN || "",
+  aud: process.env.CF_ACCESS_AUD || "",
+  /** Hard-require a valid Cf-Access-Jwt-Assertion when true (production). */
+  enforce: process.env.CF_ACCESS_ENFORCE === "true",
+};
+
 /** Session / token audience isolation (§10). */
 export const SESSION = {
   cookieName: "aivo_platform_session",
@@ -50,12 +58,8 @@ export const IS_PROD = process.env.NODE_ENV === "production";
  *     password login dead-ends at the MFA step, so a key-less pod must never
  *     become Ready. Delivered declaratively by the web-platform-admin-secrets
  *     ExternalSecret (infra/k8s/external-secrets/{staging,production}).
- *   - AIVO_AUTH_ENTRY_V2="true": Okta workforce SSO is the only sign-in gate,
- *     and this flag is what turns it on (staffSsoRequired). With it off,
- *     password + TOTP login would be accepted again, so a production pod
- *     without it must not become Ready. The base ConfigMap sets "true".
- *   - PLATFORM_SSO_*: the Okta workforce SSO settings, whenever staff SSO is
- *     required (staffSsoRequired). A pod without them must not become Ready.
+ *   - CF_ACCESS_AUD — only when edge enforcement is on (CF_ACCESS_ENFORCE=true);
+ *     enforcing Access without an audience would 404 every request.
  */
 export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): string[] {
   if (env.NODE_ENV !== "production") return [];
@@ -64,7 +68,7 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
   if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
   if (!env.INTERNAL_SERVICE_KEY) missing.push("INTERNAL_SERVICE_KEY");
-  if (!staffSsoRequired(env)) missing.push("AIVO_AUTH_ENTRY_V2");
+  if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
   if (staffSsoRequired(env)) missing.push(...missingSsoSettings(env));
   return [...new Set(missing)];
 }

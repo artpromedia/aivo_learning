@@ -172,8 +172,8 @@
    - `GET /health` 200 on every service Deployment (read-only probe).
    - Host-routing gate: each `hostRouting` host (`app`/`help`/`admin`.aivolearning.com)
      resolves to a ready backend; **no `hostRoutingGaps` host is live** (architecture §6).
-   - `admin.aivolearning.com/platform` without a platform session redirects to
-     `/login` (Okta workforce SSO is the only sign-in gate) and is not cached.
+   - `admin.aivolearning.com` enforces Cloudflare Access (expect 403 without an
+     authorized session) and is not cached.
    - Identity read path (e.g. token introspection / public JWKS) returns 200.
    - No POST/PUT/DELETE against real data in smoke.
 

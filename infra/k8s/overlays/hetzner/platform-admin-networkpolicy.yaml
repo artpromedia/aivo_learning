@@ -2,7 +2,7 @@
 # Platform Admin NetworkPolicy — origin-bypass protection (§6)
 # -----------------------------------------------------------------------------
 # Default-deny + explicit allow. This is the network half of "an attacker cannot
-# bypass Cloudflare by reaching the origin directly": even with a forged
+# bypass Cloudflare Access by reaching the origin directly": even with a forged
 # Host header, no pod, NodePort, or in-cluster client other than the ingress
 # controller can open a connection to the platform-admin pods. Combined with the
 # app-level host allowlist + Cloudflare Authenticated Origin Pulls, direct-origin
@@ -91,9 +91,7 @@ spec:
       ports:
         - protocol: TCP
           port: 3000
-    # Outbound HTTPS. Required by Okta workforce SSO: the SSO callback calls
-    # PLATFORM_SSO_TOKEN_URL and fetches PLATFORM_SSO_JWKS_URL server-side
-    # (src/app/api/auth/sso/callback/route.ts).
+    # Outbound HTTPS for Cloudflare Access JWKS verification (cdn-cgi/access/certs).
     - to:
         - ipBlock: { cidr: 0.0.0.0/0 }
       ports:

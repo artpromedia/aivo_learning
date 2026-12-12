@@ -114,7 +114,7 @@ queue. Its dedicated config boots both Next servers and the deployable
 Postgres database**. A local CRM receiver records the real handoff; the suite
 verifies its signature. No intake response, lead queue or backend is substituted
 with fixtures. The operator session uses the existing signed platform-session
-harness; Okta SSO login is not claimed as evidence by this lane.
+harness; login and Cloudflare Access are not claimed as evidence by this lane.
 Without `E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR` both apps run as isolated Next dev
 processes with a 4 GB heap (the former 3 GB limit triggered Next's 80% memory
 restart between the discovery and partner forms). The web dev server does not

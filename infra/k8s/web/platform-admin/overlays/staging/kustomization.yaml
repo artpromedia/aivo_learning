@@ -26,6 +26,7 @@ patches:
         name: web-platform-admin-config
       data:
         PLATFORM_ADMIN_ALLOWED_HOSTS: "staging-admin.aivolearning.com,admin-staging.aivolearning.com,web-platform-admin.aivo-staging.svc.cluster.local"
+        CF_ACCESS_TEAM_DOMAIN: "aivo.cloudflareaccess.com"
         ADMIN_SVC_URL: "http://admin-svc.aivo-staging.svc.cluster.local:3000"
         ASSESSMENT_SVC_URL: "http://assessment-svc.aivo-staging.svc.cluster.local:3000"
         AUDIT_SVC_URL: "http://audit-svc.aivo-staging.svc.cluster.local:3000"

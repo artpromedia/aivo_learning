@@ -80,7 +80,7 @@ function marketingMetadata(method:string, segments:string[], v:unknown):boolean 
     (v.state==="ready_for_delivery" || v.state==="claimed_by_destination");
 }
 
-/** The Next middleware checks host and origin and drops client-sent edge identity headers. The protected owner repeats current grant and object authorization. */
+/** The Next middleware checks host, origin and edge identity. The protected owner repeats current grant and object authorization. */
 export async function proxyStaffRequest(req: Request, segments: string[], tools: StaffGatewayTools): Promise<Response> {
   const owner=staffGatewayOwner(req.method,segments,tools.contracts);
   if (!owner) return denied(404,"unknown_staff_operation");

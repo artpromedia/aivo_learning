@@ -193,7 +193,7 @@ echo
 echo "==> NATS_URL is injected by the chart (infra/helm/aivo-service/values-${ENV}.yaml),"
 echo "    not this Secret. The broker must exist:  kubectl -n ${NS} rollout status deploy/nats"
 echo "==> platform-admin reads a SEPARATE secret 'web-platform-admin-secrets'"
-echo "    (PLATFORM_SESSION_KEY, JWT_PUBLIC_KEY). Provision it separately."
+echo "    (CF_ACCESS_AUD, PLATFORM_SESSION_KEY, JWT_PUBLIC_KEY) — provision it separately."
 
 # --- Preflight verdict --------------------------------------------------------
 if [ "${MODE}" = "check" ]; then

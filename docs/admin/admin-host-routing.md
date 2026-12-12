@@ -9,18 +9,16 @@ ingress host routing.
 | Path | Result |
 |---|---|
 | `/` | 200 → redirect to `/platform` |
-| `/login`, `/login/mfa` | 200 (internal login surface; Okta workforce SSO via `/api/auth/sso/start`) |
+| `/login`, `/login/mfa` | 200 (internal login surface) |
 | `/platform/**` | 200 for authorized platform staff; per-route RBAC otherwise → `/platform/denied` |
-| `/health`, `/api/health` | 200 (deployment marker; exempt from host and route checks) |
+| `/health`, `/api/health` | 200 (deployment marker; CF-Access-exempt) |
 | `/api/**` | server routes (BFF/auth), session-guarded |
 | `/district/**`, `/school/**` | **404 (non-disclosing)** |
 | consumer routes, `/signup`, `/checkout`, `/onboarding`, legacy `/admin/**` | **404 (non-disclosing)** |
 | unknown / forged `Host` | **404 (non-disclosing)** before any route runs |
 
-Edge enforcement: `apps/platform-admin/src/middleware.ts` (strip client-sent
-`x-aivo-cf-*` headers → host allowlist → route allowlist → same-origin gate →
-security headers). Sign-in is Okta workforce SSO; there is no Cloudflare Access
-check. Pure logic
+Edge enforcement: `apps/platform-admin/src/middleware.ts` (host allowlist →
+route allowlist → Cloudflare Access verify → security headers). Pure logic
 covered by `host.test.ts` + `routes.test.ts`.
 
 ## `district.aivolearning.com` → `web-admin` (apps/web)

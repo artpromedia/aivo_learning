@@ -184,10 +184,8 @@ provably identical end to end. `mobile` is absent from `images` (no container).
 customer surface two ways: (1) the `ci.yml` **admin:separation** gate fails the
 build if platform-admin routes/components/API imports leak into `web-learner` or
 the two apps import each other; (2) at the edge, `admin.aivolearning.com` is
-proxied by Cloudflare with an origin whitelist restricted to Cloudflare IPs and
-caching disabled (`infra/cloudflare/platform-admin-edge.tf`). Sign-in is Okta
-workforce SSO with a phishing-resistant ACR, the only sign-in gate (Cloudflare
-Access was removed on 2026-12-12 by owner decision). The
+behind Cloudflare Access (MFA) with an origin whitelist restricted to Cloudflare
+IPs and caching disabled (`infra/cloudflare/platform-admin-access.tf`). The
 customer-facing "district" admin surface is a *separate* concern from this
 platform admin — see the host-routing gap below: `district.aivolearning.com`
 (`web-admin`) has **no app in this repo**.

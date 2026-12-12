@@ -43,8 +43,7 @@
   under-isolated in-cluster namespace. Full isolation (DB, Redis, NATS, storage,
   secrets, ingress, network) cannot be guaranteed today.
 - **Top blockers:** a handful of `unsafe_default` secrets that can ship, two
-  required-but-unprovisioned items (`EVIDENCE_S3_BUCKET`, the production
-  platform-admin Okta SSO settings), and
+  required-but-unprovisioned items (`EVIDENCE_S3_BUCKET`, `CF_ACCESS_AUD`), and
   staging isolation. None are architectural — all are provisioning/validation work.
 
 ## Readiness scorecard
@@ -74,7 +73,7 @@
 | `STAGING_/PRODUCTION_KUBE_CONFIG` | GitHub Env secrets | Platform | secret-preflight (base64) | cannot deploy |
 | `ghcr-pull-secret` | each namespace | Platform | pods pull images | ImagePullBackOff |
 | `cloudflare-origin-tls` + DNS + Full-strict TLS | K8s + Cloudflare | Platform | `smoke-host-routing` | TLS/ingress down |
-| Okta workforce SSO settings (`PLATFORM_SSO_*`, `WORKFORCE_PHISHING_RESISTANT_ACR`) (platform-admin) | production overlay ConfigMap | Platform | platform-admin `/api/ready` ready; Okta sign-in | no operator can sign in; pod stays not-ready |
+| `CF_ACCESS_AUD` (platform-admin) | K8s `web-platform-admin-secrets` | Platform | admin login via Access | admin origin unprotected |
 | Required provider keys for enabled features | Vault | feature owners | env:check | degraded/feature-off |
 
 ## P1 — Required before production launch
@@ -89,7 +88,7 @@
 | Backups: `BACKUP_BUCKET`+`AWS_*`+`KMS_KEY_ID` | `backup-dr-secrets` | DBA | restore-verify CronJob green | no DR |
 | Sentry DSNs (per surface+env) | K8s / build | Platform | events arrive | no error tracking |
 | Out-of-band paging (`PAGERDUTY_/OPSGENIE_*`) | `ops-alerts-direct-paging` | Platform | test page | blind when cluster paging down |
-| Cloudflare cache-rule apply + AOP | Terraform + dashboard | Platform | origin refuses non-CF | origin-bypass risk |
+| Cloudflare Access apply + AOP | Terraform + dashboard | Platform | origin refuses non-CF | origin-bypass risk |
 | Production smoke creds / host routing | CI | Platform | `smoke-all`,`smoke-host-routing` | undetected bad deploy |
 | Support/sales email routing | ConfigMap + provider | Comms | inbound test | lost customer mail |
 | **5th staging server provisioned & isolated** | Hetzner + k3s | Platform | `infra:staging-readiness` | no safe pre-prod gate |

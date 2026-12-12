@@ -31,13 +31,6 @@ patches:
   # 404 every page (no host allowlist) and show empty KPIs (no backend URLs).
   # NOTE: the backend Services listen on :3000 in-cluster (helm service.port),
   # NOT the legacy per-service ports the old hetzner ConfigMap used (3005/3069/…).
-  #
-  # Okta workforce SSO is the only sign-in gate (no Cloudflare Access). The
-  # production Okta settings are not set here yet: PLATFORM_SSO_ISSUER,
-  # PLATFORM_SSO_CLIENT_ID, PLATFORM_SSO_AUTHORIZE_URL, PLATFORM_SSO_TOKEN_URL,
-  # PLATFORM_SSO_JWKS_URL and WORKFORCE_PHISHING_RESISTANT_ACR must be added
-  # (see the staging overlay for the shape). Until they are, /api/ready stays
-  # not-ready because the base sets AIVO_AUTH_ENTRY_V2=true.
   - target: { kind: ConfigMap, name: web-platform-admin-config }
     patch: |
       apiVersion: v1
@@ -46,6 +39,7 @@ patches:
         name: web-platform-admin-config
       data:
         PLATFORM_ADMIN_ALLOWED_HOSTS: "admin.aivolearning.com,web-platform-admin.aivo-prod.svc.cluster.local"
+        CF_ACCESS_TEAM_DOMAIN: "aivo.cloudflareaccess.com"
         ADMIN_SVC_URL: "http://admin-svc.aivo-prod.svc.cluster.local:3000"
         ASSESSMENT_SVC_URL: "http://assessment-svc.aivo-prod.svc.cluster.local:3000"
         AUDIT_SVC_URL: "http://audit-svc.aivo-prod.svc.cluster.local:3000"

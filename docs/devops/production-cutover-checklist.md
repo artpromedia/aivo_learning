@@ -95,15 +95,8 @@ It then lists what it **cannot** mint. You must supply these into
 | `TWILIO_*` | only if `SMS_PROVIDER=twilio` |
 
 platform-admin reads a **separate** secret, `web-platform-admin-secrets`
-(`PLATFORM_SESSION_KEY`, `COOKIE_SECRET`, `JWT_PUBLIC_KEY`, `JWT_PRIVATE_KEY`,
-`INTERNAL_SERVICE_KEY`). Its Okta workforce SSO settings
-(`PLATFORM_SSO_ISSUER`, `PLATFORM_SSO_CLIENT_ID`, `PLATFORM_SSO_AUTHORIZE_URL`,
-`PLATFORM_SSO_TOKEN_URL`, `PLATFORM_SSO_JWKS_URL`,
-`WORKFORCE_PHISHING_RESISTANT_ACR`) are non-secret ConfigMap values in the
-production overlay and must be added before cutover; until then platform-admin
-`/api/ready` stays not-ready. `PLATFORM_SSO_CLIENT_SECRET`, if the Okta client
-uses one, is a Secret key in `web-platform-admin-secrets`, never a ConfigMap
-value.
+(`CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY`, `JWT_PUBLIC_KEY`). `CF_ACCESS_AUD` comes
+from `terraform output platform_admin_access_aud`.
 
 ---
 

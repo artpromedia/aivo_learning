@@ -21,21 +21,17 @@ Verify: `GET /api/health` returns `marker: platform-admin`; `/platform` loads
 for an authorized operator. **Confirm `web-admin` is untouched:**
 `kubectl -n aivo-prod rollout history deploy/web-admin` shows no new revision.
 
-## Emergency lockout (suspected compromise / bad sign-in policy)
+## Emergency lockout (suspected compromise / bad edge policy)
 
-Okta workforce SSO is the only sign-in gate; there is no Cloudflare Access
-policy to flip (removed on 2026-12-12 by owner decision). Disable the control
-plane without touching the customer app:
+Disable the control plane at the edge without touching the customer app:
 
-1. Scale the Deployment to zero: `kubectl -n aivo-prod scale deploy/web-platform-admin --replicas=0`.
-   Effective immediately.
-2. In Okta, deactivate the Platform Admin app or remove the affected users from
-   its assignment, so no new sign-in succeeds.
-3. Deactivate the affected staff principal or assignment in identity-svc;
-   each request on an existing session is re-checked there, so access ends on
-   the next request.
-4. Rotate `COOKIE_SECRET` (seals the platform session cookie) and
-   `PLATFORM_SESSION_KEY` if compromise is suspected.
+1. **Cloudflare Access** → set the application policy to **deny everyone** (flip
+   `cloudflare_zero_trust_access_policy.deny_everyone_else` to precedence 1, or
+   disable the allow policy) and `terraform apply`. Effective immediately.
+2. Or scale the Deployment to zero: `kubectl -n aivo-prod scale deploy/web-platform-admin --replicas=0`.
+3. Revoke active Access sessions: Cloudflare Zero Trust → Access → revoke
+   users/sessions; remove members from the `AIVO Platform Admins` group.
+4. Rotate `PLATFORM_SESSION_KEY` and the CF service token if compromise suspected.
 
 ## Routing rollback (revert the host split — last resort)
 
@@ -56,8 +52,8 @@ kubectl -n aivo-prod edit ingress aivo-web-ingress   # add host rule (see git hi
 |---|---|
 | App crash / 5xx after deploy | `rollout undo` (fast) |
 | Bad UI/logic, image-specific | pin known-good tag |
-| Sign-in policy too permissive | scale 0 + fix the Okta app assignment |
-| Suspected credential/session compromise | Okta deactivate + scale 0 + rotate keys |
+| Edge policy too permissive | Cloudflare deny + revoke |
+| Suspected credential/session compromise | deny + scale 0 + rotate keys |
 | Host topology broken | routing rollback (temporary) + fix forward |
 
 ## Guarantees verified by tests/gates

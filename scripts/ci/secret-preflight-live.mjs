@@ -141,6 +141,7 @@ export const PIPELINE_ONLY_ROWS = new Set([
   "CF-001", // CLOUDFLARE_API_TOKEN — infra workflows
   "CF-002", // CLOUDFLARE_ACCOUNT_ID — infra workflows
   "CF-003", // cloudflare_zone_id — TF var
+  "CF-005", // idp ids — TF vars
   "CF-006", // origin TLS — in-cluster secret, checked by check-k8s-secrets.sh
   "CORE-004", // NEXT_PUBLIC_* build vars
   "CORE-005",

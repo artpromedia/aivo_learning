@@ -35,7 +35,7 @@ const nextConfig = {
   // Never leak the framework/version fingerprint from an internal control plane.
   poweredByHeader: false,
   // SEO §16: the Platform Admin app must never be publicly discoverable. This is
-  // defense-in-depth ON TOP OF Okta SSO + app RBAC, never a substitute.
+  // defense-in-depth ON TOP OF Cloudflare Access + app RBAC — never a substitute.
   // Mirrored in middleware.ts (X-Robots-Tag) and app/robots.ts.
   async headers() {
     return [

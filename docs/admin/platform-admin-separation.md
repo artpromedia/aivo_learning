@@ -9,7 +9,7 @@ control plane** at `https://admin.aivolearning.com`.
 Companion docs:
 - Host-to-route matrix → [`admin-host-routing.md`](./admin-host-routing.md)
 - Route + dependency inventory → [`platform-admin-route-inventory.json`](./platform-admin-route-inventory.json)
-- Access policy (Okta SSO) + origin protection → [`../security/platform-admin-access-policy.md`](../security/platform-admin-access-policy.md)
+- Cloudflare Access + origin protection → [`../security/platform-admin-access-policy.md`](../security/platform-admin-access-policy.md)
 - Deployment runbook → [`../runbooks/platform-admin-deployment.md`](../runbooks/platform-admin-deployment.md)
 - Rollback runbook → [`../runbooks/platform-admin-rollback.md`](../runbooks/platform-admin-rollback.md)
 - Production certification → [`platform-admin-certification.md`](./platform-admin-certification.md)
@@ -34,7 +34,7 @@ makes them physically separate.
 ## 2. Target topology
 
 ```
-admin.aivolearning.com      ── Cloudflare proxy ───>  Ingress (CF-IP allowlisted)
+admin.aivolearning.com      ── Cloudflare Access ──>  Ingress (CF-IP allowlisted)
                                                        └─> Service web-platform-admin
                                                             └─> Deployment web-platform-admin
                                                                  (apps/platform-admin, image aivo-web-platform-admin)
@@ -85,8 +85,7 @@ enforced at both the door (claims validation) and per-resource (RBAC).
 ## 5. Security chain (defense-in-depth)
 
 ```
-host allowlist (non-disclosing 404 for unknown hosts)
-  → Okta workforce SSO (OIDC + PKCE, phishing-resistant ACR; the only sign-in gate)
+Cloudflare Access (edge identity, MFA, default-deny, logging, instant revoke)
   → app authentication (isolated platform session, audience-pinned)
     → MFA / step-up (high-risk operations)
       → application RBAC (@aivo/security permissions)
@@ -95,11 +94,9 @@ host allowlist (non-disclosing 404 for unknown hosts)
             → audit event (full §12 schema)
 ```
 
-No single layer is trusted alone. Okta is the only sign-in gate but **not** the
-only authz layer; the app re-verifies identity, role, audience, MFA, and
-permissions, and the backend re-checks permissions on every call. Cloudflare
-Access was removed on 2026-12-12 by owner decision to use Okta only, so the
-login page is reachable from the internet; see the access policy §0.
+No single layer is trusted alone. Cloudflare Access is **not** the only authz
+layer; the app re-verifies identity, role, audience, MFA, and permissions, and
+the backend re-checks permissions on every call.
 
 ## 6. Cookie & session isolation (§10)
 
@@ -209,7 +206,7 @@ real today.
 | Platform nav absent | `nav-config.tsx` (entries removed) |
 | Platform API client not bundled | platform consoles/components removed; 30 dead platform fns pruned from `lib/api`; boundary gate |
 | District/school cannot authenticate into platform | `validatePlatformClaims` role gate + `claims.test.ts` |
-| Okta SSO + app RBAC | `api/auth/sso/{start,callback}`, `sso-config.ts`, `requirePlatform` |
+| CF Access + app RBAC | `cf-access.ts`, `requirePlatform`, infra/cloudflare |
 | Direct-origin bypass blocked | host allowlist + NetworkPolicy + CF-IP ingress allowlist + AOP |
 | Cookies/sessions isolated | §6 above |
 | High-risk step-up + enhanced audit | `step-up.ts`, `audit.ts`, `HIGH_RISK_OPERATIONS` |
@@ -235,8 +232,7 @@ All four originally-deferred items are now implemented:
   incidents), platform support (tickets/escalation), and global content
   (library/review) are now real BFF-wired consoles, matching the other consoles.
 - **Cloudflare operator steps — SCRIPTED.** `infra/cloudflare/apply.sh`
-  (init→fmt→validate→plan/apply for the cache-bypass ruleset, prints the AOP
-  reminder) and
+  (init→fmt→validate→plan/apply, prints AUD + AOP reminder) and
   `scripts/verify-platform-origin-protection.sh` (executable §6 origin-bypass +
   host-routing assertions). The actual `apply` against the live zone and enabling
   Authenticated Origin Pulls remain operator-run with Cloudflare credentials —

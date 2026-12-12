@@ -12,19 +12,6 @@ import { hasValidPlatformSessionSecret } from "@/lib/auth/cookie-crypto";
 
 const REAL = "platform-cookie-secret-not-placeholder-32c";
 
-// Test-only stand-ins for the Okta workforce SSO settings. Not real values.
-const SSO = {
-  AIVO_AUTH_ENTRY_V2: "true",
-  PLATFORM_SSO_AUTHORIZE_URL: "https://sso.test.invalid/authorize",
-  PLATFORM_SSO_TOKEN_URL: "https://sso.test.invalid/token",
-  PLATFORM_SSO_CLIENT_ID: "test-client",
-  PLATFORM_SSO_JWKS_URL: "https://sso.test.invalid/keys",
-  PLATFORM_SSO_ISSUER: "https://sso.test.invalid",
-  JWT_PUBLIC_KEY: "-----BEGIN PUBLIC KEY-----\nMIIB…\n-----END PUBLIC KEY-----",
-  WORKFORCE_PHISHING_RESISTANT_ACR: "phr",
-  IDENTITY_SVC_URL: "http://identity-svc.test.invalid:3000",
-};
-
 describe("hasValidPlatformSessionSecret", () => {
   it("true for a real key (COOKIE_SECRET or AUTH_SECRET)", () => {
     expect(hasValidPlatformSessionSecret({ COOKIE_SECRET: REAL } as unknown as NodeJS.ProcessEnv)).toBe(true);
@@ -62,7 +49,6 @@ describe("missingRequiredSecrets", () => {
 
   it("in production with all present, is empty", () => {
     const missing = missingRequiredSecrets({
-      ...SSO,
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
@@ -77,7 +63,6 @@ describe("missingRequiredSecrets", () => {
   // half-works (first 15 minutes per login) and must never become Ready.
   it("in production without JWT_PRIVATE_KEY, fails readiness naming the key", () => {
     const missing = missingRequiredSecrets({
-      ...SSO,
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
@@ -92,7 +77,6 @@ describe("missingRequiredSecrets", () => {
   // never become Ready.
   it("in production without INTERNAL_SERVICE_KEY, fails readiness naming the key", () => {
     const missing = missingRequiredSecrets({
-      ...SSO,
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
@@ -101,39 +85,27 @@ describe("missingRequiredSecrets", () => {
     expect(missing).toEqual(["INTERNAL_SERVICE_KEY"]);
   });
 
-  // Okta SSO is the only sign-in gate. With AIVO_AUTH_ENTRY_V2 unset or not
-  // "true", password + TOTP login is accepted again, so production must fail
-  // readiness rather than silently change the sign-in gate.
-  it("in production without AIVO_AUTH_ENTRY_V2=\"true\", fails readiness naming the flag", () => {
-    const configured = {
-      ...SSO,
-      NODE_ENV: "production",
-      COOKIE_SECRET: REAL,
-      PLATFORM_SESSION_KEY: "a-real-platform-session-key",
-      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
-      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
-    } as unknown as NodeJS.ProcessEnv;
-    expect(missingRequiredSecrets(configured)).toEqual([]);
-    const { AIVO_AUTH_ENTRY_V2: _flag, ...unset } = configured;
-    expect(missingRequiredSecrets(unset as NodeJS.ProcessEnv)).toEqual(["AIVO_AUTH_ENTRY_V2"]);
-    expect(
-      missingRequiredSecrets({ ...configured, AIVO_AUTH_ENTRY_V2: "false" } as unknown as NodeJS.ProcessEnv),
-    ).toEqual(["AIVO_AUTH_ENTRY_V2"]);
-  });
-
-  it("does not depend on any Cloudflare Access setting (Okta SSO is the only sign-in gate)", () => {
+  it("requires CF_ACCESS_AUD ONLY when edge enforcement is on", () => {
     const base = {
-      ...SSO,
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
       JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
       INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
     } as unknown as NodeJS.ProcessEnv;
+    // Enforcement off → AUD not required.
     expect(missingRequiredSecrets(base)).toEqual([]);
-    // A leftover CF_ACCESS_ENFORCE=true with no audience no longer blocks readiness.
+    // Enforcement on but AUD missing → fail closed (readiness 503).
     expect(
       missingRequiredSecrets({ ...base, CF_ACCESS_ENFORCE: "true" } as unknown as NodeJS.ProcessEnv),
+    ).toContain("CF_ACCESS_AUD");
+    // Enforcement on WITH AUD → ready.
+    expect(
+      missingRequiredSecrets({
+        ...base,
+        CF_ACCESS_ENFORCE: "true",
+        CF_ACCESS_AUD: "aud-tag",
+      } as unknown as NodeJS.ProcessEnv),
     ).toEqual([]);
   });
 });
