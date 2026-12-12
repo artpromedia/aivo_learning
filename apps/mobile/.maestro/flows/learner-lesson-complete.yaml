@@ -209,6 +209,17 @@ tags:
 # and with the honest walk below it is a routine outcome, so it gets the
 # same reveal.
 #
+# A HOLD IS NOT A VERDICT (mobile E2E run 48925160766, android shard 2, both
+# lesson flows): feedback-accepted is the shell's neutral card, and a held
+# answer shows it too ("This is still the starting version" on a generated
+# Studio order step). A hold does not arm awaitingNext, so it renders NO
+# Next and the root stays lesson-root-step; the walk scrolled for Next and
+# failed. The accepted reveal therefore runs only under lesson-root-feedback,
+# which lessonShellSemanticState stamps whenever awaitingNext is armed (the
+# retry phase stamps it too, but shows feedback-retry, never feedback-ok or
+# feedback-accepted). A held step keeps Send armed and the next iteration's
+# Studio helper sends again.
+#
 # NO centerElement on these reveals (P06 review, small-phone-api30 in nightly
 # 35815707186): lesson-next is the LAST control of the column, and Maestro
 # 2.8.0 can never centre the end of its scroll content — the centring check
@@ -310,15 +321,20 @@ tags:
             - runFlow:
                 when:
                   visible:
-                    id: "feedback-(ok|accepted)"
-                  notVisible:
-                    id: "lesson-next"
+                    id: "lesson-root-feedback"
                 commands:
-                  - scrollUntilVisible:
-                      element:
-                        id: "lesson-next"
-                      direction: DOWN
-                      timeout: 10000
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "feedback-(ok|accepted)"
+                        notVisible:
+                          id: "lesson-next"
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "lesson-next"
+                            direction: DOWN
+                            timeout: 10000
             - runFlow:
                 when:
                   visible:

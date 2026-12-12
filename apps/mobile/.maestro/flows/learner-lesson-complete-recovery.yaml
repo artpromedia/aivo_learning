@@ -169,18 +169,27 @@ onFlowComplete:
                   id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                 direction: DOWN
                 timeout: 10000
+      # A held answer shows feedback-accepted with no Next and the root
+      # still lesson-root-step (mobile E2E run 48925160766): reveal Next only
+      # once awaitingNext stamps lesson-root-feedback. See
+      # learner-lesson-complete.yaml, "A HOLD IS NOT A VERDICT".
       - runFlow:
           when:
             visible:
-              id: "feedback-(ok|accepted)"
-            notVisible:
-              id: "lesson-next"
+              id: "lesson-root-feedback"
           commands:
-            - scrollUntilVisible:
-                element:
-                  id: "lesson-next"
-                direction: DOWN
-                timeout: 10000
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-(ok|accepted)"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-next"
+                      direction: DOWN
+                      timeout: 10000
       - runFlow:
           when:
             visible:

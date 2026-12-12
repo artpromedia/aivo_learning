@@ -8,7 +8,16 @@
 # for all 40 iterations.
 #
 # One call makes at most one answer:
-#   order        add every tile (studio-tile-N) in the order served
+#   order        add the second tile (studio-tile-1) first, then every other
+#                tile in the order served. The served order is never sent:
+#                the server reads it as the seed, not an answer, and holds it
+#                ("This is still the starting version", unchanged_starter in
+#                lesson-shell's studioResponseFacts). Mobile E2E run
+#                48925160766 (android shard 2, both lesson flows) added the
+#                tiles as served, was held, and stalled. After a "not yet"
+#                the order cannot be moved by contract id (Earlier and Later
+#                carry none), so the same order is sent again and the
+#                server's ladder takes the second miss to solve-together.
 #   mark, first  pick studio-option-0
 #   mark, again  only after the server said "not yet" (studio-revise is up)
 #                and Send is armed again: move the pick one option down,
@@ -20,9 +29,12 @@
 # Options are positional and no key is on the wire: the walk never reads an
 # option's text or names a right answer. After a right answer Send stays
 # disabled (the step waits on lesson-next), so every block stands down and
-# the caller's loop taps Next. Scope: single-pick mark tasks and order tasks
-# right in the served order; compose, sketch, board and observe tasks carry
-# no positional ids yet and are not driven here.
+# the caller's loop taps Next. A held answer (the shell's neutral
+# feedback-accepted card with no Next, the step root still lesson-root-step)
+# leaves Send armed, so the next call sends again; after two holds the server
+# closes the step unscored and offers Next. Scope: single-pick mark tasks and
+# order tasks; compose, sketch, board and observe tasks carry no positional
+# ids yet and are not driven here.
 #
 # Send can end the lesson column: it is revealed first (Android drops
 # off-screen nodes from the tree) and settled clear of the docked Support
@@ -34,7 +46,23 @@ appId: com.aivo.mobile
       visible:
         id: "generated-studio-workspace-native"
     commands:
-      # ── order: every tile, in the order served ───────────────────────────
+      # ── order: the second tile first, then the rest as served ────────────
+      # Tile ids are the served index and stay with the tile as others are
+      # added, so with tiles 0 and 1 both still unplaced, 1 then the rest
+      # gives 1, 0, 2, ... and never the served order.
+      - runFlow:
+          when:
+            visible:
+              id: "studio-tile-0"
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "studio-tile-1"
+                commands:
+                  - tapOn:
+                      id: "studio-tile-1"
+                      retryTapIfNoChange: false
       - repeat:
           while:
             visible:

@@ -187,6 +187,56 @@ test("the loop answers a generated Studio mark step by position and moves its pi
   }
 });
 
+/**
+ * Mobile E2E run 48925160766 (android shard 2, both lesson flows): a
+ * generated Studio "order" step. The walk added the tiles as served; the
+ * server held that order as the seed ("This is still the starting
+ * version"), and the walk read the hold's neutral feedback-accepted card as
+ * a verdict and scrolled for a Next that a hold never shows.
+ */
+test("the loop never sends a generated order as served, and a wrong order reaches Next through the ladder", () => {
+  const cases: [Extract<Step, { kind: "order" }>, number][] = [
+    // run 48925160766's step: three tiles, the one served last goes first
+    [{ kind: "order", tiles: 3, correct: [2, 0, 1], ladder: true }, 2],
+    [{ kind: "order", tiles: 3, correct: [1, 0, 2], ladder: true }, 1],
+    [{ kind: "order", tiles: 2, correct: [1, 0], ladder: true }, 1],
+    [{ kind: "order", tiles: 4, correct: [3, 2, 1, 0], ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `${JSON.stringify(step)} on ${device}`;
+      const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, "fast+loop");
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.deepEqual(run.screen.wasted, [], `${where}: a tap could not act`);
+      assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+      const served = Array.from({ length: step.tiles }, (_, i) => i).join(",");
+      assert.ok(!run.screen.sentOrders.includes(served), `${where}: the served order was sent (${run.screen.sentOrders.join(" | ")})`);
+      assert.equal(run.screen.sentOrders.length, sends, `${where}: sends (${run.screen.sentOrders.join(" | ")})`);
+    }
+  }
+});
+
+test("a held Studio answer is not a verdict: the walk sends again and moves on once the server takes it", () => {
+  const cases: [Extract<Step, { kind: "generated" }>, number][] = [
+    [{ kind: "generated", options: 3, correct: 1, holds: 1, ladder: true }, 2],
+    [{ kind: "generated", options: 3, correct: 2, holds: 2, ladder: true }, 3],
+  ];
+  for (const [step, sends] of cases) {
+    for (const mode of ["loop", "fast+loop"] as const) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `${JSON.stringify(step)}, ${mode} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.deepEqual(run.screen.wasted, [], `${where}: a tap could not act, or the same pick was sent again`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: one Send per pick`);
+      }
+    }
+  }
+});
+
 test("a state the fast path does not know costs time, never the lesson: it stops and hands over", () => {
   for (const [device, platform, extra] of DEVICES) {
     const run = walk({ steps: [{ kind: "teach" }, { kind: "unknown" }, { kind: "teach" }], ...extra }, platform, "fast");
