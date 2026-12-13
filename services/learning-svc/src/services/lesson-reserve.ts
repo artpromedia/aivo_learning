@@ -672,25 +672,34 @@ function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql
   };
 }
 
+function mismatchReasonCase(m: ReserveMatch) {
+  const { digestWhen } = objectiveMismatch(m);
+  return sql`CASE
+    WHEN r.profile_revision <> ${m.profileRevision} THEN 'profile_revision_changed'
+    ${digestWhen}
+    WHEN r.grade_target <> ${m.gradeTarget} THEN 'grade_target_changed'
+    WHEN r.rubric_version <> ${m.rubricVersion} THEN 'rubric_changed'
+    WHEN r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
+    WHEN r.model_policy_version <> ${m.modelPolicyVersion} THEN 'model_policy_changed'
+    WHEN r.safety_policy_version <> ${m.safetyPolicyVersion} THEN 'safety_policy_changed'
+    ELSE 'plan_changed' END`;
+}
+
+function mismatchCondition(m: ReserveMatch) {
+  const { where: objectiveWhere } = objectiveMismatch(m);
+  return sql`r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
+    OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
+    OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
+    ${objectiveWhere}`;
+}
+
 async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<string, number>> {
-  const { digestWhen, where: objectiveWhere } = objectiveMismatch(m);
   const res = await tx.execute(sql`
     UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(),
-      invalidated_reason = CASE
-        WHEN r.profile_revision <> ${m.profileRevision} THEN 'profile_revision_changed'
-        ${digestWhen}
-        WHEN r.grade_target <> ${m.gradeTarget} THEN 'grade_target_changed'
-        WHEN r.rubric_version <> ${m.rubricVersion} THEN 'rubric_changed'
-        WHEN r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
-        WHEN r.model_policy_version <> ${m.modelPolicyVersion} THEN 'model_policy_changed'
-        WHEN r.safety_policy_version <> ${m.safetyPolicyVersion} THEN 'safety_policy_changed'
-        ELSE 'plan_changed' END
+      invalidated_reason = ${mismatchReasonCase(m)}
      WHERE r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid
        AND r.tutor_slug = ${m.tutorSlug} AND r.format = ${m.format} AND r.state = 'ready'
-       AND (r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
-         OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
-         OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
-         ${objectiveWhere})
+       AND (${mismatchCondition(m)})
      RETURNING r.invalidated_reason AS reason`);
   return countReasons(rowsOf(res));
 }
@@ -727,11 +736,20 @@ export async function invalidateMismatched(db: any, m: ReserveMatch): Promise<Re
 }
 
 function countReasons(rows: Array<Record<string, any>>): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const row of rows) counts[String(row.reason)] = (counts[String(row.reason)] ?? 0) + 1;
+  const counts = reasonCounts(rows);
   for (const [reason, n] of Object.entries(counts)) {
     recordReserveInvalidated(reason, n);
     learningRouteLog.logger.info({ event: "lesson_reserve_invalidated", reason, count: n }, "reserve lessons invalidated");
+  }
+  return counts;
+}
+
+function reasonCounts(rows: Array<Record<string, unknown>>): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    if (row.reason == null) continue;
+    const reason = String(row.reason);
+    counts[reason] = (counts[reason] ?? 0) + 1;
   }
   return counts;
 }
@@ -944,6 +962,8 @@ export interface ShellReserveDepth {
   claimable: number;
   /** Every unexpired ready lesson-shell row for the learner and tutor, any objective. */
   readyTotal: number;
+  /** Unexpired ready rows by the first invalidation reason that applies to this cell. */
+  mismatch: Record<string, number>;
 }
 
 /** Read-only: count what `claimShellReserve` would accept for this cell, beside the whole store's depth. */
@@ -952,7 +972,11 @@ export async function countClaimableShellReserve(db: any, ctx: ShellReserveConte
   return withReserveTenantContext(db, m.tenantId, async (tx) => {
     const rows = await readyRows(tx, m);
     const store = await readyStoreRows(tx, m);
-    return { claimable: rows.filter((item) => validateShellReserveItem(item, ctx.cell) !== null).length, readyTotal: store.length };
+    return {
+      claimable: rows.filter((item) => validateShellReserveItem(item, ctx.cell) !== null).length,
+      readyTotal: store.length,
+      mismatch: reasonCounts(store.filter((row) => row.mismatchReason !== null).map((row) => ({ reason: row.mismatchReason }))),
+    };
   });
 }
 
@@ -1040,6 +1064,7 @@ export interface ShellFillInput extends ShellReserveContext {
   trigger: ReserveFillTrigger;
   /** Prepare composes this candidate exactly as it would compose a claimed lesson. */
   reviewCandidate?: (candidate: ShellReserveReviewCandidate) => Promise<ServedLessonGateResult | null>;
+  forceReview?: boolean;
   /**
    * CC9: the class curriculum prepare planned this cell for, recorded on
    * every row filled. Omitted by a caller outside prepare: those rows carry
@@ -1089,6 +1114,7 @@ export interface ShellFillDeps {
 export interface FillResult {
   filled: number;
   refused: number;
+  refusalCodes?: string[];
   /** Ready lessons for THIS cell (its objective and grounding) after the fill. */
   depth: number;
   /**
@@ -1100,6 +1126,28 @@ export interface FillResult {
   skipped?: "not_llm_required" | "paused" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
   /** With `skipped: "busy"`: the request was kept and runs once the running fill of this learner and tutor ends. */
   queued?: boolean;
+}
+
+export interface PinShellReserveInput extends ShellReserveContext {
+  subject: string;
+  copies: number;
+  curriculumPin?: ReserveCurriculumPin | null;
+  now?: Date;
+}
+
+export interface PinShellReserveResult {
+  status: "reserve_pinned" | "reserve_refused";
+  objectiveId: string;
+  contentHash?: string;
+  generationId?: string;
+  stocked: number;
+  reused: boolean;
+  claimable: number;
+  refusalCodes?: string[];
+}
+
+export interface PinShellReserveDeps extends ShellFillDeps {
+  reviewCandidate?: ShellFillInput["reviewCandidate"];
 }
 
 /**
@@ -1124,13 +1172,19 @@ async function readyRows(tx: any, m: ReserveMatch): Promise<ReserveItem[]> {
  * objective: the school days already taken (a lookahead row takes a later
  * day, so it is claimed later and expires later) and the store's total depth.
  */
-async function readyStoreRows(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">): Promise<Array<{ planDay: string; objectiveId: string }>> {
+async function readyStoreRows(tx: any, m: ReserveMatch): Promise<Array<{ planDay: string; objectiveId: string; mismatchReason: string | null }>> {
   const res = await tx.execute(sql`
-    SELECT r.plan_day, r.objective_id FROM lesson_reserve_items r
+    SELECT r.plan_day, r.objective_id,
+      CASE WHEN ${mismatchCondition(m)} THEN ${mismatchReasonCase(m)} ELSE NULL END AS mismatch_reason
+      FROM lesson_reserve_items r
      WHERE r.state = 'ready' AND r.expires_at > now()
        AND r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid
        AND r.tutor_slug = ${m.tutorSlug} AND r.format = ${m.format}`);
-  return rowsOf(res).map((r) => ({ planDay: dateOnly(r.plan_day), objectiveId: String(r.objective_id) }));
+  return rowsOf(res).map((r) => ({
+    planDay: dateOnly(r.plan_day),
+    objectiveId: String(r.objective_id),
+    mismatchReason: r.mismatch_reason == null ? null : String(r.mismatch_reason),
+  }));
 }
 
 function clampTarget(target: number | undefined): number {
@@ -1331,6 +1385,79 @@ function reserveReviewReceiptOf(gate: ServedLessonGateResult | null, template: L
   } : null;
 }
 
+interface ShellReserveInsertCandidate {
+  template: LessonTemplate;
+  generationId: string;
+  contentHash: string;
+  model?: string | null;
+  contentSource: string;
+  qualityGateResult?: Record<string, unknown> | null;
+  safetyGateResult?: Record<string, unknown> | null;
+  groundingReceipt?: Record<string, unknown> | null;
+  activityPlan?: Record<string, unknown>;
+  metering: Record<string, unknown>;
+  pendingScript?: { cell?: LeveledCell; row?: Parameters<ScriptStore["save"]>[1] };
+}
+
+async function insertShellReserveItem(
+  tx: any,
+  input: ShellFillInput,
+  match: ReserveMatch,
+  effectiveDigest: string | null,
+  planDay: string,
+  candidate: ShellReserveInsertCandidate,
+  review: ShellReserveReviewReceipt | null,
+): Promise<"stored" | "review_cache_changed"> {
+  if (review?.source === "signed_review") {
+    const [cached] = await tx.select({ verdictId: redteamReviewVerdicts.verdictId })
+      .from(redteamReviewVerdicts)
+      .where(and(
+        eq(redteamReviewVerdicts.tenantId, input.tenantId),
+        eq(redteamReviewVerdicts.lessonDigest, review.lessonDigest),
+        eq(redteamReviewVerdicts.verdictId, review.verdictId),
+        eq(redteamReviewVerdicts.outcome, "passed"),
+      ))
+      .limit(1);
+    if (!cached) return "review_cache_changed";
+  }
+  const generationId = candidate.pendingScript?.cell && candidate.pendingScript.row
+    ? (await reserveScriptStore(tx).save(candidate.pendingScript.cell, candidate.pendingScript.row)).id
+    : candidate.generationId;
+  await tx.insert(lessonReserveItems).values({
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    tutorSlug: input.tutorSlug,
+    subject: input.subject,
+    format: "lesson_shell",
+    skillCode: input.cell.skillCode,
+    objectiveId: match.objectiveId,
+    gradeTarget: match.gradeTarget,
+    rubricVersion: match.rubricVersion,
+    profileRevision: match.profileRevision,
+    learnerContextDigest: effectiveDigest,
+    planDay,
+    generationId,
+    contentHash: candidate.contentHash,
+    promptVersion: match.promptVersion,
+    modelPolicyVersion: match.modelPolicyVersion,
+    safetyPolicyVersion: match.safetyPolicyVersion,
+    groundingKey: match.groundingKey,
+    qualityGateResult: {
+      ...candidate.qualityGateResult,
+      [RESERVE_REVIEW_KEY]: review,
+      ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
+    },
+    safetyGateResult: candidate.safetyGateResult,
+    groundingReceipt: candidate.groundingReceipt,
+    activityPlan: { ...candidate.activityPlan, deliveryLevel: input.cell.deliveryLevel },
+    script: candidate.template,
+    model: candidate.model ?? null,
+    metering: candidate.metering,
+    expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
+  });
+  return "stored";
+}
+
 function recordShellReserveRefusal(
   input: ShellFillInput,
   reason: string,
@@ -1424,12 +1551,14 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
     if (plan.skipped) return { filled: 0, refused: 0, ...plan };
 
     const { match, effectiveDigest, planDays } = plan;
-    const reviewRequired = unifiedEnvelopeGatesEnabled();
+    const reviewRequired = unifiedEnvelopeGatesEnabled() || input.forceReview === true;
     const generate = deps.generate ?? platformCostGenerate;
     let filled = 0;
     let refused = 0;
+    const refusalCodes: string[] = [];
     const refuseDraft = (reason: string, canChange: boolean, gate?: ServedLessonGateResult | null): boolean => {
       refused += 1;
+      refusalCodes.push(reason);
       const retry = canChange && refused < RESERVE_FILL_MAX_REFUSALS;
       recordShellReserveRefusal(input, reason, refused, retry, gate);
       return retry;
@@ -1539,56 +1668,10 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
         if ((await readyRows(tx, match)).length >= target) return "at_target";
         if ((await readyStoreRows(tx, match)).some((row) => row.planDay === planDay)) return "day_taken";
-        if (review?.source === "signed_review") {
-          // A concurrent gate can win the verdict-cache write for this digest.
-          // Stock only when the actual cached verdict is the one that passed.
-          const [cached] = await tx.select({ verdictId: redteamReviewVerdicts.verdictId })
-            .from(redteamReviewVerdicts)
-            .where(and(
-              eq(redteamReviewVerdicts.tenantId, input.tenantId),
-              eq(redteamReviewVerdicts.lessonDigest, review.lessonDigest),
-              eq(redteamReviewVerdicts.verdictId, review.verdictId),
-              eq(redteamReviewVerdicts.outcome, "passed"),
-            ))
-            .limit(1);
-          if (!cached) return "review_cache_changed";
-        }
-        const generationId = pendingScript.cell && pendingScript.row
-          ? (await reserveScriptStore(tx).save(pendingScript.cell, pendingScript.row)).id
-          : candidate.generationId;
-        await tx.insert(lessonReserveItems).values({
-          tenantId: input.tenantId,
-          learnerId: input.learnerId,
-          tutorSlug: input.tutorSlug,
-          subject: input.subject,
-          format: "lesson_shell",
-          skillCode: input.cell.skillCode,
-          objectiveId: match.objectiveId,
-          gradeTarget: match.gradeTarget,
-          rubricVersion: match.rubricVersion,
-          profileRevision: match.profileRevision,
-          learnerContextDigest: effectiveDigest,
-          planDay,
-          generationId,
-          contentHash: candidate.contentHash,
-          promptVersion: match.promptVersion,
-          modelPolicyVersion: match.modelPolicyVersion,
-          safetyPolicyVersion: match.safetyPolicyVersion,
-          groundingKey: match.groundingKey,
-          qualityGateResult: {
-            ...candidate.qualityGateResult,
-            [RESERVE_REVIEW_KEY]: review,
-            ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
-          },
-          safetyGateResult: candidate.safetyGateResult,
-          groundingReceipt: candidate.groundingReceipt,
-          activityPlan: { ...candidate.activityPlan, deliveryLevel: input.cell.deliveryLevel },
-          script: candidate.template,
-          model: candidate.model ?? null,
-          metering: candidate.metering,
-          expiresAt: new Date(`${plusDaysIso(planDay, RESERVE_EXPIRY_DAYS)}T23:59:59Z`),
-        });
-        return "stored";
+        return insertShellReserveItem(tx, input, match, effectiveDigest, planDay, {
+          ...candidate,
+          pendingScript,
+        }, review);
       });
       if (stored === "at_target") break;
       if (stored === "stored") {
@@ -1625,11 +1708,175 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
         deps.onLowDepthAlert,
       );
     }
-    return { filled, refused, depth, totalDepth };
+    return { filled, refused, ...(refusalCodes.length > 0 ? { refusalCodes } : {}), depth, totalDepth };
   } finally {
     inflight.delete(key);
     runPendingFills(key);
   }
+}
+
+export async function pinShellReserve(
+  db: any,
+  input: PinShellReserveInput,
+  deps: PinShellReserveDeps = {},
+): Promise<PinShellReserveResult> {
+  const copies = Number.isInteger(input.copies) ? Math.max(1, Math.min(4, input.copies)) : 2;
+  const trigger: ReserveFillTrigger = "claim";
+  const fillInput: ShellFillInput = {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    tutorSlug: input.tutorSlug,
+    profileRevision: input.profileRevision,
+    ...(input.learnerContextDigest !== undefined ? { learnerContextDigest: input.learnerContextDigest } : {}),
+    cell: input.cell,
+    subject: input.subject,
+    trigger,
+    ...(input.curriculumPin !== undefined ? { curriculumPin: input.curriculumPin } : {}),
+    ...(input.now ? { now: input.now } : {}),
+    targetLessons: 1,
+    reviewCandidate: deps.reviewCandidate,
+    forceReview: true,
+  };
+  const matchInfo = await withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const explicitDigest = resolveShellContextDigest(input);
+    const effectiveDigest = explicitDigest ?? (await currentLearnerContextDigest(tx, input.tenantId, input.learnerId));
+    const dueOn = input.curriculumPin?.effectiveOn ?? null;
+    const match: ReserveMatch = {
+      ...shellReserveMatch(input),
+      ...(effectiveDigest !== null || input.learnerContextDigest !== undefined ? { learnerContextDigest: effectiveDigest } : {}),
+      ...(dueOn ? { dueOn } : {}),
+    };
+    return { match, effectiveDigest, dueOn };
+  });
+  const findSource = async () => withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const res = await tx.execute(sql`
+      SELECT r.* FROM lesson_reserve_items r
+      JOIN generated_lesson_scripts g ON g.id::text = r.generation_id
+       AND g.status = 'reserve' AND g.retired_at IS NULL
+      WHERE r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
+        AND r.tutor_slug = ${input.tutorSlug} AND r.format = 'lesson_shell'
+        AND r.objective_id = ${matchInfo.match.objectiveId}
+        AND ${hasStoredShellReview(sql`r.quality_gate_result`)}
+      ORDER BY r.created_at ASC, r.id ASC`);
+    for (const row of rowsOf(res)) {
+      const item = itemOf(row);
+      const template = validateShellReserveItem(item, input.cell);
+      if (template) return { item, template };
+    }
+    return null;
+  });
+
+  let source = await findSource();
+  const reused = source !== null;
+  let stocked = 0;
+  let initialFill: FillResult | null = null;
+  if (!source) {
+    const { reviewCandidate, ...fillDeps } = deps;
+    initialFill = await fillShellReserve(db, fillInput, fillDeps);
+    stocked += initialFill.filled;
+    source = await findSource();
+  }
+  const refusalCodes: string[] = initialFill?.refusalCodes ? [...initialFill.refusalCodes] : [];
+  const claimableNow = async () => withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const rows = await readyRows(tx, matchInfo.match);
+    return rows.filter((item) => validateShellReserveItem(item, input.cell) !== null).length;
+  });
+  if (!source) {
+    const claimable = await claimableNow();
+    return {
+      status: "reserve_refused",
+      objectiveId: matchInfo.match.objectiveId,
+      stocked,
+      reused,
+      claimable,
+      refusalCodes: refusalCodes.length > 0 ? refusalCodes : [initialFill?.skipped ?? "pinned_source_unavailable"],
+    };
+  }
+
+  const candidate: ShellReserveInsertCandidate = {
+    template: source.template,
+    generationId: source.item.generationId,
+    contentHash: source.item.contentHash,
+    model: source.item.model,
+    contentSource: "generated",
+    qualityGateResult: source.item.qualityGateResult ?? {},
+    safetyGateResult: source.item.safetyGateResult,
+    groundingReceipt: source.item.groundingReceipt,
+    activityPlan: source.item.activityPlan ?? {},
+    metering: { attribution: "platform", trigger, source: "pinned_copy" },
+  };
+  const key = `${input.tenantId}:${input.learnerId}:${input.tutorSlug}`;
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    const next = await withReserveTenantContext(db, input.tenantId, async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
+      const ready = (await readyRows(tx, matchInfo.match)).filter((item) => validateShellReserveItem(item, input.cell) !== null);
+      const pinned = ready.filter((item) =>
+        item.generationId === source!.item.generationId && item.contentHash === source!.item.contentHash,
+      );
+      if (pinned.length >= copies) return { done: true as const };
+
+      const store = await readyStoreRows(tx, matchInfo.match);
+      const taken = new Set(store.map((row) => row.planDay));
+      const days = await upcomingSchoolDays(
+        tx,
+        input.learnerId,
+        Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + 1) * 2) + (matchInfo.dueOn ? 10 : 0),
+        input.now,
+      );
+      const planDay = days.find((day) => !taken.has(day) && (!matchInfo.dueOn || day >= matchInfo.dueOn));
+      return { done: false as const, planDay: planDay ?? null };
+    });
+    if (next.done) break;
+    if (!next.planDay) {
+      refusalCodes.push("no_school_days");
+      break;
+    }
+    const planDay = next.planDay;
+    const gate = await reviewShellReserveTemplate(db, fillInput, candidate, matchInfo.effectiveDigest);
+    const review = reserveReviewReceiptOf(gate, candidate.template);
+    if (!review) {
+      refusalCodes.push("served_lesson_gate");
+      break;
+    }
+    const stored = await withReserveTenantContext(db, input.tenantId, async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
+      const ready = (await readyRows(tx, matchInfo.match)).filter((item) => validateShellReserveItem(item, input.cell) !== null);
+      if (ready.filter((item) =>
+        item.generationId === source!.item.generationId && item.contentHash === source!.item.contentHash,
+      ).length >= copies) return "at_target";
+      if ((await readyStoreRows(tx, matchInfo.match)).some((row) => row.planDay === planDay)) return "day_taken";
+      return insertShellReserveItem(tx, fillInput, matchInfo.match, matchInfo.effectiveDigest, planDay, candidate, review);
+    });
+    if (stored === "at_target") break;
+    if (stored === "day_taken") continue;
+    if (stored === "review_cache_changed") {
+      refusalCodes.push(stored);
+      break;
+    }
+    stocked += 1;
+    recordReserveFill({ outcome: "stored", trigger, format: "lesson_shell" });
+  }
+
+  const claimable = await claimableNow();
+  const pinned = await withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const rows = await readyRows(tx, matchInfo.match);
+    return rows.filter((item) =>
+      item.generationId === source!.item.generationId &&
+      item.contentHash === source!.item.contentHash &&
+      validateShellReserveItem(item, input.cell) !== null,
+    ).length;
+  });
+  if (pinned < copies && refusalCodes.length === 0) refusalCodes.push("pin_target_not_reached");
+  return {
+    status: pinned >= copies ? "reserve_pinned" : "reserve_refused",
+    objectiveId: matchInfo.match.objectiveId,
+    contentHash: source.item.contentHash,
+    generationId: source.item.generationId,
+    stocked,
+    reused,
+    claimable,
+    ...(pinned < copies ? { refusalCodes } : {}),
+  };
 }
 
 /**

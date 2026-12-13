@@ -843,7 +843,7 @@ export function buildFixturesApi(
     },
     async lessonReserveDepth(input) {
       const read = async (): Promise<LessonReserveDepth> => {
-        const j = await testRoute<{ claimable?: unknown; readyTotal?: unknown; objectiveId?: unknown; probe?: unknown }>(
+        const j = await testRoute<{ claimable?: unknown; readyTotal?: unknown; objectiveId?: unknown; probe?: unknown; mismatch?: unknown }>(
           "learning-svc",
           "lesson-reserve-depth",
           { learnerId: input.learnerId, tutorSlug: input.tutorSlug },
@@ -860,6 +860,9 @@ export function buildFixturesApi(
           readyTotal: j.readyTotal,
           objectiveId: typeof j.objectiveId === "string" ? j.objectiveId : null,
           probe: typeof j.probe === "string" ? j.probe : null,
+          mismatch: j.mismatch && typeof j.mismatch === "object" && !Array.isArray(j.mismatch)
+            ? Object.fromEntries(Object.entries(j.mismatch).filter(([, value]) => typeof value === "number" && Number.isInteger(value))) as Record<string, number>
+            : {},
         };
       };
       let depth = await read();
@@ -870,6 +873,49 @@ export function buildFixturesApi(
         depth = await read();
       }
       return depth;
+    },
+    async lessonPinnedAlpha(input) {
+      const { MOBILE_STAGE_CLIENT_CAPABILITIES, mobileStagePrepareBody } = await import("../e2e/lesson-servability.mjs");
+      const mobileBody = mobileStagePrepareBody(input);
+      const j = await testRoute<{
+        status?: unknown;
+        error?: unknown;
+        claimable?: unknown;
+        objectiveId?: unknown;
+        contentHash?: unknown;
+        generationId?: unknown;
+        stocked?: unknown;
+        reused?: unknown;
+        refusalCodes?: unknown;
+        mismatch?: unknown;
+      }>(
+        "learning-svc",
+        "lesson-pinned-alpha",
+        {
+          learnerId: input.learnerId,
+          tutorSlug: input.tutorSlug,
+          clientCapabilities: { ...MOBILE_STAGE_CLIENT_CAPABILITIES },
+          acceptsStatuses: mobileBody.acceptsStatuses,
+          copies: 2,
+          expectObjectivePrefix: input.expectObjectivePrefix,
+        },
+        [200, 409],
+        3,
+      );
+      return {
+        status: typeof j.status === "string" ? j.status : undefined,
+        error: typeof j.error === "string" ? j.error : undefined,
+        claimable: typeof j.claimable === "number" ? j.claimable : undefined,
+        objectiveId: typeof j.objectiveId === "string" ? j.objectiveId : null,
+        contentHash: typeof j.contentHash === "string" ? j.contentHash : undefined,
+        generationId: typeof j.generationId === "string" ? j.generationId : undefined,
+        stocked: typeof j.stocked === "number" ? j.stocked : undefined,
+        reused: j.reused === true,
+        refusalCodes: Array.isArray(j.refusalCodes) ? j.refusalCodes.filter((code): code is string => typeof code === "string") : [],
+        mismatch: j.mismatch && typeof j.mismatch === "object" && !Array.isArray(j.mismatch)
+          ? Object.fromEntries(Object.entries(j.mismatch).filter(([, value]) => typeof value === "number" && Number.isInteger(value))) as Record<string, number>
+          : {},
+      };
     },
     async brainStateLocal(input) {
       // The web app's OWN brain_states (its lesson-shell prepare reads the

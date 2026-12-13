@@ -430,6 +430,7 @@ import {
   freshGenerationHealthy,
   hasReadyShellReserve,
   countClaimableShellReserve,
+  pinShellReserve,
   lessonFreshDeadlineMs,
   readyTutorsFor,
   recordFreshOutcome,
@@ -2336,14 +2337,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // CC9: `reserveOn` (an ISO date after today) resolves the target as it
     // will stand that day, so the filler can prepare the next unit's lessons
     // before the class reaches it. The rows record the day and wait for it.
-    let reserveShare: "current" | "next" | "depth" | null = null;
+    let reserveShare: "current" | "next" | "depth" | "pin" | null = null;
+    let reserveCopies = 2;
+    let reserveExpectedObjectivePrefix: string | undefined;
     let reserveAssumeMastered: string[] = [];
     let reserveOn: string | null = null;
     if (reserveFillRequest) {
       const rawShare = (request.body as { reserveShare?: unknown }).reserveShare;
       const rawAssumed = (request.body as { reserveAssumeMastered?: unknown }).reserveAssumeMastered;
       const rawOn = (request.body as { reserveOn?: unknown }).reserveOn;
-      const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next" || rawShare === "depth";
+      const rawCopies = (request.body as { copies?: unknown }).copies;
+      const rawExpectedObjectivePrefix = (request.body as { expectObjectivePrefix?: unknown }).expectObjectivePrefix;
+      const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next" || rawShare === "depth" || rawShare === "pin";
+      const copiesOk = rawCopies === undefined || (Number.isInteger(rawCopies) && Number(rawCopies) >= 1 && Number(rawCopies) <= 4);
+      const expectedObjectivePrefixOk = rawExpectedObjectivePrefix === undefined ||
+        (typeof rawExpectedObjectivePrefix === "string" && rawExpectedObjectivePrefix.trim().length > 0);
       const assumedOk =
         rawAssumed === undefined ||
         (Array.isArray(rawAssumed) &&
@@ -2358,10 +2366,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           !Number.isNaN(Date.parse(`${rawOn}T00:00:00Z`)) &&
           rawOn > todayUtc &&
           rawOn <= latestOn);
-      if (!shareOk || !assumedOk || !onOk) {
+      if (!shareOk || !copiesOk || !expectedObjectivePrefixOk || !assumedOk || !onOk) {
         return reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" });
       }
-      reserveShare = (rawShare as "current" | "next" | "depth" | undefined) ?? null;
+      reserveShare = (rawShare as "current" | "next" | "depth" | "pin" | undefined) ?? null;
+      reserveCopies = (rawCopies as number | undefined) ?? 2;
+      reserveExpectedObjectivePrefix = (rawExpectedObjectivePrefix as string | undefined)?.trim();
       reserveAssumeMastered = [...new Set(((rawAssumed as string[] | undefined) ?? []).map((id) => id.trim()))];
       reserveOn = (rawOn as string | undefined) ?? null;
     }
@@ -3204,8 +3214,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Depth probe (fixture controller): count what this start's claim would accept; store nothing.
       if (reserveShare === "depth") {
         if (!opts.planned) return { status: "reserve_depth", claimable: 0, objectiveId: null };
-        const { claimable } = await countClaimableShellReserve(db, ctx);
-        return { status: "reserve_depth", claimable, objectiveId };
+        const { claimable, mismatch } = await countClaimableShellReserve(db, ctx);
+        return { status: "reserve_depth", claimable, mismatch, objectiveId };
+      }
+      if (reserveShare === "pin") {
+        if (!opts.planned) {
+          reply.code(409);
+          return { error: "objective_unavailable", objectiveId: null };
+        }
+        if (reserveExpectedObjectivePrefix && !objectiveId.startsWith(reserveExpectedObjectivePrefix)) {
+          reply.code(409);
+          return { error: "objective_drift", objectiveId };
+        }
+        const pinned = await pinShellReserve(db, {
+          ...ctx,
+          subject: ctx.subject,
+          copies: reserveCopies,
+          curriculumPin: ctx.curriculumPin ?? null,
+        }, { reviewCandidate: reviewReserveCandidate(ctx) });
+        if (pinned.status !== "reserve_pinned") reply.code(409);
+        return pinned.status === "reserve_pinned" ? pinned : { error: "reserve_refused", ...pinned };
       }
       // CC9: the class unit this cell was planned for (and the day a fill
       // ahead is due), so the filler can look ahead to the next unit.

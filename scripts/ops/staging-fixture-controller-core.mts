@@ -1401,6 +1401,8 @@ export interface ControllerApi {
      * either way. A 404 answers when the route is not deployed on staging.
      */
     lessonReserveDepth?(input: { learnerId: string; tutorSlug: string; atLeast?: number; waitSeconds?: number }): Promise<LessonReserveDepth>;
+    /** learning-svc POST /api/__test__/lesson-pinned-alpha → pins reviewed generated content for the lesson tutor. */
+    lessonPinnedAlpha?(input: { learnerId: string; tutorSlug: string; expectObjectivePrefix: string }): Promise<LessonPinnedAlpha>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
@@ -1551,6 +1553,20 @@ export interface LessonReserveDepth {
   readyTotal: number;
   objectiveId?: string | null;
   probe?: string | null;
+  mismatch?: Record<string, number>;
+}
+
+export interface LessonPinnedAlpha {
+  status?: string;
+  error?: string;
+  claimable?: number;
+  objectiveId?: string | null;
+  contentHash?: string;
+  generationId?: string;
+  stocked?: number;
+  reused?: boolean;
+  refusalCodes?: string[];
+  mismatch?: Record<string, number>;
 }
 
 /**
@@ -1616,7 +1632,7 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
   "subjects:learner.alpha": "billing.pro_upgrade_subject — subject-selection.exact re-arms the exact selected set",
   "parent.billing": "billing.pro_upgrade_subject — entitlement.exact re-arms the non-chargeable Pro assignment",
   "tenant.entitlements": "billing.pro_upgrade_subject — proEntitlement + proEntitlementLocal converge the tenant projection",
-  "learner.alpha.progress": "session.completed_alpha — lessonShell prepare/complete re-arms a completed run",
+  "learner.alpha.progress": "session.completed_alpha and lesson.pinned_alpha — lessonShell prepare/complete and the pinned fixture route re-arm lesson state",
   "learner.alpha.focus": "focus.entitlement — focusEntitlement converges the contract Focus projection",
   "lesson_run.beta": "lesson_run.beta_not_started — lessonSession fixture re-arms a not-started run",
   "parent.roster": "parent.primary — learner roster converge + roster.removeLearner repair",
@@ -1699,6 +1715,7 @@ export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly 
   "session.completed_alpha": ["learner.alpha.progress"],
   // Opening a lesson to start the reserve fill writes a lesson session.
   "lesson.servable": ["learner.alpha.progress"],
+  "lesson.pinned_alpha": ["learner.alpha.progress"],
   "notification.destination_rows": ["parent.notifications.read-state"],
   "focus.entitlement": ["learner.alpha.focus"],
   "learner.alpha.entry_check": ["learner.alpha.entry_check"],
@@ -5101,6 +5118,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const { claimable, readyTotal } = depth;
       const cell = depth.objectiveId ? ` (objective ${depth.objectiveId})` : "";
       const counts = { claimable, readyTotal, readyLessons: claimable };
+      const mismatch = Object.entries(depth.mismatch ?? {}).map(([reason, count]) => `${reason}=${count}`).join(", ");
+      const mismatchDetail = mismatch ? ` Mismatch counts: ${mismatch}.` : "";
       if (claimable >= LESSON_SERVABLE_FLOOR) {
         put(
           "lesson.servable",
@@ -5125,7 +5144,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           action,
           failedV(
             `learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ${claimable} reviewed lesson(s), below the floor of ` +
-              `${LESSON_SERVABLE_FLOOR} (${readyTotal} ready in the reserve, the rest for other cells); ${why}.${probe} ` +
+              `${LESSON_SERVABLE_FLOOR} (${readyTotal} ready in the reserve, the rest for other cells); ${why}.${probe}${mismatchDetail} ` +
               "A journey that opens a lesson would depend on a live generation and its review. " +
               "This is the lesson pipeline's outcome, not the journey's.",
           ),
@@ -5133,8 +5152,89 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           counts,
         );
       }
+  } catch (err) {
+    put("lesson.servable", "reused", failedV(`lesson reserve depth read errored: ${err instanceof Error ? err.message : String(err)}`));
+  }
+  }
+
+  // ── lesson.pinned_alpha — reviewed generated content for learner.alpha ─────
+  // Runs after lesson.servable so the cell's ordinary prepare and served gate
+  // are already qualified. The fixture route itself re-arms only by abandoning
+  // in-flight sessions and reviews every pinned copy before inserting it.
+  diagAlias("lesson.pinned_alpha");
+  if (!sel("lesson.pinned_alpha")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("lesson.pinned_alpha", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.fixtures?.lessonPinnedAlpha) {
+    put("lesson.pinned_alpha", "reused", failedV(api.fixtures ? "pinned-alpha fixture route not wired" : fixturesAbsentDetail));
+  } else {
+    const tutorSlug = canonical.lessonTutor?.slug ?? "nova";
+    try {
+      let pinned: LessonPinnedAlpha | null = null;
+      let depth: LessonReserveDepth | null = null;
+      let action: FixtureEntry["action"] = "reused";
+      if (mutating && mayWrite("lesson.pinned_alpha")) {
+        action = "reset";
+        pinned = await api.fixtures.lessonPinnedAlpha({
+          learnerId: alphaId,
+          tutorSlug,
+          expectObjectivePrefix: "ccss-math.4.NF.",
+        });
+      } else if (api.fixtures.lessonReserveDepth) {
+        depth = await api.fixtures.lessonReserveDepth({ learnerId: alphaId, tutorSlug });
+      }
+      const claimable = pinned?.claimable ?? depth?.claimable ?? 0;
+      const objectiveId = pinned?.objectiveId ?? depth?.objectiveId ?? null;
+      const cell = objectiveId ? ` (objective ${objectiveId})` : "";
+      const mismatch = Object.entries(pinned?.mismatch ?? depth?.mismatch ?? {}).map(([reason, count]) => `${reason}=${count}`).join(", ");
+      const mismatchDetail = mismatch ? ` Mismatch counts: ${mismatch}.` : "";
+      if (pinned?.status === "reserve_pinned" && claimable >= LESSON_SERVABLE_FLOOR) {
+        const hashPrefix = pinned.contentHash?.slice(0, 12) ?? "unknown";
+        put(
+          "lesson.pinned_alpha",
+          action,
+          verified(
+            `${claimable} reviewed lesson(s) are claimable for learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} ` +
+              `(content ${hashPrefix}…, floor ${LESSON_SERVABLE_FLOOR}; stocked ${pinned.stocked ?? 0}, reused ${pinned.reused === true})`,
+          ),
+          { tutorSlug, learnerId: alphaId },
+          { claimable, objectiveId: objectiveId ?? "" },
+        );
+      } else if (!pinned && depth && claimable >= LESSON_SERVABLE_FLOOR) {
+        put(
+          "lesson.pinned_alpha",
+          "reused",
+          verified(
+            `${claimable} reviewed lesson(s) are claimable for learner.alpha's next lesson start for tutor "${tutorSlug}"${cell}; ` +
+              "the pinned-alpha write route was not called on a read-only or unleased verb",
+          ),
+          { tutorSlug, learnerId: alphaId },
+          { claimable, objectiveId: objectiveId ?? "" },
+        );
+      } else {
+        const refusalCodes = pinned?.refusalCodes?.length ? ` refusalCodes=${pinned.refusalCodes.join(",")}.` : "";
+        const errorCode = pinned?.error === "objective_drift"
+          ? ` objective_drift${cell}; expected prefix ccss-math.4.NF.`
+          : pinned?.error
+            ? ` ${pinned.error}.`
+            : "";
+        const why = mutating
+          ? "the learner.alpha.progress lease is not held, so no pinned-alpha write was requested"
+          : `verb=${verb} does not request a pinned-alpha write`;
+        put(
+          "lesson.pinned_alpha",
+          action,
+          failedV(
+            `learner.alpha's next lesson start for tutor "${tutorSlug}"${cell} can claim ${claimable} reviewed lesson(s), below the floor of ` +
+              `${LESSON_SERVABLE_FLOOR}; ${why}.${errorCode}${refusalCodes}${mismatchDetail}`,
+          ),
+          { tutorSlug, learnerId: alphaId },
+          { claimable, objectiveId: objectiveId ?? "" },
+        );
+      }
     } catch (err) {
-      put("lesson.servable", "reused", failedV(`lesson reserve depth read errored: ${err instanceof Error ? err.message : String(err)}`));
+      put("lesson.pinned_alpha", "reused", failedV(`pinned-alpha fixture errored: ${err instanceof Error ? err.message : String(err)}`));
     }
   }
 

@@ -255,6 +255,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     teamEntitlements: [],
     focusEntitlement: [],
     lessonReserveDepth: [],
+    lessonPinnedAlpha: [],
     entryCheckReset: [],
   };
 
@@ -859,7 +860,20 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         // A waited read sees what the refill produced; a plain read sees the store as it is.
         // `reserveDepth` is what the current cell's claim accepts; `reserveTotal` every ready row (any objective).
         const claimable = (input.atLeast === undefined ? state.reserveDepth : state.reserveDepthAfterRefill ?? state.reserveDepth) ?? 2;
-        return { claimable, readyTotal: Math.max(claimable, state.reserveTotal ?? claimable), objectiveId: "3.NF.d", probe: "reserve_depth" };
+        return { claimable, readyTotal: Math.max(claimable, state.reserveTotal ?? claimable), objectiveId: "3.NF.d", probe: "reserve_depth", mismatch: {} };
+      },
+      async lessonPinnedAlpha(input) {
+        calls.lessonPinnedAlpha.push({ ...input });
+        return {
+          status: "reserve_pinned",
+          objectiveId: "ccss-math.4.NF.B.3d",
+          contentHash: "a".repeat(64),
+          generationId: "generation-pinned-alpha",
+          stocked: 2,
+          reused: false,
+          claimable: 2,
+          mismatch: {},
+        };
       },
       async entryCheckReset(input) {
         calls.entryCheckReset.push({ ...input });
@@ -7002,7 +7016,7 @@ test("the read allow-list names only operations the ControllerApi fake actually 
   const tripwired = Object.keys(api.fixtures).filter((op) => !CONTROLLER_READ_OPS.fixtures.includes(op));
   assert.deepEqual(tripwired.sort(), [
     "baselineProfile", "brainState", "brainStateLocal", "entryCheckReset", "focusEntitlement", "homeworkAssignment",
-    "iepCaseManager", "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement",
+    "iepCaseManager", "inAppNotification", "learnerReadiness", "lessonPinnedAlpha", "lessonSession", "mintInvite", "proEntitlement",
     "proEntitlementLocal", "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
   ]);
 });
@@ -7664,6 +7678,7 @@ const WEB_LANE_ALIASES = [
   "brain.approved",
   "session.completed_alpha",
   "lesson.servable",
+  "lesson.pinned_alpha",
   "notification.destination_rows",
   "focus.entitlement",
   "invite.identity_new_account",
@@ -8934,7 +8949,7 @@ test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refu
   const input = { learnerId: "l-1", tutorSlug: "nova" };
 
   answers = [{ claimable: 0, readyTotal: 2, readyLessons: 0, objectiveId: "3.NF.d", probe: "reserve_depth" }];
-  assert.deepEqual(await fx.lessonReserveDepth(input), { claimable: 0, readyTotal: 2, objectiveId: "3.NF.d", probe: "reserve_depth" });
+  assert.deepEqual(await fx.lessonReserveDepth(input), { claimable: 0, readyTotal: 2, objectiveId: "3.NF.d", probe: "reserve_depth", mismatch: {} });
   assert.match(seen[0].url, /\/__test__\/lesson-reserve-depth$/);
   assert.deepEqual(seen[0].body, input);
 
@@ -8949,6 +8964,151 @@ test("buildFixturesApi lessonReserveDepth reads claimable, waits on it, and refu
 
   answers = [{ readyLessons: 2 }];
   await assert.rejects(fx.lessonReserveDepth(input), /answered without claimable\/readyTotal/);
+});
+
+test("buildFixturesApi lessonPinnedAlpha reuses the mobile stage request shape and preserves refusal details", async () => {
+  const answers = [
+    {
+      status: "reserve_pinned",
+      objectiveId: "ccss-math.4.NF.B.3d",
+      contentHash: "a".repeat(64),
+      generationId: "generation-1",
+      stocked: 2,
+      reused: false,
+      claimable: 2,
+    },
+    {
+      error: "objective_drift",
+      objectiveId: "ccss-math.4.G.A.1",
+      mismatch: { profile_revision_changed: 3 },
+    },
+  ];
+  const seen = [];
+  const fakeFetch = async (url, init) => {
+    seen.push({ url: String(url), body: JSON.parse(String(init?.body ?? "{}")) });
+    return new Response(JSON.stringify(answers.shift()), { status: seen.length === 1 ? 200 : 409 });
+  };
+  const transport = createHttpTransport({ fetchImpl: fakeFetch, log: () => {} });
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fakeFetch, async () => {}, transport);
+  const input = { learnerId: "l-1", tutorSlug: "nova", expectObjectivePrefix: "ccss-math.4.NF." };
+  const success = await fx.lessonPinnedAlpha(input);
+  const { MOBILE_STAGE_CLIENT_CAPABILITIES, mobileStagePrepareBody } = await import("../e2e/lesson-servability.mjs");
+  assert.match(seen[0].url, /\/__test__\/lesson-pinned-alpha$/);
+  assert.deepEqual(seen[0].body, {
+    learnerId: input.learnerId,
+    tutorSlug: input.tutorSlug,
+    clientCapabilities: { ...MOBILE_STAGE_CLIENT_CAPABILITIES },
+    acceptsStatuses: mobileStagePrepareBody(input).acceptsStatuses,
+    copies: 2,
+    expectObjectivePrefix: input.expectObjectivePrefix,
+  });
+  assert.deepEqual(success, {
+    status: "reserve_pinned",
+    error: undefined,
+    claimable: 2,
+    objectiveId: "ccss-math.4.NF.B.3d",
+    contentHash: "a".repeat(64),
+    generationId: "generation-1",
+    stocked: 2,
+    reused: false,
+    refusalCodes: [],
+    mismatch: {},
+  });
+  const drifted = await fx.lessonPinnedAlpha(input);
+  assert.equal(drifted.error, "objective_drift");
+  assert.deepEqual(drifted.mismatch, { profile_revision_changed: 3 });
+});
+
+test("lesson.pinned_alpha: leased convergence verifies the planned objective and reviewed content hash", async () => {
+  const { api, calls, first } = await convergedFixture();
+  const entry = entryOf(first.manifest, "lesson.pinned_alpha");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.match(entry.verification.detail, /objective ccss-math\.4\.NF\.B\.3d/);
+  assert.match(entry.verification.detail, /content a{12}…/);
+  assert.ok(calls.lessonPinnedAlpha[0].learnerId);
+  assert.equal(calls.lessonPinnedAlpha[0].tutorSlug, "nova");
+  assert.equal(calls.lessonPinnedAlpha[0].expectObjectivePrefix, "ccss-math.4.NF.");
+});
+
+test("lesson.pinned_alpha: read-only verbs and missing progress lease never call the write route", async () => {
+  const { api, calls, env } = await convergedFixture();
+  calls.lessonPinnedAlpha.length = 0;
+  calls.lessonReserveDepth.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+  const unleased = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-unleased",
+    lane: "web-pinned-unleased",
+    leaseStore,
+    leaseResources: ["parent.roster"],
+    only: WEB_LANE_ALIASES,
+  }));
+  assert.equal(calls.lessonPinnedAlpha.length, 0);
+  assert.ok(calls.lessonReserveDepth.length > 0, "unleased converge uses the read-only depth route");
+  assert.equal(entryOf(unleased.manifest, "lesson.pinned_alpha").verification.status, "verified");
+
+  calls.lessonReserveDepth.length = 0;
+  const verified = await runController(...opts("verify", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-unleased",
+    only: WEB_LANE_ALIASES,
+  }));
+  assert.equal(calls.lessonPinnedAlpha.length, 0);
+  assert.ok(calls.lessonReserveDepth.length > 0);
+  assert.equal(entryOf(verified.manifest, "lesson.pinned_alpha").verification.status, "verified");
+});
+
+test("lesson.pinned_alpha: objective drift and served-gate refusals include refusal and mismatch details", async () => {
+  const { api, calls, env } = await convergedFixture();
+  api.fixtures.lessonPinnedAlpha = async (input) => {
+    calls.lessonPinnedAlpha.push({ ...input });
+    return {
+      status: "reserve_refused",
+      error: "objective_drift",
+      objectiveId: "ccss-math.4.G.A.1",
+      stocked: 0,
+      reused: false,
+      claimable: 0,
+      mismatch: { profile_revision_changed: 2 },
+    };
+  };
+  const drifted = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-drift",
+    only: WEB_LANE_ALIASES,
+  }));
+  const driftEntry = entryOf(drifted.manifest, "lesson.pinned_alpha");
+  assert.equal(driftEntry.verification.status, "failed");
+  assert.match(driftEntry.verification.detail, /objective_drift \(objective ccss-math\.4\.G\.A\.1\)/);
+  assert.match(driftEntry.verification.detail, /Mismatch counts: profile_revision_changed=2/);
+
+  api.fixtures.lessonPinnedAlpha = async (input) => {
+    calls.lessonPinnedAlpha.push({ ...input });
+    return {
+      status: "reserve_refused",
+      error: "reserve_refused",
+      objectiveId: "ccss-math.4.NF.B.3d",
+      stocked: 0,
+      reused: true,
+      claimable: 1,
+      refusalCodes: ["served_lesson_gate"],
+      mismatch: { learner_context_digest_changed: 1 },
+    };
+  };
+  const refused = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    namespace: "web-pinned-refused",
+    only: WEB_LANE_ALIASES,
+  }));
+  const refusedEntry = entryOf(refused.manifest, "lesson.pinned_alpha");
+  assert.equal(refusedEntry.verification.status, "failed");
+  assert.match(refusedEntry.verification.detail, /reserve_refused/);
+  assert.match(refusedEntry.verification.detail, /refusalCodes=served_lesson_gate/);
+  assert.match(refusedEntry.verification.detail, /Mismatch counts: learner_context_digest_changed=1/);
 });
 
 test("lesson.servable: a read-only verb and a mutating verb without the progress lease never open a lesson", async () => {
