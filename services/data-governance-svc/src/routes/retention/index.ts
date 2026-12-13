@@ -8,6 +8,7 @@ import { emitAuditEvent } from "@aivo/audit-svc";
 import { actorOf, requirePlatformAdmin, isPlatformAdmin, isDistrictAdmin } from "../context.js";
 import {
   listRetentionPolicies,
+  retentionExceedsOwnerMaximum,
   setRetentionPolicy,
   getDataClass,
 } from "../../services/catalog-store.js";
@@ -43,10 +44,14 @@ export function registerRetentionPolicyRoutes(app: FastifyInstance): void {
       return reply.code(404).send({ error: `unknown data class: ${dataClass}` });
     }
     const body = request.body ?? {};
+    const retentionDays = body.retentionDays ?? null;
+    if (retentionExceedsOwnerMaximum(dataClass, retentionDays)) {
+      return reply.code(400).send({ error: "retention_exceeds_owner_maximum" });
+    }
     const updated = await setRetentionPolicy({
       dataClass,
       tenantId: body.tenantId ?? null,
-      retentionDays: body.retentionDays ?? null,
+      retentionDays,
       disposition: body.disposition ?? "purge",
       legalHold: body.legalHold ?? false,
       updatedById: actor.actorId,

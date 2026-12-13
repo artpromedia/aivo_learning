@@ -73,6 +73,22 @@ export const DATA_CATALOG: DataClass[] = [
     erasable: true,
   },
   {
+    dataClass: "handwriting_turned_in_work",
+    owningService: "learning-svc",
+    sensitivity: "restricted",
+    description: "Turned-in scratch-pad handwriting (points, artifacts, previews, exports).",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "homework_ink",
+    owningService: "tutor-svc",
+    sensitivity: "restricted",
+    description: "Homework handwriting ink (homework-ink/1 strokes).",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
     dataClass: "chat_logs",
     owningService: "learning-svc",
     sensitivity: "high",
@@ -194,6 +210,19 @@ export interface SetRetentionPolicyInput {
   updatedById?: string | null;
 }
 
+export function retentionExceedsOwnerMaximum(dataClass: string, retentionDays: number | null): boolean {
+  return (
+    (dataClass === "handwriting_turned_in_work" || dataClass === "homework_ink") &&
+    (retentionDays === null || retentionDays > 365)
+  );
+}
+
+function assertRetentionWithinOwnerMaximum(dataClass: string, retentionDays: number | null): void {
+  if (retentionExceedsOwnerMaximum(dataClass, retentionDays)) {
+    throw new Error("retention_exceeds_owner_maximum");
+  }
+}
+
 /** Catalog default for a class when no override row exists. */
 function defaultPolicy(dataClass: string, tenantId: string | null): StoredPolicy {
   const cat = getDataClass(dataClass);
@@ -242,6 +271,7 @@ export class InMemoryRetentionPolicyStore implements RetentionPolicyStore {
 
   upsert(input: SetRetentionPolicyInput): StoredPolicy {
     const tenantId = input.tenantId ?? null;
+    assertRetentionWithinOwnerMaximum(input.dataClass, input.retentionDays);
     const rec: StoredPolicy = {
       dataClass: input.dataClass,
       tenantId,
@@ -306,6 +336,7 @@ export class PostgresRetentionPolicyStore implements RetentionPolicyStore {
 
   async upsert(input: SetRetentionPolicyInput): Promise<StoredPolicy> {
     const tenantId = input.tenantId ?? null;
+    assertRetentionWithinOwnerMaximum(input.dataClass, input.retentionDays);
     const values = {
       tenantId,
       dataClass: input.dataClass,
@@ -388,5 +419,6 @@ export async function listRetentionPolicies(
 export async function setRetentionPolicy(
   input: SetRetentionPolicyInput,
 ): Promise<StoredPolicy> {
+  assertRetentionWithinOwnerMaximum(input.dataClass, input.retentionDays);
   return POLICY_STORE.upsert(input);
 }

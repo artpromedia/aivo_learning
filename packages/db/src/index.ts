@@ -109,3 +109,4 @@ export * from "./staff-audit-evidence.js";
 
 export * from "./family-erasure-scope.js";
 export * from "./lesson-history-misconceptions.js";
+export * from "./handwriting-retention.js";

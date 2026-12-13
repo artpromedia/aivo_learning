@@ -85,6 +85,11 @@ import { MEDIA_DELETION_DRAIN_JOB, drainMediaDeletionTasksOnce } from "./service
 import { defaultMediaStorage, isProjectMediaS3Configured } from "./services/projects/media-storage.js";
 import { defaultMediaScanner } from "./services/projects/media-validation.js";
 import { PROJECT_MEDIA_QUARANTINE_RESCAN_JOB, rescanQuarantinedProjectMediaOnce } from "./services/projects/quarantine-rescan.js";
+import {
+  runScratchPadRetentionSweep,
+  SCRATCH_PAD_RETENTION_JOB,
+  SCRATCH_PAD_RETENTION_PERIOD_MS,
+} from "./services/scratch-pad-retention.js";
 import { learningRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("learning-svc");
@@ -390,6 +395,27 @@ export async function buildApp() {
       },
     });
     app.addHook("onClose", async () => mediaDeletionHandle.stop());
+
+    const scratchPadRetentionHandle = startSafeCron({
+      jobName: SCRATCH_PAD_RETENTION_JOB,
+      periodMs: SCRATCH_PAD_RETENTION_PERIOD_MS,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: learningRouteLog.logger as never,
+      run: async () => {
+        const stats = await runScratchPadRetentionSweep(db, new Date(), process.env);
+        if (stats.expired || stats.held || stats.skipped) {
+          learningRouteLog.logger.info({ job: SCRATCH_PAD_RETENTION_JOB, ...stats }, "scratch-pad retention sweep");
+        }
+        return {
+          status: stats.skipped > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.expired,
+          failed: stats.skipped,
+        };
+      },
+    });
+    app.addHook("onClose", async () => scratchPadRetentionHandle.stop());
 
     // E2: rescan project media held in quarantine/ during temporary ClamAV
     // unavailability, promoting clean files to primary keys and purging infected ones.

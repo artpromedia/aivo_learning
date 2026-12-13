@@ -234,6 +234,41 @@ test("create session validates mode/template and returns adaptation", async () =
   await app.close();
 });
 
+test("tombstoned sessions return 404 and disappear from history and lesson listings", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  assert.equal(created.statusCode, 201, created.body);
+  const { session } = JSON.parse(created.body);
+  const stored = store.sessions.get(session.id);
+  stored.status = "deleted";
+  stored.deletedAt = new Date();
+
+  const get = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(get.statusCode, 404);
+
+  const history = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/learners/${LEARNER.id}/history`,
+    headers: learnerHeaders,
+  });
+  assert.equal(history.statusCode, 200);
+  assert.deepEqual(JSON.parse(history.body).history, []);
+
+  const lesson = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/lessons/lesson-1?learnerId=${LEARNER.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(lesson.statusCode, 200);
+  assert.deepEqual(JSON.parse(lesson.body).sessions, []);
+  await app.close();
+});
+
 test("bound show_work step overrides requested recognition policy; unbound retains it", async () => {
   const store = new InMemoryScratchPadStore();
   const app = await buildApp(store, {

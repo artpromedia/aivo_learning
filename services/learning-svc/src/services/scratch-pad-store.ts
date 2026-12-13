@@ -4,7 +4,7 @@
  * while production always persists via drizzle.
  */
 import { createHash } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import {
   scratchPadSessions,
   scratchPadPages,
@@ -508,6 +508,7 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
         and(
           eq(scratchPadSessions.tenantId, tenantId),
           eq(scratchPadSessions.learnerId, learnerId),
+          isNull(scratchPadSessions.deletedAt),
         ),
       )
       .orderBy(desc(scratchPadSessions.createdAt))
@@ -522,6 +523,7 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
         and(
           eq(scratchPadSessions.tenantId, tenantId),
           eq(scratchPadSessions.lessonId, lessonId),
+          isNull(scratchPadSessions.deletedAt),
         ),
       )
       .orderBy(desc(scratchPadSessions.createdAt));
