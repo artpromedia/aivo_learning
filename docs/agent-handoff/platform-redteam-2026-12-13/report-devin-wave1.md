@@ -192,3 +192,17 @@ The Python ai-svc count is the focused rerun of the one changed file (13/13) add
 4. The tutor-svc test `does not leak parent environment secrets into the child` fails locally at baseline (inherited `PYENV_*`, `PATH`, `PWD`); its cause is unconfirmed.
 5. Two learning-svc clip tests fail at baseline (`ahead-of-time clips …`, `worker assembles and delivers signed mixed renditions …`) with ffmpeg present; the cause is unconfirmed.
 6. Other AI prompts still use the legacy level: `homework_adapter.py`, `iep_drafter.py`, `baseline_generator.py` (outside lesson generation).
+
+## 7. Addendum: lead follow-ups (2026-12-13)
+
+- **Controller prepares abandon their session** (answer 7), `fbcd1abc`. `lesson.servable`'s converge prepare is abandoned through `POST /api/bff/learning/api/learning/lesson-shell/:id/abandon` before the reserve-depth wait.
+  - An abandon failure leaves the verdict unchanged and adds `Prepare session NOT abandoned.` to the detail.
+  - `session.completed_alpha` still completes its own session.
+  - Controller and retry-policy tests pass, 333 of 333.
+  - The scripts typecheck reports two errors on lines this commit does not touch (`collab-credentials.d.mts` `deriveDeviceCollabEmail`, `JourneyFixtureManifest.revision`). Both lines come from older commits, outside this lane.
+- **Sentence-final arithmetic claims are now checked** (DV1-6b item 3), `c454f2c0`. The `deterministic_math` stage now reads a claim that ends a sentence (`2/8 + 3/8 = 5/16.`), and still reads `2.5`, `2/4` and `1 1/2` whole. The pipeline version is now `aivo-validation/1.3.0`.
+  - **This makes the stage stricter.** Drafts that end a sentence with a false claim are now refused.
+  - Please run a staging lesson check for 4.NF.B.3d before Wave 1 ships.
+  - ai-svc pytest: 4,043 passed, 0 failed, 23 skipped. No existing fixture failed.
+- **Typed-math producer proposal** (answer 4, D7): `proposal-typed-math-producer.md`, `6777ee4e`. No code until Gate B.
+- **Handwritten math:** this lane waits for the handoff the lead records in `lead-status.md`.
