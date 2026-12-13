@@ -17,8 +17,6 @@ const CRITICAL_CODES = new Set([
 ]);
 
 const HIGH_CODES = new Set([
-  "speech_required_for_non_verbal",
-  "long_text_for_low_verbal",
   "age_inappropriate_content",
 ]);
 
