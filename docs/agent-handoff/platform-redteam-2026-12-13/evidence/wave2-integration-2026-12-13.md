@@ -143,7 +143,7 @@ Codex's checkout held selected sources only, so the full typechecks and suites w
 
 ## Later heads: what the second session ran after this file was written
 
-The findings above are from the tree at `ac94ee19`. The third lead session checked the commits that came next and recorded findings 6 and 7 in `wave2-followup-2026-12-13.md`. This section holds only the runs that file does not have, so that the two read as one record. No new finding came from them.
+The findings above are from the tree at `ac94ee19`. The third lead session checked the commits that came next and recorded findings 6 and 7 in `wave2-followup-2026-12-13.md`. This section holds only the runs that file does not have, so that the two read as one record. One new finding came from them: number 8, below, in Codex's newest samples.
 
 ### On `f7a2c682` (15 commits after `ac94ee19`)
 
@@ -168,6 +168,33 @@ Samples and Codex's report only; no product code.
 | Adaptive sample | `check.py`, `check-tutors.py`, `check-policy.py`, `contrast.py`, `check-contracts.mjs`, `check-repository.mjs` | All six exit 0 and leave the committed result files unchanged: 16 subject labels, 64 practice activities, 175 clips; 1,380 structured, 40 independent and 284 held cases; 2,556 views for contrast; 0 page errors and 0 requests off the page. `review.py` rebuilds the PDF and was not run |
 | The 43 static gates | as above | 41 pass; two cannot run here. The rebuilt PDF is 4,658,902 bytes and passes the large-file gate; the logo gate passes |
 | Rule 4 on the two changed check scripts | read the diffs | `d12/verify.py` only adds (rendered fills, gradients, shadows, destinations, focus order). `check-tutors.py` adds a subject-label check and an audit for a tutor's name in learner text, and changes one assertion: the Cloud Coach heading must be the subject, where it was the tutor's name and the subject. The owner's answer on subject names requires that change |
+
+### On `7ee901be` (two more Codex commits: `f234be1d`, `7ee901be`), and finding 8
+
+`f234be1d` adds the D12 samples for CX1-2 items 1, 2 and 10: `d12/index.html` (Today), `d12/home-ar.html`, `d12/lesson.html`, the check `d12/check-guide.py` and `d12/Aivo-One-Guide.pdf`, and links the three earlier D12 pages to them. `7ee901be` is the report. No product code.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| The new sample check | `python d12/check-guide.py` | 110 layouts at 320, 390, 834, 1112 and 1440 px; 0 page errors, 0 requests off the page |
+| D12 samples | `python d12/verify.py --export <dir>` | 12 of 12 combinations, 116 layouts, 1,869 controls, 8 printouts, 0 errors |
+| Large-file gate | `node scripts/ci/check-no-large-weights.mjs` | Pass. The two review PDFs are 3,098,632 and 1,391,894 bytes |
+| **Official logo gate** | `node scripts/ci/check-official-logo.mjs` | **Fails, exit 1** |
+| The 43 static gates | each gate's own script | 40 pass, 1 fails (the logo gate), two cannot run here |
+
+### 8. Three new sample pages fail the official logo gate (Codex, `f234be1d`)
+
+```
+FAIL: official Aivo Learning logo (D11)
+  - design/samples/2026-12-clean/d12/home-ar.html: the learner header holds text; the brand is the official image, never typed
+  - design/samples/2026-12-clean/d12/index.html: the learner header holds text; the brand is the official image, never typed
+  - design/samples/2026-12-clean/d12/lesson.html: the learner header holds text; the brand is the official image, never typed
+```
+
+The gate reads every sample under `design/samples` that has `<header id="learner-header">` and allows one thing inside that element: the official image (`scripts/ci/check-official-logo.mjs`, `checkEvidence`). Each of the three pages has exactly one image there, and it is the official one. What fails is the rest of the element: in `index.html` and `home-ar.html` it also wraps the navigation (Today, Subjects, Homework help, My work, Display), and in `lesson.html` the link back to Today and the Talk board and Calm corner buttons. No brand name is typed in any of them.
+
+It is a step of `verify-static` (`.github/workflows/ci.yml`, "Official logo gate (D11)"), so the pull request cannot pass with it.
+
+**Fix the lead will accept.** Build the three pages as `d12/subjects.html`, `d12/homework.html` and `d12/handwriting.html` are built: `<header id="learner-header">` holds the logo image and nothing else, and the navigation and buttons sit beside it inside the shell bar. Keep the focus order and the four destinations `check-guide.py` asserts, and re-run it and `verify.py`. The gate and its list of samples do not change. Add `node scripts/ci/check-official-logo.mjs` to the checks run before a sample with a learner header is pushed; Codex's list for this commit had the large-file gate and not this one.
 
 ### Codex's two claims about the learner Home, checked
 
