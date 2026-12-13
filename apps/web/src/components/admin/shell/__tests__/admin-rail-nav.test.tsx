@@ -42,9 +42,9 @@ function render(node: React.ReactNode) {
 }
 
 describe("customer-admin nav registry (R4)", () => {
-  it("keeps internal evidence and the receipts index out of the customer rail", () => {
+  it("keeps evidence in the district rail only and has no receipts index (B1, B2)", () => {
     const districtHrefs = navItemsForRole("admin", "district_admin").map((i) => i.href);
-    expect(districtHrefs).not.toContain("/admin/evidence");
+    expect(districtHrefs).toContain("/admin/evidence");
     expect(districtHrefs.some((h) => h.startsWith("/admin/receipts"))).toBe(false);
     for (const role of ["school_admin", "sped_lead"] as const) {
       const roleHrefs = navItemsForRole("admin", role).map((i) => i.href);
@@ -53,7 +53,7 @@ describe("customer-admin nav registry (R4)", () => {
   });
 
   it.each(["district_admin", "school_admin", "sped_lead"] as const)(
-    "keeps internal evidence out of the %s workspace, groups and phone menu",
+    "keeps evidence district-only in the %s workspace, groups and phone menu",
     (role) => {
       const sections = orgSections(role, "en").flatMap(({ items }) => items);
       const groups = adminNavGroups(role).flatMap(({ items }) => items);
@@ -62,7 +62,11 @@ describe("customer-admin nav registry (R4)", () => {
       for (const items of [sections, groups, [...tabs, ...more]]) {
         const destinations = items.map(({ href }) => href);
         expect(destinations).toContain(landmark);
-        expect(destinations).not.toContain("/admin/evidence");
+        if (role === "district_admin") {
+          expect(destinations.filter((href) => href === "/admin/evidence")).toHaveLength(1);
+        } else {
+          expect(destinations).not.toContain("/admin/evidence");
+        }
       }
     },
   );
