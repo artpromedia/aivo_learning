@@ -6,7 +6,7 @@ Last updated: 2026-12-13 by the lead.
 
 ## Branch
 
-**Not open yet.** The lead has proposed `integration/handwritten-math-2026-12-13`, cut from `integration/platform-redteam-2026-12-13`, and is waiting for the owner's agreement. Until this section names a branch, nobody pushes handwriting work anywhere.
+**Open: `integration/handwritten-math-2026-12-13`** (the owner agreed on 2026-12-13). This copy, on the platform branch, is not updated again. Read `lead-status.md` on the handwritten-math branch for the open phases and every later decision.
 
 ## Open phase
 
