@@ -5321,6 +5321,25 @@
         "sendToChat": "An den Chat senden",
         "sentToChat": "An den Chat gesendet.",
         "drawingFallback": "Zeichnung aus dem Notizfeld"
+      },
+      "canvasInk": {
+        "surface": "Zeichenfläche",
+        "penPrimary": "Lila Stift",
+        "penSecondary": "Türkiser Stift",
+        "eraser": "Radierer",
+        "answerBoxTool": "Antwortfeld",
+        "undo": "Rückgängig",
+        "save": "Meine Arbeit speichern",
+        "savedChip": "Gespeichert",
+        "emptyHint": "Tippe auf die Fläche oder drücke Eingabe für deine erste Markierung.",
+        "keyboardHint": "Pfeiltasten bewegen den Cursor. Eingabe setzt eine Markierung mit dem gewählten Werkzeug.",
+        "answerBoxCaption": "Meine Antwort",
+        "announceMarkPlaced": "Markierung gesetzt.",
+        "announceErased": "Markierung gelöscht.",
+        "announceNothingToErase": "Dort gibt es nichts zu löschen.",
+        "announceAnswerBoxPlaced": "Antwortfeld platziert.",
+        "announceUndo": "Letzte Änderung rückgängig gemacht.",
+        "announceSaved": "Deine Arbeit wurde gespeichert."
       }
     },
     "scratchPad": {

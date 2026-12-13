@@ -285,7 +285,10 @@ export function CanvasInk({
   const [lastPointerType, setLastPointerType] = React.useState<InkPointerType | null>(null);
   const draftRef = React.useRef<InkStroke | null>(null);
   const drawingRef = React.useRef(false);
+  const penSeenRef = React.useRef(false);
+  const erasingWithPenEndRef = React.useRef(false);
   const activePointerIdRef = React.useRef<number | null>(null);
+  const activePointerTypeRef = React.useRef<InkPointerType | null>(null);
   const strokeStartRef = React.useRef<number>(0);
 
   // Undo history: snapshots of the value BEFORE each change this surface
@@ -308,6 +311,20 @@ export function CanvasInk({
       ? (penColors?.primary ?? "var(--aivo-primary, #7C3AED)")
       : (penColors?.secondary ?? "var(--aivo-secondary, #0D9488)");
 
+  const eraseNearestAt = React.useCallback(
+    (p: InkPoint) => {
+      const v = valueRef.current;
+      const hit = nearestStrokeId(v.strokes, p);
+      if (hit) {
+        commit({ ...v, strokes: v.strokes.filter((s) => s.id !== hit) });
+        announce(labels.announceErased);
+      } else {
+        announce(labels.announceNothingToErase);
+      }
+    },
+    [commit, announce, labels.announceErased, labels.announceNothingToErase],
+  );
+
   const applyToolAt = React.useCallback(
     (p: InkPoint) => {
       const v = valueRef.current;
@@ -322,19 +339,13 @@ export function CanvasInk({
         commit({ ...v, strokes: [...v.strokes, { id: nextStrokeId(), color, points: [pt] }] });
         announce(labels.announceMarkPlaced);
       } else if (tool === "eraser") {
-        const hit = nearestStrokeId(v.strokes, p);
-        if (hit) {
-          commit({ ...v, strokes: v.strokes.filter((s) => s.id !== hit) });
-          announce(labels.announceErased);
-        } else {
-          announce(labels.announceNothingToErase);
-        }
+        eraseNearestAt(p);
       } else {
         commit({ ...v, answerBox: p });
         announce(labels.announceAnswerBoxPlaced);
       }
     },
-    [tool, commit, announce, labels.announceMarkPlaced, labels.announceErased, labels.announceNothingToErase, labels.announceAnswerBoxPlaced],
+    [tool, commit, eraseNearestAt, announce, labels.announceMarkPlaced, labels.announceAnswerBoxPlaced],
   );
 
   const canUndo = historyRef.current.length > 0 || value.strokes.length > 0 || value.answerBox != null;
@@ -412,10 +423,44 @@ export function CanvasInk({
 
   const onPointerDown = (e: React.PointerEvent) => {
     const pointerType = normalizePointerType(e.pointerType);
+    const pointerId = Number.isFinite(e.pointerId) ? e.pointerId : null;
+
+    // HW-AG1-2: Once a pen pointer is seen, ignore touch for the session; a pen
+    // landing during an active touch stroke pre-empts and discards the palm.
+    if (pointerType === "touch" && penSeenRef.current) return;
+    if (pointerType === "pen") {
+      penSeenRef.current = true;
+      if (drawingRef.current && activePointerTypeRef.current === "touch") {
+        drawingRef.current = false;
+        draftRef.current = null;
+        activePointerIdRef.current = null;
+        activePointerTypeRef.current = null;
+        setDraft(null);
+      }
+    }
+    if (
+      drawingRef.current &&
+      activePointerIdRef.current !== null &&
+      pointerId !== null &&
+      pointerId !== activePointerIdRef.current
+    ) {
+      return;
+    }
+
     strokeStartRef.current = nowMs();
     const p = pointFromRaw(e, pointerType, 0);
     setCursor({ x: p.x, y: p.y });
     setLastPointerType(pointerType);
+
+    const isPenEraser = pointerType === "pen" && (e.buttons & 32) !== 0;
+    if (isPenEraser) {
+      erasingWithPenEndRef.current = true;
+      activePointerIdRef.current = pointerId;
+      activePointerTypeRef.current = "pen";
+      eraseNearestAt(p);
+      return;
+    }
+
     if (tool === "eraser" || tool === "answer-box") {
       applyToolAt(p);
       return;
@@ -429,14 +474,15 @@ export function CanvasInk({
       }
     }
     drawingRef.current = true;
-    activePointerIdRef.current = Number.isFinite(e.pointerId) ? e.pointerId : null;
+    erasingWithPenEndRef.current = false;
+    activePointerIdRef.current = pointerId;
+    activePointerTypeRef.current = pointerType;
     const color: InkColor = tool === "pen-primary" ? "primary" : "secondary";
     const stroke: InkStroke = { id: nextStrokeId(), color, points: [p] };
     draftRef.current = stroke;
     setDraft(stroke);
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drawingRef.current || !draftRef.current) return;
     if (
       activePointerIdRef.current !== null &&
       Number.isFinite(e.pointerId) &&
@@ -444,6 +490,12 @@ export function CanvasInk({
     ) {
       return;
     }
+    if (erasingWithPenEndRef.current) {
+      const p = pointFromRaw(e, "pen", Math.max(0, nowMs() - strokeStartRef.current));
+      eraseNearestAt(p);
+      return;
+    }
+    if (!drawingRef.current || !draftRef.current) return;
     const fallbackType = draftRef.current.points[0]?.pointerType ?? normalizePointerType(e.pointerType);
     const native = e.nativeEvent as PointerEvent | undefined;
     const coalesced =
@@ -461,10 +513,25 @@ export function CanvasInk({
     draftRef.current = next;
     setDraft(next);
   };
-  const finishStroke = () => {
+  const finishStroke = (e?: React.PointerEvent) => {
+    if (
+      e &&
+      activePointerIdRef.current !== null &&
+      Number.isFinite(e.pointerId) &&
+      e.pointerId !== activePointerIdRef.current
+    ) {
+      return;
+    }
+    if (erasingWithPenEndRef.current) {
+      erasingWithPenEndRef.current = false;
+      activePointerIdRef.current = null;
+      activePointerTypeRef.current = null;
+      return;
+    }
     if (!drawingRef.current) return;
     drawingRef.current = false;
     activePointerIdRef.current = null;
+    activePointerTypeRef.current = null;
     const d = draftRef.current;
     draftRef.current = null;
     setDraft(null);

@@ -11,6 +11,7 @@ import {
   initialAutosaveCursor,
   describeSnapshot,
   computeStrokeStats,
+  createPenPalmArbiter,
   simplifyPoints,
   MAX_POINTS_PER_STROKE,
   MAX_STROKES_PER_PAGE,
@@ -105,7 +106,8 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const stateRef = React.useRef(state);
   stateRef.current = state;
   const liveStrokeRef = React.useRef<ScratchPadStroke | null>(null);
-  const activePointerIdRef = React.useRef<number | null>(null);
+  const arbiterRef = React.useRef<ReturnType<typeof createPenPalmArbiter> | null>(null);
+  if (!arbiterRef.current) arbiterRef.current = createPenPalmArbiter();
   const strokeStart = React.useRef(0);
   const pointsRef = React.useRef<ScratchPadPoint[]>([]);
   const cursorRef = React.useRef<AutosaveCursor>(initialAutosaveCursor());
@@ -182,7 +184,6 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const commitActiveStroke = () => {
     const active = liveStrokeRef.current;
     liveStrokeRef.current = null;
-    activePointerIdRef.current = null;
     setLiveStroke(null);
     const rawPoints = pointsRef.current;
     pointsRef.current = [];
@@ -216,8 +217,8 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const handlePointerSample = (event: StagePointerEvent) => {
     if (props.disabled) return;
     if (event.phase === "cancel") {
+      arbiterRef.current!.cancel();
       liveStrokeRef.current = null;
-      activePointerIdRef.current = null;
       pointsRef.current = [];
       setLiveStroke(null);
       return;
@@ -226,7 +227,7 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
       (sample) => Number.isFinite(sample.x) && Number.isFinite(sample.y) && Number.isFinite(sample.tMs),
     );
     if (validSamples.length === 0) {
-      if (event.phase === "up" && activePointerIdRef.current === event.pointerId) {
+      if (event.phase === "up" && arbiterRef.current!.end(event.pointerId)) {
         commitActiveStroke();
       }
       return;
@@ -235,7 +236,13 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
     const pointerType = normalizeNativePointerType(event.pointerType);
 
     if (event.phase === "down") {
-      if (liveStrokeRef.current && activePointerIdRef.current !== event.pointerId) return;
+      const decision = arbiterRef.current!.begin(event.pointerId, pointerType);
+      if (!decision.accept) return;
+      if (decision.preemptedTouch) {
+        liveStrokeRef.current = null;
+        pointsRef.current = [];
+        setLiveStroke(null);
+      }
       strokeStart.current = validSamples[0].tMs;
       const mapped = validSamples
         .slice(0, MAX_POINTS_PER_STROKE)
@@ -249,14 +256,13 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
         points: mapped,
         createdAt: new Date().toISOString(),
       };
-      activePointerIdRef.current = event.pointerId;
       pointsRef.current = mapped;
       liveStrokeRef.current = stroke;
       setLiveStroke(stroke);
       return;
     }
 
-    if (!liveStrokeRef.current || activePointerIdRef.current !== event.pointerId) return;
+    if (!liveStrokeRef.current || !arbiterRef.current!.owns(event.pointerId)) return;
 
     for (const sample of validSamples) {
       if (pointsRef.current.length >= MAX_POINTS_PER_STROKE) break;
@@ -270,6 +276,7 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
     setLiveStroke(updated);
 
     if (event.phase === "up") {
+      arbiterRef.current!.end(event.pointerId);
       commitActiveStroke();
     }
   };

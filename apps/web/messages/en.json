@@ -9433,6 +9433,25 @@
         "sendToChat": "Send to chat",
         "sentToChat": "Sent to chat.",
         "drawingFallback": "Scratchpad drawing"
+      },
+      "canvasInk": {
+        "surface": "Drawing space",
+        "penPrimary": "Purple pen",
+        "penSecondary": "Teal pen",
+        "eraser": "Eraser",
+        "answerBoxTool": "Answer box",
+        "undo": "Undo",
+        "save": "Save my work",
+        "savedChip": "Saved",
+        "emptyHint": "Tap the space or press Enter to make your first mark.",
+        "keyboardHint": "Arrow keys move the cursor. Enter makes a mark with the tool you picked.",
+        "answerBoxCaption": "My answer",
+        "announceMarkPlaced": "Mark placed.",
+        "announceErased": "Mark erased.",
+        "announceNothingToErase": "Nothing to erase there.",
+        "announceAnswerBoxPlaced": "Answer box placed.",
+        "announceUndo": "Undid the last change.",
+        "announceSaved": "Your work is saved."
       }
     },
     "scratchPad": {

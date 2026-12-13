@@ -82,7 +82,12 @@ export {
 } from "./canvas-reducer.js";
 export type { CanvasState, CanvasAction, CanvasOp, CanvasToolState } from "./canvas-reducer.js";
 
-export { resolveAdaptation, resolveTaskTimeLimit, DEFAULT_AUTOSAVE_INTERVAL_MS } from "./adaptation.js";
+export {
+  resolveAdaptation,
+  resolveTaskTimeLimit,
+  createPenPalmArbiter,
+  DEFAULT_AUTOSAVE_INTERVAL_MS,
+} from "./adaptation.js";
 
 export {
   CONFIDENCE_THRESHOLDS,

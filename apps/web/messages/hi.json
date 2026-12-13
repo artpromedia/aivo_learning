@@ -5321,6 +5321,25 @@
         "sendToChat": "चैट में भेजें",
         "sentToChat": "चैट में भेज दिया गया।",
         "drawingFallback": "स्क्रैचपैड चित्र"
+      },
+      "canvasInk": {
+        "surface": "ड्राइंग क्षेत्र",
+        "penPrimary": "बैंगनी पेन",
+        "penSecondary": "हरा-नीला पेन",
+        "eraser": "रबर",
+        "answerBoxTool": "उत्तर बॉक्स",
+        "undo": "पूर्ववत करें",
+        "save": "मेरा काम सहेजें",
+        "savedChip": "सहेजा गया",
+        "emptyHint": "अपना पहला निशान बनाने के लिए क्षेत्र पर टैप करें या Enter दबाएँ।",
+        "keyboardHint": "तीर कुंजियाँ कर्सर हिलाती हैं। चुने हुए टूल से निशान बनाने के लिए Enter दबाएँ।",
+        "answerBoxCaption": "मेरा उत्तर",
+        "announceMarkPlaced": "निशान लगाया गया।",
+        "announceErased": "निशान मिटाया गया।",
+        "announceNothingToErase": "वहाँ मिटाने के लिए कुछ नहीं है।",
+        "announceAnswerBoxPlaced": "उत्तर बॉक्स रखा गया।",
+        "announceUndo": "पिछला बदलाव पूर्ववत किया गया।",
+        "announceSaved": "आपका काम सहेजा गया है।"
       }
     },
     "scratchPad": {

@@ -5321,6 +5321,25 @@
         "sendToChat": "إرسال إلى الدردشة",
         "sentToChat": "تم الإرسال إلى الدردشة.",
         "drawingFallback": "رسم من المسودة"
+      },
+      "canvasInk": {
+        "surface": "مساحة الرسم",
+        "penPrimary": "قلم بنفسجي",
+        "penSecondary": "قلم أزرق مخضر",
+        "eraser": "ممحاة",
+        "answerBoxTool": "مربع الإجابة",
+        "undo": "تراجع",
+        "save": "حفظ عملي",
+        "savedChip": "تم الحفظ",
+        "emptyHint": "انقر على المساحة أو اضغط على Enter لوضع أول علامة.",
+        "keyboardHint": "تحرك مفاتيح الأسهم المؤشر. يضع مفتاح Enter علامة بالأداة المختارة.",
+        "answerBoxCaption": "إجابتي",
+        "announceMarkPlaced": "تم وضع العلامة.",
+        "announceErased": "تم مسح العلامة.",
+        "announceNothingToErase": "لا يوجد شيء لمسحه هنا.",
+        "announceAnswerBoxPlaced": "تم وضع مربع الإجابة.",
+        "announceUndo": "تم التراجع عن آخر تغيير.",
+        "announceSaved": "تم حفظ عملك."
       }
     },
     "scratchPad": {

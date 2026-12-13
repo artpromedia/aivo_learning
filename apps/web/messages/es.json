@@ -5375,6 +5375,25 @@
         "sendToChat": "Enviar al chat",
         "sentToChat": "Enviado al chat.",
         "drawingFallback": "Dibujo del bloc"
+      },
+      "canvasInk": {
+        "surface": "Espacio de dibujo",
+        "penPrimary": "Lápiz morado",
+        "penSecondary": "Lápiz verde azulado",
+        "eraser": "Borrador",
+        "answerBoxTool": "Cuadro de respuesta",
+        "undo": "Deshacer",
+        "save": "Guardar mi trabajo",
+        "savedChip": "Guardado",
+        "emptyHint": "Toca el espacio o presiona Intro para hacer tu primera marca.",
+        "keyboardHint": "Las teclas de flecha mueven el cursor. Intro hace una marca con la herramienta elegida.",
+        "answerBoxCaption": "Mi respuesta",
+        "announceMarkPlaced": "Marca colocada.",
+        "announceErased": "Marca borrada.",
+        "announceNothingToErase": "No hay nada para borrar ahí.",
+        "announceAnswerBoxPlaced": "Cuadro de respuesta colocado.",
+        "announceUndo": "Se deshizo el último cambio.",
+        "announceSaved": "Tu trabajo está guardado."
       }
     },
     "scratchPad": {

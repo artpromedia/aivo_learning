@@ -36,6 +36,7 @@ import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell
 import {
   MAX_POINTS_PER_STROKE,
   MAX_STROKES_PER_PAGE,
+  createPenPalmArbiter,
   simplifyPoints,
   type ScratchPadPoint,
   type ScratchPadPointerType,
@@ -702,12 +703,13 @@ export function HomeworkScratchpadSheet({
   );
 
   const livePointsRef = React.useRef<ScratchPadPoint[]>([]);
-  const activePointerIdRef = React.useRef<number | null>(null);
+  const arbiterRef = React.useRef<ReturnType<typeof createPenPalmArbiter> | null>(null);
+  if (!arbiterRef.current) arbiterRef.current = createPenPalmArbiter();
   const strokeStartRef = React.useRef<number>(0);
 
   const handleDrawSample = (event: StagePointerEvent) => {
     if (event.phase === "cancel") {
-      activePointerIdRef.current = null;
+      arbiterRef.current!.cancel();
       livePointsRef.current = [];
       setLive(null);
       return;
@@ -737,15 +739,19 @@ export function HomeworkScratchpadSheet({
 
     if (event.phase === "down") {
       if (valid.length === 0) return;
-      if (activePointerIdRef.current !== null && activePointerIdRef.current !== event.pointerId) return;
-      activePointerIdRef.current = event.pointerId;
+      const decision = arbiterRef.current!.begin(event.pointerId, pointerType);
+      if (!decision.accept) return;
+      if (decision.preemptedTouch) {
+        livePointsRef.current = [];
+        setLive(null);
+      }
       strokeStartRef.current = valid[0].tMs;
       livePointsRef.current = valid.slice(0, MAX_POINTS_PER_STROKE).map(toPoint);
       setLive(pathFromPoints(livePointsRef.current));
       return;
     }
 
-    if (activePointerIdRef.current !== event.pointerId) return;
+    if (!arbiterRef.current!.owns(event.pointerId)) return;
 
     for (const sample of valid) {
       if (livePointsRef.current.length >= MAX_POINTS_PER_STROKE) break;
@@ -754,8 +760,8 @@ export function HomeworkScratchpadSheet({
     setLive(pathFromPoints(livePointsRef.current));
 
     if (event.phase === "up") {
+      arbiterRef.current!.end(event.pointerId);
       const thinned = simplifyPoints(livePointsRef.current.slice(0, MAX_POINTS_PER_STROKE), 1.5);
-      activePointerIdRef.current = null;
       livePointsRef.current = [];
       setLive(null);
       if (thinned.length > 0) {

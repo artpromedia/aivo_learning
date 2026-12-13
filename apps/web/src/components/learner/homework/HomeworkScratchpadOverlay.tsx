@@ -11,7 +11,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { CanvasInk, type CanvasInkValue } from "@aivo/learner-ui";
+import { CanvasInk, type CanvasInkLabels, type CanvasInkValue } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
 
@@ -45,6 +45,7 @@ export function HomeworkScratchpadOverlay({
   onClose: () => void;
 }) {
   const t = useTranslations("homeworkHelper.scratch");
+  const tInk = useTranslations("learner.lesson.canvasInk");
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const key = scratchpadStorageKey({ learnerId, assignmentId, assignmentVersion, questionNumber });
@@ -142,7 +143,32 @@ export function HomeworkScratchpadOverlay({
         <p className="mb-2 text-xs font-bold text-teal-900" data-testid="homework-ink-device-only">
           {t("deviceOnly")}
         </p>
-        <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
+        <CanvasInk
+          value={value}
+          onChange={handleChange}
+          saved
+          reducedMotion={reducedMotion}
+          height={420}
+          labels={{
+            surface: tInk("surface"),
+            penPrimary: tInk("penPrimary"),
+            penSecondary: tInk("penSecondary"),
+            eraser: tInk("eraser"),
+            answerBoxTool: tInk("answerBoxTool"),
+            undo: tInk("undo"),
+            save: tInk("save"),
+            savedChip: tInk("savedChip"),
+            emptyHint: tInk("emptyHint"),
+            keyboardHint: tInk("keyboardHint"),
+            answerBoxCaption: tInk("answerBoxCaption"),
+            announceMarkPlaced: tInk("announceMarkPlaced"),
+            announceErased: tInk("announceErased"),
+            announceNothingToErase: tInk("announceNothingToErase"),
+            announceAnswerBoxPlaced: tInk("announceAnswerBoxPlaced"),
+            announceUndo: tInk("announceUndo"),
+            announceSaved: tInk("announceSaved"),
+          } satisfies CanvasInkLabels}
+        />
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("note")}

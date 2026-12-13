@@ -14,7 +14,7 @@ import * as React from "react";
 import { useFocusTrap } from "@aivo/overlay-kit";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { CanvasInk, type CanvasInkValue } from "@aivo/learner-ui";
+import { CanvasInk, type CanvasInkLabels, type CanvasInkValue } from "@aivo/learner-ui";
 import { CommunicationBoard } from "@aivo/studio-slices/web/access";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
@@ -227,7 +227,32 @@ export function ScratchpadOverlay({
         </div>
 
         {turnInMode === "draw" ? (
-          <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={360} />
+          <CanvasInk
+            value={value}
+            onChange={handleChange}
+            saved
+            reducedMotion={reducedMotion}
+            height={360}
+            labels={{
+              surface: t("canvasInk.surface"),
+              penPrimary: t("canvasInk.penPrimary"),
+              penSecondary: t("canvasInk.penSecondary"),
+              eraser: t("canvasInk.eraser"),
+              answerBoxTool: t("canvasInk.answerBoxTool"),
+              undo: t("canvasInk.undo"),
+              save: t("canvasInk.save"),
+              savedChip: t("canvasInk.savedChip"),
+              emptyHint: t("canvasInk.emptyHint"),
+              keyboardHint: t("canvasInk.keyboardHint"),
+              answerBoxCaption: t("canvasInk.answerBoxCaption"),
+              announceMarkPlaced: t("canvasInk.announceMarkPlaced"),
+              announceErased: t("canvasInk.announceErased"),
+              announceNothingToErase: t("canvasInk.announceNothingToErase"),
+              announceAnswerBoxPlaced: t("canvasInk.announceAnswerBoxPlaced"),
+              announceUndo: t("canvasInk.announceUndo"),
+              announceSaved: t("canvasInk.announceSaved"),
+            } satisfies CanvasInkLabels}
+          />
         ) : turnInMode === "keyboard" ? (
           <div className="space-y-3" data-testid="scratchpad-keyboard-panel">
             <label className="block space-y-1.5">

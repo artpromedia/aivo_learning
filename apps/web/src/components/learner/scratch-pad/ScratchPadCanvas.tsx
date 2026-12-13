@@ -39,6 +39,7 @@ import {
   initialAutosaveCursor,
   describeSnapshot,
   computeStrokeStats,
+  createPenPalmArbiter,
   type AutosaveCursor,
   type CanvasState,
   type ScratchPadAdaptation,
@@ -105,6 +106,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
     },
   );
   const [liveStroke, setLiveStroke] = React.useState<ScratchPadStroke | null>(null);
+  const [lastPointerType, setLastPointerType] = React.useState<ScratchPadPoint["pointerType"] | null>(null);
   const [saveState, setSaveState] = React.useState<SaveState>("idle");
   const [typeOpen, setTypeOpen] = React.useState(false);
   const [typedText, setTypedText] = React.useState("");
@@ -113,10 +115,11 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
   const [announce, setAnnounce] = React.useState("");
 
   const svgRef = React.useRef<SVGSVGElement | null>(null);
-  const activePointer = React.useRef<number | null>(null);
+  const liveStrokeRef = React.useRef<ScratchPadStroke | null>(null);
+  const arbiterRef = React.useRef<ReturnType<typeof createPenPalmArbiter> | null>(null);
+  if (!arbiterRef.current) arbiterRef.current = createPenPalmArbiter();
   const strokeStart = React.useRef<number>(0);
   const pointsRef = React.useRef<ScratchPadPoint[]>([]);
-  const lastPenSeen = React.useRef<number>(0);
   const cursorRef = React.useRef<AutosaveCursor>(initialAutosaveCursor());
   const pendingPayload = React.useRef<ScratchPadAutosavePayload | null>(null);
   const stateRef = React.useRef<CanvasState>(state);
@@ -186,84 +189,134 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
     };
   }
 
+  function pointerMeta(event: React.PointerEvent<SVGSVGElement>) {
+    const raw = event.nativeEvent as unknown as {
+      pointerId?: number;
+      pointerType?: string;
+      buttons?: number;
+      pressure?: number;
+      tiltX?: number;
+      tiltY?: number;
+    };
+    const pointerId = Number.isFinite(event.pointerId)
+      ? event.pointerId
+      : Number.isFinite(raw?.pointerId)
+        ? raw.pointerId!
+        : 1;
+    const rawType = event.pointerType || raw?.pointerType;
+    const pointerType = (["touch", "pen", "mouse"].includes(String(rawType))
+      ? rawType
+      : "mouse") as ScratchPadPoint["pointerType"];
+    const buttons = Number.isFinite(event.buttons) ? event.buttons : (raw?.buttons ?? 0);
+    const pressure = Number.isFinite(event.pressure) && event.pressure > 0
+      ? event.pressure
+      : (raw?.pressure ?? 0);
+    const tiltX = Number.isFinite(event.tiltX) && event.tiltX !== 0 ? event.tiltX : (raw?.tiltX ?? 0);
+    const tiltY = Number.isFinite(event.tiltY) && event.tiltY !== 0 ? event.tiltY : (raw?.tiltY ?? 0);
+    return { pointerId, pointerType, buttons, pressure, tiltX, tiltY };
+  }
+
   function toPoint(event: React.PointerEvent<SVGSVGElement>): ScratchPadPoint {
     const { x, y } = canvasPoint(event);
-    const pointerType = (["touch", "pen", "mouse"].includes(event.pointerType)
-      ? event.pointerType
-      : "mouse") as ScratchPadPoint["pointerType"];
+    const meta = pointerMeta(event);
     return {
       x: Math.round(x * 100) / 100,
       y: Math.round(y * 100) / 100,
       t: Math.round(performance.now() - strokeStart.current),
-      pressure: event.pressure > 0 ? Math.round(event.pressure * 1000) / 1000 : undefined,
-      tiltX: event.tiltX || undefined,
-      tiltY: event.tiltY || undefined,
-      pointerType,
+      pressure: meta.pressure > 0 ? Math.round(meta.pressure * 1000) / 1000 : undefined,
+      tiltX: meta.tiltX || undefined,
+      tiltY: meta.tiltY || undefined,
+      pointerType: meta.pointerType,
     };
   }
 
   function handlePointerDown(event: React.PointerEvent<SVGSVGElement>) {
     if (props.disabled) return;
-    // Palm rejection: while a stylus is active (seen in the last second),
-    // ignore touch contacts — resting palms produce touch pointers.
-    if (event.pointerType === "pen") lastPenSeen.current = Date.now();
-    if (
-      adaptation.palmRejection !== false &&
-      event.pointerType === "touch" &&
-      Date.now() - lastPenSeen.current < 1000
-    ) {
-      return;
-    }
+    const meta = pointerMeta(event);
     if (pendingLabel) {
+      if (meta.pointerType === "touch" && arbiterRef.current!.isPenLocked()) return;
       const { x, y } = canvasPoint(event);
       placeLabel(pendingLabel, x, y);
       setPendingLabel(null);
       return;
     }
-    if (activePointer.current != null) return; // single active stroke
-    if (!strokeTools.includes(state.tool.strokeTool)) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    activePointer.current = event.pointerId;
+
+    const decision = arbiterRef.current!.begin(meta.pointerId, meta.pointerType);
+    if (!decision.accept) return;
+    if (decision.preemptedTouch) {
+      liveStrokeRef.current = null;
+      pointsRef.current = [];
+      setLiveStroke(null);
+    }
+
+    const isPenEraser = meta.pointerType === "pen" && (meta.buttons & 32) !== 0;
+    const activeTool: ScratchPadStrokeTool = isPenEraser ? "eraser" : stateRef.current.tool.strokeTool;
+    if (!isPenEraser && !strokeTools.includes(activeTool)) {
+      arbiterRef.current!.end(meta.pointerId);
+      return;
+    }
+
+    if (typeof event.currentTarget.setPointerCapture === "function") {
+      try {
+        event.currentTarget.setPointerCapture(meta.pointerId);
+      } catch {
+        // Synthetic events without an active browser pointer id cannot be captured.
+      }
+    }
     strokeStart.current = performance.now();
     const first = toPoint(event);
+    setLastPointerType(first.pointerType);
     pointsRef.current = [first];
-    setLiveStroke({
+    const stroke: ScratchPadStroke = {
       id: crypto.randomUUID(),
-      tool: state.tool.strokeTool,
-      color: state.tool.strokeTool === "eraser" ? "#ffffff" : state.tool.color,
-      width: state.tool.width,
+      tool: activeTool,
+      color: activeTool === "eraser" ? "#ffffff" : stateRef.current.tool.color,
+      width: stateRef.current.tool.width,
       points: [first],
       createdAt: new Date().toISOString(),
-    });
+    };
+    liveStrokeRef.current = stroke;
+    setLiveStroke(stroke);
   }
 
   function handlePointerMove(event: React.PointerEvent<SVGSVGElement>) {
-    if (activePointer.current !== event.pointerId || !liveStroke) return;
+    const active = liveStrokeRef.current;
+    const meta = pointerMeta(event);
+    if (!arbiterRef.current!.owns(meta.pointerId) || !active) return;
     const events =
       typeof event.nativeEvent.getCoalescedEvents === "function"
         ? event.nativeEvent.getCoalescedEvents()
         : [event.nativeEvent];
     const rect = event.currentTarget.getBoundingClientRect();
     for (const raw of events) {
+      const p = (raw as unknown as { pressure?: number }).pressure ?? meta.pressure;
+      const tx = (raw as unknown as { tiltX?: number }).tiltX ?? meta.tiltX;
+      const ty = (raw as unknown as { tiltY?: number }).tiltY ?? meta.tiltY;
       pointsRef.current.push({
         x: Math.round(((raw.clientX - rect.left) / rect.width) * CANVAS_W * 100) / 100,
         y: Math.round(((raw.clientY - rect.top) / rect.height) * CANVAS_H * 100) / 100,
         t: Math.round(performance.now() - strokeStart.current),
-        pressure: raw.pressure > 0 ? Math.round(raw.pressure * 1000) / 1000 : undefined,
-        pointerType: liveStroke.points[0].pointerType,
+        pressure: p > 0 ? Math.round(p * 1000) / 1000 : undefined,
+        tiltX: tx || undefined,
+        tiltY: ty || undefined,
+        pointerType: active.points[0].pointerType,
       });
     }
-    setLiveStroke({ ...liveStroke, points: [...pointsRef.current] });
+    const updated: ScratchPadStroke = { ...active, points: [...pointsRef.current] };
+    liveStrokeRef.current = updated;
+    setLiveStroke(updated);
   }
 
   function handlePointerUp(event: React.PointerEvent<SVGSVGElement>) {
-    if (activePointer.current !== event.pointerId) return;
-    activePointer.current = null;
-    if (!liveStroke) return;
-    const finished: ScratchPadStroke = { ...liveStroke, points: [...pointsRef.current] };
+    const meta = pointerMeta(event);
+    if (!arbiterRef.current!.end(meta.pointerId)) return;
+    const active = liveStrokeRef.current;
+    liveStrokeRef.current = null;
     setLiveStroke(null);
+    const pts = [...pointsRef.current];
     pointsRef.current = [];
-    if (finished.points.length === 0) return;
+    if (!active || pts.length === 0) return;
+    const finished: ScratchPadStroke = { ...active, points: pts };
     if (finished.tool === "eraser") {
       // Object-eraser: remove strokes the eraser path touches.
       const erased = new Set<string>();
@@ -387,6 +440,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
   return (
     <div
       dir={rtl ? "rtl" : "ltr"}
+      data-high-contrast={highContrast ? "true" : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
         "overflow-hidden rounded-lg shadow-sm",
@@ -611,6 +665,8 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
         role="img"
         aria-label={announce || t("canvasLabel")}
         data-testid="scratch-pad-canvas"
+        data-stroke-count={state.strokes.length}
+        data-last-pointer-type={lastPointerType ?? undefined}
         className={cn("w-full touch-none select-none", highContrast ? "bg-gray-900" : "bg-white")}
         style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
         onPointerDown={handlePointerDown}

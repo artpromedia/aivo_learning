@@ -5321,6 +5321,25 @@
         "sendToChat": "发送到聊天",
         "sentToChat": "已发送到聊天。",
         "drawingFallback": "草稿本绘图"
+      },
+      "canvasInk": {
+        "surface": "绘图区",
+        "penPrimary": "紫色画笔",
+        "penSecondary": "青色画笔",
+        "eraser": "橡皮擦",
+        "answerBoxTool": "答案框",
+        "undo": "撤销",
+        "save": "保存我的作业",
+        "savedChip": "已保存",
+        "emptyHint": "点击绘图区或按 Enter 键画下第一笔。",
+        "keyboardHint": "方向键移动光标，Enter 键使用所选工具作画。",
+        "answerBoxCaption": "我的答案",
+        "announceMarkPlaced": "已画下标记。",
+        "announceErased": "已擦除标记。",
+        "announceNothingToErase": "那里没有可擦除的内容。",
+        "announceAnswerBoxPlaced": "已放置答案框。",
+        "announceUndo": "已撤销上一次更改。",
+        "announceSaved": "你的作业已保存。"
       }
     },
     "scratchPad": {

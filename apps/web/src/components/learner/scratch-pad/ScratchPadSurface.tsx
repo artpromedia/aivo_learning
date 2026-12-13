@@ -27,11 +27,14 @@ import * as api from "@/lib/api";
 import type { RenderableStageBeat, StageSurfaceResponse } from "@/lib/tutor-stage/beatAdapter";
 import type {
   RecognitionConfidenceBand,
+  ScratchPadAdaptation,
   ScratchPadCanvasSnapshot,
+  ScratchPadLearnerProfile,
   ScratchPadTemplate,
   ScratchPadMode,
 } from "@aivo/scratch-pad";
-import { describeSnapshot } from "@aivo/scratch-pad";
+import { describeSnapshot, getModeDefinition, getTemplateDefinition, resolveAdaptation } from "@aivo/scratch-pad";
+import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
 import { ScratchPadCanvas } from "./ScratchPadCanvas";
 
 export interface ScratchPadSurfaceProps {
@@ -41,6 +44,7 @@ export interface ScratchPadSurfaceProps {
   tutorKey?: string;
   subjectId?: string;
   disabled?: boolean;
+  dominantHand?: "left" | "right" | "unspecified";
   onCapture: (response: StageSurfaceResponse) => void;
 }
 
@@ -104,6 +108,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const t = useTranslations("learner.scratchPad");
   const tUnavailable = useTranslations("learner.lesson.unavailable");
   const td02 = useTranslations("redteamD02.scratchPad");
+  const a11yProfile = useLearnerAccessibilityProfile(props.learnerId);
   const [session, setSession] = React.useState<OpenSession | null>(null);
   const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitting" | "submitted">("opening");
   const [retrySnapshot, setRetrySnapshot] = React.useState<ScratchPadCanvasSnapshot | null>(null);
@@ -116,6 +121,47 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
 
   const { mode, template } = modeFromBeat(props.beat);
 
+  const learnerProfile = React.useMemo<ScratchPadLearnerProfile | undefined>(() => {
+    if (!a11yProfile && !props.dominantHand) return undefined;
+    return {
+      ageTier: "G3_5",
+      ...(props.dominantHand ? { dominantHand: props.dominantHand } : {}),
+      ...(a11yProfile
+        ? {
+            reducedMotion: a11yProfile.reducedMotion,
+            highContrast: a11yProfile.highContrast,
+            largerTargets: a11yProfile.largeText,
+            fewerTools: a11yProfile.shorterSteps,
+            simplifiedPrompts: a11yProfile.shorterSteps,
+            audioInstructions: a11yProfile.audioFirst || a11yProfile.readAloud,
+            aacEnabled: a11yProfile.aacEnabled,
+            switchAccess:
+              a11yProfile.aacInputMethod === "switch_1" ||
+              a11yProfile.aacInputMethod === "switch_2",
+            extendedTime: a11yProfile.extraWaitTime,
+            ...(a11yProfile.breakReminders ? { breakRemindersMinutes: 10 } : {}),
+          }
+        : {}),
+    };
+  }, [a11yProfile, props.dominantHand]);
+
+  const resolvedAdaptation = React.useMemo<Partial<ScratchPadAdaptation>>(() => {
+    const serverAdaptation = (session?.adaptation ?? {}) as Partial<ScratchPadAdaptation>;
+    if (!learnerProfile) return serverAdaptation;
+    const modeDef = getModeDefinition(mode);
+    const templateDef = getTemplateDefinition(session?.template ?? template);
+    const localAdaptation = resolveAdaptation(learnerProfile, modeDef, templateDef);
+    return {
+      ...localAdaptation,
+      ...serverAdaptation,
+      highContrast: serverAdaptation.highContrast ?? localAdaptation.highContrast,
+      reducedMotion: serverAdaptation.reducedMotion ?? localAdaptation.reducedMotion,
+      leftHandedLayout: serverAdaptation.leftHandedLayout ?? localAdaptation.leftHandedLayout,
+      touchTargetPx: serverAdaptation.touchTargetPx ?? localAdaptation.touchTargetPx,
+      palmRejection: true,
+    };
+  }, [learnerProfile, mode, session?.adaptation, session?.template, template]);
+
   const createSession = React.useCallback(async () => {
     const result = await api.createScratchPadSession(props.learnerId, {
       mode,
@@ -127,6 +173,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
       surfaceId: props.beat.surface.id,
       tutorKey: props.tutorKey,
       subjectId: props.subjectId,
+      ...(learnerProfile ? { profile: learnerProfile } : {}),
     });
     if (result.status === "success" && result.data) {
       return {
@@ -143,6 +190,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
       errorCode: result.error?.code ?? "scratch_pad_session_open_failed",
     };
   }, [
+    learnerProfile,
     mode,
     props.beat.id,
     props.beat.surface.id,
@@ -474,7 +522,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           sessionId={session?.sessionId ?? `local-${props.beat.id}`}
           pageId={session?.pageId ?? "local-page"}
           template={session?.template ?? template}
-          adaptation={(session?.adaptation ?? {}) as never}
+          adaptation={resolvedAdaptation}
           disabled={props.disabled || status === "submitting" || status === "submitted"}
           initialSnapshot={retrySnapshot ?? undefined}
           onAutosave={handleAutosave}

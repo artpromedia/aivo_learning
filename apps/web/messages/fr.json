@@ -5321,6 +5321,25 @@
         "sendToChat": "Envoyer dans le chat",
         "sentToChat": "Envoyé dans le chat.",
         "drawingFallback": "Dessin du brouillon"
+      },
+      "canvasInk": {
+        "surface": "Espace de dessin",
+        "penPrimary": "Stylo violet",
+        "penSecondary": "Stylo sarcelle",
+        "eraser": "Gomme",
+        "answerBoxTool": "Cadre de réponse",
+        "undo": "Annuler",
+        "save": "Enregistrer mon travail",
+        "savedChip": "Enregistré",
+        "emptyHint": "Touchez l'espace ou appuyez sur Entrée pour faire votre première marque.",
+        "keyboardHint": "Les flèches déplacent le curseur. Entrée trace une marque avec l'outil choisi.",
+        "answerBoxCaption": "Ma réponse",
+        "announceMarkPlaced": "Marque placée.",
+        "announceErased": "Marque effacée.",
+        "announceNothingToErase": "Rien à effacer ici.",
+        "announceAnswerBoxPlaced": "Cadre de réponse placé.",
+        "announceUndo": "Dernier changement annulé.",
+        "announceSaved": "Ton travail est enregistré."
       }
     },
     "scratchPad": {

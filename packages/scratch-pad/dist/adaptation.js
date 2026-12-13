@@ -39,7 +39,7 @@ export function resolveAdaptation(profile, mode, template) {
         highContrast: profile.highContrast ?? false,
         reducedMotion: profile.reducedMotion ?? false,
         leftHandedLayout: profile.dominantHand === "left",
-        palmRejection: profile.preferredInput === "pen" || highSupport,
+        palmRejection: true,
         touchTargetPx: profile.largerTargets || youngLearner ? 56 : 44,
         visibleTools: visibleTools.length > 0 ? visibleTools : [...ESSENTIAL_TOOLS],
         guideLevel,
@@ -53,6 +53,60 @@ export function resolveAdaptation(profile, mode, template) {
         autosaveIntervalMs: DEFAULT_AUTOSAVE_INTERVAL_MS,
         alternatives: mode.accessibilityAlternatives,
         rtl: RTL_LOCALES.has(locale),
+    };
+}
+/**
+ * HW-AG1-2: Session-scoped pen/palm arbiter shared by web and native pads.
+ * Once a pen pointer is seen, touch contacts are ignored for the session, and
+ * a pen landing while a touch stroke is active pre-empts and discards the touch.
+ */
+export function createPenPalmArbiter() {
+    let penSeen = false;
+    let ownerId = null;
+    let ownerType = null;
+    return {
+        isPenLocked() {
+            return penSeen;
+        },
+        begin(pointerId, pointerType) {
+            if (pointerType === "pen") {
+                penSeen = true;
+                if (ownerId !== null && ownerType === "touch") {
+                    ownerId = pointerId;
+                    ownerType = "pen";
+                    return { accept: true, preemptedTouch: true };
+                }
+                if (ownerId !== null && ownerId !== pointerId) {
+                    return { accept: false, preemptedTouch: false };
+                }
+                ownerId = pointerId;
+                ownerType = "pen";
+                return { accept: true, preemptedTouch: false };
+            }
+            if (pointerType === "touch" && penSeen) {
+                return { accept: false, preemptedTouch: false };
+            }
+            if (ownerId !== null && ownerId !== pointerId) {
+                return { accept: false, preemptedTouch: false };
+            }
+            ownerId = pointerId;
+            ownerType = pointerType;
+            return { accept: true, preemptedTouch: false };
+        },
+        owns(pointerId) {
+            return ownerId === pointerId;
+        },
+        end(pointerId) {
+            if (ownerId !== pointerId)
+                return false;
+            ownerId = null;
+            ownerType = null;
+            return true;
+        },
+        cancel() {
+            ownerId = null;
+            ownerType = null;
+        },
     };
 }
 /**

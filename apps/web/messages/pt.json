@@ -5321,6 +5321,25 @@
         "sendToChat": "Enviar para o chat",
         "sentToChat": "Enviado para o chat.",
         "drawingFallback": "Desenho do rascunho"
+      },
+      "canvasInk": {
+        "surface": "Espaço de desenho",
+        "penPrimary": "Caneta roxa",
+        "penSecondary": "Caneta verde-azulada",
+        "eraser": "Borracha",
+        "answerBoxTool": "Caixa de resposta",
+        "undo": "Desfazer",
+        "save": "Salvar meu trabalho",
+        "savedChip": "Salvo",
+        "emptyHint": "Toque no espaço ou pressione Enter para fazer sua primeira marca.",
+        "keyboardHint": "As setas movem o cursor. Enter faz uma marca com a ferramenta escolhida.",
+        "answerBoxCaption": "Minha resposta",
+        "announceMarkPlaced": "Marca colocada.",
+        "announceErased": "Marca apagada.",
+        "announceNothingToErase": "Nada para apagar ali.",
+        "announceAnswerBoxPlaced": "Caixa de resposta colocada.",
+        "announceUndo": "Última alteração desfeita.",
+        "announceSaved": "Seu trabalho foi salvo."
       }
     },
     "scratchPad": {

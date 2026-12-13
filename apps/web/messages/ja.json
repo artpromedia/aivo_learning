@@ -5321,6 +5321,25 @@
         "sendToChat": "チャットに送る",
         "sentToChat": "チャットに送りました。",
         "drawingFallback": "メモの図"
+      },
+      "canvasInk": {
+        "surface": "かくスペース",
+        "penPrimary": "むらさきのペン",
+        "penSecondary": "あおみどりのペン",
+        "eraser": "けしゴム",
+        "answerBoxTool": "こたえのわく",
+        "undo": "もどす",
+        "save": "さくひんをほぞん",
+        "savedChip": "ほぞんずみ",
+        "emptyHint": "スペースをタップするかEnterをおしてさいしょのせんをかこう。",
+        "keyboardHint": "やじるしキーでカーソルをうごかし、Enterでえらんだどうぐをつかいます。",
+        "answerBoxCaption": "わたしのこたえ",
+        "announceMarkPlaced": "せんをかきました。",
+        "announceErased": "せんをけしました。",
+        "announceNothingToErase": "そこにはけすものがありません。",
+        "announceAnswerBoxPlaced": "こたえのわくをおきました。",
+        "announceUndo": "ひとつまえにもどしました。",
+        "announceSaved": "ほぞんされました。"
       }
     },
     "scratchPad": {

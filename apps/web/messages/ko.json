@@ -5321,6 +5321,25 @@
         "sendToChat": "채팅으로 보내기",
         "sentToChat": "채팅으로 보냈어요.",
         "drawingFallback": "연습장 그림"
+      },
+      "canvasInk": {
+        "surface": "그리기 공간",
+        "penPrimary": "보라색 펜",
+        "penSecondary": "청록색 펜",
+        "eraser": "지우개",
+        "answerBoxTool": "정답 상자",
+        "undo": "되돌리기",
+        "save": "내 풀이 저장",
+        "savedChip": "저장됨",
+        "emptyHint": "공간을 탭하거나 Enter를 눌러 첫 표시를 해 보세요.",
+        "keyboardHint": "화살표 키로 커서를 움직이고 Enter로 선택한 도구를 사용하세요.",
+        "answerBoxCaption": "내 답",
+        "announceMarkPlaced": "표시를 남겼습니다.",
+        "announceErased": "표시를 지웠습니다.",
+        "announceNothingToErase": "그곳에 지울 표시가 없습니다.",
+        "announceAnswerBoxPlaced": "정답 상자를 놓았습니다.",
+        "announceUndo": "마지막 변경을 되돌렸습니다.",
+        "announceSaved": "풀이가 저장되었습니다."
       }
     },
     "scratchPad": {

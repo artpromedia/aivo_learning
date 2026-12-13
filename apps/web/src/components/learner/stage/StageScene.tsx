@@ -210,6 +210,7 @@ export function StageScene({
   );
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
+  const autoPenStrokeRef = React.useRef<{ pointerId: number; stroke: InkStroke } | null>(null);
   const dragRef = React.useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [scale, setScale] = React.useState(0.5);
@@ -683,8 +684,61 @@ export function StageScene({
             transformOrigin: "top left",
           }}
           onPointerDown={(event) => {
-            // Stylus auto-enters ink mode (prototype parity).
-            if (event.pointerType === "pen" && !inkOn && state.phase === "working") setInkOn(true);
+            // Stylus auto-enters ink mode AND starts the first stroke on the same event (HW-AG1-2).
+            if (event.pointerType === "pen" && !inkOn && state.phase === "working") {
+              setInkOn(true);
+              const rect = (stageRef.current?.querySelector("canvas") ?? stageRef.current)?.getBoundingClientRect();
+              const pt: [number, number] =
+                rect && rect.width > 0 && rect.height > 0
+                  ? [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height]
+                  : [0, 0];
+              autoPenStrokeRef.current = {
+                pointerId: event.pointerId,
+                stroke: {
+                  color: pack.ink[0],
+                  eraser: (event.buttons & 32) !== 0,
+                  points: [pt],
+                },
+              };
+            }
+          }}
+          onPointerMove={(event) => {
+            const active = autoPenStrokeRef.current;
+            if (!active || active.pointerId !== event.pointerId) return;
+            const canvas = stageRef.current?.querySelector("canvas") as HTMLCanvasElement | null;
+            const rect = (canvas ?? stageRef.current)?.getBoundingClientRect();
+            const pt: [number, number] =
+              rect && rect.width > 0 && rect.height > 0
+                ? [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height]
+                : [0, 0];
+            active.stroke.points.push(pt);
+            const ctx = canvas?.getContext?.("2d");
+            if (canvas && ctx && active.stroke.points.length >= 2) {
+              const a = active.stroke.points[active.stroke.points.length - 2];
+              const b = active.stroke.points[active.stroke.points.length - 1];
+              ctx.globalCompositeOperation = active.stroke.eraser ? "destination-out" : "source-over";
+              ctx.strokeStyle = active.stroke.color;
+              ctx.lineWidth = (active.stroke.eraser ? 30 : 4.5) * (canvas.width / 1300);
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
+              ctx.beginPath();
+              ctx.moveTo(a[0] * canvas.width, a[1] * canvas.height);
+              ctx.lineTo(b[0] * canvas.width, b[1] * canvas.height);
+              ctx.stroke();
+            }
+          }}
+          onPointerUp={(event) => {
+            const active = autoPenStrokeRef.current;
+            if (!active || active.pointerId !== event.pointerId) return;
+            autoPenStrokeRef.current = null;
+            strokesRef.current = [...strokesRef.current, active.stroke];
+            touchIdle();
+            emitEvent("stage_ink_strokes", { strokeCount: strokesRef.current.length });
+          }}
+          onPointerCancel={(event) => {
+            if (autoPenStrokeRef.current?.pointerId === event.pointerId) {
+              autoPenStrokeRef.current = null;
+            }
           }}
         >
           <StageWorlds activeKey={state.themeKey} crossfadeMs={motion.themeCrossfadeMs} />

@@ -8,7 +8,7 @@ export { MAX_POINTS_PER_STROKE, MAX_STROKES_PER_PAGE, MAX_STROKE_WIDTH, MIN_STRO
 export type { StrokeValidationIssue, StrokeStats } from "./stroke-model.js";
 export { MAX_UNDO_DEPTH, initialCanvasState, canvasReducer, canUndo, canRedo, } from "./canvas-reducer.js";
 export type { CanvasState, CanvasAction, CanvasOp, CanvasToolState } from "./canvas-reducer.js";
-export { resolveAdaptation, resolveTaskTimeLimit, DEFAULT_AUTOSAVE_INTERVAL_MS } from "./adaptation.js";
+export { resolveAdaptation, resolveTaskTimeLimit, createPenPalmArbiter, DEFAULT_AUTOSAVE_INTERVAL_MS, } from "./adaptation.js";
 export { CONFIDENCE_THRESHOLDS, classifyConfidence, decideRecognitionOutcome, buildRecognitionResult, canRecordIncorrect, resolveScratchPadPolicyForWorkMode, } from "./recognition.js";
 export type { RecognitionDecision, RecognitionNextStep } from "./recognition.js";
 export { HANDWRITING_GLYPH_SETS, NUMBER_GLYPHS, glyphSetForLocale, nextGuideLevel, buildPracticeStep, buildHandwritingEvidence, deriveEducationalInsights, EDUCATIONAL_INSIGHT_KEYS, } from "./handwriting.js";
