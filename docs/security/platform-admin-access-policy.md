@@ -108,16 +108,23 @@ staff password checks and MFA emails behind the Access edge.
 The resulting platform session is audience-pinned (`aivo:platform-admin`),
 host-only and carries the MFA claim; it is re-validated on every read.
 
-## 3. Okta workforce SSO (dormant)
+## 3. Okta workforce SSO (optional, not required)
 
 The SSO routes (`apps/platform-admin/src/app/api/auth/sso/{start,callback}`)
-and identity-svc's workforce exchange stay in the code. They are inactive
-while `PLATFORM_STAFF_SSO_REQUIRED` is off, and no platform-admin overlay sets
-the `PLATFORM_SSO_*` settings today.
+and identity-svc's workforce exchange stay in the code. Production delivers
+the `PLATFORM_SSO_*` settings and `WORKFORCE_PHISHING_RESISTANT_ACR` to both
+platform-admin and identity-svc, because the workforce console
+(`/api/staff/v1`), privileged-action re-auth, SCIM and suspensions use them.
+With every setting present, the login page shows "Sign in with Okta" as a
+second option. While `PLATFORM_STAFF_SSO_REQUIRED` is off, nothing requires
+it: email, password and MFA remain the primary staff sign-in, and both paths
+sit behind Cloudflare Access. The client secret comes from Vault
+`aivo-prod/platform-admin` field `PLATFORM_SSO_CLIENT_SECRET`; the production
+ExternalSecret fails its whole sync if that field is missing.
 
-To re-enable, set `PLATFORM_STAFF_SSO_REQUIRED: "true"` on both
-platform-admin and identity-svc together and supply the `PLATFORM_SSO_*`
-settings and `WORKFORCE_PHISHING_RESISTANT_ACR` with identical values on both
+To make SSO mandatory, set `PLATFORM_STAFF_SSO_REQUIRED: "true"` on both
+platform-admin and identity-svc together, keeping the `PLATFORM_SSO_*`
+settings and `WORKFORCE_PHISHING_RESISTANT_ACR` identical on both
 (`docs/qa/completeness/workforce-oidc-setup.md`). With the flag on,
 identity-svc refuses `admin-login`, `admin/verify-mfa`, `admin/mfa/resend`
 and admin WebAuthn login with `workforce_sso_required`, and platform-admin

@@ -154,10 +154,10 @@ spec:
             # token endpoint for a confidential client; a public PKCE client
             # has none, so the ref is optional. The non-secret SSO settings
             # (issuer, client id, endpoints, ACR) are per-environment ConfigMap
-            # values in the overlay. Workforce SSO is off
-            # (PLATFORM_STAFF_SSO_REQUIRED="false") and no overlay sets the
-            # PLATFORM_SSO_* settings today; the ref stays so SSO can be
-            # re-enabled without a Deployment change.
+            # values in the overlay. Staff SSO is not required
+            # (PLATFORM_STAFF_SSO_REQUIRED="false"); production still delivers
+            # the PLATFORM_SSO_* settings for the workforce console, and the
+            # ref stays optional so an overlay without them keeps booting.
             - name: PLATFORM_SSO_CLIENT_SECRET
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SSO_CLIENT_SECRET, optional: true }

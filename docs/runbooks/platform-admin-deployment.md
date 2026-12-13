@@ -9,8 +9,9 @@ Request chain: Cloudflare proxy (cache bypass) → Cloudflare Access (Zero Trust
 team `aivolearning`, One-time PIN, Allow policy listing staff emails) → ingress
 (Cloudflare IPs only) → app verifies `Cf-Access-Jwt-Assertion` → host allowlist
 → sign-in with email, password and MFA through identity-svc → audience-pinned
-session → RBAC → step-up. Okta workforce SSO is not used for staff
-(`PLATFORM_STAFF_SSO_REQUIRED` off). Policy and rationale:
+session → RBAC → step-up. Okta workforce SSO is optional, not required
+(`PLATFORM_STAFF_SSO_REQUIRED` off; the `PLATFORM_SSO_*` settings stay for
+the workforce console). Policy and rationale:
 `docs/security/platform-admin-access-policy.md`.
 
 1. **Cloudflare Access application (done by the owner in the dashboard).**
