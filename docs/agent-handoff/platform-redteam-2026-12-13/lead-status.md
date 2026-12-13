@@ -135,4 +135,5 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
   - ai-svc locally: pytest 4029 passed, 24 skipped; `ruff check` clean; mypy clean.
   - The lesson-shell prompt is unchanged, so neither prompt version moves and no reserved lesson re-keys.
   - Merging needs the owner's approval. After merge: Deploy — Staging certifies the merge SHA, then Deploy — Production with the D9 waiver.
+- 2026-12-13: L0-2 transient learners: the fixture converge in Deploy — Staging #1296 (attempt 1, 07:53 UTC) held the `parent.roster` lease and reaped all 6 transient learners through the normal converge (`roster.transient-bounded`: "reaped 6 transient learner(s); none remain"). Attempt 2 (08:16 UTC) found none. The family-svc fix `dcebc06f` works on staging, and no manual cleanup was needed. The E2E-managed roster is exact (4 of 4), and 3 non-E2E records were preserved.
 - 2026-12-13: Diagnose — Identity Auth run 24 dispatched for learning-svc over 07:40 to 08:30 UTC, to see whether learning-svc's parser also refused drafts (`schema_invalid`) during Deploy — Staging #1296.
