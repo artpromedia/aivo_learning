@@ -209,5 +209,6 @@ On 2026-12-13 the owner asked for the platform admin, district admin and partner
 | Antigravity | `admin-dashboards/prompt-antigravity.md` |
 | Claude Code (lead) | `admin-dashboards/prompt-claude-code.md` |
 | Devin, follow-up after Phase A | `admin-dashboards/followup-devin-1.md` |
+| Devin, follow-up after the owner's Gate B answer | `admin-dashboards/followup-devin-2.md` |
 
 Phase A (samples, data inventory, interaction specification) changes no product code. The owner approves the samples and answers six choices (DECISIONS D14) before anything is built.

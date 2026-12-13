@@ -71,7 +71,7 @@ A starting proposal. Devin confirms every figure against its source in Phase A. 
 6. **One of each.** One set of chart and card parts used by both apps. One home per console when the work is done.
 7. **Readable by everyone.** Text 4.5:1, chart marks and control edges 3:1, body text at least 16 px, targets at least 44 px, nothing on hover only, never colour alone, every chart with a table, full keyboard use, reduced motion respected, forced colours supported, 200% zoom without loss.
 8. **Ten locales and right to left**, at 390, 834, 1112 and 1440 px.
-9. **Privacy.** No named learner on a home. Sponsor figures keep the minimum group size: a chart, a total or a change must not let a reader work out a suppressed number.
+9. **Privacy.** No named learner on a home (confirmed by the owner for the school and special education queues: section 12). Sponsor figures keep the minimum group size: a chart, a total or a change must not let a reader work out a suppressed number.
 10. **D1 colours.** White cards on the cool white page, ink for primary actions, violet for selection and brand, status colours for status only.
 
 ## 5. Who does what
@@ -113,7 +113,7 @@ Phase A starts when the owner hands over the prompt. If it collides with an item
 1. Is "partner admin" the sponsor console at `/admin/sponsor`? **Decided 2026-12-13: yes, with a separate dashboard (section 11).**
 2. KPI cards: white with a small tinted icon tile (recommended, follows D1), or whole cards tinted in pastel as in one reference. Both are sampled.
 3. Charts: extend Aivo's hand-built charts (recommended), or approve a chart library.
-4. Platform console: switch on the newer home and rebuild that one (recommended), then remove the older home. The flag that shows the newer home also changes sign-in, the shell and 20 other pages (AD-19), so the owner also chooses whether the home is switched on with all of that or on its own.
+4. Platform console: switch on the newer home and rebuild that one (recommended), then remove the older home. The flag that shows the newer home also changes sign-in, the shell and 20 other pages (AD-19), so the owner also chooses whether the home is switched on with all of that or on its own. **Decided 2026-12-13: on its own switch (section 12).**
 5. Mobile app: the dashboards stay responsive web and the app gets no admin dashboard (default).
 6. Dark mode: not in this work (default).
 
@@ -148,3 +148,20 @@ The owner confirmed that "partner admin" is the sponsor console and said it need
 | Lead | Telling the consoles apart changes who can open what. It is decided by the owner from Devin's proposal before Phase B, and it ships behind the Phase B flag with its own tests |
 
 **Not decided yet.** Who is admitted to the sponsor console (today the page also admits the district role and platform operators), and which district pages sponsor administrators keep.
+
+## 12. Owner answers (2026-12-13): data option, platform switch, learner names
+
+The owner approved three things: "yes to all three, approve option 1". `../DECISIONS.md` D14 has the record.
+
+1. **Gate B: Option 1 of `../proposal-d14-dashboard-data.md` is approved.** Optional fields on seven existing read routes and the shared types. No migration, no new dependency, no snapshot tables.
+2. **The rebuilt platform home gets its own switch.** `AIVO_PLATFORM_CONTROL_PLANE_V2` stays unset.
+3. **Learner names leave the school and special education home queues** and appear on the plan reviews queue page.
+
+| Agent | Change |
+| --- | --- |
+| Devin | Phase B data work can start once the lead records Gate B: `followup-devin-2.md` |
+| Codex | The platform home is rebuilt as a new home inside the current platform shell, behind its own flag. It does not depend on the control plane's shell or on `CommandHome`. School and special education home queue rows carry no learner name; the plan reviews queue page does |
+| Antigravity | The interaction specification and the input specs treat a learner's name in a home's visible text or accessible names as a failure. The platform home is tested in the current shell |
+| Lead | Record Gate B and open Phase B for Devin. Add the platform home's server-only flag, off by default and on in staging first. Keep the plan reviews queue page and the removal of names in the same release |
+
+Choices 2, 3, 5 and 6 of section 8 stand as recommended, as Codex recorded at the sample gate. Devin's proposals for separating sponsor and district administrators and for who is admitted to the sponsor console (`data-inventory.md` sections 7.3 and 7.4) are with the owner and are not built yet.
