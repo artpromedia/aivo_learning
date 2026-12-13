@@ -153,6 +153,50 @@ run("B05/D02: receipt confirmation", () => {
       assert.equal(confirmationRow.confirmedBy, parent.id);
       assert.equal(confirmationRow.confirmedByRole, "PARENT");
 
+      const mathSurfaceId = `math-${suffix}`;
+      const [mathServe] = await db
+        .insert(tutorServedSurfaces)
+        .values({
+          tenantId: tenant.id,
+          learnerId: learner.id,
+          tutorKey: "nova",
+          surfaceId: mathSurfaceId,
+          scoring: { mode: "exact", correctAnswer: "1/2", math: {} },
+        } as any)
+        .returning();
+      const [mathOriginal] = await db
+        .insert(tutorScoringReceipts)
+        .values({
+          tenantId: tenant.id,
+          learnerId: learner.id,
+          tutorKey: "nova",
+          surfaceId: mathSurfaceId,
+          scoringMode: "exact",
+          correct: false,
+          verdict: "needs_confirmation",
+          score: 0,
+          responseDigest: "0".repeat(64),
+          servedSurfaceId: mathServe.id,
+        } as any)
+        .returning();
+      const unreadableConfirmation = await parentApp.inject({
+        method: "POST",
+        url: `/api/tutor/scoring-receipts/${mathOriginal.id}/confirmation`,
+        payload: {
+          operationId: `confirm-unreadable-${suffix}`,
+          interpretation: { text: "not a math answer" },
+        },
+      });
+      assert.equal(unreadableConfirmation.statusCode, 200, unreadableConfirmation.body);
+      assert.equal(unreadableConfirmation.json().correct, null);
+      assert.equal(unreadableConfirmation.json().outcome, "unreadable");
+      assert.equal(unreadableConfirmation.json().receiptId, null);
+      const unreadableReceipts = await db
+        .select()
+        .from(tutorScoringReceipts)
+        .where(eq(tutorScoringReceipts.confirmsReceiptId, mathOriginal.id));
+      assert.equal(unreadableReceipts.length, 0);
+
       // ── Idempotency: replay returns the same payload; changed body 409;
       //    a second confirmation attempt is already_confirmed. ─────────────
       const replay = await parentApp.inject({ method: "POST", url: confirmUrl, payload: confirmBody });

@@ -374,7 +374,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         handle: any,
       ): Promise<{ receiptId: string | null; payload: Record<string, unknown> }> => {
         let receiptId: string | null = null;
-        if (servedSpec) {
+        if (servedSpec && result.correct !== null) {
           const responseDigest = sha256(JSON.stringify(body.response));
           const [receipt] = await handle
             .insert(tutorScoringReceipts)

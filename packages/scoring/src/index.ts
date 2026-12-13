@@ -4,8 +4,11 @@
  * See docs/xp-quality-metrics.md for the full formula and rationale.
  */
 import { isNonEnglishNumeralContext, localeNumeralsEqual } from "@aivo/i18n-contract/numerals";
+import { compareTypedMath, type TypedMathOptions } from "./math-equivalence.js";
 
 export * from "./dape.js";
+export { compareTypedMath, normalizeTypedMath } from "./math-equivalence.js";
+export type { TypedMathOptions, TypedMathVerdict } from "./math-equivalence.js";
 
 export interface LessonSignals {
   durationSeconds: number;
@@ -142,6 +145,7 @@ export interface SurfaceScoringSpec {
    * English keeps the exact string comparison.
    */
   answerLocale?: string;
+  math?: TypedMathOptions;
   rubric?: SurfaceRubricCriterion[];
   misconceptions?: SurfaceMisconceptionRule[];
 }
@@ -161,11 +165,13 @@ export interface SurfaceResponseInput {
 }
 
 export interface SurfaceScoreResult {
-  correct: boolean;
+  correct: boolean | null;
   score: number;
   feedback: string;
   misconceptions: string[];
   mode: SurfaceScoringMode;
+  outcome: "scored" | "unreadable" | "participation";
+  participation?: "engaged" | "none";
 }
 
 function normalizeAnswer(value: unknown): string {
@@ -222,10 +228,21 @@ function detectMisconceptions(
   return { ids, feedback };
 }
 
+type ScoreDecision = { correct: boolean | null; score: number; outcome?: "unreadable" };
+
 function scoreExact(
   spec: SurfaceScoringSpec,
   response: SurfaceResponseInput,
-): { correct: boolean; score: number } {
+): ScoreDecision {
+  if (spec.math && spec.correctAnswer !== undefined) {
+    const accepted = typeof spec.correctAnswer === "boolean" ? String(spec.correctAnswer) : spec.correctAnswer;
+    const verdict = compareTypedMath(response.answer, accepted, spec.math);
+    if (verdict.status === "unreadable") {
+      return { correct: null, score: 0, outcome: "unreadable" };
+    }
+    const correct = verdict.status === "equivalent";
+    return { correct, score: correct ? 1 : 0 };
+  }
   const pairEntries = spec.correctPairs ? Object.entries(spec.correctPairs) : [];
   if (pairEntries.length > 0) {
     const provided = extractSubmittedPairs(response);
@@ -268,7 +285,7 @@ function scoreExact(
 function scoreRubric(
   spec: SurfaceScoringSpec,
   response: SurfaceResponseInput,
-): { correct: boolean; score: number } {
+): ScoreDecision {
   if (!spec.rubric || spec.rubric.length === 0) {
     return { correct: false, score: 0 };
   }
@@ -284,15 +301,17 @@ function scoreRubric(
   return { correct: score >= 0.8, score: Math.round(score * 100) / 100 };
 }
 
-function scoreProcess(response: SurfaceResponseInput): { correct: boolean; score: number } {
+function scoreProcess(
+  response: SurfaceResponseInput,
+): { participation: "engaged" | "none"; score: number } {
   const ink = response.inkStrokes?.length ?? 0;
   const geom = response.geometryActions?.length ?? 0;
   const engaged = ink > 0 || geom > 0;
-  if (!engaged) return { correct: false, score: 0 };
+  if (!engaged) return { participation: "none", score: 0 };
   // Light engagement → 0.5, sustained → 1.0
   const intensity = ink + geom;
   const score = intensity >= 3 ? 1 : 0.5;
-  return { correct: true, score };
+  return { participation: "engaged", score };
 }
 
 export function scoreSurfaceResponse(
@@ -300,23 +319,36 @@ export function scoreSurfaceResponse(
   response: SurfaceResponseInput,
 ): SurfaceScoreResult {
   const mode = spec.mode;
-  let base: { correct: boolean; score: number };
+  let base: ScoreDecision;
+  let outcome: SurfaceScoreResult["outcome"] = "scored";
+  let participation: SurfaceScoreResult["participation"];
   switch (mode) {
     case "exact":
       base = scoreExact(spec, response);
+      if (base.outcome === "unreadable") outcome = "unreadable";
       break;
     case "rubric":
       base = scoreRubric(spec, response);
       break;
-    case "process":
-      base = scoreProcess(response);
+    case "process": {
+      const process = scoreProcess(response);
+      base = { correct: null, score: process.score };
+      outcome = "participation";
+      participation = process.participation;
       break;
+    }
     case "hybrid": {
       const exact = scoreExact(spec, response);
       const rubric = scoreRubric(spec, response);
       const process = scoreProcess(response);
       const score = clamp(exact.score * 0.5 + rubric.score * 0.3 + process.score * 0.2, 0, 1);
-      base = { correct: exact.correct || rubric.correct, score: Math.round(score * 100) / 100 };
+      const hasRubric = (spec.rubric ?? []).some((criterion) => criterion.points > 0);
+      if (exact.outcome === "unreadable" && !hasRubric) {
+        base = { correct: null, score: Math.round(score * 100) / 100 };
+        outcome = "unreadable";
+      } else {
+        base = { correct: exact.correct === true || rubric.correct, score: Math.round(score * 100) / 100 };
+      }
       break;
     }
     default:
@@ -329,17 +361,22 @@ export function scoreSurfaceResponse(
       : response.answer !== undefined
         ? String(response.answer)
         : "";
-  const detection = detectMisconceptions(answerText, spec.misconceptions);
+  const detection =
+    outcome === "unreadable"
+      ? { ids: [], feedback: [] }
+      : detectMisconceptions(answerText, spec.misconceptions);
 
   let feedback: string;
-  if (detection.feedback.length > 0) {
+  if (outcome === "unreadable") {
+    feedback = "I couldn't read that answer — try typing it again.";
+  } else if (outcome === "participation") {
+    feedback = participation === "engaged" ? "Nice work showing your thinking!" : "Keep going — show your thinking.";
+  } else if (detection.feedback.length > 0) {
     feedback = detection.feedback.join(" ");
   } else if (base.correct) {
     feedback = "Correct — nice work!";
   } else if (base.score > 0) {
     feedback = "Partial credit — keep refining your answer.";
-  } else if (mode === "process") {
-    feedback = "Keep going — show your thinking.";
   } else {
     feedback = "Not quite — review the prompt and try again.";
   }
@@ -350,6 +387,8 @@ export function scoreSurfaceResponse(
     feedback,
     misconceptions: detection.ids,
     mode,
+    outcome,
+    ...(participation ? { participation } : {}),
   };
 }
 
@@ -485,7 +524,7 @@ export function analyzeRecommendationSignals(
   }
 
   // 5) Frustration signal — three consecutive incorrect AND duration trending up.
-  if (tail.length === 3 && tail.every((s) => !s.result.correct)) {
+  if (tail.length === 3 && tail.every((s) => s.result.correct === false)) {
     const durations = tail.map((s) => s.durationMs ?? 0);
     const rising = durations[2] > durations[0] && durations[2] > 5_000;
     if (rising) {
@@ -500,19 +539,23 @@ export function analyzeRecommendationSignals(
     }
   }
 
-  // 6) Accommodation hint — process-mode succeeding while exact-mode failing
-  // suggests "show your work" works but final answer needs scaffolding.
-  const processSamples = window.filter((s) => s.result.mode === "process" && s.result.correct);
-  const exactSamples = window.filter((s) => s.result.mode === "exact" && !s.result.correct);
+  // 6) Accommodation hint — process engagement alongside exact misses
+  // suggests "show your work" helps while the final answer needs scaffolding.
+  const processSamples = window.filter(
+    (s) => s.result.mode === "process" && s.result.participation === "engaged",
+  );
+  const exactSamples = window.filter(
+    (s) => s.result.mode === "exact" && s.result.correct === false,
+  );
   if (processSamples.length >= 2 && exactSamples.length >= 2) {
     candidates.push({
       kind: "accommodation_hint",
       confidence: 0.6,
       title: "Consider scaffolding for final-answer step",
-      rationale: "Process-mode responses correct but exact-mode responses failing.",
+      rationale: "Process work shows engagement, but exact-answer responses are incorrect.",
       evidenceIndices: [...processSamples.map((_, i) => i), ...exactSamples.map((_, i) => i)],
       payload: {
-        processCorrect: processSamples.length,
+        processEngaged: processSamples.length,
         exactIncorrect: exactSamples.length,
       },
     });
