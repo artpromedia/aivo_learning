@@ -193,39 +193,121 @@ test(
     assert.equal(exported.counts.tutor_outcome_records, 1);
     assert.equal(exported.counts.tutor_outcome_receipt_claims, 1);
     const scratchId = randomUUID();
+    const scratchPageId = randomUUID();
+    const scratchArtifactId = randomUUID();
+    const scratchExportId = randomUUID();
+    const vectorKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-vector.json`;
+    const previewKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-preview.svg`;
+    const exportKey = `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic-export.svg`;
+    const scratchObjectKeys = [vectorKey, previewKey, exportKey];
     await db.insert(s.scratchPadSessions).values({
       id: scratchId,
       tenantId: tenant.id,
       learnerId: user.id,
-      mode: "draw",
+      mode: "math_grid",
+      template: "blank",
+      prompt: "Synthetic scratch-pad lifecycle",
+      status: "submitted",
+    });
+    await db.insert(s.scratchPadPages).values({
+      id: scratchPageId,
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      pageIndex: 0,
+      strokesJson: [{ tool: "pencil", points: [{ x: 12, y: 34, t: 56 }] }],
+      objectsJson: [],
+    });
+    await db.insert(s.scratchPadStrokes).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      pageId: scratchPageId,
+      tenantId: tenant.id,
+      seq: 1,
+      payloadJson: { strokes: [{ x: 12, y: 34, t: 56 }] },
+      strokeCount: 1,
+    });
+    await db.insert(s.scratchPadActivityLinks).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      tenantId: tenant.id,
+    });
+    await db.insert(s.scratchPadRecognitionResults).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      recognitionType: "math_expression",
+      resultJson: { recognizedExpression: "synthetic" },
+    });
+    await db.insert(s.scratchPadFeedback).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      actorType: "teacher",
+      feedbackText: "Synthetic feedback",
+    });
+    await db.insert(s.scratchPadExports).values({
+      id: scratchExportId,
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      storageKey: exportKey,
+      requestedByRole: "parent",
+    });
+    await db.insert(s.scratchPadArtifacts).values({
+      id: scratchArtifactId,
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      storageKey: vectorKey,
+      previewStorageKey: previewKey,
+    });
+    await db.insert(s.scratchPadReviewEvents).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      learnerId: user.id,
+      actorType: "parent",
+      actorId: user.id,
+      action: "viewed",
+    });
+
+    const scratchExport = await learningData(db, subject);
+    const scratchBundle = scratchExport.bundle as Record<string, any[]>;
+    assert.equal(scratchExport.counts.scratch_pad_sessions, 1);
+    assert.equal(scratchBundle.scratch_pad_sessions.length, 1);
+    assert.equal(scratchBundle.scratch_pad_pages.length, 1);
+    assert.equal(scratchBundle.scratch_pad_artifacts.length, 1);
+    const bundleJson = JSON.stringify(scratchExport.bundle);
+    for (const key of scratchObjectKeys) assert.equal(bundleJson.includes(key), false);
+    assert.doesNotMatch(bundleJson, /"storageKey"|"previewStorageKey"|"storage_key"|"preview_storage_key"/);
+
+    const unsafeSessionId = randomUUID();
+    const unsafeKey = `scratch-pad/${tenant.id}/${randomUUID()}/${unsafeSessionId}/unsafe.json`;
+    await db.insert(s.scratchPadSessions).values({
+      id: unsafeSessionId,
+      tenantId: tenant.id,
+      learnerId: user.id,
+      mode: "math_grid",
       template: "blank",
     });
     await db.insert(s.scratchPadArtifacts).values({
       id: randomUUID(),
-      sessionId: scratchId,
+      sessionId: unsafeSessionId,
       tenantId: tenant.id,
-      storageKey: `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic.json`,
+      storageKey: unsafeKey,
     });
     await assert.rejects(
       learningData(db, subject, true),
-      /owner_review_required:scratch_pad_sessions/,
+      /scratch_object_scope_unverified/,
     );
     assert.equal(
-      (
-        await db
-          .select()
-          .from(s.scratchPadArtifacts)
-          .where(eq(s.scratchPadArtifacts.sessionId, scratchId))
-      ).length,
+      (await db.select().from(s.scratchPadSessions).where(eq(s.scratchPadSessions.id, unsafeSessionId))).length,
       1,
     );
-    // No external object was created; remove only the synthetic blocker fixture.
-    await db
-      .delete(s.scratchPadArtifacts)
-      .where(eq(s.scratchPadArtifacts.sessionId, scratchId));
-    await db
-      .delete(s.scratchPadSessions)
-      .where(eq(s.scratchPadSessions.id, scratchId));
+    assert.equal(
+      (await db.select().from(s.scratchPadArtifacts).where(eq(s.scratchPadArtifacts.sessionId, unsafeSessionId))).length,
+      1,
+    );
+    await db.delete(s.scratchPadArtifacts).where(eq(s.scratchPadArtifacts.sessionId, unsafeSessionId));
+    await db.delete(s.scratchPadSessions).where(eq(s.scratchPadSessions.id, unsafeSessionId));
     const failingDb = {
       transaction: (fn: (tx: any) => Promise<unknown>) =>
         db.transaction((tx: any) =>
@@ -270,6 +352,35 @@ test(
     const erased = await learningData(db, subject, true);
     assert.equal(erased.counts.tutor_outcome_records, 1);
     assert.equal(erased.counts.tutor_sessions, 1);
+    assert.equal(erased.counts.scratch_pad_object_deletion_queued, 3);
+    assert.equal(erased.counts.scratch_pad_sessions, 1);
+    assert.equal(erased.counts.scratch_pad_review_events, 1);
+    for (const table of [
+      s.scratchPadRecognitionResults,
+      s.scratchPadActivityLinks,
+      s.scratchPadFeedback,
+      s.scratchPadExports,
+      s.scratchPadArtifacts,
+      s.scratchPadStrokes,
+      s.scratchPadPages,
+      s.scratchPadReviewEvents,
+    ]) {
+      assert.equal(
+        (await db.select().from(table).where(eq((table as any).sessionId, scratchId))).length,
+        0,
+      );
+    }
+    assert.equal(
+      (await db.select().from(s.scratchPadSessions).where(eq(s.scratchPadSessions.id, scratchId))).length,
+      0,
+    );
+    for (const storageKey of scratchObjectKeys) {
+      const [queued] = await db
+        .select()
+        .from(s.tutorKPhotoObjectDeletions)
+        .where(eq(s.tutorKPhotoObjectDeletions.storageKey, storageKey));
+      assert.equal(queued?.reason, "erasure");
+    }
     assert.equal(
       (
         await db

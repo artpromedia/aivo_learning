@@ -1788,27 +1788,6 @@
     "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
   },
-  "scratchPadReviewEvents": {
-    "pd": "yes",
-    "kind": "review actions on a scratch pad session",
-    "derived": "yes",
-    "owner": "learning-svc",
-    "action": "erase only",
-    "group": "CC-3F learning, tutor, messaging and integration activity",
-    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export."
-  },
-  "scratchPadSessions": {
-    "pd": "yes",
-    "kind": "the child's handwritten or drawn work sessions; strokes and images live in child tables and object storage",
-    "derived": "no",
-    "owner": "learning-svc",
-    "action": "export+erase",
-    "group": "CC-3F learning, tutor, messaging and integration activity",
-    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export. It queues the stored objects for deletion and deletes the child tables.",
-    "populated": "learning-svc refuses while a row exists (services/learning-svc/tests/n5-learning-lifecycle.test.ts)",
-    "note": "Written by learning-svc; erased under the owner name tutor-svc. Child tables (scratch_pad_pages, _strokes, _artifacts and others) are not in the inventory.",
-    "spot": true
-  },
   "selCheckins": {
     "pd": "yes",
     "kind": "emotional state: emotion, intensity and free-text notes",

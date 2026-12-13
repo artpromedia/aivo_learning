@@ -3,6 +3,7 @@ import { LEARNING_EXPORT_FIELDS } from "./learning-export-fields.js";
 import { assertLearnerLifecycleCoverage } from "./learner-lifecycle-coverage.js";
 import { defaultExplainerMediaStorage } from "./explainer-media-storage.js";
 import { quarantineMediaStorageKey } from "./projects/media-storage.js";
+import { isValidArtifactKey, keyBelongsTo } from "../lib/scratch-pad-storage.js";
 import * as s from "@aivo/db";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -72,6 +73,16 @@ export const LEARNING_DATA = [
   // 0454: homework ink (tutor-svc's table). Ink objects are queued in
   // tutor_k_photo_object_deletions in the erase transaction below.
   ["homework_work_inks", s.homeworkWorkInks],
+  // HW-DV1-2.3: scratch-pad rows are exported/erased in session-child order.
+  ["scratch_pad_recognition_results", s.scratchPadRecognitionResults],
+  ["scratch_pad_activity_links", s.scratchPadActivityLinks],
+  ["scratch_pad_feedback", s.scratchPadFeedback],
+  ["scratch_pad_exports", s.scratchPadExports],
+  ["scratch_pad_artifacts", s.scratchPadArtifacts],
+  ["scratch_pad_strokes", s.scratchPadStrokes],
+  ["scratch_pad_pages", s.scratchPadPages],
+  ["scratch_pad_review_events", s.scratchPadReviewEvents],
+  ["scratch_pad_sessions", s.scratchPadSessions],
   // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
   // work, the review records and the accepted generations go before the
   // assignment record they belong to; all go before lesson_sessions. The
@@ -254,8 +265,9 @@ export async function learningData(
       (await tx.select({ id: table.id }).from(table).where(scope(table))).map(
         (r: any) => r.id,
       );
-    // External scratch artifacts remain a blocking owner review until their
-    // write/fence and disposition contract is qualified; never drop locators.
+    const scratchPadSessionIds = await selectIds(s.scratchPadSessions);
+    let scratchPadObjectKeys: string[] = [];
+    counts.scratch_pad_object_deletion_queued = 0;
     const homeworkIds = await selectIds(s.homeworkAssignments);
     await child("homework_assignment_versions", s.homeworkAssignmentVersions, s.homeworkAssignmentVersions.assignmentId, homeworkIds);
     if (erase) {
@@ -394,6 +406,64 @@ export async function learningData(
           .values(inkKeys.map((storageKey) => ({ tenantId, storageKey, reason: "erasure" })))
           .onConflictDoNothing();
       counts.homework_ink_object_deletion_queued = inkKeys.length;
+      const scratchPadArtifacts = scratchPadSessionIds.length
+        ? await tx
+            .select({
+              storageKey: s.scratchPadArtifacts.storageKey,
+              previewStorageKey: s.scratchPadArtifacts.previewStorageKey,
+            })
+            .from(s.scratchPadArtifacts)
+            .where(
+              and(
+                inArray(s.scratchPadArtifacts.sessionId, scratchPadSessionIds),
+                eq(s.scratchPadArtifacts.tenantId, tenantId),
+              ),
+            )
+        : [];
+      const scratchPadExports = scratchPadSessionIds.length
+        ? await tx
+            .select({ storageKey: s.scratchPadExports.storageKey })
+            .from(s.scratchPadExports)
+            .where(
+              and(
+                inArray(s.scratchPadExports.sessionId, scratchPadSessionIds),
+                eq(s.scratchPadExports.tenantId, tenantId),
+              ),
+            )
+        : [];
+      const candidateScratchPadKeys = [
+        ...scratchPadArtifacts.flatMap((row: any) => [
+          row.storageKey,
+          row.previewStorageKey,
+        ]),
+        ...scratchPadExports.map((row: any) => row.storageKey),
+      ];
+      for (const key of candidateScratchPadKeys) {
+        if (key === null || key === undefined || key === "") continue;
+        if (
+          typeof key !== "string" ||
+          !isValidArtifactKey(key) ||
+          !aliases.some((alias) => keyBelongsTo(key, tenantId, alias))
+        )
+          throw new Error("scratch_object_scope_unverified");
+        scratchPadObjectKeys.push(key);
+      }
+      const uniqueScratchPadKeys = [...new Set(scratchPadObjectKeys)];
+      scratchPadObjectKeys = uniqueScratchPadKeys;
+      // As in family-owner-erasure.ts, tutor-svc's photo sweep drains this
+      // queue through scratchPadKArtifactStore().
+      if (scratchPadObjectKeys.length)
+        await tx
+          .insert(s.tutorKPhotoObjectDeletions)
+          .values(
+            scratchPadObjectKeys.map((storageKey) => ({
+              tenantId,
+              storageKey,
+              reason: "erasure",
+            })),
+          )
+          .onConflictDoNothing();
+      counts.scratch_pad_object_deletion_queued = scratchPadObjectKeys.length;
       if (subject.dsarId) {
         // Link only platform-created family DSARs. Tracking is committed in
         // the same transaction as the source rows and object-delete tasks.
@@ -406,7 +476,7 @@ export async function learningData(
               AND q.storage_key IN (${sql.join(keys.map(k=>sql`${k}`),sql`, `)}) ON CONFLICT DO NOTHING`);
         };
         await track("media", deletionValues.map(v => v.storageKey));
-        await track("scratch", [...kPhotoKeys,...inkKeys]);
+        await track("scratch", [...kPhotoKeys, ...inkKeys, ...scratchPadObjectKeys]);
       }
     }
     // E4: offline copies on disconnected devices cannot be erased remotely.
@@ -438,8 +508,73 @@ export async function learningData(
       s.generatedLessonPlans.lessonRunId,
       runIds,
     );
-    for (const [name, table] of [...LEARNING_DATA, ...LEARNING_PARENTS])
+    const scratchPadNames = new Set([
+      "scratch_pad_recognition_results",
+      "scratch_pad_activity_links",
+      "scratch_pad_feedback",
+      "scratch_pad_exports",
+      "scratch_pad_artifacts",
+      "scratch_pad_strokes",
+      "scratch_pad_pages",
+      "scratch_pad_review_events",
+      "scratch_pad_sessions",
+    ]);
+    await child(
+      "scratch_pad_recognition_results",
+      s.scratchPadRecognitionResults,
+      s.scratchPadRecognitionResults.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_activity_links",
+      s.scratchPadActivityLinks,
+      s.scratchPadActivityLinks.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_feedback",
+      s.scratchPadFeedback,
+      s.scratchPadFeedback.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_exports",
+      s.scratchPadExports,
+      s.scratchPadExports.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_artifacts",
+      s.scratchPadArtifacts,
+      s.scratchPadArtifacts.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_strokes",
+      s.scratchPadStrokes,
+      s.scratchPadStrokes.sessionId,
+      scratchPadSessionIds,
+    );
+    await child(
+      "scratch_pad_pages",
+      s.scratchPadPages,
+      s.scratchPadPages.sessionId,
+      scratchPadSessionIds,
+    );
+    await collect(
+      "scratch_pad_review_events",
+      s.scratchPadReviewEvents,
+      scope(s.scratchPadReviewEvents),
+    );
+    await collect(
+      "scratch_pad_sessions",
+      s.scratchPadSessions,
+      scope(s.scratchPadSessions),
+    );
+    for (const [name, table] of [...LEARNING_DATA, ...LEARNING_PARENTS]) {
+      if (scratchPadNames.has(name)) continue;
       await collect(name, table, scope(table));
+    }
 
     // Session-unique explainer disposal: delete ONLY `session_unique` assets
     // scoped to this learner's erased sessions (NEVER shared `profile_cell`
@@ -512,5 +647,3 @@ export async function learningData(
     return { counts, bundle };
   });
 }
-
-
