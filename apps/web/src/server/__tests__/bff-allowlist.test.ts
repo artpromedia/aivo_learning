@@ -281,6 +281,62 @@ describe("BFF proxy — allowlisted calls are unchanged", () => {
   });
 });
 
+describe("BFF proxy — HW-L1-1 scratch-pad turn-in", () => {
+  // The web and native turn-in clients (HW-AG1-3) open a session, autosave,
+  // submit and confirm through the shared API module. Each call reaches
+  // learning-svc with the learner's own identity, so learning-svc's own
+  // access rule (HW-D2) decides; the BFF adds no identity of its own.
+  const SESSION = "4c2e8a1f-6b3d-4f9e-8a7c-2d5b1e9f3a6c";
+  const base = ["api", "learning", "scratch-pad", "sessions"];
+
+  async function asLearner<T>(fn: (token: string) => Promise<T>): Promise<T> {
+    const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const learnerToken = `${b64({ alg: "none", typ: "JWT" })}.${b64({ sub: LEARNER, tenantId: TENANT, role: "LEARNER", exp: 9_999_999_999 })}.sig`;
+    const { sealSession } = await import("../../lib/auth/cookie-crypto");
+    const parentCookie = currentCookie;
+    currentCookie = await sealSession({ userId: LEARNER, role: "learner", tenantId: TENANT, accessToken: learnerToken });
+    try {
+      return await fn(learnerToken);
+    } finally {
+      currentCookie = parentCookie;
+    }
+  }
+
+  it.each([
+    ["open", [...base]],
+    ["autosave", [...base, SESSION, "autosave"]],
+    ["submit", [...base, SESSION, "submit"]],
+    ["confirm", [...base, SESSION, "confirm"]],
+  ])("POST %s forwards with the learner's own identity", async (_name, segments) => {
+    await asLearner(async (learnerToken) => {
+      const res = await call("POST", "learning", segments, "{}");
+      expect(res.status).toBe(200);
+      expect(upstream).toHaveBeenCalledTimes(1);
+      const [target, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+      expect(target).toBe(`http://learning_svc_url.internal/${segments.join("/")}`);
+      expect(init.method).toBe("POST");
+      const headers = init.headers as Headers;
+      expect(headers.get("x-aivo-user")).toBe(LEARNER);
+      expect(headers.get("x-aivo-active-role")).toBe("learner");
+      expect(headers.get("authorization")).toBe(`Bearer ${learnerToken}`);
+    });
+  });
+
+  it("routes no client calls stay closed: reopen, PATCH, raw strokes and export", async () => {
+    await expectDenied(await call("POST", "learning", [...base, SESSION, "reopen"], "{}"));
+    await expectDenied(await call("PATCH", "learning", [...base, SESSION], "{}"));
+    await expectDenied(await call("POST", "learning", [...base, SESSION, "strokes"], "{}"));
+    await expectDenied(await call("POST", "learning", [...base, SESSION, "export"], "{}"));
+    await expectDenied(await call("GET", "learning", [...base, SESSION, "exports", "x1"]));
+  });
+
+  it("the handwriting reader stays service-only", () => {
+    for (const routes of [...Object.values(allowlist.BFF_ALLOWLIST), ...Object.values(allowlist.HARNESS_ROUTES)]) {
+      for (const r of routes) expect(r.pattern, r.pattern).not.toMatch(/math-recognizer|handwriting\/read/);
+    }
+  });
+});
+
 describe("BFF proxy — BK-F2 paged skill reads", () => {
   // The allowlist matches (service, method, path) only: paging, filter and
   // search parameters travel in the query string, which is forwarded as is.

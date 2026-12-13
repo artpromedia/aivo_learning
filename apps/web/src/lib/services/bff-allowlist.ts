@@ -935,7 +935,6 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/feedback" },
     { method: "GET", pattern: "/api/learning/scratch-pad/sessions/:param/preview" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/recognize" },
-    { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/reopen" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/submit" },
     { method: "POST", pattern: "/api/learning/sessions" },
     { method: "GET", pattern: "/api/learning/sessions/:param" },
