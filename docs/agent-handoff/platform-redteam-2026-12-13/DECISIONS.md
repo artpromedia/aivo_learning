@@ -14,7 +14,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Open | Lead Wave 0 and 1 |
-| D10 | Learning organised by subject; one guide in lessons; the AI tutor only in homework help | **Decided 2026-12-13** | Codex Gate A samples, Devin DV2-8 (Gate B), Antigravity AG3-5 |
+| D10 | Learning organised by subject; the Cloud Coach as the one character; the AI tutor only in homework help | **Decided 2026-12-13** | Codex Gate A samples, Devin DV2-8 (Gate B), Antigravity AG3-5 |
 
 ## D0 · Release before 2026-12-16
 
@@ -79,8 +79,16 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 6. **Four learner destinations:** Today, Subjects, Homework help and My work, with the Calm corner always reachable. Quizzes, rewards, play and the other extras stop being separate destinations. Projects, portfolio and voice stay off.
 7. **Subjects shown by default:** Reading, Writing, Math and Science, plus the four support areas. Coding, music, art, PE and health, world languages and engineering appear only when a parent or teacher turns them on. No content is deleted.
 
+8. **The guide is the Cloud Coach** (owner, 2026-12-13): the existing mascot (`apps/web/public/assets/cloud-coach.png`, the same file as `apps/mobile/assets/cloud-coach.png`), already shown in about 20 web components and 7 mobile screens. It is the one character a learner engages with, in lessons and in homework help; subject expertise stays behind it, and the subject tutors' characters leave learner screens. Before it carries that role it needs:
+   - a pose set for the guide's jobs (presenting, showing on the work, hint, reading aloud and listening, break, getting an adult, a quiet well done) plus a small icon version, replacing the art planned for the subject tutors;
+   - a backdrop or outline on light pages, because its white body measures 1.04:1 against V2's page (`#F9F8FE`) and only soft shading defines its shape;
+   - a teen treatment (smaller, simpler, less often on screen), since a round cloud with rosy cheeks can read as young for teenagers;
+   - a static, smaller form in low-stimulation mode, with no animation anywhere;
+   - copy changes: no "cheering for you" tied to badges, no "14 subject tutors plus a Cloud Coach", no "infinite";
+   - confirmation of who created the character art and that Aivo holds the rights, since it becomes the face of the product.
+
 **Unchanged:** tutor keys stay as internal IDs (`nova` means math) in billing, the persona registry and existing routes; plans already bundle by subject, so billing needs no migration.
 
-**Still open (Gate A):** whether social studies and geography are shown by default or turned on by an adult, and the guide's name and look.
+**Still open (Gate A):** whether social studies and geography are shown by default or turned on by an adult.
 
-**Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the guide; Maestro and Playwright flows that open a tutor change with the screens.
+**Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.

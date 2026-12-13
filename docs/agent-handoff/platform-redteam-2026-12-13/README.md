@@ -169,7 +169,7 @@ The owner asked whether 14 tutors add value to the learner. They do not, as pres
 Decided (details in `DECISIONS.md` D10):
 
 - Direct learning by subject, topic area and skill; no tutor characters outside homework help.
-- One guide in every lesson, with fixed help actions (Read it to me, Show me again, Hint, Break, Get my adult) instead of chat.
+- One guide in every lesson, with fixed help actions (Read it to me, Show me again, Hint, Break, Get my adult) instead of chat. The guide is the existing Cloud Coach mascot, the one character in lessons and homework help; it needs a pose set, a backdrop on light pages, a teen treatment and confirmed rights to the art.
 - The conversational AI tutor only in homework help, as one helper that detects the subject.
 - Social-emotional learning, executive function, speech and AAC, life skills and handwriting as first-class areas.
 - Handwriting practice that checks letter formation against model strokes, a grip model with an adult's check, and printable sheets with a one-tap result. A tablet cannot see grip, and no handwriting recognition is needed.

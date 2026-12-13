@@ -93,7 +93,7 @@ Follow `design_handoff_aivo_studio_v15/Integration/Implementation.md` slices 2, 
 - **AG3-2** The Studio frame in `TutorStage.tsx` (tutor stage) and `StudioSequence.tsx` (assigned sequence via `apps/mobile/src/lib/studioSlices/api.ts`), keeping objective, focus and completion rules. The activity must be visible above the fold on a 390 × 844 phone (the V2 prototype pushes it below; use Codex's approved fix).
 - **AG3-3** Mount V2 only from the server eligibility decision (DV3-1). No client flag or query parameter authorises it.
 - **AG3-5** Handwriting practice on web and native from Codex's approved sample and Devin's DV3-6 check (D10): writing lines, start dot, direction arrows, stroke capture with pressure and tilt where the stylus reports them, one named fix per attempt, and the grip model with the adult's check. Needs AG1-5 and AG2-5 first. Unit-test stroke capture with recorded pen and touch traces.
-- **AG3-6** In lessons, the single guide and the five help actions replace the tutor chat in `TutorStage.tsx` (D10); homework help keeps the conversational helper.
+- **AG3-6** In lessons, the Cloud Coach and the five help actions replace the tutor chat in `TutorStage.tsx` (D10); homework help keeps the conversational helper, presented by the Cloud Coach. The mobile screens that already show the coach (`Homework.tsx`, `Tutors.tsx`, onboarding and activation) move to the approved poses.
 - **AG3-4** Update every Maestro flow that touches a changed screen in the same commit, with new stable test ids, and extend `lesson-walk-sim` for the new templates Devin lands.
 
 ## Verification
