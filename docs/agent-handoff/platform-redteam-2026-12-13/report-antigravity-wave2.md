@@ -1,0 +1,132 @@
+# Wave 2 report: Antigravity lane
+
+Date: 2026-12-13
+Branch: `integration/platform-redteam-2026-12-13`
+
+## 1. Commits
+
+- **Starting SHA (untouched Wave 2 base before our first Wave 2 commit):** `5c66ba18d`
+- **Last code commit before this report:** `285b99977`
+- **Wave 2 commits (oldest to newest):**
+  - `2a545e359` — `fix(mobile): render passage and chart stimulus on generated Studio steps` (D11-R11 G1)
+  - `a4cb8ce78` — `fix(mobile): label header logo and add official logo to lesson chrome` (D11-R3)
+  - `f8561ec91` — `feat(stage): mount CloudCoachStrip and reflow phone controls to 64px` (D11-R4)
+  - `a88995013` — `feat(mobile): wire CloudCoachArt vector component across mobile screens` (CX2-4 mobile handover)
+  - `a04852059` — `test(mobile): add D11-R5 native phone and tablet layout, target, contrast, and logo evidence` (D11-R5)
+  - `285b99977` — `feat(mobile): add AG2-8 scanned equivalents, presentation adapter, and multi-presentation walk sim` (AG2-8)
+  - This report commit (`docs(handoff): add Antigravity Wave 2 report`) is the final Wave 2 commit on `integration/platform-redteam-2026-12-13`.
+
+## 2. Per work item
+
+### D11-R11 G1 · Render passage and chart stimulus on mobile generated Studio steps
+- **Status:** Closed (`2a545e359`).
+- **Root cause confirmed:** `StepActivity` (`apps/mobile/src/components/lessonShell.tsx`) bypassed `StepVisualView` on generated steps, and native `StudioWorkSurface` (`packages/studio-slices/src/native/StudioWorkSurface.tsx`) never rendered `studio.stimulus`, so generated `find-the-evidence` passages and `read-the-results` charts showed only the prompt and options with zero stimulus.
+- **What changed:**
+  - `packages/studio-slices/src/native/StudioWorkSurface.tsx`: renders `studio.stimulus` lines inside `<View testID="studio-stimulus">` (18 pt, lineHeight 26, high-contrast ink) unless `hideStimulus` is set.
+  - `packages/studio-slices/src/native/LessonWorkspaceScreen.tsx`: passes `hideStimulus` so its Material card does not duplicate `studio.stimulus`.
+  - `apps/mobile/src/components/lessonShell.tsx`: passes `stepVisual={step.visual ? <StepVisualView step={step} /> : null}` into both `GeneratedStudioWorkspaceNative` and `GeneratedActivityWorkspaceNative`.
+  - `apps/mobile/src/components/lessonShellGeneratedActivity.tsx`: renders `stepVisual` inside `<View testID="generated-step-stimulus">`, sets `hideStimulus={Boolean(props.stepVisual)}` on `StudioWorkSurface`, and falls back to `task.stimulus` on grouped boards without `stepVisual`.
+  - `apps/mobile/src/__tests__/components/GeneratedStimulusNative.test.tsx`: new native Jest suite covering `find-the-evidence` passage, `read-the-results` bar chart, and standalone `StudioWorkSurface` stimulus.
+- **Test that proves it:** `GeneratedStimulusNative.test.tsx` (confirmed 3/3 failed on untouched base with zero stimulus rendered; 3/3 passing after, alongside `lessonShellGeneratedWorkspace.test.tsx` 37/37 and `@aivo/studio-slices` tests).
+- **What could not be verified:** Physical iOS/Android simulator visual screenshot (no GUI simulator daemon in sandbox).
+
+### D11-R3 · Mobile header logo accessibility label and official logo in mobile lesson chrome
+- **Status:** Closed (`a4cb8ce78`).
+- **What changed:**
+  - `apps/mobile/src/components/LearnerHeader.tsx`: added `resizeMode="contain"`, `accessibilityRole="image"`, `accessibilityLabel={tRoot("brand.logoAlt")}`, and `testID="learner-header-logo"` on the official `aivo-logo-purple.png` `<Image>`.
+  - `apps/mobile/src/components/lessonShellW2.tsx`: rendered the official bundled `aivo-logo-purple.png` with translated `brand.logoAlt` label and `testID="lesson-chrome-logo"` in `LessonShellHeader` on both phone (`narrow: true`) and tablet (`narrow: false`), while keeping `LearnerAppLayout.tsx`'s `{lessonMode ? null : <LearnerHeader tablet={tablet} />}` invariant intact (`lesson-chrome.test.ts`).
+  - `apps/mobile/src/screens/TutorStage.tsx`: rendered `<AivoWordmark testID="lesson-stage-chrome-logo" />` in the `LearnerStageHost` breadcrumb chrome slot.
+  - `scripts/ci/check-official-logo.mjs`: removed the `open` marker on `apps/mobile/src/components/LearnerHeader.tsx` and registered `apps/mobile/src/components/lessonShellW2.tsx` in `LEARNER_HEADERS` so mobile lesson chrome remains checked by CI.
+  - `apps/mobile/src/__tests__/components/MobileLogoChrome.test.tsx`: new native Jest test verifying `LearnerHeader` and `LessonShellHeader` (phone + tablet) official logo source, `accessibilityRole="image"`, and translated `"Aivo Learning"` label.
+- **Test that proves it:** `MobileLogoChrome.test.tsx` (confirmed 3/3 failed on base: unlabelled `<Image />` in `LearnerHeader`, absent logo in `LessonShellHeader`; 3/3 passing after), plus `node scripts/ci/check-official-logo.mjs` and `scripts/ci/__tests__/check-official-logo.test.mjs` (14/14).
+- **What could not be verified:** Live TalkBack / VoiceOver readout on physical hardware.
+
+### D11-R4 · StageScene CloudCoachStrip mount, phone reflow, and >=64px learner targets
+- **Status:** Closed (`f8561ec91`).
+- **What changed:**
+  - `apps/web/src/components/learner/stage/StageScene.tsx`:
+    - Mounted `CloudCoachStrip` below the scaled artwork (`[data-stage-coach]`) and removed the duplicate floating `cloud-coach.png` guide and `TutorAvatar` badge.
+    - Wired `subject={tutor.subject || tutor.shellName || tutor.shell}`, `message={state.coach}`, `size={REGISTER_PROFILES[reg.register].coachPx}`, `quiet={reducedMotion}`, `teen={reg.register === "g912"}`, and pose mapping (`reading` during read-aloud sweep, `pointing` while scaffolding, `hint` when help is active, `listening` during ordinary work, and `well-done` strictly after a verified `"correct"` server verdict — never on `"support"` solve-together reveal). Kept one `aria-live="polite"` message region.
+    - Passed `help={{ label: t("a11yHelp"), controls }}` during `working`, surfacing a single initial hint (`ladderNudge`) with the remaining rungs (`ladderStrategy`, `ladderShowMe`) revealed on demand while keeping disabled conditions, `help(rung)` calls, and `>= 64px` targets.
+    - Tracked `hostWidth` via `ResizeObserver` and reflowed phone (`hostWidth < 640`, e.g. `390×844`) instruction, awaiting, prompt (`stage-phone-prompt`), and response (`stage-phone-response` for choices, numeric pad, and placement Check) controls outside the scaled stage with `>= 64px` targets, preserving learner draft across help and orientation changes.
+  - `apps/web/src/components/learner/stage/StageScene.choice.test.tsx`: migrated the PNG-specific coach assertion per Codex request 2 to assert `/assets/cloud-coach/teen.svg`, 58 px width, no `animate-floaty`, no duplicate PNG, and unchanged `k5` content band while preserving every behavioural assertion.
+  - `apps/web/src/components/learner/stage/StageScene.cloudCoachPhone.test.tsx`: new jsdom test suite covering `CloudCoachStrip` placement, single live region, phone reflow and `>= 64px` target checks at `390px`, on-demand help rungs, orientation/help draft preservation, `reading` pose, and verified-only `well-done` pose.
+- **Test that proves it:** `StageScene.cloudCoachPhone.test.tsx` (confirmed 4/4 failed on base; 5/5 passing after), alongside all 6 other `StageScene` + `CloudCoachStrip` suites (48/48 passing) and `apps/web` `tsc --noEmit` (0 errors).
+- **What could not be verified:** Live browser layout screenshot at `390×844` (jsdom verifies effective scale × declared height and DOM structure).
+
+### CX2-4 mobile handover · Offline native CloudCoachArt vector component
+- **Status:** Closed (`a88995013`).
+- **What changed:**
+  - `apps/mobile/src/components/CloudCoachArt.tsx`: generated byte-for-byte via `node packages/brand/scripts/cloud-coach-native.mjs` and verified with `cmp`.
+  - Migrated all 8 `cloud-coach.png` placements across the 7 mobile screens (`Login.tsx`, `Onboarding.tsx` Review + Set PIN, `Homework.tsx`, `Tutors.tsx`, `WelcomeScreen.tsx`, `PreviewScreen.tsx`, `HandoffScreens.tsx`) with exact approved poses, sizes, `quiet` / `teen` flags where available, and decorative accessibility (`accessible={false}`, `aria-hidden`, `pointerEvents: "none"`). Removed unused `CLOUD` PNG imports.
+  - `apps/mobile/src/__tests__/components/CloudCoachArt.test.tsx`: new native Jest test verifying generator byte parity, decorative/non-interactive accessibility, 24/32/48 dp icon mode, `quiet` over `teen` precedence with 80% reserved side, RTL single mirror, offline rendering across all 12 poses, and zero remaining `cloud-coach.png` references across the 7 migrated files.
+- **Test that proves it:** `CloudCoachArt.test.tsx` (6/6 passing) + mobile ESLint (0 errors) + mobile `tsc --noEmit` (0 errors).
+- **What could not be verified:** Physical device screenshots for phone/tablet orientations (no simulator framebuffer in sandbox).
+
+### D11-R5 · Native phone and tablet evidence
+- **Status:** Closed (`a04852059`).
+- **What changed:**
+  - `apps/mobile/src/components/lessonShellW2.tsx`: upgraded `StageRoadmap` (`variant="top"`) on phones (`390×844`) with a collapsible/expandable 6-step path toggle (`testID="lesson-roadmap-toggle"`, `minHeight: 64`, `accessibilityRole="button"`, `accessibilityState={{ expanded }}`, `ScanTarget`-wrapped) that reveals all 6 named stages (`lesson-roadmap-expanded`, `>= 18pt` stage labels) on demand while keeping the 6-step tablet side rail (`variant="side"`) visible in both tablet orientations (`834×1112` portrait and `1112×834` landscape).
+  - `apps/mobile/src/__tests__/components/D11NativeEvidence.test.tsx`: reproducible native Jest evidence suite verifying:
+    - Phone (`390×844`): collapsed & expanded 6-step path, `>= 64pt` toggle, `>= 18pt` step labels, state-bearing screen-reader labels.
+    - Tablet portrait (`834×1112`) and landscape (`1112×834`): `isTabletSize` true in both orientations, all 6 named steps visible with screen-reader labels.
+    - Learner target floor `>= 64pt` across all 4 registers (`prek2`, `g35`, `g68`, `g912`) and `>= 18pt` prompt text (`PromptCard`).
+    - WCAG AA contrast `>= 4.5:1` computed directly from sRGB relative luminance across 11 learner access & lesson-shell foreground/background token pairs.
+    - Official `aivo-logo-purple.png` SHA-256 byte identity with `apps/web/public/assets/aivo-logo-purple.png` plus screen-reader labels in `LearnerHeader` and `LessonShellHeader` (phone + tablet).
+- **Test that proves it:** `D11NativeEvidence.test.tsx` (confirmed 3/5 failed on base before phone collapsible roadmap and side step IDs; 5/5 passing after, alongside `lesson-shell-w2.test.tsx` 61/61 and `lesson-chrome.test.ts` 20/20).
+- **What could not be verified:** Rendered PNG screenshots on physical/simulated iOS and Android screens.
+
+### AG2-8 · Scanned equivalents on mobile, `generated_actions` capability, presentation adapter, and multi-presentation walk sim
+- **Status:** Closed for mobile now; presentation adapter ready for Devin's `DV2-9` (`285b99977`).
+- **What changed:**
+  - `apps/mobile/src/lib/learnerPresentationAdapter.ts`: single mobile presentation adapter (`resolveMobileLearnerPresentation`) normalizing `RenderProfile` + synced `LearnerProfile` + future `DV2-9` `serverPresentation` fields (`choiceLoad`, `readingLoad`, `minTargetPx`, `oneHanded`, `scanDelayMs`, `dwellMs`, `cviPresentation`, `stimulation`, `pacing`, `confirmBeforeSubmit`, `captionsRequired`, `audioRequired`, `register`) with D11/D13 `>= 64pt` / register target floor, plus `mobileLessonClientCapabilities` declaring `generated_actions: true`.
+  - `apps/mobile/src/screens/TutorStage.tsx`: wired `clientCapabilities: lessonClientCapabilities` (`generated_actions: true`) into `useLessonSession` on prepare.
+  - `apps/mobile/src/components/lessonShellGeneratedActivity.tsx`: lifted `GroupedBoardNative` option buttons to `minHeight: 64, minWidth: 64`.
+  - `apps/mobile/src/__tests__/components/GeneratedScannedEquivalentsNative.test.tsx`: new native Jest suite verifying `generated_actions` declaration on mobile prepare, switch-scanned ordering (`Next`/`Select`), eye-gaze dwell grouped placement with `>= 64pt` targets, switch/AAC symbol composition and submission, and server alternate fallback with a switch-reachable control.
+  - `apps/mobile/src/__tests__/components/learnerPresentationAdapter.test.tsx`: unit tests covering all 4 grade registers, `minTargetPx` enlargement, `RenderProfile` + `LearnerProfile` derivation, `DV2-9` override precedence, and capability declaration.
+  - `apps/mobile/src/__tests__/lesson-walk-sim.test.ts`: extended with an AG2-8 test walking fixture lessons across all 7 key D13 presentations (`standard`, `two-choice-no-reading`, `switch-scanning`, `eye-gaze`, `aac`, `cvi`, `extended-pacing-confirm`) × all 4 grade registers (`prek2`, `g35`, `g68`, `g912`) × Android phone, iOS phone, and iOS tablet.
+- **Test that proves it:** `GeneratedScannedEquivalentsNative.test.tsx` (confirmed failing on base: `TutorStage.tsx` omitted `generated_actions` and `GroupedBoardNative` buttons were `44pt < 64pt`; 5/5 passing after), `learnerPresentationAdapter.test.tsx` (4/4 passing), and `lesson-walk-sim.test.ts` (18/18 passing).
+- **What could not be verified:** Live `DV2-9` server `PrepareLessonResponse.presentation` wire fields (proposal awaits lead/owner sign-off; adapter seam is ready for a one-file swap in `learnerPresentationAdapter.ts`).
+
+## 3. Verification commands (baseline vs final)
+
+| Command | Baseline (`5c66ba18d`) | Final (`285b99977`) |
+| --- | --- | --- |
+| `cd apps/mobile && npm run lint` | 0 errors, 31 warnings (exit 0) | 0 errors, 31 warnings (exit 0) |
+| `cd apps/mobile && NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck` | 0 errors (exit 0) | 0 errors (exit 0) |
+| `cd apps/mobile && npm test` | 1605 passed, 0 failed | 1606 passed, 0 failed |
+| `cd apps/mobile && npx jest --config jest.config.cjs <8 Wave 2 + regression suites>` | 3/3 fail (G1), 3/3 fail (R3), 3/5 fail (R5), 2/5 fail (AG2-8) before fixes | 8 suites, 124 passed, 0 failed |
+| `cd apps/mobile && npm run audit:e2e` | exit 0 | exit 0 (322 strings matched, tags OK) |
+| `node apps/mobile/scripts/e2e-plan.mjs` | exit 0 (`plan_digest=7d857906…`) | exit 0 (`plan_digest=7d857906…`) |
+| `pnpm --filter @aivo/studio-slices test` | exit 0 (no package test script; covered by mobile Jest & web typecheck) | exit 0 (covered by mobile Jest & web typecheck) |
+| `pnpm --filter @aivo/web exec vitest run <7 StageScene + CloudCoachStrip suites>` | 4/4 fail on new D11-R4 test before fix | 7 files, 48 passed, 0 failed |
+| `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit` | 0 errors (exit 0) | 0 errors (exit 0) |
+| `node scripts/ci/check-official-logo.mjs` | 1 of 3 headers (R2 + R3 open) | 4 of 4 headers, 0 open (exit 0) |
+| `node --test scripts/ci/__tests__/check-official-logo.test.mjs` | 14 passed, 0 failed | 14 passed, 0 failed |
+
+## 4. Requests for the lead
+
+1. **DV2-9 follow-up wiring:** Once Devin's `DV2-9` `PrepareLessonResponse.presentation` contract (proposed in `report-devin-wave2.md`) is approved and lands in `packages/lesson-shell/src/types.ts`, mobile can map `presentation` + `presentation.access.*` directly into `resolveMobileLearnerPresentation` in `apps/mobile/src/lib/learnerPresentationAdapter.ts` in one file.
+2. **D11-R6 native coverage check:** Devin is owning the `d11-coverage.md` contract check; mobile now declares `generated_actions: true`, renders `studio.stimulus` + `StepVisualView` on generated steps, and provides switch/dwell-reachable ordering, grouped placement, symbol response, and alternate fallbacks. Please let us know if `d11-coverage.md` needs any additional native renderer manifest hook.
+3. **Physical simulator / device screenshots for D11-R5 & CX2-4:** This remote sandbox has no iOS Simulator or Android Emulator GUI; all layout, target-size, text-size, contrast, logo SHA-256, and accessibility-tree invariants are proven by hermetic Jest tests (`D11NativeEvidence.test.tsx`, `CloudCoachArt.test.tsx`, `MobileLogoChrome.test.tsx`), and device screenshots can be captured in the next EAS/simulator run.
+
+## 5. Predicted behaviour on next CI / staging / Mobile E2E run
+
+- **D11-R11 G1 (mobile generated stimulus):**
+  - *Expected:* Generated `find-the-evidence` and `read-the-results` steps on mobile display their passage (`StepVisualView` / `studio-stimulus`) and bar chart above the interactive options instead of a blank card.
+  - *If diagnosis were wrong:* A step whose passage/chart arrives in a field other than `step.visual` or `task.stimulus` would still show no `generated-step-stimulus` / `studio-stimulus` container in the hierarchy.
+- **D11-R3 (`check-official-logo.mjs` + mobile headers):**
+  - *Expected:* `check-official-logo.mjs` passes with `LearnerHeader.tsx` and `lessonShellW2.tsx` permanently enforced (no longer marked open). VoiceOver and TalkBack announce `"Aivo Learning"` (localized) on both the learner shell header and mobile lesson chrome.
+  - *If diagnosis were wrong:* Any future edit replacing `<Image source={...aivo-logo-purple.png}>` or dropping `accessibilityLabel` in either file will immediately fail `check-official-logo.mjs` in CI.
+- **D11-R4 (`StageScene.tsx`):**
+  - *Expected:* Web stage scenes render `CloudCoachStrip` below the scaled artwork with no floating PNG, single live message, single initial hint with additional rungs on demand, and unscaled `>= 64px` prompt/response controls on `390×844` phones while preserving drafts across orientation changes.
+  - *If diagnosis were wrong:* A narrow viewport where `hostRef.clientWidth` is reported as `0` until late layout would briefly render in-stage controls before `ResizeObserver` fires (draft state still stays intact because `state` is not remounted).
+- **AG2-8 (mobile `generated_actions` + scanned equivalents):**
+  - *Expected:* Mobile prepare requests now include `clientCapabilities.generated_actions = true`, allowing learning-svc to serve accessible ordering, grouped placement, and symbol equivalents directly to native clients. Switch-scan and eye-gaze learners can complete ordering, grouped placement (`>= 64pt`), and symbol steps or reach the alternate fallback without dead ends.
+  - *If diagnosis were wrong:* If learning-svc serves a new `accessibleEquivalent.form` outside `same_controls`, `choose_per_item`, `describe`, and `complete_frame`, `GeneratedStudioWorkspaceNative` will fall back cleanly to the switch-reachable `studio-exit` fallback rather than trapping the learner.
+
+## 6. New gaps found and not fixed
+
+1. **Legacy W2 lesson chrome button heights pinned by `lesson-chrome.test.ts`:** Existing W2 styles in `apps/mobile/src/components/lessonShellW2.tsx` (`exitBtn: minHeight 48`, `readAloudBtn: 44×44`, `supportLauncher: minHeight 56`) are asserted verbatim by regex in `apps/mobile/src/__tests__/lesson-chrome.test.ts:84-87`. Left untouched in Wave 2 so existing gates stay intact; these should lift to `64pt` in Wave 3 (`AG3-2`) alongside updating `lesson-chrome.test.ts`.
+2. **`StudioUI.tsx` generic `ui.action` default height (`44pt`) and `ui.body` (`17pt`):** `packages/studio-slices/src/native/StudioUI.tsx:143,157` still sets `minHeight: 44` and `fontSize: 17` for general Studio buttons/body outside `studio-stimulus` (`18pt`) and `GroupedBoardNative` (`64pt`). Recommend raising `ui.action` to `64pt` and `ui.body` to `18pt` in Wave 3 once Codex's D11 token migration lands.
+3. **`StudioSymbolField.tsx` / `GeneratedSymbolAnswer` AAC symbols remain text-only until D3:** Per owner decision D3 (AAC symbol licence open), no third-party symbol artwork was added.
