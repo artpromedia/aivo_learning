@@ -156,6 +156,49 @@ def _lesson_draft() -> dict:
     }
 
 
+def _dv1_6b_k5_guided_draft(guided_choices: list[dict]) -> dict:
+    return {
+        "title": "Add eighths",
+        "steps": [
+            {
+                "id": "s1",
+                "stage": "ready",
+                "kind": "welcome",
+                "prompt": "Let's add eighths.",
+                "hints": [],
+            },
+            {
+                "id": "s2",
+                "stage": "ready",
+                "kind": "mcq",
+                "prompt": "What is 2/8 + 3/8 of a mile?",
+                "choices": [
+                    {"t": "2/8 + 3/8 = 5/8 of a mile", "correct": True},
+                    {"t": "2/8 + 3/8 = 5/16 of a mile"},
+                ],
+                "hints": ["Add the tops. Keep the bottom."],
+            },
+            {
+                "id": "s3",
+                "stage": "learn",
+                "kind": "teach",
+                "prompt": "Eighths are equal parts.",
+                "hints": [],
+            },
+            {
+                "id": "s4",
+                "stage": "guided",
+                "kind": "guided",
+                "prompt": "Mia ran 2/8 mile, then 3/8 mile. How far?",
+                "choices": guided_choices,
+                "hints": ["Add the tops.", "Keep the bottom."],
+                "anotherWay": "Use a number line.",
+                "activity": {"template": "work-it-together@1"},
+            },
+        ],
+    }
+
+
 def _math(report):
     (stage,) = [s for s in report.stages if s.stage == "deterministic_math"]
     return stage
@@ -201,6 +244,84 @@ def test_a_lesson_draft_is_checked_where_it_states_something():
         }
         for path, mutate in cases.items():
             draft = copy.deepcopy(_lesson_draft())
+            mutate(draft)
+            text, context = build(draft)
+            stage = _math(validate_output(text, context))
+            assert (stage.verdict, stage.code) == ("fail", "arithmetic-statement-false"), path
+            assert stage.evidence["path"] == path
+
+
+def test_dv1_6b_a_k5_guided_step_is_read_where_it_states_something():
+    guided_choices = [
+        {"t": "2/8 + 3/8 = 5/8 of a mile", "correct": True},
+        {"t": "2/8 + 3/8 = 5/16 of a mile"},
+    ]
+    for build in (
+        lambda d: (json.dumps(d), ctx(task_type="lesson_delivery")),
+        lambda d: (json.dumps(d), _contract_ctx()),
+    ):
+        draft = _dv1_6b_k5_guided_draft(copy.deepcopy(guided_choices))
+        text, context = build(draft)
+        accepted = _math(validate_output(text, context))
+        assert (accepted.verdict, accepted.code) == ("pass", "ok")
+
+        described = _dv1_6b_k5_guided_draft(
+            [
+                {"t": "Add only the tops, not the bottom numbers too", "correct": True},
+                {"t": "Add both the tops and the bottom numbers"},
+            ]
+        )
+        text, context = build(described)
+        accepted = _math(validate_output(text, context))
+        assert (accepted.verdict, accepted.code) == ("pass", "ok")
+
+        bad_cases = [
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3]["choices"][0].update(
+                    t="2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3]["choices"][0].update(
+                    t="Add only the tops, not 2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[2].prompt",
+                lambda d: d["steps"][2].update(
+                    prompt="2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[1].why",
+                lambda d: d["steps"][3]["choices"][1].update(
+                    why="Because 2/8 + 3/8 = 5/16 of a mile"
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                lambda d: d["steps"][3].update(
+                    choices=[
+                        {"t": "2/8 + 3/8 = 5/16 of a mile"},
+                        {"t": "2/8 + 3/8 = 5/8 of a mile"},
+                    ]
+                ),
+            ),
+            (
+                "steps[3].choices[0].t",
+                # learning-svc accepts only boolean true for the correct key.
+                lambda d: d["steps"][3].update(
+                    choices=[
+                        {"t": "2/8 + 3/8 = 5/16 of a mile", "correct": "true"},
+                        {"t": "2/8 + 3/8 = 5/8 of a mile"},
+                    ]
+                ),
+            ),
+        ]
+        for path, mutate in bad_cases:
+            draft = _dv1_6b_k5_guided_draft(copy.deepcopy(guided_choices))
             mutate(draft)
             text, context = build(draft)
             stage = _math(validate_output(text, context))

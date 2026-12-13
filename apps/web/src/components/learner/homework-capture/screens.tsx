@@ -234,7 +234,7 @@ export function RecognitionErrorCard({
       className="mt-5 flex flex-col items-center gap-3 border bg-white px-6 py-8 text-center"
       style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
-      <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-[70px] w-auto opacity-90" />
+      <img src="/assets/cloud-coach/listening.svg" alt="" aria-hidden className="h-[70px] w-auto" />
       <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
         {msg("ocrErrTitle", "I couldn't read that page")}
       </h2>

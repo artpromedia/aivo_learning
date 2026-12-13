@@ -132,7 +132,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               <div className="ml-auto h-2 w-32 overflow-hidden rounded-pill bg-[#E0DAEE]" aria-hidden>
                 <div className="h-full bg-teal-500 transition-all" style={{ width: `${Math.round(runner.progress * 100)}%` }} />
               </div>
-              <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+              <img src="/assets/cloud-coach/icon.svg" alt="" className="h-11 w-auto shrink-0" aria-hidden />
             </>
           )}
         </div>
@@ -241,7 +241,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
         {!quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && runner.status !== "withdrawn" && current && (
           <>
             <div className="mb-4 flex gap-3">
-              <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
+              <img src="/assets/cloud-coach/icon.svg" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
               <div className="rounded-[4px_18px_18px_18px] border border-subtle bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]">
                 <div className="font-heading text-lg font-semibold leading-snug text-ink">
                   {current.narration || current.surface.prompt}
@@ -291,7 +291,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
 
             {(runner.thinking || runner.tutorReply) && (
               <div className="mb-4 ml-[58px] flex animate-pop-in gap-3">
-                <img src="/assets/cloud-coach.png" alt="" className="size-10 shrink-0 self-start" aria-hidden />
+                <img src="/assets/cloud-coach/icon.svg" alt="" className="size-10 shrink-0 self-start" aria-hidden />
                 <div className="max-w-[560px] rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-4 py-3.5 text-sm font-semibold leading-relaxed text-[#3A2E5E]">
                   {runner.thinking ? "..." : runner.tutorReply}
                   {runner.tutorReply && (
@@ -306,7 +306,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             )}
 
             <div className="mb-[18px] ml-[58px] flex items-center gap-3.5 rounded-lg border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-3.5">
-              <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+              <img src="/assets/cloud-coach/icon.svg" alt="" className="h-11 w-auto shrink-0" aria-hidden />
               <div className="flex-1">
                 <div className="text-sm font-extrabold text-primary-dark">{t("breakTitle")}</div>
                 <div className="text-sm text-[#5B4A86]">{t("breakBody")}</div>

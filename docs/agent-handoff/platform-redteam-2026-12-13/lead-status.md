@@ -6,16 +6,16 @@ Last updated: 2026-12-13 by the lead.
 
 ## Open wave
 
-**Wave 2 is open** (2026-12-13) for Codex, Devin and Antigravity, as written in your handoff files. **Gate A is open:** the owner approved the visual system (D1), the phone lesson layout (D6) and the Cloud Coach character (D10), so Wave 2 visual work may change product code within the approved treatments in `DECISIONS.md`. **Gate B is still closed:** no backend extension (rule 11) until this file records D7.
+**Wave 2 is open** (2026-12-13) for Codex, Devin and Antigravity, as written in your handoff files. **Gate A is open:** the owner approved the visual system (D1), the phone lesson layout (D6) and the Cloud Coach character (D10), so Wave 2 visual work may change product code within the approved treatments in `DECISIONS.md`. **Gate B is still closed:** no backend extension (rule 11) until this file records D7. **D11 is recorded** (2026-12-13): the adaptive exploratory learner experience is the approved direction for learner surfaces on web, tablet and mobile, and the official Aivo Learning logo is a mandatory acceptance criterion for CX2-1, CX2-2, CX2-3, CX3-1 and the matching mobile work. Read `DECISIONS.md` D11 and the "D11" section below before your next learner-facing item.
 
 Wave 1 items that are still open come first, then Wave 2 in the order below. Wave 1 ships in its own pull request, as before.
 
 | Agent | Order |
 | --- | --- |
-| Codex | CX2-4 (Cloud Coach in the product; see "Notes for Wave 2 items"), CX2-1 to CX2-3, and the handwritten-math samples (HW-CX1) on the other branch |
-| Antigravity | The six web type errors (Wave 1, below), then the handwritten-math items (HW-AG1) and Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7 (AG2-1, AG2-5 and the ink parts moved to the handwritten-math handoff). Take the mobile side of CX2-4 when Codex hands it over |
-| Devin | The rest of DV1-6b (Wave 1), then the handwritten-math Phase 1 items (HW-DV1) as the owner set them, then Wave 2 DV2 items. DV2-7 stays a proposal until Gate B |
-| Lead | Integration and release, the handwritten-math lead items, then L2-1 to L2-5 |
+| Codex | D11-R1 (the official logo in the adaptive sample and its PDF), then CX2-1 to CX2-3 with the D11 logo criterion, then CX3-1 preparation in the D11 direction (see "D11"), and the handwritten-math samples (HW-CX1) on the other branch. CX2-4 is integrated |
+| Antigravity | The handwritten-math items (HW-AG1) on the other branch; here, D11-R11 G1 first (mobile may hide the passage or chart on generated steps), then D11-R3 and D11-R4 (the StageScene host: Cloud Coach strip, phone reflow and 64 px help targets; the mobile Cloud Coach; the mobile header logo label), then D11-R5 (native D11 evidence), then Wave 2 AG2-2, AG2-3, AG2-4 and the non-ink parts of AG2-6 and AG2-7. The six web type errors are fixed (`6b14a94b`) |
+| Devin | DV1-6b is in release PR #601. Next: the explainer length item (below), the handwritten-math Phase 1 items (HW-DV1), then D11-R6 and D11-R7 (contract side of the renderer inventory; evidence classification), then Wave 2 DV2 items. DV2-7 stays a proposal until Gate B and now also covers D11's per-subject placement and the six-beat mapping |
+| Lead | Release PR #601, integration, the D11 acceptance gates and coverage matrix, the handwritten-math lead items, then L2-1 to L2-5 |
 
 ## Base
 
@@ -81,7 +81,7 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
     - Hosted-fallback drafts are read as JSON.
     - A refusal logs `deterministic_math_statement_false` with the field path and the claim's shape. Every key is allowlisted, and no text or numbers are logged.
     - Validation pipeline `aivo-validation/1.2.0`.
-  - The "labelled misconception passes" test from the spec is not in #600: the lesson-shell format has no field that labels a misconception, so there is nothing structural to skip. An unlabelled false equation fails, as specified.
+  - The "labelled misconception passes" test from the spec is not in #600. **Correction (lead, 2026-12-13):** an earlier version of this note said the lesson-shell format has no field that labels a misconception. That was wrong: `choiceSchema` in `packages/lesson-shell/src/types.ts` has an optional `misconception: { id, feedback }` on a choice. #600 skips a wrong choice's label in a keyed list whether or not it carries that field, so the outcome is the same. An unlabelled false equation elsewhere fails, as specified.
   - Still Devin's, for Wave 1:
     1. **Label length: taken by the lead, PR #600 commit 2 (`3923b3ed`).** learning-svc's parser refused every draft that ai-svc passed (evidence Finding 7). The commit states the 40 and 80 character caps in the `sort-into-groups@1` and `build-the-model@1` rules, adds the issue code to the parser's refusal, and bumps `LESSON_PROMPT_VERSION` to `lesson-shell/2.5.0` and `content_generation` to `content-generation/2026-12-13.1` on `main`. When `main` is merged here, the lead resolves the conflict with DV1-3: DV1-3's bump becomes `lesson-shell/2.6.0`, and its `c9-generated-activity.test.ts` pin and the prompt byte pins move with it.
     2. **ai-svc prompt version for DV1-3: done by the lead in the merge of `main`.** `content_generation` is `content-generation/2026-12-13.2` on this branch, with a dated comment for DV1-3. The prompt byte pins did not change.
@@ -103,8 +103,15 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
     - no keyword or phrase lists.
     If the key shape is the cause, read it. If choice 0 is false and keyed, the stage is right and the prompt needs the fix.
   - Tests through the real stage: a false keyed answer still fails; a false statement in teaching text still fails; the reproduced case passes only for the structural reason.
-  - Item 3 above (sentence-final claims, `c454f2c0`) makes the stage stricter. Measure the refusal rate for this cell with both changes together before reporting.
+  - Item 3 above (sentence-final claims, `c454f2c0`) makes the stage stricter. **Correction (lead, 2026-12-13):** an earlier version asked Devin to measure the refusal rate for this cell. Devin cannot (rule 3: no staging); the lead measures it, and staging certification of the release is that measurement. Devin's report says it is unmeasured, which is right.
   - Release plan, unchanged from the first attempt: the lead reviews the fix, carries only those commits onto a branch from `main` and opens a small fix PR. With the owner's approval to merge: Deploy — Staging certifies the merge SHA, then Deploy — Production with the D9 waiver. The lead is not re-running the failed job: each fill stops at its first refusal, so a re-run would be a retry hoping for green.
+- **DV1-6b fix: release PR #601 (lead, 2026-12-13).**
+  - Devin's `c5999033` is reviewed and carried onto `claude/vigilant-babbage-b0yo6d` from `main` (`b0172b18`) as `d2370ece`. It adds one hard rule to the LESSON_SHELL contract: a false equation only as the label of a wrong choice in a keyed list, and the mistake in words everywhere else. The `deterministic_math` stage does not change.
+  - Version numbers: on `main` the fix takes `content-generation/2026-12-13.4`, because `.2` and `.3` here also carry DV1-3, which `main` does not. When `main` is merged back here, this branch keeps `.3`, which already has the rule.
+  - Correction to Devin's report: the version bump does not invalidate stored reserves. Reserve rows are keyed to learning-svc's `LESSON_PROMPT_VERSION` (`services/learning-svc/src/services/lesson-reserve.ts`), which the fix does not change.
+  - Checked: ai-svc on the release branch 4,034 passed, 24 skipped, `ruff` and `mypy` clean; on this branch 4,044 passed, 24 skipped.
+  - Merging #601 needs the owner's approval. After merge: Deploy — Staging certifies the merge SHA, then Deploy — Production with the D9 waiver, before 2026-12-16.
+- **Devin: the lesson explainer length (second item from run 49121565376).** `lesson_explainer.compose_failed reason=schema_invalid`: a composed string over 220 characters, so the lesson was served without its preview. Not blocking the release. Find which field exceeds the cap and fix it at the composer or the prompt, without raising the cap.
 - **Answers to Antigravity's requests:**
   - A failure-evidence step for `ios-device-e2e`: done in `c1902f16`, for `android-device-e2e` too.
   - The `TutorSurfaceRenderer.tsx` path: noted. The file is `apps/web/src/components/learner/TutorSurfaceRenderer.tsx`; the handoff path was wrong.
@@ -119,6 +126,73 @@ Pushes here start no workflow: of 88 workflows, 21 have a `push` trigger and eve
 
 - **CX2-4 (Codex): Cloud Coach in the product.** Authorized by the owner on 2026-12-13 (D10). Replace Aivo's Cloud Coach raster with the approved vector artwork from `design/samples/2026-12-clean/cloud-coach/`. Prefer replacing the asset behind the paths callers already use (`apps/web/public/assets/cloud-coach.png` and its web callers; `apps/mobile/assets/cloud-coach.png` on mobile), so code changes stay small. Codex owns the artwork, `packages/brand/**` and the web assets, and may make one-line asset changes in web callers outside Antigravity's input surfaces. Everything under `apps/mobile/**` is Antigravity's lane: Codex hands over the mobile-ready files and says which screens use them, and Antigravity wires them in. Say in both reports who changed which files, so nobody edits the same file at once. Keep the alt text and the reduced-motion and low-stimulation treatments from the sheet. Screenshots at 390, 834 and 1440 px for web, and a phone and a tablet for mobile, in your report.
 - **Antigravity: the web type errors come first.** They are a Wave 1 item (see "Antigravity: web type errors in two Wave 1 tests" below) and block the Wave 1 pull request.
+
+## D11: adaptive exploratory learner experience
+
+The owner approved D11 on 2026-12-13; the decision text is in `DECISIONS.md`. This section holds the lead's evidence review, the remediation items, the acceptance gates and the order of work. The coverage matrix the owner asked for is `d11-coverage.md` in this folder.
+
+### Evidence review (lead, 2026-12-13)
+
+The lead reran all six checks in `design/samples/2026-12-clean/adaptive-explore/` on the integration branch at `0aff23d3`, after `pnpm turbo build --filter="./packages/*"`, with the Python Playwright package and the pre-installed Chromium. Every command exited 0, and every output matched the committed results except the browser version (Chromium 158 here, 138 in Codex's run).
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Layouts and interactions | `python check.py` | 2,760 layouts (552 at each of four viewports, plus 276 at each of two more); 3,136 interaction states; 84 profile mappings; 7 lesson examples; the phone path holds 6 steps at 390 × 844, 834 × 1112 and 1112 × 834; no off-page requests, no page errors |
+| Practice policy | `python check-policy.py` | 552 cases (420 + 40 + 92); 184 phone control measurements, smallest 64 × 64 CSS px |
+| Contrast | `python contrast.py` | 828 configurations; smallest learner text 18 px; lowest ratio 6.39:1 |
+| Contracts | `node check-contracts.mjs` | 7 fixture matches, 5 scene-and-mark examples, 299 malformed scenes rejected, 1 novel scene, 280 generated checks, 7 foreign contracts and 7 nested private fields rejected |
+| Repository formats | `node check-repository.mjs` | 7 fixture matches, 24 scene configurations, 2 activity plans, 16 parsed steps |
+| Review PDF | `python review.py` | Eight pages regenerated; the lead viewed the 390 × 844 open, structured and independent views, the expanded phone path, both tablets and 1440 × 900 |
+
+What the evidence shows: the phone path collapses behind one control and expands to six steps; tablets show all six; learner targets are at least 64 px and learner text at least 18 px; contrast clears 4.5:1 everywhere measured; the independent check withholds coaching and confirms only on "Use this answer"; no data leaves the page. What it cannot show: real lesson generation, scoring, a native surface, device input (switch, AAC, voice, partner), symbol users (D3), right-to-left or non-English copy, and the official logo, which the sample does not use.
+
+### Remediation items
+
+Each failed or missing verification is an item. None of them weakens a gate.
+
+| Item | Finding | Owner | Done when |
+| --- | --- | --- | --- |
+| D11-R1 | The sample's brand is typed text: `<div class="brand" aria-label="Aivo">aivo</div>` styled at 39 px in `#7c3aed`, inside the reviewer toolbar, not a learner header. The PDF page headers also use typed "aivo". | Codex | The sample's learner header shows the official logo embedded from the repository file's own bytes (not redrawn, traced or retyped), with alt text, at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 900; the PDF is regenerated with it; `check.py` fails if the header brand is text or its image bytes differ from `apps/web/public/assets/aivo-logo-*.png` |
+| D11-R2 | Product web: the learner app shell shows `AivoLogo` (`apps/web/src/components/learner/LearnerAppShell.tsx:235`), but the lesson header (`apps/web/src/components/learner/lesson-shell/LessonHeader.tsx`) shows no logo. | Codex (CX2-2 learner header, then CX3-1) | Every learner surface in CX3-1 carries the official logo in its header through `AivoLogo` or its successor, with a test that pins the asset path and alt text |
+| D11-R3 | Product mobile: `apps/mobile/src/components/LearnerHeader.tsx:59` shows the official logo with no accessibility label. | Antigravity | The logo has a translated label (or is marked decorative where a labelled brand already exists in the same header), with a component test |
+| D11-R4 | The product's phone help controls in the scaled StageScene are 34 px (Codex's finding, `report-codex-wave2.md` request 3); `CloudCoachStrip` is not mounted yet (request 1 and 2). | Antigravity (web input surfaces) | Codex's requests 1 to 3 done in `StageScene.tsx`: strip mounted below the scaled artwork, prompt and response reflowed outside the scaled scene on phones, every learner action at least 64 px at 390 × 844, every existing behavioural assertion kept |
+| D11-R5 | No native evidence. | Antigravity | Phone and tablet evidence equivalent to the web checks: the collapsed and expanded path on a phone, all six steps on a tablet in both orientations, 64 px targets, 18 px text, contrast, the official logo in the learner header, and screen-reader labels; with the commands and counts in the report |
+| D11-R6 | No inventory proves that every activity a generated lesson can contain has a renderer. | Devin (contracts) with Codex (web renderers) and Antigravity (native) | `d11-coverage.md` has no unmapped row, and a test fails when a step kind, template, scene kind or task action is added without a renderer or a safe fallback on web and native |
+| D11-R7 | D11 separates seven kinds of learner activity. `packages/lesson-shell/src/teaching/evidence.ts` has five evidence kinds (`instructional_exposure`, `participation`, `guided_practice`, `supported`, `independent`); exploration and confirmed responses are not named. | Devin | A written mapping of the seven D11 kinds onto the existing kinds and ledgers, with tests showing that exploration (reversible drafts, taps, previews) never reaches the outcome ledger or a mastery update. If the contract needs a new kind, a proposal under D7 |
+| D11-R8 | The sample's path says Start, Watch, Together, My turn, Extra, Show (V2's six beats). The product's stages are `ready`, `learn`, `guided`, `practice`, `show`, `reflect` (`LESSON_STAGES`), shown as Get Ready, Learn, Try Together, Practice, Show What You Know, Reflect, and every lesson must have a reflect step. The sample has no Reflect and an "Extra" beat. | Codex with Devin (DV2-7) | Until Gate B, product surfaces show the product's stages and labels. DV2-7 already asks how V2's beats map onto the six stages; it now answers for D11 too |
+| D11-R9 | The adaptive sample is English only, has no right-to-left check, no math keypad and no end-to-end voice, AAC, switch or partner path. | Codex (RTL and copy), Antigravity (keypad, switch, device input) | Covered in CX3-1 and AG3 acceptance; device runs by the lead before any learner rollout |
+| D11-R10 | No AAC symbols; text only. | Owner (D3) | D3 decided. No symbol set is added before then |
+| D11-R11 | `d11-coverage.md` gaps G1 to G8. G1 comes first: on mobile, generated `find-the-evidence` and `read-the-results` steps may show no passage or chart, because native `StudioWorkSurface` never renders the task's `stimulus` (found statically, not yet on a device). | As listed in `d11-coverage.md` | G1: Antigravity confirms on a device or simulator and fixes it with a native test that fails today; the others as each row says |
+
+### Acceptance gates for D11 work
+
+Every item below applies in addition to the existing gates. A pull request that contains D11 work does not merge without them.
+
+1. **Logo.** The official asset, unchanged, in the learner header of every new or changed learner surface on web and native, with alt text, at the four viewports; in prototypes and PDF evidence too. Typed, traced, reconstructed or generated branding fails review.
+2. **Layout and access.** Learner targets at least 64 px, learner text at least 18 px, contrast at least 4.5:1, the phone path collapsible with all six steps reachable, all six visible on tablets; checked on web by script and on native by Antigravity's evidence.
+3. **Evidence integrity.** Tests show that exploration, participation and access requests never produce a mastery update, that only authorized evidence does, and that independent checks stay fresh with access supports available.
+4. **Renderer coverage.** No generated activity reaches a learner without a validated renderer or a safe fallback that keeps the objective; the coverage test from D11-R6 passes.
+5. **Separate approvals stay separate.** Nothing under D11 ships on the strength of D11 alone if it needs D3, D7 or Gate B, a consent or privacy change, a mastery or scoring change, or production approval.
+
+### Dependencies
+
+- **CX2-1 and CX2-2** come before CX3-1: CX3-1 builds on the token source and the learner and adult component registers.
+- **Gate B (D7)** comes before mounting D11 learner surfaces for any learner: the server eligibility decision (DV3-1), new template IDs, per-subject placement written by the server, and the beat-to-stage mapping all need it. CX3-1 and AG3 build and test behind it; they do not mount without it (CX3-1 and AG3-3 as written).
+- **D3** comes before any AAC symbol set.
+- **Handwriting gates H1 to H3** (handwritten-math `lead-status.md`) come before any D11 surface uses handwriting beyond turn-in as LJ-D6 allows.
+- **Release PR #601** is independent of D11.
+
+### Order of work
+
+1. **Now (no further approval):**
+   - Codex: D11-R1, then CX2-1, CX2-2 (including a learner header component that carries the official logo), CX2-3.
+   - Antigravity: D11-R11 G1, then D11-R3, D11-R4, the mobile Cloud Coach (CX2-4 handover), then D11-R5.
+   - Devin: D11-R6 (contract side) and D11-R7, and the D11 parts of the DV2-7 proposal.
+   - Lead: `d11-coverage.md`, the acceptance gates above in each review, and a CI check for the logo once D11-R1 gives it a script.
+2. **After CX2-1 and CX2-2: CX3-1 preparation.** Codex builds the reusable web activity components for the existing step kinds and scene kinds in the D11 direction, on the design-system route with tests, without mounting them in learner lessons. Antigravity builds the native counterparts in step.
+3. **Web tablet and phone.** The same components at 834 × 1112, 1112 × 834 and 390 × 844, with D6's collapsed phone path.
+4. **Native tablet and phone.** Antigravity's AG3 items on the same components, with D11-R5 evidence for each screen.
+5. **After Gate B:** mount from the server eligibility decision (DV3-1, AG3-3), with per-subject placement from the server. Device runs and the lead's staging checks come before any learner rollout, which also needs the owner's production approval.
 
 ## Owner decisions
 
@@ -138,6 +212,7 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | D9 Web-only promotions while mobile evidence is red | Decided 2026-12-13: allowed for web/backend only, until the first green exact-release run, never after 2027-01-10 |
 | D10 Cloud Coach character | Decided 2026-12-13: the owner approved the character sheet (`61013169`, reviewed at `0831ddc6`) and confirmed that Aivo owns the character and has the right to use it across the platform. Counsel's review of its protection, asked for in the design notes, stays open and does not block CX2-4 |
 | PR #600 (release hotfix) | Approved 2026-12-13: merge with all three commits, including the `lesson-shell/2.5.0` re-key. Merged as `b0172b18` |
+| D11 Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13: exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding. It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes. Details in `DECISIONS.md` and the "D11" section above |
 | LJ-D6 Reading handwriting (from `docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1) | Decided 2026-12-13: approved as written. The learner turns in the ink **and** states the answer through the step's normal input (typed, number pad, choice, or spoken for learners who cannot write), and that learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model |
 | Lanes for handwritten math (new workstream) | Set 2026-12-13. **Codex:** intelligent workspace design, recognition feedback and correction interface. **Antigravity:** web, tablet and mobile handwriting capture, stylus support and submission. **Devin:** handwriting recognition, mathematical reasoning analysis and mastery integration. **Claude Code (lead):** integration, privacy safeguards, evaluation and release verification. Handoffs written 2026-12-13 in `docs/agent-handoff/handwritten-math-2026-12-13/`; its `lead-status.md` says which phase is open for whom. AG1-4 (stop telling children the tutor reads their handwriting) stands |
 
@@ -190,3 +265,8 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 - 2026-12-13: the web typecheck finds six errors in two Antigravity Wave 1 test files (`fb56bd69`, `b34a11c9`). Returned to Antigravity with the details above. The lead's earlier integration ran those tests with vitest, which does not typecheck; for web test changes the lead now also runs the web typecheck.
 - 2026-12-13: the owner approved Gate A in a message to the lead, including D1, D6 and D10, and confirmed that Aivo owns the Cloud Coach character and has the right to use it across the platform. This confirms what Codex reported. Recorded in `DECISIONS.md` (D1, D6, new D10) and here. Wave 2 is open for all three agents, Gate A is open, and Codex is authorized to do CX2-4 with Antigravity taking the mobile side. Gate B stays closed.
 - 2026-12-13: Deploy — Staging run 49121565376 on `b0172b18` (#600) failed at `journey-evidence`, so `certify` and the exact-release Mobile E2E dispatch were skipped and Deploy — Production was not dispatched. Backend deploy, smoke, the district fixture probe, the platform login gate and the Mobile E2E supersede passed. Lanes: core 16 of 16, contract 5 of 5, Clerk 21 of 21; the fixture lane failed because converge failed on `lesson.servable` again, and the five strict Focus lock journeys were skipped for that reason. Diagnose — Identity Auth runs 25 (ai-svc) and 26 (learning-svc) over the converge window: the fresh lesson for the cell was generated and served, and the one reserve fill after it was refused by `deterministic_math` (details and Devin's next step under "DV1-6b: the release is blocked again"). No gate was changed and the failed job was not re-run.
+- 2026-12-13: integrated Codex `2ef63b06` and `7ef7726b` (CX2-4: 12 Cloud Coach SVG masters, the PNG fallback from 472,015 to 50,526 bytes, one-line pose changes in 26 web callers, `CloudCoachStrip`, the native adapter generator), Antigravity `6b14a94b` (the six StageScene fixture type errors), Devin `c5999033` and `9a351dd5` (DV1-6b) and Codex `8b0b2156` and `0aff23d3` (adaptive samples). All in lane; no dependency, lockfile or migration changes; no skips; no model names. Antigravity's fixture fix changes what the tests render, not what they check. Checked locally: web 205 test files, 3,513 tests passed (primitives, stage, marketing, lesson-shell, onboarding, states, auth); `@aivo/brand` 86 of 86; web `tsc --noEmit` clean, so the Wave 1 typecheck blocker is gone. Note for review: the CSS swaps the PNG for the SVG with `content: url()` on `img`, which some browsers ignore; they show the approved PNG fallback, which is acceptable.
+- 2026-12-13: release PR #601 opened from `main` with DV1-6b only (`d2370ece`, `content-generation/2026-12-13.4`). Waiting for CI and the owner's approval to merge.
+- 2026-12-13: the owner approved D11. Recorded in `DECISIONS.md` and in the "D11" section above, with the lead's reproduction of Codex's six checks (all matched), ten remediation items, the acceptance gates and the order of work. The handoffs and `SHARED-BRIEF.md` carry the D11 rules and assignments.
+- 2026-12-13: corrected two statements in the DV1-6b notes (the misconception field exists; Devin cannot measure the staging refusal rate).
+- 2026-12-13: added `d11-coverage.md`: 11 templates and 14 response-taking step kinds mapped to their web and mobile renderers, response modes, subjects and bands, the samples' coverage (3 of 11 templates, 3 of 7 studio actions) and eight gaps. The lead spot-checked the step kinds, the template list, the Mark control and the mobile visual path against the code. G1 (mobile may not show the passage or chart on generated evidence and results steps) goes to Antigravity first.

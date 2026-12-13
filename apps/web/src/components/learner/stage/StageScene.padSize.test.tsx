@@ -11,7 +11,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import { type SceneSpec } from "@aivo/content-pack/scene-spec";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { StageScene } from "./StageScene";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -46,7 +46,7 @@ function numericScene(): SceneSpec {
     win: "5 — great work!",
     sources: [{ label: "⭐", category: "a" }],
     zones: [{ accepts: "*" }],
-    answer: { kind: "count", correct: 5 },
+    answer: { kind: "count", target: 5 },
     scaffolds: [],
   };
 }
@@ -127,9 +127,17 @@ describe("AG1-6 StageScene number pad target size at 390px (MI-09)", () => {
       revealAnotherWay: null,
     }));
     const clientScene = projectSceneForClient(numericScene());
+    const step: ClientStep = {
+      id: "step-pad-1",
+      stage: "practice",
+      kind: "manipulate",
+      prompt: clientScene.prompt,
+      scene: clientScene,
+    };
     act(() => {
       root.render(
         <StageScene
+          step={step}
           scene={clientScene}
           learnerAgeBand="prek2"
           prefersReducedMotion

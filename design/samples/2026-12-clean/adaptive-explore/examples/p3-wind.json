@@ -1,0 +1,31 @@
+{
+  "contract": "aivo.studio-task.v2",
+  "taskId": "choose-answer.s7.d549816f",
+  "version": 1,
+  "subject": "Writing",
+  "title": "Sound and motion",
+  "goal": "Choose a verb that fits the force of the scene.",
+  "stimulus": [
+    "Trees bent.",
+    "Tiles flew.",
+    "Wind ___."
+  ],
+  "action": "mark",
+  "prompt": "Which verb makes the wind feel most powerful?",
+  "options": [
+    {
+      "id": "option:1",
+      "label": "sighed"
+    },
+    {
+      "id": "option:0",
+      "label": "roared"
+    },
+    {
+      "id": "option:2",
+      "label": "hummed"
+    }
+  ],
+  "feedbackCue": "Try each verb in the blank. How does the scene sound?",
+  "evidence": "review"
+}

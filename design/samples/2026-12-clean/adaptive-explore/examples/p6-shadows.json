@@ -1,0 +1,119 @@
+{
+  "id": "s5",
+  "kind": "speak",
+  "stage": "practice",
+  "prompt": "Why does the same pole cast different shadows as the sun moves?",
+  "simplePrompt": "Why does the shadow change as the sun moves?",
+  "activity": {
+    "contractVersion": "generated-activity/v1",
+    "template": {
+      "id": "explain-your-thinking",
+      "version": 1
+    },
+    "role": "practice",
+    "evidenceType": "explain",
+    "demand": "explanation",
+    "responseForm": "explanation",
+    "alternateOf": null,
+    "task": {
+      "goal": "Why does the same pole cast different shadows as the sun moves?",
+      "maxParts": 2,
+      "maxResponseChars": 1200
+    },
+    "starter": {
+      "contractVersion": "learner-work/v1",
+      "parts": [
+        {
+          "kind": "typed_step",
+          "id": "frame-1",
+          "text": "As the sun moves,"
+        },
+        {
+          "kind": "typed_step",
+          "id": "frame-2",
+          "text": "The light hits the pole at"
+        }
+      ]
+    },
+    "accessibleEquivalent": {
+      "form": "complete_frame",
+      "modes": [
+        "type",
+        "voice",
+        "aac",
+        "switch",
+        "partner"
+      ],
+      "preferredMode": null,
+      "prompt": null
+    },
+    "responseBinding": {
+      "surfaceId": "s5:speech",
+      "carrier": "speak",
+      "partKinds": [
+        "typed_step",
+        "artifact",
+        "capture_denied"
+      ],
+      "modes": [
+        "voice",
+        "type",
+        "tap"
+      ],
+      "preferredMode": "type",
+      "keyboardOperable": true,
+      "scoring": "unscored",
+      "skip": true
+    },
+    "supportLadder": [
+      {
+        "rung": "simplify",
+        "count": 1
+      },
+      {
+        "rung": "hint",
+        "count": 1
+      },
+      {
+        "rung": "starter",
+        "count": 2
+      }
+    ],
+    "independentCheck": {
+      "stepId": "s7",
+      "fresh": true
+    }
+  },
+  "studioTask": {
+    "contract": "aivo.studio-task.v2",
+    "taskId": "explain-your-thinking.s5.4cf4e6bd",
+    "version": 1,
+    "subject": "Science",
+    "title": "Shadows on the trail",
+    "goal": "Explain the link between light angle and shadow length.",
+    "stimulus": [],
+    "action": "compose",
+    "prompt": "Why does the same pole cast different shadows as the sun moves?",
+    "options": [
+      {
+        "id": "frame-1",
+        "label": "As the sun moves,"
+      },
+      {
+        "id": "frame-2",
+        "label": "The light hits the pole at"
+      }
+    ],
+    "hints": [
+      "Picture a ray of light just touching the top of the pole."
+    ],
+    "feedbackCue": "Why does the shadow change as the sun moves?",
+    "transfer": {
+      "taskId": "choose-answer.s7.a370861c",
+      "prompt": "A lamp moves higher above a fixed block. What changes on the floor?"
+    },
+    "evidence": "review"
+  },
+  "hintCount": 1,
+  "hasAnotherWay": false
+}

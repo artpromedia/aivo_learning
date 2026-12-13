@@ -51,7 +51,7 @@ export function EmptyState({
     >
       {illustration === "coach" ? (
         <img
-          src="/assets/cloud-coach.png"
+          src="/assets/cloud-coach/presenting.svg"
           alt=""
           className="mx-auto mb-1.5 h-[120px] w-auto"
           aria-hidden

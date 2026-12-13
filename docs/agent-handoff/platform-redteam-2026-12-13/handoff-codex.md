@@ -78,6 +78,18 @@ Fix the findings from `audit/findings.md` that the V2 review found still open on
 - **F04 clean-up:** `AuthBrandPanel.tsx` is unused; delete it.
 - F04 (the claim), F09, F26 and F28 are already fixed; do not reopen them.
 
+## D11: adaptive exploratory learner experience (owner, 2026-12-13)
+
+Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: the design system, official branding, reusable web activity components, adaptive presentation and accessibility.
+
+- **Official logo, mandatory for CX2-1, CX2-2, CX2-3 and CX3-1.** Use the files in `apps/web/public/assets/` (`aivo-logo-purple.png`, `aivo-logo-purple-sm.png`, `aivo-logo-white.png`, `aivo-logo-white-sm.png`, `aivo-logo-dark.png`) through `apps/web/src/components/brand/AivoLogo.tsx` or its successor. Keep the logo, symbol, typography, colours and proportions as they are; show the complete identity where space permits; put it in the learner header, visible without competing with the activity, with the translated alt text, on phone, tablet and desktop. Never type, trace, redraw or generate it. An item that misses this is not done.
+- **D11-R1 first.** In `design/samples/2026-12-clean/adaptive-explore/`, replace the typed "aivo" in the sample and in the PDF page headers with the official logo embedded from the repository file's own bytes, in a learner header rather than the reviewer toolbar. Regenerate the PDF. Make `check.py` fail if the header brand is text or its image bytes differ from the repository file. Keep every existing count; add the logo checks on top.
+- **Three dimensions, independent of each other.** Age and grade presentation (Pre-K to Grade 12, age-respectful for older learners on foundational skills), academic functioning per subject, skill and concept (never one global level), and access and communication. Adults confirm access needs; nothing in the interface infers them from performance.
+- **CX2-2** includes a learner header component that carries the logo (D11-R2: the lesson header has none today).
+- **CX3-1 is now the D11 learner experience,** replacing the button-heavy sequential treatment wherever educational requirements permit: exploration preferred for practice, structured instruction available on request or by plan, independent checks separate and protected, the Cloud Coach, immersive subject workspaces, restrained controls, a visible objective and accessible answer mechanisms. Prepare it after CX2-1 and CX2-2 as reusable components for the existing step kinds and scene kinds (see `d11-coverage.md`), built and tested on the design-system route and not mounted in learner lessons until the eligibility decision (DV3-1, Gate B). Show the product's stage labels (Get Ready, Learn, Try Together, Practice, Show What You Know, Reflect), including Reflect, not the sample's beats (D11-R8).
+- **Exploration is never evidence.** Reversible edits stay drafts on the client; only a deliberate answer enters the existing submission flow. No component computes a score or a mastery signal.
+- Antigravity owns `StageScene.tsx` and the other input surfaces; your `report-codex-wave2.md` requests 1 to 3 are assigned to Antigravity as D11-R4.
+
 ## Wave 3: across the board (after Gate A; server-side parts after Gate B)
 
 - **CX3-1** Web learner V2 surfaces with the approved look, following V2 slices 2 to 7, mounted only from the server eligibility decision (Devin's DV3-1). Coordinate with Antigravity, who builds the native side.

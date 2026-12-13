@@ -206,3 +206,27 @@ The Python ai-svc count is the focused rerun of the one changed file (13/13) add
   - ai-svc pytest: 4,043 passed, 0 failed, 23 skipped. No existing fixture failed.
 - **Typed-math producer proposal** (answer 4, D7): `proposal-typed-math-producer.md`, `6777ee4e`. No code until Gate B.
 - **Handwritten math:** this lane waits for the handoff the lead records in `lead-status.md`.
+
+## DV1-6b — 4.NF.B.3d reserve fill refused at `steps[3].choices[0].t` (2026-12-13)
+
+**What the failure is.** Grade 4 uses the k5 plan, so `steps[3]` is slot s4, the `work-it-together@1` guided step. Its choices are keyed. Synthetic k5 drafts were run through the real `deterministic_math` stage. `steps[3].choices[0].t` fails only when choice 0 states a false equation and is not a skippable distractor:
+
+| Shape of the s4 choices | Stage verdict |
+|---|---|
+| keyed, true answer with a word after it, false distractors | pass |
+| keyed, distractor listed first | pass (the distractor label is skipped) |
+| no key, or a key as `"correct": "true"` / `isCorrect` | fail at `choices[0].t` |
+| keyed answer false | fail at `choices[0].t` |
+| keyed answer negates the misconception with a false equation ("not 2/8 + 3/8 = 5/16 of a mile") | fail at `choices[0].t` |
+
+learning-svc accepts only boolean `correct === true` (`packages/lesson-shell/src/types.ts`). A guided step with no key or an odd key is invalid downstream anyway, so the walker's reading of the key already matches the parser. The stage is right and `validation.py` is unchanged. The actual staging draft text is not logged by design, so which of the failing rows staging hit is not confirmed.
+
+**Fix.** `c5999033a` adds one LESSON_SHELL hard rule for every plan. A false equation may appear only as the label of a wrong choice in a keyed list, and every other mistake is described in words. The commit bumps `content_generation` to `content-generation/2026-12-13.3`. Tests pin the rule in every band plan and pin the stage's behaviour on a k5 guided step:
+- a false keyed answer still fails;
+- a misconception negated with a false equation still fails;
+- false teaching text still fails;
+- a false `why` still fails;
+- unkeyed lists and lists keyed with a string still fail;
+- the same lesson passes once the mistake is written in words.
+
+**Not measured here.** This environment has no model access, so the 4.NF.B.3d refusal rate with PR #600, the sentence-final check and this rule together has not been measured. It needs a staging generation run for that cell after deploy. The version bump also invalidates any stored reserve for the cell.

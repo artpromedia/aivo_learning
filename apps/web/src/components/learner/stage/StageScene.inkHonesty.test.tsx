@@ -14,12 +14,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import { type SceneSpec } from "@aivo/content-pack/scene-spec";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { StubInkAssessor } from "@aivo/stage-engine";
 import enMessages from "../../../../messages/en.json";
 import { StageScene } from "./StageScene";
 
-const stageStrings = enMessages.learner.lesson.stage as Record<string, string>;
+const stageStrings = enMessages.learner.lesson.stage as unknown as Record<string, string>;
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: Record<string, string | number>) => {
@@ -55,7 +55,7 @@ function numericScene(): SceneSpec {
     win: "5 — great work!",
     sources: [{ label: "⭐", category: "a" }],
     zones: [{ accepts: "*" }],
-    answer: { kind: "count", correct: 5 },
+    answer: { kind: "count", target: 5 },
     scaffolds: [],
   };
 }
@@ -94,9 +94,17 @@ afterEach(() => {
 
 async function renderWorkingNumericScene(onSubmit = vi.fn(async () => ({ result: "correct" as const, reveal: null, feedback: "yes", revealHint: null, revealAnotherWay: null }))) {
   const clientScene = projectSceneForClient(numericScene());
+  const step: ClientStep = {
+    id: "step-ink-1",
+    stage: "practice",
+    kind: "manipulate",
+    prompt: clientScene.prompt,
+    scene: clientScene,
+  };
   await act(async () => {
     root.render(
       <StageScene
+        step={step}
         scene={clientScene}
         learnerAgeBand="prek2"
         prefersReducedMotion
@@ -124,7 +132,13 @@ async function renderWorkingNumericScene(onSubmit = vi.fn(async () => ({ result:
 describe("AG1-4 StageScene ink honesty (MI-01)", () => {
   it("never calls StubInkAssessor on Check and treats ink strokes as scratch work only", async () => {
     const assessSpy = vi.spyOn(StubInkAssessor.prototype, "assess");
-    const onSubmit = vi.fn(async () => ({ verdict: "correct" as const }));
+    const onSubmit = vi.fn(async () => ({
+      result: "correct" as const,
+      reveal: null,
+      feedback: "yes",
+      revealHint: null,
+      revealAnotherWay: null,
+    }));
     await renderWorkingNumericScene(onSubmit);
 
     // Open ink mode

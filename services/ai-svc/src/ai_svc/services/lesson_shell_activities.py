@@ -897,6 +897,11 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         "- a choice or tile label is only the answer term itself: never pack the definition, rule or "
         'comparison the task asks the learner to apply into a label ("Acute angle (smaller than a '
         'square corner)" hands over the answer).',
+        "- write an equation only where it is true. The one exception is the label \"t\" of a choice "
+        'that is not marked correct, in a step that has a correct choice: that wrong answer may be a '
+        "false equation. Everywhere else (the correct choice, a prediction or reflection choice, a hint, "
+        '"why", feedback, teaching text) never write a false equation, not even to say it is wrong: '
+        'describe the mistake in words ("adding the bottom numbers too").',
         "- a hint never gives the answer; hints ≤ 3.",
         "- a worked example in the teach step is carried through to its finished answer; never stop "
         'at "what should we do next?".',

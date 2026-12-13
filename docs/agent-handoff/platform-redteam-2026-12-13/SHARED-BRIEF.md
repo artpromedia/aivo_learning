@@ -26,6 +26,17 @@ Read this file in full before your own handoff file. Claude Code is the lead age
 11. **Backend extensions need the backend gate.** New activity template IDs or versions, a new eligibility contract, planner budget changes, scoring or mastery changes, provider or model changes and production flag changes each need an owner decision (Gate B, see `DECISIONS.md`). Write a proposal; do not build it until the lead records approval.
 12. **Commits.** Conventional Commits, enforced by commitlint: `type(scope): subject`, lower-case subject, header under 100 characters. One commit per work item where possible. No AI model name or identifier in commits, code or docs. End every commit body with a trailer naming your lane: `Lane: codex`, `Lane: devin` or `Lane: antigravity`.
 
+## Learner experience rules (D11, owner, 2026-12-13)
+
+These apply to every learner-facing change on web, tablet and mobile. The decision is `DECISIONS.md` D11; the remediation items, gates and order are in `lead-status.md`.
+
+- **Official branding only.** The learner header shows the official Aivo Learning logo from the repository's asset files, unchanged in symbol, typography, colour and proportion, with alt text. Never type, trace, redraw or generate it, in product code, prototypes or evidence.
+- **Exploration is never evidence.** Instructional exposure, exploration, participation, guided practice, supported practice, independent assessment and confirmed responses stay distinct. A tap, draft, preview or access request never counts as a wrong answer. Only authorized learning evidence updates mastery. Independent checks stay fresh and separate from coached practice, with access supports still available.
+- **Adults confirm access needs.** Communication needs and accommodations come from adults with the learner and their educational plan. The Virtual Brain may recommend a change for human review; it never removes a required accommodation and never infers a disability-related need from performance, age or reading level.
+- **No single academic level.** Academic functioning is per subject, skill and concept, and is independent of age and grade presentation and of access needs.
+- **No activity without a renderer.** A generated activity reaches a learner only through a validated renderer or a safe fallback that keeps the objective. Never reduce the objective silently.
+- **D11 opens nothing else.** It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes.
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.

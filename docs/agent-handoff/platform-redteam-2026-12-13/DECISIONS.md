@@ -15,6 +15,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Decided 2026-12-13 (see D9) | Lead Wave 0 and 1 |
 | D10 | Cloud Coach character | Decided 2026-12-13 (see D10) | Codex CX2-4 |
+| D11 | Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13 (see D11) | Codex CX2-1 to CX2-3 and CX3-1, Antigravity AG3 and the mobile logo, Devin DV2-7 and DV3 contracts |
 
 ## D0 · Release before 2026-12-16
 
@@ -86,3 +87,39 @@ Deploy — Production #125 passed `verify-mobile-evidence` through an emergency 
 Codex redrew Aivo's Cloud Coach as vector artwork (CX1-2 item 14, which the owner assigned to Codex directly): nine poses, the icon, the teen and low-stimulation treatments, and a mirrored lesson example. The artwork is in `design/samples/2026-12-clean/cloud-coach/` at `61013169`, and the reviewed sheet at `0831ddc6`. The design notes record that the drawing was machine-assisted, with no human illustrator, and ask for counsel to review protection of the character (a human illustration pass, a trademark filing) before launch.
 
 **Owner's answer (2026-12-13).** The owner approved the character sheet and confirmed that Aivo owns the Cloud Coach character and has the right to use it across the platform. Codex may put it into the product (CX2-4) and coordinates the mobile side with Antigravity. The counsel review the design notes ask for is not settled by this answer. It is recorded as open and does not block CX2-4 on the integration branch.
+
+## D11 · Adaptive exploratory learner experience
+
+**APPROVED BY OWNER — 2026-12-13.** Adaptive exploratory learner experience, with exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding.
+
+**What the owner reviewed.** Codex's adaptive exploratory learner design: design commit `8b0b2156b9a66b39e314ee96098d73de05d77335`, report commit `0aff23d32ae90b14b4e583543655f73960ee4603`, the folder `design/samples/2026-12-clean/adaptive-explore/` and `report-codex-wave2.md`. The lead reran its six checks on 2026-12-13 and got Codex's results; the lead's review and the remediation items are in `lead-status.md` under "D11".
+
+**What the owner approved (2026-12-13), in the owner's terms:**
+
+1. **Direction.** The adaptive exploratory learner interface is the approved design direction for Aivo's learner-facing experiences across web, tablet and mobile. Exploration is the preferred default for practice. Structured instruction remains available whenever the learner's preferences, educational plan or instructional objective requires it. Independent assessments remain separate from coached practice. D11 supersedes the button-heavy sequential design wherever educational requirements permit. Keep the Cloud Coach, immersive subject workspaces, restrained controls, visible learning objectives and accessible answer mechanisms.
+2. **Official Aivo Learning branding (mandatory acceptance criterion for CX2-1, CX2-2, CX2-3, CX3-1 and the corresponding mobile work).**
+   - The official logo appears throughout the learner experience and the design evidence, and replaces the typed lowercase "aivo" in Codex's samples. Assets: `apps/web/public/assets/aivo-logo-purple.png`, `aivo-logo-purple-sm.png`, `aivo-logo-white.png`, `aivo-logo-white-sm.png` and `aivo-logo-dark.png` (mobile bundles `apps/mobile/assets/aivo-logo-purple.png`).
+   - Preserve the original logo, symbol, typography, colours and proportions. Use the complete identity where space permits.
+   - Place it consistently in the learner header, visible without competing with the activity, with accessible alt text, responsive on phone, tablet and desktop.
+   - Embed it in offline prototypes and include it in regenerated PDF evidence.
+   - Never substitute manually typed, reconstructed or AI-generated branding.
+   - The Cloud Coach stays as approved under D10.
+3. **Three independent dimensions of adaptation.**
+   - A. Age and grade presentation, Pre-K to Grade 12, age-respectful for older learners working on foundational skills.
+   - B. Academic functioning by subject, skill and concept. Never impose a single global academic level across subjects.
+   - C. Accessibility and communication: independent or guided exploration, short directions, nonverbal, cause-and-effect, switch, AAC, low stimulation, high contrast, enlarged text and alternative input.
+   - Adults confirm communication needs and accommodations with the learner and their educational plan. The Virtual Brain may recommend changes for human review. It must not remove required accommodations on its own or infer disability-related needs from academic performance.
+4. **Generated lessons.** Lessons render through validated, reusable renderers. The seven examples are references, not limits. An inventory maps every supported activity template, subject, grade band and response modality to an appropriate renderer, covering ClientSceneSpec, `aivo.studio-task.v2`, `generated-activity/v1`, `learner-work/v1` and the lesson-shell step kinds and templates. Objectives, accessibility, answer withholding, response contracts and assessment integrity are preserved. An unsupported activity gets a safe fallback, and the instructional objective is never silently reduced.
+5. **Assessment and Virtual Brain integrity.** Instructional exposure, exploration, participation, guided practice, supported practice, independent assessment and confirmed responses stay distinct. Exploratory taps, drafts and similar actions never become evidence of failure. Only authorized learning evidence updates mastery. Independent checks stay fresh and protected, and access supports stay available during them. LJ-D6 stands.
+6. **Evidence.** Codex's checks are reproduced by the lead, and Antigravity supplies equivalent native evidence. Any failed verification becomes a documented remediation item. No existing gate is weakened.
+
+**Assignments under D11.**
+
+| Agent | D11 responsibility |
+| --- | --- |
+| Codex | Design system, official branding, reusable web activity components, adaptive presentation, accessibility |
+| Antigravity | Native mobile and tablet parity, responsive layouts, input mechanisms, handwriting integration, accessibility |
+| Devin | Validated generated-lesson contracts, learner-specific academic placement, evidence classification, authorized Virtual Brain integration, assessment integrity |
+| Claude Code (lead) | Integration, cross-agent coordination, acceptance criteria, regression gates, release readiness |
+
+**What D11 does not approve.** D3 (AAC symbol licensing), D7 or Gate B, production deployment, consent or privacy changes, unverified mastery or scoring changes, or bypassing any gate. Wave 2 priorities continue, and Codex prepares CX3-1 in this direction. Implementation dependencies are tracked separately in `lead-status.md`; they did not delay this entry.

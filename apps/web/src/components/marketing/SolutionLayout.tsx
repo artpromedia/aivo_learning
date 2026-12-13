@@ -53,7 +53,7 @@ export async function SolutionLayout({
             </div>
             {/* hero visual: highlight card */}
             <div className="relative">
-              <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgb(var(--brand-600-rgb)/0.28)] sm:-right-6" />
+              <img src="/assets/cloud-coach/presenting.svg" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] sm:-right-6" />
               <div className="rounded-lg border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.34)] backdrop-blur sm:p-7">
                 <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{panelTitle}</p>
                 <div className="flex flex-col gap-3">

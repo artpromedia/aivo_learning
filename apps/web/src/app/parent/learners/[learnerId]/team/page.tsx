@@ -111,7 +111,7 @@ export default function TeamHubPage() {
       )}
       {team.status === "success" && list.length === 0 && (
         <div className="rounded-lg border border-dashed border-subtle bg-card px-5 py-10 text-center">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[110px] w-auto" aria-hidden />
+          <img src="/assets/cloud-coach/adult.svg" alt="" className="mx-auto mb-1.5 h-[110px] w-auto" aria-hidden />
           <div className="font-heading  font-bold text-ink">{t("emptyTitle")}</div>
           <p className="mt-1  text-muted">{t("emptyBody", { learner: name })}</p>
         </div>

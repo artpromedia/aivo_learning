@@ -143,3 +143,11 @@ Branch: `integration/platform-redteam-2026-12-13`
 2. **`apps/mobile` `npm run typecheck` OOMs at Node's default 2 GB heap** (`tsc --noEmit` exits 134 at ~2080 MB because `tsconfig.json` resolves monorepo `@aivo/*` sources; requires `NODE_OPTIONS="--max-old-space-size=4096"`).
 3. **`HomeworkScratchpadSheet` freehand drawing SVG (`apps/mobile/src/components/homeworkJourney.tsx`)** renders an unsized `<Svg>` over `<View>` using raw `locationX`/`locationY` without a `viewBox` (not affected by the `800×500` letterbox bug in `ScratchPadCanvasNative.tsx`, so untouched in AG1-5, but worth aligning if a `viewBox` is added in Wave 2).
 4. **Native `apps/mobile` Jest test `ScratchPadCanvasNative.mapping.test.tsx`** requires `apps/mobile`'s `npm ci` (`jest-expo` preset); `npm test` in `apps/mobile` runs only `node --test` files, not Jest `.tsx` component suites (run separately via `npx jest --config jest.config.cjs`).
+
+## 7. Follow-up: Wave 1 web typecheck fix (returned by lead 2026-12-13)
+
+- Fixed all 6 TypeScript errors in `apps/web/src/components/learner/stage/StageScene.inkHonesty.test.tsx` (lines 22, 58, 99, 128) and `apps/web/src/components/learner/stage/StageScene.padSize.test.tsx` (lines 49, 132) without modifying any assertion: cast `stageStrings` via `unknown`, replaced `answer: { kind: "count", correct: 5 }` with `answer: { kind: "count", target: 5 }`, passed the required `step: ClientStep` prop to `<StageScene />`, and matched the `onSubmit` return type (`{ result, reveal, feedback, revealHint, revealAnotherWay }`).
+- Verified clean:
+  - `pnpm --filter @aivo/web exec vitest run src/components/learner/stage/StageScene.inkHonesty.test.tsx src/components/learner/stage/StageScene.padSize.test.tsx`: **2 files, 3 passed / 0 failed**.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: **0 errors (clean)**.
+
