@@ -89,7 +89,7 @@ The lead records each answer in `lead-status.md` with its date. An open decision
 | --- | --- | --- | --- |
 | LJ-D6 | How handwriting is read and scored | Decided 2026-12-13 | Everything (section 1) |
 | HW-D1 | Which owned reader to qualify | Open | Phase 2 |
-| HW-D2 | How long turned-in handwriting is kept, and who may see it | Open | Phase 1b |
+| HW-D2 | How long turned-in handwriting is kept, and who may see it | Decided 2026-12-13 (12 months, relationship-based access); two parts open | Phase 1b |
 | HW-D3 | Consent and the privacy notice for handwriting | Open, needs counsel | Phase 1b |
 | HW-D4 | Evaluation data from children's handwriting | Open, needs counsel | Gate H2 |
 | HW-D5 | Whether input mode, corrections and analysis affect mastery (Gate B) | Open | Phase 3 |
@@ -113,6 +113,8 @@ LJ-D6 keeps the strokes as evidence of working. Not yet decided: for how long, i
 - **Access:** the learner, every guardian on the account, and adults with a roster or caseload relationship to the learner. No tenant-wide reading. Admin access only for support, with an audit record.
 
 **Recommendation:** 12 months after turn-in or sooner on erasure; school tenants may set a shorter period; raw points in the object store only; relationship-based access as above. Scratch work never leaves the device (H6).
+
+**Owner's answer (2026-12-13).** Kept 12 months after turn-in, then deleted (an erase request deletes it sooner), with relationship-based access as above. Still open: whether school tenants may set a shorter period, and whether raw points move to the object store only.
 
 ### HW-D3 · Consent and notice
 

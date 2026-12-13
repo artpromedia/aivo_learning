@@ -37,7 +37,7 @@ Gate A (the visual system) and Gate B (scoring and mastery) from the platform wa
 | LJ-D6 Reading handwriting | Decided 2026-12-13: approved as written (README section 1) |
 | Lanes | Set 2026-12-13: Codex workspace design, recognition feedback and correction interface; Antigravity capture, stylus support and submission; Devin recognition, reasoning analysis and mastery integration; Claude Code integration, privacy safeguards, evaluation and release verification |
 | HW-D1 Which owned reader | Open |
-| HW-D2 Keeping turned-in handwriting | Open |
+| HW-D2 Keeping turned-in handwriting | **Decided 2026-12-13.** Turned-in handwriting is kept for 12 months after turn-in, then deleted; an erase request deletes it sooner. Access is relationship-based: the learner, every guardian on the account, and adults with a roster or caseload relationship to the learner. No tenant-wide reading; admin access only for support, with an audit record. Not part of this answer, so still open: whether a school tenant may set a shorter period, and whether raw points leave Postgres for the object store only |
 | HW-D3 Consent and notice | Open, needs counsel |
 | HW-D4 Evaluation data | Open, needs counsel |
 | HW-D5 Mastery (Gate B) | Open |
@@ -45,6 +45,11 @@ Gate A (the visual system) and Gate B (scoring and mastery) from the platform wa
 ## Items moved
 
 - From the platform handoff to this one (recorded in both status files): AG2-1 becomes HW-AG1-3 and HW-AG2-1; AG2-5 becomes HW-AG1-2; the ink parts of AG2-6 and AG2-7 become HW-AG1-2 and HW-AG1-5.
+
+## Notes for Phase 1 items
+
+- **HW-DV1-2 (Devin), after HW-D2.** Sub-item 2: build the access rule exactly as recorded above. Sub-item 4: the retention period is 12 months after turn-in; keep it as configuration and set this value where the service reads its defaults, with a test that a turn-in older than 12 months is swept and a newer one is not. Do not build a per-school period or move raw points out of Postgres until this file records those answers.
+- **HW-CX1-5 (Codex).** The adult review shows "Kept until" the turn-in date plus 12 months.
 
 ## Answers to requests
 
@@ -54,3 +59,4 @@ None yet.
 
 - 2026-12-13: the owner approved LJ-D6 and set the lanes. The lead surveyed the capture, recognition, privacy, mastery and evaluation code and wrote this folder.
 - 2026-12-13: the owner agreed to a separate branch. The lead opened `integration/handwritten-math-2026-12-13` from `227c7ba1` and opened Phase 1 for Codex, Antigravity and Devin.
+- 2026-12-13: the owner decided HW-D2: 12 months after turn-in, relationship-based access. Per-school periods and the storage form are still open.
