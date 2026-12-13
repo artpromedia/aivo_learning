@@ -1,0 +1,151 @@
+# Wave 1 acceptance checklist
+
+**528 of 528 local browser cases passed** across 23 sample surfaces and the directory. Every screen was opened at 390 × 844, 834 × 1112, 1112 × 834 and 1440 × 960 CSS px. The directory is a review aid. Each of the 23 samples has ready, empty, loading, error and offline presentations. Those five states account for 460 cases. The directory adds four. The 64 remaining cases cover individual canvas, type, path, stimulation and adult-action variants. These numbers describe a static review.
+
+[All results](verification.json) · [Interaction checks](interactions.json) · [Math checks](math-results.txt) · [Token comparison](../../tokens-reconciliation.md) · [Data sources](SOURCES.md)
+
+## Acceptance evidence
+
+| Check | Result and evidence |
+| --- | --- |
+| Text and icons | Pass. The lowest measured ratio was 6.107 to 1 across 9,761 text and 5,396 icon observations. The complete list below separates large text. Every measured text pair also clears 4.5 to 1. |
+| Perceivable controls and charts | Pass. 3,623 boundary observations. The minimum was 3.756 to 1. Light dividers are decorative. Controls use contrasting borders, fills, icons or labels. Support bars use direct counts, patterns and tables. |
+| Focus | The 4 px blue ring has a 3 px white gap and white outer buffer. It measures 8.11 to 1 on white, 7.68 on cool white, 7.15 on the soft fill and 7.80 on cream. Never place it directly against violet or the dark rail. |
+| Touch and type | Pass. 4,978 visible target observations. Learner controls measure at least 64 × 64 px and learner text at least 18 px. Adult controls measure at least 44 × 44 px and adult text at least 16 px. |
+| Motion and boundaries | Pass. No entrance animation, blur on text or timed reveal. Chromium emulated reduced motion and forced colours on ready views. All 412 inspected card instances retained borders. |
+| Labels and status | Visible labels accompany learner actions. Selected marks have a changed shape or marker and a text announcement. Decision states use words. Controls are available without hovering. |
+| Keyboard and switch | The learner footer draws the scan sequence, including the math controls. Keyboard checks covered Tab, arrows, Space, Enter, Escape and focus return. A physical switch was not tested. |
+| Right to left | Home navigation, expanded steps and keypad positions mirror. The numeric axis and expression field keep mathematical order. English and Arabic placement and editing passed. Native language review is open. |
+| Reading adaptations | Home and lesson passed in [low stimulation](home.html?calm=1) and [Atkinson Hyperlegible](home.html?type=readable). The corresponding [quiet lesson](lesson.html?calm=1) and [reading layout](lesson.html?type=readable) preserve all activity controls. No clinical benefit is asserted. |
+| Data and claims | The [learner](SOURCES.md) and [adult](ADULTS.md) examples use source fixtures or Studio examples. No live accounts, testimonials or customer marks. The [public copy](MARKETING.md) passed all 10 registry mappings. |
+| Interaction checks | 64 of 64 scripts passed across phone, both tablet orientations and desktop. All eleven math cases passed, including separate 320 px runs. Approval and decline are page-local decisions. The pad captures strokes and offers a demonstration of failed recognition. |
+| Other formats | Reviewed the one-page [family PDF](progress-report.pdf). The [email](email.html) passed the same browser checks. Three store compositions are 1320 × 2868. They show local UI samples. The PDF and PNGs are static and carry no interactive-state claims. |
+
+## Initial view on a 390 × 844 phone
+
+Measurements give the lower edge of each action in CSS px from the top of the viewport, rounded up. A smaller number leaves more room below.
+
+| View | Measured control | English | Arabic |
+| --- | --- | ---: | ---: |
+| Home | Start | 464 | 508 |
+| Lesson, collapsed | Four placement targets | 448 | 469 |
+| Lesson, expanded | Four placement targets | 480 | 506 |
+| Math | Review answer | 699 | 712 |
+| Teen Home | Start | 496 | — |
+| Teen lesson | Four placement targets | 481 | — |
+
+Both proposed layouts have a shorter header than the earlier Studio lesson. The 32 px English difference isolates the path setting within the new composition. The older product was not measured in this comparison.
+
+## Tablet orientations
+
+Both orientations keep the full six-step path visible. The 1112 × 834 layout removes the repeated subject line above the question and reduces vertical gaps. All learner controls retain the 64 px minimum. The table gives the bottom of each target in CSS px from the top of the viewport, rounded up.
+
+| View | Portrait English | Portrait Arabic | Landscape English | Landscape Arabic |
+| --- | ---: | ---: | ---: | ---: |
+| Home, Start | 502 | 502 | 525 | 524 |
+| Lesson, Review | 627 | 633 | 644 | 653 |
+| Math, Review answer | 806 | 850 | 689 | 733 |
+
+Before the adjustment, the new test detected one failure in 40 English and Arabic math viewport cases. The Arabic review button extended to 854 px on the 834 px tall landscape screen. After the fix all 40 passed. The regression assertion applies to the actual button bounds.
+
+## Results by page
+
+Each count combines four widths and every tested state or variant. Minimum target is the smaller dimension of a control in CSS px. The marketing page includes its visible lesson frame. That frame is checked separately against learner thresholds.
+
+| Page | Passed | Failed | Min target | Min text | Target observations |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [index](index.html) | 4 | 0 | 44 | 16 | 150 |
+| [home](home.html) | 36 | 0 | 64 | 18 | 412 |
+| [lesson](lesson.html) | 40 | 0 | 64 | 18 | 521 |
+| [math](math.html) | 20 | 0 | 64 | 18 | 303 |
+| [home-ar](home-ar.html) | 24 | 0 | 64 | 18 | 256 |
+| [lesson-ar](lesson-ar.html) | 28 | 0 | 64 | 18 | 338 |
+| [math-ar](math-ar.html) | 20 | 0 | 64 | 18 | 291 |
+| [teen](teen.html) | 20 | 0 | 64 | 18 | 224 |
+| [teen-lesson](teen-lesson.html) | 20 | 0 | 64 | 18 | 237 |
+| [aac](aac.html) | 20 | 0 | 64 | 18 | 200 |
+| [parent](parent.html) | 28 | 0 | 44 | 16 | 224 |
+| [parent-progress](parent-progress.html) | 20 | 0 | 44 | 16 | 132 |
+| [teacher](teacher.html) | 20 | 0 | 44 | 16 | 112 |
+| [teacher-progress](teacher-progress.html) | 20 | 0 | 44 | 16 | 116 |
+| [therapist](therapist.html) | 20 | 0 | 44 | 16 | 108 |
+| [therapist-progress](therapist-progress.html) | 20 | 0 | 44 | 16 | 112 |
+| [district](district.html) | 20 | 0 | 44 | 16 | 120 |
+| [school](school.html) | 20 | 0 | 44 | 16 | 128 |
+| [operator](operator.html) | 20 | 0 | 44 | 16 | 112 |
+| [operator-detail](operator-detail.html) | 20 | 0 | 44 | 16 | 112 |
+| [marketing](marketing.html) | 28 | 0 | 44 | 16 | 398 |
+| [families](families.html) | 20 | 0 | 44 | 16 | 148 |
+| [pricing](pricing.html) | 20 | 0 | 44 | 16 | 132 |
+| [email](email.html) | 20 | 0 | 44 | 16 | 92 |
+
+## Computed pairs
+
+Each ratio uses computed sRGB channels over the solid ancestor background and the relative luminance formula. The last column counts repeated observations. A decorative mark is a graphic. The [design ledger](token-contrast.csv) separately covers 752 token-role cases including 457 proposed and passing pairs, former combinations, decorative lines and pairings to avoid.
+
+| Role | Foreground | Background | Ratio to 1 | Test floor | Observations |
+| --- | --- | --- | ---: | ---: | ---: |
+| boundary | `#143F35` | `#FFFAF1` | 11.269 | 3.0 | 4 |
+| boundary | `#143F35` | `#FFFFFF` | 11.718 | 3.0 | 40 |
+| boundary | `#28233F` | `#F9F8FE` | 14.180 | 3.0 | 324 |
+| boundary | `#28233F` | `#FFFFFF` | 14.974 | 3.0 | 591 |
+| boundary | `#5D5671` | `#FFFFFF` | 6.919 | 3.0 | 172 |
+| boundary | `#6331C8` | `#F9F8FE` | 7.092 | 3.0 | 12 |
+| boundary | `#6331C8` | `#FFFFFF` | 7.490 | 3.0 | 204 |
+| boundary | `#7C3AED` | `#F9F8FE` | 5.396 | 3.0 | 372 |
+| boundary | `#7C3AED` | `#FFFFFF` | 5.699 | 3.0 | 112 |
+| boundary | `#817D94` | `#F9F8FE` | 3.756 | 3.0 | 1332 |
+| boundary | `#817D94` | `#FFFAF1` | 3.815 | 3.0 | 12 |
+| boundary | `#817D94` | `#FFFFFF` | 3.966 | 3.0 | 448 |
+| icon | `#143F35` | `#F1F0F6` | 10.342 | 4.5 | 24 |
+| icon | `#143F35` | `#FFFAF1` | 11.269 | 4.5 | 22 |
+| icon | `#143F35` | `#FFFFFF` | 11.718 | 4.5 | 91 |
+| icon | `#28233F` | `#F1F0F6` | 13.216 | 4.5 | 214 |
+| icon | `#28233F` | `#F9F8FE` | 14.180 | 4.5 | 236 |
+| icon | `#28233F` | `#FFFFFF` | 14.974 | 4.5 | 1707 |
+| icon | `#5D5671` | `#F1F0F6` | 6.107 | 4.5 | 12 |
+| icon | `#5D5671` | `#F9F8FE` | 6.552 | 4.5 | 2055 |
+| icon | `#5D5671` | `#FFFAF1` | 6.655 | 4.5 | 87 |
+| icon | `#5D5671` | `#FFFFFF` | 6.919 | 4.5 | 472 |
+| icon | `#FFFFFF` | `#143F35` | 11.718 | 4.5 | 8 |
+| icon | `#FFFFFF` | `#211E30` | 16.241 | 4.5 | 20 |
+| icon | `#FFFFFF` | `#28233F` | 14.974 | 4.5 | 239 |
+| icon | `#FFFFFF` | `#6331C8` | 7.490 | 4.5 | 209 |
+| large | `#143F35` | `#FFFAF1` | 11.269 | 3.0 | 20 |
+| large | `#143F35` | `#FFFFFF` | 11.718 | 3.0 | 52 |
+| large | `#28233F` | `#F1F0F6` | 13.216 | 3.0 | 40 |
+| large | `#28233F` | `#F9F8FE` | 14.180 | 3.0 | 532 |
+| large | `#28233F` | `#FFFFFF` | 14.974 | 3.0 | 1116 |
+| large | `#5D5671` | `#F9F8FE` | 6.552 | 3.0 | 12 |
+| large | `#5D5671` | `#FFFAF1` | 6.655 | 3.0 | 4 |
+| large | `#FFFFFF` | `#6331C8` | 7.490 | 3.0 | 180 |
+| text | `#143F35` | `#F1F0F6` | 10.342 | 4.5 | 19 |
+| text | `#143F35` | `#FFFAF1` | 11.269 | 4.5 | 20 |
+| text | `#143F35` | `#FFFFFF` | 11.718 | 4.5 | 120 |
+| text | `#28233F` | `#F1F0F6` | 13.216 | 4.5 | 175 |
+| text | `#28233F` | `#F9F8FE` | 14.180 | 4.5 | 368 |
+| text | `#28233F` | `#FFFFFF` | 14.974 | 4.5 | 2667 |
+| text | `#5D5671` | `#F1F0F6` | 6.107 | 4.5 | 12 |
+| text | `#5D5671` | `#F9F8FE` | 6.552 | 4.5 | 2151 |
+| text | `#5D5671` | `#FFFAF1` | 6.655 | 4.5 | 94 |
+| text | `#5D5671` | `#FFFFFF` | 6.919 | 4.5 | 1556 |
+| text | `#6331C8` | `#FFFFFF` | 7.490 | 4.5 | 4 |
+| text | `#FFFFFF` | `#143F35` | 11.718 | 4.5 | 8 |
+| text | `#FFFFFF` | `#211E30` | 16.241 | 4.5 | 28 |
+| text | `#FFFFFF` | `#28233F` | 14.974 | 4.5 | 551 |
+| text | `#FFFFFF` | `#6331C8` | 7.490 | 4.5 | 32 |
+
+## Reproduction and limits
+
+The samples open from disk without installing anything. Verification used Chromium 141.0.7390.0. For repeat testing, use Python 3.10 or later with Playwright and an installed Chromium executable. Set `CHROMIUM` to that executable if required. Run from this folder with all assets and the included comparison captures in place.
+
+```sh
+python3 verify-tokens.py
+python3 verify.py
+python3 verify-interactions.py --report interactions.json
+python3 verify-math.py
+```
+
+The browser runner blocks external access, checks file links and visible assets, opens the footer disclosures, inspects visible text and control geometry and saves 107 initial-viewport screenshots. It does not measure individual pixels inside artwork, composited shadows, chart hatches, every transient dialog or every combination of preferences. Keyboard tests and visual review supplement the computed checks. The public performance lab is a separate loopback test. See [marketing notes](MARKETING.md).
+
+Physical touch and switch devices, screen readers, native app behavior, email clients, native-speaker review, real account authorization, clinical validation and production performance remain outside this review. No test result here certifies live accessibility or a release.
