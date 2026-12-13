@@ -31,6 +31,23 @@ describe("Shared client treatments", () => {
     expect(web).toContain("var(--learner-letter-spacing");
   });
 
+  it("keeps learner Start violet even when the saved shell is theme-warm", () => {
+    // Today and Mission use the older action-primary class inside LearnerAppShell.
+    const shell = app("web/src/components/learner/LearnerAppShell.tsx");
+    expect(shell).toContain("data-learner-shell");
+    const learnerRules = web.match(/:root\[data-workspace-theme\] :is\(\[data-learner-shell\][^{]+\{([^}]+)\}/);
+    expect(learnerRules, "missing learner action override").not.toBeNull();
+    expect(learnerRules?.[0]).toContain("[data-learner-lesson-shell]");
+    expect(learnerRules?.[0]).toContain("[data-learner-studio-surface]");
+    expect(learnerRules?.[0]).toContain("[data-learner-shell] .action-primary[data-primary-action]");
+    for (const suffix of ["", "-rgb", "-alpha"]) {
+      expect(learnerRules?.[1]).toContain(`--action-bg${suffix}: var(--access-accent${suffix})`);
+    }
+    expect(learnerRules?.[1]).toContain("--action-fg: var(--fg-inverse)");
+    expect(learnerRules?.[1]).not.toMatch(/--(?:session|status|stage-color)-/);
+    expect(native.access.accent).toBe("#6331C8");
+  });
+
   it("keeps the operator focus ring distinct from the adult action in both layouts", () => {
     const panel = app("platform-admin/src/app/control-plane.css");
     for (const sheet of [admin, panel]) {
