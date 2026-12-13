@@ -317,3 +317,62 @@ test("a multi-hop band retry on a docked iOS phone pulls top-clipped controls ba
     }
   }
 });
+
+/**
+ * AG1-1: Enumerate EVERY Studio action kind from the canonical registry
+ * (`packages/lesson-shell/src/generated-activity-contract.ts` STUDIO_ACTIONS)
+ * and prove `drive-generated-studio.yaml` completes every single one — mark,
+ * order, model, compose, sketch, board (grouped + free board), and observe —
+ * without sending blank/unchanged seeds and without opening Support.
+ */
+test("every Studio action kind in the registry has a working driver in drive-generated-studio.yaml", () => {
+  const contractPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../../../packages/lesson-shell/src/generated-activity-contract.ts",
+  );
+  const contractSource = readFileSync(contractPath, "utf8");
+  const match = /export const STUDIO_ACTIONS\s*=\s*\[([^\]]+)\]\s*as const/.exec(contractSource);
+  assert.ok(match, "STUDIO_ACTIONS registry must be defined in generated-activity-contract.ts");
+  const registryActions = [...match[1]!.matchAll(/"([a-z]+)"/g)].map((m) => m[1]!);
+  assert.ok(registryActions.length >= 7, `expected at least 7 Studio actions, got ${registryActions.join(", ")}`);
+
+  const stepsByAction: Record<string, Step[]> = {
+    mark: [{ kind: "generated", options: 3, correct: 1 }],
+    order: [{ kind: "generatedOrder", tiles: 3, key: [2, 1, 0], ladder: true }],
+    model: [{ kind: "generatedModel", quantities: 2, ladder: true }],
+    compose: [{ kind: "generatedCompose", fields: 2, frames: ["First I noticed...", "Then I checked..."], ladder: true }],
+    sketch: [
+      { kind: "generatedSketch", hasBoard: false, hasDescription: true, ladder: true },
+      { kind: "generatedSketch", hasBoard: true, hasDescription: true, ladder: true },
+    ],
+    board: [
+      { kind: "generatedBoard", pieces: 4, groups: 2, key: [0, 1, 0, 1], ladder: true },
+      { kind: "generatedFreeBoard", pieces: 2, ladder: true },
+    ],
+    observe: [
+      { kind: "generatedObserve", options: 2, canObserve: true, ladder: true },
+      { kind: "generatedObserve", options: 0, canObserve: false, ladder: true },
+    ],
+  };
+
+  for (const action of registryActions) {
+    const scenarios = stepsByAction[action];
+    assert.ok(scenarios && scenarios.length > 0, `Studio action "${action}" has no driver test case in lesson-walk-sim`);
+    for (const step of scenarios) {
+      for (const [device, platform, extra] of DEVICES) {
+        const where = `action=${action} ${JSON.stringify(step)} on ${device}`;
+        const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, "fast+loop");
+        assert.equal(run.failure, null, where);
+        assert.equal(run.screen.completed, true, `${where}: completed`);
+        assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+        assert.equal(run.screen.heldSends, 0, `${where}: sent blank or unchanged seed`);
+        assert.ok(run.sim.taps.includes("studio-send"), `${where}: must submit via studio-send`);
+        if (step.kind === "generatedSketch") {
+          assert.ok(run.sim.trail.some((t) => t.includes("ink-pad")), `${where}: sketch must draw on ink-pad`);
+          assert.ok(run.sim.trail.some((t) => t.startsWith("inputText")), `${where}: sketch must also enter learner description`);
+        }
+      }
+    }
+  }
+});
+

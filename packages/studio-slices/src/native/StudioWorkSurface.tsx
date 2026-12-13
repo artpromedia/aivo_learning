@@ -154,6 +154,7 @@ function InkPad({
       </View>
       <View style={ui.row}>
         <Action
+          testID="studio-ink-undo"
           disabled={!work.strokes.length && !cleared}
           onPress={() => {
             onChange({
@@ -166,6 +167,7 @@ function InkPad({
           Undo ink
         </Action>
         <Action
+          testID="studio-ink-clear"
           disabled={!work.strokes.length}
           onPress={() => {
             setCleared(work.strokes);
@@ -232,15 +234,16 @@ function Board({ studio, work, onChange }: SurfaceProps) {
     commit(next, 'Moved the piece from ' + from + ' to ' + id + '.');
   }
   return (
-    <View style={ui.stack}>
+    <View testID="studio-free-board" style={ui.stack}>
       <Text style={ui.small}>
         Choose a piece, then a square. To move a piece, select its square and an
         empty destination.
       </Text>
       <View style={ui.row}>
-        {studio.options.map((o) => (
+        {studio.options.map((o, index) => (
           <Action
             key={o.id}
+            testID={`studio-board-piece-${index}`}
             selected={mode === 'place' && piece === o.id}
             label={'Place ' + o.label}
             onPress={() => {
@@ -255,6 +258,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
       </View>
       <View style={ui.row}>
         <Action
+          testID="studio-board-mode-move"
           selected={mode === 'move'}
           onPress={() => {
             setMode('move');
@@ -264,6 +268,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
           Move a piece
         </Action>
         <Action
+          testID="studio-board-mode-remove"
           selected={mode === 'remove'}
           onPress={() => {
             setMode('remove');
@@ -282,7 +287,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
               const control = (
                 <Pressable
                   key={id}
-                  testID={'cell-' + id}
+                  testID={`cell-${id}`}
                   accessibilityRole="button"
                   accessibilityLabel={label}
                   accessibilityState={{ selected: from === id }}
@@ -307,6 +312,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
       </View>
       <View style={ui.row}>
         <Action
+          testID="studio-board-prev"
           label="Choose previous board square"
           disabled={cell === 0}
           onPress={() => setCell(cell - 1)}
@@ -314,12 +320,14 @@ function Board({ studio, work, onChange }: SurfaceProps) {
           Previous square
         </Action>
         <Action
+          testID="studio-board-use"
           label={'Use square ' + cellIds[cell]}
           onPress={() => act(cellIds[cell])}
         >
           {'Use ' + cellIds[cell]}
         </Action>
         <Action
+          testID="studio-board-next"
           label="Choose next board square"
           disabled={cell === 23}
           onPress={() => setCell(cell + 1)}
@@ -329,6 +337,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
       </View>
       <View style={ui.row}>
         <Action
+          testID="studio-board-undo"
           disabled={!history.length}
           onPress={() => {
             onChange({ ...work, cells: history[history.length - 1] });
@@ -340,6 +349,7 @@ function Board({ studio, work, onChange }: SurfaceProps) {
           Undo board edit
         </Action>
         <Action
+          testID="studio-board-clear"
           disabled={!Object.keys(work.cells).length}
           onPress={() => commit({}, 'Board cleared. Undo is available.')}
         >
@@ -351,10 +361,12 @@ function Board({ studio, work, onChange }: SurfaceProps) {
   );
 }
 function Quantity({
+  index,
   label,
   value,
   onSet,
 }: {
+  index: number;
   label: string;
   value: number | undefined;
   onSet: (n: number | undefined) => void;
@@ -365,6 +377,7 @@ function Quantity({
       <Text style={ui.label}>{label}</Text>
       <View style={ui.row}>
         <Action
+          testID={`studio-model-dec-${index}`}
           label={'Remove one from ' + label}
           disabled={!value}
           onPress={() => onSet(Math.max(0, (value || 0) - 1))}
@@ -372,6 +385,7 @@ function Quantity({
           −
         </Action>
         <TextInput
+          testID={`studio-model-input-${index}`}
           style={s.number}
           accessibilityLabel={label + ' count, zero to one hundred'}
           keyboardType="number-pad"
@@ -385,6 +399,7 @@ function Quantity({
           }}
         />
         <Action
+          testID={`studio-model-inc-${index}`}
           label={'Add one to ' + label}
           disabled={value === 100}
           onPress={() => onSet(Math.min(100, (value || 0) + 1))}
@@ -407,6 +422,55 @@ function Quantity({
     </View>
   );
 }
+function StudioResponseField({
+  id,
+  label,
+  value,
+  description = false,
+  testID,
+  studio,
+  work,
+  onChange,
+  inputModes,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  description?: boolean;
+  testID?: string;
+  studio: SurfaceProps['studio'];
+  work: Work;
+  onChange: (work: Work) => void;
+  inputModes?: readonly ResponseMode[];
+}) {
+  const write = (text: string, symbols?: Option[]) =>
+    onChange({
+      ...work,
+      ...(description
+        ? { description: text }
+        : { fields: { ...work.fields, [id]: text } }),
+      ...(symbols ? { aacSymbols: { ...work.aacSymbols, [id]: symbols } } : {}),
+    });
+  return inputModes?.includes('aac') ? (
+    <StudioSymbolField
+      testID={testID}
+      label={label}
+      value={value}
+      selected={work.aacSymbols?.[id]}
+      options={studio.options}
+      maxLength={description ? 2000 : 4000}
+      allowTyping={inputModes.includes('type') || inputModes.includes('dictate')}
+      onChange={write}
+    />
+  ) : (
+    <Field
+      testID={testID}
+      label={label}
+      value={value}
+      onChange={(text) => write(text, work.aacSymbols?.[id] ? [] : undefined)}
+    />
+  );
+}
 export function StudioWorkSurface({
   studio,
   work,
@@ -420,17 +484,6 @@ export function StudioWorkSurface({
   const [status, setStatus] = useState('');
   useEffect(() => setStatus(''), [studio.id, studio.version]);
   const update = (patch: Partial<Work>) => onChange({ ...work, ...patch });
-  const responseField = (id: string, label: string, value: string, description = false) => {
-    const write = (text: string, symbols?: Option[]) => onChange({
-      ...work,
-      ...(description ? { description: text } : { fields: { ...work.fields, [id]: text } }),
-      ...(symbols ? { aacSymbols: { ...work.aacSymbols, [id]: symbols } } : {}),
-    });
-    return inputModes?.includes('aac')
-      ? <StudioSymbolField key={id} label={label} value={value} selected={work.aacSymbols?.[id]} options={studio.options}
-          maxLength={description ? 2000 : 4000} allowTyping={inputModes.includes('type') || inputModes.includes('dictate')} onChange={write} />
-      : <Field key={id} label={label} value={value} onChange={text => write(text, work.aacSymbols?.[id] ? [] : undefined)} />;
-  };
   switch (studio.tool) {
     case 'mark':
       return (
@@ -501,6 +554,7 @@ export function StudioWorkSurface({
               </Text>
               <View style={ui.row}>
                 <Action
+                  testID={`studio-order-earlier-${i}`}
                   label={'Move ' + nameOf(id, studio.options) + ' earlier'}
                   disabled={i === 0}
                   onPress={() => move(i, -1)}
@@ -508,6 +562,7 @@ export function StudioWorkSurface({
                   Earlier
                 </Action>
                 <Action
+                  testID={`studio-order-later-${i}`}
                   label={'Move ' + nameOf(id, studio.options) + ' later'}
                   disabled={i === sequence.length - 1}
                   onPress={() => move(i, 1)}
@@ -515,6 +570,7 @@ export function StudioWorkSurface({
                   Later
                 </Action>
                 <Action
+                  testID={`studio-order-remove-${i}`}
                   label={'Remove ' + nameOf(id, studio.options)}
                   onPress={() => {
                     update({ ordered: sequence.filter((v) => v !== id) });
@@ -528,6 +584,7 @@ export function StudioWorkSurface({
           ))}
           {!!sequence.length && (
             <Action
+              testID="studio-order-clear"
               onPress={() => {
                 update({ ordered: [] });
                 setStatus('Sequence cleared.');
@@ -543,9 +600,10 @@ export function StudioWorkSurface({
     case 'model':
       return (
         <View style={ui.stack}>
-          {studio.options.map((o) => (
+          {studio.options.map((o, index) => (
             <Quantity
               key={o.id}
+              index={index}
               label={o.label}
               value={work.quantities[o.id]}
               onSet={(n) => {
@@ -561,6 +619,7 @@ export function StudioWorkSurface({
           ))}
           <View style={ui.row}>
             <Action
+              testID="studio-model-record"
               onPress={() => {
                 update({
                   recordedCounts: true,
@@ -577,6 +636,7 @@ export function StudioWorkSurface({
               Record these counts
             </Action>
             <Action
+              testID="studio-model-reset"
               disabled={!work.recordedCounts}
               onPress={() => {
                 update({ quantities: {}, recordedCounts: false });
@@ -592,7 +652,19 @@ export function StudioWorkSurface({
     case 'compose':
       return (
         <View style={ui.stack}>
-          {studio.options.map(o => responseField(o.id, o.label, work.fields[o.id] || ''))}
+          {studio.options.map((o, index) => (
+            <StudioResponseField
+              key={o.id}
+              id={o.id}
+              label={o.label}
+              value={work.fields[o.id] || ''}
+              testID={`studio-compose-field-${index}`}
+              studio={studio}
+              work={work}
+              onChange={onChange}
+              inputModes={inputModes}
+            />
+          ))}
         </View>
       );
     case 'board':
@@ -610,7 +682,17 @@ export function StudioWorkSurface({
             <Board studio={studio} work={work} onChange={onChange} />
           )}
           {writingAllowed(inputModes) && (
-            responseField('description', 'Describe what you made, or direct the work in words', work.description, true)
+            <StudioResponseField
+              id="description"
+              label="Describe what you made, or direct the work in words"
+              value={work.description}
+              description
+              testID="studio-sketch-description"
+              studio={studio}
+              work={work}
+              onChange={onChange}
+              inputModes={inputModes}
+            />
           )}
         </View>
       );
@@ -621,13 +703,23 @@ export function StudioWorkSurface({
             Try the activity away from the screen. You or a partner can add a
             report or leave it unobserved.
           </Text>
-          {responseField('learnerReport', 'What I tried or directed (optional)', work.fields.learnerReport || '')}
+          <StudioResponseField
+            id="learnerReport"
+            label="What I tried or directed (optional)"
+            value={work.fields.learnerReport || ''}
+            testID="studio-observe-report"
+            studio={studio}
+            work={work}
+            onChange={onChange}
+            inputModes={inputModes}
+          />
           {canObserve && (
             <>
               <View style={ui.row}>
-                {studio.options.map((o) => (
+                {studio.options.map((o, index) => (
                   <Action
                     key={o.id}
+                    testID={`studio-observe-option-${index}`}
                     selected={work.observation === o.id}
                     onPress={() =>
                       update({
@@ -644,6 +736,7 @@ export function StudioWorkSurface({
                 {supports.map((x) => (
                   <Action
                     key={x.value}
+                    testID={`studio-observe-support-${x.value}`}
                     selected={work.support === x.value}
                     onPress={() =>
                       update({
@@ -656,6 +749,7 @@ export function StudioWorkSurface({
                 ))}
               </View>
               <Field
+                testID="studio-observe-note"
                 label="Observer note (optional)"
                 value={work.description}
                 onChange={(description) => update({ description })}
