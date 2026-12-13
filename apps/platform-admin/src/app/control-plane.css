@@ -7,15 +7,13 @@
   --cp-canvas: var(--admin-control-canvas);
   --cp-muted: var(--admin-control-raised);
   --cp-row-height: var(--admin-control-compact);
-  --font-heading: var(--font-dm-sans), system-ui, sans-serif;
-  --font-body: var(--font-dm-sans), system-ui, sans-serif;
   --admin-workspace-radius-panel: 10px;
   --admin-workspace-radius-card: 10px;
   --radius-card: 10px;
   --radius-panel: 10px;
   --radius-input: 6px;
   --radius-action: 6px;
-  --action-bg: var(--cp-ink);
+  --action-bg: var(--access-adult-action);
   --brand-50: var(--admin-control-raised);
   --brand-50-rgb: var(--admin-control-raised-rgb);
   --brand-100: var(--admin-control-hover);
@@ -82,12 +80,12 @@
   --admin-ink-rgb: var(--admin-control-ink-rgb);
   --admin-body: var(--admin-control-body);
   --admin-body-rgb: var(--admin-control-body-rgb);
-  --action-bg-rgb: var(--admin-control-ink-rgb);
+  --action-bg-rgb: var(--access-adult-action-rgb);
   --action-hover: var(--admin-control-body);
   --action-hover-rgb: var(--admin-control-body-rgb);
   --action-fg: var(--admin-control-canvas);
   --action-fg-rgb: var(--admin-control-canvas-rgb);
-  --focus-ring-color: var(--cp-ink);
+  --focus-ring-color: var(--access-focus);
   --admin-workspace-series-primary: var(--cp-ink);
   --admin-workspace-series-secondary: var(--cp-quiet);
 }
@@ -100,7 +98,7 @@
 :root[data-control-plane="v2"] :focus-visible {
   outline: 2px solid var(--cp-canvas) !important;
   outline-offset: 1px !important;
-  box-shadow: 0 0 0 5px var(--cp-ink) !important;
+  box-shadow: 0 0 0 5px var(--focus-ring-color) !important;
 }
 :root[data-control-plane="v2"] :is(th, td) {
   height: var(--cp-row-height);

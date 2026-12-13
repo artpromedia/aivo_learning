@@ -11,11 +11,9 @@
    hex literal to this file — scripts/ci/check-design-system.mjs fails the
    build if you do. Add it to tokens.json and rebuild the package.
 
-   Fonts are loaded by next/font in layout.tsx and exposed as --font-fredoka /
-   --font-nunito / --font-quicksand / --font-jetbrains / --font-manrope /
-   --font-dm-sans; the tokens map them to
-   --font-display (Fredoka), --font-body-adult (Nunito) and --font-body-learner
-   (Quicksand), with per-script fallbacks for zh/ja/ko/ar/hi.
+   Inter and Noto Sans Arabic are served locally by approved-frontend.css.
+   The generated sheet pairs each script with its own fallback stack.
+   The optional rounded and reading faces use the local next/font variables.
    ========================================================================= */
 
 /* =========================================================================
@@ -47,14 +45,38 @@
   }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, h5) {
-  font-weight: 750;
-  letter-spacing: -0.04em;
+/* Keep natural spacing for non-Latin scripts and reading accommodations. */
+:root:where(:lang(en), :lang(es), :lang(pt), :lang(fr), :lang(de)) :where(h1, h2, h3, h4, h5, .font-display) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, .font-display) {
-  font-weight: 750;
-  letter-spacing: -0.055em;
+/* Old shells include font-rounded on every learner. The reading preference,
+   not the shell class or motion setting, now opts into rounded type. */
+[data-learner-shell],
+[data-learner-lesson-shell] {
+  font-family: var(--font-body-learner);
+  font-size: var(--register-g35-type-body);
+}
+[data-learner-type="rounded"] {
+  --font-heading: var(--font-rounded-heading);
+  --font-display: var(--font-rounded-heading);
+  --font-body: var(--font-rounded);
+  --font-body-learner: var(--font-rounded);
+  font-family: var(--font-body);
+}
+[data-learner-reading-surface="dyslexia"] {
+  --font-heading: var(--font-reading);
+  --font-display: var(--font-reading);
+  --font-body: var(--font-reading);
+  --font-body-learner: var(--font-reading);
+}
+
+@media (forced-colors: active) {
+  :root :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
 :root[data-workspace-theme="warm"] .action-primary {
@@ -76,7 +98,7 @@
 
 [data-learner-reading-surface="dyslexia"],
 [data-learner-reading-surface="dyslexia"] :is(h1, h2, h3, h4, h5, p, li, label, button, input, textarea, .font-heading, .font-body, .font-display) {
-  font-family: var(--learner-font-family, var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif);
+  font-family: var(--learner-font-family, var(--font-reading));
   letter-spacing: var(--learner-letter-spacing, 0.03em);
   line-height: var(--learner-line-height, 1.7);
 }
@@ -87,7 +109,7 @@
 }
 
 :root[data-workspace-theme="warm"] .theme-cool {
-  --action-bg: var(--aivo-primary);
+  --action-bg: var(--access-accent);
   --action-hover: var(--aivo-primary-dark);
   --action-fg: var(--fg-inverse);
 }

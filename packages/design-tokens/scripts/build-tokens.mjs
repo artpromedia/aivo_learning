@@ -184,7 +184,7 @@ const tsOut =
   `${banner("native + web var map + admin")}\n` +
   `/* eslint-disable */\n` +
   `export const NATIVE_TOKENS = ${serialize(nativeResolved)} as const;\n\n` +
-  `export const LEARNER_STAGE_TOKENS = ${serialize(stage)} as const;\n\n` +
+  `export const LEARNER_STAGE_TOKENS = ${serialize(resolveTree(stage))} as const;\n\n` +
   `/** Every :root custom property with its literal value — used by the parity tests\n` +
   ` *  that prove web CSS and native TS render the same colour. */\n` +
   `export const WEB_VARS: Readonly<Record<string, string>> = ${serialize(webResolved)};\n\n` +

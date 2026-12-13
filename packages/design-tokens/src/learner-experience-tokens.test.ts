@@ -35,13 +35,7 @@ const brandSensoryCalm = JSON.parse(
 ).modes.sensory.calm as Record<string, string | number>;
 
 /**
- * WCAG 2.1 relative luminance. The sRGB channels MUST be linearized first:
- * src/session-tokens.test.ts declares the same `f` and then never applies it,
- * which is why its ratios do not match packages/brand/src/contrast-guard.ts.
- * That is a pre-existing bug in that file (its pairs still pass, because the
- * unlinearized number is the pessimistic one for light-on-light chips); this
- * file computes the real ratio so the numbers quoted in tokens.json are the
- * numbers an auditor would measure.
+ * Compute contrast on linearized sRGB channels.
  */
 function luminance(hex: string): number {
   const c = hex.replace("#", "");

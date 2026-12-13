@@ -50,7 +50,7 @@ describe("learner register tokens", () => {
       },
       g68: {
         "type-prompt": "1.25rem",
-        "type-body": "1rem",
+        "type-body": "1.125rem",
         "type-label": "0.875rem",
         target: "3rem",
         gap: "1rem",
@@ -63,7 +63,7 @@ describe("learner register tokens", () => {
       },
       g912: {
         "type-prompt": "1.125rem",
-        "type-body": "1rem",
+        "type-body": "1.125rem",
         "type-label": "0.875rem",
         target: "2.75rem",
         gap: "0.75rem",
