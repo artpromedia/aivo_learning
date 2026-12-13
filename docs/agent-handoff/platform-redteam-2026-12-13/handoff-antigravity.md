@@ -1,6 +1,6 @@
 # Handoff: Antigravity (mobile app, learner input, Maestro flows and runner)
 
-Read `SHARED-BRIEF.md` first, then `README.md` sections 3, 5 and 6, and the evidence in `evidence/math-input.md` and `evidence/mobile-e2e.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`, plus commit `dcebc06f` from `claude/busy-goldberg-upcblj` (PR #598) for the Maestro files it changed.
+Read `SHARED-BRIEF.md` first, then `README.md` sections 3, 5 and 6, the evidence in `evidence/math-input.md` and `evidence/mobile-e2e.md`, and `DECISIONS.md` D10 to D13 with `evidence/d13-alignment.md`. Work only on the wave the lead has opened in `lead-status.md`. Base and finding line numbers are `main` at `8771b9f1`, plus commit `dcebc06f` from `claude/busy-goldberg-upcblj` (PR #598) for the Maestro files it changed.
 
 ## Why this lane matters
 
@@ -85,6 +85,15 @@ Scratch-pad adaptations (larger targets, left-handed layout, high contrast) neve
 
 `e2e/tests/lj/scratchpad-turnin.spec.ts` is skipped unless `AIVO_LJ_ACCEPTANCE=1` and uses test ids no app renders; the Maestro flow is under `pending-fixture/`. Add Playwright tests that drive pen and touch through CDP on `CanvasInk` and `ScratchPadCanvas` (offset assertion), typed equivalence on the tutor and B12 surfaces (using Devin's DV1-4 function), and a 390 px keypad size check. Move the Maestro scratchpad flow out of `pending-fixture/` with real test ids once the fixture exists (ask the lead).
 
+### AG2-8 · Input that adapts to every level and grade (D13, P1)
+
+The owner's direction D13 asks that a learner at any functioning level or grade can use every lesson the models generate (`evidence/d13-alignment.md`, gaps A2, A5 and A6). Today the apps cannot apply most of the learner's presentation. Order, manipulate, draw and speak are not scan-reachable in the v1 table (`ACTIVITY_CARRIER_CAPABILITIES`); scanned equivalents exist when a client declares the `generated_actions` renderer capability (`packages/lesson-shell/src/support-wire.ts:44-48`). Web declares it (`apps/web/src/lib/lesson-shell/clientCapabilities.ts:34`); no file under `apps/mobile/src` mentions it.
+
+- **Read the presentation.** Once Devin's DV2-9 projects it, apply it on mobile and in your web input surfaces: target size as the larger of the register floor and `minTargetPx`; one-handed layouts with controls in reach; scan delay and dwell time from the access settings rather than constants; reading load `none` and `symbols` with audio and pictures first and the read-aloud on by default; CVI presentation (plain ground, one item in focus, no clutter); and layouts that hold 2, 3, 4 or 6 choices without scrolling on a 390 px phone. Before DV2-9 lands, use the existing `RenderProfile` switches and leave the new fields behind a single adapter, so the swap is one change.
+- **Scanned equivalents on mobile.** Mobile already renders `accessibleEquivalent` (`apps/mobile/src/components/lessonShellGeneratedActivity.tsx`). Confirm whether it declares `generated_actions` on prepare; if not, declare it once every equivalent (ordering, grouped placement, symbol response) is reachable by switch scanning and dwell on native, with a test per equivalent. Where a v1 plan has no equivalent, test that the server's alternate appears for switch, eye-gaze and AAC fixture learners. The web lesson-shell files (`GeneratedAccessControls.tsx`, `OrderList.tsx`) are outside your lane; ask the lead if a web change is needed.
+- **Apply the registers** (`--register-*` tokens, today only in the web stage kit and band activities) to the lesson shell on web and to mobile, following Codex's approved matrix (CX1-4); until the owner approves that matrix, use the existing token values. D11's gate holds meanwhile: learner targets stay at least 64 px even where a register's floor is lower.
+- **Test across presentations.** Extend `lesson-walk-sim` to walk each fixture lesson once per key presentation (standard, two choices with no reading, switch scanning, eye gaze, AAC, CVI, extended pacing with confirm) and each register, failing when a step has no reachable control. Add Playwright checks for the web input surfaces at 390 px and 1280 px.
+
 ## D11: adaptive exploratory learner experience (owner, 2026-12-13)
 
 Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane: native mobile and tablet parity, responsive layouts, input mechanisms, handwriting integration and accessibility.
@@ -102,9 +111,11 @@ Read `DECISIONS.md` D11 and the "D11" section of `lead-status.md`. Your D11 lane
 
 Follow `design_handoff_aivo_studio_v15/Integration/Implementation.md` slices 2, 3, 7 and 10 on native, using the tokens and components Codex lands in Wave 2:
 
-- **AG3-1** Learner Home, Plan, Tutors and My work in `apps/mobile/src/screens/LearnerHome.tsx` and the navigation registry, bound to real Today data. Empty, preparing, retry and offline states; no invented lessons, estimates or badges. Mobile also lacks V2's Exit and Back to my adult states (`evidence/v2-ux.md` section 2.1); add them.
+- **AG3-1** The four learner destinations decided in D12 (Today, Subjects, Homework help, My work, with the Calm corner always reachable; this replaces V2's Plan and Tutors tabs) in `apps/mobile/src/screens/LearnerHome.tsx` and the shared navigation registry (`packages/nav-registry`, read by `apps/mobile/src/nav.ts`), bound to real Today data. Empty, preparing, retry and offline states; no invented lessons, estimates or badges. Mobile also lacks V2's Exit and Back to my adult states (`evidence/v2-ux.md` section 2.1); add them.
 - **AG3-2** The Studio frame in `TutorStage.tsx` (tutor stage) and `StudioSequence.tsx` (assigned sequence via `apps/mobile/src/lib/studioSlices/api.ts`), keeping objective, focus and completion rules. The activity must be visible above the fold on a 390 × 844 phone (the V2 prototype pushes it below; use Codex's approved fix).
 - **AG3-3** Mount V2 only from the server eligibility decision (DV3-1). No client flag or query parameter authorises it.
+- **AG3-5** Handwriting practice on web and native from Codex's approved sample and Devin's DV3-6 check (D12): writing lines, start dot, direction arrows, stroke capture with pressure and tilt where the stylus reports them, one named fix per attempt, and the grip model with the adult's check. Needs AG1-5 and AG2-5 first (AG2-5 is now HW-AG1-2 in the handwritten-math handoff). Unit-test stroke capture with recorded pen and touch traces.
+- **AG3-6** In lessons, the Cloud Coach and the five help actions replace the tutor chat in `TutorStage.tsx` (D12); homework help keeps the conversational helper, presented by the Cloud Coach. The mobile screens that already show the coach (`Homework.tsx`, `Tutors.tsx`, onboarding and activation) move to the approved poses; that part is already yours in Wave 2 as the CX2-4 handover in the D11 section above.
 - **AG3-4** Update every Maestro flow that touches a changed screen in the same commit, with new stable test ids, and extend `lesson-walk-sim` for the new templates Devin lands.
 
 ## Verification

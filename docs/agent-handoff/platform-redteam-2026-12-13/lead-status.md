@@ -10,6 +10,8 @@ Last updated: 2026-12-13 by the lead.
 
 Wave 1 items that are still open come first, then Wave 2 in the order below. Wave 1 ships in its own pull request, as before.
 
+**D12 and D13 are recorded** (2026-12-13): learning organised by subject with the Cloud Coach as the one character, and a design that works at every functioning level and grade. They were written on the lead's authoring branch as "D10" and "D11" and reached this branch late. Read the "D12 and D13" section below. They change nothing in the order below until the lead adds their items to it.
+
 | Agent | Order |
 | --- | --- |
 | Codex | D11-R1 (the official logo in the adaptive sample and its PDF), then CX2-1 to CX2-3 with the D11 logo criterion, then CX3-1 preparation in the D11 direction (see "D11"), and the handwritten-math samples (HW-CX1) on the other branch. CX2-4 is integrated |
@@ -194,6 +196,30 @@ Every item below applies in addition to the existing gates. A pull request that 
 4. **Native tablet and phone.** Antigravity's AG3 items on the same components, with D11-R5 evidence for each screen.
 5. **After Gate B:** mount from the server eligibility decision (DV3-1, AG3-3), with per-subject placement from the server. Device runs and the lead's staging checks come before any learner rollout, which also needs the owner's production approval.
 
+## D12 and D13: subjects first, and every level and grade
+
+**Where these came from.** The owner gave both directions on 2026-12-13 to the session that wrote this handoff. That session recorded them on its own branch (`claude/laughing-ritchie-8qm4se`, commits `e2c5aae5` to `ef95fa16`) as "D10" and "D11", and they were not merged here until now. Meanwhile this branch used D10 for the Cloud Coach character and D11 for the adaptive exploratory learner experience. Both keep their numbers; the two late arrivals are D12 and D13, and the evidence file is `evidence/d13-alignment.md` with gaps A1 to A9. Codex read D12 on that branch at `8fd0e903` for the Cloud Coach sheet, so the "D10" in the Cloud Coach section of `report-codex-wave1.md` means D12. Devin and Antigravity have not seen either. The full text is in `DECISIONS.md`.
+
+**What is new in each handoff.**
+
+| Agent | Items | Needs first |
+| --- | --- | --- |
+| Codex | Samples: the D12 parts of CX1-2 items 1, 2 and 10; items 13 (Subjects), 15 (Homework help) and 16 (Handwriting practice); CX1-4, the D13 matrix. Later: CX3-3 drops "14 AI tutors", CX3-5 | The owner's approval of the samples, as at Gate A, before any product change that depends on them |
+| Devin | DV2-8, a proposal for the server side of D12. DV2-9: project the learner's presentation and a register to the clients (additive), one functioning-level type, and a band proposal. Later: DV3-6 | Gate B for DV2-8, for the band proposal in DV2-9 and for DV3-6. The lead agrees the shared type change in DV2-9 before Devin edits it |
+| Antigravity | AG2-8, input that applies the presentation and the registers. Later: AG3-1 becomes the four destinations, AG3-5 handwriting practice, AG3-6 help actions in place of lesson chat | DV2-9 for the new fields; Codex's approved matrix for the registers; Gate B for Wave 3 |
+| Lead | L2-6, a render matrix in CI; the claims-registry change; DV2-8 and the band proposal go to the owner at Gate B with DV2-7 | |
+
+**How D12 and D13 sit with D10 and D11.**
+
+- D10 approved the character that D12 item 8 asked Codex to redraw, and CX2-4 put it on web. Still open from D12's list: the copy changes and counsel's review.
+- D11's rules and acceptance gates apply to all D12 and D13 work. Where D13 and D11 differ, D11 holds until the owner says otherwise. Today that is the target floor: the token registers allow 48 px for grades 6 to 8 and 44 px for grades 9 to 12, and D11's gate is 64 px, so learner targets stay at least 64 px.
+- A1 in `evidence/d13-alignment.md` (lessons refused by functioning level) is fixed by DV1-1 (`8f680887`).
+- L2-6 and D11-R6 are different checks. D11-R6 fails when a kind or template has no renderer entry. L2-6 renders fixture lessons across registers and presentations and fails on an unreachable control, a small target, horizontal scrolling at 390 px or a new axe violation.
+- The handwriting practice in D12 (letter formation checked against model strokes, no recognition) is not the handwritten-math workstream, which reads handwritten math under LJ-D6. Its items stay in this handoff unless the lead moves them.
+- Nothing here opens Gate B, D3 or D7.
+
+**Open question for the owner: tutor names on learner screens.** D12 says a learner sees the subject ("Math: Fractions"), not a tutor's name, and that the subject tutors' characters leave learner screens. Codex's adaptive sample at `8b6baa64` shows the tutor's name beside the subject in the Cloud Coach heading, and `check-tutors.py` requires that heading and a 14-tutor roster. The lead has asked the owner which holds. Until the owner answers, this is not a work item for anyone: Codex keeps the sample as it is.
+
 ## Owner decisions
 
 The full text is in `DECISIONS.md`. Dates are when the owner answered.
@@ -213,6 +239,8 @@ The full text is in `DECISIONS.md`. Dates are when the owner answered.
 | D10 Cloud Coach character | Decided 2026-12-13: the owner approved the character sheet (`61013169`, reviewed at `0831ddc6`) and confirmed that Aivo owns the character and has the right to use it across the platform. Counsel's review of its protection, asked for in the design notes, stays open and does not block CX2-4 |
 | PR #600 (release hotfix) | Approved 2026-12-13: merge with all three commits, including the `lesson-shell/2.5.0` re-key. Merged as `b0172b18` |
 | D11 Adaptive exploratory learner experience | APPROVED BY OWNER — 2026-12-13: exploration preferred for practice, structured instruction preserved, independent checks protected, adult-confirmed access needs, subject-specific personalization, compatibility with generated lessons and mandatory official Aivo Learning branding. It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes. Details in `DECISIONS.md` and the "D11" section above |
+| D12 Subjects first, one guide, the tutor in homework help | Decided 2026-12-13. Recorded that day as "D10" on the lead's authoring branch by the session the owner told; merged here and renumbered. Details in `DECISIONS.md` and the "D12 and D13" section above |
+| D13 Every functioning level, every grade, any generated lesson | Owner direction 2026-12-13. Recorded that day as "D11" on the lead's authoring branch; merged here and renumbered. D11's gates apply to it. Details in `DECISIONS.md`, `evidence/d13-alignment.md` and the "D12 and D13" section above |
 | LJ-D6 Reading handwriting (from `docs/redteam-learner-journeys-2026-11-28/README.md` section 5.1) | Decided 2026-12-13: approved as written. The learner turns in the ink **and** states the answer through the step's normal input (typed, number pad, choice, or spoken for learners who cannot write), and that learner-confirmed answer is what gets scored. The strokes are kept as evidence of working for adults and for process signals. Later, a qualified owned model proposes a reading for the learner to confirm. Children's handwriting is never sent to a hosted model |
 | Lanes for handwritten math (new workstream) | Set 2026-12-13. **Codex:** intelligent workspace design, recognition feedback and correction interface. **Antigravity:** web, tablet and mobile handwriting capture, stylus support and submission. **Devin:** handwriting recognition, mathematical reasoning analysis and mastery integration. **Claude Code (lead):** integration, privacy safeguards, evaluation and release verification. Handoffs written 2026-12-13 in `docs/agent-handoff/handwritten-math-2026-12-13/`; its `lead-status.md` says which phase is open for whom. AG1-4 (stop telling children the tutor reads their handwriting) stands |
 

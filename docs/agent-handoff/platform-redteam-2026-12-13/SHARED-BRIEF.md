@@ -37,6 +37,13 @@ These apply to every learner-facing change on web, tablet and mobile. The decisi
 - **No activity without a renderer.** A generated activity reaches a learner only through a validated renderer or a safe fallback that keeps the objective. Never reduce the objective silently.
 - **D11 opens nothing else.** It does not approve D3, D7 or Gate B, production deployment, consent or privacy changes, or mastery and scoring changes.
 
+## Owner directions every agent follows (D12 and D13, owner, 2026-12-13)
+
+The lead's authoring branch first recorded these two as "D10" and "D11". On the integration branch D10 is the Cloud Coach character and D11 is the rules above, so they are D12 and D13. D11's rules and gates apply to both.
+
+- **D12:** learning is organised by subject, topic area and skill; the Cloud Coach is the one character learners engage with; the conversational tutor lives only in homework help; four learner destinations.
+- **D13:** every learner screen works at every functioning level and every grade, and adapts to any lesson the Aivo models generate. Build against the support profile's presentation and the access settings, the four grade registers, and the eight activity carriers, never against one lesson's content or one of the five legacy level labels. Details and gaps: `evidence/d13-alignment.md`. Learner targets stay at least 64 px (D11) even where a register's floor is lower.
+
 ## One integration branch
 
 All three agents commit to `integration/platform-redteam-2026-12-13`. The lead creates it in Wave 0 from the base recorded in `lead-status.md` (main after PR #598 merges, or the head of `claude/busy-goldberg-upcblj` if it has not). There are no per-agent branches on the remote.
