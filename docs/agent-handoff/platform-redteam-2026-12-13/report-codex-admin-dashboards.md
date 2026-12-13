@@ -6,11 +6,11 @@
 
 - Design starting point `ac94ee1976bbc4da3ca16133683fac4d9848067a` on `integration/platform-redteam-2026-12-13`, including the handoff merge `45043090` and schedule `ac94ee19`.
 - Data reconciliation against `3b46f3903c24a95b7619b42d67c753965da4b06a`. Delivery parent `42051a035734055b9b67de26549f828d24ed592e`.
-- Final sample commit `6396d51ce5741bb6e167c77453af9e18f96d2327`. The next commit adds only this report. Resolve the delivery SHA with `git log -1 --format=%H -- docs/agent-handoff/platform-redteam-2026-12-13/report-codex-admin-dashboards.md` on the Phase A branch. The owner receives that SHA separately.
+- Final sample commit `6396d51ce5741bb6e167c77453af9e18f96d2327`. Phase A delivery `ae0afb6476ff855e659e4de6ba7ca8c595c42b00` added this report.
 
 ### 2. CX2-5 status and files
 
-**Phase A closed for owner review. Phase B has not started.** Start at [the local review](../../../design/samples/2026-12-admin/index.html) or read the [capture index and design decisions](../../../design/samples/2026-12-admin/README.md). The pages run from disk. All records are fictional.
+**The owner approved Gate A for the D14 samples on 2026-12-13. Phase B is awaiting the lead’s opening record.** Start at [the local review](../../../design/samples/2026-12-admin/index.html) or read the [capture index and design decisions](../../../design/samples/2026-12-admin/README.md). The pages run from disk. All records are fictional.
 
 | Under `design/samples/2026-12-admin/` | What changed |
 | --- | --- |
@@ -72,9 +72,12 @@ Limits include Chromium only, simulated touch, 320 and 720 CSS px reflow in plac
 
 ### 4. Requests for the lead
 
-1. Record the owner’s six decisions before Phase B. I recommend sponsor for partner, card A, existing SVG charts, a separate switch for the newer platform home, responsive web and light theme. Confirm the platform shell separately. The broad control-plane switch changes sign-in and other surfaces.
-2. Keep the web rebuild additive behind the lead-owned `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`, off by default and on only in staging initially. Retain current homes until the lead’s removal step. Confirm the shared chart implementation location before either app imports it. If a new package is needed, the lead owns its configuration.
+**Gate A update, 2026-12-13.** The owner approved the dashboard design following delivery of the Phase A samples. The approval applies to the visual direction. It does not open Gate B or authorize production rollout. At `ae468913`, the D14 section of [lead-status.md](lead-status.md) still lists Phase A.
+
+1. Record the approval in [DECISIONS.md](DECISIONS.md) under D14 and open Phase B in the lead status when the flags are ready. The owner gave one approval without separate answers to the six choices. My working interpretation follows the review recommendations. Partner maps to sponsor, KPI cards use variant A, charts extend the existing SVG implementation, the newer platform home gets a separate switch, administration stays on responsive web and the theme stays light. Keep the current platform shell unless the lead records a different scope. The broad control-plane switch also changes sign-in and other surfaces.
+2. Keep the web rebuild additive behind the lead-owned `AIVO_FEATURE_ADMIN_DASHBOARDS_V3`, off by default and on only in staging initially. Retain current homes until the lead’s removal step. Both apps depend on `@aivo/admin-contracts` for chart geometry, series and formatting. Neither app shares a React dashboard component package with the other. Please provide a shared component location and build wiring for both apps, such as a lead-created `@aivo/admin-ui` workspace package. Keep the existing calculation helpers in `@aivo/admin-contracts`.
 3. Resolve the data proposal at Gate B. Coordinate with the data lane on suppression, explicit failure states, safe queue projections, daily comparisons and deterministic browser fixtures. Verify real inputs against the approved build before recording baselines. Include the platform console in browser coverage.
+4. Carry the [interaction review](report-antigravity-admin-dashboards.md) at `ae468913` into implementation. It found no visual blocker. My structural work will cover non-overlapping readouts, gaps for missing chart observations, stable chart/table labels, accessible stacked tables, unique landmarks, one sponsor main region, mobile settings alignment and shortcut visibility. Coordinate the drawer breakpoint, dismissible tooltips, focus return and keyboard search with the interaction lane.
 
 ### 5. Predicted behavior
 
