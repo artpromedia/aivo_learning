@@ -14,6 +14,20 @@ export const adopted = [
   "apps/platform-admin/src/app/layout.tsx",
   "apps/mobile/src/theme.ts",
   "apps/mobile/src/__tests__/components/workspace-theme.test.tsx",
+  "apps/web/src/components/primitives/Button.tsx",
+  "apps/web/src/components/primitives/Card.tsx",
+  "apps/web/src/components/primitives/Badge.tsx",
+  "apps/web/src/components/primitives/Input.tsx",
+  "apps/web/src/components/primitives/Tabs.tsx",
+  "apps/web/src/components/primitives/Modal.tsx",
+  "apps/web/src/components/primitives/Popover.tsx",
+  "apps/web/src/components/primitives/Toast.tsx",
+  "apps/web/src/components/primitives/Eyebrow.tsx",
+  "apps/web/src/components/primitives/Primitives.test.tsx",
+  "apps/web/src/components/primitives/sizeRegister.ts",
+  "apps/web/src/components/primitives/Primitives.module.css",
+  "apps/web/src/components/learner/lesson-shell/LessonHeader.tsx",
+  "apps/web/src/components/learner/lesson-shell/LessonHeader.test.tsx",
 ];
 
 export function check(files, root = fileURLToPath(new URL("../../../", import.meta.url))) {

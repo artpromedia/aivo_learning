@@ -85,7 +85,6 @@ export const LEARNER_HEADERS = [
   {
     file: "apps/web/src/components/learner/lesson-shell/LessonHeader.tsx",
     platform: "web",
-    open: "D11-R2 (Codex, CX2-2): the lesson header shows no logo",
   },
   {
     file: "apps/mobile/src/components/LearnerHeader.tsx",

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Check, Info, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
+import styles from "./Primitives.module.css";
+import type { RegisterProps } from "./sizeRegister";
 
 export type ToastTone = "default" | "success" | "error";
 
@@ -24,19 +26,16 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
-const toneStyles: Record<ToastTone, string> = {
-  default: "bg-ink text-white",
-  success: "bg-emerald-600 text-white",
-  error: "bg-red-600 text-white",
-};
-
 const toneIcon: Record<ToastTone, React.ReactNode> = {
   default: <Info className="size-4" aria-hidden />,
   success: <Check className="size-4" aria-hidden />,
   error: <AlertCircle className="size-4" aria-hidden />,
 };
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
+export function ToastProvider({
+  children,
+  sizeRegister,
+}: RegisterProps & { children: React.ReactNode }) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
   const idRef = React.useRef(0);
 
@@ -62,10 +61,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {items.map((t) => (
           <div
             key={t.id}
-            className={cn(
-              "pointer-events-auto flex items-center gap-2.5 rounded-md border border-default px-5 py-3 text-sm font-bold animate-pop-in motion-reduce:animate-none",
-              toneStyles[t.tone],
-            )}
+            data-primitive="Toast"
+            data-primitive-register={sizeRegister}
+            data-tone={t.tone}
+            className={cn(styles.primitive, styles.toast)}
           >
             {toneIcon[t.tone]}
             {t.message}

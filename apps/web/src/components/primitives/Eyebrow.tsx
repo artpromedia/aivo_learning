@@ -1,18 +1,20 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import styles from "./Primitives.module.css";
+import type { RegisterProps } from "./sizeRegister";
 
-/** Uppercase, letter-spaced label above a heading (the `.aivo-eyebrow` pattern). */
+/** A short label above a heading. Preserve the source script and case. */
 export function Eyebrow({
+  sizeRegister,
   className,
   children,
   ...rest
-}: React.HTMLAttributes<HTMLParagraphElement>) {
+}: RegisterProps & React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn(
-        "font-body font-bold text-sm uppercase tracking-[0.12em] text-primary",
-        className,
-      )}
+      data-primitive="Eyebrow"
+      data-primitive-register={sizeRegister}
+      className={cn(styles.primitive, styles.eyebrow, className)}
       {...rest}
     >
       {children}

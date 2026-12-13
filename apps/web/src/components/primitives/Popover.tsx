@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import styles from "./Primitives.module.css";
+import type { RegisterProps } from "./sizeRegister";
 
-export interface PopoverProps {
+export interface PopoverProps extends RegisterProps {
   /** content rendered inside the trigger button */
   button: React.ReactNode;
   buttonClassName?: string;
@@ -21,9 +23,16 @@ export function Popover({
   buttonAriaLabel,
   children,
   align = "end",
+  sizeRegister,
   className,
 }: PopoverProps) {
   const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const menuId = React.useId();
+  const close = React.useCallback(() => {
+    setOpen(false);
+    trigger.current?.focus();
+  }, []);
   const ref = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -32,7 +41,7 @@ export function Popover({
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") close();
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -40,30 +49,32 @@ export function Popover({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" data-primitive-register={sizeRegister}>
       <button
         type="button"
+        ref={trigger}
+        aria-controls={open ? menuId : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={buttonAriaLabel}
         onClick={() => setOpen((o) => !o)}
-        className={buttonClassName}
+        data-primitive="Popover"
+        data-primitive-register={sizeRegister}
+        className={cn(styles.primitive, styles.control, styles.trigger, buttonClassName)}
       >
         {button}
       </button>
       {open && (
         <div
           role="menu"
-          className={cn(
-            "absolute top-[calc(100%+8px)] z-50 rounded-2xl border border-default bg-card p-2 shadow-xl animate-pop-in",
-            align === "end" ? "right-0" : "left-0",
-            className,
-          )}
+          id={menuId}
+          data-align={align}
+          className={cn(styles.primitive, styles.menu, className)}
         >
-          {typeof children === "function" ? children({ close: () => setOpen(false) }) : children}
+          {typeof children === "function" ? children({ close }) : children}
         </div>
       )}
     </div>
