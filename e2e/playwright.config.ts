@@ -138,6 +138,11 @@ export default defineConfig({
         // LJ WS6 learner journeys: browser specs gated by AIVO_LJ_ACCEPTANCE,
         // run through playwright.learner-journeys.config.ts only.
         /tests[\\/]learner-journeys[\\/]/,
+        // HW-AG1-5 handwriting pad: a hermetic browser spec with its own config
+        // (tests/handwriting/playwright.config.ts), run by ci.yml
+        // real-service-journeys after Chromium is installed. This project
+        // installs no browser.
+        /tests[\\/]handwriting[\\/]/,
       ],
     },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the

@@ -82,7 +82,9 @@ export function EvidenceFormActivity({
   const [saving, setSaving] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const refs = React.useRef<Record<string, HTMLInputElement | null>>({});
-  const feedback = verdict?.workEvidence?.feedback;
+  // A turn-in record (HW-DV1-1: `{ status, workMode }`) carries no feedback.
+  const workEvidence = verdict?.workEvidence;
+  const feedback = workEvidence && "feedback" in workEvidence ? workEvidence.feedback : null;
   const reason = verdict?.workReceipt?.reasonCode ?? null;
   const targetId = feedback?.target.kind === "field" ? feedback.target.id : null;
   const focusTargetId = targetId ?? (

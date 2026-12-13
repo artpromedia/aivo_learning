@@ -3804,6 +3804,15 @@ jobs:
         working-directory: e2e
         run: pnpm exec playwright install --with-deps chromium
 
+      # HW-AG1-5: the handwriting pad in a real browser at an iPad viewport
+      # (pen alignment, palm rejection, the LJ-D6 turn-in round trip, no
+      # coordinates in the console, Turn in never offered with the switch
+      # off). Hermetic: a loopback harness with mocked learning-svc routes;
+      # no service, database or staging. The api project skips this folder.
+      - name: Handwriting pad in a browser (hermetic)
+        working-directory: e2e
+        run: npx playwright test --config tests/handwriting/playwright.config.ts
+
       # Memory. These runners have 7.9 GB of memory, 3 GB of swap and 2 cores.
       # The browser journey below used to boot BOTH Next apps as `next dev`
       # (4 GB heap each) beside comms-svc, admin-svc, Chromium, Postgres and

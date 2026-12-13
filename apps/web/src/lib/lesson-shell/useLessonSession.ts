@@ -2845,9 +2845,21 @@ export function useLessonSession(options: {
         // lost too; a landed verdict clears it as before).
         setErrorCode((code) => (code === "answer" ? null : code));
         setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries, ...(restored ? { restored: true } : {}) });
+        // HW-DV1-1: the scratch-pad receipt and the work-turn-in record are
+        // top-level answer fields (answerRequestSchema `scratchPad`,
+        // `workTurnIn`), and learning-svc validates them there. The pad hands
+        // them over inside the response, which also keys and stores the
+        // attempt, so a retry resends them unchanged; lift them out of the
+        // response only on the wire.
+        const { scratchPad: turnInReceipt, workTurnIn, ...wireResponse } = response as Record<string, unknown> & {
+          scratchPad?: AnswerRequest["scratchPad"];
+          workTurnIn?: AnswerRequest["workTurnIn"];
+        };
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
-          response,
+          response: wireResponse,
+          ...(turnInReceipt ? { scratchPad: turnInReceipt } : {}),
+          ...(workTurnIn ? { workTurnIn } : {}),
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId,

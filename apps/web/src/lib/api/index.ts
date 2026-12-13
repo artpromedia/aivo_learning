@@ -6859,9 +6859,11 @@ export const recognizeScratchPad = (sessionId: ID, input: { recognitionType?: st
     (w) => w,
     () => call<ScratchPadRecognizeResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/recognize`, { method: "POST", body: JSON.stringify(input) }));
 export interface ScratchPadConfirmInput {
-  resolutionMode?: "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+  resolutionMode?: "confirm_interpreted" | "stated_answer" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
   correctedValue?: string;
   operationId?: string;
+  /** HW-DV1-1: how the learner stated the answer; learning-svc requires it with `stated_answer`. */
+  inputMode?: "typed" | "number_pad" | "choice" | "spoken";
 }
 export interface ScratchPadConfirmResult {
   confirmed: boolean;
@@ -6881,7 +6883,7 @@ export interface ScratchPadConfirmResult {
     lessonSessionId: string | null;
     lessonStepId: string | null;
     scoringConstruct: "academic_equivalent" | "handwriting_strokes_required";
-    resolutionMode: "recognized" | "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+    resolutionMode: "recognized" | "confirm_interpreted" | "stated_answer" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
     receiptDigest: string;
     issuedAt: string;
   };
@@ -6896,6 +6898,7 @@ export const confirmScratchPadRecognition = (
     ...(opts?.resolutionMode ? { resolutionMode: opts.resolutionMode } : {}),
     ...(opts?.correctedValue !== undefined ? { correctedValue: opts.correctedValue } : {}),
     ...(opts?.operationId ? { operationId: opts.operationId } : {}),
+    ...(opts?.inputMode ? { inputMode: opts.inputMode } : {}),
   };
   return viaServiceWrite<ScratchPadConfirmResult, ScratchPadConfirmResult>(
     "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: payload },

@@ -2079,7 +2079,9 @@ export function LessonShellClient({
           learnerId={learnerId}
           stepId={step.id}
           workMode={inferDefaultWorkModeForStep(tutorSlug as Parameters<typeof inferDefaultWorkModeForStep>[0], step).workMode}
-          turnInEnabled={Boolean((step as { scratchPadTurnInEnabled?: boolean }).scratchPadTurnInEnabled)}
+          // HW-DV1-3: the server switch, carried on the step projection only
+          // when it is on for this tenant and the step is show_work.
+          turnInEnabled={step.turnIn?.offered === true}
           reducedMotion={reducedMotion}
           contextText={promptText || null}
           acceptsStrokes={step.kind === "ink"}
