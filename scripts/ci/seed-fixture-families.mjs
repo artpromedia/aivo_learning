@@ -18,6 +18,10 @@
  *      resolved, so a family that cannot serve its lanes fails here and not
  *      on a device twenty minutes later.
  *
+ * The `pr` family is never seeded here. On a pull request it is the family
+ * of every lane group, so the seed job's inline steps converge it as their
+ * own (after exporting it), and no slot below may name it.
+ *
  * Each family's manifest and audit log land alone in
  * $RUNNER_TEMP/fixture-family-<name>/, which the workflow uploads as
  * journey-fixture-manifest-<name>-<run>-<attempt>: the same file names as
