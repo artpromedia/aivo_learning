@@ -294,6 +294,15 @@ jobs:
       - name: Design-system + identity gate
         run: pnpm ci:design-system
 
+      # CX2-1: the files already moved to the shared tokens must not take a
+      # raw hex colour again. The list of adopted files is in the script and
+      # only grows; a file is added when it moves to tokens, never removed to
+      # let a literal back in.
+      - name: Raw colours in files moved to tokens (CX2-1)
+        run: |
+          node --test packages/design-tokens/scripts/check-raw-colours.test.mjs
+          node packages/design-tokens/scripts/check-raw-colours.mjs
+
       - name: Subject-screen coverage gate
         run: pnpm subject:coverage
 
