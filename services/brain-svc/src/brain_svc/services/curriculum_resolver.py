@@ -34,6 +34,7 @@ without a live network.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -1973,6 +1974,9 @@ def _zip_catalogue_content(zj: dict, content: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Async orchestration
 # ---------------------------------------------------------------------------
+LESSON_CATALOGUE_BUDGET_SECONDS = 2.5
+
+
 async def resolve_curriculum_context(
     db: Any,
     learner_id: str,
@@ -2005,7 +2009,49 @@ async def resolve_curriculum_context(
     tier's curriculum-svc lookup, injectable like ``fetch_units``.
     """
     started = time.monotonic()
+    catalogue_deadline = (
+        started + LESSON_CATALOGUE_BUDGET_SECONDS
+        if requested_activity == "lesson"
+        else None
+    )
     on = on_date or date.today().isoformat()
+
+    original_fetch_units = fetch_units
+    original_fetch_jurisdiction = fetch_jurisdiction
+    original_validate_codes = validate_codes
+
+    async def run_catalogue_call(callback: Callable[..., Awaitable[Any]], *args, **kwargs):
+        if catalogue_deadline is None:
+            return await callback(*args, **kwargs)
+        remaining = catalogue_deadline - time.monotonic()
+        if remaining <= 0:
+            raise asyncio.TimeoutError
+        return await asyncio.wait_for(callback(*args, **kwargs), timeout=remaining)
+
+    async def budgeted_fetch_units(*args, **kwargs):
+        try:
+            return await run_catalogue_call(original_fetch_units, *args, **kwargs)
+        except asyncio.TimeoutError:
+            return []
+
+    async def budgeted_fetch_jurisdiction(*args, **kwargs):
+        try:
+            return await run_catalogue_call(original_fetch_jurisdiction, *args, **kwargs)
+        except asyncio.TimeoutError:
+            return _empty_jurisdiction(ZIP_STATUS_UNAVAILABLE)
+
+    async def budgeted_validate_codes(*args, **kwargs):
+        validator = original_validate_codes
+        if validator is None:
+            from brain_svc.services.curriculum_validator import validate_against_catalogue
+
+            validator = validate_against_catalogue
+        return await run_catalogue_call(validator, *args, **kwargs)
+
+    if catalogue_deadline is not None:
+        fetch_units = budgeted_fetch_units
+        fetch_jurisdiction = budgeted_fetch_jurisdiction
+        validate_codes = budgeted_validate_codes
 
     try:
         learner = (
