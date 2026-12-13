@@ -364,6 +364,51 @@ test("INK-04: a reader proposal under scored policy still requires learner confi
   }
 });
 
+test("INK-04: a reader proposal without confidence is stored as zero and still requires confirmation", async () => {
+  const { app, store } = await buildApp();
+  const sessionId = await sessionWithInk(app, "scored");
+  recognizerReply = {
+    status: "proposed",
+    reading: { text: "72" },
+    model: { id: "test-reader", version: "synthetic-1" },
+    qualificationId: "synthetic-qualification",
+    needsConfirmation: true,
+    usableForScoring: false,
+  };
+  try {
+    const submit = await withEnv(
+      { NODE_ENV: "test", MATH_RECOGNIZER_URL: recognizerUrl },
+      () =>
+        app.inject({
+          method: "POST",
+          url: `/api/learning/scratch-pad/sessions/${sessionId}/submit`,
+          headers,
+          payload: {},
+        }),
+    );
+    assert.equal(submit.statusCode, 200, submit.body);
+    const body = submit.json() as {
+      receipt?: unknown;
+      recognition: { recognitionId: string; nextStep: string };
+    };
+    assert.equal(body.receipt, undefined);
+    assert.equal(body.recognition.nextStep, "ask_learner_confirm");
+    const recognition = await store.getRecognition(body.recognition.recognitionId);
+    assert.equal(recognition?.confidence, 0);
+  } finally {
+    recognizerReply = {
+      status: "proposed",
+      reading: { text: "72" },
+      confidence: 0.42,
+      model: { id: "test-reader", version: "synthetic-1" },
+      qualificationId: "synthetic-qualification",
+      needsConfirmation: true,
+      usableForScoring: false,
+    };
+    await app.close();
+  }
+});
+
 test("INK-04: the service-specific name still wins, and production has no localhost default", async () => {
   const { resolveMathRecognizerUrl } = await import("../src/services/scratch-pad-recognizer.js");
   assert.equal(

@@ -142,7 +142,10 @@ async function recognizeMathInk(
         usableForScoring: false,
         inkStrokes: activeInk.length,
       },
-      confidence: body.confidence,
+      confidence:
+        typeof body.confidence === "number" && Number.isFinite(body.confidence)
+          ? Math.min(1, Math.max(0, body.confidence))
+          : 0,
       modelVersion: body.model ? `${body.model.id}@${body.model.version}` : "owned-reader",
       scoringRule: "owned_reader_proposal_requires_confirmation",
       requiresConfirmation: true,

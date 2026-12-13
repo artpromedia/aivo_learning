@@ -26,10 +26,12 @@ let guardianId: string;
 let secondGuardianId: string;
 let unrelatedTeacherId: string;
 let linkedTeacherId: string;
+let classRosterTeacherId: string;
 let therapistId: string;
 let schoolAdminId: string;
 let crossTenantTeacherId: string;
 let schoolId: string;
+let classroomId: string;
 const sessionIds: string[] = [];
 const createdUserIds: string[] = [];
 let originalNodeEnv: string | undefined;
@@ -129,6 +131,7 @@ before(async () => {
   learnerUserId = await mkUser(tenantId, "LEARNER", "learner");
   unrelatedTeacherId = await mkUser(tenantId, "TEACHER", "unrelated-teacher");
   linkedTeacherId = await mkUser(tenantId, "TEACHER", "linked-teacher");
+  classRosterTeacherId = await mkUser(tenantId, "TEACHER", "class-roster-teacher");
   therapistId = await mkUser(tenantId, "THERAPIST", "therapist");
   schoolAdminId = await mkUser(tenantId, "SCHOOL_ADMIN", "school-admin");
   crossTenantTeacherId = await mkUser(otherTenantId, "TEACHER", "cross-tenant-teacher");
@@ -148,6 +151,18 @@ before(async () => {
     gradeLevel: "3",
   } as any).returning();
   learnerId = learner.id;
+
+  const [classroom] = await db.insert(dbmod.classrooms).values({
+    tenantId,
+    schoolId,
+    name: `Scratch access classroom ${stamp}`,
+    teacherId: classRosterTeacherId,
+  } as any).returning();
+  classroomId = classroom.id;
+  await db.insert(dbmod.classroomEnrollments).values({
+    classroomId,
+    learnerId,
+  } as any);
 
   await db.insert(dbmod.learnerParents).values({
     tenantId,
@@ -209,6 +224,11 @@ after(async () => {
         await db.delete(dbmod.schoolAdminAssignments)
           .where(eq(dbmod.schoolAdminAssignments.userId, schoolAdminId));
       }
+      if (classroomId) {
+        await db.delete(dbmod.classroomEnrollments)
+          .where(eq(dbmod.classroomEnrollments.classroomId, classroomId));
+        await db.delete(dbmod.classrooms).where(eq(dbmod.classrooms.id, classroomId));
+      }
       await db.delete(dbmod.learners).where(eq(dbmod.learners.id, learnerId));
     }
     if (createdUserIds.length > 0) {
@@ -238,8 +258,14 @@ test(
     const teacher = await createSession(linkedTeacherId, "TEACHER", tenantId);
     assert.equal(teacher.statusCode, 201, teacher.body);
 
+    const classRosterTeacher = await createSession(classRosterTeacherId, "TEACHER", tenantId);
+    assert.equal(classRosterTeacher.statusCode, 201, classRosterTeacher.body);
+
     const therapist = await createSession(therapistId, "THERAPIST", tenantId);
     assert.equal(therapist.statusCode, 201, therapist.body);
+
+    const primaryGuardian = await createSession(guardianId, "PARENT", tenantId);
+    assert.equal(primaryGuardian.statusCode, 201, primaryGuardian.body);
 
     const secondGuardian = await createSession(secondGuardianId, "PARENT", tenantId);
     assert.equal(secondGuardian.statusCode, 201, secondGuardian.body);
@@ -292,9 +318,10 @@ test(
       `/api/learning/scratch-pad/sessions/${sessionId}/exports/${exportId}`,
     );
     assert.equal(download.statusCode, 200, download.body);
-    const [downloadEvent] = await db.select().from(dbmod.scratchPadReviewEvents).where(
+    const [downloadEvent] = await db.select().from(dbmod.scratchPadReviewEvents).where(and(
       eq(dbmod.scratchPadReviewEvents.sessionId, sessionId),
-    );
-    assert.equal(downloadEvent?.action, "export_downloaded");
+      eq(dbmod.scratchPadReviewEvents.action, "export_downloaded"),
+    ));
+    assert.ok(downloadEvent);
   },
 );
