@@ -14,7 +14,7 @@ import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
-import { getTutorShell } from "@aivo/lesson-shell/client";
+import { getTutorShell, inferDefaultWorkModeForStep } from "@aivo/lesson-shell/client";
 import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -1743,6 +1743,18 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       <HomeworkScratchpadSheet
         learnerId={learnerId}
         assignmentId={session.sessionId}
+        stepId={session.step?.id}
+        workMode={
+          session.step
+            ? inferDefaultWorkModeForStep(
+                stageTutor as Parameters<typeof inferDefaultWorkModeForStep>[0],
+                session.step,
+              ).workMode
+            : "scratch"
+        }
+        turnInEnabled={Boolean(
+          (session.step as { scratchPadTurnInEnabled?: boolean } | undefined)?.scratchPadTurnInEnabled,
+        )}
         contextText={session.step?.prompt ?? null}
         acceptsStrokes={session.step?.kind === "ink"}
         submitsAnswer={
@@ -1752,7 +1764,19 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         }
         onTurnIn={(payload) => {
           setScratchOpen(false);
-          if (session.step?.kind === "ink") {
+          if (
+            payload.text &&
+            (payload.workMode === "show_work" || payload.workMode === "answer_by_ink")
+          ) {
+            void session.answer(
+              {
+                text: payload.text,
+                ...(payload.scratchPadReceipt ? { scratchPad: payload.scratchPadReceipt } : {}),
+                ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+              },
+              payload.inputMode,
+            );
+          } else if (session.step?.kind === "ink") {
             void session.answer(
               {
                 sceneResponse: {

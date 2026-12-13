@@ -6858,11 +6858,50 @@ export const recognizeScratchPad = (sessionId: ID, input: { recognitionType?: st
     "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/recognize`, { method: "POST", body: input },
     (w) => w,
     () => call<ScratchPadRecognizeResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/recognize`, { method: "POST", body: JSON.stringify(input) }));
-export const confirmScratchPadRecognition = (sessionId: ID, recognitionId: ID) =>
-  viaServiceWrite<{ confirmed: boolean; by: string }, { confirmed: boolean; by: string }>(
-    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: { recognitionId } },
+export interface ScratchPadConfirmInput {
+  resolutionMode?: "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+  correctedValue?: string;
+  operationId?: string;
+}
+export interface ScratchPadConfirmResult {
+  confirmed: boolean;
+  duplicate?: boolean;
+  by: string;
+  recognitionId?: string;
+  learnerConfirmed?: boolean;
+  adultConfirmed?: boolean;
+  resolutionMode?: string;
+  scoringConstruct?: string;
+  selectedAnswer?: string | null;
+  receipt?: {
+    scratchPadSessionId: string;
+    recognitionId: string;
+    artifactId: string | null;
+    artifactRevision: number;
+    lessonSessionId: string | null;
+    lessonStepId: string | null;
+    scoringConstruct: "academic_equivalent" | "handwriting_strokes_required";
+    resolutionMode: "recognized" | "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+    receiptDigest: string;
+    issuedAt: string;
+  };
+}
+export const confirmScratchPadRecognition = (
+  sessionId: ID,
+  recognitionId: ID,
+  opts?: ScratchPadConfirmInput,
+) => {
+  const payload = {
+    recognitionId,
+    ...(opts?.resolutionMode ? { resolutionMode: opts.resolutionMode } : {}),
+    ...(opts?.correctedValue !== undefined ? { correctedValue: opts.correctedValue } : {}),
+    ...(opts?.operationId ? { operationId: opts.operationId } : {}),
+  };
+  return viaServiceWrite<ScratchPadConfirmResult, ScratchPadConfirmResult>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: payload },
     (w) => w,
-    () => call<{ confirmed: boolean; by: string }>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: JSON.stringify({ recognitionId }) }));
+    () => call<ScratchPadConfirmResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: JSON.stringify(payload) }));
+};
 export const sendScratchPadFeedback = (sessionId: ID, feedbackText: string, rubric?: Record<string, unknown>) =>
   viaServiceWrite<{ feedbackId: ID; actorType: string }, { feedbackId: ID; actorType: string }>(
     "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/feedback`, { method: "POST", body: { feedbackText, rubric } },

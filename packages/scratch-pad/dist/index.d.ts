@@ -23,6 +23,8 @@ export { renderPreviewSvg } from "./preview-svg.js";
 export type { RenderPreviewOptions, PreviewBackground } from "./preview-svg.js";
 export { recognizeSnapshotLocal, LOCAL_RECOGNITION_MODEL_VERSION, } from "./local-recognition.js";
 export type { LocalRecognitionInput, LocalRecognitionOutput } from "./local-recognition.js";
+export { canOfferScratchPadTurnIn, convertInkStrokesToScratchPadStrokes, createScratchPadTurnInController, } from "./turn-in.js";
+export type { ScratchPadConfirmResolutionMode, ScratchPadTurnInClient, TurnInConfirmOutcome, TurnInUploadOutcome, } from "./turn-in.js";
 export { TUTOR_COVERAGE_MATRIX, useCasesForTutor } from "./coverage-matrix.js";
 export type { TutorScratchPadUseCase } from "./coverage-matrix.js";
 export { gradeBandToAgeTier } from "./grade-band.js";
