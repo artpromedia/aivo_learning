@@ -102,6 +102,80 @@ describe("POST /api/math-recognizer/recognize", () => {
   });
 });
 
+describe("POST /api/math-recognizer/work-analysis", () => {
+  it("requires the service token", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      payload: { lines: ["1/4 + 2/4"] },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("rejects stroke payloads", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { lines: ["1/4 + 2/4"], strokes: [] },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "strokes_not_accepted" });
+  });
+
+  it.each(["answer", "expectedAnswer"])("rejects the %s key", async (key) => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { lines: ["1/4 + 2/4"], [key]: "3/4" },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "answer_not_accepted" });
+  });
+
+  it("rejects more than 30 lines", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { lines: Array.from({ length: 31 }, () => "1 + 1") },
+    });
+    expect(response.statusCode).toBe(400);
+  });
+
+  it.each([
+    ["missing lines", {}],
+    ["non-string lines", { lines: [42] }],
+    ["a line longer than 200 trimmed characters", { lines: ["x".repeat(201)] }],
+  ])("rejects %s", async (_name, payload) => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload,
+    });
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("returns the work-analysis contract", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/work-analysis",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { lines: ["1/4 + 2/4", "", "3/4"] },
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    expect(body.contract).toBe("work-analysis/1");
+    expect(body.lines).toHaveLength(2);
+    expect(body.lines.map((line: { status: string }) => line.status)).toEqual([
+      "follows",
+      "follows",
+    ]);
+  });
+});
+
 describe("envelope provenance and honesty", () => {
   it("carries provider identity, state, and verification on every response", async () => {
     const response = await app.inject({

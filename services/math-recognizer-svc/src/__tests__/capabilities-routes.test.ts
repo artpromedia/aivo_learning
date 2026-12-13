@@ -57,6 +57,7 @@ describe("GET /api/math-recognizer/capabilities", () => {
     expect(body.verification.classes["decimal-fraction-equivalence"]).toBe("live");
     expect(body.verification.classes["first-divergence-detection"]).toBe("live");
     expect(body.verification.classes["nonlinear-equations"]).toBe("unsupported");
+    expect(body.verification.contracts["work-analysis/1"]).toBe("live");
   });
 
   it("tells the truth when the selected provider is not registered", async () => {

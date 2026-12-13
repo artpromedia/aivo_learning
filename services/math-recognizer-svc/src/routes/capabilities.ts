@@ -20,6 +20,7 @@ import {
   resolveHandwritingReader,
   type HandwritingResolution,
 } from "../services/handwriting-provider.js";
+import { WORK_ANALYSIS_CONTRACT } from "../services/work-analysis.js";
 
 export function registerCapabilityRoutes(
   app: FastifyInstance,
@@ -58,6 +59,7 @@ export function registerCapabilityRoutes(
       verification: {
         verifier: VERIFIER_IDENTITY,
         classes: VERIFICATION_CLASS_STATES,
+        contracts: { [WORK_ANALYSIS_CONTRACT]: "live" },
       },
     }),
   );

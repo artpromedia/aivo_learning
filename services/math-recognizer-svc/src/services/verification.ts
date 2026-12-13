@@ -859,27 +859,16 @@ export function checkUnitConsistency(
   };
 }
 
-export function verifyWork(input: {
-  typedWork?: string;
-  finalAnswer?: string | number;
-}): WorkVerification {
+export function verifyLines(lines: string[]): WorkVerification {
   const steps: StepVerificationEntry[] = [];
   const substitutions: NormalizationSubstitution[] = [];
   const workUnits: string[] = [];
   const answerUnits: string[] = [];
   const forms: Array<{ form: StatementForm; assumed: boolean }> = [];
 
-  const lines = (input.typedWork ?? "")
-    .split(/[\n;]+/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
   const pending: Array<{ raw: string; source: "typedWork" | "finalAnswer" }> = lines.map(
     (raw) => ({ raw, source: "typedWork" as const }),
   );
-  if (input.finalAnswer !== undefined && input.finalAnswer !== null) {
-    pending.push({ raw: String(input.finalAnswer), source: "finalAnswer" });
-  }
 
   for (const { raw, source } of pending) {
     const normalized = normalizeMathText(raw);
@@ -939,5 +928,32 @@ export function verifyWork(input: {
     unitConsistency: checkUnitConsistency(workUnits, answerUnits),
     units: { work: workUnits, answer: answerUnits },
     substitutions,
+  };
+}
+
+export function verifyWork(input: {
+  typedWork?: string;
+  finalAnswer?: string | number;
+}): WorkVerification {
+  const lines = (input.typedWork ?? "")
+    .split(/[\n;]+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  const hasFinalAnswer = input.finalAnswer !== undefined && input.finalAnswer !== null;
+  const result = verifyLines(
+    hasFinalAnswer ? [...lines, String(input.finalAnswer)] : lines,
+  );
+  if (!hasFinalAnswer) return result;
+
+  const workUnits = lines.flatMap((line) => normalizeMathText(line).units);
+  const answerUnits = normalizeMathText(String(input.finalAnswer)).units;
+  const lastIndex = result.steps.length - 1;
+  return {
+    ...result,
+    steps: result.steps.map((step, index) =>
+      index === lastIndex ? { ...step, source: "finalAnswer" } : step,
+    ),
+    unitConsistency: checkUnitConsistency(workUnits, answerUnits),
+    units: { work: workUnits, answer: answerUnits },
   };
 }

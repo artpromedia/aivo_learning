@@ -3,6 +3,7 @@ import {
   checkUnitConsistency,
   normalizeMathText,
   verifyEquivalence,
+  verifyLines,
   verifyWork,
   VERIFICATION_CLASS_STATES,
 } from "../services/verification.js";
@@ -221,6 +222,14 @@ describe("verifyWork — first-divergence detection", () => {
     expect(result.steps[0].basedOnAssumedReading).toBe(true);
     expect(result.steps[1].linkToPrevious?.basedOnAssumedReading).toBe(true);
     expect(result.substitutions.length).toBeGreaterThan(0);
+  });
+});
+
+describe("verifyLines", () => {
+  it("uses the supplied line boundaries without splitting delimiters", () => {
+    const result = verifyLines(["1 + 1; 2 + 2", "5"]);
+    expect(result.steps).toHaveLength(2);
+    expect(result.steps[0].text).toBe("1 + 1; 2 + 2");
   });
 });
 

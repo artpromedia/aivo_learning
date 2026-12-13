@@ -8,6 +8,7 @@ import {
   type HandwritingReadInput,
   type HandwritingResolution,
 } from "../services/handwriting-provider.js";
+import { analyseWork } from "../services/work-analysis.js";
 
 export function registerRecognizeRoutes(
   app: FastifyInstance,
@@ -40,6 +41,36 @@ export function registerRecognizeRoutes(
         locale: typeof body.locale === "string" ? body.locale : undefined,
       });
       return { ...result, provider: "owned" };
+    },
+  );
+
+  app.post<{ Body: unknown }>(
+    "/api/math-recognizer/work-analysis",
+    { preHandler: requireServiceToken },
+    async (request, reply) => {
+      const body = request.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return reply.code(400).send({ error: "invalid_body" });
+      }
+      const input = body as Record<string, unknown>;
+      if (Object.hasOwn(input, "strokes")) {
+        return reply.code(400).send({ error: "strokes_not_accepted" });
+      }
+      if (Object.hasOwn(input, "expectedAnswer") || Object.hasOwn(input, "answer")) {
+        return reply.code(400).send({ error: "answer_not_accepted" });
+      }
+      if (
+        !Array.isArray(input.lines) ||
+        input.lines.length < 1 ||
+        input.lines.length > 30 ||
+        input.lines.some(
+          (line) => typeof line !== "string" || line.trim().length > 200,
+        )
+      ) {
+        return reply.code(400).send({ error: "invalid_lines" });
+      }
+      const lines = input.lines.map((line) => (line as string).trim()).filter(Boolean);
+      return analyseWork(lines);
     },
   );
 
