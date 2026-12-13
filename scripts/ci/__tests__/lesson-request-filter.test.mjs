@@ -75,3 +75,19 @@ test("no id and no fixed window is an input error, not an empty success", () => 
   assert.match(filterLines([], {}).error, /DIAG_REQUEST_IDS/);
   assert.match(filterLines([], { DIAG_REQUEST_IDS: "lsp-03d2545861c2", DIAG_FROM: "yesterday", DIAG_TO: "x" }).error, /ISO/);
 });
+
+test("ai-svc JSON-in-message events are unwrapped; receipt objects print, tenant refs do not", () => {
+  const inner = {
+    event: "routing_receipt",
+    tenant_ref: "redacted:sha256:5df808db6fff3212:76b",
+    route: "generate",
+    validation: { outcome: "rejected", reason: "schema_invalid" },
+    prompt_sha256: "abc",
+  };
+  const raw = [`[pod/ai-svc-1/ai-svc] 2026-12-13T04:10:05.000Z ${JSON.stringify({ level: "info", service: "ai-svc", message: JSON.stringify(inner) })}`];
+  const text = filterLines(raw, { DIAG_REQUEST_IDS: "lsp-03d2545861c2", DIAG_FROM: "2026-12-13T04:05:00Z", DIAG_TO: "2026-12-13T04:15:00Z" }).lines.join("\n");
+  assert.match(text, /\] routing_receipt/);
+  assert.match(text, /validation=\{"outcome":"rejected","reason":"schema_invalid"\}/);
+  assert.match(text, /withheld_keys=\[tenant_ref, prompt_sha256\]/);
+  assert.doesNotMatch(text, /5df808db6fff3212/);
+});

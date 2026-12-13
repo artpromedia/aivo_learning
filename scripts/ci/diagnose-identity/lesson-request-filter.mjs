@@ -45,6 +45,10 @@ export const SAFE_KEYS = new Set([
   "err_type", "cause_code", "sqlstate", "constraint", "table",
   "route", "path", "method", "provider", "model", "model_id", "bridge", "endpoint_host",
   "qualityScore", "build_sha", "image_digest", "gradeBand", "grade_band",
+  // ai-svc bridge and routing telemetry (closed keys, no content).
+  "stop_reason", "finish_reason", "streamed", "prompt_tokens", "completion_tokens", "cache_read_tokens",
+  "cost_cents", "served_by", "served_model", "requested_model", "model_version", "prompt_version",
+  "cache_hit", "durable", "deployment", "served_pool", "category", "task_type", "taskType", "receipt_id",
 ]);
 
 /** Array keys printed with their (string or number) members. */
@@ -56,7 +60,17 @@ export const SAFE_ARRAY_KEYS = new Set([
 /** Nested objects whose safe scalar keys are printed as parent.key. */
 const SAFE_NESTED = new Set(["diagnostic", "stageTimingsMs", "err", "res", "req"]);
 
-const CONTEXT_EVENT = /^(lesson_gen|lesson_shell|lesson_reserve|lesson_studio|lesson_generation)[._]|^reserve_depth|^test_bridge|^generate[._]/;
+/**
+ * ai-svc routing receipt objects, printed whole as compact JSON (cut at 600
+ * characters). routing_receipts.py records them as ADR 0024 attribution with
+ * closed keys and no content: which validation refused a response, and why.
+ */
+const SAFE_JSON_OBJECTS = new Set(["validation", "escalation", "routing", "model_attribution", "details"]);
+
+/** A thrown error's message may carry a downstream envelope worth reading in full. */
+const LONG_TEXT = new Set(["err.message"]);
+
+const CONTEXT_EVENT = /^(lesson_gen|lesson_shell|lesson_reserve|lesson_studio|lesson_generation)[._]|^reserve_depth|^test_bridge|^routing_receipt|^generate[._]/;
 const CONTEXT_TEXT = /lesson|generat|bridge|schema_invalid|ai_unreachable|reserve/i;
 
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
@@ -131,6 +145,8 @@ export function isContextLine(json) {
   if (levelRank(json.level) >= 2) return true;
   const name = typeof json.event === "string" ? json.event : typeof json.msg === "string" ? json.msg : "";
   if (CONTEXT_EVENT.test(name)) return true;
+  const where = typeof json.route === "string" ? json.route : typeof json.path === "string" ? json.path : "";
+  if (/generate/i.test(where)) return true;
   const text = typeof json.message === "string" ? json.message : typeof json.msg === "string" ? json.msg : "";
   return CONTEXT_TEXT.test(text);
 }
@@ -151,11 +167,13 @@ export function renderFacts(json) {
     } else if (SAFE_ARRAY_KEYS.has(key) && Array.isArray(value)) {
       const members = value.filter(scalar).slice(0, 12).map((m) => safeText(m, 160));
       facts.push(`${key}=[${members.join("; ")}]`);
+    } else if (SAFE_JSON_OBJECTS.has(key) && value && typeof value === "object") {
+      facts.push(`${key}=${safeText(JSON.stringify(value), 600)}`);
     } else if (SAFE_NESTED.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
       for (const [k, v] of Object.entries(value)) {
         if ((SAFE_KEYS.has(k) || k === "type" || k === "name") && scalar(v)) {
           const text = k === "path" || k === "url" ? String(v).split("?")[0] : v;
-          facts.push(`${key}.${k}=${safeText(text)}`);
+          facts.push(`${key}.${k}=${safeText(text, LONG_TEXT.has(`${key}.${k}`) ? 1000 : 200)}`);
         } else if (key === "stageTimingsMs" && typeof v === "number") {
           facts.push(`${key}.${safeText(k, 40)}=${v}`);
         }
@@ -166,6 +184,23 @@ export function renderFacts(json) {
   }
   if (withheld.length > 0) facts.push(`withheld_keys=[${withheld.join(", ")}]`);
   return facts;
+}
+
+/**
+ * ai-svc logs structured events as JSON text in `message`
+ * (`logger.info(json.dumps({...}))`). Parse it so the allowlist applies to
+ * its keys; a message that is not a JSON object is left as it is.
+ */
+export function unwrapMessage(json) {
+  if (!json || typeof json.message !== "string" || !json.message.trimStart().startsWith("{")) return json;
+  try {
+    const inner = JSON.parse(json.message);
+    if (!inner || typeof inner !== "object" || Array.isArray(inner)) return json;
+    const { message: _outer, ...rest } = json;
+    return { ...rest, ...inner };
+  } catch {
+    return json;
+  }
 }
 
 /** The whole filter over an array of raw lines; returns the printable report lines. */
@@ -183,7 +218,7 @@ export function filterLines(rawLines, env) {
     return { error: "give DIAG_REQUEST_IDS, or both DIAG_FROM and DIAG_TO", lines: [] };
   }
 
-  const parsed = rawLines.map(parseLine);
+  const parsed = rawLines.map(parseLine).map((p) => ({ ...p, json: unwrapMessage(p.json) }));
   const named = new Set();
   const hitsPerId = Object.fromEntries(ids.map((id) => [id, 0]));
   let first = null;
