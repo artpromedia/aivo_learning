@@ -1,4 +1,147 @@
-# Wave 2 · Cloud Coach and exploratory lessons
+# Wave 2 · Design foundation and learner experience
+
+## Delivery on 13 December 2026
+
+**Review the [32 screen captures](../../../design/samples/2026-12-clean/d12/Aivo-D12-Review.pdf)** or open [Subjects](../../../design/samples/2026-12-clean/d12/subjects.html), [Homework help](../../../design/samples/2026-12-clean/d12/homework.html) and [Handwriting practice](../../../design/samples/2026-12-clean/d12/handwriting.html) locally in the same folder. The [letters](../../../design/samples/2026-12-clean/d12/letters.pdf) and [counting](../../../design/samples/2026-12-clean/d12/numbers.pdf) sheets print separately. [D11 review](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf) retains 24 pages and 84 captures.
+
+Starting SHA `dd1e7172314c65103a559dcad1969f95d4a9e5c0`. Last implementation and evidence SHA before this report `5cee3ffb51b972e13f30abf63f9cba907826e36f`. The report-only commit follows it. All changes went to `integration/platform-redteam-2026-12-13` through expected-head fast forwards. The following entries supersede the older status below for these items. The lead's render matrix, workflows and CODEOWNERS were left alone.
+
+| Item | Status and commit | Evidence and limitations |
+| --- | --- | --- |
+| D11-R12 | Closed · `5c66ba18` | JPEG quality 89 to 77 in the original browser capture pipeline. 6,140,027 to 4,709,087 bytes, leaving 533,793 bytes under 5 MiB. Same extracted text, dimensions, 84 screenshots and 24 page marks. No allowlist edit. |
+| CX1-4 follow-ups | Closed · `cff19e0a` | 107 visual overlaps, 3,477 other keys, dependency filters covering every row, alternate rules and all 16 sample relationships. All eight activity copy maps live only in reviewer details. No learner or planner change. |
+| CX2-1 | Foundation implemented · `fd46e215` and `2675f0b7` | Shared source, generated CSS and native objects, Inter, local Noto Sans Arabic, script fallbacks, reading and rounded options, contrast, learner and operator tokens. Both saved themes retain their keys. A second browser pass caught an inherited adult action on the warm learner shell. The follow-up restores violet Start while keeping adult primary actions ink. Native font registration remains open. |
+| CX2-2 and D11-R2 | Closed in scope · `863b91da` | Nine primitives preserve public props and add an optional register. The real translated brand component appears in embedded and standalone headers. Removed only the D11-R2 open marker as required by the lead. Antigravity separately registered the native lesson and labelled the mobile identity. All four registered headers pass. |
+| CX2-3 | F03, F04 cleanup and F05 closed · `a558007d` | Exact casing changes in 20 web access values and 60 mobile values. Customer navigation no longer advertises the evidence route. Authorization is unchanged. The unused panel is gone. F06 and F07 cover the 27 adopted source paths. The broader backlog, enforcement in CI and F22 font bootstrap cleanup remain open. |
+| CX1-2 items 13, 15, 16 | Samples complete · `5cee3ffb` | English, offline, with responsive captures and original local examples. Ten default subjects and six adult options. The catalogue filter excludes drafts, review flags and unsuitable wording. Math has 17 eligible topic areas, with calculus and AP statistics omitted. No tutor-name decision assumed. Items 1, 2 and 10 remain on hold. |
+
+### Verification and baseline
+
+The workspace contained selected sources. I read the remote integration head and checked original blobs by Git object ID. I used local package dependencies with verified additional source files. Results below apply to the files available in that checkout. No remote tests, credentials, native hardware, private preview publication or rollout were used.
+
+| Command or test group | Starting or negative control | Final result |
+| --- | --- | --- |
+| `python review.py`, PDF inspection and `node scripts/ci/check-no-large-weights.mjs` | 1 failure on the 6,140,027-byte PDF | Self-test passed and 0 failures. The CLI used a local Git index with the six real pinned files and candidate binaries. I also ran the unchanged evaluator against the sizes and extensions of all 24,423 starting paths and 24,456 paths at the evidence commit, checking the six pins from the actual bytes. No other oversized or prohibited files emerged. |
+| `python check-overlap.py`, `python check-mapping.py` | Changed key detected. Old HTML failed on the missing choose map. | 107 exact matches, 33 layouts plus draft isolation, no external requests or browser errors. |
+| `python verify.py`, `python matrix.py`, `node verify-contract.mjs`, `node verify-passage.mjs` in activity-sheets | Prior evidence accepted by the lead | All four passed from an isolated copy with its sibling art. 6,375 layouts and 48,640 targets across five widths. 3,584 links, 168 plans, 42 six-to-four results, 244 passage segments. |
+| `pnpm --filter @aivo/design-tokens test`, package typecheck and generator `--check` | 67 passed. Three new palette checks and four client checks failed against the old source. The later Start regression failed against the first warm treatment. | 76 passed, 0 failed in nine suites. TypeScript and generation were clean. Forty browser style checks covered two stored modes, ten locales and two web clients. Thirty more covered Start, adult context and contrast. |
+| `pnpm --filter @aivo/web test` with the affected test paths | 66 passed across seven existing files. The old components failed 39 new primitive cases and four header cases. The audit regression run had 13 web failures. | 123 passed, 0 failed across ten files after restoring the original product images. The existing jsdom navigation warning also occurs on the base. |
+| `pnpm --filter @aivo/platform-admin test` | 77 passed in six available files. The removal check failed with the old panel present. | 78 passed, 0 failed in seven available files after restoring the original login dependencies. |
+| `npm test` in mobile and the workspace-theme React Native Jest suite | 7 Node passes. Three existing theme checks passed. All four updated cases failed against old code. | 7 Node passes, 0 failures in available files. Four Jest passes per platform preset, 0 failures. No device claims. |
+| `pnpm --filter @aivo/web typecheck` and mobile `npm run typecheck` | 69 web diagnostics and 2 native diagnostics | 68 web diagnostics, each reproduced on base, including missing application modules and workspace declarations. Two native diagnostics about missing Expo configuration and bundler mode persisted. A separate strict no-emit check using actual package sources passed for the primitives, header, navigation, brand and SEO tests and dependency graph. Full application typechecks remain unverified. |
+| `node scripts/ci/check-official-logo.mjs`, its Node tests and `node scripts/ci/check-design-system.mjs` | One of three headers complete on the starting SHA. Design system passed over available files. | Six original assets, one mobile copy, six learner samples and four of four registered headers passed. 14 logo self-tests passed. Design system passed over available files without adding waivers. |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` and adjacent `node --test` | Six raw values found in the original native theme test. The planted-colour test also rejects short and alpha forms. | 27 adopted files clean. Two self-tests passed. This is a local check awaiting lead wiring. |
+| Local Chromium probes | Missing lesson logo on the base | 48 header layouts at 390, 834, 1112 and 1440 px in English and Arabic, embedded and standalone, with three target settings. Four primitive layouts at 48, 64, 72 and 90 px included RTL, keyboard focus, modal portals, forced colours and reduced motion. |
+| `python d12/verify.py --export /tmp/aivo-d12` from the sample root | Missing sample on the original tree | 12 of 12 surface and width pairs, 110 rendered layouts, 1,660 controls, eight single-page print renders, 0 errors and 0 external requests. The [checklist](../../../design/samples/2026-12-clean/CHECKLIST.md#d12-review--13-december-2026) records contrast, states, keyboard order and exact coverage. |
+
+The initial pnpm invocations attempted automatic installation and stopped at an absent workspace dependency. The measured runs used pnpm with `--config.verify-deps-before-run=false` to reuse installed dependencies. All selected test commands and assertions ran. No full monorepo build was available.
+
+### Requests for the lead and expected results
+
+1. Run full install, typechecks and suites in the complete checkout. The changed surface tests should pass. A fresh error on a changed component with all package declarations present requires investigation in this lane. The large-file and official-logo gates should be green. A different capture engine can change the PDF size, and the generator now asserts the limit.
+2. Add `node packages/design-tokens/scripts/check-raw-colours.mjs` and `node --test packages/design-tokens/scripts/check-raw-colours.test.mjs` to the lead's static checks. Extend the adopted list as more files move to tokens. Existing literals elsewhere remain outside the list.
+3. Have Antigravity register bundled Inter regular and bold as `Inter_400Regular` and `Inter_700Bold` before first paint in the native bootstrap. Verify the actual font on a phone and tablet. Until then a system fallback can appear. Align the native splash and prebuild checks with the new canvas together. Review existing age-tier art separately. The shared web layout still declares older faces. Remove unused Manrope, DM Sans and Quicksand loaders after checking remaining consumers. Preserve rounded and reading options.
+4. Antigravity added a mobile presentation adapter and declared `generated_actions` at `285b9997`, after the evidence checks here. The activity crosswalk assigns this path to AG2-8. Its rollout still depends on the actual projected fields, plan and renderer. No native equivalent or input trial is certified here.
+5. Owner review is needed on items 13, 15 and 16 before their product work. The homework conversation is scripted. The pressure message is an example, the H checks use local stroke geometry and the grip observation is manual. Nothing from these samples reaches a service or the Virtual Brain. D3, D7, Gate B and the separate handwritten-math workstream are unchanged. Physical switch, gaze, AAC, partner, screen-reader and native evidence remain with their assigned owners. No CI, staging or mobile journey totals are predicted from static samples.
+
+<details><summary>Changed files and checks for this delivery</summary>
+
+| File | Change |
+| --- | --- |
+| `design/samples/2026-12-clean/adaptive-explore/review.py` | Encodes the same set of captures and asserts page, capture and byte limits. |
+| `design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf` | Rebuilt the 24-page review. |
+| `design/samples/2026-12-clean/activity-sheets/README.md` | Records the D11 crosswalk, projection dependencies, alternates and matrix exclusions. |
+| `design/samples/2026-12-clean/activity-sheets/Aivo-Activity-Sheets.html` | Shows source labels inside the reviewer mapping only. |
+| `design/samples/2026-12-clean/activity-sheets/check-overlap.py` | Compares observed actions against exact matrix keys. |
+| `design/samples/2026-12-clean/activity-sheets/check-mapping.py` | Exercises projected fields, holds and draft isolation. |
+| `design/samples/2026-12-clean/CHECKLIST.md` | Adds the D12 checks and observations. |
+| `design/samples/2026-12-clean/d12/subjects.html` | Browse the selected catalogue and change optional subjects locally. |
+| `design/samples/2026-12-clean/d12/homework.html` | Review and correct the subject before trying guided help. |
+| `design/samples/2026-12-clean/d12/handwriting.html` | Trace or rehearse H, mirror the grip, preview print and record local observations. |
+| `design/samples/2026-12-clean/d12/subjects_check.py` | Traverse subject, topic, skill and adult affordances. |
+| `design/samples/2026-12-clean/d12/homework_check.py` | Exercise each intake path, correction, hints and answer withholding. |
+| `design/samples/2026-12-clean/d12/verify.py` | Measure viewports, contrast and controls, compare catalogue rows and verify print output. |
+| `design/samples/2026-12-clean/d12/Aivo-D12-Review.pdf` | Compare eight views across the four widths. |
+| `design/samples/2026-12-clean/d12/letters.pdf` | Print model and trace lines. |
+| `design/samples/2026-12-clean/d12/numbers.pdf` | Print counting and number practice. |
+| `apps/web/src/app/globals.css` | Applies adult and learner aliases, access preferences and the inherited Start fix. |
+| `apps/platform-admin/src/app/control-plane.css` | Uses operator focus and typography aliases. |
+| `apps/platform-admin/src/app/globals.css` | Uses operator tokens in both saved modes. |
+| `apps/platform-admin/src/app/layout.tsx` | Loads shared local type and drops redundant operator font registrations. |
+| `apps/mobile/src/theme.ts` | Exports approved aliases and an access-aware target function. |
+| `apps/mobile/src/__tests__/components/workspace-theme.test.tsx` | Checks the saved themes, exact colours, shape and access floors. |
+| `packages/design-tokens/scripts/check-raw-colours.mjs` | Scans adopted files and extra paths for raw hex. |
+| `packages/design-tokens/scripts/check-raw-colours.test.mjs` | Checks adopted coverage and rejection of four formats. |
+| `packages/design-tokens/scripts/build-tokens.mjs` | Resolves stage references before emitting native data. |
+| `packages/design-tokens/tokens.json` | Defines the shared access and register aliases. |
+| `packages/design-tokens/src/approved-frontend.css` | Imports the local faces and respects the selected target. |
+| `packages/design-tokens/src/generated/tokens.css` | Regenerated web variables and selectors. |
+| `packages/design-tokens/src/generated/tokens.ts` | Regenerated mobile, stage and operator objects. |
+| `packages/design-tokens/src/admin-tokens.test.ts` | Pins the operator values. |
+| `packages/design-tokens/src/learner-experience-tokens.test.ts` | Checks the learner experience aliases. |
+| `packages/design-tokens/src/learner-stage-tokens.test.ts` | Checks stage targets and palette. |
+| `packages/design-tokens/src/register-tokens.test.ts` | Checks register values and parity. |
+| `packages/design-tokens/src/rgb-colors.test.ts` | Checks generated colour channels. |
+| `packages/design-tokens/src/session-tokens.test.ts` | Checks status and text contrast. |
+| `packages/design-tokens/src/tokens.test.ts` | Pins approved colours, theme compatibility and alias resolution. |
+| `packages/design-tokens/src/clients.test.ts` | Checks both websites, native exports and the Start override. |
+| `packages/design-tokens/src/fonts/faces.css` | Declares local Inter and Arabic faces. |
+| `packages/design-tokens/src/fonts/inter.woff2` | Supplies Inter regular. |
+| `packages/design-tokens/src/fonts/inter-bold.woff2` | Supplies Inter bold. |
+| `packages/design-tokens/src/fonts/arabic.woff2` | Supplies Arabic regular. |
+| `packages/design-tokens/src/fonts/arabic-bold.woff2` | Supplies Arabic bold. |
+| `packages/design-tokens/src/fonts/Noto-LICENSE.txt` | Includes Noto terms. |
+| `packages/design-tokens/src/fonts/Inter-OFL.txt` | Includes Inter terms. |
+| `apps/web/src/components/primitives/Button.tsx` | Applies register-aware button treatments and preserves link props. |
+| `apps/web/src/components/primitives/Card.tsx` | Applies shared surfaces and elevation. |
+| `apps/web/src/components/primitives/Badge.tsx` | Uses legible semantic tones. |
+| `apps/web/src/components/primitives/Input.tsx` | Connects field and focus states. |
+| `apps/web/src/components/primitives/Tabs.tsx` | Applies directional and selected states. |
+| `apps/web/src/components/primitives/Modal.tsx` | Carries direction and target context into the portal. |
+| `apps/web/src/components/primitives/Popover.tsx` | Adds labelled trigger state and focus return. |
+| `apps/web/src/components/primitives/Toast.tsx` | Applies the shared status treatment. |
+| `apps/web/src/components/primitives/Eyebrow.tsx` | Follows the active register and script. |
+| `apps/web/src/components/primitives/Primitives.test.tsx` | Checks all nine controls and interactions. |
+| `apps/web/src/components/primitives/sizeRegister.ts` | Defines the optional size register. |
+| `apps/web/src/components/primitives/Primitives.module.css` | Shares sizing, contrast, focus and motion rules. |
+| `apps/web/src/components/learner/lesson-shell/LessonHeader.tsx` | Adds the official asset, wrapping and learner target minimum. |
+| `apps/web/src/components/learner/lesson-shell/LessonHeader.test.tsx` | Checks both layouts and languages, image digest and actions. |
+| `scripts/ci/check-official-logo.mjs` | Closes only the D11-R2 open marker. |
+| `apps/web/messages/access/ar.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/de.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/en.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/es.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/fr.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/hi.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/ja.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/ko.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/pt.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/web/messages/access/zh.json` | Corrects brand spelling in sign-in and privacy. |
+| `apps/mobile/src/messages/ar.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/de.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/en.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/es.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/fr.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/hi.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/ja.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/ko.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/pt.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/zh.json` | Corrects the consent text. |
+| `apps/mobile/src/messages/account-entry/catalog.json` | Corrects five values in each of ten locales. |
+| `apps/web/src/lib/seo.ts` | Updates brand spelling in structured data. |
+| `apps/web/src/components/shell/nav-config.tsx` | Removes the internal rail entry. |
+| `apps/web/src/components/admin/v2/sections.ts` | Removes the internal workspace entry. |
+| `apps/web/src/components/brand/access-brand.test.ts` | Checks cross-client brand strings. |
+| `apps/platform-admin/src/app/login/__tests__/brand-panel.test.ts` | Checks removal of the obsolete panel. |
+| `apps/web/src/components/admin/shell/__tests__/admin-rail-nav.test.tsx` | Asserts exclusion across roles, groups and phone navigation. |
+| `apps/web/src/lib/__tests__/seo-structured-data.test.ts` | Pins the published spelling. |
+| `apps/platform-admin/src/app/login/AuthBrandPanel.tsx` | Removes the unused panel. |
+
+</details>
+
+---
+
+## Earlier evidence
 
 13 December 2026 | Design lane | D11-R1 complete in the design evidence | CX2-4 partial across platforms
 
