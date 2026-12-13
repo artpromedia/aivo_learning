@@ -84,6 +84,19 @@ Diagnose — Identity Auth run 23 (ai-svc, 08:06 to 08:18 UTC, the second conver
 
 The lead checked the stage's statement grammar (`_ARITH_STATEMENT_RE`, `services/ai-svc/src/ai_svc/routing/validation.py:142`) against strings a fraction-addition lesson plausibly contains. It skips a claim followed by a full stop, but it flags a bare equation such as an incorrect choice `2/8 + 3/8 = 5/16` or a misconception line `3/8 + 2/8 = 5/16 is wrong`, because `_visible_text` flattens every string in the draft. This supports, but does not prove, the distractor and misconception hypothesis: the drafts' text is not logged. The fix is lead item DV1-6b in `lead-status.md`.
 
+## Finding 7: the drafts ai-svc passed were refused by learning-svc's parser
+
+Diagnose — Identity Auth run 24 (learning-svc, 07:40 to 08:30 UTC, both #1296 converge windows) shows, for cell `gen-nova-ccss-math-4-nf-b-3d-g4-d4`:
+
+| Event | Count | Detail |
+| --- | --- | --- |
+| `lesson_gen.ai_unreachable` | 18 | ai-svc returned 503 `dependency-unavailable` (its validation refusals, Finding 6) |
+| `lesson_gen.schema_invalid`, stage `activity` | 10 | `step s5: activity content is malformed (items.0.label … items.5.label); step s7: … (items.0.label … items.4.label)` |
+
+Every draft that passed ai-svc was refused here, and in every one of them every item label of both sort steps failed. learning-svc does not transform the draft before parsing (`parseGeneratedTemplate` → `realizeGeneratedLesson`), and the parser caps a sort-item label at 40 characters (`activityContentSchema`, `line(40)`). The prompt did not state the cap, and the objective asks for word problems. Each sort item was most likely a whole word problem. The log lists paths only, not issue codes, so this is inferred, not logged.
+
+The fix is PR #600: commit 1 fixes the ai-svc refusals, and commit 2 states the label caps in the prompt and adds the issue code to the parser's refusal (`items.0.label:too_big`).
+
 ## Staging health around run 1632
 
 | Check | Result |
