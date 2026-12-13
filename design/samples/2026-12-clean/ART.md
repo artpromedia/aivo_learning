@@ -2,7 +2,7 @@
 
 ## What to commission first
 
-The **Count to five** pilot needs six catalogue entries for one world and one age group, plus a single reusable Nova portrait if the learner wants a visible tutor. The [lesson sample](lesson.html) uses fractions so the same screen can demonstrate both touch and [typed entry](math.html). The count below comes from the separate Studio pilot.
+The **Count to five** pilot needs six catalogue entries for one world and one age group, plus the existing Cloud Coach if a learner wants the guide visible. The [lesson sample](d12/lesson.html) uses fractions so the same screen can demonstrate both touch and [typed entry](math.html). The count below comes from the separate Studio pilot.
 
 I traced the eight scenes in `Prototype/gate3b/lessons.json` under `nova-0` and resolved each distinct binding against `Prototype/gate1/assets.json` for Trains and the early register. The lesson stores the binding. The renderer selects the physical ID.
 
@@ -15,7 +15,7 @@ I traced the eight scenes in `Prototype/gate3b/lessons.json` under `nova-0` and 
 | `kit.number-line.marker.early` | 1, 3, 4, 7, 8 | Anchor the pointer to the selected tick. Reuse the learner's saved position for the look back. |
 | `kit.steps.card.early` | 2, 5, 6 | Render one movable card with live numerals or dot sets. Provide a select-then-place option. |
 
-Use the same geometry, quantities and hit areas for every art treatment. Keep words, ticks, dividers and selection marks in separate layers. Name each instructional object and announce its current position and state without disclosing a solution. Remove optional scenery if it fails. Withhold an activity if an essential object cannot be rendered or described. Production also needs approval for the four template versions in Studio `Integration/Implementation.md`, section on Nova.
+Use the same geometry, quantities and hit areas for every art treatment. Keep words, ticks, dividers and selection marks in separate layers. Name each instructional object and announce its current position and state without disclosing a solution. Remove optional scenery if it fails. Withhold an activity if an essential object cannot be rendered or described. Production also needs approval for the four template versions in Studio `Integration/Implementation.md`, section for the internal math pilot.
 
 ## Remaining work and estimate
 
@@ -29,12 +29,14 @@ The catalogue has 79 logical bindings. Nine world roles resolve across ten world
 
 These planning estimates assume shared vector masters. Allow 8–16 drawing hours for the six pilot pieces. Adding 20% for accessibility checks, curriculum review and revisions puts the remaining work at roughly **890–1,780 hours**. Re-estimate from the pilot before commissioning the next kit. No credit is assumed for existing review art until the exact ID, age fit and usage rights are verified.
 
-**Outside the 480.** Studio includes four world images, three robot images, four props and a picnic scene. The [Home sample](home.html) reuses `Prototype/bot0.webp` in grayscale. For the full tutor library, budget separately for 14 tutors × five poses, or 70 variants. At 2–4 drawing hours per variant that is 140–280 hours before reuse and review. Studio `Reference/Visual/components.json` specifies idle, thinking, pointing, pleased and encouraging. Use one neutral pose in the pilot. Keep the active instruction in text. Homework needs one routing mark and label. It does not add another subject tutor. The two teen scenes, AAC vocabulary, translations, interface icons and store artwork are outside both estimates.
+**One guide across subjects.** The approved [Cloud Coach sheet](cloud-coach/character-sheet.html) replaces the proposed collection of 70 tutor poses. No new subject character is needed. Use the same master for reading, listening, presenting, pointing to work, hinting, taking a break, getting an adult, a quiet acknowledgement and a neutral wave. The teen, quiet, CVI and small icon variants are available. A simple activity may omit the figure. Keep the instructions visible either way. The pose set sits outside the 480 treatments. Its reuse does not change the 474 remaining briefs.
+
+**Where the art appears.** [Today](d12/index.html) pairs a skill with a neutral diagram, such as the divided circle and number line. There is no tutor portrait or named persona. [Practice](d12/lesson.html) uses the Cloud Coach beside the learner’s work. [Homework help](d12/homework.html) uses the same character for the one conversational helper. See the [subject gallery](adaptive-explore/Aivo-Adaptive-Design.pdf) for the 16 subject areas. The two teen scenes, AAC vocabulary, translations, interface icons and store artwork remain separate estimates.
 
 ## Visual direction
 
-- **Early and middle.** Give each object a clear silhouette, one recognizable detail and open space. Add material detail gradually for older learners. Keep Nova beside the task with a short name label. Never point at the correct answer. Limit violet to the brand mark and one active task, as specified in [the token guide](../../tokens-reconciliation.md).
-- **Teen.** The [studio switch](teen.html) chooses between original inline drawings of a turntable with a waveform in Sound lab and an isometric building model in City forms. The [lesson](teen-lesson.html) uses the studio name, a compact tutor mark and a diamond for the chosen tick. These are presentation choices. They leave the math and learner support unchanged.
+- **Early and middle.** Give each object a clear silhouette, one recognizable detail and open space. Add material detail gradually for older learners. Use the subject and skill as labels. Keep Cloud Coach beside the task when useful. Never point at the correct answer. Limit violet to the brand mark and one active task, as specified in [the token guide](../../tokens-reconciliation.md).
+- **Teen.** The [studio switch](teen.html) chooses between original inline drawings of a turntable with a waveform in Sound lab and an isometric building model in City forms. The [lesson](teen-lesson.html) uses the studio name, a compact guide mark and a diamond for the chosen tick. These are presentation choices. They leave the math and learner support unchanged.
 - **Low stimulation.** Remove decorative images and shadows. Keep boundaries and instructional diagrams. Avoid entrance motion, timed reveals and blur. Confirm the task remains clear at 390, 834 and 1440 px with images disabled.
 - **Provenance.** Track the source, creator, licence, approval, register, localized label and checksum for each export. Keep editable vector masters, raster exports where needed and the notices in [assets](assets/). The owner's video guides visual restraint only. Use no third-party template art, customer marks or learner information in screenshots.
 
@@ -55,7 +57,7 @@ These pairings follow `apps/web/messages` at `8771b9f1`. Latin and Arabic resour
 | hi | Noto Sans Devanagari 700 / 400 | Start at 1.6 leading. Check conjuncts and marks above and below the line. |
 | zh, ja, ko | Noto Sans SC, JP or KR respectively, 700 / 400 | Start at 1.5 leading. Respect locale-specific punctuation and line breaks. Use TC for Traditional Chinese if added. |
 
-Review [Arabic Home](home-ar.html), [lesson](lesson-ar.html) and [answer entry](math-ar.html) together. For future Hebrew support, pair Noto Sans Hebrew 700 / 400 with the same bidirectional checks. Never impose Latin tracking on joined scripts.
+[Arabic Home](d12/home-ar.html) mirrors the layout and keeps the diagram left to right. Its linked pages are English previews. The existing [Arabic answer entry](math-ar.html) is separate. For future Hebrew support, pair Noto Sans Hebrew 700 / 400 with the same bidirectional checks. Never impose Latin tracking on joined scripts.
 
 ## Chart key
 
