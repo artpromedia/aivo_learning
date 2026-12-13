@@ -1,5 +1,114 @@
 # Wave 2 · Design foundation and learner experience
 
+## Integration fixes and learner access · 13 December 2026
+
+I started at `0cb05502e3bb262a9898a17faf10c0fdc626dd1f` and finished the implementation at `5d67e084263f82cb38d502f552feecb107f52188`. The report commit follows. All updates went to `integration/platform-redteam-2026-12-13` by fast-forward against the expected tip. I retained the intervening lead update `1feb89f8` and verified all 37 resulting paths against the remote blob hashes. No shared workflow, staging, release, feature switch or visual baseline changed.
+
+| Item | Status | Result |
+| --- | --- | --- |
+| Finding 8 · D12 | Fixed in `d83a9549` | The official image has its own header. Navigation, settings and help remain beside it. All 30 captures match the originals byte for byte. |
+| Finding 3 · F05 | Menu regression fixed in `0f3dd405`. F05 remains open | The district role can find Evidence again. The earlier closure of F05 is superseded. The platform move still needs its authorized read. |
+| Finding 4 · CX2-1 | Fixed in `58c923c0` | The mobile parent suite pins the approved action colour. |
+| Finding 5 · CX2-4 | Generator complete in `e76efe24`. Mobile regeneration pending | All 12 drawings resolve exactly to the approved masters with either theme. The committed mobile adapter still contains the old literals. |
+| Finding 2 · CX2-2 | Fixed in `ee3fcd39`, awaiting lead verification | All 106 caller failures and nine JSX key errors cleared. Long action labels stay intact at phone width. |
+| Home colours | Implemented in `d9dc2e3f` | The card stripe and Play gradient are gone. Both saved themes work. The existing Home still shows named tutors and a 56 px mission action. D12 replacement and sizing are separate work. |
+| CX2-5 · D14 | Waiting for step 1 | I checked the shared types again after the lead update. The per-value states, comparison reasons, direction, series and panels are absent from `packages/admin-contracts/src/dashboard.ts` (blob `3881daca`). No dashboard product work or flag edits. |
+| D13-R1 · CX2-2 | Web implementation complete in `808b294f`. Ledger pending | Both generated workspaces use the largest applicable minimum. Pre-K to grade 2 and unknown age use 72 px. Other grades have a 64 px floor. A larger provided or inherited minimum wins. |
+| F22 · CX2-3 | Web root complete in `5d67e084` | Seven local font loaders reduced to four. Existing styles still resolve the older heading and body variables. Native registration stays with the mobile lane. |
+
+### Files changed
+
+| Repository path | Change |
+| --- | --- |
+| `design/samples/2026-12-clean/d12/check-guide.py` | Requires one image, no text and the expected digest. Checks navigation, help and home links in their new positions. |
+| `design/samples/2026-12-clean/d12/index.html` | Separates Today navigation from the official learner mark. |
+| `design/samples/2026-12-clean/d12/lesson.html` | Separates lesson actions and preserves the return link with display preferences. |
+| `design/samples/2026-12-clean/d12/home-ar.html` | Preserves the mirrored Today layout with the same logo boundary. |
+| `apps/web/src/components/shell/nav-config.tsx` | Restores the Evidence link for district administrators. |
+| `apps/web/src/components/admin/v2/sections.ts` | Restores the district safety destination. |
+| `apps/web/src/components/admin/shell/__tests__/admin-rail-nav.test.tsx` | Checks the district rail, sections, groups and phone destinations and excludes other roles. |
+| `apps/mobile/src/__tests__/screens/mobile-parent/components.test.tsx` | Pins the change from `#6836AA` to `#6331C8` while retaining the focus assertion. |
+| `packages/brand/scripts/cloud-coach-native.mjs` | Generates ART references and rejects theme drift or a colour missing from the Cloud Coach palette. |
+| `packages/brand/src/cloud-coach-native.test.ts` | Checks deterministic generation, no raw colour values and exact drawing equality for both themes. |
+| `packages/design-tokens/tokens.json` | Adds ten Cloud Coach colours to native illustration, including three access references. |
+| `packages/design-tokens/src/generated/tokens.ts` | Regenerates both illustration palettes. Generated CSS stays identical. |
+| `apps/web/src/components/admin/SafetyReviewQueue.test.tsx` | Checks actual button floors, one-line labels and the eight rendered delivery states. |
+| `apps/web/src/components/admin/SafetyReviewQueue.tsx` | Wraps between actions and uses approved status colours without changing the decision logic. |
+| `apps/web/src/components/admin/d01-safety-probe-queue-v4.test.tsx` | Checks both phone controls for minimum size and intact labels. |
+| `apps/web/src/components/learner/lesson-shell/LearnerOutcomeSurfaces.test.tsx` | Verifies focus, forced colours, reduced motion and both size axes for every fixture. |
+| `apps/web/src/components/learner/lesson-shell/LessonStateScreen.test.tsx` | Checks the sole primary destination, secondary variants and token-backed identity fixture. |
+| `apps/web/src/components/primitives/Primitives.test.tsx` | Keys each JSX example and reuses the stylesheet checks. |
+| `apps/web/src/components/primitives/primitiveStyles.test-utils.ts` | Matches CSS module rules against mounted controls and resolves the shared floor tokens. |
+| `apps/web/src/components/teacher/TeacherHomeV2.partial-failure.test.tsx` | Checks the outline variant on retry. |
+| `apps/web/src/components/teacher/curriculum/__tests__/SourceReview.test.tsx` | Checks the tone on the rendered status badge. |
+| `packages/design-tokens/scripts/check-raw-colours.mjs` | Extends F06 and F07 coverage from 27 to 48 paths. No entries removed. |
+| `apps/web/src/components/learner/home/MissionCard.tsx` | Removes the gradient stripe, applies the neutral card treatment and a solid violet action. |
+| `apps/web/src/components/learner/home/MissionCard.test.tsx` | Checks the card, action and absence of gradients. |
+| `apps/web/src/components/learner/LearnerHomeV2.tsx` | Applies the solid action and token colours to Play, support and status elements. |
+| `apps/web/src/components/learner/LearnerHomeV2.test.tsx` | Checks the destination, action paint, minimum and absence of gradients. |
+| `apps/web/src/components/learner/LearnerAppShell.theme.test.ts` | Compiles both saved preferences with the app Tailwind config and asserts their actual background declarations. |
+| `apps/web/src/lib/theme/learner-shell-theme.ts` | Gives classic a valid canvas while preserving both theme hooks. |
+| `apps/web/src/components/learner/lesson-shell/GeneratedAccessControls.css` | Scopes size, wrapping, fieldsets, text areas and communication grids to generated work. |
+| `apps/web/src/components/learner/lesson-shell/GeneratedAccessControls.tsx` | Combines the register, learner floor and supplied minimum at the workspace boundary. |
+| `apps/web/src/components/learner/lesson-shell/GeneratedActions.access.test.tsx` | Adds twelve tests covering both paths, all four registers, larger targets and unknown age. |
+| `apps/web/src/components/learner/lesson-shell/GeneratedActivityWorkspace.tsx` | Applies the size settings to the activity root. |
+| `apps/web/src/components/learner/lesson-shell/GeneratedStudioWorkspace.tsx` | Applies the same rules to the Studio root and its recovery states. |
+| `apps/web/src/components/learner/lesson-shell/StepActivity.tsx` | Passes age and an optional minimum to each generated path without using content difficulty. |
+| `apps/web/src/app/layout.tsx` | Removes the Manrope, DM Sans and Quicksand loaders and associated document classes. |
+| `apps/web/src/app/globals.css` | Maps legacy variables to the active heading and body stacks for four remaining stylesheet consumers. |
+| `packages/design-tokens/src/clients.test.ts` | Checks remaining loader files and aliases under rounded and reading preferences. |
+
+### Local verification
+
+I used source files pinned to the integration revision, with disposable package installs and offline fixtures. Counts below are scoped to these checks. No full monorepo run took place here.
+
+| Command or check | Before | After |
+| --- | --- | --- |
+| `node scripts/ci/check-official-logo.mjs` and `node --test scripts/ci/__tests__/check-official-logo.test.mjs` | Three D12 header findings. 13 tests passed, one failed | All 44 HTML files present. Nine learner samples, four headers, six official images and the bundled copy pass. 14 tests passed. |
+| `python check-guide.py` in D12 with offline Chromium | Original 110 passed. New logo-only assertion fails against the old Today page | 110 passed. Zero page errors or external requests. Compared 30 PNGs at 320, 390, 834, 1112 and 1440 px. |
+| `python verify.py` in D12 with the catalogue root supplied | 116 layouts, 1,869 targets, eight prints, zero errors | Same counts and zero errors |
+| `node scripts/check-admin-e2e-wiring.mjs` | One P1 for Evidence, exit 1 | Zero findings, exit 0 |
+| `node scripts/check-prod-gaps.mjs` | One P2 for Evidence, exit 0 but the JSON still listed it | Zero findings, exit 0 |
+| Web `vitest run` on admin-rail-nav, admin-nav-coverage and nav-config.non-admin | 23 passed. Updated expectations alone gave 21 passes and two failures | 23 passed |
+| Mobile `npm run test:components -- --runInBand --runTestsByPath src/__tests__/screens/mobile-parent/components.test.tsx` | Eight passed, one failed | Nine passed |
+| Brand and design tokens, `vitest run` in each package | 86 and 76 passed. New tests alone failed once in brand and twice in tokens | 87 and 78 passed, including Node 22.22.1 and Vitest 4.1.9 |
+| `node packages/design-tokens/scripts/build-tokens.mjs --check` and `tsc --noEmit` in brand and tokens | Generated outputs current. Token typecheck clean | Generated outputs current, both typechecks clean. Generated CSS unchanged. |
+| Mobile `npm run audit:design -- --json` and Jest `CloudCoachArt.test.tsx` in isolated copies | 340 findings. Six component tests passed | Generated sample had zero findings and six passes. 424 references include the 84 previously exempt white fills. |
+| Web `vitest run` on the six finding 2 callers and Primitives | 179 passed, 106 failed | 285 passed |
+| Web `vitest run` on MissionCard, LearnerHomeV2 and LearnerAppShell.theme | 42 passed. New assertions against old product gave 41 passes and three failures | 44 passed. Both shell declarations compiled in Tailwind 3.4.19. |
+| Web `vitest run` on GeneratedActions.access and GeneratedWorkspace | 27 passed. Updated tests alone gave 27 passes and 12 failures | 39 passed. Removing minimum block size in a disposable copy failed all 12 new cases again. |
+| ESLint 8.57.1 with the web Next configuration | Nine JSX key errors and three hook warnings in 23 existing TS/TSX paths | Zero errors and the same three warnings in 24 paths |
+| `node packages/design-tokens/scripts/check-raw-colours.mjs` and its two node tests | 27 paths clean, two passed. New paths exposed 19 literals in caller files and 30 in the Home set before migration | 48 paths clean, two passed |
+| `node scripts/ci/check-design-system.mjs` and `node scripts/ci/check-no-large-weights.mjs` | No pre-change combined run here | Both passed on the available files. The size check covered a 56-file tracked subset including this report. No exemption added. The largest changed file is 566,222 bytes. |
+
+The navigation run used all 113 distinct destinations behind 114 links, including 47 admin pages. It covered 63 of 249 admin TypeScript files. It cannot certify unrelated pages or API handlers. I checked the result files as well as the exit codes. The earlier menu change left endpoint authorization unchanged.
+
+The final combined web run passed 352 of 352 tests across 13 suites with Node 22.22.1, Vitest 2.1.9, jsdom 29.1.1 and Tailwind 3.4.19. That total includes the 285 callers and primitives, 23 navigation and 44 Home tests above. The two generated workspace suites ran separately with the real generated paths and access providers. The local resolver excludes unrelated, unavailable lesson types and throws if they are used.
+
+**Caller regression checks.** The original failures were 96 learner outcome cases, three safety queue cases, one phone queue case, one gate screen case, four source review cases and one teacher retry case. Separate negative runs removed keyboard focus, reduced-motion transition and the 64 px floor. Each caused 96 failures. Removing minimum block size caused 100. Reducing the adult target to 43 px caused four. Removing the label rule caused two. Making suppressed text the same colour as its background broke both state checks. In Chromium the eight delivery states measured 4.70:1 to 6.16:1. Both actions stayed on one line each at 390 px with labels from all ten locales, including Arabic.
+
+**Home and fonts.** I measured the rendered React content with the shell classes and local stylesheets in import order. The invalid classic gradient left the shell transparent over a body pixel of `#F9F8FE`. Both preferences now paint `#F9F8FE` directly. Classic sensory focus now uses the intended `#F3F2EF`. The mission stripe and Play gradient used `#7C3AED` to `#6D28D9`. Both primary actions now show white on solid `#6331C8` at 7.49:1. The 64 offline cases covered eight viewports, two compositions, both themes and both revisions. All 160 control comparisons preserved position, size, text and links. Separately, 560 of 560 computed font families matched across seven consumers, ten locales, two themes and four preference combinations. The font checks covered computed families. I did not measure downloaded bytes or verify individual glyphs. The six stored Home screenshot names are in the Home commit. The settled fixture uses TodayPlanCard. No stored images changed.
+
+### D13-R1 measurements
+
+I used the generated contract fixtures, projection, learner-work and Studio renderers, the lead's unchanged React harness and its control measurement function. The local build used `node realization.cjs`, `node build.cjs` and `python probe.py all` as disposable wrappers. There were 27 projected activities from 11 templates, all four registers and the applicable access presentations. The official suite in a full checkout is still required.
+
+| Viewport | Cells below floor before | Cells below floor after | Enabled controls after | Horizontal overflow after |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 694 of 736 | 0 of 736 | 6,588 | 0 |
+| 834 × 1112 | Unmeasured | 0 of 736 | 6,588 | 0 |
+| 1112 × 834 | Unmeasured | 0 of 736 | 6,588 | 0 |
+| 1280 × 800 | 694 of 736 | 0 of 736 | 6,588 | 0 |
+
+The 1,472 phone and desktop cases improved from 84 passing size checks to 1,472. All 368 early-register cells measured at least 72 px. The rest measured at least 64 px. I repeated those views with English fixture text in RTL and an inherited 96 px floor. All 13,176 controls cleared it without horizontal scrolling. A local axe scan on 524 distinct rendered signatures at each of the two standard widths found zero serious or critical violations. These checks do not measure the eye-gaze activation area or replace device checks.
+
+### Requests for the lead, expected results and gaps
+
+1. Recheck the changed paths on the full installation, including lint, web typecheck, release audits, platform admin, mobile typecheck and mobile suites. Expect zero finding 2 to 4 or 8 regressions. A recurring missing Evidence link, typed-header warning or old utility-class failure identifies the affected change above. In this sparse checkout the caller typecheck had 147 diagnostics on each revision, the generated paths had 125 on each and the Home theme scope had zero. Normalized comparisons found no new diagnostics. Missing imports and dependent types prevent a clean full web result. The existing hook warnings are in the two generated workspaces and StepActivity. No staging, signed-in browser session, hardware or production check was run.
+2. Antigravity can regenerate `apps/mobile/src/components/CloudCoachArt.tsx` with `node packages/brand/scripts/cloud-coach-native.mjs`, compare stdout using `cmp`, then run the full mobile design audit and component tests. Sample SHA-256 `8348b87b42dd637b74435f8de08cb46a092aa03bba768846a3ecf057c221fe1f`. Expect the 340 findings to persist on the committed adapter until regeneration. If they persist afterward, check parity and the ART import. No change to fixtures or Mobile E2E counts is expected.
+3. Run `npx playwright test tests/ui/render-matrix.ui.spec.ts --project=ui-chromium` from `e2e` locally. If reproduced, remove exactly the three `D13-R1` entries from `scripts/ci/render-matrix/open-cells.json` as part of integration. This file is reserved to the lead. Leave D13-R2 dwell and D13-R3 mobile alone. A 44 px button or 49.8 px Studio choice would indicate a missing workspace root or stylesheet. The lesson host and harness can supply `minTargetPx` when DV2-9 provides the validated field. The current server response does not carry it.
+4. Confirm step 1 in the D14 work order when the shared dashboard types land. The four dashboards and plan review queue still depend on the documented order. No sponsor access, privacy or query changes were made. The current named Home remains until the subject-led Today sample is reviewed and the applicable learner gates open. The 56 px action on existing Home is outside the generated-workspace measurements. The design-system preparation follows acceptance of CX2-1 and CX2-2. Handwriting stays on its separate branch and gates.
+
 ## One Cloud Coach across subjects · 13 December 2026
 
 [Review Today, the lesson and Homework help](../../../design/samples/2026-12-clean/d12/Aivo-One-Guide.pdf) · [Open the linked preview](../../../design/samples/2026-12-clean/d12/index.html) · [Review all 16 subject areas](../../../design/samples/2026-12-clean/adaptive-explore/Aivo-Adaptive-Design.pdf).
