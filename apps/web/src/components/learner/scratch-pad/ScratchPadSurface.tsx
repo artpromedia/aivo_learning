@@ -124,7 +124,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const learnerProfile = React.useMemo<ScratchPadLearnerProfile | undefined>(() => {
     if (!a11yProfile && !props.dominantHand) return undefined;
     return {
-      ageTier: "G3_5",
+      ageTier: "3_5",
       ...(props.dominantHand ? { dominantHand: props.dominantHand } : {}),
       ...(a11yProfile
         ? {

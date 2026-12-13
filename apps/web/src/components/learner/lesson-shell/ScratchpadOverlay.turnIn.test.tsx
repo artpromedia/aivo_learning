@@ -105,8 +105,8 @@ describe("HW-AG1-3 ScratchpadOverlay show_work turn-in", () => {
       artifactRevision: 1,
       lessonSessionId: "ls-1",
       lessonStepId: "step-1",
-      scoringConstruct: "academic_equivalent",
-      resolutionMode: "typed_fallback",
+      scoringConstruct: "academic_equivalent" as const,
+      resolutionMode: "typed_fallback" as const,
       receiptDigest: "sha256:verified",
       issuedAt: "2026-12-13T15:00:00.000Z",
     };

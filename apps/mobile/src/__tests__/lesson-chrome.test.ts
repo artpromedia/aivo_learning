@@ -446,7 +446,7 @@ test("lesson walks reveal Start through the shared helper, without a centring sc
  */
 test("iOS phone lesson walks settle column-ending controls clear of the docked Support bar before tapping", () => {
   const helper = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
-  const controls = String.raw`"\(lesson-next\|lesson-advance\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\|studio-send\)"`;
+  const controls = String.raw`"\(lesson-next\|lesson-advance\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\|studio-send\|turnin-submit\|turnin-confirm\)"`;
   assert.match(helper, /when:\s*\n\s*platform: iOS\s*\n\s*visible:\s*\n\s*id: "lesson-support-fab-slot"/);
   assert.match(
     helper,

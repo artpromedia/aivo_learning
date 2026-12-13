@@ -9,13 +9,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import enMessages from "../../../../messages/en.json";
 import { StageScene } from "./StageScene";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const stageStrings = enMessages.learner.lesson.stage as Record<string, string>;
+const stageStrings = enMessages.learner.lesson.stage as unknown as Record<string, string>;
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: Record<string, string | number>) => {
@@ -56,7 +56,7 @@ function numericScene(): SceneSpec {
     win: "5 — great work!",
     sources: [{ label: "⭐", category: "a" }],
     zones: [{ accepts: "*" }],
-    answer: { kind: "count", correct: 5 },
+    answer: { kind: "count", target: 5 },
     scaffolds: [],
   };
 }
@@ -110,9 +110,17 @@ function penEvent(type: "pointerdown" | "pointermove" | "pointerup", clientX: nu
 describe("HW-AG1-2 StageScene pen-down auto-enter ink mode", () => {
   it("captures the first pen stroke on the same pointerdown event that enters ink mode", async () => {
     const clientScene = projectSceneForClient(numericScene());
+    const step: ClientStep = {
+      id: "step-pen-1",
+      stage: "practice",
+      kind: "manipulate",
+      prompt: clientScene.prompt,
+      scene: clientScene,
+    };
     await act(async () => {
       root.render(
         <StageScene
+          step={step}
           scene={clientScene}
           learnerAgeBand="prek2"
           prefersReducedMotion
@@ -127,7 +135,6 @@ describe("HW-AG1-2 StageScene pen-down auto-enter ink mode", () => {
             revealHint: null,
             revealAnotherWay: null,
           }))}
-          onNext={vi.fn()}
         />,
       );
     });
