@@ -107,6 +107,18 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/ci/check-flag-change-declared.mjs --base HEAD^1 --head HEAD
 
+      # A flag that decides which screen a learner sees also decides which
+      # flows are true. A pull request that changes such a flag's value, in
+      # any manifest or mobile build profile, changes the flows that walk
+      # the surface or records the run that walked it with the new value
+      # (docs/release/flag-evidence/). Declaring a flag at its code default
+      # is not a change.
+      - name: Learner-surface flag gate self-test
+        run: node --test scripts/ci/__tests__/check-learner-surface-flag-flows.test.mjs
+
+      - name: Learner-surface flag changes come with their flows or evidence
+        run: node scripts/ci/check-learner-surface-flag-flows.mjs --base HEAD^1 --head HEAD
+
   verify-static:
     runs-on: ubuntu-latest
     timeout-minutes: 45
