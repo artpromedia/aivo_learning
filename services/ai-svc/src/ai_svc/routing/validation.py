@@ -53,11 +53,12 @@ from .taxonomy import (
 
 logger = logging.getLogger("ai-svc.routing.validation")
 
+#: 1.3.0 (2026-12-13): sentence-final claims are read (stricter).
 #: 1.2.0 (2026-12-13): the deterministic_math stage reads what the output
 #: presents as true (a keyed choice's distractor labels and an equation asked
 #: as a question are not statements), and reads "5 eighths" / "5 out of 8" claims
 #: as fractions as well as counts.
-PIPELINE_VERSION = "aivo-validation/1.2.0"
+PIPELINE_VERSION = "aivo-validation/1.3.0"
 LOW_CONFIDENCE_BELOW = 0.8
 MAX_PROSE_CHARS = 20_000
 
@@ -141,16 +142,18 @@ _ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7]"
 #: A stated equation ``<expression> = <claim>``: at least one operator on the
 #: left; the claim is a number, a fraction or an expression (``1/2 = 2/4``,
 #: ``2 x 6 = 3 x 4``). Both sides are evaluated and compared exactly. The claim
-#: is never cut short: it may not be followed by a word character, a decimal
-#: point, another operator and number, or a fraction (a mixed number), so a
-#: backtracked match never reads ``2/4`` as ``2`` or ``1 1/2`` as ``1``. A
-#: whole number before the left side (``1 1/2 = 3/2``) marks a mixed number,
-#: which this grammar does not read, so it is not checked.
+#: is never cut short: it may not be followed by a word character or a decimal
+#: point followed by a digit. A sentence-ending full stop is read; a decimal
+#: point is not. It may also not be followed by another operator and number, or
+#: a fraction (a mixed number), so a backtracked match never reads ``2/4`` as
+#: ``2`` or ``1 1/2`` as ``1``. A whole number before the left side
+#: (``1 1/2 = 3/2``) marks a mixed number, which this grammar does not read, so
+#: it is not checked.
 _ARITH_STATEMENT_RE = re.compile(
     rf"(?<![\w.])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+)"
     rf"\s*=\s*"
     rf"({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})*)"
-    rf"(?![\w.])(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
+    rf"(?!\w)(?!\.\d)(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 #: A whole-number claim followed by a fraction word or "out of" names unit
