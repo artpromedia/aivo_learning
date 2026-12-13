@@ -147,6 +147,17 @@ jobs:
       - name: Failed-attempt journal printer self-test
         run: node --test scripts/ci/__tests__/print-failed-attempts.test.mjs
 
+      # Owner decision D11 (2026-12-13): the official Aivo Learning logo,
+      # unchanged, in the learner header and in the learner design evidence;
+      # never typed, traced or redrawn. Pins the logo files, checks that the
+      # design samples embed those bytes, and holds each registered learner
+      # header to the brand component. Headers still open are printed with
+      # their remediation item. Pure Node, no browser.
+      - name: Official logo gate (D11)
+        run: |
+          node --test scripts/ci/__tests__/check-official-logo.test.mjs
+          node scripts/ci/check-official-logo.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
