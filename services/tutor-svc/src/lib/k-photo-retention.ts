@@ -15,14 +15,15 @@
  *
  * The retention sweep (`tutor-k-photo-retention`, @aivo/scheduling's
  * fleet-safe cron: advisory lock + `daily_job_runs` ledger) runs hourly:
- * it tombstones every photo whose `expires_at` (capture +
- * K_PHOTO_RETENTION_DAYS, default 90) has passed, then drains the queue.
+ * it tombstones expired photos, applies the handwriting retention period to
+ * homework ink, then drains the queue.
  * Expiry is enforced on read too: an expired photo is never served, even
  * in the hour before the sweep reaches it.
  */
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { tutorKPhotoObjectDeletions, tutorKPhotos } from "@aivo/db";
 import type { KArtifactStore } from "./k-artifact-storage.js";
+import { sweepHomeworkInkRetention } from "./homework-ink-retention.js";
 
 export const K_PHOTO_RETENTION_JOB = "tutor-k-photo-retention";
 export const K_PHOTO_RETENTION_PERIOD_MS = 60 * 60 * 1000;
@@ -108,10 +109,17 @@ export interface KPhotoSweepStats extends KPhotoDrainStats {
   expired: number;
   /** Rows the sweep could not tombstone this pass (e.g. a subject under an erasure fence). */
   skipped: number;
+  inkExpired: number;
+  inkSkipped: number;
 }
 
-/** One retention pass: tombstone every expired photo, then drain the queue. */
-export async function runKPhotoRetentionSweep(db: any, store: KArtifactStore, now: Date = new Date()): Promise<KPhotoSweepStats> {
+/** One retention pass: expire photos and homework ink, then drain the queue. */
+export async function runKPhotoRetentionSweep(
+  db: any,
+  store: KArtifactStore,
+  now: Date = new Date(),
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<KPhotoSweepStats> {
   const expiredRows = (await db
     .select({ id: tutorKPhotos.id, tenantId: tutorKPhotos.tenantId })
     .from(tutorKPhotos)
@@ -131,8 +139,9 @@ export async function runKPhotoRetentionSweep(db: any, store: KArtifactStore, no
       skipped++;
     }
   }
+  const ink = await sweepHomeworkInkRetention(db, now, env);
   const drained = await drainKPhotoObjectDeletions(db, store, { now });
-  return { expired, skipped, ...drained };
+  return { expired, skipped, inkExpired: ink.expired, inkSkipped: ink.skipped, ...drained };
 }
 
 export interface KPhotoSweepLog {
@@ -153,8 +162,14 @@ export async function startKPhotoRetentionSweep(db: any, store: KArtifactStore, 
     log: log as never,
     run: async () => {
       const stats = await runKPhotoRetentionSweep(db, store);
-      if (stats.expired || stats.deleted || stats.failed || stats.skipped) log.info({ job: K_PHOTO_RETENTION_JOB, ...stats }, "k photo retention sweep");
-      return { status: stats.failed || stats.skipped ? "partial" : "ok", sent: stats.deleted, failed: stats.failed + stats.skipped };
+      if (stats.expired || stats.inkExpired || stats.deleted || stats.failed || stats.skipped || stats.inkSkipped) {
+        log.info({ job: K_PHOTO_RETENTION_JOB, ...stats }, "k photo retention sweep");
+      }
+      return {
+        status: stats.failed || stats.skipped || stats.inkSkipped ? "partial" : "ok",
+        sent: stats.deleted,
+        failed: stats.failed + stats.skipped + stats.inkSkipped,
+      };
     },
   });
   return () => handle.stop();
