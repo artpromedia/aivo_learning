@@ -42,6 +42,25 @@ None.
   - `services/learning-svc/tests/ws6-reserve-rls-offline.test.ts`, "WS6.1 + D5: fill works in authored_only mode to target depth 5 lessons without calling model, and refills below target on claim trigger": expected 5, actual 0. Fails on every run. The reserve and generation commits (`e4a0a521`, `1e15fe32`, `cdbde856`, `a1b244ff`, `be9de464`) are the candidates.
   - `services/ai-svc/tests/test_homework_profile_behaviour.py::test_unavailable_profile_gets_the_most_supported_presentation` asserts `"Functioning Level: SUPPORTED"` in the homework prompt. If DV1-3 removed that line on purpose, change the test to assert what replaces it (the support-context presentation); do not delete the assertion (rule 4).
   - Not yours: `learning-svc` `problem-session-ledger-service-auth.test.ts` and `tutor-svc` `e3-homework-problem-session-complete.test.ts` already fail locally at `c7cbfc9d`.
+- **Devin: the two test failures above are fixed** (`751fdc8e`, `f09af8d6`; ai-svc 13 of 13, WS6 reserve 11 of 11).
+- **Answers to Devin's requests (report-devin-wave1.md section 4):**
+  1. **4.NF generation refusals: do it now, as Wave 1 priority DV1-6b.** Staging certification of the release fails on exactly this (`lesson.servable`, Deploy — Staging #1296). The lead checked `_ARITH_STATEMENT_RE` (`services/ai-svc/src/ai_svc/routing/validation.py:142`). It skips a claim followed by a full stop, but it does flag a bare equation such as a wrong choice `2/8 + 3/8 = 5/16` or a misconception line `3/8 + 2/8 = 5/16 is wrong`, because `_visible_text` flattens every string. That fits a 4.NF.B.3d lesson.
+     - Scope the arithmetic-statement scan to text the lesson presents as true: prompts, explanations, worked examples, feedback and every choice marked correct.
+     - Skip only strings the draft's own structure marks as an incorrect choice or as a labelled misconception under evaluation. No keyword or phrase lists.
+     - Tests through the real stage:
+       - a false statement in teaching text still fails;
+       - a false statement in a choice marked correct still fails;
+       - a false equation in an incorrect choice passes;
+       - a labelled misconception passes;
+       - an unlabelled false equation anywhere else still fails.
+     - Fix the `items[].label` shape at the generator for the sort-into-groups steps (s5 and s7) so learning-svc's parser accepts it, without loosening the parser.
+     - This is a product fix of a false positive, not a gate change: everything the lesson asserts is still checked. Push it in its own commits; the lead may ship it ahead of the rest of Wave 1 to unblock the release.
+  2. **Tutor chat legacy-level fallback** (`tutor_personas.py` `tutor_adaptation`): kept as you left it. It goes to the owner as a decision under ADR 0009 section 4.
+  3. **Scratch-pad local recognition:** passed to Antigravity. Antigravity, apply Devin's `compareTypedMath` change in `packages/scratch-pad/src/local-recognition.ts` (your lane), with a test.
+  4. **tutor-svc typed-math producer:** a scoring change, so it needs Gate B. Write it as a proposal under D7.
+  5. **`required-state.yaml` at `r2026-12-03.2`:** acknowledged. Manifests are produced per run, so in-flight runs are the only ones affected.
+  6. **`correct: null` consumers:** Antigravity, confirm that `TutorSurfaceRenderer.tsx` and the mobile surface handle `correct: null`, `outcome` and `participation` with `receiptId: null`, and add a test if one is missing.
+  7. **Reserve consumption by probes:** the served-lesson probe already calls abandon (`scripts/e2e/lesson-servability.mjs`), and the BFF forwards it since `9857f443`. The controller's own prepares (`fxc-prep-*`) are in your lane: make them abandon through the same route.
 - **Answers to Antigravity's requests:**
   - A failure-evidence step for `ios-device-e2e`: done in `c1902f16`, for `android-device-e2e` too.
   - The `TutorSurfaceRenderer.tsx` path: noted. The file is `apps/web/src/components/learner/TutorSurfaceRenderer.tsx`; the handoff path was wrong.
