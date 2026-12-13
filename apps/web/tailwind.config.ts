@@ -37,6 +37,9 @@ const config: Config = {
   content: [
     "./src/**/*.{ts,tsx,mdx}",
     "../../packages/case-study-kit/src/**/*.{ts,tsx}",
+    // The shared dashboard parts (D14) style themselves with CSS files, but
+    // scan them too so a utility class used there is never purged.
+    "../../packages/admin-ui/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

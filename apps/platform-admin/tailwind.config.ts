@@ -44,6 +44,9 @@ const config: Config = {
     // Shared language picker ships TS source (transpilePackages) — its classes
     // must be part of this app's content scan or they purge away.
     "../../packages/language-picker/src/**/*.{ts,tsx}",
+    // The shared dashboard parts (D14) style themselves with CSS files, but
+    // scan them too so a utility class used there is never purged.
+    "../../packages/admin-ui/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

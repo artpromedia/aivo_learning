@@ -61,3 +61,9 @@
 /scripts/ci/__tests__/render-matrix.test.mjs  @artpromedia
 /apps/web/src/app/design-system/render-matrix/  @artpromedia
 /e2e/tests/ui/render-matrix.ui.spec.ts        @artpromedia
+
+# The shared dashboard parts for the administration consoles (D14). The
+# package's manifest, configuration and contract test are the lead's;
+# components and CSS under src/ are the design lane's (Codex) and interaction
+# hooks, in files of their own, the behaviour and input lane's (Antigravity).
+/packages/admin-ui/                           @artpromedia

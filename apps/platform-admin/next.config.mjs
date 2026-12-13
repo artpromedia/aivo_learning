@@ -11,8 +11,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // @aivo/language-picker ships TypeScript source; compile it with the app.
-  transpilePackages: ["@aivo/language-picker"],
+  // @aivo/language-picker and @aivo/admin-ui (the shared dashboard parts, D14)
+  // ship TypeScript source; compile them with the app.
+  transpilePackages: ["@aivo/admin-ui", "@aivo/language-picker"],
   // The picker's TS source uses ESM-style `./x.js` specifiers (NodeNext
   // convention); map them back to the .ts/.tsx sources for webpack.
   webpack: (config) => {
