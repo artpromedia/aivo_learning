@@ -23,7 +23,40 @@ Order (lead, 2026-12-13): lesson explainer length, then D11-R6 and D11-R7, then 
 
 ## 2. D11-R6 and D11-R7
 
-In progress; this section is filled in when they land.
+### D11-R6: renderer coverage contract (`a6ad7c624`)
+
+`packages/lesson-shell/src/renderer-coverage.ts` lists, for every step kind, generated template, Studio action, scene primitive, band activity kind (38, read from `sceneBandActivitySchema.options`) and P4 science kind (13): its deterministic check, its key-free learner projection, its response contract, whether generated lessons reach it today, and its web and native route (a renderer, or one of three declared safe fallbacks: `unknown_activity`, `studio_unsupported`, `starter_unsupported`). Learner-work response modes are listed with their status. `tests/d11-renderer-coverage.test.ts` fails when a registry gains an entry with no route, when a coverage entry is stale, when a fallback is not one of the three, and when a step kind or Studio action named as rendered has no case in `StepActivity.tsx` (web) or `lessonShell.tsx` / `lessonShellGeneratedActivity.tsx` (native). No web or native source changed.
+
+- **Generated items that fall back today: none.** Every template and action the planner can emit has a renderer on both clients.
+- `studio_unsupported`: the Studio `model` action exits through the unsupported summary on both clients. No template maps to it (`generated: false`).
+- `unknown_activity` and `starter_unsupported`: reached by no registered template or planner item; they are the defensive exits.
+- Response modes: `pen` and `ink` are declared in the schema but no client sends them; `voice`, `aac` and `draw` are partial (consent-gated capture, word-based choices with no licensed symbol set, stroke counts instead of strokes).
+
+`d11-coverage.md` corrections (each with file and line evidence in the commit): band and science counts (P5 9 kinds, P4 13); subject scope follows the planner's subject family and `SCENE_TUTORS`, not "all tutors"; Studio, activity-workspace and classic dispatch order; native Studio renders the stimulus when no `stepVisual` is served (G1 narrowed to which assignments use `stepVisual`); classic pads echo is keyed, `answer.kind: none` is accepted ungraded.
+
+### D11-R7: the seven D11 kinds on the existing five (`f9bcf25b8`)
+
+`D11_EVIDENCE_MAP` in `packages/lesson-shell/src/teaching/evidence.ts`; no new evidence kind and no behaviour change.
+
+| D11 kind | Evidence kind | Ledger | Mastery |
+| --- | --- | --- | --- |
+| Instructional exposure | `instructional_exposure` | exposure ledger, teaching events | no |
+| Exploration | none | task drafts, stage and support events; never the outcome ledger | no |
+| Participation | `participation` | outcome ledger (accepted, recorded) | no |
+| Guided practice | `guided_practice` | outcome ledger, `practice: guided` | no |
+| Supported practice | `supported` | outcome ledger (hint, retry, exposed answer) | no |
+| Independent assessment | `independent` | outcome ledger, correct first try unassisted | yes |
+| Confirmed response | none (precondition) | only a learner-confirmed response is scored, then classified above | no |
+
+**Tests.** `tests/d11-evidence-map.test.ts` checks the map against `classifyTeachingOutcome`. `services/learning-svc/tests/d11-exploration-evidence.test.ts` (real routes and Postgres; registered in `scripts/ci/db-certification-manifest.json` so certification runs cannot skip it) serves the same lesson twice. The second session adds drafts, taps, stage and support events and access changes (read-aloud, response method). Results: zero observations and zero outbox rows before `/complete`; identical per-step outcomes and identical observation sets; `masteryAfter` equal in both (`3.NF.A.1` = 62) and equal to `independentMasteryEstimate`. Wrong drafts before a first correct submission stay independent; a real hint makes the step supported. Access supports did not downgrade the independent check.
+
+**Runs.** `@aivo/lesson-shell` 21,961 passed (283 files), typecheck passes. D11 DB test 1 passed, 0 skipped (`AIVO_REQUIRE_DB_CERTIFICATION=1`). C03 probe and practice-evidence regressions 16 passed, 0 skipped. brain-svc was not running, so the test served authored content only.
+
+### Gate B proposal: classic completion counts practice as independent evidence
+
+**Found.** Classic completion folds every outcome that is neither guided nor movement into the independent estimate (`packages/lesson-shell/src/progress-evidence.ts`, `independentMasteryEstimate`). In the D11 run, 8 steps produced mastery observations: the independent check `n8`, and also a ready-stage warm-up (`n3`), practice-stage steps (`n5` supported, `n6`, `n7`, `n7a`, `n7b`) and the exit (`n11`). None of the extras is an `independent_check`, and the lesson's check itself carries `isCheck: true` with `purpose: null`. The teaching runtime (`classifyTeachingOutcome`) grants independence only to a clean `independent_check`, so the two paths disagree. D11 asks that independent assessment stay separate from practice.
+
+**Proposal (not built).** Smallest option: classic completion counts toward the independent estimate only steps that are an independent check (`purpose: "independent_check"`, or `isCheck: true` where `purpose` is absent); other clean outcomes stay supported or guided evidence. It changes learners' mastery numbers, so it needs the owner under Gate B, a migration note for stored estimates, and the C03 probes re-baselined. Without it, practice-stage first-try answers keep raising the independent estimate.
 
 ## 3. DV2-9: proposed change to `packages/lesson-shell/src/types.ts` (awaiting the lead's agreement; not applied)
 
