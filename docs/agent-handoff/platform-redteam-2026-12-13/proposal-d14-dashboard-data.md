@@ -55,6 +55,72 @@ Every item below reads **already-stored Postgres tables** with **zero schema mig
 - **Cost:** 3 indexed aggregate queries on `learning_usage_sessions` / `billing_coupons` (no schema changes).
 - **Without this change:** Sponsor home has no main trend chart, no 30d active/cost deltas, `Vouchers by state` is truncated at 200 rows, and `impact-report` retains the AD-12 complementary-suppression subtraction leak. *(Note: the AD-12 complementary suppression fix is a privacy bug fix and should land in Phase B regardless of whether the optional series/delta fields are approved.)*
 
+### 1.4a Sponsor privacy rule, rebuilt (finding 7; written before the build, as lead note 1 asks)
+
+This replaces the "Complementary suppression" bullet above and the rule in `81052482`. One pure function decides what every sponsor read may publish; the dashboard and the impact report (JSON and CSV) both call it, and every 1.4 field is later added through it.
+
+**Who is counted.** The population `U` is the learners holding an active seat on the contract the usage is read for (the latest contract, as today). A cohort's counted learners are its active members who are in `U` (7b). A member without a seat is not counted and adds no zero. Usage "active" means more than 0 active seconds in the window, as today.
+
+**Function** (`services/billing-svc/src/lib/sponsor-disclosure.ts`, no I/O):
+
+```ts
+decideSponsorDisclosure({
+  seatHolderIds: readonly string[],                                     // U
+  activeIds: ReadonlySet<string> | null,                                // null: usage read failed
+  cohorts: ReadonlyArray<{ id: string; memberIds: readonly string[] }> | null, // null: cohort read failed
+  minCellSize: number,                                                  // 5
+}) => {
+  total: RowDisclosure;
+  cohorts: ReadonlyArray<{ id: string } & RowDisclosure> | null;        // sorted by id; null when the read failed
+}
+RowDisclosure = {
+  countedIds: readonly string[];                       // server-side only, never serialised
+  row: "ok" | "empty" | "suppressed" | "unavailable";  // learnerCount and learningMinutes
+  rowReason: "small_cell" | "complementary_region" | "cohort_read_failed" | null;
+  rate: "ok" | "empty" | "suppressed" | "unavailable"; // attendance, average, active, dormant, cost per active learner
+  rateReason: "small_cell" | "complementary_region" | "pair_lt_min" | "usage_read_failed" | null;
+}
+```
+
+**Rule for rows (learner count and minutes).**
+1. A cohort with 0 counted learners is `empty`: count 0, no minutes, no rate. A cohort with 1 to 4 counted learners is withheld (`small_cell`). If `U` itself has 1 to 4 learners, the total's minutes and rate are withheld (`small_cell`); its count is the seat count the sponsor already has.
+2. The published rows (the total and every cohort not yet withheld) cut `U` into regions: learners in exactly the same published rows share a region. The set is publishable only if every non-empty region has at least 5 learners.
+3. While it is not, withhold one cohort (`complementary_region`): of the published cohorts that contain a learner of a failing region, the one with the greatest id; if none contains one (the failing region is outside every cohort), the published cohort with the greatest id. Then check again. The total is never the row withheld (7f); in the worst case every cohort is withheld and the total stands alone, which is one region.
+4. The order depends on ids only, never on row order (7g); the cohort query also gets `ORDER BY id`.
+
+Any sum or difference of published rows is constant on each region, so it covers whole regions of 5 or more. This holds for any number of rows (7a).
+
+**Rule for rates (attendance, average, active, dormant, cost per active learner).** Same loop, run again over the rows step 3 left published, with a stricter region test: each non-empty region must have 0 or at least 5 active learners and 0 or at least 5 inactive learners (7d). Withhold a cohort's rate (`pair_lt_min`) in the same id order; when no cohort rate is left and the total's region still fails, withhold the total's rate. With no cohorts this is exactly today's dashboard pair rule, so the dashboard (30 days) and the report's total at 30 days always agree. The average follows the rate, as the lead asked.
+
+**Failed reads** (7c). Usage failed: every row's minutes and rate are `unavailable`; counts still follow the row rule. Cohort read failed: `cohorts: null`, the report says `cohortsState: "unavailable"`, and the total is shown, because the rule never depends on withholding it. The three `catch` blocks log `{ sponsorTenantId, read, errorName, errorCode }` at warn level and nothing else: a database error message can quote a bound value, which here is a learner id.
+
+**Response shape.** Additive; no field is removed or renamed.
+
+| Where | Today | After |
+| --- | --- | --- |
+| Report `overall` and each cohort | `state: ok \| suppressed \| unavailable`, `suppressed`, `suppressionReason` | Same fields. `state` gains `empty` (cohorts only). `suppressionReason` becomes `small_cell_n_lt_5`, `complementary_region_lt_5` or null |
+| Report `overall` and each cohort | `attendanceRatePct`, `avgMinutesPerLearner` share the row's state | New `rateState: ok \| empty \| suppressed \| unavailable` and `rateSuppressionReason: pair_lt_5 \| complementary_region_lt_5 \| small_cell_n_lt_5 \| null`. When `rateState` is not `ok`, both are `null` |
+| Report `cohorts` | `[]` on a failed read | Unchanged (`[]` plus `cohortsState: "unavailable"`), so today's page keeps working |
+| Dashboard `seats` | `activityState`, `activitySuppressionReason` | Same fields, decided by the total's `rate`. Reason `small_cell_pair_lt_5` stays for the pair case |
+| CSV | numeric cells may hold `suppressed`, `unavailable`, `<5` | Same columns. An `empty` cohort writes `0` and `empty`. A withheld rate writes `suppressed` in the average and attendance cells |
+
+**What today's page cannot draw.** `SponsorDashboard.tsx` does not know `empty` or `rateState`. Against the new service it draws an `empty` cohort and a withheld rate as unavailable or as a blank, which is incomplete but shows no number it should not. Drawing them properly, and the component test (a failed impact request shows "Unavailable" and a retry), need a change to that page. Devin does not edit it again; the lead says who does. The rebuilt sponsor home draws both from the start.
+
+**Tests** (the lead's acceptance list):
+- Exhaustive layouts. There are three cohorts with ids `c1` to `c3`, so their memberships cut the learners into 8 regions, and each region's size is one of `{0, 1, 4, 5}` (65,536 layouts). Each layout is run with three activity patterns per region: all active, all but one active, one active. For each result, an oracle that does not share the function's code tries every combination of published rows with coefficients −1, 0 and +1. Where a combination selects a set `S` exactly, the test asserts that `S` does not have 1 to 4 learners, and, for rate rows, that `S` does not have 1 to 4 active or 1 to 4 inactive learners. The test also asserts that the total's count stands whenever `U` has 5 or more learners.
+- The seven examples in finding 7, by name, with the lead's figures.
+- With nothing withheld, the published numbers are asserted exactly.
+- The same input with cohorts in shuffled order gives the same output.
+- The J1 case gets a second run with at least 5 active and 5 dormant learners, asserting the numbers through the real filters. A real-Postgres case covers 7b: a cohort with 1 seat holder and 4 members without seats is withheld.
+- A route test for each failed read (dashboard usage, report usage, report cohorts) asserts `unavailable`, no number, and that the log line carries no learner id.
+
+**Not answered by this rule** (for the owner; nothing is built):
+- **Reading twice (7e).** Options, with the recommendation first:
+  - **(R) Figures since the last membership change.** A cohort's figures cover only the time since its membership last changed. `sponsor_cohort_learners` already has `created_at`, `updated_at` and `status`, so no migration is needed if removal is a status change. `updated_at` also moves when the support cue is edited, which only shortens the window.
+  - **(2) A daily snapshot.** Cohort figures are fixed once a day, and a membership change shows from the next full day. This needs a stored table, which is a migration.
+  - **(3) Whole closed periods only.** Cohort figures cover whole closed periods, with membership as at the start of each period. This needs membership history, which is also a migration.
+- **Reading two windows.** `windowDays` takes any whole number from 7 to 365. Reading 31 and then 30 days gives one day's minutes for the whole population, and that day may hold one active learner. This is answer A's bucket problem by another road. Recommendation: allow only 7, 30, 90 and 365 days, and apply the rate rule to the difference between each window and the next smaller one, not only to each window. It is a change to the request contract, so it is decided with reading twice.
+
 ### 1.5 Shared View-Model Types (`packages/admin-contracts/src/dashboard.ts`)
 - **Change:** Add the shared types proposed in `admin-dashboards/data-inventory.md` §3 (`KpiDirection`, `KpiComparison`, `KpiComparisonNoneReason`, `KpiSeries`, `RingPanelData`, `RankedRowsPanelData`, `StackedBarPanelData`, and `trend.variant?: "line" | "area"`).
 - **Cost:** Pure TypeScript types (zero runtime code, zero dependencies). Coordinated with lead since `packages/admin-contracts` is shared across `apps/web` and `apps/platform-admin`.
