@@ -1391,7 +1391,7 @@ export function registerScratchPadRoutes(
       };
       const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
       if (!loaded) return;
-      const { session } = loaded;
+      const { session, access } = loaded;
       const exportRow = await store.getExport(sessionId, exportId);
       if (!exportRow) return reply.code(404).send({ error: "export_not_found" });
       if (!keyBelongsTo(exportRow.storageKey, session.tenantId, session.learnerId)) {
@@ -1399,6 +1399,22 @@ export function registerScratchPadRoutes(
       }
       const object = await getScratchPadObject(exportRow.storageKey);
       if (!object) return reply.code(404).send({ error: "export_not_found" });
+      if (isReviewer(access)) {
+        await store.insertReviewEvent({
+          id: randomUUID(),
+          sessionId,
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          actorType: access.relationship,
+          actorId: access.actorId,
+          action: "export_downloaded",
+        });
+        await audit(request, "SCRATCH_PAD_REVIEW_ACCESSED", session, {
+          sessionId,
+          actorRole: access.relationship,
+          action: "export_downloaded",
+        });
+      }
       reply.header("content-type", object.contentType);
       reply.header("cache-control", "private, no-store");
       return reply.send(object.body);

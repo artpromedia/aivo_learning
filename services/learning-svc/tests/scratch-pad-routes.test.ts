@@ -14,6 +14,7 @@ import {
   registerObservabilityPlugin,
   registerSafeErrorHandler,
 } from "@aivo/observability";
+import { learners, learnerTeachers, lessonSessions } from "@aivo/db";
 import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
 import { withUnmanagedDiscovery } from "./helpers/discovery-release.js";
 import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
@@ -21,13 +22,13 @@ import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
 process.env.SCRATCH_PAD_LOCAL_DIR = ".data/scratch-pad-test";
 
 const LEARNER = {
-  id: "learner-1",
+  id: "00000000-0000-4000-8000-000000000001",
   userId: "user-learner-1",
   parentId: "user-parent-1",
   tenantId: "tenant-1",
 };
 const OTHER_LEARNER = {
-  id: "learner-2",
+  id: "00000000-0000-4000-8000-000000000002",
   userId: "user-learner-2",
   parentId: "user-parent-2",
   tenantId: "tenant-2",
@@ -63,24 +64,42 @@ function dbWithLearners(lessonSession?: Record<string, unknown>) {
   const rows = [LEARNER, OTHER_LEARNER];
   return {
     select: () => ({
-      from: () => ({
-        where: (clause: any) => ({
-          limit: async () => {
-            const params = collectStringParams(clause);
-            if (lessonSession && params.has(String(lessonSession.id))) return [lessonSession];
-            const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
-            return match
-              ? [
-                  {
+      from: (table: unknown) => ({
+        where: (clause: any) => {
+          const params = collectStringParams(clause);
+          const matchingRows = () => {
+            if (table === lessonSessions) {
+              return lessonSession && params.has(String(lessonSession.id)) ? [lessonSession] : [];
+            }
+            if (table === learners) {
+              const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
+              return match
+                ? [{
                     id: match.id,
                     userId: match.userId,
                     parentId: match.parentId,
                     tenantId: match.tenantId,
-                  },
-                ]
-              : [];
-          },
-        }),
+                    schoolId: null,
+                    districtId: null,
+                    districtReleasedAt: null,
+                  }]
+                : [];
+            }
+            if (
+              table === learnerTeachers &&
+              params.has(LEARNER.id) &&
+              params.has("user-teacher-1")
+            ) {
+              return [{ id: "synthetic-accepted-teacher-link" }];
+            }
+            return [];
+          };
+          return {
+            limit: async () => matchingRows(),
+            then: (resolve: (rows: unknown[]) => unknown, reject: (error: unknown) => unknown) =>
+              Promise.resolve(matchingRows()).then(resolve, reject),
+          };
+        },
       }),
     }),
     insert: () => ({ values: async () => {} }),
@@ -145,6 +164,10 @@ const teacherHeaders = {
   "x-test-tenant": "tenant-1",
   "content-type": "application/json",
 };
+const unrelatedTeacherHeaders = {
+  ...teacherHeaders,
+  "x-test-sub": "user-teacher-unrelated",
+};
 const strangerHeaders = {
   "x-test-sub": "user-stranger",
   "x-test-role": "PARENT",
@@ -172,7 +195,7 @@ async function createSession(app: any, overrides: Record<string, unknown> = {}) 
     url: "/api/learning/scratch-pad/sessions",
     headers: learnerHeaders,
     payload: {
-      learnerId: "learner-1",
+      learnerId: LEARNER.id,
       mode: "math_grid",
       prompt: "Show your work for 47 + 25.",
       tutorKey: "nova",
@@ -318,7 +341,7 @@ test("unauthenticated and cross-tenant callers are rejected", async () => {
     method: "POST",
     url: "/api/learning/scratch-pad/sessions",
     headers: { "content-type": "application/json" },
-    payload: { learnerId: "learner-1", mode: "free_draw", prompt: "draw" },
+    payload: { learnerId: LEARNER.id, mode: "free_draw", prompt: "draw" },
   });
   assert.equal(anon.statusCode, 401);
 
@@ -331,6 +354,13 @@ test("unauthenticated and cross-tenant callers are rejected", async () => {
     headers: strangerHeaders,
   });
   assert.equal(stranger.statusCode, 403);
+
+  const unrelatedTeacher = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: unrelatedTeacherHeaders,
+  });
+  assert.equal(unrelatedTeacher.statusCode, 403);
 
   const strangerPreview = await app.inject({
     method: "GET",
@@ -535,7 +565,7 @@ test("bound math scratch-pad confirmation accepts an equivalent typed answer", a
   const store = new InMemoryScratchPadStore();
   const app = await buildApp(store, {
     id: "lesson-1",
-    learnerId: "learner-1",
+    learnerId: LEARNER.id,
     sessionData: {
       lessonShell: {
         lesson: { steps: [{ id: "step-1", answer: "1/2" }] },
@@ -698,7 +728,7 @@ test("history returns sessions with feedback summaries; export streams", async (
 
   const history = await app.inject({
     method: "GET",
-    url: "/api/learning/scratch-pad/learners/learner-1/history",
+    url: `/api/learning/scratch-pad/learners/${LEARNER.id}/history`,
     headers: parentHeaders,
   });
   assert.equal(history.statusCode, 200);
@@ -721,11 +751,12 @@ test("history returns sessions with feedback summaries; export streams", async (
   });
   assert.equal(stream.statusCode, 200);
   assert.match(stream.body, /<svg/);
+  assert.equal(store.reviewEvents.some((event) => event.action === "export_downloaded"), true);
 
   // Lesson listing scoped by learner.
   const lesson = await app.inject({
     method: "GET",
-    url: "/api/learning/scratch-pad/lessons/lesson-1?learnerId=learner-1",
+    url: `/api/learning/scratch-pad/lessons/lesson-1?learnerId=${LEARNER.id}`,
     headers: teacherHeaders,
   });
   assert.equal(lesson.statusCode, 200);
