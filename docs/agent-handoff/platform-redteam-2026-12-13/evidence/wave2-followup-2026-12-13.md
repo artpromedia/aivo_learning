@@ -12,7 +12,8 @@ The second lead session checked the 17 Wave 2 commits on the tree at `ac94ee19` 
 | Install, package builds | `pnpm install --frozen-lockfile`; `pnpm turbo build --filter="./packages/*"` | Pass; 62 of 62 |
 | `verify-static`, every `run` step from 4 to 68 except typecheck and lint | each step's own script, one by one | 61 steps: 55 pass. 5 cannot run here (1 needs Docker, 4 need helm). **1 fails** (finding 6, first part), and passes after the lead's fix: 437 of 437 |
 | Web typecheck | `pnpm --filter @aivo/web exec tsc --noEmit` | Clean |
-| Web unit tests | `pnpm --filter @aivo/web test` | The same six files fail as in finding 2 of the other file, with the same counts (96, 3, 1, 1, 4, 1: 106). Nothing new fails in the files this run reached; see "Not finished" |
+| Web unit tests | `pnpm --filter @aivo/web test` | The run finished after this file was first written. 1,320 files: 1,301 pass, 6 fail, 13 skipped. 13,843 tests: 13,689 pass, 106 fail, 48 skipped. The six files are those of finding 2 in the other file, with the same counts (96, 3, 1, 1, 4, 1: 106). Nothing else fails |
+| Lesson shell, whole suite | `pnpm --filter @aivo/lesson-shell test` | 283 files, 21,961 of 21,961 |
 | Design tokens, lesson media, brand | each package's `test` | 76 of 76; 79 of 79 and a clean typecheck; 86 of 86 |
 | Raw colours | `node packages/design-tokens/scripts/check-raw-colours.mjs` and its test | Clean; 2 of 2 |
 | Database migrations | `pnpm --filter @aivo/db run db:migrate` on an empty Postgres 16 | Applied, exit 0 |
@@ -22,7 +23,7 @@ The second lead session checked the 17 Wave 2 commits on the tree at `ac94ee19` 
 | The same test, as the certification job runs it | the same without `LESSON_CHOICE_SHUFFLE` | **Fails, 3 runs of 3** (finding 6, second part) |
 | Sponsor privacy fix, `81052482` | an independent review, each claim reproduced by running the committed functions | **Does not hold** (finding 7) |
 
-**Not finished or not run:** the whole web suite had not finished when this was written (the second session's full run is the figure of record: 13,867 tests, 106 failing). Not run in this session: the platform admin and mobile suites and the release-gate audits, which the second session ran at `ac94ee19` and which none of the later commits touch; the Docker and helm steps; anything in Actions, on staging or on a device.
+**Not run:** the second session's full web run at `ac94ee19` counted 13,867 tests and this one 13,843 on `76229972`; the 106 failures are the same, and the difference in the total was not traced. Not run in this session: the platform admin and mobile suites and the release-gate audits, which the second session ran at `ac94ee19` and which none of the later commits touch; the Docker and helm steps; anything in Actions, on staging or on a device.
 
 ## Finding 6. Devin's D11-R7 database test is not pinned in the release policy, and fails the way certification runs it (`f9bcf25b`)
 

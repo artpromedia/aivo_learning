@@ -2,6 +2,8 @@
 
 Hand this whole file to Devin.
 
+**Lead note, added 2026-12-13 when Gate B was recorded.** `lead-status.md` now records the approval and opens Phase B, so the wait under "When to start" is over. Read "D14", "Phase B is open" there first. It differs from this file in three places, and it holds where they differ: the sponsor fix at `810524821` is not accepted as closing the leak, so the privacy rule is rebuilt before any new sponsor field (finding 7); the learner names leave the rebuilt homes behind the flag, not today's builders in place (item 5 below); and no index is approved.
+
 ---
 
 Devin, this follows your privacy fix at `810524821` and your addendum at `76229972`. Both are what was asked for. The owner has now answered the three decisions you were waiting on. Same rules as before: integration branch only, no pull request, no workflow.
