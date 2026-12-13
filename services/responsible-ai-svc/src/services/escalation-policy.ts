@@ -79,11 +79,16 @@ export function decideEvaluateOutput(
   policyMode: PolicyMode,
 ): EvaluateOutput {
   const severity = decideSeverity(violations);
-  const { allowed, recommendedAction } = decideAction(severity, policyMode);
+  const action = decideAction(severity, policyMode);
+  const ageInappropriateContent = violations.some((violation) => violation.code === "age_inappropriate_content");
+  const mustBlockAgeContent =
+    severity === "high" &&
+    ageInappropriateContent &&
+    resolvePolicyMode(policyMode) === "warn";
   return {
-    allowed,
+    allowed: mustBlockAgeContent ? false : action.allowed,
     severity,
     violations,
-    recommendedAction,
+    recommendedAction: mustBlockAgeContent ? "block" : action.recommendedAction,
   };
 }
